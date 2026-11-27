@@ -63,6 +63,8 @@ export const PermissionFlag = {
   // W4-3 customer service
   SERVICE_ADMIN: 'SERVICE_ADMIN',
   KB_PUBLISH: 'KB_PUBLISH',
+  MARKETING_MANAGE: 'MARKETING_MANAGE',
+  MARKETING_SEND: 'MARKETING_SEND',
 } as const;
 
 export type PermissionFlagName = (typeof PermissionFlag)[keyof typeof PermissionFlag];

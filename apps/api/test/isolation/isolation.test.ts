@@ -81,7 +81,12 @@ describe('isolation: 2 tenants x 2 programmes', () => {
       '/api/v1/public/sign/{token}', '/api/v1/public/sign/{token}/document', '/api/v1/public/sign/{token}/otp', '/api/v1/public/sign/{token}/otp/verify',
       '/api/v1/public/sign/{token}/track', '/api/v1/public/sign/{token}/sign', '/api/v1/public/sign/{token}/decline',
       // S1: pre-session login flows (second factor, passkeys, SSO)
-      '/api/v1/auth/2fa/verify', '/api/v1/auth/2fa/sms', '/api/v1/auth/passkeys/options', '/api/v1/auth/passkeys/login', '/api/v1/auth/sso/discover', '/api/v1/auth/sso/{id}/start', '/api/v1/auth/sso/{id}/callback'];
+      '/api/v1/auth/2fa/verify', '/api/v1/auth/2fa/sms', '/api/v1/auth/passkeys/options', '/api/v1/auth/passkeys/login', '/api/v1/auth/sso/discover', '/api/v1/auth/sso/{id}/start', '/api/v1/auth/sso/{id}/callback',
+      // W4-4 public marketing routes (forms, landing pages, tracking beacon). They are ApiExcludeController, so they never appear in this document;
+      // listed here so the intent is explicit. All are rate-limited per IP and serve/accept published content only:
+      // /public/forms/{tenant}/{slug}[/submit|/embed.js|/page], /public/pages/{tenant}/{slug}, /public/track/{siteKey}/k.js, /public/track/{siteKey}/pv
+      '/api/v1/public/forms/{tenant}/{slug}', '/api/v1/public/forms/{tenant}/{slug}/submit', '/api/v1/public/forms/{tenant}/{slug}/embed.js', '/api/v1/public/forms/{tenant}/{slug}/page',
+      '/api/v1/public/pages/{tenant}/{slug}', '/api/v1/public/track/{siteKey}/k.js', '/api/v1/public/track/{siteKey}/pv'];
     const doc = (await request(app.getHttpServer()).get('/api/v1/openapi.json')).body as { paths: Record<string, Record<string, unknown>> };
     for (const [path, methods] of Object.entries(doc.paths)) {
       // W4-8: portal sign-in, public KB and public forum reads are anonymous by design; every other portal route needs a portal token

@@ -39,3 +39,4 @@ import './portal/register';
 import './knowledge/register';
 import './service/register';
 import './surveys/register';
+import './marketing/register';

@@ -1,0 +1,126 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { FORM_FIELD_TYPES, type FormField } from '@kasuwa/shared';
+import { Button, Card, Checkbox, Field, Input, Select, Skeleton, Tag } from '@kasuwa/ui';
+import { api } from '@/lib/api';
+import { MarketingFrame } from '@/features/marketing/chrome';
+import { useMk, useMkAction, useRecords } from '@/features/marketing/hooks';
+
+type Form = { id: string; name: string; slug: string; status: string; target: string; fields: FormField[]; settings: { successMessage?: string; redirectUrl?: string; eventId?: string; captcha?: { provider: string } }; submitCount: number };
+type Submission = { id: string; data: Record<string, unknown>; utm: Record<string, string>; createdAt: string };
+const MAPS = ['firstName', 'lastName', 'fullName', 'email', 'phone', 'company', 'jobTitle', 'city', 'custom'] as const;
+
+export const slugify = (s: string): string => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+const keyOf = (label: string, taken: string[]): string => {
+  const base = label.replace(/[^A-Za-z0-9]+(.)?/g, (_m, c: string | undefined) => (c ?? '').toUpperCase()).replace(/^[^A-Za-z]+/, '') || 'field';
+  const k = base.charAt(0).toLowerCase() + base.slice(1);
+  let n = 1;
+  let out = k.slice(0, 36);
+  while (taken.includes(out)) out = `${k.slice(0, 34)}${++n}`;
+  return out;
+};
+
+function FieldRow({ f, onChange, onRemove }: { f: FormField; onChange: (f: FormField) => void; onRemove: () => void }) {
+  const t = useTranslations('forms');
+  return (
+    <div className="flex flex-wrap items-end gap-2 rounded border border-border p-2">
+      <Field label={t('fieldLabel')}>{(id) => <Input id={id} value={f.label} onChange={(e) => onChange({ ...f, label: e.target.value })} className="w-44" />}</Field>
+      <Field label={t('fieldType')}>{(id) => <Select id={id} value={f.type} onValueChange={(type) => onChange({ ...f, type: type as FormField['type'], consent: type === 'consent' ? (f.consent ?? { channel: 'email', purpose: 'marketing' }) : undefined })} options={FORM_FIELD_TYPES.map((x) => ({ value: x, label: t(`type.${x}`) }))} />}</Field>
+      {f.type !== 'consent' && f.type !== 'checkbox' && f.type !== 'hidden' && <Field label={t('mapTo')}>{(id) => <Select id={id} value={f.mapTo} onValueChange={(mapTo) => onChange({ ...f, mapTo })} options={MAPS.map((m) => ({ value: m, label: t(`map.${m}`) }))} />}</Field>}
+      {f.type === 'consent' && (
+        <>
+          <Field label={t('consentChannel')}>{(id) => <Select id={id} value={f.consent?.channel ?? 'email'} onValueChange={(channel) => onChange({ ...f, consent: { channel: channel as 'email' | 'whatsapp' | 'sms', purpose: f.consent?.purpose ?? 'marketing' } })} options={['email', 'whatsapp', 'sms'].map((c) => ({ value: c, label: t(`channel.${c}`) }))} />}</Field>
+        </>
+      )}
+      {f.type === 'select' && <Field label={t('options')} hint={t('optionsHint')}>{(id) => <Input id={id} value={(f.options ?? []).join(', ')} onChange={(e) => onChange({ ...f, options: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} className="w-48" />}</Field>}
+      <Checkbox checked={f.required} onCheckedChange={(c) => onChange({ ...f, required: c === true })} label={t('required')} />
+      <Button size="sm" variant="ghost" onClick={onRemove}>{t('removeField')}</Button>
+    </div>
+  );
+}
+
+function FormDetail({ form }: { form: Form }) {
+  const t = useTranslations('forms');
+  const embed = useMk<{ published: boolean; scriptTag: string; hostedUrl: string }>(`/forms/${form.id}/embed`);
+  const subs = useMk<Submission[]>(`/forms/${form.id}/submissions`);
+  return (
+    <div className="flex flex-col gap-2 text-sm">
+      {embed.data && (
+        <div className="flex flex-col gap-1">
+          {!embed.data.published && <p className="text-fg-muted">{t('publishToEmbed')}</p>}
+          <label className="text-fg-muted" htmlFor={`e-${form.id}`}>{t('embedScript')}</label><Input id={`e-${form.id}`} readOnly value={embed.data.scriptTag} onFocus={(e) => e.currentTarget.select()} />
+          <label className="text-fg-muted" htmlFor={`h-${form.id}`}>{t('hostedPage')}</label><Input id={`h-${form.id}`} readOnly value={embed.data.hostedUrl} onFocus={(e) => e.currentTarget.select()} />
+        </div>
+      )}
+      <h3 className="font-medium">{t('submissions')}</h3>
+      {subs.isLoading ? <Skeleton className="h-8" /> : !subs.data?.length ? <p className="text-fg-muted">{t('noSubmissions')}</p> : (
+        <ul className="flex flex-col gap-1">{subs.data.slice(0, 10).map((s) => <li key={s.id} className="flex gap-2"><span className="text-fg-muted">{new Date(s.createdAt).toLocaleString()}</span><span>{Object.values(s.data).filter((v) => typeof v === 'string').join(' · ')}</span>{s.utm.utm_campaign && <Tag>{s.utm.utm_campaign}</Tag>}</li>)}</ul>
+      )}
+    </div>
+  );
+}
+
+export function FormsPage() {
+  const t = useTranslations('forms');
+  const forms = useRecords<Form>('marketingForm');
+  const [editing, setEditing] = useState<string | null>(null);
+  const [name, setName] = useState('');
+  const [slug, setSlug] = useState('');
+  const [target, setTarget] = useState('lead');
+  const [fields, setFields] = useState<FormField[]>([]);
+  const [message, setMessage] = useState('');
+  const [redirect, setRedirect] = useState('');
+  const [open, setOpen] = useState<string | null>(null);
+  const settings = { successMessage: message || undefined, redirectUrl: redirect || undefined };
+  const reset = () => { setEditing(null); setName(''); setSlug(''); setFields([]); setMessage(''); setRedirect(''); };
+  const save = useMkAction(() => (editing ? api.patch(`/records/marketingForm/${editing}`, { name, slug, target, fields, settings }) : api.post('/records/marketingForm', { name, slug, target, fields, settings })), { success: t('saved'), onDone: reset });
+  const publish = useMkAction((id: string) => api.post(`/forms/${id}/publish`), { success: t('published') });
+  const addField = (type: FormField['type'], label: string, mapTo = 'custom') => setFields([...fields, { key: keyOf(label, fields.map((f) => f.key)), label, type, required: false, mapTo }]);
+  const load = (f: Form) => { setEditing(f.id); setName(f.name); setSlug(f.slug); setTarget(f.target); setFields(f.fields ?? []); setMessage(f.settings?.successMessage ?? ''); setRedirect(f.settings?.redirectUrl ?? ''); };
+
+  return (
+    <MarketingFrame title={t('title')} section="forms">
+      <p className="text-sm text-fg-muted">{t('intro')}</p>
+      <Card className="flex flex-col gap-3">
+        <h2 className="text-md font-semibold">{editing ? t('edit') : t('new')}</h2>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Field label={t('name')}>{(id) => <Input id={id} value={name} onChange={(e) => { setName(e.target.value); if (!editing) setSlug(slugify(e.target.value)); }} />}</Field>
+          <Field label={t('slug')}>{(id) => <Input id={id} value={slug} onChange={(e) => setSlug(e.target.value)} />}</Field>
+          <Field label={t('creates')}>{(id) => <Select id={id} value={target} onValueChange={setTarget} options={[{ value: 'lead', label: t('lead') }, { value: 'contact', label: t('contact') }]} />}</Field>
+        </div>
+        {fields.map((f, i) => <FieldRow key={f.key} f={f} onChange={(x) => setFields(fields.map((y, j) => (j === i ? x : y)))} onRemove={() => setFields(fields.filter((_, j) => j !== i))} />)}
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" onClick={() => addField('text', t('presets.name'), 'fullName')}>{t('presets.name')}</Button>
+          <Button size="sm" onClick={() => addField('email', t('presets.email'), 'email')}>{t('presets.email')}</Button>
+          <Button size="sm" onClick={() => addField('phone', t('presets.phone'), 'phone')}>{t('presets.phone')}</Button>
+          <Button size="sm" onClick={() => addField('text', t('presets.company'), 'company')}>{t('presets.company')}</Button>
+          <Button size="sm" onClick={() => { addField('consent', t('presets.consent')); }}>{t('presets.consent')}</Button>
+          <Button size="sm" onClick={() => addField('text', t('presets.custom'))}>{t('presets.custom')}</Button>
+        </div>
+        <p className="text-xs text-fg-muted">{t('utmNote')}</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label={t('successMessage')}>{(id) => <Input id={id} value={message} onChange={(e) => setMessage(e.target.value)} />}</Field>
+          <Field label={t('redirectUrl')}>{(id) => <Input id={id} type="url" value={redirect} onChange={(e) => setRedirect(e.target.value)} />}</Field>
+        </div>
+        <div className="flex gap-2"><Button variant="primary" disabled={!name.trim()} onClick={() => save.mutate(undefined)}>{t('save')}</Button>{editing && <Button variant="ghost" onClick={reset}>{t('cancel')}</Button>}</div>
+      </Card>
+
+      {forms.isLoading ? <Skeleton className="h-24" /> : forms.data?.map((f) => (
+        <Card key={f.id} className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <strong>{f.name}</strong><Tag color={f.status === 'published' ? 'green' : 'gray'}>{t(`status.${f.status}`)}</Tag>
+            <span className="text-sm text-fg-muted">{t('submissionCount', { count: f.submitCount })}</span>
+            <span className="ml-auto flex gap-2">
+              <Button size="sm" onClick={() => load(f)}>{t('edit')}</Button>
+              {f.status !== 'published' && <Button size="sm" variant="primary" onClick={() => publish.mutate(f.id)}>{t('publish')}</Button>}
+              <Button size="sm" variant="ghost" onClick={() => setOpen(open === f.id ? null : f.id)}>{t('details')}</Button>
+            </span>
+          </div>
+          {open === f.id && <FormDetail form={f} />}
+        </Card>
+      ))}
+    </MarketingFrame>
+  );
+}

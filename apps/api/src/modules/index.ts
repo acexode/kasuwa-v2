@@ -26,6 +26,7 @@ import { PortalModule } from './portal/portal.module';
 import { PartnersModule } from './partners/partners.module';
 import { CommunityModule } from './community/community.module';
 import { ChatOpsModule } from './chatops/chatops.module';
+import { MarketingModule } from './marketing/marketing.module';
 
 /**
  * Feature modules. Each stream adds its module here (one line each) and keeps its code in `modules/<name>/`.
@@ -59,4 +60,5 @@ export const FEATURE_MODULES: Type<unknown>[] = [
   CommunityModule, // W4-8: community forums
   ChatOpsModule, // W4-8: Slack and Teams
   ServiceDeskModule, // W4-3: tickets, SLAs, business hours, knowledge base, surveys
+  MarketingModule, // W4-4: marketing automation
 ];

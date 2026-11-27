@@ -120,7 +120,7 @@ export class CampaignsService {
   }
 
   /** Schedules (or starts immediately when `at` is omitted/past). Fails without a list or recipients. */
-  async schedule(ctx: RequestContext, id: string, at?: Date): Promise<{ status: string; recipients: number; suppressed: number }> {
+  async schedule(ctx: RequestContext, id: string, at?: Date, afterMaterialise?: (tx: Tx, campaignId: string) => Promise<void>): Promise<{ status: string; recipients: number; suppressed: number }> {
     return this.db.withTenantTx(ctx, async (tx) => {
       const c = await row<CampaignRow>(tx, sql`select * from message_campaign where id = ${id} and tenant_id = ${ctx.tenantId} for update`);
       if (!c) throw new Error('Campaign not found');
@@ -128,6 +128,7 @@ export class CampaignsService {
       if (!c.list_id) throw new Error('Campaign has no audience list');
       const mat = await this.materialize(tx, c);
       if (mat.recipients === 0) throw new Error('The audience list has no members');
+      await afterMaterialise?.(tx, id); // W4-4: A/B tests assign variants and hold the remainder before anything can be sent
       const now = !at || at.getTime() <= Date.now();
       await tx.execute(sql`update message_campaign set status = ${now ? 'sending' : 'scheduled'}, scheduled_at = ${(at ?? new Date()).toISOString()}, updated_at = now() where id = ${id}`);
       return { status: now ? 'sending' : 'scheduled', ...mat };
@@ -193,9 +194,9 @@ export class CampaignsService {
     let completed = 0;
     for (const c of campaigns) {
       const batch = await this.db.withTenantTx(ctx, (tx) =>
-        rows<{ id: string; email: string; person_id: string | null; merge_data: Record<string, unknown> }>(
+        rows<{ id: string; email: string; person_id: string | null; merge_data: Record<string, unknown>; variant_id: string | null }>(
           tx,
-          sql`select id, email, person_id, merge_data from campaign_delivery where campaign_id = ${c.id} and status = 'queued' order by email limit ${c.throttle_per_minute} for update skip locked`,
+          sql`select id, email, person_id, merge_data, variant_id from campaign_delivery where campaign_id = ${c.id} and status = 'queued' and not held order by email limit ${c.throttle_per_minute} for update skip locked`,
         ),
       );
       for (const d of batch) {
@@ -214,8 +215,13 @@ export class CampaignsService {
     return { sent, failed, completed };
   }
 
-  private async sendOne(ctx: RequestContext, c: CampaignRow, d: { id: string; email: string; person_id: string | null; merge_data: Record<string, unknown> }): Promise<boolean> {
+  private async sendOne(ctx: RequestContext, c0: CampaignRow, d: { id: string; email: string; person_id: string | null; merge_data: Record<string, unknown>; variant_id?: string | null }): Promise<boolean> {
+    let c = c0;
     try {
+      if (d.variant_id) {
+        const v = await this.db.withTenantTx(ctx, (tx) => row<{ subject: string; body_html: string }>(tx, sql`select subject, body_html from campaign_variant where id = ${d.variant_id}`));
+        if (v) c = { ...c0, subject: v.subject, body_html: v.body_html };
+      }
       // A suppression added after scheduling still wins.
       const blocked = await this.db.withTenantTx(ctx, async (tx) =>
         !!(await row(tx, sql`select 1 from email_suppression where tenant_id = ${ctx.tenantId} and email = ${d.email}`)) ||
