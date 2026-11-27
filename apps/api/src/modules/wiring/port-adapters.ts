@@ -9,7 +9,7 @@ import { CONSENT_CHANNELS, type ConsentChannel, type ConsentPurpose } from '../c
 import { ConsentService } from '../consent/consent.service';
 import { LeadCaptureService } from '../leads/capture.service';
 import { MissedCallService } from '../leads/missed-call.service';
-import type { MarketingChannel, ChannelMessage, ChannelSendPort as MarketingSendPort, ConsentPort as MarketingConsentPort, LeadPort as MarketingLeadPort, ScoringPort as MarketingScoringPort } from '../marketing/ports';
+import type { ChannelMessage, ChannelSendPort as MarketingSendPort, ConsentPort as MarketingConsentPort, LeadPort as MarketingLeadPort, ScoringPort as MarketingScoringPort } from '../marketing/ports';
 import { type Mailer } from '../messaging/mailer/mailer';
 import { pgArray } from '../portal/pg';
 import { LogPortalMail, type BpoPortalPort, type KbArticle, type KbArticleSummary, type LeadPort as PartnerLeadPort, type PortalMailPort, type PortalScope, type PortalTicketDetail, type PortalTicketMessage, type PortalTicketSummary, type PricingPort as PortalPricingPort, type ServicePortalPort as PortalPort } from '../portal/ports';

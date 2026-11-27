@@ -6,6 +6,7 @@ import { EINVOICE_PROVIDERS, LogEInvoiceProvider, NrsMbsProvider } from '../bill
 import { PaymentWebhookController, PaymentsController } from '../payments/payments.controller';
 import { PaymentsService } from '../payments/payments.service';
 import { FlutterwaveProvider, LogPaymentProvider, PAYMENT_HTTP, PAYMENT_PROVIDERS, PaystackProvider, fetchHttpClient } from '../payments/provider';
+import { S4Module } from '../common/s4.module';
 import { DocumentsModule } from '../documents/documents.module';
 import { BuiltInDocumentRenderer, DOCUMENT_PORT, DocumentsBackedRenderer } from '../quotes/document-port';
 import { PublicQuotesController, QuotesController } from '../quotes/quotes.controller';
@@ -30,7 +31,7 @@ import { PricingService } from './pricing.service';
  * built-in renderer as the fallback. Enabling `rawBody` on the Nest app would let webhook signatures verify against the exact bytes.
  */
 @Module({
-  imports: [DataModelModule, WorkflowsModule, DocumentsModule],
+  imports: [DataModelModule, WorkflowsModule, DocumentsModule, S4Module],
   controllers: [CatalogController, QuotesController, PublicQuotesController, BillingController, PaymentsController, PaymentWebhookController],
   providers: [
     CommerceSettingsService, PricingService, PricingPortService, CatalogHooksService, OpportunityLinesService, CommerceDocsService, QuotesService, BillingService, PaymentsService, CommerceWiringService,

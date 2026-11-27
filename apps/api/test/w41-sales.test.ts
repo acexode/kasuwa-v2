@@ -275,7 +275,7 @@ describe('accounts, contacts and relationships', () => {
     expect(withTag.body.data.tagIds).toEqual([tagId]);
   });
 
-  it('360 summary: open deals and last contact, ports not configured', async () => {
+  it('360 summary: open deals and last contact, with the real ports bound', async () => {
     const co = (await A.post('/records/company', { name: 'Summary Ltd' })).body.data.id;
     const p = (await A.post('/records/person', person('Sum', { companyId: co }))).body.data.id;
     await A.post('/records/opportunity', { name: 'S1', companyId: co, pointOfContactId: p, amount: money(10) });
@@ -284,10 +284,10 @@ describe('accounts, contacts and relationships', () => {
     const s = (await A.get(`/sales/accounts/${co}/summary`)).body.data;
     expect(s.openDeals).toMatchObject({ count: 1, amount: { NGN: '1000' } });
     expect(s.lastContact).toMatchObject({ kind: 'email.received' });
-    expect(s.openTickets).toEqual({ configured: false });
+    expect(s.openTickets).toMatchObject({ configured: true, count: 0 }); // SALES_TICKETS_PORT reads the service desk
     expect(s.contactCount).toBe(1);
     const c = (await A.get(`/sales/contacts/${p}/summary`)).body.data;
-    expect(c.consent).toEqual({ configured: false });
+    expect(c.consent).toMatchObject({ configured: true }); // CONSENT_PORT reads the ledger
     expect(c.openDeals.count).toBe(1);
   });
 });

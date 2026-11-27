@@ -339,6 +339,8 @@ describe('BPO client portal', () => {
   });
 
   it('shows "not available" for unbound ports, serves data once bound, and checks programme ownership of every row', async () => {
+    const realPort = internals(app.get(BpoPortalService)).port;
+    internals(app.get(BpoPortalService)).port = undefined; // the real adapter is bound by default: simulate no provider
     const dash = await pget(app, client, `/portal/bpo/programmes/${p1}/dashboard`);
     expect(dash.status).toBe(200);
     expect(dash.body.meta.available).toBe(false);
@@ -365,7 +367,7 @@ describe('BPO client portal', () => {
     expect((await ppost(app, client, `/portal/bpo/programmes/${p1}/scripts/s1/decision`, { decision: 'approved' })).status).toBe(409);
     expect((await pget(app, client, `/portal/bpo/programmes/${p1}/scripts`)).body.data).toEqual([]);
     expect(decided).toHaveLength(1);
-    internals(app.get(BpoPortalService)).port = undefined;
+    internals(app.get(BpoPortalService)).port = realPort;
   });
 
   it('role permissions apply: a viewer cannot open usage or scripts', async () => {

@@ -227,15 +227,17 @@ describe('click-to-call', () => {
     expect(fake.hangups).toContain(r.body.data.externalCallId);
   });
 
-  it('rejects bad numbers, a tenant with no connection, and enforces consent when required (denying without a consent service)', async () => {
+  it('rejects bad numbers, a tenant with no connection, and enforces consent when required (the real consent service denies a DND number)', async () => {
     expect((await A.post('/telephony/calls/click-to-call', { to: 'call me' })).status).toBe(400);
     expect((await B.post('/telephony/calls/click-to-call', { to: NUMBER })).status).toBe(422);
     await A.patch(`/telephony/connections/${connId}`, { config: { consoleUrl: 'https://dial.example/console', enforceConsent: true } });
     const before = fake.dialled.length;
+    await dbs.withTenantTx(sys(), (tx) => tx.execute(sql`insert into dnd_entry (tenant_id, e164, source) values (${a.tenantId}, ${NUMBER}, 'test')`));
     const denied = await A.post('/telephony/calls/click-to-call', { to: NUMBER });
     expect(denied.status).toBe(422);
-    expect(denied.body.detail ?? denied.body.message ?? '').toMatch(/consent/i);
+    expect(denied.body.detail ?? denied.body.message ?? '').toMatch(/dnd/i);
     expect(fake.dialled.length).toBe(before);
+    await dbs.withTenantTx(sys(), (tx) => tx.execute(sql`delete from dnd_entry where e164 = ${NUMBER}`));
     await A.patch(`/telephony/connections/${connId}`, { config: { consoleUrl: 'https://dial.example/console' } });
   });
 });
