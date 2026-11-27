@@ -9,6 +9,7 @@ import { AI_PORT, MAILER_PORT, NOTIFICATION_PORT } from '../workflows/run-engine
 import { WorkflowsModule } from '../workflows/workflows.module';
 import { AgentViewsPort, AgentWorkflowPort, FilesResolver, NotificationEmailChannel, WorkflowAiPort, WorkflowMailerPort, WorkflowNotificationPort } from './ports';
 import { CrossModuleRegistrations } from './registrations';
+import { ModuleSchedules } from './schedules';
 
 /**
  * Binds the ports each stream declared to the stream that implements them (see the table in apps/api/README.md).
@@ -28,7 +29,7 @@ import { CrossModuleRegistrations } from './registrations';
     { provide: FILE_RESOLVER, useExisting: FilesResolver },
     { provide: WORKFLOW_PORT, useExisting: AgentWorkflowPort },
     { provide: VIEWS_PORT, useExisting: AgentViewsPort },
-    CrossModuleRegistrations,
+    CrossModuleRegistrations, ModuleSchedules,
   ],
   exports: [MAILER_PORT, NOTIFICATION_PORT, AI_PORT, EMAIL_CHANNEL, FILE_RESOLVER, WORKFLOW_PORT, VIEWS_PORT],
 })

@@ -95,13 +95,8 @@ export class LoginThrottleInterceptor implements NestInterceptor {
     if (delay > 0) await new Promise((r) => setTimeout(r, Math.min(delay, 5000)));
     const meta = { ip: req.ip, userAgent: req.header('user-agent') };
     return next.handle().pipe(
-      tap({
-        next: (body: unknown) => {
-          void this.guard.onSuccess(email, meta).catch(() => undefined);
-          // A 202 `{ challenge }` is not a login yet: the second factor completes it elsewhere.
-          if (!(body && typeof body === 'object' && 'challenge' in body)) void this.events.userIdByEmail(email).then((id) => this.events.tryEmit(id, 'auth.login', { ...meta, method: 'password' }));
-        },
-      }),
+      // `auth.login` itself is emitted by the post-auth hook (`SecurityAuthHooks`), which also covers 2FA, passkey and SSO logins.
+      tap({ next: () => void this.guard.onSuccess(email, meta).catch(() => undefined) }),
       // Awaited, so the next attempt always sees this failure (no race around the 10th one).
       catchError((e: unknown) => {
         const status = (e as { getStatus?: () => number }).getStatus?.();

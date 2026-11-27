@@ -10,6 +10,7 @@ import { WorkspaceService } from '../workspace/workspace.service';
 import { ApiKeysService } from './api-keys.service';
 import { ApprovedDomainsService } from './approved-domains.service';
 import { AuthEventsService } from './auth-events.service';
+import { SecurityAuthHooks } from './auth-hooks';
 import { FlagGuard } from './http';
 import { ApiKeyAuthStrategy, LoginThrottleInterceptor, TenantPolicyInterceptor, TwoFactorLoginHook } from './integration';
 import { LoginFlowsController } from './login-flows.controller';
@@ -36,7 +37,7 @@ import { TwoFactorService } from './two-factor.service';
   providers: [
     FlagGuard, SettingsService, InvitationsService, ApprovedDomainsService, MembersService, TwoFactorService, PasskeysService, SessionsService, LoginGuardService,
     ApiKeysService, ImpersonationService, SsoService, RolesService, PermissionSetsService, AccessService, RlsSyncService, WorkspaceService,
-    ApiKeyAuthStrategy, TwoFactorLoginHook, AuthEventsService,
+    ApiKeyAuthStrategy, TwoFactorLoginHook, AuthEventsService, SecurityAuthHooks,
     { provide: APP_INTERCEPTOR, useClass: LoginThrottleInterceptor },
     { provide: APP_INTERCEPTOR, useClass: TenantPolicyInterceptor },
     // S1's transactional email goes out through S6 (SMTP or log driver per MAIL_DRIVER).
