@@ -17,7 +17,6 @@ let foreign: ReturnType<typeof api>;
 let p2Member: ReturnType<typeof api>;
 let foreignWithVictimHeader: (method: 'get' | 'post' | 'patch' | 'delete' | 'put', path: string, body?: object) => request.Test;
 const ids: Record<string, string> = {};
-let surveyToken = '';
 
 beforeAll(async () => {
   app = await startApp();
@@ -46,7 +45,6 @@ beforeAll(async () => {
   ids.calendar = (await a1.get('/business-hours/calendars')).body.data[0].id;
   const company = (await a1.post('/records/company', { name: 'Victim Co', programmeId: t1.programmeId })).body.data.id;
   ids.entitlement = (await a1.post('/entitlements', { companyId: company, planName: 'Victim plan', kind: 'unlimited' })).body.data.id;
-  void surveyToken;
 });
 afterAll(async () => { await app.close(); });
 
@@ -89,11 +87,12 @@ const probes: Probe[] = [
 const lists = ['/sla-policies', '/escalation-rules', '/macros', '/surveys', '/entitlements', '/ticket-routing-rules', '/knowledge/categories', '/business-hours/calendars', '/business-hours/holiday-sets', '/records/ticket', '/records/ticketQueue', '/records/knowledgeArticle', '/records/surveyResponse'];
 
 const denied = (status: number): boolean => [401, 403, 404].includes(status);
+const call = (c: ReturnType<typeof api>, p: Probe) => (p.method === 'get' ? c.get(p.path()) : p.method === 'delete' ? c.delete(p.path()) : c.raw(p.method, p.path()).send(p.body?.() ?? {}));
 
 describe('foreign tenant', () => {
   for (const p of probes) {
     it(`cannot reach ${p.name}`, async () => {
-      const r = await foreign[p.method === 'put' ? 'raw' : p.method](...(p.method === 'put' ? ['put' as const, p.path()] : [p.path()]) as [string]).send?.(p.body?.() ?? {});
+      const r = await call(foreign, p);
       expect(denied(r.status), `${p.name} -> ${r.status}`).toBe(true);
     });
     it(`cannot reach ${p.name} by presenting the victim's tenant header`, async () => {
@@ -115,7 +114,7 @@ describe('foreign tenant', () => {
 describe('same tenant, other programme', () => {
   it('cannot read or write programme-scoped service data', async () => {
     for (const p of probes.filter((x) => /ticket|article/.test(x.name) && !/survey send/.test(x.name))) {
-      const r = await p2Member[p.method === 'put' ? 'raw' : p.method](...(p.method === 'put' ? ['put' as const, p.path()] : [p.path()]) as [string]).send?.(p.body?.() ?? {});
+      const r = await call(p2Member, p);
       expect(denied(r.status) || r.status === 422, `${p.name} -> ${r.status}`).toBe(true);
     }
   });

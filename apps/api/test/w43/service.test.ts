@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- tests read untyped JSON response bodies */
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -7,6 +8,8 @@ import { BUSINESS_HOURS_PORT, type BusinessHoursPort } from '../../src/modules/b
 import { LogMailer, MAILER } from '../../src/modules/messaging/mailer/mailer';
 import { SERVICE_PORTAL_PORT, type ServicePortalPort } from '../../src/modules/service/ports';
 import { SlaService } from '../../src/modules/service/sla.service';
+import { ServiceWorkers } from '../../src/modules/service/service.workers';
+import { RunEngineService } from '../../src/modules/workflows/run-engine.service';
 import { addMember, api, drainEvents, signup, startApp, type TestTenant } from '../helpers/app';
 
 // drainEvents also runs the timeline/audit/realtime subscribers for every earlier test's events, so later tests are slow.
@@ -413,7 +416,6 @@ describe('permissions', () => {
 
 describe('integration points', () => {
   it('registers SLA workflow triggers and the ticket-create action, which creates a ticket', async () => {
-    const { RunEngineService } = await import('../../src/modules/workflows/run-engine.service');
     const engine = app.get(RunEngineService);
     expect(engine.triggers.types()).toEqual(expect.arrayContaining(['ext.sla_warning', 'ext.sla_breached']));
     const trig = engine.triggers.get('ext.sla_breached')!;
@@ -455,7 +457,6 @@ describe('integration points', () => {
   });
 
   it('closes tickets that stayed solved for a week', async () => {
-    const { ServiceWorkers } = await import('../../src/modules/service/service.workers');
     const tk = await createTicket({ requesterEmail: 'autoclose@example.com' });
     await A.patch(`/records/ticket/${tk.id}`, { status: 'solved' });
     const w = app.get(ServiceWorkers);
@@ -468,7 +469,6 @@ describe('integration points', () => {
   });
 
   it('runs the sweep job per tenant without throwing', async () => {
-    const { ServiceWorkers } = await import('../../src/modules/service/service.workers');
     await expect(app.get(ServiceWorkers).run('sla-sweep')).resolves.toBeUndefined();
   });
 });

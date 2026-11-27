@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- tests read untyped JSON response bodies */
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ANSWER_BOT_PORT, SERVICE_PORTAL_PORT, type AnswerBotPort, type ServicePortalPort } from '../../src/modules/service/ports';
