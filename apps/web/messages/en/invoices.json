@@ -1,0 +1,92 @@
+{
+  "nav": "Invoices",
+  "title": "Invoices",
+  "empty": "No invoices yet.",
+  "draft": "Draft",
+  "creditNote": "Credit note",
+  "invoice": "Invoice",
+  "issued": "Invoice issued",
+  "voided": "Invoice voided",
+  "creditCreated": "Credit note created as a draft",
+  "einvoiceDone": "Submitted for e-invoicing",
+  "paymentRecorded": "Payment recorded",
+  "dueOn": "Due {date}",
+  "voidConfirm": "Void this invoice? This cannot be undone.",
+  "payments": "Payments",
+  "noPayments": "No payments yet.",
+  "col": {
+    "number": "Number",
+    "status": "Status",
+    "due": "Due",
+    "total": "Total",
+    "balance": "Balance"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "ISSUED": "Issued",
+    "PARTIALLY_PAID": "Partly paid",
+    "PAID": "Paid",
+    "VOID": "Void"
+  },
+  "paymentStatus": {
+    "SUCCEEDED": "Succeeded",
+    "PENDING": "Pending",
+    "FAILED": "Failed",
+    "REFUNDED": "Refunded"
+  },
+  "ageing": {
+    "CURRENT": "Not yet due",
+    "D1_30": "1-30 days late",
+    "D31_60": "31-60 days late",
+    "D61_90": "61-90 days late",
+    "D90_PLUS": "Over 90 days late"
+  },
+  "line": {
+    "item": "Item",
+    "qty": "Qty",
+    "unit": "Unit price",
+    "total": "Total"
+  },
+  "totals": {
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "wht": "Withholding tax",
+    "total": "Total",
+    "paid": "Paid",
+    "balance": "Balance due"
+  },
+  "actions": {
+    "issue": "Issue invoice",
+    "paymentLink": "Payment link",
+    "creditNote": "Credit note",
+    "einvoice": "Submit e-invoice",
+    "void": "Void"
+  },
+  "manual": {
+    "amount": "Amount received ({currency})",
+    "record": "Record payment"
+  },
+  "einvoice": {
+    "title": "E-invoice",
+    "irn": "IRN {irn}"
+  },
+  "link": {
+    "title": "Payment link",
+    "description": "Create a link your customer can use to pay online.",
+    "close": "Close",
+    "done": "Done",
+    "create": "Create link",
+    "url": "Link",
+    "reference": "Reference {reference}",
+    "provider": "Payment provider",
+    "defaultProvider": "Use the default",
+    "providers": {
+      "log": "Test (no real payment)",
+      "paystack": "Paystack",
+      "flutterwave": "Flutterwave"
+    },
+    "amount": "Amount",
+    "amountHint": "Leave empty to charge the full balance.",
+    "email": "Customer email"
+  }
+}

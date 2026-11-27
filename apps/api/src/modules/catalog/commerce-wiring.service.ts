@@ -1,8 +1,9 @@
-import { Injectable, Logger, OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnApplicationBootstrap, OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
 import { Queue, Worker } from 'bullmq';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { DbService, rows } from '../../core/db/db.service';
+import { MetadataService } from '../../core/metadata/metadata.service';
 import type { KasuwaEvent } from '../../core/events/events.types';
 import { OnKasuwaEvent } from '../../core/events/on-event.decorator';
 import { WorkerRegistry } from '../../core/events/worker-registry';
@@ -33,7 +34,7 @@ const eventTrigger = (type: string, eventType: string, extra?: (s: Record<string
 
 /** Workflow triggers and actions, timeline types, approval outcomes and the nightly billing jobs. */
 @Injectable()
-export class CommerceWiringService implements OnModuleInit, OnApplicationShutdown {
+export class CommerceWiringService implements OnModuleInit, OnApplicationBootstrap, OnApplicationShutdown {
   private readonly log = new Logger('CommerceWiring');
   private queue?: Queue;
   private worker?: Worker;
@@ -46,6 +47,7 @@ export class CommerceWiringService implements OnModuleInit, OnApplicationShutdow
     private readonly workers: WorkerRegistry,
     private readonly redis: RedisService,
     private readonly db: DbService,
+    private readonly metadata: MetadataService,
   ) {}
 
   onModuleInit(): void {
@@ -70,6 +72,22 @@ export class CommerceWiringService implements OnModuleInit, OnApplicationShutdow
       ['payment.received', 'Payment received', 'banknote'], ['payment-link.created', 'Payment link created', 'link'],
     ] as const) registerTimelineActivityType({ name, label, icon });
     this.workers.register({ name: 'w42-commerce', start: () => this.start(), stop: () => this.stop() });
+  }
+
+  /**
+   * Tenants created before this module existed have no commerce objects. Standard-object sync is an idempotent upsert, so
+   * bring such tenants up to date at boot; failures are logged and never stop the app.
+   */
+  async onApplicationBootstrap(): Promise<void> {
+    try {
+      const missing = await rows<{ id: string }>(this.db.ownerDb, sql`select t.id from tenant t where t.status = 'active'
+        and not exists (select 1 from object_metadata o where o.tenant_id = t.id and o.api_name = 'quote')`);
+      for (const t of missing) {
+        await this.db.withTenantTx(systemContext(t.id), (tx) => this.metadata.syncStandardObjects(tx, t.id)).catch((e: Error) => this.log.error(`commerce object sync failed for tenant ${t.id}: ${e.message}`));
+      }
+    } catch (e) {
+      this.log.error(`commerce object sync skipped: ${(e as Error).message}`);
+    }
   }
 
   /** Approval outcomes from S5 decide the quote. */

@@ -19,3 +19,7 @@ import './calendar/register';
 import './campaigns/register';
 import './email/register';
 import './settings-accounts/register';
+import './catalog/register';
+import './invoices/register';
+import './payments/register';
+import './quotes/register';

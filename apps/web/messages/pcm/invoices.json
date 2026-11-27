@@ -1,0 +1,92 @@
+{
+  "nav": "Invoices",
+  "title": "Invoices",
+  "empty": "You neva get any invoice.",
+  "draft": "Draft",
+  "creditNote": "Credit note",
+  "invoice": "Invoice",
+  "issued": "Invoice don issue",
+  "voided": "Invoice don cancel",
+  "creditCreated": "Credit note don create as draft",
+  "einvoiceDone": "E-invoice don submit",
+  "paymentRecorded": "Payment don enter",
+  "dueOn": "E don due {date}",
+  "voidConfirm": "You wan cancel this invoice? You no fit undo am.",
+  "payments": "Payments",
+  "noPayments": "Nobody don pay yet.",
+  "col": {
+    "number": "Number",
+    "status": "Status",
+    "due": "Due date",
+    "total": "Total",
+    "balance": "Wetin remain"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "ISSUED": "Dem don issue am",
+    "PARTIALLY_PAID": "Dem don pay small",
+    "PAID": "Dem don pay",
+    "VOID": "Dem don cancel am"
+  },
+  "paymentStatus": {
+    "SUCCEEDED": "E don work",
+    "PENDING": "E dey wait",
+    "FAILED": "E no work",
+    "REFUNDED": "Dem don refund"
+  },
+  "ageing": {
+    "CURRENT": "E neva reach due",
+    "D1_30": "1 to 30 days late",
+    "D31_60": "31 to 60 days late",
+    "D61_90": "61 to 90 days late",
+    "D90_PLUS": "Pass 90 days late"
+  },
+  "line": {
+    "item": "Item",
+    "qty": "Qty",
+    "unit": "Unit price",
+    "total": "Total"
+  },
+  "totals": {
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "wht": "Withholding tax",
+    "total": "Total",
+    "paid": "Wetin dem don pay",
+    "balance": "Wetin remain to pay"
+  },
+  "actions": {
+    "issue": "Issue invoice",
+    "paymentLink": "Payment link",
+    "creditNote": "Credit note",
+    "einvoice": "Submit e-invoice",
+    "void": "Cancel am"
+  },
+  "manual": {
+    "amount": "Money wey you receive ({currency})",
+    "record": "Record payment"
+  },
+  "einvoice": {
+    "title": "E-invoice",
+    "irn": "IRN {irn}"
+  },
+  "link": {
+    "title": "Payment link",
+    "description": "Make link wey your customer fit use pay online.",
+    "close": "Close",
+    "done": "E don do",
+    "create": "Create link",
+    "url": "Link",
+    "reference": "Reference {reference}",
+    "provider": "Payment provider",
+    "defaultProvider": "Use the default one",
+    "providers": {
+      "log": "Test (no real money)",
+      "paystack": "Paystack",
+      "flutterwave": "Flutterwave"
+    },
+    "amount": "Amount",
+    "amountHint": "Leave am empty make dem charge the full balance.",
+    "email": "Customer email"
+  }
+}

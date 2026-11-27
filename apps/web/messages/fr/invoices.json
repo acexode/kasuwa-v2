@@ -1,0 +1,92 @@
+{
+  "nav": "Factures",
+  "title": "Factures",
+  "empty": "Aucune facture pour le moment.",
+  "draft": "Brouillon",
+  "creditNote": "Avoir",
+  "invoice": "Facture",
+  "issued": "Facture émise",
+  "voided": "Facture annulée",
+  "creditCreated": "Avoir créé en brouillon",
+  "einvoiceDone": "Soumise à la facturation électronique",
+  "paymentRecorded": "Paiement enregistré",
+  "dueOn": "Échéance le {date}",
+  "voidConfirm": "Annuler cette facture ? Cette action est irréversible.",
+  "payments": "Paiements",
+  "noPayments": "Aucun paiement pour le moment.",
+  "col": {
+    "number": "Numéro",
+    "status": "Statut",
+    "due": "Échéance",
+    "total": "Total",
+    "balance": "Solde"
+  },
+  "status": {
+    "DRAFT": "Brouillon",
+    "ISSUED": "Émise",
+    "PARTIALLY_PAID": "Partiellement payée",
+    "PAID": "Payée",
+    "VOID": "Annulée"
+  },
+  "paymentStatus": {
+    "SUCCEEDED": "Réussi",
+    "PENDING": "En attente",
+    "FAILED": "Échoué",
+    "REFUNDED": "Remboursé"
+  },
+  "ageing": {
+    "CURRENT": "Non échu",
+    "D1_30": "1 à 30 jours de retard",
+    "D31_60": "31 à 60 jours de retard",
+    "D61_90": "61 à 90 jours de retard",
+    "D90_PLUS": "Plus de 90 jours de retard"
+  },
+  "line": {
+    "item": "Article",
+    "qty": "Qté",
+    "unit": "Prix unitaire",
+    "total": "Total"
+  },
+  "totals": {
+    "subtotal": "Sous-total",
+    "tax": "Taxe",
+    "wht": "Retenue à la source",
+    "total": "Total",
+    "paid": "Payé",
+    "balance": "Solde dû"
+  },
+  "actions": {
+    "issue": "Émettre la facture",
+    "paymentLink": "Lien de paiement",
+    "creditNote": "Avoir",
+    "einvoice": "Soumettre en e-facture",
+    "void": "Annuler"
+  },
+  "manual": {
+    "amount": "Montant reçu ({currency})",
+    "record": "Enregistrer le paiement"
+  },
+  "einvoice": {
+    "title": "E-facture",
+    "irn": "IRN {irn}"
+  },
+  "link": {
+    "title": "Lien de paiement",
+    "description": "Créez un lien que votre client peut utiliser pour payer en ligne.",
+    "close": "Fermer",
+    "done": "Terminé",
+    "create": "Créer le lien",
+    "url": "Lien",
+    "reference": "Référence {reference}",
+    "provider": "Prestataire de paiement",
+    "defaultProvider": "Utiliser celui par défaut",
+    "providers": {
+      "log": "Test (aucun vrai paiement)",
+      "paystack": "Paystack",
+      "flutterwave": "Flutterwave"
+    },
+    "amount": "Montant",
+    "amountHint": "Laissez vide pour facturer le solde complet.",
+    "email": "E-mail du client"
+  }
+}

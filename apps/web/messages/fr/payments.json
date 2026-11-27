@@ -1,0 +1,28 @@
+{
+  "nav": "Paiements",
+  "title": "Paiements",
+  "empty": "Aucun paiement pour le moment.",
+  "col": {
+    "reference": "Référence",
+    "provider": "Prestataire",
+    "status": "Statut",
+    "paidAt": "Payé le",
+    "amount": "Montant"
+  },
+  "status": {
+    "SUCCEEDED": "Réussi",
+    "PENDING": "En attente",
+    "FAILED": "Échoué",
+    "REFUNDED": "Remboursé"
+  },
+  "providers": {
+    "title": "Prestataires de paiement",
+    "hint": "Les clés sont chiffrées et ne sont plus jamais affichées. Faites pointer le webhook de chaque passerelle vers /api/v1/payments/webhooks/[prestataire]/[espace].",
+    "saved": "Prestataire enregistré",
+    "notConfigured": "non configuré",
+    "provider": "Prestataire",
+    "secret": "Clé secrète",
+    "publicKey": "Clé publique",
+    "save": "Enregistrer le prestataire"
+  }
+}

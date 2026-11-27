@@ -1,0 +1,63 @@
+{
+  "nav": "Quotes",
+  "title": "Quotes",
+  "empty": "No quotes yet.",
+  "draft": "Draft quote",
+  "new": {
+    "name": "Quote name",
+    "opportunity": "Opportunity",
+    "opportunityHint": "Pick one to copy its products and customer into the quote.",
+    "none": "No opportunity",
+    "create": "Create quote"
+  },
+  "col": {
+    "number": "Number",
+    "name": "Name",
+    "status": "Status",
+    "expiry": "Valid until",
+    "total": "Total"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "IN_REVIEW": "In review",
+    "APPROVED": "Approved",
+    "SENT": "Sent",
+    "ACCEPTED": "Accepted",
+    "REJECTED": "Rejected",
+    "EXPIRED": "Expired"
+  },
+  "saved": "Quote saved",
+  "sent": "Quote sent. Share the link below with your customer.",
+  "submitted": "Quote submitted",
+  "orderCreated": "Order created",
+  "validUntil": "Valid until {date}",
+  "fxLocked": "Exchange rate locked at 1 {from} = {rate} {to} on {date}.",
+  "inReview": "This quote is waiting for discount approval and cannot be edited.",
+  "line": {
+    "product": "Product",
+    "pickProduct": "Pick a product",
+    "quantity": "Quantity",
+    "discount": "Discount %",
+    "remove": "Remove",
+    "add": "Add line"
+  },
+  "totals": {
+    "subtotal": "Subtotal",
+    "discounts": "Discounts included",
+    "tax": "Tax",
+    "wht": "Withholding tax",
+    "total": "Total"
+  },
+  "discountNote": "Largest discount: {pct}%. Quotes above the approval threshold need sign-off before sending.",
+  "actions": {
+    "save": "Save lines",
+    "submit": "Submit",
+    "send": "Send to customer",
+    "revise": "New version",
+    "link": "Customer link",
+    "toOrder": "Create order"
+  },
+  "publicLink": "Customer link",
+  "downloadPdf": "Download PDF",
+  "taxInclusive": "Prices include tax"
+}

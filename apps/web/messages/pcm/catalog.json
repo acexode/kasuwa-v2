@@ -1,0 +1,81 @@
+{
+  "nav": "Catalog",
+  "title": "Product catalog",
+  "inactive": "No dey active",
+  "tabs": {
+    "products": "Products",
+    "books": "Price books",
+    "discounts": "Discounts",
+    "settings": "Tax and billing"
+  },
+  "products": {
+    "created": "Product don enter",
+    "name": "Name",
+    "sku": "SKU",
+    "price": "List price",
+    "taxCategory": "Tax type",
+    "add": "Add product",
+    "empty": "You neva add any product. Add your first one for up.",
+    "kind": "Kind"
+  },
+  "taxCategory": {
+    "STANDARD": "Normal tax",
+    "ZERO_RATED": "Zero tax",
+    "EXEMPT": "Dem no dey tax am"
+  },
+  "books": {
+    "entryAdded": "Price don enter",
+    "name": "Price book name",
+    "currency": "Currency",
+    "add": "Create price book",
+    "standard": "standard",
+    "entries": "Prices for {name}",
+    "product": "Product",
+    "pickProduct": "Pick product",
+    "addEntry": "Add price"
+  },
+  "discounts": {
+    "created": "Discount schedule don save",
+    "name": "Schedule name",
+    "mode": "Type",
+    "modes": {
+      "VOLUME": "Volume",
+      "SLAB": "Slab",
+      "RANGE": "Range"
+    },
+    "anyProduct": "Pick product",
+    "help": {
+      "VOLUME": "The tier wey carry the whole quantity go cut price for every unit.",
+      "SLAB": "Each tier dey cut price for only the units wey fall inside am.",
+      "RANGE": "Fixed discount as long as the quantity dey between the two limits."
+    },
+    "from": "From quantity",
+    "to": "To quantity",
+    "pct": "Discount %",
+    "removeTier": "Comot tier",
+    "addTier": "Add tier",
+    "save": "Save schedule"
+  },
+  "settings": {
+    "saved": "Settings don save",
+    "currency": "Default currency",
+    "taxInclusive": "Price don already include tax",
+    "terms": "Payment time (days)",
+    "validity": "How long quote go last (days)",
+    "threshold": "Discount approval limit (%)",
+    "thresholdHint": "Quote wey get pass this discount must get approval before you fit send am. Leave am empty if you no want limit.",
+    "save": "Save settings"
+  },
+  "lines": {
+    "saved": "Line items don save",
+    "title": "Products for this deal",
+    "product": "Product",
+    "pickProduct": "Pick product",
+    "quantity": "Quantity",
+    "discount": "Discount %",
+    "remove": "Comot",
+    "add": "Add line",
+    "override": "Type the amount yourself",
+    "save": "Save line items"
+  }
+}
