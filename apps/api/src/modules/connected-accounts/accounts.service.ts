@@ -10,7 +10,7 @@ import { OAuthService, type Capability, type OAuthProvider, type OAuthTokens } f
 
 export const OAUTH_SERVICE = Symbol('OAUTH_SERVICE');
 
-export type Provider = OAuthProvider | 'imap_smtp_caldav';
+export type Provider = OAuthProvider | 'imap_smtp_caldav' | 'inbound';
 
 export type AccountRow = {
   id: string;
@@ -151,7 +151,7 @@ export class AccountsService {
 
   /** Returns a valid access token, refreshing (and persisting) it when expiring within a minute. */
   async accessToken(ctx: RequestContext, a: AccountRow): Promise<string> {
-    if (a.provider === 'imap_smtp_caldav') throw new Error('IMAP accounts have no OAuth token');
+    if (a.provider === 'imap_smtp_caldav' || a.provider === 'inbound') throw new Error('This account has no OAuth token');
     if (!a.access_token_enc) throw new AuthError('Account has no access token');
     const fresh = !a.token_expires_at || new Date(a.token_expires_at).getTime() - Date.now() > 60_000;
     if (fresh) return this.box.decrypt(a.access_token_enc);

@@ -6,7 +6,7 @@ create table connected_account (
   tenant_id uuid not null references tenant(id) on delete cascade,
   -- null owner = tenant-scoped account (shared inbox, company-wide calendar)
   owner_member_id uuid references tenant_member(id) on delete cascade,
-  provider text not null check (provider in ('google', 'microsoft', 'imap_smtp_caldav')),
+  provider text not null check (provider in ('google', 'microsoft', 'imap_smtp_caldav', 'inbound')),
   handle text not null,
   display_name text,
   aliases text[] not null default '{}',
@@ -240,3 +240,12 @@ create table sending_domain (
   unique (tenant_id, domain)
 );
 select kasuwa_enable_tenant_rls('sending_domain');
+
+-- Shared inbox routing: inbound address -> channel. Global lookup (no FORCE RLS) because the SMTP
+-- listener and provider webhooks have no tenant context until the recipient is resolved.
+create table inbound_route (
+  address text primary key,
+  tenant_id uuid not null references tenant(id) on delete cascade,
+  channel_id uuid not null references message_channel(id) on delete cascade
+);
+select kasuwa_enable_tenant_rls('inbound_route', false, 'programme_id', false);

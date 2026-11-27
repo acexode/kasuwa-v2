@@ -4,6 +4,7 @@ import { row } from '../../src/core/db/db.service';
 import { createHarness, OAUTH_CFG, type TenantFixture } from '../support/harness';
 import { rfc822 } from '../support/fake-mail';
 import { OAuthService } from '../../src/modules/connected-accounts/oauth';
+import { AccountsService } from '../../src/modules/connected-accounts/accounts.service';
 import { GmailDriver } from '../../src/modules/messaging/sync/gmail.driver';
 import { GraphDriver } from '../../src/modules/messaging/sync/graph.driver';
 import { AuthError, ThrottleError } from '../../src/modules/messaging/sync/driver';
@@ -168,7 +169,6 @@ describe('OAuth flows and token refresh', () => {
       }],
     ]);
     const oauth = new OAuthService(OAUTH_CFG, fn);
-    const { AccountsService } = await import('../../src/modules/connected-accounts/accounts.service');
     const accounts = new AccountsService(h.db, h.box, oauth);
     const state = oauth.signState({ tenantId: t.tenantId, memberId: t.memberId, provider: 'google', capabilities: ['mail', 'calendar'], scope: 'user' });
     const view = await accounts.completeOAuth(() => t.ctx, 'code123', state);
@@ -188,7 +188,6 @@ describe('OAuth flows and token refresh', () => {
 
   it('marks the account auth-failed when the refresh token is revoked', async () => {
     const { fn } = fakeFetch([['POST', 'oauth2.googleapis.com/token', () => json({ error: 'invalid_grant' }, 400)]]);
-    const { AccountsService } = await import('../../src/modules/connected-accounts/accounts.service');
     const accounts = new AccountsService(h.db, h.box, new OAuthService(OAUTH_CFG, fn));
     const id = (await h.q(t, (tx) => row<{ id: string }>(tx, sql`select id from connected_account where provider = 'google' limit 1`)))!.id;
     const acct = (await accounts.get(t.ctx, id))!;
