@@ -1,3 +1,5 @@
+/// <reference types="node" />
+// Node types only here: the test reads the generated CSS from disk, but @kasuwa/ui is a browser package.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
