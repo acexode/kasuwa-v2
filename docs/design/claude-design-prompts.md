@@ -624,6 +624,91 @@ AVOID
 
 ---
 
+## Prompt 7b: Ask AI side panel (add-on to Prompts 6 and 7)
+
+```
+Kasuwa project. Using the Relay family system and the record index (Prompt 6) and record page (Prompt 7) you have designed, add the "Ask AI" side panel. It was missed in those prompts. Update the Prompt 6 and Prompt 7 screens to include its entry point, and design the panel itself.
+
+ENTRY POINT
+- In the page header of every record index and record page, an icon button sits immediately to the right of the primary "+ New …" button: a chat-bubble-with-sparkle glyph, 34px square, the secondary button style, tooltip "Ask AI (G then A)".
+- When the panel is open the button shows its pressed state.
+- The same panel opens from the command menu ("Ask AI") and with the shortcut G then A.
+
+PANEL
+- A 420px panel attached to the right edge, docked by default: the page content narrows, and the panel does not cover the table.
+- On screens narrower than 1280px it overlays instead, with Relay's overlay shadow. It must coexist with the record side panel (Prompt 7): opening one replaces the other, with a back arrow to return.
+- Header: the sparkle glyph, the title "Ask AI", and three icon buttons: New chat (pencil), Open full page (expand) and Close.
+
+CONTEXT
+The panel always knows where the user is, and shows it as a removable chip above the composer:
+- "Looking at: Opportunities · My open deals (24)" on an index view.
+- "Looking at: Adebayo & Sons Distribution" on a record page.
+- "Looking at: 12 selected deals" when rows are selected.
+
+EMPTY STATE
+A heading, "What can I help you with?", followed by 3–4 suggestion rows that depend on that context. Each has an icon and a short verb phrase.
+- Index view:
+  - Summarise this view
+  - Filter this view (for example "Show deals closing this month over ₦5m")
+  - Create a record
+  - Find duplicates
+- Record page:
+  - Summarise this account
+  - Draft a WhatsApp follow-up
+  - What changed this week?
+  - Create a task
+- Selection:
+  - Summarise these 12
+  - Update them in bulk
+Clicking a suggestion sends it.
+
+CONVERSATION
+- The user's messages are right-aligned blocks on the jade tint, and the AI's are left-aligned on white. Neither has candy bubbles.
+- AI answers can contain record chips, small Relay-style tables, and action cards with "Apply":
+  - "Apply filter" changes the current view in place, with an Undo toast.
+  - "Create 3 tasks" shows a preview list first.
+  - Anything that writes data shows a confirmation with a diff before it runs.
+- Show tool activity as quiet one-line steps ("Searched 340 opportunities", "Read Adebayo & Sons"), collapsible.
+- Streaming text has a subtle cursor. A Stop button replaces Send while the answer streams.
+
+COMPOSER
+- A multi-line input with the placeholder "Ask, search or make anything…".
+- Below it, a row with:
+  - "+" to attach a file or a record
+  - "@" mention for records and skills
+  - a microphone for voice input (hidden when the browser has no speech support)
+  - a small context-usage meter
+  - the Send button (jade, disabled when empty)
+- Enter sends. Shift+Enter adds a new line.
+
+STATES TO DESIGN
+- No AI provider configured. An admin sees an inline champagne banner, "AI isn't set up for this workspace", with "Set up in Settings › AI". A non-admin sees "Ask your admin to turn on AI".
+- AI credits used up, with the Naira usage shown.
+- A network error, with Retry.
+- Thinking and streaming.
+- A long conversation, with the composer stuck to the bottom.
+
+CONVERSATION HISTORY
+In the full-page view (/ai), a left list of past chats grouped by Today, Yesterday and Earlier, with a search field.
+
+DELIVERABLES
+- The Opportunities index (Prompt 6) with the panel docked, in its empty state, with the view context and suggestions.
+- The same with an answer containing an "Apply filter" action card, and the view filtered behind it.
+- The Adebayo & Sons account page (Prompt 7) with the panel showing a record summary and a "Create task" confirmation.
+- The no-provider state for an admin.
+- The overlay mode at 1024px.
+- Dark theme for one of the above.
+- The updated page headers of Prompts 6 and 7, showing the new button next to "+ New …".
+
+AVOID
+- A floating chat bubble in a corner.
+- A purple or gradient AI colour. AI is marked only by the sparkle glyph and the jade tint.
+- Robot avatars.
+- A panel that covers the table it is talking about.
+```
+
+---
+
 ## Prompt 8: Conversations and the agent workspace
 
 ```
@@ -806,7 +891,7 @@ Kasuwa project. Using the design language and prior patterns, design the automat
 3. APPROVALS: approval requests live in My work. An approval row shows the requester, the record, the reason ("Discount 22% exceeds 15% limit") and Approve or Reject with a comment. The approval process editor is a ruled step list.
 4. BLUEPRINTS: a stage-transition designer: stages as columns, allowed transitions as connectors, and per transition the required fields, checklist and approver. It shows how the record page's stage line enforces it.
 5. AI ASSISTANT
-- A right-hand panel (420px) available everywhere, marked by a single AI sparkle glyph and the jade tint, never a separate AI colour.
+- A right-hand panel (420px) available everywhere, marked by a single AI sparkle glyph and the jade tint, never a separate AI colour. Reuse the panel already designed in Prompt 7b: the same entry button, context chip, suggestions, action cards and states. Here, show how it behaves inside the workflow builder and on dashboards.
 - It is context-aware: a chip shows "Looking at: Adebayo & Sons". Suggested prompts relate to the context. Answers include record chips, small tables and "Apply" actions (for example "Create 3 follow-up tasks"), which show a confirmation diff before writing.
 - A cost and usage line in Naira shows in the footer for admins.
 - The full-page AI view (/ai) holds conversation history in a left list.
