@@ -266,5 +266,26 @@ Rename the pinned rail item's label to "Conversations" (W10-N has already done t
 
 Call mode is UI only. Telephony events come through the existing telephony module, and the dialler itself is out of scope.
 
+### W10-F2: the rest of Sales and Marketing
+W10-F built the chart tokens, the pipeline board, payments, the forecast and the marketing page frame. W10-Q is now polishing the pipeline, payments and forecast pages, so leave those three alone. W10-F2 builds the remaining pages:
+- **Sales:**
+  - quote builder (edit view, and preview beside the editor);
+  - quote PDF (QT-0431);
+  - e-sign signer on mobile (the internal and record side here; the public signer page is W10-J's);
+  - invoice record with payment link;
+  - mobile send-a-quote.
+- **Marketing:**
+  - the full segment builder (reachability by channel, sample contacts, used by);
+  - journey edit and live counts, in light and dark;
+  - broadcast composer with consent and cost;
+  - broadcast results;
+  - form builder with live preview;
+  - A/B test result;
+  - attribution by channel and campaign.
+
+Use the chart tokens (`--k-chart-*`, `--k-seq-*`, `--k-div-*`).
+
+**Owns:** `features/{quotes,invoices,esign,segments,sequences,forms,campaigns,marketing}/**`, excluding `features/marketing/chrome.tsx` unless a design needs a change there.
+
 ### W10-F to W10-K
 The orchestrator will add any extra detail when each one starts. Until then, the table above sets their scope.
