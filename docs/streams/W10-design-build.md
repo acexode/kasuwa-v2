@@ -23,7 +23,10 @@ Prompts 12–18 (automation, insights, settings, onboarding, external surfaces, 
 
 ## Shared rules (all of CLAUDE.md applies)
 - **Restyle, don't rebuild.** The behaviour, data flow, API calls and tests of existing features stay. Change the markup and styling to match the design. Where a design shows something the app doesn't do, build it only if it is UI-only and small. Otherwise list it as a gap in your report.
-- **The design is the reference for layout, spacing, type and colour.** Use the sample data in the designs only as fixtures; never ship it.
+- **Match the design exactly.** The stakeholder checks screens against the designs, so "close enough" gets sent back. Copy each value from the markup: sizes, spacing, radii, font sizes and weights, colours (as tokens), borders, which elements exist and their order. Before you mark a screen done, compare it against `_template_markup.html` element by element.
+  - **Don't add anything the design doesn't show.** One example: the sidebar search once had two bright "Ctrl" and "K" keys where the design shows one quiet "⌘K" chip.
+  - **Icons:** use the Kasuwa icon set in `@kasuwa/ui` (W10-I), which is drawn from the designs. Never substitute a lucide icon where the design shows its own.
+  - Use the sample data in the designs only as fixtures. Never ship it.
 - **Licence:** read Twenty (`../twenty`) only for behaviour. Never open a file whose first line contains `@license Enterprise`.
 - **Web:** use `@kasuwa/ui` components and tokens only. Every new string goes through i18n in `en`, `fr` and `pcm`. Light and dark must both work. Respect `data-density`. Each page stays under 300 KB.
 - **Tests:** update the component tests the restyle breaks, and test the new behaviour.
@@ -167,6 +170,25 @@ Existing customised layouts must still render.
    - the "Ask your admin" button for non-admins and the credits usage bar with its reset date, if the `/ai/status` data allows it;
    - the new-chat button in the panel header;
    - Esc stops generation.
+
+## W10-I: The Kasuwa icon set, taken from the designs
+The designs draw their own icons as inline `<svg>` elements: 212 distinct ones across the families, mostly 24×24 stroke icons. The app uses lucide in about 100 files, so its icons don't match.
+
+**Owns:**
+- `packages/ui/src/icons/**` (new) and `packages/ui/src/components/icon-map.ts`;
+- the icon imports in every file, but only the import lines and the icon element. Don't change layout or logic.
+
+**Exception:** `features/record-page/**`, `features/activities/**`, `features/ai/**` and `shell/side-panel-host.tsx` belong to W10-D2 while it runs. Leave them alone and list their swaps in your report.
+
+1. **Extract** every distinct design SVG from `C:\dev\ideas\kasuwa-design-src\**\_template_markup.html` with a script.
+   - Name each one from its context: the label next to it, its `aria-label`, or the nav item or button text.
+   - Where the same meaning is drawn two ways, choose the most-used drawing.
+   - Write a contact sheet, a generated HTML grid of icon, name and source page, to the scratchpad. Use it to check the names.
+2. **Build `packages/ui/src/icons/`.** Each icon is a React component with the props `size` (default 16), `strokeWidth`, `className`, `aria-hidden` and `aria-label`. It keeps the design's viewBox, stroke width and linecaps, and uses `currentColor`. Generate the components from the extracted SVGs with a script kept in `packages/ui/scripts/`, so new designs (Prompts 12–18) can be added later.
+3. **Icon map.** `ICON_MAP` and `getIcon` return the Kasuwa icons. Keep every existing name, because object and nav metadata store these names. Point each name at the design icon that means the same thing.
+4. **Replace lucide app-wide.** Swap every lucide icon that has a design counterpart. Where the design has no counterpart, keep lucide and list it in your report.
+5. **Nav icons.** Each sidebar item must show the exact icon that `app-shell` shows for it. For example, Accounts is the building drawn `M4 21V5l8-3 8 3v16M9 21v-5h6v5`. Check every item in the Chidinma, Tunde and Emeka shells.
+6. **Tests.** Every `ICON_MAP` name resolves. A snapshot test checks that the nav items use the design paths.
 
 ## W10-E and W10-F
 W10-E covers Conversations and Service desk. W10-F covers Sales and Marketing. Each starts after W10-C and W10-D merge, and the orchestrator will add its scope then.
