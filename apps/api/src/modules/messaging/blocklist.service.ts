@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { DbService, row, rows } from '../../core/db/db.service';
 import type { RequestContext } from '../../core/request-context/request-context';
-import { emailDomain, normalizeEmail } from '../mail-common/addresses';
+import { normalizeEmail } from '../mail-common/addresses';
 import { isBlocked, type BlockEntry } from './import-filters';
 
 export type BlocklistEntry = { id: string; memberId: string | null; kind: 'email' | 'domain'; value: string };

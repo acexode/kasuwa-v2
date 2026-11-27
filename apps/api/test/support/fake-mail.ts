@@ -88,7 +88,7 @@ export class FakeImapServer {
       if (cmd === 'LSUB') return ok();
       if (cmd === 'LIST') {
         if (rest[1] === '') {
-          send('* LIST (\Noselect) "/" ""');
+          send('* LIST (\\Noselect) "/" ""');
           return ok();
         }
         for (const b of this.boxes.values()) send(`* LIST (\\HasNoChildren${b.specialUse ? ' ' + b.specialUse : ''}) "/" "${b.name}"`);
@@ -135,7 +135,10 @@ export class FakeImapServer {
           const mode = (rest[2] ?? '').toUpperCase();
           const flags = (rest[3] ?? '').replace(/[()]/g, '').split(/\s+/).filter(Boolean);
           for (const m of range(rest[1]!, b)) {
-            for (const f of flags) (mode.startsWith('-') ? m.flags.delete(f) : m.flags.add(f));
+            for (const f of flags) {
+              if (mode.startsWith('-')) m.flags.delete(f);
+              else m.flags.add(f);
+            }
             send(`* ${b.messages.indexOf(m) + 1} FETCH (UID ${m.uid} FLAGS (${[...m.flags].join(' ')}))`);
           }
           return ok();

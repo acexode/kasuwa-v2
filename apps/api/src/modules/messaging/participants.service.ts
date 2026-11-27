@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { row, rows, type Tx } from '../../core/db/db.service';
-import { companyNameFromDomain, emailDomain, isPersonalDomain, normalizeEmail, registrableDomain, splitDisplayName } from '../mail-common/addresses';
+import { companyNameFromDomain, isPersonalDomain, normalizeEmail, registrableDomain, splitDisplayName } from '../mail-common/addresses';
 import { json, inList } from '../mail-common/sql';
 import type { Address } from './parse';
 

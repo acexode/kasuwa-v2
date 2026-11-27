@@ -198,7 +198,10 @@ export class CampaignsService {
           sql`select id, email, person_id, merge_data from campaign_delivery where campaign_id = ${c.id} and status = 'queued' order by email limit ${c.throttle_per_minute} for update skip locked`,
         ),
       );
-      for (const d of batch) (await this.sendOne(ctx, c, d)) ? sent++ : failed++;
+      for (const d of batch) {
+        if (await this.sendOne(ctx, c, d)) sent++;
+        else failed++;
+      }
       const left = await this.db.withTenantTx(ctx, async (tx) => (await row<{ n: number }>(tx, sql`select count(*)::int n from campaign_delivery where campaign_id = ${c.id} and status = 'queued'`))!.n);
       if (left === 0) {
         completed++;
