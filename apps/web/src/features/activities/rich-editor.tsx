@@ -57,11 +57,15 @@ function SuggestionPopup({ state }: { state: PopupState }) {
   return (
     <ul role="listbox" style={{ position: 'fixed', top, left }} className="z-popover max-h-60 w-56 overflow-y-auto rounded border border-border bg-surface p-1 shadow-lg">
       {state.items.map((it, i) => (
-        <li key={it.key} role="option" aria-selected={i === state.index}>
-          <button type="button" onMouseDown={(e) => { e.preventDefault(); it.run(); }} className={cn('flex w-full items-center justify-between rounded px-2 py-1 text-left text-sm', i === state.index && 'bg-surface-active')}>
-            <span>{it.label}</span>
-            {it.hint && <span className="text-xs text-fg-subtle">{it.hint}</span>}
-          </button>
+        <li
+          key={it.key}
+          role="option"
+          aria-selected={i === state.index}
+          onMouseDown={(e) => { e.preventDefault(); it.run(); }}
+          className={cn('flex cursor-pointer items-center justify-between rounded px-2 py-1 text-left text-sm', i === state.index && 'bg-surface-active')}
+        >
+          <span>{it.label}</span>
+          {it.hint && <span className="text-xs text-fg-subtle">{it.hint}</span>}
         </li>
       ))}
     </ul>
@@ -134,10 +138,10 @@ export function RichEditor({ value, onChange, editable = true, placeholder, aria
         char: '@',
         pluginKey: new PluginKey('kasuwa-mention'),
         // Configuring `suggestion` replaces the extension's default object, so the insert command must be supplied here.
-        command: ({ editor, range, props }: { editor: Editor; range: { from: number; to: number }; props: { id: string; label: string } }) => {
+        command: ({ editor, range, props }: { editor: Editor; range: { from: number; to: number }; props: { id: string | null; label?: string | null } }) => {
           const after = editor.view.state.selection.$to.nodeAfter;
           const end = after?.text?.startsWith(' ') ? range.to + 1 : range.to;
-          editor.chain().focus().insertContentAt({ from: range.from, to: end }, [{ type: 'mention', attrs: { id: props.id, label: props.label } }, { type: 'text', text: ' ' }]).run();
+          editor.chain().focus().insertContentAt({ from: range.from, to: end }, [{ type: 'mention', attrs: { id: props.id, label: props.label ?? '' } }, { type: 'text', text: ' ' }]).run();
         },
         items: async ({ query }: { query: string }) => (await searchMembersFn(query).catch(() => [])) as unknown[],
         // The suggestion lifecycle is generic over item type; ours is driven through `toItems`, so the loose cast is safe.

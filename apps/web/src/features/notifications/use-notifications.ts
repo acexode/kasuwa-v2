@@ -25,7 +25,7 @@ function useInvalidating<T>(fn: (v: T) => Promise<unknown>) {
 }
 
 export const useMarkRead = () => useInvalidating((ids: string[]) => api.post('/notifications/read', { ids }));
-export const useMarkAllRead = () => useInvalidating((_: void) => api.post('/notifications/read-all'));
+export const useMarkAllRead = () => useInvalidating(() => api.post('/notifications/read-all'));
 
 export function usePreferences() {
   return useQuery({

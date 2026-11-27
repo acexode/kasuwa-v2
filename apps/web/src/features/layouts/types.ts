@@ -75,7 +75,11 @@ export function toInput(l: Layout): LayoutInput {
     name: l.name, type: l.type, objectId: l.objectId, recordTypeId: l.recordTypeId, roleIds: l.roleIds, programmeIds: l.programmeIds,
     tabs: l.tabs.map((t, ti) => ({
       title: t.title, icon: t.icon, layoutMode: t.layoutMode, position: ti,
-      widgets: t.widgets.map(({ id: _id, ...w }, wi) => ({ ...w, position: wi })),
+      widgets: t.widgets.map((w, wi) => {
+        const copy: Partial<LayoutWidget> = { ...w, position: wi };
+        delete copy.id;
+        return copy as Omit<LayoutWidget, 'id'>;
+      }),
     })),
   };
 }

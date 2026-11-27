@@ -122,7 +122,10 @@ export class NotesService {
   }
 
   async remove(ctx: RequestContext, id: string): Promise<void> {
-    await this.dbs.withTenantTx(ctx, (tx) => tx.execute(sql`update note set deleted_at = now() where id = ${id} and deleted_at is null`));
+    await this.dbs.withTenantTx(ctx, async (tx) => {
+      const r = await row(tx, sql`update note set deleted_at = now() where id = ${id} and deleted_at is null returning id`);
+      if (!r) throw new NotFoundException('Note not found');
+    });
   }
 
   /** Search across rich-text plain text (feeds S3's search index later). */

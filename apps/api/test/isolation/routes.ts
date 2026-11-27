@@ -54,6 +54,17 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'create field on victim object', method: 'post', path: (fx) => `/metadata/objects/${fx.victim.objectId}/fields`, body: () => ({ apiName: 'evil', label: 'Evil', type: 'TEXT' }), skip: ['otherProgramme'] },
   { name: 'PATCH field metadata', method: 'patch', path: (fx) => `/metadata/fields/${fx.victim.fieldId}`, body: () => ({ label: 'Hijack' }), skip: ['otherProgramme'] },
   { name: 'DELETE field metadata', method: 'delete', path: (fx) => `/metadata/fields/${fx.victim.fieldId}`, skip: ['otherProgramme'] },
+  // ---- S4: activities, timeline, layouts, navigation, notifications (all member- or tenant-scoped lists)
+  { name: 'S4 notes of victim company', method: 'get', path: (fx) => `/notes?object=company&id=${fx.victim.companyId}`, list: true },
+  { name: 'S4 tasks of victim company', method: 'get', path: (fx) => `/tasks?object=company&id=${fx.victim.companyId}`, list: true },
+  { name: 'S4 comments of victim company', method: 'get', path: (fx) => `/comments?object=company&id=${fx.victim.companyId}`, list: true },
+  { name: 'S4 files of victim company', method: 'get', path: (fx) => `/files?object=company&id=${fx.victim.companyId}`, list: true },
+  { name: 'S4 timeline of victim company', method: 'get', path: (fx) => `/timeline?object=company&id=${fx.victim.companyId}`, list: true },
+  { name: 'S4 GET victim note', method: 'get', path: (fx) => `/notes/${fx.victim.noteId}` },
+  { name: 'S4 DELETE victim note', method: 'delete', path: (fx) => `/notes/${fx.victim.noteId}` },
+  { name: 'S4 list layouts', method: 'get', path: () => '/layouts', list: true, skip: ['otherProgramme'] },
+  { name: 'S4 navigation', method: 'get', path: () => '/navigation', list: true, skip: ['otherProgramme'] },
+  { name: 'S4 notifications', method: 'get', path: () => '/notifications', list: true, skip: ['otherProgramme'] },
   // ---- tenancy
   { name: 'list programmes', method: 'get', path: () => '/programmes', list: true, skip: [] },
 ];

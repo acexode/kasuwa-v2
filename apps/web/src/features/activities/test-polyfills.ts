@@ -8,4 +8,4 @@ if (typeof Range !== 'undefined') {
 }
 if (typeof Element !== 'undefined') Element.prototype.getClientRects ??= rects;
 if (typeof document !== 'undefined') document.elementFromPoint ??= () => null;
-Text.prototype.getClientRects ??= rects as never;
+(Text.prototype as unknown as { getClientRects?: () => DOMRectList }).getClientRects ??= rects;

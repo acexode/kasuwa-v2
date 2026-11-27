@@ -168,7 +168,10 @@ export class TasksService {
   }
 
   async remove(ctx: RequestContext, id: string): Promise<void> {
-    await this.dbs.withTenantTx(ctx, (tx) => tx.execute(sql`update task set deleted_at = now() where id = ${id} and deleted_at is null`));
+    await this.dbs.withTenantTx(ctx, async (tx) => {
+      const r = await row(tx, sql`update task set deleted_at = now() where id = ${id} and deleted_at is null returning id`);
+      if (!r) throw new NotFoundException('Task not found');
+    });
   }
 
   /**

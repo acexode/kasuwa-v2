@@ -116,8 +116,6 @@ describe('RichEditor', () => {
     const { editor, onChange } = await mount();
     act(() => void editor.chain().focus().insertContent('/bull').run());
     await userEvent.click(await screen.findByRole('option', { name: /Bullet list/ }));
-    await new Promise((r) => setTimeout(r, 200));
-    console.log('DBG2', lastDoc(onChange), editor.getHTML());
     await waitFor(() => expect(lastDoc(onChange)).toContain('bulletList'));
     expect(lastDoc(onChange)).not.toContain('/bull');
   });
