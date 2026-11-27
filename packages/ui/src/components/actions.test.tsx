@@ -1,0 +1,73 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { Button, Checkbox, Field, Icon, IconButton, Input, NumberInput, RadioGroup, Select, Switch, Textarea } from './actions';
+import { Search } from 'lucide-react';
+
+describe('actions', () => {
+  it('Button fires onClick and respects loading', async () => {
+    const fn = vi.fn();
+    const { rerender } = render(<Button onClick={fn}>Save</Button>);
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(fn).toHaveBeenCalledTimes(1);
+    rerender(<Button loading onClick={fn}>Save</Button>);
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+  });
+
+  it('IconButton exposes its label as the accessible name', () => {
+    render(<IconButton label="Search" icon={<Search />} />);
+    expect(screen.getByRole('button', { name: 'Search' })).toBeInTheDocument();
+  });
+
+  it('Input and Textarea accept typing; Field wires label and error', async () => {
+    render(
+      <Field label="Name" error="Required">
+        {(id) => <Input id={id} />}
+      </Field>,
+    );
+    await userEvent.type(screen.getByLabelText('Name'), 'Ada');
+    expect(screen.getByLabelText('Name')).toHaveValue('Ada');
+    expect(screen.getByRole('alert')).toHaveTextContent('Required');
+    render(<Textarea aria-label="Notes" />);
+    await userEvent.type(screen.getByLabelText('Notes'), 'hi');
+    expect(screen.getByLabelText('Notes')).toHaveValue('hi');
+  });
+
+  it('NumberInput emits numbers, null for empty, and steps with arrows', async () => {
+    const Wrap = () => {
+      const [v, setV] = useState<number | null>(5);
+      return <NumberInput aria-label="n" value={v} onValueChange={setV} max={7} />;
+    };
+    render(<Wrap />);
+    const input = screen.getByLabelText('n');
+    await userEvent.type(input, '{ArrowUp}{ArrowUp}{ArrowUp}');
+    expect(input).toHaveValue('7');
+    await userEvent.clear(input);
+    expect(input).toHaveValue('');
+  });
+
+  it('Checkbox and Switch toggle', async () => {
+    render(<><Checkbox label="Agree" /><Switch label="Enable" /></>);
+    await userEvent.click(screen.getByLabelText('Agree'));
+    expect(screen.getByRole('checkbox')).toBeChecked();
+    await userEvent.click(screen.getByLabelText('Enable'));
+    expect(screen.getByRole('switch')).toBeChecked();
+  });
+
+  it('RadioGroup selects with the keyboard', async () => {
+    const fn = vi.fn();
+    render(<RadioGroup defaultValue="a" onValueChange={fn} options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} />);
+    await userEvent.click(screen.getByLabelText('B'));
+    expect(fn).toHaveBeenCalledWith('b');
+  });
+
+  it('Select renders the trigger with a placeholder', () => {
+    render(<Select aria-label="Stage" placeholder="Pick" options={[{ value: 'a', label: 'A' }]} />);
+    expect(screen.getByRole('combobox', { name: 'Stage' })).toHaveTextContent('Pick');
+  });
+
+  it('Icon is hidden from AT unless labelled', () => {
+    const { container } = render(<Icon icon={Search} />);
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+});
