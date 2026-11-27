@@ -284,7 +284,7 @@ export class CallsService {
     this.permissions.assertFlag(ctx, 'TELEPHONY_ADMIN');
     await this.db.withTenantTx(ctx, async (tx) => {
       if (memberId && !(await row(tx, sql`select 1 from tenant_member where id = ${memberId}`))) throw notFound('Member not found');
-      await tx.execute(sql`insert into telephony_agent (tenant_id, provider, external_agent_id, member_id) values (${ctx.tenantId}, ${provider}, ${externalAgentId}, ${memberId})
+      await tx.execute(sql`insert into telephony_agent (tenant_id, provider, external_agent_id, member_id, since) values (${ctx.tenantId}, ${provider}, ${externalAgentId}, ${memberId}, to_timestamp(0))
         on conflict (tenant_id, provider, external_agent_id) do update set member_id = excluded.member_id`);
     });
     return { provider, externalAgentId, memberId };
