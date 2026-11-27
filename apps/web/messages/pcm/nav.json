@@ -1,8 +1,9 @@
 {
-  "home": "Home",
+  "home": "Today",
   "settings": "Settings",
   "sections": {
     "objects": "Di things wey you dey manage",
     "workspace": "Workspace"
-  }
+  },
+  "myWork": "My work"
 }
