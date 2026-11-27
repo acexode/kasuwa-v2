@@ -1,0 +1,10 @@
+{
+  "breadcrumb": "Breadcrumb",
+  "newRecord": "New",
+  "loadError": "Could not load records",
+  "unknownObject": "No object called \"{object}\"",
+  "empty": "No {object} yet",
+  "emptyHint": "Records you create will show up here.",
+  "fields": "Fields",
+  "edit": "Edit"
+}
