@@ -4,4 +4,6 @@
  * A register module calls registerNavItem / registerCommand / registerSidePanelPage / registerSearchProvider at import time.
  */
 import './_example/register';
+import './ai/register';
 import './objects/register';
+import './settings/ai/register';

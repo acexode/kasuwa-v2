@@ -1,0 +1,8 @@
+{
+  "title": "Allow {client} to use Kasuwa?",
+  "body": "It will be able to search and change records on your behalf, with exactly your permissions. You can revoke access at any time.",
+  "workspace": "Workspace",
+  "allow": "Allow",
+  "deny": "Deny",
+  "signIn": "Sign in to Kasuwa first, then open the connection link again."
+}
