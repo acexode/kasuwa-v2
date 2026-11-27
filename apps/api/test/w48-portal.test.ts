@@ -86,17 +86,18 @@ describe('portal admin', () => {
   });
 
   it('custom domain: TXT verification publishes the route', async () => {
+    const host = `corp-${Date.now()}.example.com`;
     const p = await makePortal(app, admin, 'customer');
-    const set = await A.raw('put', `/portals/${p.portalId}/domain`).send({ host: 'Support.Example-Corp.com' });
+    const set = await A.raw('put', `/portals/${p.portalId}/domain`).send({ host: `Support.${host}` });
     expect(set.status).toBe(200);
-    expect(set.body.data.customDomain).toBe('support.example-corp.com');
+    expect(set.body.data.customDomain).toBe(`support.${host}`);
     expect(set.body.data.domainVerification.recordType).toBe('TXT');
     internals(app.get(PortalService)).dns = async () => [];
     expect((await A.post(`/portals/${p.portalId}/domain/verify`)).status).toBe(422);
-    expect((await http().get('/api/v1/portal/public/resolve').query({ host: 'support.example-corp.com' })).status).toBe(404);
+    expect((await http().get('/api/v1/portal/public/resolve').query({ host: `support.${host}` })).status).toBe(404);
     internals(app.get(PortalService)).dns = async () => [set.body.data.domainVerification.recordValue];
     expect((await A.post(`/portals/${p.portalId}/domain/verify`)).body.data.domainStatus).toBe('verified');
-    const r = await http().get('/api/v1/portal/public/resolve').query({ host: 'support.example-corp.com' });
+    const r = await http().get('/api/v1/portal/public/resolve').query({ host: `support.${host}` });
     expect(r.body.data).toEqual({ tenantSlug: admin.slug, portalSlug: p.slug });
   });
 });

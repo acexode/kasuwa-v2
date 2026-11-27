@@ -186,7 +186,7 @@ export class PortalService {
     const cur = await this.t(ctx, (tx) => row<PortalRow & { tenant_slug: string }>(tx, sql`select p.*, (select slug from tenant where id = p.tenant_id) as tenant_slug from portal p where id = ${id}`));
     if (!cur) throw notFound('Portal not found');
     if (!cur.custom_domain || !cur.domain_token) throw unprocessable('Set a custom domain first');
-    let records: string[] = [];
+    let records: string[];
     try {
       records = await this.dns(`_kasuwa-portal.${cur.custom_domain}`);
     } catch {

@@ -1,4 +1,6 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { sql } from 'drizzle-orm';
+import { DbService } from '../../src/core/db/db.service';
 import { addMember, addProgramme, api, signup, type TestTenant } from '../helpers/app';
 
 type Client = ReturnType<typeof api>;
@@ -49,6 +51,7 @@ export async function buildFixture(app: NestExpressApplication): Promise<Isolati
   void others;
 
   // W4-8: portals, partners, community and chat integrations
+  await app.get(DbService).ownerDb.execute(sql`delete from chatops_team_route where external_team_id = 'T-VICTIM'`);
   const portal = await a1.post('/portals', { kind: 'partner', name: 'Victim portal', slug: 'victim-portal' });
   const partner = await a1.post('/records/partner', { name: 'Victim partner' });
   const deal = await a1.post('/records/dealRegistration', { name: 'Victim deal', partnerId: partner.body.data.id, customerName: 'Victim customer' });

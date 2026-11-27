@@ -213,7 +213,7 @@ export function PortalApp({ tenant, portal, path }: { tenant: string; portal: st
   if (first === 'community') page = <CommunityPortal path={path.slice(1)} />;
   else if (kind === 'customer') page = <CustomerPortal path={path} />;
   else if (kind === 'partner') page = <PartnerPortal path={path} />;
-  else page = <BpoPortal path={path} />;
+  else page = <BpoPortal />;
 
   return (
     <PortalContext.Provider value={ctx}>

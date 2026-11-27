@@ -21,7 +21,7 @@ let ua: string; // partner A rep (admin role)
 let ub: string; // partner B rep
 const put = (token: string, path: string, body: object) => request(app.getHttpServer()).put(`/api/v1${path}`).set('Authorization', `Bearer ${token}`).send(body);
 
-async function mkPartner(name: string, tier = 'GOLD', extra = ''): Promise<string> {
+async function mkPartner(name: string, tier = 'GOLD'): Promise<string> {
   return (await dbs.withTenantTx(systemContext(admin.tenantId), (tx) => row<{ id: string }>(tx, sql`insert into partner (tenant_id, name, tier) values (${admin.tenantId}, ${name}, ${tier}) returning id`)))!.id;
 }
 

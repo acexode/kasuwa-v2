@@ -107,7 +107,7 @@ function SimpleList<T extends { id: string }>({ programme, section, enabled, ren
   return <Section q={q} empty={(d) => !d.length}>{(d) => <ul className="flex flex-col gap-2">{d.map((r) => <li key={r.id}><Card>{render(r)}</Card></li>)}</ul>}</Section>;
 }
 
-export function BpoPortal(_props: { path: string[] }) {
+export function BpoPortal() {
   const t = useTranslations('portal.bpo');
   const p = usePortal();
   const progs = useQuery({ queryKey: ['portal', p.tenant, p.portal, 'bpo', 'programmes'], queryFn: () => p.get<{ data: Programme[] }>('/portal/bpo/programmes') });

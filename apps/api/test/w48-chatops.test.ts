@@ -34,6 +34,8 @@ beforeAll(async () => {
   app = await startApp();
   dbs = app.get(DbService);
   chat = app.get(ChatOpsService);
+  // routing rows are global and survive between runs of this suite
+  await dbs.ownerDb.execute(sql`delete from chatops_team_route where external_team_id in ('T-LOG', 'T-TEMP', 'T-SLACK', 'az-tenant-1')`);
   chat.http = (async (url, init) => { calls.push({ url, ...init }); return { status: 200, json: async () => (url.includes('oauth.v2.access') ? { ok: true, access_token: 'xoxb-secret-token', scope: 'chat:write', team: { id: 'T-SLACK', name: 'Acme Slack' } } : { ok: true, ts: '111.222', channel: 'C1' }) }; }) as ChatHttp;
   admin = await signup(app);
   other = await signup(app);
