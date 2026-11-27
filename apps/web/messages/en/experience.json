@@ -1,0 +1,47 @@
+{
+  "title": "Experience",
+  "saved": "Preference saved",
+  "appearance": {
+    "title": "Appearance",
+    "hint": "How Kasuwa looks on this device and every other you sign in on.",
+    "theme": "Theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "density": "Density",
+    "densityHint": "Compact fits more on screen.",
+    "densities": {
+      "comfortable": "Comfortable",
+      "compact": "Compact"
+    }
+  },
+  "language": {
+    "title": "Language and region",
+    "language": "Language",
+    "timeZone": "Time zone",
+    "timeZoneHint": "Dates and times use {zone}.",
+    "device": "Same as this device"
+  },
+  "formats": {
+    "title": "Formats",
+    "hint": "Used for every date, time and number in the app.",
+    "auto": "Follow my language",
+    "firstDay": "First day of the week",
+    "monday": "Monday",
+    "sunday": "Sunday",
+    "saturday": "Saturday",
+    "date": "Date format",
+    "dateOrders": {
+      "dmy": "Day / Month / Year",
+      "mdy": "Month / Day / Year",
+      "ymd": "Year / Month / Day"
+    },
+    "time": "Time format",
+    "h12": "12-hour",
+    "h24": "24-hour",
+    "number": "Number format",
+    "preview": "Preview"
+  }
+}

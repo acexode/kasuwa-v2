@@ -1,0 +1,47 @@
+{
+  "title": "How e dey look",
+  "saved": "We don save am",
+  "appearance": {
+    "title": "Appearance",
+    "hint": "How Kasuwa go look for this device and any other one wey you login.",
+    "theme": "Theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Follow system"
+    },
+    "density": "Density",
+    "densityHint": "Compact go put more things for screen.",
+    "densities": {
+      "comfortable": "Comfortable",
+      "compact": "Compact"
+    }
+  },
+  "language": {
+    "title": "Language and region",
+    "language": "Language",
+    "timeZone": "Time zone",
+    "timeZoneHint": "Dates and time dey use {zone}.",
+    "device": "Same as this device"
+  },
+  "formats": {
+    "title": "Formats",
+    "hint": "Na the format for every date, time and number for the app.",
+    "auto": "Follow my language",
+    "firstDay": "First day of the week",
+    "monday": "Monday",
+    "sunday": "Sunday",
+    "saturday": "Saturday",
+    "date": "Date format",
+    "dateOrders": {
+      "dmy": "Day / Month / Year",
+      "mdy": "Month / Day / Year",
+      "ymd": "Year / Month / Day"
+    },
+    "time": "Time format",
+    "h12": "12-hour",
+    "h24": "24-hour",
+    "number": "Number format",
+    "preview": "Preview"
+  }
+}

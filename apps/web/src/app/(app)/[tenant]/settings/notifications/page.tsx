@@ -1,5 +1,5 @@
-import { NotificationPreferencesPage } from '@/features/notifications/preferences-page';
+import { NotificationsSettingsPage } from '@/features/settings/preferences/notifications-settings-page';
 
 export default function Page() {
-  return <NotificationPreferencesPage />;
+  return <NotificationsSettingsPage />;
 }

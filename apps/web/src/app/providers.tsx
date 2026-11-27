@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { Toaster, TooltipProvider } from '@kasuwa/ui';
 import { AuthProvider } from '@/lib/auth';
-import { PreferencesProvider } from '@/lib/preferences';
+import { PreferencesProvider, PreferencesSync } from '@/lib/preferences';
 import { makeQueryClient } from '@/lib/query-client';
 import { ThemeProvider } from '@/lib/theme';
 import { ConfirmProvider } from '@/shell/confirm';
@@ -22,6 +22,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <ThemeProvider>
         <PreferencesProvider>
           <AuthProvider>
+            <PreferencesSync />
             <TooltipProvider>
               <ConfirmProvider>
                 {children}

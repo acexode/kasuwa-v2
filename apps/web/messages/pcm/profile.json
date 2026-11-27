@@ -1,0 +1,49 @@
+{
+  "title": "Profile",
+  "saved": "We don save profile",
+  "save": "Save changes",
+  "avatar": {
+    "title": "Profile picture",
+    "hint": "PNG, JPEG or WebP. We go crop am to square.",
+    "upload": "Upload picture",
+    "remove": "Remove",
+    "type": "Use PNG, JPEG or WebP picture.",
+    "size": "The picture too big for detail. Try smaller one."
+  },
+  "name": {
+    "title": "Name",
+    "given": "Given names",
+    "givenHint": "One or more, put space between dem.",
+    "family": "Family name",
+    "familyHint": "No be must. Leave am empty if you no use one.",
+    "display": "Display name",
+    "displayHint": "Wetin your teammates go see for Kasuwa."
+  },
+  "email": {
+    "title": "Email",
+    "verified": "Verified",
+    "unverified": "No verify",
+    "hint": "Your email na your login. If you wan change am, ask workspace admin."
+  },
+  "password": {
+    "title": "Change password",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "mismatch": "The passwords no match.",
+    "signOutOthers": "Log me out for my other devices",
+    "submit": "Change password",
+    "changed": "Password don change"
+  },
+  "links": {
+    "title": "More",
+    "security": "Two-factor, passkeys and sessions",
+    "securityHint": "make your login strong",
+    "apiKeys": "API keys",
+    "apiKeysHint": "personal access for integrations",
+    "accounts": "Connected accounts",
+    "accountsHint": "email and calendars",
+    "notifications": "Notifications",
+    "notificationsHint": "wetin go reach you and where"
+  }
+}
