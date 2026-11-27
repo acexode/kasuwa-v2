@@ -24,6 +24,10 @@ export type NavItem = {
   /** Show in the mobile bottom bar (max 5 shown, by order). */
   mobile?: boolean;
   badge?: number;
+  /** The count needs action: the rail shows it as a champagne pill with a dot instead of a plain number. */
+  attention?: boolean;
+  /** Pin the item to a rail hub (see navigation/hubs.ts); unset items are placed by id. */
+  hub?: string;
 };
 
 export type NavSection = { id: string; label?: string; labelKey?: string; order: number };
