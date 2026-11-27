@@ -192,6 +192,67 @@ export const QuestionIcon = createIcon("question", {"viewBox":"0 0 24 24","strok
 export const BanIcon = createIcon("ban", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8"}]]});
 export const AlignLeftIcon = createIcon("align-left", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M4 6h16M4 12h10M4 18h6"}]]});
 export const BarChartIcon = createIcon("bar-chart", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"}]]});
+export const DashboardsIcon = createIcon("dashboards", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"}]]});
+export const EventsIcon = createIcon("events", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"}],["path",{"d":"M12 12.5l1.2 2.3 2.3 1.2-2.3 1.2L12 19.5l-1.2-2.3-2.3-1.2 2.3-1.2z"}]]});
+export const CheckInIcon = createIcon("check-in", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM9 10l2 2 4-4"}]]});
+export const CompetitorsIcon = createIcon("competitors", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M4 4l11 11M13 17l4-4M15 15l4 4"}],["path",{"d":"M20 4 9 15M11 17l-4-4M9 15l-4 4"}]]});
+export const DealRegistrationIcon = createIcon("deal-registration", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M8 21h8M7 17h10l-1-4a3 3 0 0 0-1.5-2 3.5 3.5 0 1 0-3 0A3 3 0 0 0 8 13z"}]]});
+export const MdfRequestsIcon = createIcon("mdf-requests", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 6a1 1 0 0 1 1-1h13v3M3 6v12a2 2 0 0 0 2 2h15V8H4a1 1 0 0 1-1-1M16 14h.01"}]]});
+export const PartnersIcon = createIcon("partners", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M9 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM15 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"}]]});
+export const PurchaseOrdersIcon = createIcon("purchase-orders", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 6h11v10H3zM14 9h4l3 3v4h-7"}],["path",{"d":"M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"}]]});
+export const SalesOrdersIcon = createIcon("sales-orders", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 4h3l2 11h10l2-8H7"}],["path",{"d":"M9.5 19.5h.01M17.5 19.5h.01"}]]});
+export const SubscriptionsIcon = createIcon("subscriptions", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M17 3l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 21l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"}]]});
+export const QueueLineIcon = createIcon("queue-line", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M5 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"}],["path",{"d":"M2 16a3 3 0 0 1 6 0M9 16a3 3 0 0 1 6 0M16 16a3 3 0 0 1 6 0"}],["path",{"d":"M4 20l3 2 3-2"}]]});
+export const PodiumIcon = createIcon("podium", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M9 11h6v10H9zM3 15h6v6H3zM15 17h6v4h-6z"}],["path",{"d":"M12 3l.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L9 5.2l2.1-.3z"}]]});
+export const AttributionNodesIcon = createIcon("attribution-nodes", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 5l8 7M3 12h8M3 19l8-7"}],["path",{"d":"M15 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"}],["path",{"d":"M18 12h3"}]]});
+export const SettingsGearIcon = createIcon("settings-gear", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M10.19 5.24L10.51 2.62L13.49 2.62L13.81 5.24L15.5 5.94L17.58 4.31L19.69 6.42L18.06 8.5L18.76 10.19L21.38 10.51L21.38 13.49L18.76 13.81L18.06 15.5L19.69 17.58L17.58 19.69L15.5 18.06L13.81 18.76L13.49 21.38L10.51 21.38L10.19 18.76L8.5 18.06L6.42 19.69L4.31 17.58L5.94 15.5L5.24 13.81L2.62 13.49L2.62 10.51L5.24 10.19L5.94 8.5L4.31 6.42L6.42 4.31L8.5 5.94z"}],["path",{"d":"M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"}]]});
+export const ScriptDocIcon = createIcon("script-doc", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M14 3H6v18h5M14 3l4 4v3M14 3v4h4M9 8h2"}],["path",{"d":"M13 13h8v5.5h-3l-2 2.5v-2.5h-3z"}]]});
+export const TerritoryMapIcon = createIcon("territory-map", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"}]]});
+export const BlueprintFlowIcon = createIcon("blueprint-flow", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 6l5 6-5 6M10 6l5 6-5 6M17 6l4 6-4 6"}]]});
+export const QaInspectIcon = createIcon("qa-inspect", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM8 11l2 2 3.5-4"}],["path",{"d":"M20 20l-3.5-3.5"}]]});
+export const DashboardsHubIcon = createIcon("dashboards-hub", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"}]]});
+export const GlobeMeridianIcon = createIcon("globe-meridian", {"viewBox":"0 0 24 24","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"}]]});
+export const ChevronsRightIcon = createIcon("chevrons-right", {"viewBox":"0 0 24 24","strokeWidth":2.4,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M5 5l7 7-7 7M13 5l7 7-7 7"}]]});
+export const PasskeyIcon = createIcon("passkey", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M14 7a4 4 0 1 1-2.8 6.8L5 20H3v-2l1-1h2v-2h2l1.2-1.2A4 4 0 0 1 14 7zM15.5 9.5h.01"}]]});
+export const EditPencilIcon = createIcon("edit-pencil", {"viewBox":"0 0 24 24","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M4 20h4L19 9l-4-4L4 16z"}]]});
+export const ChartBarIcon = createIcon("chart-bar", {"viewBox":"0 0 18 18","strokeWidth":0,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["rect",{"fill":"currentColor","height":"3","rx":"1","width":"14","x":"2","y":"3"}],["rect",{"fill":"currentColor","height":"3","rx":"1","width":"10","x":"2","y":"8"}],["rect",{"fill":"currentColor","height":"3","rx":"1","width":"6","x":"2","y":"13"}]]});
+export const ChartLineIcon = createIcon("chart-line", {"viewBox":"0 0 18 18","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["polyline",{"fill":"none","points":"2,14 7,9 11,11 17,4","stroke":"currentColor","stroke-width":"1.8"}]]});
+export const ChartStackedBarIcon = createIcon("chart-stacked-bar", {"viewBox":"0 0 18 18","strokeWidth":0,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["rect",{"fill":"currentColor","height":"8","width":"4","x":"3","y":"9"}],["rect",{"fill":"currentColor","height":"3","opacity":"0.5","width":"4","x":"3","y":"5"}],["rect",{"fill":"currentColor","height":"11","width":"4","x":"11","y":"6"}],["rect",{"fill":"currentColor","height":"3","opacity":"0.5","width":"4","x":"11","y":"2"}]]});
+export const ChartFunnelIcon = createIcon("chart-funnel", {"viewBox":"0 0 18 18","strokeWidth":0,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["rect",{"fill":"currentColor","height":"3","width":"16","x":"1","y":"3"}],["rect",{"fill":"currentColor","height":"3","width":"12","x":"3","y":"8"}],["rect",{"fill":"currentColor","height":"3","width":"6","x":"6","y":"13"}]]});
+export const ChartTableIcon = createIcon("chart-table", {"viewBox":"0 0 18 18","strokeWidth":1.4,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M2 3h14v12H2zM2 7h14M2 11h14M7 3v12","fill":"none","stroke":"currentColor","stroke-width":"1.4"}]]});
+export const ChartPivotIcon = createIcon("chart-pivot", {"viewBox":"0 0 18 18","strokeWidth":0,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M2 3h14v12H2zM6 3v12M2 7h14","fill":"none","stroke":"currentColor","stroke-width":"1.4"}],["rect",{"fill":"currentColor","height":"4","width":"4","x":"2","y":"3"}]]});
+export const ChartMapIcon = createIcon("chart-map", {"viewBox":"0 0 18 18","strokeWidth":0,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["rect",{"fill":"currentColor","height":"4","width":"4","x":"3","y":"3"}],["rect",{"fill":"currentColor","height":"4","opacity":"0.5","width":"4","x":"8","y":"3"}],["rect",{"fill":"currentColor","height":"4","opacity":"0.5","width":"4","x":"3","y":"8"}],["rect",{"fill":"currentColor","height":"4","width":"4","x":"8","y":"8"}],["rect",{"fill":"currentColor","height":"4","opacity":"0.3","width":"4","x":"13","y":"8"}]]});
+export const ChartRecordListIcon = createIcon("chart-record-list", {"viewBox":"0 0 18 18","strokeWidth":1.6,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M2 4h14M2 9h14M2 14h10","stroke":"currentColor","stroke-width":"1.6"}]]});
+export const ShieldIcon = createIcon("shield", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"}]]});
+export const PaletteIcon = createIcon("palette", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2 0-1.2-.9-1.6-.9-2.7 0-1 .8-1.6 1.9-1.6H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"}],["path",{"d":"M7.5 11h.01M10 7.5h.01M14.5 7.5h.01"}]]});
+export const AtSignIcon = createIcon("at-sign", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"}],["path",{"d":"M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1"}]]});
+export const DatabaseIcon = createIcon("database", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"}]]});
+export const SitemapIcon = createIcon("sitemap", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4"}]]});
+export const KeyIcon = createIcon("key", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M8 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"}],["path",{"d":"M12 12h9M18 12v3M21 12v2"}]]});
+export const AuditLogIcon = createIcon("audit-log", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M13 3H6v18h6M13 3l4 4v2M13 3v4h4"}],["path",{"d":"M17 14a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM17 16v2l1.5 1"}]]});
+export const ShuffleIcon = createIcon("shuffle", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"}]]});
+export const SplitIcon = createIcon("split", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 21v-8M12 13 6 7M12 13l6-6M6 7V4M6 7H3M18 7V4M18 7h3"}]]});
+export const ChannelsIcon = createIcon("channels", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"}],["path",{"d":"M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"}]]});
+export const RoutingIcon = createIcon("routing", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 21v-6M12 15l-5-5V6M12 15l5-5V6M4 9l3-3 3 3M14 9l3-3 3 3"}]]});
+export const FileLockIcon = createIcon("file-lock", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M13 3H6v18h6M13 3l5 5v3M13 3v5h5M15 17h6v4h-6zM16.5 17v-1a1.5 1.5 0 0 1 3 0v1"}]]});
+export const TranslateIcon = createIcon("translate", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 7-6 8M13 21l4-10 4 10M14.5 18h5"}]]});
+export const ScaleIcon = createIcon("scale", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"}]]});
+export const SandboxIcon = createIcon("sandbox", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M5 3h3M11 3h2M16 3h3M21 5v3M21 11v2M21 16v3M19 21h-3M13 21h-2M8 21H5M3 19v-3M3 13v-2M3 8V5M12 9v6M9 12h6"}]]});
+export const CommunityIcon = createIcon("community", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"}]]});
+export const InstanceAdminIcon = createIcon("instance-admin", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 4h18v6H3zM3 14h18v6H3zM7 7h.01M7 17h.01M11 7h4M11 17h4"}]]});
+export const SettingsYouIcon = createIcon("settings-you", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"}],["path",{"d":"M12 7.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6.5 18a6 6 0 0 1 11 0"}]]});
+export const SettingsWorkspaceIcon = createIcon("settings-workspace", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5"}]]});
+export const SettingsDataIcon = createIcon("settings-data", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 7v10c0 1.7 3.6 3 8 3M20 7v4"}],["path",{"d":"M14 18h8M19 15l3 3-3 3"}]]});
+export const SettingsChannelsIcon = createIcon("settings-channels", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 5h11v8H8l-3 3v-3H3z"}],["path",{"d":"M17 9h4v9h-2v3l-3-3h-5v-2"}]]});
+export const SettingsLayoutsIcon = createIcon("settings-layouts", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 4h18v16H3zM3 8h18M7 12h4M7 15h4M14 12h4v5h-4z"}]]});
+export const SettingsAiIcon = createIcon("settings-ai", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"}]]});
+export const SettingsIntegrationsIcon = createIcon("settings-integrations", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"}]]});
+export const SettingsComplianceIcon = createIcon("settings-compliance", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M14 3l7 7-3 3-7-7zM9 8l7 7M3 21l8-8M4 21h8"}]]});
+export const SettingsInstanceAdminIcon = createIcon("settings-instance-admin", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 2l9 5v10l-9 5-9-5V7z"}],["path",{"d":"M13 7l-3 5h4l-3 5"}]]});
+export const TeamsIcon = createIcon("teams", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM6 13a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM18 13a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"}],["path",{"d":"M8 21a4 4 0 0 1 4-3M16 21a4 4 0 0 0-4-3M7.5 12l2.5-3M16.5 12 14 9"}]]});
+export const ProfileCardIcon = createIcon("profile-card", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 5h18v14H3zM8 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 16a3 3 0 0 1 6 0M14 9h5M14 13h4"}]]});
+export const PageLayoutIcon = createIcon("page-layout", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 4h18v16H3zM3 9h18M14 9v11"}]]});
+export const RolesBadgeIcon = createIcon("roles-badge", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M9 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM2.5 20a6.5 6.5 0 0 1 11-4.5"}],["path",{"d":"M16 14l3-1 3 1v3c0 2-1.5 3.5-3 4-1.5-.5-3-2-3-4z"}]]});
 
 /** Every design icon by its kebab-case name. */
 export const KASUWA_ICONS = {
@@ -386,6 +447,67 @@ export const KASUWA_ICONS = {
   "ban": BanIcon,
   "align-left": AlignLeftIcon,
   "bar-chart": BarChartIcon,
+  "dashboards": DashboardsIcon,
+  "events": EventsIcon,
+  "check-in": CheckInIcon,
+  "competitors": CompetitorsIcon,
+  "deal-registration": DealRegistrationIcon,
+  "mdf-requests": MdfRequestsIcon,
+  "partners": PartnersIcon,
+  "purchase-orders": PurchaseOrdersIcon,
+  "sales-orders": SalesOrdersIcon,
+  "subscriptions": SubscriptionsIcon,
+  "queue-line": QueueLineIcon,
+  "podium": PodiumIcon,
+  "attribution-nodes": AttributionNodesIcon,
+  "settings-gear": SettingsGearIcon,
+  "script-doc": ScriptDocIcon,
+  "territory-map": TerritoryMapIcon,
+  "blueprint-flow": BlueprintFlowIcon,
+  "qa-inspect": QaInspectIcon,
+  "dashboards-hub": DashboardsHubIcon,
+  "globe-meridian": GlobeMeridianIcon,
+  "chevrons-right": ChevronsRightIcon,
+  "passkey": PasskeyIcon,
+  "edit-pencil": EditPencilIcon,
+  "chart-bar": ChartBarIcon,
+  "chart-line": ChartLineIcon,
+  "chart-stacked-bar": ChartStackedBarIcon,
+  "chart-funnel": ChartFunnelIcon,
+  "chart-table": ChartTableIcon,
+  "chart-pivot": ChartPivotIcon,
+  "chart-map": ChartMapIcon,
+  "chart-record-list": ChartRecordListIcon,
+  "shield": ShieldIcon,
+  "palette": PaletteIcon,
+  "at-sign": AtSignIcon,
+  "database": DatabaseIcon,
+  "sitemap": SitemapIcon,
+  "key": KeyIcon,
+  "audit-log": AuditLogIcon,
+  "shuffle": ShuffleIcon,
+  "split": SplitIcon,
+  "channels": ChannelsIcon,
+  "routing": RoutingIcon,
+  "file-lock": FileLockIcon,
+  "translate": TranslateIcon,
+  "scale": ScaleIcon,
+  "sandbox": SandboxIcon,
+  "community": CommunityIcon,
+  "instance-admin": InstanceAdminIcon,
+  "settings-you": SettingsYouIcon,
+  "settings-workspace": SettingsWorkspaceIcon,
+  "settings-data": SettingsDataIcon,
+  "settings-channels": SettingsChannelsIcon,
+  "settings-layouts": SettingsLayoutsIcon,
+  "settings-ai": SettingsAiIcon,
+  "settings-integrations": SettingsIntegrationsIcon,
+  "settings-compliance": SettingsComplianceIcon,
+  "settings-instance-admin": SettingsInstanceAdminIcon,
+  "teams": TeamsIcon,
+  "profile-card": ProfileCardIcon,
+  "page-layout": PageLayoutIcon,
+  "roles-badge": RolesBadgeIcon,
 } as const;
 
 export type KasuwaIconName = keyof typeof KASUWA_ICONS;

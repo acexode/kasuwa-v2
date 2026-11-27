@@ -19,13 +19,13 @@ describe('buildRail', () => {
     expect(rail.pinned.map((i) => i.id)).toEqual(['home', 'inbox', 'my-work']);
   });
 
-  it('places existing items into hubs by id and sends unknown objects to Records', () => {
+  it('places existing items into hubs by id and sends custom objects to Records and drops hidden ones', () => {
     const by = Object.fromEntries(rail.hubs.map((h) => [h.id, h.items.map((i) => i.id)]));
     expect(by.sales).toEqual(expect.arrayContaining(['quotes', 'object.person']));
     expect(by['contact-centre']).toEqual(['calls']);
     expect(by.automation).toEqual(['workflows']);
     expect(by.insights).toEqual(['dashboards']);
-    expect(by.records).toEqual(expect.arrayContaining(['object.task', 'object.custom_thing']));
+    expect(by.records).toEqual(['object.custom_thing']);
   });
 
   it('keeps settings and marketplace at the bottom and hides individual settings pages', () => {

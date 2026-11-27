@@ -27,6 +27,11 @@ Prompts 12–18 (automation, insights, settings, onboarding, external surfaces, 
   - **Don't add anything the design doesn't show.** One example: the sidebar search once had two bright "Ctrl" and "K" keys where the design shows one quiet "⌘K" chip.
   - **Icons:** use the Kasuwa icon set in `@kasuwa/ui` (W10-I), which is drawn from the designs. Never substitute a lucide icon where the design shows its own.
   - Use the sample data in the designs only as fixtures. Never ship it.
+- **Verify by screenshot. This is mandatory.** `node scripts/screenshot.mjs` renders a design page (`--design <page folder>`) or an app page that is signed in as the demo user (`--app demo-workspace/<path>`; options `--theme dark`, `--density compact`, `--width 390` for mobile, `--full`). Put the PNGs in your scratch folder and read them.
+  - For every screen you build, take the design shot and the app shot at the same size, then fix every difference you can see. Repeat until they match, except where real data differs.
+  - Your report must list each screen with both PNG paths.
+  - The app is served by the orchestrator's dev server at `http://127.0.0.1:3100` from `dev`. To see your branch, run your own `next dev` on your stream port (W10-E 3105, W10-F 3106, and so on) with `NODE_OPTIONS=--max-old-space-size=3072`, pass `--base http://127.0.0.1:31xx`, and kill it when done. Run one dev server at a time.
+- **Keep existing features.** "Add nothing" means no new UI the design lacks. It does **not** mean removing working features. If the design leaves out an existing control (for example inbox search, bulk select, filters), keep it in the design's visual language, in the place the design's patterns suggest, such as a "/" search or a "⋯" menu, and list it in your report.
 - **Licence:** read Twenty (`../twenty`) only for behaviour. Never open a file whose first line contains `@license Enterprise`.
 - **Web:** use `@kasuwa/ui` components and tokens only. Every new string goes through i18n in `en`, `fr` and `pcm`. Light and dark must both work. Respect `data-density`. Each page stays under 300 KB.
 - **Tests:** update the component tests the restyle breaks, and test the new behaviour.

@@ -14,6 +14,7 @@ import { useTheme } from '@/lib/theme';
 import { useLocale } from 'next-intl';
 import { LOCALES, LOCALE_NAMES } from '@/i18n/config';
 import { usePreferences, type Density } from '@/lib/preferences';
+import { objectNavItems } from '@/navigation/records';
 import { loadFolded, loadRail, resolveRailCollapsed, setAgentState, setRailCollapsed, useRailChoice } from '@/navigation/shell-prefs';
 import '@/features';
 import { useS4Shell } from '@/features/navigation/use-s4-shell';
@@ -35,18 +36,18 @@ import { Topbar } from './topbar';
 
 // Built-in nav. Feature streams add theirs in features/<x>/register.ts.
 let defaultsRegistered = false;
-function registerDefaults() {
+export function registerShellNav() {
   if (defaultsRegistered) return;
   defaultsRegistered = true;
   registerNavItem({ id: 'home', labelKey: 'nav.home', icon: 'today', href: (t) => `/${t}`, section: 'main', order: 0, match: 'exact', mobile: true });
   registerNavItem({ id: 'my-work', labelKey: 'nav.myWork', icon: MyWorkIcon, href: (t) => `/${t}/tasks`, section: 'main', order: 10, mobile: true });
-  registerNavItem({ id: 'settings', labelKey: 'nav.settings', icon: 'settings', href: (t) => `/${t}/settings`, section: 'workspace', order: 100 });
+  registerNavItem({ id: 'settings', labelKey: 'nav.settings', icon: 'settings-gear', href: (t) => `/${t}/settings`, section: 'workspace', order: 100 });
 }
 
 // Fallback so the sidebar is useful before/without the metadata API.
 const FALLBACK_OBJECTS: Pick<ObjectMetadata, 'apiName' | 'labelPlural' | 'icon'>[] = [
-  { apiName: 'person', labelPlural: 'People', icon: 'users' },
-  { apiName: 'company', labelPlural: 'Companies', icon: 'building' },
+  { apiName: 'person', labelPlural: 'Contacts', icon: 'user' },
+  { apiName: 'company', labelPlural: 'Accounts', icon: 'building' },
   { apiName: 'opportunity', labelPlural: 'Opportunities', icon: 'opportunities' },
   { apiName: 'task', labelPlural: 'Tasks', icon: 'check-square' },
   { apiName: 'note', labelPlural: 'Notes', icon: 'note' },
@@ -61,18 +62,7 @@ function useObjectNav(tenant: string, enabled: boolean) {
   });
   useEffect(() => {
     const objs = (Array.isArray(q.data?.data) ? q.data.data : undefined)?.filter((o) => o.isActive) ?? FALLBACK_OBJECTS;
-    setNavSource(
-      'metadata',
-      objs.map((o, i) => ({
-        id: `object.${o.apiName}`,
-        label: o.labelPlural,
-        icon: o.icon ?? undefined,
-        href: (t) => `/${t}/objects/${o.apiName}`,
-        section: 'objects',
-        order: i,
-        mobile: i < 3,
-      })),
-    );
+    setNavSource('metadata', objectNavItems(objs));
   }, [q.data]);
 }
 
@@ -119,7 +109,7 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
   const [width, setWidth] = useState(1440);
   const collapsed = resolveRailCollapsed(choice, width);
   const toggleCollapsed = () => setRailCollapsed(!collapsed);
-  registerDefaults();
+  registerShellNav();
   // Set during render so child queries (which fire in effects) always carry the right header.
   setTenant(tenant);
 

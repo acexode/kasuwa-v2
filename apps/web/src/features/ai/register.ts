@@ -25,7 +25,7 @@ registerSidePanelPage<SummaryPanelProps>({
   load: () => import('./summary-panel'),
 });
 
-registerNavItem({ id: 'ai', label: 'Ask AI', icon: Sparkles, href: (t) => `/${t}/ai`, section: 'main', order: 30 });
+registerNavItem({ id: 'ai', label: 'Ask AI', icon: 'ai-assistant', href: (t) => `/${t}/ai`, section: 'main', order: 30 });
 
 registerCommand({
   id: 'ai.ask',
