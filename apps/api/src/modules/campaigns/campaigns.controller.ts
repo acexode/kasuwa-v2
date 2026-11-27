@@ -71,6 +71,27 @@ export class CampaignsController {
     return { data: { id } };
   }
 
+  @Patch('topics/:id')
+  @TenantRoute()
+  async updateTopic(@Ctx() ctx: RequestContext, @Param('id') id: string, @Body() body: unknown) {
+    const b = parse(z.object({ name: z.string().min(1).optional(), description: z.string().nullable().optional() }), body);
+    return { data: await this.svc.updateTopic(ctx, id, b) };
+  }
+
+  @Post('suppressions')
+  @TenantRoute()
+  async addSuppression(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    const b = parse(z.object({ email: z.string().email() }), body);
+    await this.svc.addSuppression(ctx, b.email);
+    return { data: { email: b.email.trim().toLowerCase() } };
+  }
+
+  @Get('topic-unsubscribes')
+  @TenantRoute()
+  async topicUnsubscribes(@Ctx() ctx: RequestContext) {
+    return { data: await this.svc.listTopicUnsubscribes(ctx) };
+  }
+
   @Get('suppressions')
   @TenantRoute()
   async suppressions(@Ctx() ctx: RequestContext) {

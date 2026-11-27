@@ -92,3 +92,20 @@ describe('instance admin', () => {
     expect((await api(app, m.token, a.slug).get('/admin/health')).status).toBe(403);
   });
 });
+
+describe('communication: topics and unsubscribers', () => {
+  it('renames a topic, adds and removes a manual unsubscriber, and isolates tenants', async () => {
+    const topic = (await adminA.post('/campaigns/topics', { name: 'Product news' })).body.data as { id: string };
+    const upd = await adminA.patch(`/campaigns/topics/${topic.id}`, { name: 'Product updates', description: 'Monthly' });
+    expect(upd.status).toBe(200);
+    expect(upd.body.data.name).toBe('Product updates');
+    expect((await adminB.patch(`/campaigns/topics/${topic.id}`, { name: 'Hijack' })).status).toBe(404);
+    expect((await adminA.post('/campaigns/suppressions', { email: 'nobody@example.com' })).status).toBe(201);
+    expect((await adminA.post('/campaigns/suppressions', { email: 'bad' })).status).toBe(400);
+    const list = (await adminA.get('/campaigns/suppressions')).body.data as { email: string }[];
+    expect(list.some((x) => x.email === 'nobody@example.com')).toBe(true);
+    expect(((await adminB.get('/campaigns/suppressions')).body.data as { email: string }[]).length).toBe(0);
+    expect((await adminA.get('/campaigns/topic-unsubscribes')).status).toBe(200);
+    expect((await adminA.delete('/campaigns/suppressions/nobody@example.com')).status).toBe(200);
+  });
+});

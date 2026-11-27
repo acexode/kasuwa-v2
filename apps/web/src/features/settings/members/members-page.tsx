@@ -1,10 +1,11 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Badge, Button, Card, Dialog, DropdownMenu, Field, Input, Select, Switch } from '@kasuwa/ui';
+import { Avatar, Badge, Button, Card, Dialog, DropdownMenu, Field, Input, Select, Switch } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { startImpersonation } from '@/lib/impersonation';
@@ -36,6 +37,8 @@ export function MembersPage() {
   const roleOptions = (roles.data ?? []).map((r) => ({ value: r.id, label: r.label }));
   const roleName = (id: string) => roles.data?.find((r) => r.id === id)?.label ?? '';
   const chosenRole = roleId || roleOptions[0]?.value || '';
+  const [search, setSearch] = useState('');
+  const shown = (members.data ?? []).filter((m) => `${m.name} ${m.email}`.toLowerCase().includes(search.trim().toLowerCase()));
   const pending = (invites.data ?? []).filter((i) => i.status === 'pending' || i.status === 'expired');
 
   const invite = useAction(() => api.post('/invitations', { email, roleId: chosenRole }), () => { setOpen(false); setEmail(''); notify.success(t('members.invited')); });
@@ -56,11 +59,13 @@ export function MembersPage() {
         <h1 className="text-xl font-semibold">{t('members.title')}</h1>
         <Button variant="primary" onClick={() => setOpen(true)}>{t('members.invite')}</Button>
       </div>
+      <Input aria-label={t('members.search')} placeholder={t('members.search')} value={search} onChange={(e) => setSearch(e.target.value)} />
       <Card className="divide-y divide-border p-0">
-        {(members.data ?? []).map((m) => (
+        {shown.map((m) => (
           <div key={m.id} className="flex items-center gap-3 p-3">
+            <Avatar name={m.name || m.email} size="sm" />
             <div className="min-w-0 flex-1">
-              <div className="truncate font-medium">{m.name || m.email}</div>
+              <Link href={`/${getTenant() ?? ''}/settings/members/${m.id}`} className="block truncate font-medium hover:underline">{m.name || m.email}</Link>
               <div className="truncate text-sm text-fg-muted">{m.email}</div>
             </div>
             {m.status !== 'active' && <Badge tone="danger">{m.status}</Badge>}

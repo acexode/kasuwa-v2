@@ -1,5 +1,6 @@
 import { registerNavItem, registerNavSection } from '@/shell/registry/nav';
 import { registerSidePanelPage } from '@/shell/registry/side-panels';
+import './workspace-pages';
 import type { SharePanelProps } from './security/share-panel';
 
 registerNavSection({ id: 'settings', label: 'Settings', labelKey: 'access.nav.section', order: 30 });
@@ -9,7 +10,6 @@ const items: [string, string, string][] = [
   ['teams', 'users', 'teams'],
   ['roles', 'shield', 'roles'],
   ['security', 'lock', 'security'],
-  ['workspace', 'building', 'workspace'],
   ['profile', 'user', 'profile'],
   ['api-keys', 'key', 'api-keys'],
 ];

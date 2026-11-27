@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Inject, Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { PUBLIC_BASE_URL } from '../mail-common/tokens';
 import { sql } from 'drizzle-orm';
 import { DbService, row, rows, type Tx } from '../../core/db/db.service';
@@ -88,6 +88,22 @@ export class CampaignsService {
 
   listTopics(ctx: RequestContext) {
     return this.db.withTenantTx(ctx, (tx) => rows<{ id: string; name: string; description: string | null }>(tx, sql`select id, name, description from unsubscribe_topic where tenant_id = ${ctx.tenantId} order by name`));
+  }
+
+  async updateTopic(ctx: RequestContext, id: string, p: { name?: string; description?: string | null }) {
+    const r = await this.db.withTenantTx(ctx, (tx) =>
+      row<{ id: string; name: string; description: string | null }>(tx, sql`update unsubscribe_topic set name = coalesce(${p.name ?? null}, name), description = case when ${p.description !== undefined} then ${p.description ?? null} else description end where id = ${id} and tenant_id = ${ctx.tenantId} returning id, name, description`),
+    );
+    if (!r) throw new NotFoundException('Topic not found');
+    return r;
+  }
+
+  async addSuppression(ctx: RequestContext, email: string): Promise<void> {
+    await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`insert into email_suppression (tenant_id, email, reason) values (${ctx.tenantId}, ${normalizeEmail(email)}, 'manual') on conflict do nothing`));
+  }
+
+  listTopicUnsubscribes(ctx: RequestContext) {
+    return this.db.withTenantTx(ctx, (tx) => rows<{ email: string; topic_id: string; topic_name: string; created_at: string }>(tx, sql`select u.email, u.topic_id, t.name as topic_name, u.created_at from topic_unsubscribe u join unsubscribe_topic t on t.id = u.topic_id where u.tenant_id = ${ctx.tenantId} order by u.created_at desc limit 500`));
   }
 
   async deleteTopic(ctx: RequestContext, id: string): Promise<void> {

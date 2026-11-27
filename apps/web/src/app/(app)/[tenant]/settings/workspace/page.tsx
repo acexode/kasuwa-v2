@@ -1,5 +1,5 @@
-import { WorkspacePage } from '@/features/settings/workspace/workspace-page';
+import { GeneralPage } from '@/features/settings/general/general-page';
 
 export default function Page() {
-  return <WorkspacePage />;
+  return <GeneralPage />;
 }

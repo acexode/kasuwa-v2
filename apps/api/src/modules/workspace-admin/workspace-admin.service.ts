@@ -138,7 +138,7 @@ export class WorkspaceAdminService {
     for (const name of [...names].sort()) {
       const q = new Queue(name, { connection: this.redis.options });
       try {
-        out.push({ name, counts: await q.getJobCounts('active', 'waiting', 'delayed', 'completed', 'failed', 'paused') });
+        out.push({ name, counts: await q.getJobCounts('active', 'waiting', 'delayed', 'completed', 'failed') });
       } finally {
         await q.close();
       }
