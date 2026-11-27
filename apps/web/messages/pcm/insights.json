@@ -1,0 +1,62 @@
+{
+  "nav": "Insights",
+  "breadcrumb": "Breadcrumb",
+  "title": "Revenue insights",
+  "tabs": {
+    "scores": "Scores",
+    "ask": "Ask question",
+    "anomalies": "Alerts",
+    "quality": "Data quality"
+  },
+  "object": "Object",
+  "objects": {
+    "opportunity": "Deals",
+    "lead": "Leads",
+    "company": "Accounts",
+    "person": "Contacts"
+  },
+  "rescore": "Score everything again",
+  "rescored": "Scores don refresh",
+  "noScores": "No score yet",
+  "noScoresHint": "Score again make e rank your records.",
+  "scanDone": "{count, plural, one {# new alert} other {# new alerts}}",
+  "scanNow": "Scan now",
+  "noAnomalies": "No alert dey open",
+  "severity": {
+    "INFO": "Info",
+    "WARN": "Warning",
+    "CRITICAL": "Serious"
+  },
+  "kind": {
+    "PIPELINE_DROP": "Pipeline don drop",
+    "MASS_EXPORT": "Big export",
+    "OFF_HOURS_ACCESS": "Sign-in for odd hour"
+  },
+  "acknowledge": "Dismiss am",
+  "quality": {
+    "score": "Overall",
+    "completeness": "How complete",
+    "validity": "How correct"
+  },
+  "qualityDistribution": "Records: {good} good, {fair} fair, {poor} poor.",
+  "weakest": "Wetin dem dey miss pass",
+  "missingPct": "e no dey for {pct}%",
+  "stale": "Nobody touch am for 180 days",
+  "noStale": "Nothing don old.",
+  "askLabel": "Your question",
+  "askHint": "Like: deals wey we win last quarter by month.",
+  "askPlaceholder": "Accounts by region",
+  "ask": "Ask",
+  "widget": {
+    "title": "Score and wetin to do next",
+    "unavailable": "No score dey for this kind record.",
+    "recompute": "Calculate am again",
+    "actions": "Wetin you suppose do next",
+    "noActions": "Nothing need attention.",
+    "priority": {
+      "high": "Urgent",
+      "medium": "Middle",
+      "low": "No hurry"
+    }
+  }
+}

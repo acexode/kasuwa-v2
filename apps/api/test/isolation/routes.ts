@@ -13,7 +13,7 @@ import type { IsolationFixture } from './fixture';
 
 export type IsolationCase = {
   name: string;
-  method: 'get' | 'post' | 'patch' | 'delete';
+  method: 'get' | 'post' | 'put' | 'patch' | 'delete';
   path: (fx: IsolationFixture) => string;
   body?: (fx: IsolationFixture) => object;
   /** Collection endpoint: expect 200/4xx but never any victim id in the body. */
@@ -118,4 +118,26 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'S1 list members', method: 'get', path: () => '/members', list: true },
   { name: 'S1 list api keys', method: 'get', path: () => '/api-keys', list: true },
   { name: 'S1 security settings', method: 'get', path: () => '/security/settings', list: true },
+  // ---- W4-7: revenue intelligence (id routes must not resolve across tenants or programmes; lists must not leak victim ids)
+  { name: 'W47 territories of a victim company', method: 'get', path: (fx) => `/records/company/${fx.victim.companyId}/territories` },
+  { name: 'W47 assign a victim company to a territory', method: 'put', path: (fx) => `/records/company/${fx.victim.companyId}/territories/00000000-0000-4000-8000-000000000001` },
+  { name: 'W47 score of a victim opportunity', method: 'get', path: (fx) => `/records/opportunity/${fx.victim.opportunityId}/score` },
+  { name: 'W47 compute score of a victim opportunity', method: 'post', path: (fx) => `/records/opportunity/${fx.victim.opportunityId}/score` },
+  { name: 'W47 suggestions for a victim opportunity', method: 'get', path: (fx) => `/records/opportunity/${fx.victim.opportunityId}/suggestions` },
+  { name: 'W47 quality of a victim company', method: 'get', path: (fx) => `/data-quality/records/company/${fx.victim.companyId}` },
+  { name: 'W47 top scored opportunities', method: 'get', path: () => '/scoring/opportunity/top', list: true },
+  { name: 'W47 stale companies', method: 'get', path: () => '/data-quality/stale/company?days=1', list: true },
+  { name: 'W47 quality of companies', method: 'get', path: () => '/data-quality/objects/company', list: true },
+  { name: 'W47 fiscal periods', method: 'get', path: () => '/fiscal/periods', list: true },
+  { name: 'W47 forecast settings', method: 'get', path: () => '/forecast/settings', list: true },
+  { name: 'W47 forecast drilldown of a foreign member', method: 'get', path: (fx) => `/forecast/drilldown?periodId=00000000-0000-4000-8000-000000000001&memberId=${fx.t1.memberId}`, list: true },
+  { name: 'W47 gamification leaderboard', method: 'get', path: () => '/gamification/leaderboard', list: true },
+  { name: 'W47 gamification targets', method: 'get', path: () => '/gamification/targets', list: true },
+  { name: 'W47 anomalies', method: 'get', path: () => '/anomalies', list: true },
+  { name: 'W47 joined reports', method: 'get', path: () => '/joined-reports', list: true },
+  { name: 'W47 run unknown joined report', method: 'post', path: () => '/joined-reports/00000000-0000-4000-8000-000000000001/run' },
+  { name: 'W47 joined report preview over victim company', method: 'post', path: () => '/joined-reports/preview', list: true, body: () => ({ primary: { object: 'company' }, joins: [{ alias: 'p', object: 'person', left: 'id', right: 'companyId' }], type: 'TABULAR', columns: ['name', 'id'] }) },
+  { name: 'W47 warehouse syncs', method: 'get', path: () => '/warehouse-syncs', list: true },
+  { name: 'W47 mass transfer history', method: 'get', path: () => '/data-quality/transfers', list: true },
+  { name: 'W47 mass transfer of victim records', method: 'post', path: () => '/data-quality/transfer', list: true, body: (fx) => ({ object: 'company', fromOwnerId: fx.t1.memberId, toOwnerId: fx.t2.memberId, dryRun: true }) },
 ];

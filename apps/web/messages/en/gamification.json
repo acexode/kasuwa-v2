@@ -1,0 +1,32 @@
+{
+  "nav": "Leaderboard",
+  "breadcrumb": "Breadcrumb",
+  "title": "Leaderboard",
+  "openTv": "Team TV view",
+  "metric": "Metric",
+  "period": "Period",
+  "metrics": {
+    "won_amount": "Revenue won",
+    "won_count": "Deals won",
+    "pipeline_created": "Pipeline created",
+    "deals_created": "Deals created",
+    "tasks_completed": "Tasks completed"
+  },
+  "periods": {
+    "today": "Today",
+    "week": "This week",
+    "month": "This month",
+    "quarter": "This quarter",
+    "year": "This year"
+  },
+  "noResults": "No results yet",
+  "noResultsHint": "Results appear as deals close and tasks are completed.",
+  "myTargets": "My targets",
+  "noTargets": "No active targets",
+  "myBadges": "My badges",
+  "noBadges": "No badges yet",
+  "tvTitle": "Team scoreboard",
+  "leaderboard": "Leaderboard",
+  "recentBadges": "Recent badges",
+  "earned": "{name} earned {badge}"
+}

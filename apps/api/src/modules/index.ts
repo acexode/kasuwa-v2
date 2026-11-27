@@ -12,6 +12,10 @@ import { UsageModule } from './usage/usage.module';
 import { ViewsModule } from './views/views.module';
 import { EmailModule } from './messaging/s6.module';
 import { WorkflowsModule } from './workflows/workflows.module';
+import { ForecastingModule } from './forecasting/forecasting.module';
+import { GamificationModule } from './gamification/gamification.module';
+import { InsightsModule } from './insights/insights.module';
+import { TerritoriesModule } from './territories/territories.module';
 
 /**
  * Feature modules. Each stream adds its module here (one line each) and keeps its code in `modules/<name>/`.
@@ -31,4 +35,8 @@ export const FEATURE_MODULES: Type<unknown>[] = [
   AiModule, // S7
   McpModule, // S7
   AppsModule, // S8
+  TerritoriesModule, // W4-7
+  ForecastingModule, // W4-7
+  GamificationModule, // W4-7
+  InsightsModule, // W4-7
 ];

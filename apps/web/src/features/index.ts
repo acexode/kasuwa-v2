@@ -19,3 +19,7 @@ import './calendar/register';
 import './campaigns/register';
 import './email/register';
 import './settings-accounts/register';
+import './forecasting/register';
+import './gamification/register';
+import './insights/register';
+import './territories/register';

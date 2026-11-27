@@ -13,6 +13,7 @@ import { FilterBar } from '@/features/views/filter-builder';
 import type { ChartResult } from '@/features/views/data';
 import { notify } from '@/shell/notify';
 import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
+import { AdvancedWidget, type AdvancedData } from './advanced-widgets';
 import { Chart, KpiValue, type ChartKind } from './charts';
 import { moveBy, nextSlot, resizeBy, resolveCollisions, type Grid } from './grid-math';
 
@@ -22,7 +23,7 @@ type Dashboard = { id: string; title: string; filters: DashboardFilter[]; widget
 type TableData = { type: 'TABLE'; columns: string[]; rows: Record<string, unknown>[] };
 
 const ROW_H = 72;
-const WIDGET_TYPES = ['KPI', 'BAR', 'LINE', 'PIE', 'FUNNEL', 'TABLE', 'RICH_TEXT', 'IFRAME'] as const;
+const WIDGET_TYPES = ['KPI', 'BAR', 'LINE', 'PIE', 'FUNNEL', 'GAUGE', 'HEATMAP', 'COHORT', 'TABLE', 'RICH_TEXT', 'IFRAME'] as const;
 const OPS = ['count', 'sum', 'avg', 'min', 'max', 'countUnique', 'countEmpty', 'countNotEmpty', 'percentEmpty', 'percentNotEmpty'] as const;
 const GRANULARITIES = ['day', 'week', 'month', 'quarter', 'year', 'dayOfWeek', 'monthOfYear'] as const;
 
@@ -31,7 +32,7 @@ function WidgetBody({ w, filters }: { w: Widget; filters: DashboardFilter[] }) {
   const q = useQuery({
     queryKey: qk(getTenant(), 'widget', w.id, w.config, w.type, filters),
     enabled: !['RICH_TEXT', 'IFRAME'].includes(w.type) && !!w.config.object,
-    queryFn: async () => (await api.post<ItemResponse<ChartResult | TableData>>(`/dashboard-widgets/${w.id}/data`, { filters })).data,
+    queryFn: async () => (await api.post<ItemResponse<ChartResult | TableData | AdvancedData>>(`/dashboard-widgets/${w.id}/data`, { filters })).data,
   });
   if (w.type === 'RICH_TEXT') return <p className="whitespace-pre-wrap p-1">{String(w.config.text ?? '')}</p>;
   if (w.type === 'IFRAME') return w.config.url ? <iframe title={w.title ?? t('embed')} src={String(w.config.url)} sandbox="allow-scripts allow-same-origin" className="size-full border-0" /> : null;
@@ -45,6 +46,7 @@ function WidgetBody({ w, filters }: { w: Widget; filters: DashboardFilter[] }) {
         <tbody>{d.rows.map((r, i) => <tr key={i} className="border-t border-border">{d.columns.map((c) => <td key={c} className="truncate p-1">{typeof r[c] === 'object' ? JSON.stringify(r[c]) : String(r[c] ?? '')}</td>)}</tr>)}</tbody></table>
     );
   }
+  if ('kind' in d) return <AdvancedWidget d={d} />;
   const res = d as ChartResult;
   return w.type === 'KPI' ? <KpiValue res={res} /> : <Chart kind={w.type as ChartKind} res={res} />;
 }
@@ -58,7 +60,9 @@ function ConfigPanel({ widget, onSave, onClose }: { widget: Widget; onSave: (pat
   const set = (patch: Record<string, unknown>) => setDraft((d) => ({ ...d, config: { ...d.config, ...patch } }));
   const NONE = '__none__';
   const fopts = [{ value: NONE, label: t('none') }, ...fields.map((f) => ({ value: f.apiName, label: f.label }))];
-  const isChart = ['KPI', 'BAR', 'LINE', 'PIE', 'FUNNEL'].includes(draft.type);
+  const isChart = ['KPI', 'BAR', 'LINE', 'PIE', 'FUNNEL', 'GAUGE'].includes(draft.type);
+  const isHeat = draft.type === 'HEATMAP';
+  const isCohort = draft.type === 'COHORT';
   const dateField = (api?: string) => ['DATE', 'DATE_TIME'].includes(fields.find((f) => f.apiName === api)?.type ?? '');
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()} title={t('configureWidget')}>
@@ -77,7 +81,7 @@ function ConfigPanel({ widget, onSave, onClose }: { widget: Widget; onSave: (pat
           <>
             <Field label={t('aggregate')}>{(id) => <Select id={id} value={cfg.aggregate?.op ?? 'count'} onValueChange={(op) => set({ aggregate: { ...cfg.aggregate, op } })} options={OPS.map((o) => ({ value: o, label: o }))} />}</Field>
             {cfg.aggregate?.op && cfg.aggregate.op !== 'count' && <Field label={t('aggregateField')}>{(id) => <Select id={id} value={cfg.aggregate?.field ?? NONE} onValueChange={(v) => set({ aggregate: { ...cfg.aggregate, field: v === NONE ? undefined : v } })} options={fopts} />}</Field>}
-            {draft.type !== 'KPI' && (
+            {!['KPI', 'GAUGE'].includes(draft.type) && (
               <>
                 <Field label={t('groupBy')}>{(id) => <Select id={id} value={cfg.groupBy?.field ?? NONE} onValueChange={(v) => set({ groupBy: v === NONE ? undefined : { field: v } })} options={fopts} />}</Field>
                 {dateField(cfg.groupBy?.field) && <Field label={t('granularity')}>{(id) => <Select id={id} value={cfg.groupBy?.granularity ?? 'month'} onValueChange={(g) => set({ groupBy: { ...cfg.groupBy, granularity: g } })} options={GRANULARITIES.map((g) => ({ value: g, label: t(`granularityOpt.${g}`) }))} />}</Field>}
@@ -89,6 +93,14 @@ function ConfigPanel({ widget, onSave, onClose }: { widget: Widget; onSave: (pat
             )}
           </>
         )}
+        {draft.type === 'GAUGE' && <Field label={t('target')}>{(id) => <Input id={id} type="number" min={1} value={String(cfg.target ?? '')} onChange={(e) => set({ target: Number(e.target.value) || undefined })} />}</Field>}
+        {isHeat && objectMeta.data && (
+          <>
+            <Field label={t('xField')}>{(id) => <Select id={id} value={cfg.x?.field ?? NONE} onValueChange={(v) => set({ x: v === NONE ? undefined : { field: v } })} options={fopts} />}</Field>
+            <Field label={t('yField')}>{(id) => <Select id={id} value={cfg.y?.field ?? NONE} onValueChange={(v) => set({ y: v === NONE ? undefined : { field: v, ...(dateField(v) ? { granularity: 'month' } : {}) } })} options={fopts} />}</Field>
+          </>
+        )}
+        {isCohort && objectMeta.data && <Field label={t('eventField')} hint={t('eventHint')}>{(id) => <Select id={id} value={cfg.eventField ?? NONE} onValueChange={(v) => set({ eventField: v === NONE ? undefined : v })} options={fopts} />}</Field>}
         {draft.type === 'TABLE' && <Field label={t('columns')} hint={t('columnsHint')}>{(id) => <Input id={id} value={((cfg.columns as string[]) ?? []).join(', ')} onChange={(e) => set({ columns: e.target.value.split(',').map((s) => s.trim()).filter(Boolean) })} />}</Field>}
         <div className="flex justify-end gap-2 pt-2"><Button variant="ghost" onClick={onClose}>{t('cancel')}</Button><Button variant="primary" onClick={() => { onSave({ title: draft.title, type: draft.type, config: draft.config }); onClose(); }}>{t('save')}</Button></div>
       </div>

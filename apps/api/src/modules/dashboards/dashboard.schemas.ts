@@ -21,7 +21,7 @@ export const ChartRequestSchema = ChartSpecSchema.extend({
 });
 export type ChartRequest = z.infer<typeof ChartRequestSchema>;
 
-export const WIDGET_TYPES = ['KPI', 'BAR', 'LINE', 'PIE', 'TABLE', 'RICH_TEXT', 'IFRAME', 'FUNNEL'] as const;
+export const WIDGET_TYPES = ['KPI', 'BAR', 'LINE', 'PIE', 'TABLE', 'RICH_TEXT', 'IFRAME', 'FUNNEL', 'GAUGE', 'HEATMAP', 'COHORT'] as const;
 
 export const GridSchema = z.object({ x: z.number().int().min(0), y: z.number().int().min(0), w: z.number().int().min(1).max(24), h: z.number().int().min(1).max(40) });
 
@@ -87,7 +87,7 @@ export const UpdateReportSchema = z.object({
 }).partial();
 
 export const ScheduleSchema = z.object({
-  targetType: z.enum(['REPORT', 'DASHBOARD']),
+  targetType: z.enum(['REPORT', 'DASHBOARD', 'JOINED_REPORT']),
   targetId: uuid,
   cron: z.string().min(9).max(100),
   tz: z.string().default('UTC'),
