@@ -66,5 +66,12 @@
     "channel_disabled": "The person don turn off this channel.", "dnd": "The number dey one do-not-disturb list.", "suppressed": "We don stop to send to this email address.",
     "quiet_hours": "This time no dey inside contact hours.", "no_address": "Phone number or email wey fit work no dey.", "person_not_found": "This person no dey again.", "allowed": "E dey allowed"
   },
-  "preferences": "Channel preferences", "ledger": "Consent ledger"
+  "preferences": "Channel preferences", "ledger": "Consent ledger",
+  "communicateTitle": "Permission to talk to person",
+  "processingTitle": "Reason to use the data",
+  "noProcessing": "We never record any reason yet.",
+  "processingHint": "Why dem fit use the data. E no mean say dem fit send marketing: for that one, you need consent for each channel and purpose.",
+  "lawfulBasis": {"CONSENT":"Consent","CONTRACT":"Contract","LEGAL_OBLIGATION":"Law dey require am","VITAL_INTERESTS":"To save life","PUBLIC_TASK":"Public work","LEGITIMATE_INTEREST":"Good business reason"},
+  "noticeVersion": "notice {version}",
+  "subject": {"person":"for the contact","lead":"for one lead","contact_point":"for the address"}
 }

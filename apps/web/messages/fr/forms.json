@@ -59,5 +59,15 @@
   "preview": "Aperçu",
   "pageSaved": "Page enregistrée",
   "pageUpdated": "Page mise à jour",
-  "views": "{count, plural, one {# vue} other {# vues}}"
+  "views": "{count, plural, one {# vue} other {# vues}}",
+  "audience": "Les envois créent",
+  "audiences": {"lead":"Un prospect","contact":"Un contact","lead_and_contact":"Un prospect et un contact"},
+  "audienceHint": {"lead":"Chaque envoi passe par le rapprochement des prospects. Un contact n'est lié que s'il existe déjà.","contact":"Chaque envoi rapproche ou crée un contact. Aucun prospect n'est créé.","lead_and_contact":"Rapproche ou crée le contact par e-mail ou téléphone, et crée aussi un prospect après contrôle des doublons."},
+  "notice": "Avis de confidentialité",
+  "noticeHint": "Affiché avec le formulaire. Il enregistre pourquoi vous pouvez traiter ces données. L'autorisation d'envoyer du marketing vient uniquement d'une case de consentement cochée par le visiteur.",
+  "processingBasis": "Base du traitement",
+  "noNotice": "Aucun avis enregistré",
+  "noticeVersion": "Version de l'avis",
+  "noticeText": "Texte de l'avis",
+  "basis": {"CONSENT":"Consentement","CONTRACT":"Contrat","LEGAL_OBLIGATION":"Obligation légale","VITAL_INTERESTS":"Intérêts vitaux","PUBLIC_TASK":"Mission d'intérêt public","LEGITIMATE_INTEREST":"Intérêt légitime"}
 }

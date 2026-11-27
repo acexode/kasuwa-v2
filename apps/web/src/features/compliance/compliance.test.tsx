@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
@@ -73,6 +73,35 @@ describe('consent widget', () => {
     expect(screen.getByText('web-form · v1 · 1.2.3.4')).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Can I contact this person?' }));
     expect(await screen.findByText('The person withdrew consent.')).toBeTruthy();
+  });
+});
+
+describe('consent panel: two bases', () => {
+  it('shows permission to communicate and the lawful basis for processing separately', async () => {
+    server.use(
+      http.get('/api/v1/consent/people/p2', () => HttpResponse.json({ data: {
+        standing: [{ purpose: 'marketing', channel: 'EMAIL', status: 'GRANTED', lawfulBasis: 'CONSENT', since: '2026-01-01T00:00:00Z', expiresAt: null, subjectType: 'lead' }],
+        ledger: [{ id: 'l1', purpose: 'marketing', channel: 'EMAIL', status: 'GRANTED', source: 'form:f1', textVersion: 'n-1', ipAddress: null, createdAt: '2026-01-01T00:00:00Z', subjectType: 'lead' }],
+        preferences: { EMAIL: true },
+        processing: [{ id: 'b1', purpose: 'general', lawfulBasis: 'LEGITIMATE_INTEREST', noticeVersion: 'n-1', source: 'form:f1', recordedAt: '2026-01-01T00:00:00Z' }],
+      } })),
+    );
+    renderApp(<ConsentWidget widget={{} as never} object="person" objectMeta={{} as never} recordId="p2" record={{} as never} />, { msgs });
+    const comm = await screen.findByTestId('communicate-basis');
+    const proc = screen.getByTestId('processing-basis');
+    expect(within(comm).getByText('marketing · EMAIL · Granted')).toBeTruthy();
+    expect(within(comm).queryByText('Legitimate interest')).toBeNull();
+    expect(within(proc).getByText('Legitimate interest')).toBeTruthy();
+    expect(within(proc).getByText('notice n-1')).toBeTruthy();
+    expect(screen.getByText('on a lead')).toBeTruthy(); // the ledger row came from a lead form
+  });
+
+  it('shows a lead read-only: no grant buttons, no channel switches', async () => {
+    server.use(http.get('/api/v1/consent/leads/ld1', () => HttpResponse.json({ data: { standing: [], ledger: [], processing: [] } })));
+    renderApp(<ConsentWidget widget={{} as never} object="lead" objectMeta={{} as never} recordId="ld1" record={{} as never} />, { msgs });
+    expect(await screen.findByText('No processing basis recorded yet.')).toBeTruthy();
+    expect(screen.getByText('No consent recorded yet.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Record consent' })).toBeNull();
   });
 });
 

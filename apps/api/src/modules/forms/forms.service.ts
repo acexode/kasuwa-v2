@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
-import { FormSettings } from '@kasuwa/shared';
+import { FormSettings, type FormAudience } from '@kasuwa/shared';
 import { DbService, row } from '../../core/db/db.service';
 import { badRequest, notFound, ProblemException } from '../../core/http/problem';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
@@ -11,7 +11,7 @@ import { AttributionService, touchFromParams } from '../marketing/attribution.se
 import { emitMarketing } from '../marketing/emit';
 import { JourneysService } from '../marketing/journeys.service';
 import { FallbackLeadPort } from '../marketing/lead-fallback';
-import { CONSENT_PORT, denyConsentFallback, LEAD_PORT, type ConsentPort, type LeadPort } from '../marketing/ports';
+import { CONSENT_PORT, denyConsentFallback, LEAD_PORT, type ConsentPort, type LeadPort, type LeadResult } from '../marketing/ports';
 import { tenantBySlug } from '../marketing/util';
 import { VisitorsService } from '../marketing/visitors.service';
 import { parseFields, publicFields, utmFrom, validateSubmission } from './form-validation';
@@ -110,8 +110,21 @@ export class FormsService {
     const utm = utmFrom(data, body.utm);
     const ctx = systemContext(t.id);
 
-    const captured = await this.lead.captureLead(ctx, { ...checked.lead, extra: checked.lead.extra, utm }, { kind: 'form', id: form.id, name: form.name, target: form.target === 'contact' ? 'contact' : 'lead' });
+    // Forms that never chose an audience keep what their target always did.
+    const audience: FormAudience = settings.audience ?? (form.target === 'contact' ? 'contact' : 'lead');
+    const leadInput = { ...checked.lead, extra: checked.lead.extra, utm };
+    const src = { kind: 'form' as const, id: form.id, name: form.name };
+    let captured: LeadResult;
+    if (audience === 'lead_and_contact' && this.leadPort) {
+      // Contact first (match or create by email or phone), then a lead through dedup.
+      const contact = await this.leadPort.captureLead(ctx, leadInput, { ...src, target: 'contact', matchPhone: true });
+      const lead = await this.leadPort.captureLead(ctx, leadInput, { ...src, target: 'lead' });
+      captured = { personId: contact.personId ?? lead.personId, leadId: lead.leadId ?? null, created: contact.created || lead.created };
+    } else {
+      captured = await this.lead.captureLead(ctx, leadInput, { ...src, target: audience === 'contact' ? 'contact' : 'lead' });
+    }
     const personId = captured.personId;
+    const leadId = captured.leadId ?? null;
     const ipHash = meta.ip ? createHash('sha256').update(`${t.id}:${meta.ip}`).digest('hex').slice(0, 24) : null;
     const now = new Date();
 
@@ -120,9 +133,21 @@ export class FormsService {
       const s = await row<{ id: string }>(tx, sql`insert into form_submission (tenant_id, form_id, person_id, data, utm, consent, visitor_id, outcome)
         values (${t.id}, ${form.id}, ${personId}, ${JSON.stringify(checked.values)}::jsonb, ${JSON.stringify(utm)}::jsonb, ${JSON.stringify(consent)}::jsonb, ${body.visitorId ?? null}, ${JSON.stringify({ created: captured.created, leadId: captured.leadId ?? null })}::jsonb) returning id`);
       await tx.execute(sql`update marketing_form set submit_count = submit_count + 1 where id = ${form.id}`);
+      // The ledger belongs to the consent module; the evidence is also kept on the submission above. A lead with no matching
+      // contact has nobody else to hold the tick, so it is recorded against the lead and its address.
+      const onLead = leadId && (!personId || audience === 'lead_and_contact');
+      const notice = settings.privacyNotice;
+      const addressFor = (channel: string): string | undefined => (channel === 'email' ? checked.lead.email : checked.lead.phone) ?? undefined;
+      for (const subject of [...(personId ? [{ personId }] : []), ...(onLead ? [{ leadId }] : [])] as { personId?: string; leadId?: string }[]) {
+        for (const c of consent) {
+          const entry = { channel: c.channel, purpose: c.purpose, granted: true, source: `form:${form.id}`, textVersion: notice?.version, evidence: { text: c.label, at: c.at, ipHash: c.ipHash, formId: form.id } };
+          if (subject.personId) await this.consent.record(tx, t.id, { ...entry, personId: subject.personId });
+          else await this.consent.recordFor?.(tx, t.id, { ...entry, leadId: subject.leadId, address: addressFor(c.channel) });
+        }
+        // Lawful basis to process comes from the form's notice, never from a checkbox.
+        if (notice) await this.consent.recordProcessingBasis?.(tx, t.id, { ...subject, lawfulBasis: notice.lawfulBasis, noticeVersion: notice.version, noticeText: notice.text, source: `form:${form.id}`, evidence: { at: now.toISOString(), formId: form.id, ipHash } });
+      }
       if (personId) {
-        // The ledger belongs to the consent module; the evidence is also kept on the submission above.
-        for (const c of consent) await this.consent.record(tx, t.id, { personId, channel: c.channel, purpose: c.purpose, granted: true, source: `form:${form.id}`, evidence: { text: c.label, at: c.at, ipHash: c.ipHash, formId: form.id } });
         if (body.visitorId && /^[A-Za-z0-9_-]{8,64}$/.test(body.visitorId)) await this.visitors.identifyFromForm(tx, t.id, body.visitorId, personId);
         const touch = touchFromParams(utm, { channel: 'form', refType: 'form_submission', refId: s!.id, visitorId: body.visitorId });
         if (touch) await this.attribution.recordTouch(tx, t.id, personId, touch);

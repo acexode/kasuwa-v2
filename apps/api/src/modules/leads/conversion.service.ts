@@ -6,6 +6,7 @@ import { OutboxService } from '../../core/events/outbox.service';
 import { conflict, notFound, parse } from '../../core/http/problem';
 import { RecordsService, type RecordData } from '../../core/records/records.service';
 import type { RequestContext } from '../../core/request-context/request-context';
+import { carryLeadConsentToPerson } from '../consent/carry-over';
 import { DedupService } from '../dedup/dedup.service';
 import { DefsService } from '../metadata-advanced/defs.service';
 import { registerTimelineActivityType } from '../timeline/timeline.registry';
@@ -74,6 +75,7 @@ export class ConversionService {
   ) {
     registerTimelineActivityType({ name: 'lead.converted', label: 'Lead converted', icon: 'user-check' });
     registerTimelineActivityType({ name: 'lead.conversion-source', label: 'Converted from a lead', icon: 'user-plus' });
+    registerTimelineActivityType({ name: 'consent.carried-over', label: 'Consent carried over from a lead', icon: 'shield-check' });
   }
 
   private async mappings(tx: Tx): Promise<Record<'person' | 'company' | 'opportunity', Mapping[]>> {
@@ -208,6 +210,13 @@ export class ConversionService {
       if (t.id) await this.timeline.recordInTx(tx, ctx, { name: 'lead.conversion-source', target: { object: t.object, id: t.id }, programmeId, linked: from });
     }
     await this.outbox.emit(tx, ctx, { type: 'lead.converted', object: 'lead', recordId: leadId, payload: { leadId, personId, companyId, opportunityId, ownerId: owner ?? null, source: lead.source ?? null } });
+
+    // Consent given on the lead (form tick, notice basis) now stands for the contact too, with its original evidence.
+    const carried = await carryLeadConsentToPerson(tx, ctx.tenantId, leadId, personId);
+    if (carried.consent || carried.processing) {
+      await this.timeline.recordInTx(tx, ctx, { name: 'consent.carried-over', target: { object: 'person', id: personId }, programmeId, properties: { leadId, ...carried }, linked: from });
+      await this.outbox.emit(tx, ctx, { type: 'consent.carried_over', object: 'person', recordId: personId, payload: { leadId, personId, ...carried } });
+    }
 
     return { leadId, personId, companyId, opportunityId, linked, possibleDuplicates: possible };
   }

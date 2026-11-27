@@ -66,5 +66,12 @@
     "channel_disabled": "La personne a désactivé ce canal.", "dnd": "Le numéro figure sur une liste Ne pas déranger.", "suppressed": "L'adresse email est supprimée des envois.",
     "quiet_hours": "Nous sommes en dehors des heures de contact.", "no_address": "Aucun numéro de téléphone ou email utilisable.", "person_not_found": "Cette personne n'existe plus.", "allowed": "Autorisé"
   },
-  "preferences": "Préférences par canal", "ledger": "Registre des consentements"
+  "preferences": "Préférences par canal", "ledger": "Registre des consentements",
+  "communicateTitle": "Autorisation de communiquer",
+  "processingTitle": "Base légale du traitement",
+  "noProcessing": "Aucune base de traitement enregistrée pour l'instant.",
+  "processingHint": "Pourquoi les données peuvent être traitées. Cela n'autorise pas le marketing : il faut un consentement par canal et par finalité.",
+  "lawfulBasis": {"CONSENT":"Consentement","CONTRACT":"Contrat","LEGAL_OBLIGATION":"Obligation légale","VITAL_INTERESTS":"Intérêts vitaux","PUBLIC_TASK":"Mission d'intérêt public","LEGITIMATE_INTEREST":"Intérêt légitime"},
+  "noticeVersion": "avis {version}",
+  "subject": {"person":"sur le contact","lead":"sur un prospect","contact_point":"sur l'adresse"}
 }
