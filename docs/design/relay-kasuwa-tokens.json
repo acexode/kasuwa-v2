@@ -645,70 +645,203 @@
     },
     {
       "group": "Charts and ramps",
-      "note": "Order is fixed. Checked for deuteranopia, protanopia and tritanopia",
+      "note": "Categorical order is fixed; ramps and status have their own dark values (analytics-qa chart token page)",
       "tokens": [
         {
-          "token": "--k-chart-1 jade",
-          "light": "#0F766E",
-          "dark": "#2DD4BF",
-          "source": "relay",
-          "why": "Always the first series."
+          "token": "--k-chart-1",
+          "light": "#0D9488",
+          "dark": "#0FA192",
+          "source": "kasuwa-extension",
+          "why": "Series 1, always first. Jade (#0F766E) stays the UI and single-series colour."
         },
         {
-          "token": "--k-chart-2 slate",
-          "light": "#5D6679",
-          "dark": "#8E98AB",
-          "source": "relay",
-          "why": "Comparison or “previous period”. Draw it dashed: jade/slate is the closest pair under deuteranopia (ΔE 6)."
-        },
-        {
-          "token": "--k-chart-3 indigo",
+          "token": "--k-chart-2",
           "light": "#4F5BD5",
           "dark": "#8B94F0",
-          "source": "relay",
-          "why": "Relay’s available-indigo."
+          "source": "kasuwa-extension",
+          "why": "Series 2"
         },
         {
-          "token": "--k-chart-4 champagne",
-          "light": "#C9962F",
-          "dark": "#E0B45C",
-          "source": "relay",
-          "why": "Use for targets and quotas. On white, add an #8A6420 outline (fill is 2.7:1)."
-        },
-        {
-          "token": "--k-chart-5 clay",
+          "token": "--k-chart-3",
           "light": "#B4583A",
-          "dark": "#E08A6B",
+          "dark": "#D9785A",
           "source": "kasuwa-extension",
-          "why": "CRM reports compare more than four series (stages, sources)."
+          "why": "Series 3"
         },
         {
-          "token": "--k-chart-6 sky",
+          "token": "--k-chart-4",
           "light": "#3E8FC2",
-          "dark": "#6FB6E6",
+          "dark": "#4A98CF",
           "source": "kasuwa-extension",
-          "why": "Same reason. ΔE ≥ 13 from every other colour under tritanopia."
+          "why": "Series 4"
         },
         {
-          "token": "--k-chart-7 plum",
+          "token": "--k-chart-5",
           "light": "#8E4E8A",
-          "dark": "#C98BC4",
+          "dark": "#C86A9E",
           "source": "kasuwa-extension",
-          "why": "The last colour. Beyond 7 series, group the rest as “Other” in slate."
+          "why": "Series 5"
         },
         {
-          "token": "--k-seq-1 … 7",
-          "light": "#E7F3F1 → #083F3B",
-          "dark": "",
+          "token": "--k-chart-6",
+          "light": "#6E8B1F",
+          "dark": "#86A23A",
           "source": "kasuwa-extension",
-          "why": "Sequential jade ramp for heatmaps and territories. Steps: #E7F3F1 #C3E3DE #8FCBC2 #4FA89D #0F766E #0B5A54 #083F3B."
+          "why": "Series 6. A 7th series folds into Other."
         },
         {
-          "token": "--k-div-1 … 7",
-          "light": "#A3262A → #0B5A54",
-          "dark": "",
+          "token": "--k-chart-other",
+          "light": "#8A93A3",
+          "dark": "#6B7486",
           "source": "kasuwa-extension",
-          "why": "Diverging, critical through neutral to jade: #A3262A #D93B3F #EFA3A4 #EEF0F3 #9DD0C8 #0F766E #0B5A54. For forecast vs target and NPS."
+          "why": "Other and remainder"
+        },
+        {
+          "token": "--k-chart-good",
+          "light": "#0D9488",
+          "dark": "#0FA192",
+          "source": "kasuwa-extension",
+          "why": "Chart status: on target"
+        },
+        {
+          "token": "--k-chart-warn",
+          "light": "#A8761E",
+          "dark": "#B8902A",
+          "source": "kasuwa-extension",
+          "why": "Chart status: at risk"
+        },
+        {
+          "token": "--k-chart-crit",
+          "light": "#B42318",
+          "dark": "#E8607C",
+          "source": "kasuwa-extension",
+          "why": "Chart status: breached"
+        },
+        {
+          "token": "--k-chart-grid",
+          "light": "#EEF0F3",
+          "dark": "#1D2532",
+          "source": "kasuwa-extension",
+          "why": "Gridline, hairline"
+        },
+        {
+          "token": "--k-chart-axis",
+          "light": "#6B7486",
+          "dark": "#8E98AB",
+          "source": "kasuwa-extension",
+          "why": "Axis and tick text"
+        },
+        {
+          "token": "--k-chart-ref",
+          "light": "#5B6476",
+          "dark": "#A7B0C0",
+          "source": "kasuwa-extension",
+          "why": "Target and reference lines"
+        },
+        {
+          "token": "--k-chart-label",
+          "light": "#0B1220",
+          "dark": "#E8EBF0",
+          "source": "kasuwa-extension",
+          "why": "Direct labels and values"
+        },
+        {
+          "token": "--k-chart-ring",
+          "light": "#FFFFFF",
+          "dark": "#121823",
+          "source": "kasuwa-extension",
+          "why": "Marker ring and bar gap"
+        },
+        {
+          "token": "--k-seq-1",
+          "light": "#86C2B9",
+          "dark": "#1F7067",
+          "source": "kasuwa-extension",
+          "why": "Sequential ramp, low to high (lowest)"
+        },
+        {
+          "token": "--k-seq-2",
+          "light": "#4FA89D",
+          "dark": "#1E8C7F",
+          "source": "kasuwa-extension",
+          "why": "Sequential ramp, low to high"
+        },
+        {
+          "token": "--k-seq-3",
+          "light": "#2A8C80",
+          "dark": "#2BAE9F",
+          "source": "kasuwa-extension",
+          "why": "Sequential ramp, low to high"
+        },
+        {
+          "token": "--k-seq-4",
+          "light": "#0F766E",
+          "dark": "#5CCDBE",
+          "source": "kasuwa-extension",
+          "why": "Sequential ramp, low to high"
+        },
+        {
+          "token": "--k-seq-5",
+          "light": "#0B5A54",
+          "dark": "#9BE5DA",
+          "source": "kasuwa-extension",
+          "why": "Sequential ramp, low to high (highest)"
+        },
+        {
+          "token": "--k-seq-empty",
+          "light": "#EEF0F3",
+          "dark": "#1D2532",
+          "source": "kasuwa-extension",
+          "why": "No data"
+        },
+        {
+          "token": "--k-div-1",
+          "light": "#B4433A",
+          "dark": "#F08A80",
+          "source": "kasuwa-extension",
+          "why": "Diverging ramp, negative to positive (4 is the midpoint)"
+        },
+        {
+          "token": "--k-div-2",
+          "light": "#D4685C",
+          "dark": "#C8655B",
+          "source": "kasuwa-extension",
+          "why": "Diverging ramp, negative to positive (4 is the midpoint)"
+        },
+        {
+          "token": "--k-div-3",
+          "light": "#E89A90",
+          "dark": "#9A4F48",
+          "source": "kasuwa-extension",
+          "why": "Diverging ramp, negative to positive (4 is the midpoint)"
+        },
+        {
+          "token": "--k-div-4",
+          "light": "#B9BFC8",
+          "dark": "#3E4757",
+          "source": "kasuwa-extension",
+          "why": "Diverging ramp, negative to positive (4 is the midpoint)"
+        },
+        {
+          "token": "--k-div-5",
+          "light": "#7CC2B8",
+          "dark": "#217A6F",
+          "source": "kasuwa-extension",
+          "why": "Diverging ramp, negative to positive (4 is the midpoint)"
+        },
+        {
+          "token": "--k-div-6",
+          "light": "#2A8C80",
+          "dark": "#21A090",
+          "source": "kasuwa-extension",
+          "why": "Diverging ramp, negative to positive (4 is the midpoint)"
+        },
+        {
+          "token": "--k-div-7",
+          "light": "#0F766E",
+          "dark": "#3CCFBC",
+          "source": "kasuwa-extension",
+          "why": "Diverging ramp, negative to positive (4 is the midpoint)"
         }
       ]
     },
