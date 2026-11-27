@@ -148,7 +148,7 @@ export function PipelineBoardPage() {
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col bg-surface">
       <BreadcrumbSlot><span className="font-medium">{pipelineName}</span></BreadcrumbSlot>
       <div className="flex flex-col px-6 pt-[22px] max-sm:px-4">
         <div className="flex flex-wrap items-center gap-4 pb-3">

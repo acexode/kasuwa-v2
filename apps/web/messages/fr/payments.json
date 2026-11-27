@@ -24,5 +24,6 @@
     "secret": "Clé secrète",
     "publicKey": "Clé publique",
     "save": "Enregistrer le prestataire"
-  }
+  },
+  "ui": {"eyebrow": "VENTES · PAIEMENTS", "receivedToday": "Reçu aujourd'hui", "matched": "rapproché", "unmatchedSummary": "{count} non rapprochés, {amount}", "tab": {"unmatched": "Non rapprochés", "today": "Aujourd'hui", "month": "Ce mois-ci", "refunds": "Remboursements"}, "unmatched": "Non rapproché", "count": "{count, plural, one {# paiement} other {# paiements}}", "time": "Heure", "matchedTo": "Rapproché avec"}
 }
