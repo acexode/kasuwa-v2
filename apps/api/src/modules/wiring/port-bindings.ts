@@ -15,6 +15,8 @@ import * as portal from '../portal/ports';
 import { LogPortalMail } from '../portal/ports';
 import * as sales from '../sales/ports';
 import * as service from '../service/ports';
+import { RecordingsService } from '../telephony/recordings.service';
+import { ScriptingService } from '../scripting/scripting.service';
 import { SurveysService } from '../surveys/surveys.service';
 import * as telephony from '../telephony/ports';
 import { TerritoryService } from '../territories/territory.service';
@@ -65,7 +67,11 @@ export const PORT_BINDINGS: Provider[] = [
   bind(sales.SCORING_PORT, [ScoringService], (s: ScoringService) => new SalesScoringAdapter(s)),
   bind(sales.TERRITORY_PORT, [TerritoryService], (t: TerritoryService) => new SalesTerritoryAdapter(t)),
   // BPO_PORTAL_PORT: the sections Kasuwa's own telephony, QA and ticket data can answer.
-  bind(portal.BPO_PORTAL_PORT, [DbService], (d: DbService) => new BpoPortalAdapter(d)),
+  {
+    provide: portal.BPO_PORTAL_PORT,
+    inject: [DbService, { token: ScriptingService, optional: true }, { token: RecordingsService, optional: true }],
+    useFactory: (d: DbService, s?: ScriptingService, r?: RecordingsService) => new BpoPortalAdapter(d, s, r),
+  },
   // PORTAL_MAIL_PORT: the platform mailer, or the log driver when no mailer is loaded.
   { provide: portal.PORTAL_MAIL_PORT, inject: [{ token: MAILER, optional: true }], useFactory: (m?: Mailer) => (m ? new MailerPortalMail(m) : new LogPortalMail()) },
 ];

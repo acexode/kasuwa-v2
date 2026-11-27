@@ -5,12 +5,23 @@ import { DbService, row, rows, toIso, type Tx } from '../../core/db/db.service';
 import { badRequest, conflict, notFound, unprocessable, type FieldError } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import { RecordsService } from '../../core/records/records.service';
-import type { RequestContext } from '../../core/request-context/request-context';
+import { systemContext, type RequestContext } from '../../core/request-context/request-context';
+import { AuditService } from '../audit/audit.service';
 import { type CallRow } from '../telephony/calls.service';
 import { ScreenPopService } from '../telephony/screen-pop.service';
 import { chooseBranch, pickVariant, renderTemplate, ScriptGraph, validateGraph, type ScriptGraphT, type ScriptNodeT } from './graph';
 
-type ScriptRow = { id: string; programme_id: string | null; name: string; description: string | null; campaign: string | null; active: boolean; created_at: string };
+type ScriptRow = {
+  id: string; programme_id: string | null; name: string; description: string | null; campaign: string | null; active: boolean; created_at: string;
+  client_approval_required: boolean; client_approval_status: string; client_approval_version: number | null; client_approval_submitted_at: string | null;
+  client_approval_decided_at: string | null; client_approval_comment: string | null;
+};
+
+export type ClientApproval = { required: boolean; status: string; version: number | null; submittedAt: string | null; decidedAt: string | null; comment: string | null };
+const approvalOf = (r: ScriptRow): ClientApproval => ({
+  required: r.client_approval_required, status: r.client_approval_status, version: r.client_approval_version,
+  submittedAt: r.client_approval_submitted_at ? toIso(r.client_approval_submitted_at) : null, decidedAt: r.client_approval_decided_at ? toIso(r.client_approval_decided_at) : null, comment: r.client_approval_comment,
+});
 type VersionRow = { id: string; script_id: string; version: number; variant: string; weight: number; status: string; graph: ScriptGraphT; published_at: string | null };
 type RunRow = {
   id: string; call_id: string | null; script_version_id: string; member_id: string | null; current_node: string | null; path: string[]; answers: Record<string, string>;
@@ -29,6 +40,7 @@ export class ScriptingService implements OnModuleInit {
     private readonly permissions: PermissionService,
     private readonly records: RecordsService,
     private readonly screenPop: ScreenPopService,
+    private readonly audit: AuditService,
   ) {}
 
   onModuleInit(): void {
@@ -50,7 +62,7 @@ export class ScriptingService implements OnModuleInit {
       select s.*, (select count(*)::int from call_script_version v where v.script_id = s.id and v.status = 'PUBLISHED') as published,
                   (select count(*)::int from call_script_version v where v.script_id = s.id and v.status = 'DRAFT') as drafts
       from call_script s ${status === 'DRAFT' ? sql`where exists (select 1 from call_script_version v where v.script_id = s.id and v.status = 'DRAFT')` : sql``} order by s.name`));
-    return rs.map((r) => ({ id: r.id, name: r.name, description: r.description, campaign: r.campaign, programmeId: r.programme_id, active: r.active, publishedVersions: r.published, draftVersions: r.drafts }));
+    return rs.map((r) => ({ id: r.id, name: r.name, description: r.description, campaign: r.campaign, programmeId: r.programme_id, active: r.active, publishedVersions: r.published, draftVersions: r.drafts, clientApproval: approvalOf(r) }));
   }
 
   async create(ctx: RequestContext, input: { name: string; description?: string | null; campaign?: string | null; programmeId?: string | null }) {
@@ -81,7 +93,7 @@ export class ScriptingService implements OnModuleInit {
       if (!s) throw notFound('Script not found');
       const vs = await rows<VersionRow>(tx, sql`select * from call_script_version where script_id = ${id} order by version desc`);
       return {
-        id: s.id, name: s.name, description: s.description, campaign: s.campaign, programmeId: s.programme_id, active: s.active,
+        id: s.id, name: s.name, description: s.description, campaign: s.campaign, programmeId: s.programme_id, active: s.active, clientApproval: approvalOf(s),
         versions: vs.map((v) => ({ id: v.id, version: v.version, variant: v.variant, weight: v.weight, status: v.status, graph: v.graph, publishedAt: v.published_at ? toIso(v.published_at) : null })),
       };
     });
@@ -124,6 +136,9 @@ export class ScriptingService implements OnModuleInit {
       const v = await row<VersionRow>(tx, sql`select * from call_script_version where id = ${versionId} for update`);
       if (!v) throw notFound('Version not found');
       if (v.status !== 'DRAFT') throw conflict('Only a draft can be published');
+      const owner = await row<ScriptRow>(tx, sql`select * from call_script where id = ${v.script_id}`);
+      // A script the client must approve goes live only for the version they approved.
+      if (owner?.client_approval_required && !(owner.client_approval_status === 'approved' && owner.client_approval_version === v.version)) throw conflict('The client has not approved this version yet');
       const issues = validateGraph(this.parseGraph(v.graph));
       if (issues.length) throw unprocessable('The script has problems that must be fixed before publishing', issues.map((i): FieldError => ({ field: i.node ?? 'script', message: i.message })));
       await tx.execute(sql`update call_script_version set status = 'ARCHIVED' where script_id = ${v.script_id} and variant = ${v.variant} and status = 'PUBLISHED'`);
@@ -137,6 +152,57 @@ export class ScriptingService implements OnModuleInit {
     const r = await this.db.withTenantTx(ctx, (tx) => rows(tx, sql`update call_script_version set status = 'ARCHIVED' where id = ${versionId} returning id`));
     if (!r.length) throw notFound('Version not found');
     return { id: versionId, status: 'ARCHIVED' };
+  }
+
+  // ---- client approval (BPO portal) -----------------------------------------------------------------------------------
+
+  /** Marks a script as needing the programme client's approval and puts a version in front of them. Defaults to the latest version. */
+  async requestClientApproval(ctx: RequestContext, scriptId: string, versionId?: string) {
+    this.assertEdit(ctx);
+    const out = await this.db.withTenantTx(ctx, async (tx) => {
+      const s = await row<ScriptRow>(tx, sql`select * from call_script where id = ${scriptId} for update`);
+      if (!s) throw notFound('Script not found');
+      if (!s.programme_id) throw unprocessable('Only a programme script can be sent to a client');
+      const v = versionId
+        ? await row<VersionRow>(tx, sql`select * from call_script_version where id = ${versionId} and script_id = ${scriptId}`)
+        : await row<VersionRow>(tx, sql`select * from call_script_version where script_id = ${scriptId} order by version desc limit 1`);
+      if (!v) throw notFound('Version not found');
+      // The portal keeps one decision per script version, so a decided version cannot be asked again: change the script and save a new version.
+      if (['approved', 'rejected'].includes(s.client_approval_status) && s.client_approval_version === v.version) throw conflict('The client already decided on this version; create a new version to ask again');
+      await tx.execute(sql`update call_script set client_approval_required = true, client_approval_status = 'pending', client_approval_version = ${v.version}, client_approval_submitted_at = now(),
+        client_approval_decided_at = null, client_approval_comment = null, client_approval_decided_by = null, updated_at = now() where id = ${scriptId}`);
+      return { id: scriptId, status: 'pending', version: v.version, programmeId: s.programme_id };
+    });
+    await this.audit.log(ctx, 'script.client_approval_requested', { object: 'script', recordId: scriptId, payload: { version: out.version, programmeId: out.programmeId } });
+    return { id: out.id, status: out.status, version: out.version };
+  }
+
+  /** Stops requiring client approval; no stale pending request is left on the portal. */
+  async clearClientApproval(ctx: RequestContext, scriptId: string) {
+    this.assertEdit(ctx);
+    const r = await this.db.withTenantTx(ctx, (tx) => rows(tx, sql`update call_script set client_approval_required = false, client_approval_status = 'none', client_approval_version = null,
+      client_approval_submitted_at = null, client_approval_decided_at = null, client_approval_comment = null, client_approval_decided_by = null, updated_at = now() where id = ${scriptId} returning id`));
+    if (!r.length) throw notFound('Script not found');
+    await this.audit.log(ctx, 'script.client_approval_cleared', { object: 'script', recordId: scriptId });
+    return { id: scriptId, status: 'none' };
+  }
+
+  /** Scripts waiting for this programme's client. The version shown is the one that was submitted. */
+  async pendingForProgramme(tenantId: string, programmeId: string) {
+    const rs = await this.db.withTenantTx(systemContext(tenantId), (tx) => rows<ScriptRow>(tx, sql`select * from call_script
+      where programme_id = ${programmeId} and client_approval_required and client_approval_status = 'pending' order by client_approval_submitted_at`));
+    return rs.map((r) => ({ id: r.id, name: r.name, version: String(r.client_approval_version ?? ''), programmeId, submittedAt: toIso(r.client_approval_submitted_at ?? r.created_at), summary: r.description }));
+  }
+
+  /** Stores the client's decision on the script (only while still pending, and only on that programme) and audits it. */
+  async applyClientDecision(tenantId: string, programmeId: string, scriptId: string, decision: 'approved' | 'rejected', comment: string | null, portalUserId?: string): Promise<boolean> {
+    if (!/^[0-9a-f-]{36}$/i.test(scriptId)) return false;
+    const r = await this.db.withTenantTx(systemContext(tenantId), (tx) => row<{ id: string; client_approval_version: number | null }>(tx, sql`update call_script set client_approval_status = ${decision},
+      client_approval_decided_at = now(), client_approval_comment = ${comment}, client_approval_decided_by = ${portalUserId ?? null}, updated_at = now()
+      where id = ${scriptId} and programme_id = ${programmeId} and client_approval_required and client_approval_status = 'pending' returning id, client_approval_version`));
+    if (!r) return false;
+    await this.audit.log({ tenantId, actor: { type: 'portal_user', id: portalUserId ?? 'unknown' } }, 'script.client_decision', { object: 'script', recordId: scriptId, payload: { decision, version: r.client_approval_version, comment, programmeId } });
+    return true;
   }
 
   // ---- resolution -----------------------------------------------------------------------------------------------------

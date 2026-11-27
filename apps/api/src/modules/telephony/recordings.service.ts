@@ -7,8 +7,14 @@ import { notFound, unprocessable } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { AuditService } from '../audit/audit.service';
+import { signDownload, verifyDownload } from '../common/storage';
 import { ConnectionsService } from './connections.service';
 import type { RecordingStream } from './provider';
+
+/** Signed playback links for the BPO client portal live this long at most. */
+export const PORTAL_RECORDING_TTL_SECONDS = 300;
+const portalResource = (programmeId: string, callId: string, portalUserId: string): string => `bpo-rec:${programmeId}:${callId}:${portalUserId}`;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type RecordingPolicy = { id: string; programmeId: string | null; retentionDays: number | null; legalHold: boolean };
 
@@ -75,6 +81,36 @@ export class RecordingsService {
     await this.audit.log(ctx, 'recording.played', { object: 'call', recordId: callId, payload: { watermark } });
     await this.db.withTenantTx(ctx, (tx) => this.outbox.emit(tx, ctx, { type: 'recording.played', object: 'call', recordId: callId, payload: { callId, memberId: ctx.memberId, programmeId: call.programme_id } }));
     return { stream, watermark };
+  }
+
+  /** The programme's own call with a recording that may be shared with its client (not on legal hold, not deleted). */
+  private async portalCall(tenantId: string, programmeId: string, callId: string) {
+    return this.db.withTenantTx(systemContext(tenantId), (tx) => row<{ id: string; external_call_id: string | null }>(tx, sql`
+      select id, external_call_id from call_record where id = ${callId} and programme_id = ${programmeId} and recording_ref is not null and deleted_at is null and not legal_hold`));
+  }
+
+  /** Short-lived signed link to a recording of this programme's calls; null when the call is not the programme's or has no shareable recording. */
+  async issuePortalUrl(tenantId: string, programmeId: string, callId: string, portalUserId: string): Promise<{ url: string; expiresAt: string } | null> {
+    if (![tenantId, programmeId, callId, portalUserId].every((x) => UUID.test(x))) return null;
+    if (!(await this.portalCall(tenantId, programmeId, callId))) return null;
+    const { exp, sig } = signDownload(tenantId, portalResource(programmeId, callId, portalUserId), PORTAL_RECORDING_TTL_SECONDS);
+    const expiresAt = new Date(exp * 1000).toISOString();
+    await this.audit.log({ tenantId, actor: { type: 'portal_user', id: portalUserId } }, 'bpo.recording_url_issued', { object: 'call', recordId: callId, payload: { programmeId, expiresAt } });
+    return { url: `/api/v1/portal/bpo/recordings/${tenantId}/${programmeId}/${callId}/${portalUserId}/audio?exp=${exp}&sig=${sig}`, expiresAt };
+  }
+
+  /** Serves a link from `issuePortalUrl`. The signature authorises the request, but ownership is checked again at play time. */
+  async playPortal(tenantId: string, programmeId: string, callId: string, portalUserId: string, exp: number, sig: string, range?: string): Promise<{ stream: RecordingStream } | null> {
+    if (![tenantId, programmeId, callId, portalUserId].every((x) => UUID.test(x))) return null;
+    if (!verifyDownload(tenantId, portalResource(programmeId, callId, portalUserId), exp, sig)) return null;
+    const call = await this.portalCall(tenantId, programmeId, callId);
+    if (!call?.external_call_id) return null;
+    const c = await this.connections.resolve(tenantId, programmeId);
+    if (!c?.provider.fetchRecording) return null;
+    const stream = await c.provider.fetchRecording(c.conn, call.external_call_id, range);
+    if (!stream) return null;
+    await this.audit.log({ tenantId, actor: { type: 'portal_user', id: portalUserId } }, 'bpo.recording_played', { object: 'call', recordId: callId, payload: { programmeId } });
+    return { stream };
   }
 
   /** Drops the recording reference of calls past retention, unless a hold applies. Returns the purged call ids. */

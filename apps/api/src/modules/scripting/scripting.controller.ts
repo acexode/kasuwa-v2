@@ -97,6 +97,18 @@ export class ScriptingController {
   async remove(@Ctx() ctx: RequestContext, @Param('id') id: string): Promise<void> {
     await this.svc.remove(ctx, id);
   }
+  @Post(':id/client-approval')
+  @TenantRoute()
+  @HttpCode(200)
+  async requestApproval(@Ctx() ctx: RequestContext, @Param('id') id: string, @Body() body: unknown) {
+    return { data: await this.svc.requestClientApproval(ctx, id, parse(z.object({ versionId: uuid.optional() }), body ?? {}).versionId) };
+  }
+
+  @Delete(':id/client-approval')
+  @TenantRoute()
+  async clearApproval(@Ctx() ctx: RequestContext, @Param('id') id: string) {
+    return { data: await this.svc.clearClientApproval(ctx, id) };
+  }
 
   @Post(':id/versions')
   @TenantRoute()

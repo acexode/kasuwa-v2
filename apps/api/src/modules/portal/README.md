@@ -17,7 +17,7 @@ Four modules: `portal` (framework, customer self-service, BPO client portal), `p
 | `SERVICE_PORTAL_PORT` (W4-3) | consumed: tickets, KB, answer bot, CSAT | `ports.ts` |
 | `LEAD_PORT` (W4-1) | consumed: partner referrals | `ports.ts` |
 | `PRICING_PORT` (W4-2) | consumed: quote summaries on partner opportunities | `ports.ts` |
-| `BPO_PORTAL_PORT` | consumed (new): SLA dashboard, reports, tickets, usage, scripts, recordings, QA, all optional per method | `ports.ts` |
+| `BPO_PORTAL_PORT` | consumed: SLA dashboard, reports (CSV and PDF on demand), tickets, usage statement, script approval, recordings with 5-minute signed playback links, QA. All sections are bound in `wiring/port-adapters.ts` (`BpoPortalAdapter`); a missing method still shows "not available" | `ports.ts` |
 | `PORTAL_MAIL_PORT` | consumed: invitations, OTP, reset links (log driver by default) | `ports.ts` |
 
 Unbound ports answer `meta.available: false` (reads) or 503 `not-available` (writes). Bind a port by providing its token from any module (wave 5 wiring).

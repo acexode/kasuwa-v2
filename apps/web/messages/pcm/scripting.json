@@ -62,5 +62,21 @@
     },
     "stats": "Results for each variant",
     "statLine": "{started} start, {completed} finish ({rate}%)"
+  },
+  "approval": {
+    "title": "Client approval",
+    "none": "E no need am",
+    "pending": "We dey wait for di client",
+    "approved": "Di client don approve am",
+    "rejected": "Di client don reject am",
+    "send": "Send am go di client make dem approve",
+    "sendLatest": "Send di latest version",
+    "clear": "Stop to demand approval",
+    "sent": "We don send am give di client",
+    "cleared": "Client approval no dey required again",
+    "version": "Version {v}",
+    "comment": "Wetin di client talk: {comment}",
+    "needsProgramme": "Put dis script inside one programme before you fit ask di client to approve am.",
+    "hint": "Script wey need approval fit only go live for di version wey di client approve."
   }
 }

@@ -366,7 +366,7 @@ describe('SCORING_PORT, TERRITORY_PORT, TELEPHONY_PORT, SALES_TICKETS_PORT', () 
 });
 
 describe('BPO_PORTAL_PORT and PORTAL_MAIL_PORT', () => {
-  it('answers the sections Kasuwa has data for and leaves the rest unavailable', async () => {
+  it('answers every section (reports, usage, scripts and signed recordings included)', async () => {
     const port = inject<portalPorts.BpoPortalPort>(portalPorts.BPO_PORTAL_PORT);
     const prog = t.programmeId;
     const c = await makeContact(app, t, 'bpo');
@@ -376,9 +376,9 @@ describe('BPO_PORTAL_PORT and PORTAL_MAIL_PORT', () => {
     expect(dash.metrics.find((m) => m.key === 'tickets')!.value).toBeGreaterThanOrEqual(1);
     expect(await port.recordings!(t.tenantId, prog, { limit: 5 })).toEqual([]);
     expect(await port.qaResults!(t.tenantId, prog, { limit: 5 })).toEqual([]);
-    expect(port.usageStatement).toBeUndefined();
-    expect(port.pendingScripts).toBeUndefined();
-    expect(port.recordingUrl).toBeUndefined();
+    expect(typeof port.usageStatement).toBe('function');
+    expect(typeof port.pendingScripts).toBe('function');
+    expect(typeof port.recordingUrl).toBe('function');
   });
 
   it('portal invitations leave through the platform mailer (and stay readable in tests)', async () => {

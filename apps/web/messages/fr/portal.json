@@ -113,7 +113,17 @@
       "scripts": "Scripts",
       "recordings": "Enregistrements",
       "qa": "Qualité"
-    }
+    },
+    "csv": "CSV",
+    "pdf": "PDF",
+    "downloadAs": "Télécharger {name} pour {period} en {format}",
+    "downloadFailed": "Impossible de télécharger ce rapport.",
+    "unpriced": "Non tarifé",
+    "unpricedNote": "Les lignes non tarifées n’ont pas encore de tarif convenu. Votre gestionnaire de compte peut les confirmer.",
+    "play": "Écouter",
+    "playAria": "Écouter l’enregistrement du {date}",
+    "linkExpired": "Le lien d’écoute a expiré. Appuyez de nouveau sur Écouter.",
+    "decided": "Votre décision a été enregistrée."
   },
   "admin": {
     "nav": "Portails",

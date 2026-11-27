@@ -14,7 +14,7 @@ import { RecordsTicketLookup, TelephonyRegistrations } from './registrations';
 import { ScreenPopService } from './screen-pop.service';
 import './standard-objects';
 import { TelephonyPortService } from './telephony-port.service';
-import { TelephonyController, TelephonyWebhookController } from './telephony.controller';
+import { PortalRecordingController, TelephonyController, TelephonyWebhookController } from './telephony.controller';
 import { TranscriptsService } from './transcripts.service';
 import { WfmService } from './wfm.service';
 
@@ -25,7 +25,7 @@ import { WfmService } from './wfm.service';
 @Global()
 @Module({
   imports: [S4Module, WorkflowsModule],
-  controllers: [TelephonyController, TelephonyWebhookController],
+  controllers: [TelephonyController, TelephonyWebhookController, PortalRecordingController],
   providers: [
     { provide: TELEPHONY_PROVIDERS, useFactory: (): Map<string, TelephonyProvider> => new Map<string, TelephonyProvider>([['dialler', new DiallerDriver()], ['fake', new FakeTelephonyDriver()]]) },
     ConnectionsService, CallsService, ScreenPopService, RecordingsService, CampaignControlService, TranscriptsService, WfmService, CcHub, TelephonyRegistrations,
