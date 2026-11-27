@@ -6,6 +6,8 @@ type Item<K extends keyof AppManifestInput> = NonNullable<AppManifestInput[K]> e
 /** Helpers return plain objects (defaults are applied by the manifest parser) so they stay trivially serialisable. */
 export const defineObject = (o: Item<'objects'>) => o;
 export const defineField = (f: NonNullable<Item<'objects'>['fields']>[number]) => f;
+/** Adds a field to an object this app does not own. `universalId` is the extension's id; the inner field keeps its own. */
+export const defineFieldExtension = (e: Item<'fieldExtensions'>) => e;
 export const defineView = (v: Item<'views'>) => v;
 export const definePageLayout = (l: Item<'pageLayouts'>) => l;
 export const defineNavigationItem = (n: Item<'navigationItems'>) => n;
