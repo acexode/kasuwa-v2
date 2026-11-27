@@ -38,5 +38,6 @@
   "setupHint": "Quarters and months are generated for last year, this year and next year.",
   "calendarSaved": "Fiscal calendar saved",
   "saveCalendar": "Save calendar",
-  "startMonth": "Fiscal year starts in"
+  "startMonth": "Fiscal year starts in",
+  "ui": {"eyebrow": "SALES · FORECAST", "periodTitle": "{period} forecast", "gridLabel": "Forecast by rep", "teamForecast": "Team forecast", "ofTargetWord": "of a", "target": "target", "bestCase": "Best case", "ofTarget": "{pct}% of target", "teamTotal": "Team · {period}", "repsCount": "{count} reps"}
 }

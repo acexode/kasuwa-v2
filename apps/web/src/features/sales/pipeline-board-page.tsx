@@ -54,7 +54,7 @@ function OwnerDot({ id }: { id: unknown }) {
   );
 }
 
-type CardProps = { deal: Deal; stage: BoardStage; stages: BoardStage[]; locale: string; tenant: string; onMove: (d: Deal, s: BoardStage) => void; onDrag: (id: string | null) => void };
+type CardProps = { deal: Deal; stage: BoardStage; stages: BoardStage[]; locale: string; tenant: string | null; onMove: (d: Deal, s: BoardStage) => void; onDrag: (id: string | null) => void };
 
 function DealCard({ deal: d, stage, stages, locale, tenant, onMove, onDrag }: CardProps) {
   const t = useTranslations('sales');

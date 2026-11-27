@@ -3,13 +3,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Breadcrumb, Button, Dialog, EmptyState, Field, Input, Select, Skeleton, Tabs } from '@kasuwa/ui';
+import { Breadcrumb, Button, Dialog, EmptyState, Field, initials, Input, Select, Skeleton } from '@kasuwa/ui';
+import { Fig, PageHead, TabStrip } from '@/features/sales/page-head';
 import { api, getTenant } from '@/lib/api';
 import type { ItemResponse, ListResponse } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
-import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
+import { BreadcrumbSlot } from '@/shell/page-chrome';
 
 type Amounts = { PIPELINE: number; BEST_CASE: number; COMMIT: number; CLOSED: number };
 type Period = { id: string; name: string; kind: string; startsOn: string; endsOn: string };
@@ -44,29 +45,55 @@ export function ForecastPage() {
     <td className="p-2 text-right tabular-nums">{onClick ? <button type="button" className="hover:underline" onClick={onClick}>{money(v)}</button> : money(v)}</td>
   );
 
+  const rows = role.data?.rows ?? [];
+  const total = {
+    quota: rows.reduce((n, r) => n + (r.quota ?? 0), 0),
+    CLOSED: rows.reduce((n, r) => n + r.forecast.CLOSED, 0), COMMIT: rows.reduce((n, r) => n + r.forecast.COMMIT, 0),
+    BEST_CASE: rows.reduce((n, r) => n + r.forecast.BEST_CASE, 0), PIPELINE: rows.reduce((n, r) => n + r.forecast.PIPELINE, 0),
+  };
+  const periodName = periods.data?.find((p) => p.id === periodId)?.name ?? '';
+  const [tab, setTab] = useState('role');
+  const M = (v: number) => fmt.number(v / 100 / 1_000_000, { maximumFractionDigits: 1 }).replace(/^(\d+)$/, '$1.0');
+  const GRID = 'grid grid-cols-[178px_76px_84px_80px_84px_80px_minmax(0,1fr)]';
+  const head = (label: string, right = true) => <span className={`flex h-9 items-center px-3 text-[12px] font-medium tracking-[0.06em] whitespace-nowrap text-slate uppercase ${right ? 'justify-end' : ''}`}>{label}</span>;
+  const num = (v: number, strong?: boolean, onClick?: () => void) => (
+    <span className="flex flex-col items-end justify-center px-3 text-right tabular-nums">
+      {onClick ? <button type="button" className={`hover:underline ${strong ? 'font-semibold' : 'font-medium'}`} onClick={onClick}>{M(v)}</button> : <span className={strong ? 'font-semibold' : 'font-medium'}>{M(v)}</span>}
+    </span>
+  );
   const roleTable = role.data && (
-    <table className="w-full text-sm">
-      <thead>
-        <tr className="border-b border-border text-left text-fg-muted">
-          <th className="p-2 font-medium">{t('member')}</th>
-          {CATS.map((c) => <th key={c} className="p-2 text-right font-medium">{t(`category.${c}`)}</th>)}
-          <th className="p-2 text-right font-medium">{t('quota')}</th>
-          <th className="p-2 text-right font-medium">{t('attainment')}</th>
-          <th className="p-2" />
-        </tr>
-      </thead>
-      <tbody>
-        {role.data.rows.map((r) => (
-          <tr key={r.memberId} className="border-b border-border">
-            <td className="p-2 font-medium">{r.name}{r.adjustedCategories.length > 0 && <span className="ml-2 text-xs text-fg-muted">{t('adjusted')}</span>}</td>
-            {CATS.map((c) => cell(r.forecast[c], () => setDrill({ memberId: r.memberId, name: r.name, category: c })))}
-            <td className="p-2 text-right tabular-nums">{r.quota === null ? '–' : `${money(r.quota)}${r.quotaDerived ? ' *' : ''}`}</td>
-            <td className="p-2 text-right tabular-nums">{r.attainmentPct === null ? '–' : `${fmt.number(r.attainmentPct, { maximumFractionDigits: 1 })}%`}</td>
-            <td className="p-2 text-right"><Button size="sm" variant="ghost" onClick={() => setAdjust(r)}>{t('adjust')}</Button></td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div role="grid" aria-label={t('ui.gridLabel')} className="rounded-xl shadow-[inset_0_0_0_1px_var(--k-ring)]">
+      <div role="row" className={`${GRID} rounded-t-xl border-b border-ring bg-surface-sunken`}>
+        <span className="flex h-9 items-center pr-3 pl-4 text-[12px] font-medium tracking-[0.06em] text-slate uppercase">{t('member')}</span>
+        {head(t('quota'))}{head(t('category.CLOSED'))}{head(t('category.COMMIT'))}{head(t('category.BEST_CASE'))}{head(t('category.PIPELINE'))}{head(t('attainment'), false)}
+      </div>
+      {role.data.rows.map((r) => (
+        <div key={r.memberId} role="row" className={`${GRID} min-h-[52px] items-stretch border-b border-divider text-[14px]`}>
+          <span className="flex items-center gap-2 pr-3 pl-4"><span className="inline-flex size-[22px] flex-none items-center justify-center rounded-full bg-status-offline-tint text-[9px] font-bold text-slate-strong">{initials(r.name)}</span><span className="font-semibold whitespace-nowrap">{r.name}</span></span>
+          <span className="flex items-center justify-end px-3 font-medium text-slate tabular-nums">{r.quota === null ? '–' : `${M(r.quota)}${r.quotaDerived ? ' *' : ''}`}</span>
+          <span className="flex flex-col items-end justify-center px-3 text-right font-semibold tabular-nums">
+            <button type="button" className="hover:underline" onClick={() => setDrill({ memberId: r.memberId, name: r.name, category: 'CLOSED' })}>{M(r.forecast.CLOSED)}</button>
+            {r.attainmentPct !== null && <span className="block text-[11px] font-normal text-slate">{t('ui.ofTarget', { pct: fmt.number(r.attainmentPct, { maximumFractionDigits: 0 }) })}</span>}
+          </span>
+          {num(r.forecast.COMMIT, true, () => setDrill({ memberId: r.memberId, name: r.name, category: 'COMMIT' }))}
+          {num(r.forecast.BEST_CASE, false, () => setDrill({ memberId: r.memberId, name: r.name, category: 'BEST_CASE' }))}
+          {num(r.forecast.PIPELINE, false, () => setDrill({ memberId: r.memberId, name: r.name, category: 'PIPELINE' }))}
+          <span className="flex items-center gap-2 px-3 text-[13px] text-slate-strong">
+            {r.adjustedCategories.length > 0 && <span className="text-champagne-text">{t('adjusted')}</span>}
+            <button type="button" className="ml-auto text-[13px] text-slate-strong hover:underline" onClick={() => setAdjust(r)}>{t('adjust')}</button>
+          </span>
+        </div>
+      ))}
+      <div role="row" className={`${GRID} min-h-[52px] items-center rounded-b-xl bg-surface-sunken text-[14px] font-semibold`}>
+        <span className="pr-3 pl-4">{t('ui.teamTotal', { period: periodName })}</span>
+        <span className="px-3 text-right tabular-nums">{M(total.quota)}</span>
+        <span className="px-3 text-right tabular-nums">{M(total.CLOSED)}</span>
+        <span className="px-3 text-right tabular-nums">{M(total.COMMIT)}</span>
+        <span className="px-3 text-right tabular-nums">{M(total.BEST_CASE)}</span>
+        <span className="px-3 text-right tabular-nums">{M(total.PIPELINE)}</span>
+        <span />
+      </div>
+    </div>
   );
 
   const terrTable = terr.data && (
@@ -88,22 +115,30 @@ export function ForecastPage() {
   );
 
   return (
-    <div className="p-4">
+    <div className="flex min-h-full flex-col bg-surface">
       <BreadcrumbSlot><Breadcrumb navLabel={t('breadcrumb')} items={[{ label: t('title') }]} /></BreadcrumbSlot>
-      <PageActions><Button size="sm" variant="secondary" onClick={() => setSetup(true)}>{t('setupCalendar')}</Button></PageActions>
-      {periods.isPending ? <Skeleton className="h-24 w-full" /> : !periods.data?.length ? (
+      {periods.isPending ? <div className="p-6"><Skeleton className="h-24 w-full" /></div> : !periods.data?.length ? (
         <EmptyState title={t('noCalendar')} description={t('noCalendarHint')} action={<Button variant="primary" onClick={() => setSetup(true)}>{t('setupCalendar')}</Button>} />
       ) : (
         <>
-          <div className="mb-3 max-w-xs">
-            <Select aria-label={t('period')} value={periodId} onValueChange={setPeriodId} options={periods.data.map((p) => ({ value: p.id, label: `${p.name} (${p.startsOn} – ${p.endsOn})` }))} />
+          <PageHead
+            eyebrow={t('ui.eyebrow')}
+            title={t('ui.periodTitle', { period: periodName })}
+            summary={role.data ? <>{t('ui.teamForecast')} <Fig>{money(total.CLOSED + total.COMMIT)}</Fig> {t('ui.ofTargetWord')} <Fig>{money(total.quota)}</Fig> {t('ui.target')} · {t('ui.bestCase').toLowerCase()} <Fig>{money(total.BEST_CASE + total.CLOSED + total.COMMIT)}</Fig></> : undefined}
+            actions={<>
+              <Select aria-label={t('period')} className="min-w-44" value={periodId} onValueChange={setPeriodId} options={periods.data.map((p) => ({ value: p.id, label: p.name }))} />
+              <Button className="h-10 rounded-control" onClick={() => setSetup(true)}>{t('setupCalendar')}</Button>
+            </>}
+          />
+          <TabStrip label={t('title')} value={tab} onChange={setTab} tabs={[{ key: 'role', label: t('byRole'), count: rows.length ? t('ui.repsCount', { count: rows.length }) : undefined }, { key: 'territory', label: t('byTerritory') }]} />
+          <div className="px-6 pt-[18px] pb-7 max-sm:px-4">
+            {role.isPending ? <Skeleton className="h-40 w-full" /> : tab === 'role' ? (
+              <div className="flex flex-col gap-2">
+                <div className="overflow-x-auto">{roleTable}</div>
+                {role.data?.rows.some((r) => r.quotaDerived) && <p className="m-0 text-[13px] text-slate-strong">{t('derivedQuota')}</p>}
+              </div>
+            ) : <div className="overflow-x-auto">{terr.isPending ? <Skeleton className="h-24 w-full" /> : terrTable}</div>}
           </div>
-          {role.isPending ? <Skeleton className="h-40 w-full" /> : (
-            <Tabs items={[
-              { value: 'role', label: t('byRole'), content: <div className="overflow-x-auto">{roleTable}{role.data?.rows.some((r) => r.quotaDerived) && <p className="mt-2 text-xs text-fg-muted">{t('derivedQuota')}</p>}</div> },
-              { value: 'territory', label: t('byTerritory'), content: <div className="overflow-x-auto">{terr.isPending ? <Skeleton className="h-24 w-full" /> : terrTable}</div> },
-            ]} />
-          )}
         </>
       )}
       {drill && <DrillDialog periodId={periodId} target={drill} onClose={() => setDrill(null)} money={money} />}

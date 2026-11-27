@@ -38,5 +38,6 @@
   "setupHint": "Les trimestres et les mois sont générés pour l'an dernier, cette année et l'an prochain.",
   "calendarSaved": "Calendrier fiscal enregistré",
   "saveCalendar": "Enregistrer le calendrier",
-  "startMonth": "L'exercice commence en"
+  "startMonth": "L'exercice commence en",
+  "ui": {"eyebrow": "VENTES · PRÉVISIONS", "periodTitle": "Prévision {period}", "gridLabel": "Prévision par commercial", "teamForecast": "Prévision de l'équipe", "ofTargetWord": "sur un", "target": "objectif", "bestCase": "Meilleur cas", "ofTarget": "{pct} % de l'objectif", "teamTotal": "Équipe · {period}", "repsCount": "{count} commerciaux"}
 }
