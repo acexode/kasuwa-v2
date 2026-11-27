@@ -1,0 +1,30 @@
+{
+  "compose": "Write email",
+  "cancel": "Cancel am",
+  "direction": { "incoming": "Wey dem send give you", "outgoing": "Wey you send" },
+  "visibility": {
+    "metadata": "Na only the date and the people inside dem share for this mailbox.",
+    "subject": "Na only the subject dem share for this mailbox.",
+    "share_everything": "Dem share everything."
+  },
+  "widget": { "title": "Emails", "empty": "No email dey linked to this record yet.", "hiddenSubject": "(dem hide the subject)", "attachments": "E get attachment" },
+  "composer": {
+    "from": "From",
+    "to": "To",
+    "cc": "Cc",
+    "subject": "Subject",
+    "body": "Message",
+    "template": "Template",
+    "pickTemplate": "Put template",
+    "mergeHint": "Dem go fill the merge fields when the email dey go. Tap one below make you put am.",
+    "mergeFields": "Merge fields",
+    "trackOpens": "Track who open am",
+    "trackClicks": "Track link clicks",
+    "schedule": "Send am later",
+    "scheduleSend": "Schedule am",
+    "send": "Send am",
+    "sent": "Email don go",
+    "scheduled": "Email don schedule",
+    "noAccount": "Connect one email account for Settings before you fit send email."
+  }
+}

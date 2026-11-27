@@ -125,3 +125,10 @@ export function selectWidget(id: string | null) {
 }
 
 export const useEditorState = () => editorStore.use();
+
+/** Who the layout applies to (empty roles/programmes mean everyone; no record type means all types). */
+export type LayoutAssignment = Partial<Pick<Layout, 'name' | 'roleIds' | 'programmeIds' | 'recordTypeId'>>;
+
+export function setAssignment(patch: LayoutAssignment) {
+  mutate((d) => void Object.assign(d, patch));
+}

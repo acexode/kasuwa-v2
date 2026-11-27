@@ -27,6 +27,8 @@ export type TableViewProps = {
   onPatch: (row: RecordRow, patch: Record<string, unknown>) => void;
   ariaLabel: string;
   empty?: React.ReactNode;
+  /** Content of a column's footer cell for its chosen aggregate (rendered under the column by the grid's footer row). */
+  renderFooter?: (field: FieldMetadata, op: string) => React.ReactNode;
 };
 
 /** Inline editor for one cell. Enter or blur commits, Escape cancels. */
@@ -103,7 +105,7 @@ function ColumnHeader({ field, state, setState, ariaSort }: { field: FieldMetada
   );
 }
 
-export function TableView({ fields, state, setState, rows, loading, onEndReached, selection, onSelectionChange, onOpenRecord, onPatch, ariaLabel, empty }: TableViewProps) {
+export function TableView({ fields, state, setState, rows, loading, onEndReached, selection, onSelectionChange, onOpenRecord, onPatch, ariaLabel, empty, renderFooter }: TableViewProps) {
   const t = useTranslations('views');
   const fmt = useFormat();
   const [editing, setEditing] = useState<{ rowId: string; fieldId: string } | null>(null);
@@ -144,6 +146,7 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
       width: vf.width ?? 180,
       resizable: true,
       align: ['NUMBER', 'NUMERIC', 'CURRENCY', 'RATING'].includes(field.type) ? 'right' : 'left',
+      footer: vf.aggregateOp && renderFooter ? renderFooter(field, vf.aggregateOp) : undefined,
       header: <ColumnHeader field={field} state={state} setState={setState} ariaSort={state.sorts.find((s) => s.field === field.apiName)?.dir === 'asc' ? 'ascending' : state.sorts.find((s) => s.field === field.apiName)?.dir === 'desc' ? 'descending' : undefined} />,
       cell: ({ row }) => {
         if (row.kind === 'group') {
@@ -172,7 +175,7 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
       },
     }));
     return [select, ...dataCols];
-  }, [cols, state, setState, selection, allSelected, allIds, editing, fmt, onPatch, onOpenRecord, onSelectionChange, toggle, t]);
+  }, [cols, state, setState, selection, allSelected, allIds, editing, fmt, onPatch, onOpenRecord, onSelectionChange, toggle, t, renderFooter]);
 
   const widths = useMemo(() => Object.fromEntries(cols.map(({ field, vf }) => [field.id, vf.width ?? 180])), [cols]);
 
@@ -186,6 +189,7 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
       columnWidths={widths}
       onColumnResize={(id, w) => setState((s) => ({ ...s, fields: setFieldProp(s.fields, id, { width: Math.round(w) }) }))}
       onEndReached={onEndReached}
+      showFooter={!!renderFooter && cols.some((c) => c.vf.aggregateOp)}
       loading={loading}
       rowClassName={(i) => (i.kind === 'group' ? 'bg-surface-muted font-medium' : i.kind === 'row' && selection.has(i.row.id) ? 'bg-primary-subtle' : undefined)}
       onCellActivate={(_p, item, column) => {

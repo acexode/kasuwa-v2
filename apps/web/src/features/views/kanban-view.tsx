@@ -8,7 +8,8 @@ import type { FieldMetadata, RecordRow } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { renderValue } from '@/features/objects/render-value';
 import { EMPTY_GROUP, groupRows, groupValue } from './grouping';
-import { numericValueOf } from './kanban-math';
+import type { ColumnTotals } from './data';
+import { dropPosition, numericValueOf, sortByPosition } from './kanban-math';
 import type { ViewSettings } from './model';
 
 export type KanbanViewProps = {
@@ -19,7 +20,10 @@ export type KanbanViewProps = {
   cardFields: FieldMetadata[];
   titleField?: FieldMetadata;
   hidden?: string[];
-  onMove: (row: RecordRow, field: string, value: string | null) => void;
+  /** `position` is set when the board is ordered by record position and the card landed at a specific place in the column. */
+  onMove: (row: RecordRow, field: string, value: string | null, position?: number) => void;
+  /** Server-side per-column count and aggregate (over all matching records). Falls back to the loaded rows. */
+  totals?: ColumnTotals;
   onOpenRecord: (row: RecordRow) => void;
   onEndReached?: () => void;
   loading?: boolean;
@@ -27,23 +31,38 @@ export type KanbanViewProps = {
 
 const asColor = (c?: string): TagColor => ((TAG_COLORS as string[]).includes(c ?? '') ? (c as TagColor) : 'gray');
 
-export function KanbanView({ fields, settings, rows, cardFields, titleField, hidden, onMove, onOpenRecord, onEndReached }: KanbanViewProps) {
+export function KanbanView({ fields, settings, rows, cardFields, titleField, hidden, onMove, onOpenRecord, onEndReached, totals }: KanbanViewProps) {
   const t = useTranslations('views');
   const fmt = useFormat();
   const groupField = fields.find((f) => f.apiName === settings.kanbanField);
   const [dragId, setDragId] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
 
-  const groups = useMemo(() => groupRows(rows, groupField, { hideEmpty: settings.hideEmptyGroups, hidden }), [rows, groupField, settings.hideEmptyGroups, hidden]);
+  const groups = useMemo(
+    () => groupRows(rows, groupField, { hideEmpty: settings.hideEmptyGroups, hidden }).map((g) => ({ ...g, rows: sortByPosition(g.rows) })),
+    [rows, groupField, settings.hideEmptyGroups, hidden],
+  );
   const aggField = settings.kanbanAggregate?.field ? fields.find((f) => f.apiName === settings.kanbanAggregate!.field) : undefined;
 
   if (!groupField) return <EmptyState title={t('kanbanNeedsField')} description={t('kanbanNeedsFieldHint')} />;
 
-  const drop = (key: string) => {
+  const drop = (key: string, beforeId: string | null = null) => {
     const row = rows.find((r) => r.id === dragId);
     setDragId(null);
     setOver(null);
-    if (row && groupValue(key) !== (row[groupField.apiName] ?? null)) onMove(row, groupField.apiName, groupValue(key));
+    if (!row) return;
+    const column = groups.find((g) => g.key === key)?.rows ?? [];
+    const position = dropPosition(column, row.id, beforeId);
+    const sameColumn = groupValue(key) === (row[groupField.apiName] ?? null);
+    if (sameColumn) {
+      // Reordering inside a column only makes sense when cards carry positions, and not when dropped where it already is.
+      if (position === undefined || beforeId === row.id) return;
+      const i = column.findIndex((r) => r.id === row.id);
+      const neighbour = beforeId ? column.findIndex((r) => r.id === beforeId) : column.length;
+      if (neighbour === i + 1) return;
+    }
+    if (position === undefined) onMove(row, groupField.apiName, groupValue(key));
+    else onMove(row, groupField.apiName, groupValue(key), position);
   };
 
   const columnTotal = (rs: RecordRow[]) => {
@@ -63,7 +82,9 @@ export function KanbanView({ fields, settings, rows, cardFields, titleField, hid
       if (el.scrollWidth - el.scrollLeft - el.clientWidth < 200) onEndReached?.();
     }}>
       {groups.map((g) => {
-        const total = columnTotal(g.rows);
+        const server = totals?.get(g.key === EMPTY_GROUP ? null : g.key);
+        const total = server ? server.total : columnTotal(g.rows);
+        const count = server ? server.count : g.rows.length;
         return (
           <section
             key={g.key}
@@ -78,7 +99,7 @@ export function KanbanView({ fields, settings, rows, cardFields, titleField, hid
             <header className="flex items-center justify-between gap-2 border-b border-border p-2">
               <span className="flex items-center gap-1.5 font-medium">
                 {g.key === EMPTY_GROUP ? t('noValue') : <Tag color={asColor(g.color)}>{g.label}</Tag>}
-                <Badge>{g.rows.length}</Badge>
+                <Badge>{count}</Badge>
               </span>
               {total !== null && aggField && (
                 <span className="text-sm text-fg-muted" data-testid={`total-${g.key}`}>
@@ -94,6 +115,8 @@ export function KanbanView({ fields, settings, rows, cardFields, titleField, hid
                   data-testid={`card-${r.id}`}
                   onDragStart={(e) => { setDragId(r.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', r.id); }}
                   onDragEnd={() => { setDragId(null); setOver(null); }}
+                  onDragOver={(e) => { if (dragId && dragId !== r.id) { e.preventDefault(); e.stopPropagation(); setOver(g.key); } }}
+                  onDrop={(e) => { if (!dragId || dragId === r.id) return; e.preventDefault(); e.stopPropagation(); drop(g.key, r.id); }}
                   className={`group rounded-md border border-border bg-surface p-2 shadow-sm ${dragId === r.id ? 'opacity-50' : ''}`}
                 >
                   <div className="flex items-start justify-between gap-1">
@@ -103,10 +126,17 @@ export function KanbanView({ fields, settings, rows, cardFields, titleField, hid
                     <DropdownMenu
                       align="end"
                       trigger={<IconButton label={t('moveCard')} variant="ghost" size="sm" className="opacity-0 focus:opacity-100 group-hover:opacity-100" icon={<MoreHorizontal size={14} />} />}
-                      items={groups.filter((x) => x.key !== g.key).map((x) => ({
+                      items={[
+                        ...(g.rows.length > 1 && g.rows.some((x) => typeof x.position === 'number')
+                          ? [
+                              { label: t('moveTop'), disabled: g.rows[0]!.id === r.id, onSelect: () => { const p = dropPosition(g.rows, r.id, g.rows.find((x) => x.id !== r.id)!.id); if (p !== undefined) onMove(r, groupField.apiName, groupValue(g.key), p); } },
+                              { label: t('moveBottom'), disabled: g.rows[g.rows.length - 1]!.id === r.id, onSelect: () => { const p = dropPosition(g.rows, r.id, null); if (p !== undefined) onMove(r, groupField.apiName, groupValue(g.key), p); } },
+                            ]
+                          : []),
+                        ...groups.filter((x) => x.key !== g.key).map((x) => ({
                         label: t('moveTo', { column: x.key === EMPTY_GROUP ? t('noValue') : x.label }),
                         onSelect: () => onMove(r, groupField.apiName, groupValue(x.key)),
-                      }))}
+                      }))]}
                     />
                   </div>
                   <dl className="mt-1 flex flex-col gap-0.5 text-sm text-fg-muted">

@@ -1,0 +1,30 @@
+{
+  "title": "Marketplace",
+  "search": "Find apps",
+  "loadError": "We no fit load the marketplace",
+  "featured": "Wey dem recommend",
+  "all": "All the apps",
+  "source": { "bundled": "E come with am", "npm": "Community" },
+  "empty": { "title": "We no see any app", "description": "Try search another thing." },
+  "installed": "Don install",
+  "pricing": "Price",
+  "contents": "Wetin e dey add",
+  "addsObjects": "New objects",
+  "functions": "Functions",
+  "notInstallable": "This one come from npm and dem never import am. Import am from the Developer page before you fit install am.",
+  "install": {
+    "action": "Install am",
+    "title": "Install {name}",
+    "description": "Check wetin this app go fit do for your workspace.",
+    "permissions": "Permissions",
+    "creates": "Wetin e go add to your data model",
+    "settings": "Settings",
+    "acceptBilling": "I agree with the price",
+    "accept": "I don check these permissions and I wan install this app",
+    "cancel": "Cancel am",
+    "confirm": "Install am",
+    "installing": "E dey install",
+    "done": "App don install",
+    "loadError": "We no fit load the install details"
+  }
+}

@@ -26,6 +26,8 @@ export type GridColumn<T> = {
   minWidth?: number;
   resizable?: boolean;
   align?: 'left' | 'right';
+  /** Footer cell (aggregates). Rendered under the column when the grid has `showFooter`. */
+  footer?: ReactNode;
 };
 
 export type GridPosition = { row: number; col: number };
@@ -49,6 +51,9 @@ export type DataGridProps<T> = {
   empty?: ReactNode;
   /** Skeleton rows are the caller's job: pass `loading` rows via `rows` or render in `empty`. */
   loading?: boolean;
+  /** Renders a sticky footer row; each column's `footer` slot lands directly under that column. */
+  showFooter?: boolean;
+  footerHeight?: number;
   className?: string;
   'aria-label': string;
 };
@@ -58,7 +63,7 @@ const DEFAULT_MIN = 60;
 
 export function DataGrid<T>({
   columns, rows, getRowId, rowHeight = 32, headerHeight = 32, stickyFirstColumn = true, columnWidths, onColumnResize,
-  activeCell, onActiveCellChange, onCellActivate, onRowClick, onEndReached, rowClassName, empty, loading, className, ...aria
+  activeCell, onActiveCellChange, onCellActivate, onRowClick, onEndReached, rowClassName, empty, loading, showFooter, footerHeight = 32, className, ...aria
 }: DataGridProps<T>) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const gid = useId();
@@ -201,7 +206,7 @@ export function DataGrid<T>({
       ref={scrollRef}
       role="grid"
       tabIndex={0}
-      aria-rowcount={rows.length + 1}
+      aria-rowcount={rows.length + 1 + (showFooter ? 1 : 0)}
       aria-colcount={columns.length}
       aria-busy={loading || undefined}
       aria-activedescendant={active ? cellId(active.row, active.col) : undefined}
@@ -264,6 +269,26 @@ export function DataGrid<T>({
                 </div>
               );
             })}
+          </div>
+        )}
+        {showFooter && (
+          <div role="row" data-slot="footer" aria-rowindex={rows.length + 2} style={{ height: footerHeight, width: totalWidth }} className="sticky bottom-0 z-sticky flex border-t border-border bg-bg-subtle">
+            {columns.map((c, i) => (
+              <div
+                key={c.id}
+                role="gridcell"
+                aria-colindex={i + 1}
+                data-footer-for={c.id}
+                style={{ width: widths[i], minWidth: widths[i] }}
+                className={cn(
+                  'flex shrink-0 items-center overflow-hidden border-r border-border px-2 text-sm whitespace-nowrap',
+                  c.align === 'right' && 'justify-end tabular-nums',
+                  i < stickyCount && 'sticky left-0 z-sticky bg-bg-subtle',
+                )}
+              >
+                {c.footer}
+              </div>
+            ))}
           </div>
         )}
       </div>

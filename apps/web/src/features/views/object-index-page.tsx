@@ -14,7 +14,7 @@ import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
 import { openSidePanel } from '@/shell/registry/side-panels';
 import { AGGREGATE_LABELS, formatAggregate } from './aggregates';
 import { CalendarView } from './calendar-view';
-import { flattenPages, useAggregate, useBulk, usePatchRecord, useRealtimeRecords, useRecordList, useViewMutations, useViews } from './data';
+import { flattenPages, useAggregate, useColumnAggregates, useBulk, usePatchRecord, useRealtimeRecords, useRecordList, useViewMutations, useViews } from './data';
 import { ExportDialog } from './export-dialog';
 import { FilterBar } from './filter-builder';
 import { rangeFilter, visibleRange, type CalendarLayout } from './grouping';
@@ -33,8 +33,8 @@ function FooterAggregate({ object, filter, field, op }: { object: string; filter
   const fmt = useFormat();
   const q = useAggregate(object, filter, op, field.apiName);
   return (
-    <span className="whitespace-nowrap text-sm" data-testid={`agg-${field.apiName}`}>
-      <span className="text-fg-muted">{field.label} · {AGGREGATE_LABELS[op]}: </span>
+    <span className="truncate text-sm" data-testid={`agg-${field.apiName}`} title={AGGREGATE_LABELS[op]}>
+      <span className="text-fg-muted">{AGGREGATE_LABELS[op]} </span>
       <strong>{q.isPending ? '…' : formatAggregate(op, field.type, q.data ?? null, fmt)}</strong>
     </span>
   );
@@ -118,9 +118,13 @@ export function ObjectIndexPage({ object }: { object: string }) {
     if (!state) return [];
     const g = state.groupBy[0];
     // Grouped tables sort by the group first so groups are contiguous across pages.
+    // Boards keep cards in the order of their record position unless the user sorts explicitly.
+    if (view?.type === 'KANBAN' && !state.sorts.length) return [{ field: 'position', dir: 'asc' as const }];
     return g && view?.type !== 'KANBAN' ? [{ field: g.field, dir: g.order === 'desc' ? ('desc' as const) : ('asc' as const) }, ...state.sorts.filter((s) => s.field !== g.field)] : state.sorts;
   }, [state, view?.type]);
 
+  const kanbanAgg = view?.type === 'KANBAN' ? state?.settings.kanbanAggregate : undefined;
+  const columnTotals = useColumnAggregates(object, queryFilter, view?.type === 'KANBAN' ? state?.settings.kanbanField : undefined, kanbanAgg);
   const records = useRecordList(object, { filter: queryFilter, sort: sorts }, !!state && !!view);
   const rows = useMemo(() => flattenPages(records.data), [records.data]);
   const total = records.data?.pages[0]?.totalCount ?? rows.length;
@@ -227,8 +231,8 @@ export function ObjectIndexPage({ object }: { object: string }) {
           ) : view.type === 'KANBAN' ? (
             <KanbanView
               fields={fields} settings={state.settings} rows={rows} titleField={titleField} cardFields={cols.map((c) => c.field).filter((f) => f.id !== titleField?.id).slice(0, 3)}
-              hidden={state.groupBy[0]?.hidden} onOpenRecord={open} onEndReached={onEnd}
-              onMove={(r, field, value) => editPatch(r, { [field]: value })}
+              hidden={state.groupBy[0]?.hidden} onOpenRecord={open} onEndReached={onEnd} totals={columnTotals.data}
+              onMove={(r, field, value, position) => editPatch(r, { [field]: value, ...(position !== undefined ? { position } : {}) })}
             />
           ) : view.type === 'CALENDAR' ? (
             <CalendarView
@@ -246,15 +250,12 @@ export function ObjectIndexPage({ object }: { object: string }) {
               ariaLabel={title} fields={fields} state={state} setState={setState} rows={rows} loading={records.isFetchingNextPage} onEndReached={onEnd}
               selection={selection} onSelectionChange={(s) => { setSelection(s); setAllMatching(false); }} onOpenRecord={open} onPatch={editPatch}
               empty={<EmptyState title={isEmptyFilter(queryFilter) ? t('empty') : t('noMatches')} description={isEmptyFilter(queryFilter) ? t('emptyHint') : t('noMatchesHint')} />}
+              renderFooter={(f, op) => <FooterAggregate object={object} filter={queryFilter} field={f} op={op} />}
             />
           )}
 
           <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border px-3 py-1.5 text-sm">
             <span data-testid="row-count">{t('rowCount', { loaded: rows.length, total })}</span>
-            {view.type === 'TABLE' && state.fields.filter((f) => f.isVisible && f.aggregateOp).map((vf) => {
-              const f = fields.find((x) => x.id === vf.fieldId);
-              return f ? <FooterAggregate key={vf.fieldId} object={object} filter={queryFilter} field={f} op={vf.aggregateOp!} /> : null;
-            })}
           </footer>
         </>
       )}
