@@ -171,7 +171,18 @@
     "noChange": "No change",
     "replyTemplate": "Reply wey dey ready",
     "mergeHint": "You fit use: ticket.number, contact.firstName, agent.name (inside double curly braces).",
-    "addMacro": "Add macro"
+    "addMacro": "Add macro",
+    "sla": {
+      "eyebrow": "SETTINGS · SERVICE · SLA POLICY",
+      "targets": "Targets",
+      "targetsHint": "Business-hour targets no count night, weekend and holiday.",
+      "businessHours": "Business hours: {name}"
+    },
+    "hours": {
+      "eyebrow": "SETTINGS · SERVICE · BUSINESS HOURS",
+      "weekly": "Weekly hours",
+      "summary": "{hours} hours every week · {zone}"
+    }
   },
   "openCount": "{count} open",
   "moreWays": "Other ways to create",

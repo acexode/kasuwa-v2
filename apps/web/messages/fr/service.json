@@ -171,7 +171,18 @@
     "noChange": "Aucun changement",
     "replyTemplate": "Modèle de réponse",
     "mergeHint": "Champs de fusion : ticket.number, contact.firstName, agent.name (entre doubles accolades).",
-    "addMacro": "Ajouter la macro"
+    "addMacro": "Ajouter la macro",
+    "sla": {
+      "eyebrow": "PARAMÈTRES · SERVICE · POLITIQUE SLA",
+      "targets": "Objectifs",
+      "targetsHint": "Les objectifs en heures ouvrées ignorent les nuits, week-ends et jours fériés.",
+      "businessHours": "Heures ouvrées : {name}"
+    },
+    "hours": {
+      "eyebrow": "PARAMÈTRES · SERVICE · HEURES OUVRÉES",
+      "weekly": "Horaires hebdomadaires",
+      "summary": "{hours} heures par semaine · {zone}"
+    }
   },
   "openCount": "{count} ouverts",
   "moreWays": "Autres façons de créer",

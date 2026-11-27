@@ -4,8 +4,15 @@
   "name": "Name",
   "kindLabel": "Type",
   "channelLabel": "Send by",
-  "kind": { "csat": "CSAT", "nps": "NPS" },
-  "channel": { "email": "Email", "whatsapp": "WhatsApp", "sms": "SMS" },
+  "kind": {
+    "csat": "CSAT",
+    "nps": "NPS"
+  },
+  "channel": {
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "sms": "SMS"
+  },
   "nps": "NPS",
   "csat": "Satisfied",
   "responses": "Responses",
@@ -25,5 +32,15 @@
     "csatScale": "1 means very unhappy, 5 means very happy.",
     "comment": "Anything you would like to add? (optional)",
     "submit": "Send my answer"
-  }
+  },
+  "passives": "Passives",
+  "npsQuestion": "How likely are you to recommend us? · 0–10",
+  "npsFormula": "NPS = promoters − detractors",
+  "npsSplit": "Detractors {d}%, passives {p}%, promoters {g}%",
+  "satisfied": "{pct}% rated 4 or 5",
+  "rateOfSolved": "{pct}% of solved tickets",
+  "withComments": "With comments",
+  "leftComment": "{pct}% left a comment",
+  "whatCustomersSaid": "What customers said",
+  "noComments": "No comments yet."
 }

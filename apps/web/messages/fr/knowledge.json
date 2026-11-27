@@ -9,7 +9,12 @@
   "all": "Tous",
   "filterStatus": "Filtrer par statut",
   "empty": "Aucun article pour le moment.",
-  "status": { "draft": "Brouillon", "in_review": "En relecture", "published": "Publié", "archived": "Archivé" },
+  "status": {
+    "draft": "Brouillon",
+    "in_review": "En relecture",
+    "published": "Publié",
+    "archived": "Archivé"
+  },
   "internal": "Interne",
   "public": "Public",
   "articleTitle": "Titre",
@@ -21,5 +26,23 @@
   "rejectNote": "Pourquoi le renvoyer ?",
   "versions": "{count, plural, one {# version} other {# versions}}",
   "stats": "{views} vues, {yes} utiles, {no} pas utiles",
-  "actions": { "submit": "Soumettre à relecture", "approve": "Approuver et publier", "reject": "Renvoyer", "archive": "Archiver", "restore": "Remettre en brouillon" }
+  "actions": {
+    "submit": "Soumettre à relecture",
+    "approve": "Approuver et publier",
+    "reject": "Renvoyer",
+    "archive": "Archiver",
+    "restore": "Remettre en brouillon"
+  },
+  "tabs": {
+    "articles": "Articles",
+    "drafts": "Brouillons",
+    "inReview": "En relecture"
+  },
+  "search": "Rechercher par titre ou texte",
+  "sort": "Trier",
+  "mostViewed": "Plus consultés",
+  "updated": "Mis à jour {date}",
+  "views": "vues",
+  "helpful": "utile",
+  "foundHelpful": "{pct} % ont trouvé cela utile"
 }

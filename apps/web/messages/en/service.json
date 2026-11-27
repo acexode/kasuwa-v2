@@ -171,7 +171,18 @@
     "noChange": "No change",
     "replyTemplate": "Reply template",
     "mergeHint": "Merge fields: ticket.number, contact.firstName, agent.name (in double curly braces).",
-    "addMacro": "Add macro"
+    "addMacro": "Add macro",
+    "sla": {
+      "eyebrow": "SETTINGS · SERVICE · SLA POLICY",
+      "targets": "Targets",
+      "targetsHint": "Business-hour targets skip nights, weekends and holidays.",
+      "businessHours": "Business hours: {name}"
+    },
+    "hours": {
+      "eyebrow": "SETTINGS · SERVICE · BUSINESS HOURS",
+      "weekly": "Weekly hours",
+      "summary": "{hours} hours a week · {zone}"
+    }
   },
   "openCount": "{count} open",
   "moreWays": "More ways to create",

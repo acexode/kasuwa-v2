@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Button, Card, Field, Input, Select, Skeleton, Tabs, Tag, Textarea } from '@kasuwa/ui';
+import { Button, Card, Field, Input, Select, Skeleton, Tabs, Tag, Textarea, cn } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { TICKET_PRIORITIES, TICKET_STATUSES, useServiceAction, useServiceQuery } from './hooks';
@@ -71,6 +71,9 @@ function QueuesTab() {
   );
 }
 
+const fmtMin = (m: number) => (m % 1440 === 0 ? `${m / 1440}d` : m % 60 === 0 ? `${m / 60}h` : m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`);
+const eyebrow = 'text-[11px] font-semibold uppercase tracking-[0.08em] text-slate';
+
 function SlaTab() {
   const t = useTranslations('service.admin');
   const policies = useServiceQuery<Policy[]>('/sla-policies');
@@ -88,17 +91,37 @@ function SlaTab() {
     { onDone: () => setName('') },
   );
   const toggle = useServiceAction((p: Policy) => api.patch(`/sla-policies/${p.id}`, { isActive: !p.isActive }));
+  const calName = (id: string | null) => (calendars.data ?? []).find((c) => c.id === id)?.name ?? (calendars.data ?? []).find((c) => c.isDefault)?.name ?? '';
   return (
-    <div className="flex flex-col gap-3 pt-3">
-      {policies.data?.map((p) => (
-        <Card key={p.id} className="flex items-center gap-2">
-          <strong>{p.name}</strong>
-          {p.milestones.map((m) => <Tag key={m.kind}>{t(`milestones.${m.kind}`)}: {m.minutes}m</Tag>)}
-          <Button size="sm" variant="ghost" className="ml-auto" onClick={() => toggle.mutate(p)}>{p.isActive ? t('disable') : t('enable')}</Button>
-        </Card>
-      ))}
-      <Card className="flex flex-col gap-2">
-        <h3 className="text-md font-semibold">{t('newPolicy')}</h3>
+    <div className="flex flex-col gap-6 pt-4">
+      <section className="flex flex-col gap-1.5">
+        <span className={eyebrow}>{t('sla.eyebrow')}</span>
+        <h2 className="m-0 text-[length:var(--k-type-title-size)] font-semibold leading-[1.15] tracking-[-0.025em]">{policies.data?.[0]?.name ?? t('tabs.sla')}</h2>
+      </section>
+      <section className="flex flex-col gap-2">
+        <h3 className="m-0 text-[16px] font-semibold tracking-[-0.01em]">{t('sla.targets')}</h3>
+        <p className="m-0 text-[13px] text-slate">{t('sla.targetsHint')}</p>
+        <div className="flex flex-col">
+          {policies.data?.map((p) => {
+            const byKind = (k: string) => p.milestones.find((m) => m.kind === k);
+            return (
+              <div key={p.id} className={cn('grid grid-cols-[88px_repeat(3,minmax(0,1fr))_auto] items-center gap-4 border-b border-divider py-3', !p.isActive && 'opacity-60')}>
+                <strong className="text-[14px] font-semibold">{p.name}</strong>
+                {['first_response', 'next_response', 'resolution'].map((k) => (
+                  <div key={k} className="flex flex-col gap-0.5">
+                    <span className="text-[12px] text-slate">{t(`milestones.${k}`)}</span>
+                    <span className="text-[14px] font-medium tabular-nums">{byKind(k) ? fmtMin(byKind(k)!.minutes) : '—'}</span>
+                  </div>
+                ))}
+                <button type="button" onClick={() => toggle.mutate(p)} className="h-[30px] rounded-[8px] border border-ring-control px-2.5 text-[13px] font-medium">{p.isActive ? t('disable') : t('enable')}</button>
+                <span className="col-span-5 -mt-1 text-[12px] text-slate">{t('sla.businessHours', { name: calName(p.businessCalendarId) })}</span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+      <section className="flex flex-col gap-2 rounded-[12px] p-4 shadow-[inset_0_0_0_1px_var(--k-ring)]">
+        <h3 className="m-0 text-[16px] font-semibold tracking-[-0.01em]">{t('newPolicy')}</h3>
         <Field label={t('policyName')}>{(id) => <Input id={id} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
         <div className="grid grid-cols-2 gap-2">
           <Field label={t('firstResponseMinutes')}>{(id) => <Input id={id} inputMode="numeric" value={first} onChange={(e) => setFirst(e.target.value)} />}</Field>
@@ -107,10 +130,12 @@ function SlaTab() {
         <Field label={t('appliesToPriority')}>{(id) => <Select id={id} value={priority || 'any'} onValueChange={(v) => setPriority(v === 'any' ? '' : v)} options={[{ value: 'any', label: t('anyPriority') }, ...TICKET_PRIORITIES.map((p) => ({ value: p, label: p }))]} />}</Field>
         <Field label={t('calendar')}>{(id) => <Select id={id} value={cal || 'default'} onValueChange={(v) => setCal(v === 'default' ? '' : v)} options={[{ value: 'default', label: t('defaultCalendar') }, ...(calendars.data ?? []).map((c) => ({ value: c.id, label: c.name }))]} />}</Field>
         <div><Button variant="primary" disabled={!name.trim() || !toMinutes(first) || !toMinutes(resolution)} onClick={() => create.mutate(undefined)}>{t('addPolicy')}</Button></div>
-      </Card>
+      </section>
     </div>
   );
 }
+
+const toMin = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return (h ?? 0) * 60 + (m ?? 0); };
 
 function HoursTab() {
   const t = useTranslations('service.admin');
@@ -124,29 +149,48 @@ function HoursTab() {
   const add = useServiceAction(() => api.post(`/business-hours/holiday-sets/${setId}/holidays`, { name, date }), { onDone: () => { setName(''); setDate(''); } });
   const remove = useServiceAction((id: string) => api.delete(`/business-hours/holiday-sets/${setId}/holidays/${id}`));
   return (
-    <div className="flex flex-col gap-3 pt-3">
-      {calendars.data?.map((c) => (
-        <Card key={c.id} className="flex flex-col gap-1">
-          <div className="flex items-center gap-2"><strong>{c.name}</strong><Tag>{c.timeZone}</Tag>{c.isDefault && <Tag color="green">{t('default')}</Tag>}</div>
-          <ul className="text-sm text-fg-muted">
-            {['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((d) => <li key={d}>{t(`days.${d}`)}: {c.weekly[d]?.length ? c.weekly[d]!.map(([a, b]) => `${a}-${b}`).join(', ') : t('closed')}</li>)}
-          </ul>
-        </Card>
-      ))}
-      <Card className="flex flex-col gap-2">
-        <h3 className="text-md font-semibold">{t('holidays', { year })}</h3>
-        <ul className="flex flex-col gap-1 text-sm">
+    <div className="flex flex-col gap-6 pt-4">
+      {calendars.data?.map((c) => {
+        const hours = Object.values(c.weekly).reduce((n, rs) => n + rs.reduce((a, [s, e]) => a + (toMin(e) - toMin(s)) / 60, 0), 0);
+        return (
+          <section key={c.id} className="flex flex-col gap-2">
+            <span className={eyebrow}>{t('hours.eyebrow')}</span>
+            <h2 className="m-0 text-[length:var(--k-type-title-size)] font-semibold leading-[1.15] tracking-[-0.025em]">{c.name}</h2>
+            <p className="m-0 text-[14px] text-slate-strong">{c.timeZone}{c.isDefault ? ` · ${t('default')}` : ''}</p>
+            <h3 className="mb-0 mt-3 text-[16px] font-semibold tracking-[-0.01em]">{t('hours.weekly')}</h3>
+            <div className="flex flex-col">
+              <div className="grid grid-cols-[110px_minmax(0,1fr)_140px] items-center gap-3 pb-1 font-mono text-[11px] text-slate"><span /><span className="flex justify-between">{['00', '06', '12', '18', '24'].map((h) => <span key={h}>{h}</span>)}</span><span /></div>
+              {['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((d) => {
+                const rs = c.weekly[d] ?? [];
+                return (
+                  <div key={d} className="grid h-11 grid-cols-[110px_minmax(0,1fr)_140px] items-center gap-3 border-b border-divider">
+                    <span className="text-[14px] font-medium">{t(`days.${d}`)}</span>
+                    <span className="relative block h-2 rounded-[4px] bg-divider">
+                      {rs.map(([s, e], i) => <span key={i} style={{ left: `${(toMin(s) / 1440) * 100}%`, width: `${((toMin(e) - toMin(s)) / 1440) * 100}%` }} className="absolute inset-y-0 rounded-[4px] bg-jade" />)}
+                    </span>
+                    <span className="text-[13px] tabular-nums text-slate-strong">{rs.length ? rs.map(([s, e]) => `${s} – ${e}`).join(', ') : t('closed')}</span>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="m-0 text-[12.5px] text-slate">{t('hours.summary', { hours: Math.round(hours * 10) / 10, zone: c.timeZone })}</p>
+          </section>
+        );
+      })}
+      <section className="flex flex-col gap-2">
+        <h3 className="m-0 text-[16px] font-semibold tracking-[-0.01em]">{t('holidays', { year })}</h3>
+        <ul className="m-0 flex list-none flex-col p-0">
           {holidays.data?.map((h) => (
-            <li key={h.id} className="flex items-center gap-2"><time className="w-28 text-fg-muted">{h.date}</time>{h.name}<Button size="sm" variant="ghost" className="ml-auto" onClick={() => remove.mutate(h.id)}>{t('remove')}</Button></li>
+            <li key={h.id} className="flex h-10 items-center gap-3 border-b border-divider text-[14px]"><time className="w-32 tabular-nums text-slate-strong">{h.date}</time><span className="font-medium">{h.name}</span><button type="button" onClick={() => remove.mutate(h.id)} className="ml-auto h-[26px] rounded-[7px] px-2 text-[12.5px] text-slate-strong hover:bg-surface-sunken">{t('remove')}</button></li>
           ))}
         </ul>
-        <p className="text-xs text-fg-muted">{t('movableHint')}</p>
+        <p className="m-0 text-[12.5px] text-slate">{t('movableHint')}</p>
         <div className="flex gap-2">
           <Input aria-label={t('holidayName')} placeholder={t('holidayName')} value={name} onChange={(e) => setName(e.target.value)} />
           <Input aria-label={t('holidayDate')} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           <Button disabled={!name.trim() || !date || !setId} onClick={() => add.mutate(undefined)}>{t('addHoliday')}</Button>
         </div>
-      </Card>
+      </section>
     </div>
   );
 }
