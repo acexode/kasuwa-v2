@@ -46,5 +46,17 @@
   "askLabel": "Votre question",
   "askHint": "Par exemple : affaires gagnées le trimestre dernier par mois.",
   "askPlaceholder": "Comptes par région",
-  "ask": "Demander"
+  "ask": "Demander",
+  "widget": {
+    "title": "Score et prochaines actions",
+    "unavailable": "Pas de score pour ce type d'enregistrement.",
+    "recompute": "Recalculer",
+    "actions": "Meilleures prochaines actions",
+    "noActions": "Rien ne demande d'attention.",
+    "priority": {
+      "high": "Haute",
+      "medium": "Moyenne",
+      "low": "Basse"
+    }
+  }
 }

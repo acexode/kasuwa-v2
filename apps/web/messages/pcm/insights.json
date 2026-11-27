@@ -46,5 +46,17 @@
   "askLabel": "Your question",
   "askHint": "Like: deals wey we win last quarter by month.",
   "askPlaceholder": "Accounts by region",
-  "ask": "Ask"
+  "ask": "Ask",
+  "widget": {
+    "title": "Score and wetin to do next",
+    "unavailable": "No score dey for this kind record.",
+    "recompute": "Calculate am again",
+    "actions": "Wetin you suppose do next",
+    "noActions": "Nothing need attention.",
+    "priority": {
+      "high": "Urgent",
+      "medium": "Middle",
+      "low": "No hurry"
+    }
+  }
 }

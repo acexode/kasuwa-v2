@@ -46,5 +46,17 @@
   "askLabel": "Your question",
   "askHint": "For example: deals won last quarter by month.",
   "askPlaceholder": "Accounts by region",
-  "ask": "Ask"
+  "ask": "Ask",
+  "widget": {
+    "title": "Score and next actions",
+    "unavailable": "No score for this record type.",
+    "recompute": "Recompute",
+    "actions": "Next best actions",
+    "noActions": "Nothing needs attention.",
+    "priority": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    }
+  }
 }
