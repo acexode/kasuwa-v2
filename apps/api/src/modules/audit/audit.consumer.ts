@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { OnKasuwaEvent } from '../../core/events/on-event.decorator';
+import type { KasuwaEvent } from '../../core/events/events.types';
 import { AuditService, categoryOf } from './audit.service';
 
 /** Shape of an outbox event as delivered to subscribers (ARCHITECTURE section 8). */
@@ -25,6 +27,12 @@ export type OutboxEventLike = {
 @Injectable()
 export class AuditConsumer {
   constructor(private readonly audit: AuditService) {}
+
+  /** Subscribed to every outbox event; runs in the worker process. */
+  @OnKasuwaEvent('*')
+  async onEvent(e: KasuwaEvent): Promise<void> {
+    await this.handle(e);
+  }
 
   async handle(e: OutboxEventLike): Promise<void> {
     const payload = { ...(e.payload ?? {}) };

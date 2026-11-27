@@ -5,6 +5,7 @@ import { AiGateway } from '../../src/modules/ai/gateway/gateway.service';
 import { registerBuiltinTools } from '../../src/modules/ai/tools/builtin';
 import { ToolRegistry } from '../../src/modules/ai/tools/registry';
 import { SkillService } from '../../src/modules/ai/skills/skill.service';
+import { AgentService } from '../../src/modules/ai/agents/agent.service';
 import { UsageService } from '../../src/modules/usage/usage.service';
 import { makeDb, makeRedis } from './helpers';
 import { DenyList, MemoryRecords } from './memory-records';
@@ -24,7 +25,9 @@ export function buildStack() {
   skills.registerTools(registry);
   registerBuiltinTools(registry, { records, permissions: perms, gateway });
   const chat = new ChatService(dbs, gateway, registry, skills, records, perms);
+  const agents = new AgentService(dbs, gateway, registry, usage, redis);
   return {
+    agents,
     dbs,
     redis,
     usage,

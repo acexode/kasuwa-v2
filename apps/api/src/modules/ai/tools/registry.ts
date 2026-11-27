@@ -68,7 +68,7 @@ export class ToolRegistry {
   /** Tools this actor is allowed to see. `allow` narrows to an agent's allowlist. */
   visible(ctx: RequestContext, allow?: string[] | null): ToolDef[] {
     return this.all().filter((t) => {
-      if (allow && allow.length && !allow.includes(t.name)) return false;
+      if (allow && !allow.includes(t.name)) return false;
       if (t.flag && !ctx.permissionFlags.has(t.flag)) return false;
       return true;
     });

@@ -60,8 +60,13 @@ export class MemoryRecords implements RecordGateway {
 
 /** Permission port driven by a deny list of `object:action`. */
 export class DenyList implements PermissionPort {
-  constructor(public deny: string[] = []) {}
-  async assertObject(_ctx: RequestContext, object: string, action: ObjectAction) {
-    if (this.deny.includes(`${object}:${action}`) || this.deny.includes(`${object}:*`)) throw new Error(`Forbidden: ${action} on ${object}`);
+  constructor(
+    public deny: string[] = [],
+    /** Extra denies that only apply to agents (their role is narrower than a user's). */
+    public agentDeny: string[] = [],
+  ) {}
+  async assertObject(ctx: RequestContext, object: string, action: ObjectAction) {
+    const list = ctx.actor.type === 'agent' ? [...this.deny, ...this.agentDeny] : this.deny;
+    if (list.includes(`${object}:${action}`) || list.includes(`${object}:*`)) throw new Error(`Forbidden: ${action} on ${object}`);
   }
 }
