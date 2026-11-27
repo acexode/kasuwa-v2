@@ -118,6 +118,12 @@ TAGS = {
 for n, (lb, lf, db, df) in TAGS.items():
     RAW["tag-%s-bg" % n] = (lb, db)
     RAW["tag-%s-fg" % n] = (lf, df)
+# Tag dots (stage chips on the pipeline board): light value from the sales design; dark reuses the tag text colour
+for n, lv in {"stone": "#6B758A", "sky": "#4986AB", "iris": "#6C569F", "clay": "#AE6646", "moss": "#8AA253"}.items():
+    RAW["tag-%s-dot" % n] = (lv, TAGS[n][3])
+# Funnel rules under pipeline stage headers, light to deep jade (sales design); dark steps brighten as depth grows
+for i, (lv, dv) in enumerate([("#C3E3DE", "#1F5B55"), ("#8FCBC2", "#1E7A70"), ("#4FA89D", "#2A9C8E"), ("#0F766E", "#2DD4BF")], 1):
+    RAW["funnel-%d" % i] = (lv, dv)
 # jade and champagne tints join the tag family
 RAW["tag-jade-bg"] = RAW["jade-tint"]
 RAW["tag-jade-fg"] = RAW["jade-text"]
@@ -286,6 +292,10 @@ for n in ("other", "good", "warn", "crit", "grid", "axis", "ref", "label", "ring
     th += "  --color-chart-%s: var(--k-chart-%s);\n" % (n, n)
 th += "  --color-seq-empty: var(--k-seq-empty);\n"
 th += "  --color-marker-edge: var(--k-marker-edge);\n  --color-marker-fill: var(--k-marker-fill);\n"
+for n in ("stone", "sky", "iris", "clay", "moss"):
+    th += ("  --color-tag-%s-dot: var(--k-tag-%s-dot);" + NL) % (n, n)
+for i in range(1, 5):
+    th += ("  --color-funnel-%d: var(--k-funnel-%d);" + NL) % (i, i)
 for c in list(TAGS) + ["jade", "champagne"] + list(LEGACY_TAGS):
     th += "  --color-tag-%s: var(--k-tag-%s-bg);\n  --color-tag-%s-fg: var(--k-tag-%s-fg);\n" % (c, c, c, c)
 th += """  --font-sans: var(--k-font-sans);

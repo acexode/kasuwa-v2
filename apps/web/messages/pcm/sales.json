@@ -43,5 +43,6 @@
   "mapping": {
     "title": "How lead data go move when you convert am", "intro": "Choose which lead field go fill which field when you convert lead. Name, email, phone and company go copy by themselves.",
     "remove": "Comot", "source": "Lead field", "targetObject": "Copy go", "targetField": "Field", "contact": "Contact", "account": "Account", "opportunity": "Opportunity", "add": "Add mapping"
-  }
+  },
+  "boardUi": {"open": "open", "weightedShort": "weighted", "deals": "deals", "new": "New opportunity", "more": "+ {count} more", "closedMonth": "Wetin close this month", "closedWon": "We win", "monthLost": "{month} · {count} lost ({amount})", "closedNote": "Closed deals go comot from the board when the month end.", "closePassed": "Close date don pass", "quiet": "Quiet for 7+ days", "weighted": "{amount} weighted"}
 }
