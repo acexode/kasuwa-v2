@@ -198,9 +198,9 @@ describe('records: aggregate', () => {
   it('counts, sums, groups and buckets dates', async () => {
     await A.post('/records/opportunity/batch', {
       records: [
-        { name: 'agg1', stage: 'WON', amount: { amountMinor: '1000', currencyCode: 'NGN' }, closeDate: '2026-01-15' },
-        { name: 'agg2', stage: 'WON', amount: { amountMinor: '2500', currencyCode: 'NGN' }, closeDate: '2026-01-20' },
-        { name: 'agg3', stage: 'LOST', amount: { amountMinor: '400', currencyCode: 'NGN' }, closeDate: '2026-03-02' },
+        { name: 'agg1', stage: 'WON', winLossReason: 'OTHER', amount: { amountMinor: '1000', currencyCode: 'NGN' }, closeDate: '2026-01-15' },
+        { name: 'agg2', stage: 'WON', winLossReason: 'OTHER', amount: { amountMinor: '2500', currencyCode: 'NGN' }, closeDate: '2026-01-20' },
+        { name: 'agg3', stage: 'LOST', winLossReason: 'OTHER', amount: { amountMinor: '400', currencyCode: 'NGN' }, closeDate: '2026-03-02' },
       ],
     });
     const f = { name: { startsWith: 'agg' } };

@@ -1,0 +1,47 @@
+{
+  "nav": { "board": "Pipeline", "pipelines": "Pipelines", "assignment": "How lead dey take reach person" },
+  "common": { "cancel": "Cancel" },
+  "rotting": { "label": "E don dey rot", "since": "E don stuck since {date}" },
+  "board": {
+    "title": "Pipeline", "pipeline": "Pipeline", "empty": "No pipeline dey yet", "rotting": "{count, plural, one {# dey rot} other {# dey rot}}",
+    "weighted": "Weighted {amount} at {probability}%", "moveCard": "Move deal", "moveTo": "Move go {stage}",
+    "closeTitle": "Close am as {stage}", "closeHint": "Tell us why this deal dey close.", "close": "Close deal", "reason": "Why we win or lose"
+  },
+  "summary": {
+    "unavailable": "Summary no dey available", "openDeals": "Deals wey open", "lastContact": "Last time we talk", "never": "Never", "openTickets": "Tickets wey open",
+    "notConnected": "E never connect", "consent": "Way to reach am", "noConsent": "No consent dey record"
+  },
+  "hierarchy": {
+    "rollup": "{accounts, plural, one {# account} other {# accounts}} · {contacts, plural, one {# contact} other {# contacts}} · {deals, plural, one {# open deal} other {# open deals}} {amount}",
+    "empty": "No hierarchy dey", "standalone": "This account no get parent or child account."
+  },
+  "orgChart": { "unnamed": "No name", "primary": "Main person", "empty": "We never map any contact", "influence": { "HIGH": "E get plenty influence", "MEDIUM": "E get small influence", "LOW": "E no get much influence" } },
+  "guidance": { "none": "No checklist or tips dey for this stage.", "progress": "{stage}: {done} out of {total} don finish" },
+  "convert": {
+    "title": "Convert lead", "step1": "Check wetin we go create.", "step2": "You fit create opportunity if you want.", "close": "Close", "cancel": "Cancel", "next": "Next", "back": "Go back",
+    "convert": "Convert", "already": "This lead don already convert.", "contact": "Contact", "account": "Account", "noAccount": "Nothing (e be person, no be company)",
+    "possibleContacts": "Contacts wey fit don dey already", "possibleAccounts": "Accounts wey fit don dey already", "linkTo": "Join am to",
+    "createOpportunity": "Create opportunity", "oppName": "Opportunity name", "amount": "Amount",
+    "linkedContact": "We join the contact wey dey already", "createdContact": "Contact don create", "linkedAccount": "We join the account wey dey already", "createdAccount": "Account don create",
+    "createdOpportunity": "Opportunity don create", "converted": "Don convert"
+  },
+  "pipelines": {
+    "title": "Pipelines", "intro": "Stages, chance to win, how many days deal fit stay before e rot, and checklist wey go guide your sales people.", "default": "Default", "inactive": "No dey active",
+    "newName": "Name of new pipeline", "create": "Create pipeline", "name": "Pipeline name", "active": "Active", "delete": "Delete",
+    "stageName": "Stage", "stageKey": "Key", "type": "Type", "types": { "OPEN": "Open", "WON": "We win", "LOST": "We lose" }, "probability": "Chance %", "rotAfter": "Rot after (days)",
+    "up": "Up", "down": "Down", "remove": "Comot", "checklist": "Checklist", "checklistHint": "Use semicolon separate the items", "tips": "Tips for sales people",
+    "addStage": "Add stage", "save": "Save stages", "saved": "Pipeline don save",
+    "problem": { "required": "E must dey", "key": "Use UPPER_SNAKE_CASE", "duplicate": "Key don repeat", "range": "0 to 100", "open": "Keep at least one open stage", "count": "Pipeline need at least two stages" }
+  },
+  "assignment": {
+    "title": "How lead dey take reach person", "intro": "Rules dey run one by one and the first one wey match go win. New lead wey no get owner go get one by itself.", "rerun": "Run am again for leads wey no get owner",
+    "rerunDone": "We give {assigned} out of {considered} leads owner", "empty": "No rule dey yet. Leads no go get owner until you add one.", "newRule": "New rule", "name": "Rule name", "method": "Method",
+    "methods": { "ROUND_ROBIN": "Take turn", "LOAD_BALANCED": "Share by workload", "TERRITORY": "By territory", "SKILL": "By skill" },
+    "skill": "Skill", "members": "People", "membersOptional": "If you want, limit am to these people", "pickMembers": "Pick people", "criteria": "Criteria (filter)",
+    "criteriaHint": "Leave am empty make e match every lead", "criteriaInvalid": "Put correct JSON filter", "add": "Add rule", "active": "Active", "moveUp": "Move up", "moveDown": "Move down", "delete": "Delete"
+  },
+  "mapping": {
+    "title": "How lead data go move when you convert am", "intro": "Choose which lead field go fill which field when you convert lead. Name, email, phone and company go copy by themselves.",
+    "remove": "Comot", "source": "Lead field", "targetObject": "Copy go", "targetField": "Field", "contact": "Contact", "account": "Account", "opportunity": "Opportunity", "add": "Add mapping"
+  }
+}

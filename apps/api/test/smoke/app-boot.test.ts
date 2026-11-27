@@ -30,6 +30,8 @@ const PROBES: Record<string, string> = {
   GamificationModule: '/gamification/leaderboard',
   InsightsModule: '/scoring/config/opportunity',
   ContactCentreModule: '/telephony/connections',
+  SalesModule: '/sales/pipelines',
+  LeadsModule: '/leads/capture-config',
 };
 
 let app: NestExpressApplication;

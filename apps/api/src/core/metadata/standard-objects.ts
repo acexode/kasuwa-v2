@@ -53,6 +53,24 @@ export const OPPORTUNITY_STAGES: SelectOption[] = [
   { value: 'LOST', label: 'Lost', color: 'red', position: 5, probability: 0 },
 ];
 
+export const ACCOUNT_TYPES: SelectOption[] = [
+  { value: 'B2B', label: 'Business (B2B)', color: 'blue', position: 0 },
+  { value: 'B2C', label: 'Consumer (B2C)', color: 'green', position: 1 },
+];
+
+export const WIN_LOSS_REASONS: SelectOption[] = [
+  { value: 'PRICE', label: 'Price', color: 'orange', position: 0 },
+  { value: 'COMPETITOR', label: 'Went with a competitor', color: 'red', position: 1 },
+  { value: 'NO_DECISION', label: 'No decision', color: 'gray', position: 2 },
+  { value: 'TIMING', label: 'Timing', color: 'yellow', position: 3 },
+  { value: 'FEATURES', label: 'Product fit', color: 'purple', position: 4 },
+  { value: 'RELATIONSHIP', label: 'Relationship', color: 'sky', position: 5 },
+  { value: 'OTHER', label: 'Other', color: 'gray', position: 6 },
+];
+
+const TAG_DESC = 'Ids of tenant-wide tag records.';
+const TAG_SETTINGS = { itemType: 'UUID', targetObject: 'tag' };
+
 export const TASK_STATUSES: SelectOption[] = [
   { value: 'TODO', label: 'To do', color: 'gray', position: 0 },
   { value: 'IN_PROGRESS', label: 'In progress', color: 'blue', position: 1 },
@@ -69,7 +87,7 @@ const owner = (): StdFieldDef => ({
  */
 const STANDARD_OBJECTS: StdObjectDef[] = [
   {
-    apiName: 'company', labelSingular: 'Company', labelPlural: 'Companies', icon: 'building', tableName: 'company', labelIdentifierField: 'name',
+    apiName: 'company', labelSingular: 'Account', labelPlural: 'Accounts', icon: 'building', tableName: 'company', labelIdentifierField: 'name',
     fields: [
       { apiName: 'name', label: 'Name', type: 'TEXT', isNullable: false, defaultValue: '' },
       { apiName: 'domainName', label: 'Website', type: 'LINKS' },
@@ -79,10 +97,13 @@ const STANDARD_OBJECTS: StdObjectDef[] = [
       { apiName: 'linkedinLink', label: 'LinkedIn', type: 'LINKS' },
       { apiName: 'idealCustomerProfile', label: 'Ideal customer profile', type: 'BOOLEAN', isNullable: false, defaultValue: false },
       owner(),
+      { apiName: 'accountType', label: 'Account type', type: 'SELECT', isNullable: false, defaultValue: 'B2B', options: ACCOUNT_TYPES },
+      { apiName: 'parentAccountId', label: 'Parent account', type: 'RELATION', relation: { kind: 'MANY_TO_ONE', targetObject: 'company' } },
+      { apiName: 'tagIds', label: 'Tags', type: 'ARRAY', description: TAG_DESC, settings: TAG_SETTINGS },
     ],
   },
   {
-    apiName: 'person', labelSingular: 'Person', labelPlural: 'People', icon: 'user', tableName: 'person', labelIdentifierField: 'name',
+    apiName: 'person', labelSingular: 'Contact', labelPlural: 'Contacts', icon: 'user', tableName: 'person', labelIdentifierField: 'name',
     fields: [
       { apiName: 'name', label: 'Name', type: 'FULL_NAME', isNullable: false, defaultValue: { firstName: '', lastName: '' } },
       { apiName: 'emails', label: 'Emails', type: 'EMAILS' },
@@ -90,8 +111,10 @@ const STANDARD_OBJECTS: StdObjectDef[] = [
       { apiName: 'jobTitle', label: 'Job title', type: 'TEXT' },
       { apiName: 'city', label: 'City', type: 'TEXT' },
       { apiName: 'linkedinLink', label: 'LinkedIn', type: 'LINKS' },
-      { apiName: 'companyId', label: 'Company', type: 'RELATION', relation: { kind: 'MANY_TO_ONE', targetObject: 'company' } },
+      { apiName: 'companyId', label: 'Account', type: 'RELATION', relation: { kind: 'MANY_TO_ONE', targetObject: 'company' } },
       owner(),
+      { apiName: 'householdId', label: 'Household', type: 'RELATION', relation: { kind: 'MANY_TO_ONE', targetObject: 'household' } },
+      { apiName: 'tagIds', label: 'Tags', type: 'ARRAY', description: TAG_DESC, settings: TAG_SETTINGS },
     ],
   },
   {
@@ -104,6 +127,15 @@ const STANDARD_OBJECTS: StdObjectDef[] = [
       { apiName: 'companyId', label: 'Company', type: 'RELATION', relation: { kind: 'MANY_TO_ONE', targetObject: 'company' } },
       { apiName: 'pointOfContactId', label: 'Point of contact', type: 'RELATION', relation: { kind: 'MANY_TO_ONE', targetObject: 'person' } },
       owner(),
+      { apiName: 'pipelineId', label: 'Pipeline', type: 'RELATION', relation: { kind: 'MANY_TO_ONE', targetObject: 'pipeline' } },
+      { apiName: 'probability', label: 'Probability (%)', type: 'NUMBER', description: 'Set from the pipeline stage on every stage change.' },
+      { apiName: 'weightedAmount', label: 'Weighted amount', type: 'CURRENCY', description: 'Amount x probability.' },
+      { apiName: 'stageEnteredAt', label: 'Stage entered at', type: 'DATE_TIME' },
+      { apiName: 'isRotting', label: 'Rotting', type: 'BOOLEAN', isNullable: false, defaultValue: false },
+      { apiName: 'rottingSince', label: 'Rotting since', type: 'DATE_TIME' },
+      { apiName: 'winLossReason', label: 'Win/loss reason', type: 'SELECT', options: WIN_LOSS_REASONS },
+      { apiName: 'sourceLeadId', label: 'Source lead', type: 'RELATION', relation: { kind: 'MANY_TO_ONE', targetObject: 'lead' } },
+      { apiName: 'tagIds', label: 'Tags', type: 'ARRAY', description: TAG_DESC, settings: TAG_SETTINGS },
     ],
   },
   {

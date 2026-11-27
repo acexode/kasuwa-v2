@@ -167,4 +167,18 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'W47 warehouse syncs', method: 'get', path: () => '/warehouse-syncs', list: true },
   { name: 'W47 mass transfer history', method: 'get', path: () => '/data-quality/transfers', list: true },
   { name: 'W47 mass transfer of victim records', method: 'post', path: () => '/data-quality/transfer', list: true, body: (fx) => ({ object: 'company', fromOwnerId: fx.t1.memberId, toOwnerId: fx.t2.memberId, dryRun: true }) },
+  // ---- W4-1: sales core (id routes resolve through the records service, so foreign and other-programme ids must 404)
+  { name: 'W4-1 list pipelines', method: 'get', path: () => '/sales/pipelines', list: true },
+  { name: 'W4-1 account hierarchy', method: 'get', path: (fx) => `/sales/accounts/${fx.victim.companyId}/hierarchy` },
+  { name: 'W4-1 account relationship map', method: 'get', path: (fx) => `/sales/accounts/${fx.victim.companyId}/relationship-map` },
+  { name: 'W4-1 account summary', method: 'get', path: (fx) => `/sales/accounts/${fx.victim.companyId}/summary` },
+  { name: 'W4-1 contact summary', method: 'get', path: (fx) => `/sales/contacts/${fx.victim.personId}/summary` },
+  { name: 'W4-1 opportunity guidance', method: 'get', path: (fx) => `/sales/opportunities/${fx.victim.opportunityId}/guidance` },
+  { name: 'W4-1 opportunity relationship map', method: 'get', path: (fx) => `/sales/opportunities/${fx.victim.opportunityId}/relationship-map` },
+  { name: 'W4-1 opportunity splits', method: 'get', path: (fx) => `/sales/opportunities/${fx.victim.opportunityId}/splits` },
+  { name: 'W4-1 replace splits', method: 'put', path: (fx) => `/sales/opportunities/${fx.victim.opportunityId}/splits`, body: (fx) => ({ splits: [{ memberId: fx.t2.memberId, percent: 100 }] }) },
+  { name: 'W4-1 pipeline board of unknown id', method: 'get', path: () => '/sales/pipelines/00000000-0000-4000-8000-000000000001/board' },
+  { name: 'W4-1 convert unknown lead', method: 'post', path: () => '/leads/00000000-0000-4000-8000-000000000001/convert', body: () => ({}) },
+  { name: 'W4-1 convert preview of unknown lead', method: 'get', path: () => '/leads/00000000-0000-4000-8000-000000000001/convert-preview' },
+  { name: 'W4-1 assign unknown lead', method: 'post', path: () => '/leads/00000000-0000-4000-8000-000000000001/assign' },
 ];

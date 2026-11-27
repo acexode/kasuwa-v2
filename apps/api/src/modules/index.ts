@@ -4,9 +4,11 @@ import { AppsModule } from './apps';
 import { AuditModule } from './audit/audit.module';
 import { S4Module } from './common/s4.module';
 import { DashboardsModule } from './dashboards/dashboards.module';
+import { LeadsModule } from './leads/leads.module';
 import { ImportExportModule } from './import-export/import-export.module';
 import { McpModule } from './mcp/mcp.module';
 import { DataModelModule } from './metadata-advanced/data-model.module';
+import { SalesModule } from './sales/sales.module';
 import { SecurityModule } from './security/security.module';
 import { UsageModule } from './usage/usage.module';
 import { ViewsModule } from './views/views.module';
@@ -41,4 +43,6 @@ export const FEATURE_MODULES: Type<unknown>[] = [
   GamificationModule, // W4-7
   InsightsModule, // W4-7
   ContactCentreModule, // W4-6: telephony, dispositions, scripting, QA, wallboards
+  SalesModule, // W4-1: accounts, pipelines, opportunity extras
+  LeadsModule, // W4-1: leads, assignment, conversion, capture
 ];

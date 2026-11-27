@@ -3,6 +3,7 @@
 import { MoreHorizontal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
+import { RottingBadge } from '@/features/sales/rotting-badge';
 import { Badge, DropdownMenu, EmptyState, IconButton, Tag, TAG_COLORS, type TagColor } from '@kasuwa/ui';
 import type { FieldMetadata, RecordRow } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
@@ -123,6 +124,7 @@ export function KanbanView({ fields, settings, rows, cardFields, titleField, hid
                     <button type="button" className="min-w-0 truncate text-left font-medium hover:underline" onClick={() => onOpenRecord(r)}>
                       {titleField ? renderValue(titleField, r[titleField.apiName], fmt) : r.id}
                     </button>
+                    {r.isRotting === true && <RottingBadge since={typeof r.rottingSince === 'string' ? r.rottingSince : null} />}
                     <DropdownMenu
                       align="end"
                       trigger={<IconButton label={t('moveCard')} variant="ghost" size="sm" className="opacity-0 focus:opacity-100 group-hover:opacity-100" icon={<MoreHorizontal size={14} />} />}

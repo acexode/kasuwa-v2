@@ -46,6 +46,8 @@ export const PermissionFlag = {
   // W4-6 contact centre
   TELEPHONY_ADMIN: 'TELEPHONY_ADMIN',
   QA_MANAGE: 'QA_MANAGE',
+  // W4-1: sales core
+  SALES_ADMIN: 'SALES_ADMIN',
 } as const;
 
 export type PermissionFlagName = (typeof PermissionFlag)[keyof typeof PermissionFlag];

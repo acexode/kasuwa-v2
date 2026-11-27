@@ -44,7 +44,7 @@ beforeAll(async () => {
   strip = async () => void (await dbs.withTenantTx(systemContext(a.tenantId), (tx) => tx.execute(sql`delete from role_permission_flag where flag in ('IMPORT_CSV', 'EXPORT_CSV') and role_id = (select id from role where label = 'Member')`)));
 
   const stages = ['QUALIFICATION', 'DISCOVERY', 'WON', 'WON', 'LOST'];
-  const records = stages.map((stage, i) => ({ name: `Deal ${i}`, stage, amount: money((i + 1) * 100), closeDate: `2026-0${1 + (i % 3)}-1${i}` }));
+  const records = stages.map((stage, i) => ({ name: `Deal ${i}`, stage, ...(stage === 'WON' || stage === 'LOST' ? { winLossReason: 'OTHER' } : {}), amount: money((i + 1) * 100), closeDate: `2026-0${1 + (i % 3)}-1${i}` }));
   const res = await A.post('/records/opportunity/batch', { records });
   expect(res.status).toBe(201);
 });

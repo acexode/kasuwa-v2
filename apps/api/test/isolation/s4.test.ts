@@ -43,7 +43,7 @@ describe('S4 HTTP: layouts and navigation', () => {
   it('seeds and returns navigation; keeps personal items private', async () => {
     expect((await A.post('/navigation/seed')).body.data.created).toBeGreaterThan(1);
     const nav = await A.get('/navigation');
-    expect(nav.body.data.tenant.map((n: { label: string }) => n.label)).toContain('Companies');
+    expect(nav.body.data.tenant.map((n: { label: string }) => n.label)).toContain('Accounts');
     expect(nav.body.data.tenant.map((n: { label: string }) => n.label)).not.toContain('Notes');
     const created = await A.post('/navigation/items', { type: 'LINK', label: 'Mine', target: { url: '/x' }, scope: 'member' });
     expect(created.status).toBe(201);
