@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diffManifests, ManifestError, parseAppManifest, summarizeRequestedPermissions, type AppManifest } from './index';
+import { validateUiTree, UiTreeError, diffManifests, ManifestError, parseAppManifest, summarizeRequestedPermissions, type AppManifest } from './index';
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
@@ -81,5 +81,34 @@ describe('manifest diff', () => {
   it('removing an app deletes all items', () => {
     const d = diffManifests(m1 as AppManifest, null);
     expect(d.changes.every((c) => c.op === 'delete')).toBe(true);
+  });
+});
+
+describe('ui tree allow-list', () => {
+  it('accepts allow-listed components and handler references', () => {
+    const tree = validateUiTree({ tag: 'stack', props: { gap: 2 }, children: [
+      { tag: 'heading', props: { level: 2 }, children: ['Hi'] },
+      { tag: 'button', props: { variant: 'primary', onClick: { $fn: 'h1' } }, children: ['Go'] },
+      { tag: 'input', props: { value: 'x', onChange: { $fn: 'h2' } } },
+    ] });
+    expect(tree.children).toHaveLength(3);
+  });
+
+  it('rejects unknown components, unknown props, raw functions-as-strings and html escapes', () => {
+    expect(() => validateUiTree({ tag: 'script', props: {}, children: ['alert(1)'] })).toThrow(UiTreeError);
+    expect(() => validateUiTree({ tag: 'iframe', props: { src: 'https://evil.example' } })).toThrow(/not allowed/);
+    expect(() => validateUiTree({ tag: 'button', props: { onClick: 'alert(1)' }, children: [] })).toThrow(/invalid props/);
+    expect(() => validateUiTree({ tag: 'text', props: { dangerouslySetInnerHTML: { __html: '<b>x</b>' } }, children: [] })).toThrow(/invalid props/);
+    expect(() => validateUiTree({ tag: 'text', props: {}, children: [{ tag: 'text', props: {}, children: [] }] })).toThrow(/only accepts text/);
+    expect(() => validateUiTree({ tag: 'constructor', props: {} })).toThrow(/not allowed/);
+    expect(() => validateUiTree(null)).toThrow(UiTreeError);
+  });
+
+  it('bounds depth and size', () => {
+    let deep: unknown = { tag: 'stack', props: {}, children: [] };
+    for (let i = 0; i < 30; i++) deep = { tag: 'stack', props: {}, children: [deep] };
+    expect(() => validateUiTree(deep)).toThrow(/deeply/);
+    const wide = { tag: 'stack', props: {}, children: Array.from({ length: 2100 }, () => ({ tag: 'separator', props: {} })) };
+    expect(() => validateUiTree(wide)).toThrow(/too many/);
   });
 });
