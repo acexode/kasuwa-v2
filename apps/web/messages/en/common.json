@@ -1,0 +1,17 @@
+{
+  "appName": "Kasuwa",
+  "loading": "Loading",
+  "save": "Save",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "delete": "Delete",
+  "close": "Close",
+  "back": "Back",
+  "search": "Search",
+  "retry": "Try again",
+  "noResults": "No results",
+  "error": "Something went wrong",
+  "expand": "Open as full page",
+  "language": "Language",
+  "items": "{count, plural, =0 {No items} one {# item} other {# items}}"
+}
