@@ -293,3 +293,26 @@ describe('tenant isolation of S5 routes', () => {
     expect((await api(app, member.token, t.slug).get('/workflows')).status).toBe(403);
   });
 });
+
+describe('manual trigger from the command menu / selection bar', () => {
+  it('starts one run per selected record with the record in the trigger, and stays tenant-isolated', async () => {
+    const c1 = (await a.post('/records/company', { name: 'Run A' })).body.data.id as string;
+    const c2 = (await a.post('/records/company', { name: 'Run B' })).body.data.id as string;
+    const wf = await publish('Manual note', { type: 'manual', settings: { object: 'company' }, nextStepIds: ['n'] }, [{ id: 'n', type: 'create_record', settings: { object: 'note', data: { title: 'For {{trigger.recordId}}' } } }]);
+
+    const res = await a.post(`/workflows/${wf}/trigger`, { recordIds: [c1, c2], object: 'company' });
+    expect(res.status, JSON.stringify(res.body)).toBe(201);
+    expect(res.body.data).toHaveLength(2);
+    const done = await processAll(wf);
+    expect(done.map((r) => r.status)).toEqual(['COMPLETED', 'COMPLETED']);
+
+    // no record ids: a single run (global command from the menu)
+    expect((await a.post(`/workflows/${wf}/trigger`, { recordIds: [] })).body.data).toHaveLength(1);
+
+    // another tenant cannot trigger it
+    const t2 = await signup(app);
+    const other = await api(app, t2.token, t2.slug).post(`/workflows/${wf}/trigger`, { recordIds: [c1], object: 'company' });
+    expect(other.status).toBeGreaterThanOrEqual(400);
+    expect(await runsOf(wf)).toHaveLength(3);
+  });
+});

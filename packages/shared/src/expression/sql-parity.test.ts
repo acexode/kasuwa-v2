@@ -5,8 +5,8 @@ import {
 } from './index';
 
 // Parity: the TypeScript evaluator and the SQL compiler must agree on the same fixtures.
-// Skipped automatically when no Postgres is reachable.
-const URL = process.env.S3_PARITY_DB ?? 'postgres://postgres:postgres@localhost:5440/postgres';
+// Skipped automatically when no Postgres is reachable. 127.0.0.1, not localhost: on Windows localhost tries ::1 first and the connect hangs without a timeout.
+const URL = process.env.S3_PARITY_DB ?? 'postgres://postgres:postgres@127.0.0.1:5440/postgres';
 
 const TYPES: Record<string, ExprType> = {
   amount: 'number', qty: 'number', name: 'text', email: 'text', active: 'boolean', nothing: 'text',
@@ -54,7 +54,7 @@ function norm(v: unknown): unknown {
 pg.types.setTypeParser(1082, (v: string) => v);
 
 describe('SQL / evaluator parity', async () => {
-  const client = new pg.Client({ connectionString: URL });
+  const client = new pg.Client({ connectionString: URL, connectionTimeoutMillis: 3000 });
   let up = false;
   try {
     await client.connect();

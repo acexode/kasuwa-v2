@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { createStore } from '@/shell/registry/store';
 import { getNavState, useNavState, type NavItem } from '@/shell/registry/nav';
@@ -77,6 +78,6 @@ export function groupSettingsPages(all: SettingsPage[], flags: ReadonlySet<strin
 export const useSettingsPages = (tenant: string) => {
   const reg = pages.use();
   const nav = useNavState();
-  return collectSettingsPages(reg.values(), [...nav.sources.values()].flat(), tenant);
+  return useMemo(() => collectSettingsPages(reg.values(), [...nav.sources.values()].flat(), tenant), [reg, nav, tenant]);
 };
 export const getSettingsPages = (tenant: string) => collectSettingsPages(pages.get().values(), [...getNavState().sources.values()].flat(), tenant);

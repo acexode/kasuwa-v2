@@ -3,13 +3,14 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef } from 'react';
 import { useCommands, useCommandScope, type Command, type CommandScope } from '@/shell/registry/commands';
+import { setCommandTarget } from './command-target';
 import type { ActionDef } from './use-record-actions';
 
 /**
  * Publish the current record / selection actions as commands in the menu. Command identity is stable
  * (keyed by action ids and count), and `run` always calls the latest closure.
  */
-export function useActionCommands(scope: Extract<CommandScope, 'record' | 'selection'>, actions: ActionDef[], count: number) {
+export function useActionCommands(scope: Extract<CommandScope, 'record' | 'selection'>, actions: ActionDef[], count: number, target?: { object: string; ids: string[] }) {
   const t = useTranslations('actions');
   const group = t(scope === 'record' ? 'groupRecord' : 'groupSelection');
   const latest = useRef(actions);
@@ -33,5 +34,12 @@ export function useActionCommands(scope: Extract<CommandScope, 'record' | 'selec
     [key, scope, group, count],
   );
   useCommands(list);
+  const idsKey = target?.ids.join(',') ?? '';
+  useEffect(() => {
+    if (!target || !target.ids.length) return;
+    setCommandTarget(scope, { object: target.object, ids: target.ids });
+    return () => setCommandTarget(scope, null);
+    // ids tracked through idsKey.
+  }, [scope, target?.object, idsKey]);
   useCommandScope(scope, actions.length > 0);
 }

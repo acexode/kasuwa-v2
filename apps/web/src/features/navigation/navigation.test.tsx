@@ -101,3 +101,26 @@ describe('NotificationBell', () => {
     await waitFor(() => expect(all).toBe(1));
   });
 });
+
+describe('custom RUN_WORKFLOW / CREATE_RECORD commands', () => {
+  it('opens the create form panel for CREATE_RECORD', async () => {
+    const { getSidePanelStack, closeSidePanel } = await import('@/shell/registry/side-panels');
+    const c = toRegistryCommand({ id: '4', label: 'New', actionType: 'CREATE_RECORD', actionConfig: { object: 'person', defaults: { city: 'Kano' } }, availability: 'GLOBAL', isActive: true }, 'acme');
+    c.run({ push: vi.fn(), close: vi.fn() } as never);
+    expect(getSidePanelStack().at(-1)).toMatchObject({ pageId: 'actions.create', props: { object: 'person', defaults: { city: 'Kano' } } });
+    closeSidePanel();
+  });
+
+  it('posts the selected record ids to the manual-trigger endpoint', async () => {
+    const { setCommandTarget } = await import('@/features/actions/command-target');
+    const { runWorkflowCommand } = await import('./use-command-sync');
+    let body: unknown;
+    server.use(http.post('/api/v1/workflows/w1/trigger', async ({ request }) => { body = await request.json(); return HttpResponse.json({ data: [{}, {}] }); }));
+    setCommandTarget('selection', { object: 'person', ids: ['a', 'b'] });
+    const msg = vi.fn((n: number) => `started ${n}`);
+    await runWorkflowCommand('w1', 'SELECTION', msg);
+    expect(body).toEqual({ recordIds: ['a', 'b'], object: 'person' });
+    expect(msg).toHaveBeenCalledWith(2);
+    setCommandTarget('selection', null);
+  });
+});

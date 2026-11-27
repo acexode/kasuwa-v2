@@ -89,23 +89,5 @@
   "goToDashboard": "Go dashboard: {name}",
   "goToView": "Open view: {object} / {name}",
   "settingsPage": "Settings: {name}",
-  "toggleTheme": "Change theme",
-  "settingsPages": {
-    "profile": "Profile",
-    "notifications": "Notifications",
-    "workspace": "Workspace",
-    "members": "Members",
-    "teams": "Teams",
-    "roles": "Roles",
-    "security": "Security",
-    "apiKeys": "API keys",
-    "webhooks": "Webhooks",
-    "functions": "Logic functions",
-    "navigation": "Navigation",
-    "approvals": "Approval processes",
-    "blueprint": "Blueprints",
-    "pipelines": "Pipelines",
-    "leadAssignment": "Lead assignment",
-    "dispositions": "Dispositions"
-  }
+  "toggleTheme": "Change theme"
 }

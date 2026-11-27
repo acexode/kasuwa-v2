@@ -89,23 +89,5 @@
   "goToDashboard": "Aller au tableau de bord : {name}",
   "goToView": "Ouvrir la vue : {object} / {name}",
   "settingsPage": "Paramètres : {name}",
-  "toggleTheme": "Changer de thème",
-  "settingsPages": {
-    "profile": "Profil",
-    "notifications": "Notifications",
-    "workspace": "Espace de travail",
-    "members": "Membres",
-    "teams": "Équipes",
-    "roles": "Rôles",
-    "security": "Sécurité",
-    "apiKeys": "Clés d'API",
-    "webhooks": "Webhooks",
-    "functions": "Fonctions logiques",
-    "navigation": "Navigation",
-    "approvals": "Processus d'approbation",
-    "blueprint": "Blueprints",
-    "pipelines": "Pipelines",
-    "leadAssignment": "Attribution des leads",
-    "dispositions": "Dispositions"
-  }
+  "toggleTheme": "Changer de thème"
 }
