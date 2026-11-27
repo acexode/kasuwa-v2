@@ -66,8 +66,9 @@ describe('RecordPreviewPanel', () => {
     renderS4(<RecordPreviewPanel object="person" id="p-1" />);
     expect(await screen.findByRole('heading', { name: 'Ada Obi' })).toBeInTheDocument();
     expect(screen.getByText('Ngozi Eze')).toBeInTheDocument(); // created by actor chip, not JSON
-    for (const tab of ['Home', 'Timeline', 'Tasks', 'Notes', 'Files', 'Emails', 'Calendar']) expect(screen.getByRole('tab', { name: tab })).toBeInTheDocument();
-    const card = await screen.findByLabelText('Fields', { selector: 'dl' });
+    for (const mode of ['Note', 'WhatsApp', 'Email', 'SMS', 'Log call', 'Task']) expect(screen.getByRole('tab', { name: mode })).toBeInTheDocument();
+    for (const view of ['Timeline', 'Tasks', 'Notes', 'Files', 'Emails', 'Calendar']) expect(within(screen.getByRole('group', { name: 'Activity view' })).getByRole('button', { name: new RegExp(`^${view}`) })).toBeInTheDocument();
+    const card = await screen.findByRole('group', { name: 'Facts' });
     for (const hidden of ['Id', 'Programme', 'Position', 'Created at', 'Created by', 'Deleted at', 'Name']) expect(within(card).queryByText(hidden)).not.toBeInTheDocument();
     expect(within(card).getByText('Phone')).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/"source"|"firstName"|prog-1/);
@@ -75,10 +76,10 @@ describe('RecordPreviewPanel', () => {
 
   it('resolves relation and member values to chips, and shows empty fields as an editable placeholder', async () => {
     renderS4(<RecordPreviewPanel object="person" id="p-1" />);
-    const card = await screen.findByLabelText('Fields', { selector: 'dl' });
+    const card = await screen.findByRole('group', { name: 'Facts' });
     expect(await within(card).findByRole('link', { name: 'Initech' })).toHaveAttribute('href', '/acme/objects/company/c-1');
     expect(await within(card).findByText('Bo Eze')).toBeInTheDocument();
-    expect(within(card).getByText('Empty')).toBeInTheDocument();
+    expect(within(card).getByText('Add phone')).toBeInTheDocument();
     expect(card.textContent).not.toMatch(/c-1|m-1/);
   });
 

@@ -2,14 +2,15 @@
 
 import { useTranslations } from 'next-intl';
 import type { WidgetProps } from '@/features/layouts/types';
-import { FieldLine, RecordFieldsCard, RelationSections } from './record-fields';
+import { Facts, parseSectionConfig } from './facts';
+import { FieldLine, RelationSections } from './record-fields';
 
 /** FIELDS widget: the record's fields card (or `config.fields`), plus related records when showing everything. */
 export function FieldsWidget({ object, objectMeta, record, recordId, widget, editing }: WidgetProps) {
   const only = Array.isArray(widget.config.fields) ? (widget.config.fields as string[]) : null;
   return (
     <div className="flex flex-col gap-3">
-      <RecordFieldsCard object={object} objectMeta={objectMeta} recordId={recordId} record={record} only={only} />
+      <Facts object={object} objectMeta={objectMeta} recordId={recordId} record={record} only={only} sections={parseSectionConfig(widget.config.sections)} readOnly={!!record.deletedAt} />
       {!only && !editing && <RelationSections object={object} recordId={recordId} />}
     </div>
   );

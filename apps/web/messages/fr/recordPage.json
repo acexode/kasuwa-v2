@@ -205,7 +205,16 @@
       "comment": "a commenté"
     },
     "today": "Aujourd'hui",
-    "yesterday": "Hier"
+    "yesterday": "Hier",
+    "filters": "Filtres de chronologie",
+    "filter": {
+      "all": "Tout",
+      "conversations": "Conversations",
+      "calls": "Appels",
+      "notes": "Notes",
+      "changes": "Modifications",
+      "comments": "Commentaires"
+    }
   },
   "files": {
     "title": "Fichiers",
@@ -287,5 +296,149 @@
     "title": "Cet enregistrement a été supprimé",
     "hint": "Il est en lecture seule. Restaurez-le pour le modifier.",
     "restore": "Restaurer"
+  },
+  "ws": {
+    "factsLabel": "Informations",
+    "activityLabel": "Activité",
+    "contextLabel": "Contexte",
+    "viewLabel": "Vue d’activité",
+    "readOnlyLabel": "{field} est en lecture seule",
+    "readOnlySystem": "Lecture seule : défini par le système.",
+    "readOnlyCalculated": "Lecture seule : calculé à partir d’autres champs.",
+    "add": "Ajouter {field}",
+    "via": "via {source}",
+    "created": "Créé",
+    "updated": "Dernière mise à jour",
+    "sections": {
+      "about": "À propos",
+      "contact": "Contact",
+      "commercial": "Commercial",
+      "system": "Système"
+    },
+    "composerMode": "Mode de rédaction",
+    "modes": {
+      "note": "Note",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "sms": "SMS",
+      "call": "Noter un appel",
+      "task": "Tâche"
+    },
+    "reasons": {
+      "noPerson": "Disponible sur les fiches de contact.",
+      "noConversation": "Aucune conversation sur ce canal. Démarrez-en une depuis Conversations.",
+      "windowClosed": "La fenêtre de 24 h est fermée. Envoyez un modèle approuvé depuis Conversations.",
+      "noMailbox": "Connectez une boîte mail dans Paramètres pour envoyer des e-mails.",
+      "noCallLog": "L’enregistrement manuel d’un appel n’est pas encore disponible ici. Utilisez Appeler.",
+      "noEmailAddress": "Cette fiche n’a pas d’adresse e-mail."
+    },
+    "placeholders": {
+      "note": "Écrire une note… @ pour mentionner, / pour les modèles",
+      "whatsapp": "Répondre à {name} sur WhatsApp… la fenêtre de 24 h reste ouverte {left}",
+      "email": "Écrire un e-mail à {name}…",
+      "sms": "Envoyer un SMS à {name}…",
+      "task": "Ajouter une tâche… p. ex. « Rappeler vendredi 10 h »"
+    },
+    "actions": {
+      "note": "Enregistrer la note",
+      "send": "Envoyer",
+      "task": "Ajouter la tâche",
+      "call": "Appeler",
+      "email": "E-mail",
+      "log": "Noter une activité",
+      "addTask": "Ajouter une tâche",
+      "logShort": "Noter",
+      "more": "Plus",
+      "whatsapp": "WhatsApp"
+    },
+    "emailTo": "À {address}",
+    "subject": "Objet",
+    "due": "Échéance",
+    "sent": "Envoyé",
+    "noteSaved": "Note enregistrée",
+    "taskAdded": "Tâche ajoutée",
+    "callPlaced": "Appel lancé",
+    "linkedTo": "Lié à",
+    "link": "Lier",
+    "unlink": "Retirer le lien",
+    "alsoOn": "Aussi sur",
+    "linkObject": "Choisir un type de fiche",
+    "linkRecord": "Trouver une fiche",
+    "newestFirst": "Plus récent d’abord",
+    "completed": "{count} terminées",
+    "fileSummary": "{count, plural, one {# fichier} other {# fichiers}} · {size}",
+    "filesLayout": "Disposition des fichiers",
+    "layout": {
+      "list": "Liste",
+      "grid": "Grille"
+    },
+    "dropRegion": "Déposer des fichiers",
+    "dropTitle": "Déposez pour joindre à cette fiche",
+    "dropHint": "Vous pourrez lier les fichiers à d’autres fiches après l’envoi.",
+    "views": {
+      "timeline": "Chronologie",
+      "tasks": "Tâches",
+      "notes": "Notes",
+      "files": "Fichiers",
+      "emails": "E-mails",
+      "calendar": "Calendrier"
+    },
+    "empty": {
+      "tasks": {
+        "title": "Aucune tâche",
+        "hint": "Les tâches ajoutées ici ou sur les fiches liées apparaîtront ici.",
+        "action": "+ Ajouter une tâche"
+      },
+      "notes": {
+        "title": "Aucune note",
+        "hint": "Les notes écrites sur une fiche liée apparaissent aussi ici.",
+        "action": "+ Écrire une note"
+      },
+      "files": {
+        "title": "Aucun fichier",
+        "hint": "Déposez des fichiers n’importe où sur cette page.",
+        "action": "Téléverser des fichiers"
+      },
+      "emails": {
+        "title": "Aucun e-mail",
+        "hint": "Connectez votre boîte mail et nous ajouterons les échanges avec les personnes liées.",
+        "action": "Connecter Gmail ou Outlook"
+      },
+      "calendar": {
+        "title": "Aucune réunion",
+        "hint": "Les réunions liées à cette fiche seront listées ici, passées et à venir.",
+        "action": "Planifier une réunion"
+      }
+    },
+    "allDay": "Toute la journée",
+    "untitledEvent": "Réunion sans titre",
+    "joinLink": "Lien pour rejoindre",
+    "calendarGroups": {
+      "upcoming": "À venir",
+      "past": "Passées"
+    },
+    "threadCount": "{count, plural, one {# échange} other {# échanges}}",
+    "owner": "Propriétaire",
+    "deletedKicker": "SUPPRIMÉ",
+    "deletedOn": "Ce {object} a été supprimé le {when}.",
+    "deletedPlain": "Ce {object} a été supprimé.",
+    "deletedReadOnly": "Il s’ouvre en lecture seule ; restaurez-le pour le modifier.",
+    "restore": "Restaurer {object}",
+    "mergedInto": "Ce {object} a été fusionné dans",
+    "restrictedTitle": "Vous n’avez pas accès à ce {object}",
+    "restrictedHint": "Demandez à un administrateur si vous devez le voir.",
+    "backToList": "Retour à {objects}",
+    "primary": {
+      "whatsapp": "Envoyer un WhatsApp",
+      "reply": "Répondre",
+      "opportunity": "Nouvelle opportunité"
+    },
+    "panel": {
+      "next": "Fiche suivante",
+      "previous": "Fiche précédente",
+      "openFull": "Ouvrir en pleine page",
+      "position": "{index} sur {total}",
+      "dock": "Ancrer à côté de la liste"
+    }
   }
 }

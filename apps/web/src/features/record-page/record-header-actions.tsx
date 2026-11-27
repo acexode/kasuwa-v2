@@ -9,7 +9,6 @@ import { useActionCommands } from '@/features/actions/use-action-commands';
 import { useRecordActions } from '@/features/actions/use-record-actions';
 import { useObjectMeta } from '@/features/objects/use-object';
 import { notify } from '@/shell/notify';
-import { AiRecordActions } from '@/features/ai/record-actions';
 import { BlueprintTransitionBar } from '@/features/workflows/blueprint-transition-bar';
 import type { TransitionDef } from '@/features/workflows/api';
 import { api, getTenant } from '@/lib/api';
@@ -28,7 +27,7 @@ export function useBlueprintFields(object: string, fields: FieldMetadata[]): Fie
 }
 
 /** The AI buttons and the "⋯" record menu (delete, favourite, merge, workflows...) that live in the record header. */
-export function RecordHeaderActions({ object, id, label }: { object: string; id: string; label: string }) {
+export function RecordHeaderActions({ object, id, label, extraItems = [], readOnly }: { object: string; id: string; label: string; extraItems?: MenuItem[]; readOnly?: boolean }) {
   const t = useTranslations('actions');
   const router = useRouter();
   const { tenant } = useParams<{ tenant: string }>();
@@ -39,7 +38,8 @@ export function RecordHeaderActions({ object, id, label }: { object: string; id:
   });
   useActionCommands('record', rec.actions, 1, { object, ids: [id] });
   const items: MenuItem[] = [
-    ...rec.menuItems,
+    ...extraItems,
+    ...(readOnly ? [] : rec.menuItems),
     { type: 'separator' },
     {
       label: t('copyLink'),
@@ -52,8 +52,7 @@ export function RecordHeaderActions({ object, id, label }: { object: string; id:
   ];
   return (
     <div className="flex items-center gap-1">
-      <AiRecordActions object={object} id={id} label={label} />
-      <DropdownMenu align="end" items={items} trigger={<IconButton label={t('recordMenu')} size="sm" variant="ghost" icon={<MoreHorizontal size={16} />} />} />
+      <DropdownMenu align="end" items={items} trigger={<IconButton label={t('recordMenu')} variant="secondary" data-record-more className="!size-9 !rounded-[10px]" icon={<MoreHorizontal size={16} />} />} />
       {rec.dialogs}
     </div>
   );

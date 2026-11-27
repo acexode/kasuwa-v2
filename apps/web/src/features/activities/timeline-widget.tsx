@@ -1,12 +1,15 @@
 'use client';
 
-import { Banner, EmptyState, Skeleton } from '@kasuwa/ui';
+import { ArrowRightLeft, History, Link2, type LucideIcon, Mail, MessageCircle, MessageSquareText, Paperclip, Phone, Plus, RotateCcw, SquareCheck, StickyNote, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { Banner, Skeleton } from '@kasuwa/ui';
 import type { WidgetProps } from '@/features/layouts/types';
 import { useFormat } from '@/lib/preferences';
+import { ActivityEmpty } from './activity-empty';
 import { useTimeline, type TimelineEntry } from './api';
 import { CommentsThread } from './comments-widget';
+import { RelChip } from './linked-chips';
 
 /** Local-calendar key for grouping entries under day headings. */
 const dayKey = (iso: string) => {
@@ -33,7 +36,7 @@ function dayLabel(at: string, locale: string, labels: { today: string; yesterday
   const y = new Date(now);
   y.setDate(now.getDate() - 1);
   if (dayKey(at) === dayKey(y.toISOString())) return labels.yesterday;
-  return d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'short' });
+  return d.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
 /** Splits `company.updated` / `linked-note.created` / `email.received` into a kind we know how to phrase. */
@@ -42,6 +45,18 @@ export function entryKind(name: string): 'created' | 'updated' | 'deleted' | 're
   if (name.startsWith('linked-')) return 'linked';
   if (name === 'comment.added') return 'comment';
   return (['created', 'updated', 'deleted', 'restored'] as const).find((k) => k === suffix) ?? 'other';
+}
+
+export type TimelineFilter = 'all' | 'conversations' | 'calls' | 'notes' | 'changes' | 'comments';
+
+/** Pure: which filter chip an entry belongs to. */
+export function entryCategory(name: string): Exclude<TimelineFilter, 'all'> {
+  const n = name.toLowerCase();
+  if (n === 'comment.added') return 'comments';
+  if (/^(email|message|chat|conversation|whatsapp|sms)/.test(n) || n.startsWith('linked-email') || n.startsWith('linked-message')) return 'conversations';
+  if (n.startsWith('call') || n.startsWith('linked-call')) return 'calls';
+  if (n.startsWith('note') || n.startsWith('linked-note')) return 'notes';
+  return 'changes';
 }
 
 const show = (v: unknown): string => (v === null || v === undefined || v === '' ? '–' : typeof v === 'object' ? JSON.stringify(v) : String(v));
@@ -54,6 +69,26 @@ export function diffSummary(entry: Pick<TimelineEntry, 'properties'>, max = 3): 
   return parts.slice(0, max).join(', ') + (parts.length > max ? ` +${parts.length - max}` : '');
 }
 
+/** Activity records have no record page of their own, so they stay plain text. */
+const ACTIVITY_OBJECTS = new Set(['note', 'task', 'attachment', 'comment', 'file']);
+
+function iconFor(name: string): LucideIcon {
+  const n = name.toLowerCase();
+  if (n === 'comment.added') return MessageSquareText;
+  if (n.startsWith('email') || n.startsWith('linked-email')) return Mail;
+  if (/^(message|chat|conversation|whatsapp|sms)/.test(n)) return MessageCircle;
+  if (n.startsWith('call')) return Phone;
+  if (n.includes('note')) return StickyNote;
+  if (n.includes('task')) return SquareCheck;
+  if (n.includes('attachment') || n.includes('file')) return Paperclip;
+  if (n.startsWith('linked-')) return Link2;
+  const kind = entryKind(name);
+  if (kind === 'created') return Plus;
+  if (kind === 'deleted') return Trash2;
+  if (kind === 'restored') return RotateCcw;
+  return ArrowRightLeft;
+}
+
 function Entry({ e }: { e: TimelineEntry }) {
   const t = useTranslations('recordPage.timeline');
   const fmt = useFormat();
@@ -61,43 +96,55 @@ function Entry({ e }: { e: TimelineEntry }) {
   const actor = e.actor?.name || e.actor?.id || t('system');
   const noun = e.name.startsWith('linked-') ? e.name.slice('linked-'.length).split('.')[0]! : e.name.split('.')[0]!;
   const what = kind === 'other' ? e.name : t(`kinds.${kind}`, { noun, name: e.linkedName ?? '' });
+  const Icon = iconFor(e.name);
+  const clock = new Date(e.happenedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
   return (
-    <li className="relative flex flex-col gap-0.5 pl-5 before:absolute before:left-0 before:top-1.5 before:size-2 before:rounded-full before:bg-jade before:ring-4 before:ring-surface">
-      <span className="text-base text-ink"><strong className="font-semibold">{actor}</strong> {what}</span>
-      {kind === 'updated' && e.properties?.diff && <span className="text-sm text-fg-muted">{diffSummary(e)}</span>}
-      {kind === 'linked' && e.linkedName && <span className="text-sm text-fg-muted">{e.linkedName}</span>}
-      <time className="text-xs tabular-nums text-slate" dateTime={e.happenedAt}>{fmt.relative(e.happenedAt)}</time>
+    <li className="relative grid grid-cols-[34px_minmax(0,1fr)_auto] gap-2 py-2">
+      <span className="relative z-[1] grid size-[26px] place-items-center rounded-full bg-surface text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)]"><Icon size={14} aria-hidden /></span>
+      <div className="flex min-w-0 flex-col gap-1 pt-[3px]">
+        <div className="text-[14px] leading-[1.45] text-ink"><strong className="font-semibold">{actor}</strong> <span className="text-slate">{what}</span></div>
+        {kind === 'updated' && e.properties?.diff && <span className="text-[13px] text-slate">{diffSummary(e)}</span>}
+        {e.linkedObject && e.linkedId && !ACTIVITY_OBJECTS.has(e.linkedObject) ? <span><RelChip object={e.linkedObject} id={e.linkedId} size="md" /></span> : kind === 'linked' && e.linkedName ? <span className="text-[13px] text-slate">{e.linkedName}</span> : null}
+      </div>
+      <time className="pt-1 font-mono text-[11px] text-slate" dateTime={e.happenedAt} title={fmt.dateTime(e.happenedAt)}>{clock}</time>
     </li>
   );
 }
 
-/** TIMELINE widget: record history, plus comments. */
+/** TIMELINE widget: record history grouped by day, with filter chips (all, conversations, calls, notes, changes, comments). */
 export function TimelineWidget({ object, recordId, editing }: WidgetProps) {
   const t = useTranslations('recordPage.timeline');
+  const tw = useTranslations('recordPage.ws');
   const locale = useLocale();
   const target = { object, id: recordId };
   const timeline = useTimeline(target);
-  const [view, setView] = useState<'activity' | 'comments'>('activity');
+  const [filter, setFilter] = useState<TimelineFilter>('all');
   if (editing) return <p className="text-sm text-fg-muted">{t('title')}</p>;
+  const filters: TimelineFilter[] = ['all', 'conversations', 'calls', 'notes', 'changes', 'comments'];
+  const entries = (timeline.data ?? []).filter((e) => filter === 'all' || entryCategory(e.name) === filter);
   return (
     <div className="flex flex-col gap-3">
-      <div role="tablist" aria-label={t('title')} className="flex w-fit gap-1 rounded-lg bg-seg-track p-0.5">
-        {(['activity', 'comments'] as const).map((v) => (
-          <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={view === v ? 'rounded-md bg-surface px-3 py-1 text-sm font-medium text-ink shadow-sm' : 'rounded-md px-3 py-1 text-sm text-slate hover:text-ink'}>
-            {t(`views.${v}`)}
+      <div className="flex items-center gap-3.5 pb-0.5 pt-2.5 text-[13px]" role="group" aria-label={t('filters')}>
+        {filters.map((f) => (
+          <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={filter === f ? 'font-semibold text-ink' : 'text-slate-strong hover:text-ink'}>
+            {t(`filter.${f}`)}
           </button>
         ))}
+        <span className="ml-auto text-slate">{tw('newestFirst')}</span>
       </div>
-      {view === 'comments' ? <CommentsThread target={target} /> : timeline.error ? <Banner tone="danger">{timeline.error.message}</Banner> : !timeline.data ? <Skeleton className="h-24 w-full" /> : timeline.data.length === 0 ? <EmptyState title={t('empty')} /> : (
-        <div className="flex flex-col gap-4" aria-label={t('title')}>
-          {groupByDay(timeline.data).map((g) => (
-            <section key={g.key} aria-label={dayLabel(g.at, locale, { today: t('today'), yesterday: t('yesterday') })} className="flex flex-col gap-2">
-              <h3 className="text-xs font-medium uppercase tracking-widest text-slate">{dayLabel(g.at, locale, { today: t('today'), yesterday: t('yesterday') })}</h3>
-              <ol className="flex flex-col gap-3 border-l border-divider ml-[3px]">
-                {g.entries.map((e) => <Entry key={e.id} e={e} />)}
-              </ol>
-            </section>
-          ))}
+      {filter === 'comments' ? <CommentsThread target={target} /> : timeline.error ? <Banner tone="danger">{timeline.error.message}</Banner> : !timeline.data ? <Skeleton className="h-24 w-full" /> : entries.length === 0 ? <ActivityEmpty icon={History} title={t('empty')} /> : (
+        <div className="flex flex-col" aria-label={t('title')}>
+          {groupByDay(entries).map((g) => {
+            const label = dayLabel(g.at, locale, { today: t('today'), yesterday: t('yesterday') });
+            return (
+              <section key={g.key} aria-label={label} className="flex flex-col">
+                <h3 className="sticky top-0 z-[1] flex items-center gap-2.5 bg-surface pb-1.5 pt-3.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate"><span className="w-[33px]" />{label}</h3>
+                <ol className="relative flex flex-col before:absolute before:bottom-0 before:left-3 before:top-0 before:w-px before:bg-divider">
+                  {g.entries.map((e) => <Entry key={e.id} e={e} />)}
+                </ol>
+              </section>
+            );
+          })}
         </div>
       )}
     </div>

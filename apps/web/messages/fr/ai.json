@@ -94,5 +94,10 @@
   "contextUsed": "Contexte utilisé : {percent} % de la mémoire de ce chat",
   "thinking": "Réflexion",
   "working": "En cours",
-  "steps": "{count, plural, one {# étape} other {# étapes}}"
+  "steps": "{count, plural, one {# étape} other {# étapes}}",
+  "lookingLabel": "Contexte :",
+  "lookingValueView": "{object} · {name} ({count})",
+  "unsaved": "Rien n’est encore enregistré",
+  "cancelAction": "Annuler",
+  "createTask": "Créer la tâche"
 }

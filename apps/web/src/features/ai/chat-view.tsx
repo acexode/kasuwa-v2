@@ -131,6 +131,17 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
     bottom.current?.scrollIntoView?.({ block: 'end' });
   }, [items]);
   useEffect(() => () => abort.current?.abort(), []);
+  // Esc stops generation before anything else (the docked panel) treats it as "close".
+  useEffect(() => {
+    if (!busy) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      e.preventDefault();
+      abort.current?.abort();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [busy]);
 
   const run = useCallback(
     async (path: string, body: unknown) => {
@@ -284,17 +295,19 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
           {mentions.length || skillChips.length || ((view || selection?.ids.length) && !chipOff) ? (
             <div className="mb-2 flex flex-wrap gap-1">
               {!chipOff && (selection?.ids.length || view) ? (
-                <Chip selected data-testid="context-chip" aria-label={t('removeContext')} onClick={() => setChipOff(true)}>
-                  {selection?.ids.length
+                <LookingChip
+                  testId="context-chip"
+                  removeLabel={t('removeContext')}
+                  onRemove={() => setChipOff(true)}
+                  value={selection?.ids.length
                     ? t('lookingSelected', { count: selection.ids.length, object: selection.objectLabel ?? selection.object })
-                    : t('lookingView', { object: view!.objectLabel ?? view!.object, name: view!.name ?? '', count: view!.count ?? 0 })}{' '}
-                  <X size={12} aria-hidden className="inline" />
-                </Chip>
+                    : t('lookingValueView', { object: view!.objectLabel ?? view!.object, name: view!.name ?? '', count: view!.count ?? 0 })}
+                />
               ) : null}
-              {mentions.map((m) => (
-                <Chip key={m.id} selected onClick={() => setMentions((cur) => cur.filter((x) => x.id !== m.id))}>
-                  {record && m.id === record.id ? t('lookingRecord', { label: m.label }) : `@${m.label}`}
-                </Chip>
+              {mentions.map((m) => record && m.id === record.id ? (
+                <LookingChip key={m.id} testId="record-chip" removeLabel={t('removeContext')} onRemove={() => setMentions((cur) => cur.filter((x) => x.id !== m.id))} value={m.label} />
+              ) : (
+                <Chip key={m.id} selected onClick={() => setMentions((cur) => cur.filter((x) => x.id !== m.id))}>@{m.label}</Chip>
               ))}
               {skillChips.map((s) => (
                 <Chip key={s} selected onClick={() => setSkillChips((cur) => cur.filter((x) => x !== s))}>
@@ -367,6 +380,19 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
         </div>
       </section>
     </div>
+  );
+}
+
+/** "Looking at:" chip as drawn in the Ask AI designs: 18px tile, quiet label, medium value, small remove button. */
+function LookingChip({ value, onRemove, removeLabel, testId }: { value: string; onRemove: () => void; removeLabel: string; testId: string }) {
+  const t = useTranslations('ai');
+  return (
+    <span data-testid={testId} className="inline-flex h-[26px] max-w-full items-center gap-1.5 whitespace-nowrap rounded-[7px] bg-surface-sunken pl-1 pr-[3px] text-[12.5px] shadow-[inset_0_0_0_1px_var(--k-ring-control)]">
+      <span aria-hidden className="grid size-[18px] shrink-0 place-items-center rounded-[5px] bg-surface-sunken text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)]"><Search size={11} /></span>
+      <span className="text-slate">{t('lookingLabel')}{' '}</span>
+      <span className="truncate font-medium text-ink">{value}</span>
+      <button type="button" aria-label={removeLabel} title={removeLabel} onClick={onRemove} className="ml-0.5 grid size-5 place-items-center rounded-[5px] text-slate hover:bg-seg-track"><X size={12} aria-hidden /></button>
+    </span>
   );
 }
 
@@ -471,10 +497,12 @@ function ToolCard({ item, busy, onDecide, label }: { item: Extract<ChatItem, { k
         <>
           {editing ? <Textarea aria-label={label.edit} rows={6} className="font-mono text-sm" value={draft} onChange={(e) => setDraft(e.target.value)} /> : <pre className="max-h-40 overflow-auto rounded bg-bg-subtle p-2 text-sm">{JSON.stringify(item.args, null, 2)}</pre>}
           {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
-          <div className="flex gap-2">
-            <Button variant="primary" size="sm" leftIcon={<Check size={14} />} disabled={busy} onClick={() => (editing ? approveEdited() : onDecide(item.approvalId as string, { decision: 'approve' }))}>{label.approve}</Button>
-            <Button variant="secondary" size="sm" leftIcon={<Pencil size={14} />} disabled={busy} onClick={() => setEditing((e) => !e)}>{label.edit}</Button>
-            <Button variant="danger" size="sm" leftIcon={<X size={14} />} disabled={busy} onClick={() => onDecide(item.approvalId as string, { decision: 'reject' })}>{label.reject}</Button>
+          <div className="-mx-3 -mb-3 flex items-center gap-2 border-t border-divider bg-surface-sunken px-3 py-2">
+            <span className="text-xs text-slate">{t('unsaved')}</span>
+            <span className="flex-1" />
+            <button type="button" disabled={busy} onClick={() => onDecide(item.approvalId as string, { decision: 'reject' })} className="h-[30px] rounded-lg px-2.5 text-[13px] font-medium text-slate-strong hover:bg-seg-track disabled:opacity-50">{t('cancelAction')}</button>
+            <button type="button" disabled={busy} onClick={() => setEditing((e) => !e)} className="h-[30px] rounded-lg px-2.5 text-[13px] font-medium text-slate-strong hover:bg-seg-track disabled:opacity-50">{label.edit}</button>
+            <button type="button" disabled={busy} onClick={() => (editing ? approveEdited() : onDecide(item.approvalId as string, { decision: 'approve' }))} className="inline-flex h-[30px] items-center rounded-[10px] bg-ink px-3 text-[13.5px] font-semibold text-fg-on-primary disabled:opacity-50">{/task/i.test(item.name) && /creat|add|new/i.test(item.name) ? t('createTask') : label.approve}</button>
           </div>
         </>
       ) : item.result ? (

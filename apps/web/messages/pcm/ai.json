@@ -94,5 +94,10 @@
   "contextUsed": "Context wey don use: {percent}% of dis chat memory",
   "thinking": "E dey think",
   "working": "E dey work",
-  "steps": "{count, plural, one {# step} other {# steps}}"
+  "steps": "{count, plural, one {# step} other {# steps}}",
+  "lookingLabel": "Wetin I dey look:",
+  "lookingValueView": "{object} · {name} ({count})",
+  "unsaved": "Dem never save anything yet",
+  "cancelAction": "Cancel",
+  "createTask": "Create task"
 }

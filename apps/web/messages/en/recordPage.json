@@ -205,7 +205,16 @@
       "comment": "commented"
     },
     "today": "Today",
-    "yesterday": "Yesterday"
+    "yesterday": "Yesterday",
+    "filters": "Timeline filters",
+    "filter": {
+      "all": "All",
+      "conversations": "Conversations",
+      "calls": "Calls",
+      "notes": "Notes",
+      "changes": "Changes",
+      "comments": "Comments"
+    }
   },
   "files": {
     "title": "Files",
@@ -287,5 +296,149 @@
     "title": "This record was deleted",
     "hint": "It opens read-only. Restore it to edit again.",
     "restore": "Restore"
+  },
+  "ws": {
+    "factsLabel": "Facts",
+    "activityLabel": "Activity",
+    "contextLabel": "Context",
+    "viewLabel": "Activity view",
+    "readOnlyLabel": "{field} is read-only",
+    "readOnlySystem": "Read-only: set by the system.",
+    "readOnlyCalculated": "Read-only: calculated from other fields.",
+    "add": "Add {field}",
+    "via": "via {source}",
+    "created": "Created",
+    "updated": "Last updated",
+    "sections": {
+      "about": "About",
+      "contact": "Contact",
+      "commercial": "Commercial",
+      "system": "System"
+    },
+    "composerMode": "Composer mode",
+    "modes": {
+      "note": "Note",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "sms": "SMS",
+      "call": "Log call",
+      "task": "Task"
+    },
+    "reasons": {
+      "noPerson": "Available on contact records.",
+      "noConversation": "No conversation on this channel yet. Start one from Conversations.",
+      "windowClosed": "The 24-hour window is closed. Send an approved template from Conversations.",
+      "noMailbox": "Connect a mailbox in Settings to send email.",
+      "noCallLog": "Logging a call by hand is not available here yet. Use Call to dial.",
+      "noEmailAddress": "This record has no email address."
+    },
+    "placeholders": {
+      "note": "Write a note… @ to mention, / for templates",
+      "whatsapp": "Reply to {name} on WhatsApp… the 24-hour window is open for {left}",
+      "email": "Write an email to {name}…",
+      "sms": "Send {name} an SMS…",
+      "task": "Add a task… e.g. “Call back Friday 10am”"
+    },
+    "actions": {
+      "note": "Save note",
+      "send": "Send",
+      "task": "Add task",
+      "call": "Call",
+      "email": "Email",
+      "log": "Log activity",
+      "addTask": "Add task",
+      "logShort": "Log",
+      "more": "More",
+      "whatsapp": "WhatsApp"
+    },
+    "emailTo": "To {address}",
+    "subject": "Subject",
+    "due": "Due",
+    "sent": "Sent",
+    "noteSaved": "Note saved",
+    "taskAdded": "Task added",
+    "callPlaced": "Call placed",
+    "linkedTo": "Linked to",
+    "link": "Link",
+    "unlink": "Remove link",
+    "alsoOn": "Also on",
+    "linkObject": "Choose a type of record",
+    "linkRecord": "Find a record",
+    "newestFirst": "Newest first",
+    "completed": "{count} completed",
+    "fileSummary": "{count, plural, one {# file} other {# files}} · {size}",
+    "filesLayout": "Files layout",
+    "layout": {
+      "list": "List",
+      "grid": "Grid"
+    },
+    "dropRegion": "Drop files",
+    "dropTitle": "Drop to attach to this record",
+    "dropHint": "You can link the files to more records after the upload.",
+    "views": {
+      "timeline": "Timeline",
+      "tasks": "Tasks",
+      "notes": "Notes",
+      "files": "Files",
+      "emails": "Emails",
+      "calendar": "Calendar"
+    },
+    "empty": {
+      "tasks": {
+        "title": "No tasks yet",
+        "hint": "Tasks you or your team add here, or on linked records, will show up.",
+        "action": "+ Add task"
+      },
+      "notes": {
+        "title": "No notes yet",
+        "hint": "Notes written on any linked record appear here too.",
+        "action": "+ Write a note"
+      },
+      "files": {
+        "title": "No files yet",
+        "hint": "Drop files anywhere on this page.",
+        "action": "Upload files"
+      },
+      "emails": {
+        "title": "No emails yet",
+        "hint": "Connect your mailbox and we’ll add threads with people linked here.",
+        "action": "Connect Gmail or Outlook"
+      },
+      "calendar": {
+        "title": "No meetings yet",
+        "hint": "Meetings linked to this record will be listed here, past and upcoming.",
+        "action": "Schedule a meeting"
+      }
+    },
+    "allDay": "All day",
+    "untitledEvent": "Untitled meeting",
+    "joinLink": "Join link",
+    "calendarGroups": {
+      "upcoming": "Upcoming",
+      "past": "Past"
+    },
+    "threadCount": "{count, plural, one {# thread} other {# threads}}",
+    "owner": "Owner",
+    "deletedKicker": "DELETED",
+    "deletedOn": "This {object} was deleted on {when}.",
+    "deletedPlain": "This {object} was deleted.",
+    "deletedReadOnly": "It opens read-only; restore it to edit again.",
+    "restore": "Restore {object}",
+    "mergedInto": "This {object} was merged into",
+    "restrictedTitle": "You do not have access to this {object}",
+    "restrictedHint": "Ask an admin if you need to see it.",
+    "backToList": "Back to {objects}",
+    "primary": {
+      "whatsapp": "Send WhatsApp",
+      "reply": "Reply",
+      "opportunity": "New opportunity"
+    },
+    "panel": {
+      "next": "Next record",
+      "previous": "Previous record",
+      "openFull": "Open full page",
+      "position": "{index} of {total}",
+      "dock": "Dock beside the list"
+    }
   }
 }

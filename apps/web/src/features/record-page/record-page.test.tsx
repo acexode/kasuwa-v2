@@ -58,12 +58,12 @@ describe('RecordPage', () => {
     expect(await screen.findByRole('heading', { name: 'Acme Ltd' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Home' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Notes' })).toBeInTheDocument();
-    const fields = await screen.findByLabelText('Fields', { selector: 'dl' });
+    const fields = await screen.findByRole('group', { name: 'Facts' });
     expect(within(fields).getByText('Employees')).toBeInTheDocument();
-    // system fields stay out of the card; created at/by live in the header, and the title is edited there too
+    // system fields stay out of the card; created is humanised in the System section, and the title is edited in the header
     expect(within(fields).queryByText('Created at')).not.toBeInTheDocument();
     expect(within(fields).queryByText('Name')).not.toBeInTheDocument();
-    expect(screen.getByText(/^Created /)).toBeInTheDocument();
+    expect(within(fields).getByText('Created')).toBeInTheDocument();
   });
 
   it('shows conditional widgets only when the record matches', async () => {
@@ -135,7 +135,8 @@ describe('RecordPage', () => {
     let toggled: unknown = null;
     server.use(http.post('/api/v1/navigation/favourites/toggle', async ({ request }) => { toggled = await request.json(); return HttpResponse.json({ data: { favourite: true } }); }));
     page();
-    await userEvent.click(await screen.findByRole('button', { name: 'Add to favourites' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Record actions' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Add to favourites' }));
     await waitFor(() => expect(toggled).toEqual({ object: 'company', recordId: 'rec-2', label: 'Acme Ltd' }));
   });
 });

@@ -205,7 +205,16 @@
       "comment": "comment"
     },
     "today": "Today",
-    "yesterday": "Yesterday"
+    "yesterday": "Yesterday",
+    "filters": "Timeline filters",
+    "filter": {
+      "all": "All",
+      "conversations": "Conversations",
+      "calls": "Calls",
+      "notes": "Notes",
+      "changes": "Changes",
+      "comments": "Comments"
+    }
   },
   "files": {
     "title": "Files",
@@ -287,5 +296,149 @@
     "title": "Dem don delete dis record",
     "hint": "E open for read-only. Restore am make you fit edit again.",
     "restore": "Restore"
+  },
+  "ws": {
+    "factsLabel": "Di main tins",
+    "activityLabel": "Wetin don happen",
+    "contextLabel": "Wetin connect",
+    "viewLabel": "How to see activity",
+    "readOnlyLabel": "{field} na read-only",
+    "readOnlySystem": "Read-only: di system set am.",
+    "readOnlyCalculated": "Read-only: dem calculate am from other fields.",
+    "add": "Add {field}",
+    "via": "via {source}",
+    "created": "Wen dem create am",
+    "updated": "Last update",
+    "sections": {
+      "about": "About",
+      "contact": "Contact",
+      "commercial": "Business",
+      "system": "System"
+    },
+    "composerMode": "Wetin you wan write",
+    "modes": {
+      "note": "Note",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "sms": "SMS",
+      "call": "Log call",
+      "task": "Task"
+    },
+    "reasons": {
+      "noPerson": "E dey for contact records only.",
+      "noConversation": "No conversation dey for dis channel yet. Start one for Conversations.",
+      "windowClosed": "Di 24-hour window don close. Send approved template for Conversations.",
+      "noMailbox": "Connect mailbox for Settings before you fit send email.",
+      "noCallLog": "You no fit log call by hand here yet. Use Call to dial.",
+      "noEmailAddress": "Dis record no get email address."
+    },
+    "placeholders": {
+      "note": "Write note… @ to mention, / for templates",
+      "whatsapp": "Reply {name} for WhatsApp… di 24-hour window go open for {left}",
+      "email": "Write email to {name}…",
+      "sms": "Send {name} SMS…",
+      "task": "Add task… e.g. “Call back Friday 10am”"
+    },
+    "actions": {
+      "note": "Save note",
+      "send": "Send",
+      "task": "Add task",
+      "call": "Call",
+      "email": "Email",
+      "log": "Log activity",
+      "addTask": "Add task",
+      "logShort": "Log",
+      "more": "More",
+      "whatsapp": "WhatsApp"
+    },
+    "emailTo": "To {address}",
+    "subject": "Subject",
+    "due": "Due",
+    "sent": "Don send",
+    "noteSaved": "Note don save",
+    "taskAdded": "Task don add",
+    "callPlaced": "Call don start",
+    "linkedTo": "Dem link am to",
+    "link": "Link",
+    "unlink": "Remove link",
+    "alsoOn": "Dey also for",
+    "linkObject": "Choose record type",
+    "linkRecord": "Find record",
+    "newestFirst": "Newest first",
+    "completed": "{count} don finish",
+    "fileSummary": "{count, plural, one {# file} other {# files}} · {size}",
+    "filesLayout": "Files layout",
+    "layout": {
+      "list": "List",
+      "grid": "Grid"
+    },
+    "dropRegion": "Drop files",
+    "dropTitle": "Drop am to attach to dis record",
+    "dropHint": "You fit link di files to more records after upload.",
+    "views": {
+      "timeline": "Timeline",
+      "tasks": "Tasks",
+      "notes": "Notes",
+      "files": "Files",
+      "emails": "Emails",
+      "calendar": "Calendar"
+    },
+    "empty": {
+      "tasks": {
+        "title": "No task yet",
+        "hint": "Tasks wey you or your team add here or for linked records go show here.",
+        "action": "+ Add task"
+      },
+      "notes": {
+        "title": "No note yet",
+        "hint": "Notes wey dem write for any linked record go show here too.",
+        "action": "+ Write note"
+      },
+      "files": {
+        "title": "No file yet",
+        "hint": "Drop files anywhere for dis page.",
+        "action": "Upload files"
+      },
+      "emails": {
+        "title": "No email yet",
+        "hint": "Connect your mailbox and we go add threads with people wey dey linked here.",
+        "action": "Connect Gmail or Outlook"
+      },
+      "calendar": {
+        "title": "No meeting yet",
+        "hint": "Meetings wey dem link to dis record go show here, old and wey dey come.",
+        "action": "Schedule meeting"
+      }
+    },
+    "allDay": "All day",
+    "untitledEvent": "Meeting wey no get title",
+    "joinLink": "Join link",
+    "calendarGroups": {
+      "upcoming": "Wey dey come",
+      "past": "Wey don pass"
+    },
+    "threadCount": "{count, plural, one {# thread} other {# threads}}",
+    "owner": "Owner",
+    "deletedKicker": "DON DELETE",
+    "deletedOn": "Dem delete dis {object} on {when}.",
+    "deletedPlain": "Dem delete dis {object}.",
+    "deletedReadOnly": "E open as read-only; restore am to fit edit again.",
+    "restore": "Restore {object}",
+    "mergedInto": "Dem merge dis {object} into",
+    "restrictedTitle": "You no get access to dis {object}",
+    "restrictedHint": "Ask admin if you need to see am.",
+    "backToList": "Go back to {objects}",
+    "primary": {
+      "whatsapp": "Send WhatsApp",
+      "reply": "Reply",
+      "opportunity": "New opportunity"
+    },
+    "panel": {
+      "next": "Next record",
+      "previous": "Previous record",
+      "openFull": "Open full page",
+      "position": "{index} of {total}",
+      "dock": "Dock am beside di list"
+    }
   }
 }
