@@ -21,7 +21,37 @@
     "title": "Command menu",
     "placeholder": "Type wetin you wan do or find...",
     "empty": "Nothing match",
-    "backToCommands": "Go back to commands"
+    "backToCommands": "Go back to commands",
+    "results": "Results",
+    "selected": "{count, plural, one {# {object} don select} other {# {object} don select}}",
+    "thisRecord": "This {object}",
+    "groupSelection": "Selection",
+    "groupThisRecord": "This record",
+    "groupRecent": "Recent",
+    "groupSuggested": "Suggested",
+    "askAi": "Ask Kasuwa AI: “{query}”",
+    "groupAskAi": "Ask AI",
+    "modeCommands": "Commands",
+    "modeRecords": "Records",
+    "modeGoto": "Go to",
+    "modeHelp": "Help",
+    "narrow": "Narrow am with",
+    "narrowHint": {
+      "commands": "commands",
+      "records": "records",
+      "goto": "go to",
+      "help": "help"
+    },
+    "loadingRecords": "Records dey load",
+    "groupRecords": "Records",
+    "hintMove": "↑↓ move",
+    "hintOpen": "↵ open",
+    "hintChoose": "↵ choose",
+    "hintNewTab": "⌘↵ new tab",
+    "hintPick": "1–9 pick",
+    "hintBack": "⌫ if empty: back",
+    "hintClearPrefix": "⌫ clear the prefix",
+    "hintClose": "esc close"
   },
   "shortcuts": {
     "title": "Keyboard shortcut dem",
@@ -33,7 +63,10 @@
     },
     "openCommandMenu": "Open command menu",
     "showHelp": "Show keyboard shortcut dem",
-    "toggleSidebar": "Open or close di side menu"
+    "toggleSidebar": "Open or close di side menu",
+    "filter": "Filter shortcuts",
+    "noMatch": "No shortcut match",
+    "footer": "Single-letter keys dey work when you no dey type for field. For Windows and Linux, ⌘ na Ctrl."
   },
   "commands": {
     "goTo": "Go {name}",
@@ -43,11 +76,111 @@
     "themeDark": "Colour: dark",
     "themeSystem": "Colour: follow your phone",
     "shortcuts": "Keyboard shortcut dem",
-    "signOut": "Comot"
+    "signOut": "Comot",
+    "switchProgramme": "Change programme…",
+    "groupPreferences": "Preferences",
+    "density": "Density: {name}",
+    "densities": {
+      "compact": "compact",
+      "default": "default",
+      "comfortable": "comfortable"
+    },
+    "language": "Language: {name}",
+    "groupAgent": "Agent",
+    "stateAvailable": "Set state: Available",
+    "stateWrap": "Set state: Wrap-up",
+    "stateBreak": "Set state: Break…",
+    "stateBreakTitle": "Break",
+    "reason": {
+      "lunch": "Lunch",
+      "prayer": "Prayer",
+      "training": "Training",
+      "comfort": "Comfort"
+    }
   },
   "impersonation": {
     "viewingAs": "You dey see Kasuwa as {name}",
     "minutesLeft": "{minutes, plural, one {# minute remain} other {# minutes remain}}",
     "stop": "Comot from dis person account"
+  },
+  "pinned": "Wetin dey top",
+  "more": "More",
+  "help": "Help",
+  "rail": "Kasuwa navigation",
+  "railCollapsed": "Kasuwa navigation, e don small",
+  "expandGroup": "open am",
+  "collapseGroup": "close am",
+  "assistant": "AI assistant",
+  "offlineBanner": "You no get network. Wetin you change go sync when network return.",
+  "allHubs": "All hubs",
+  "done": "Done",
+  "searchHubs": "Find hubs and records",
+  "favourites": "Favourites",
+  "hubs": {
+    "sales": "Sales",
+    "contactCentre": "Contact centre",
+    "marketing": "Marketing",
+    "service": "Service",
+    "automation": "Automation",
+    "insights": "Insights",
+    "records": "Records"
+  },
+  "user": {
+    "density": "Density",
+    "densities": {
+      "compact": "Compact",
+      "default": "Default",
+      "comfortable": "Comfortable"
+    },
+    "resetLayout": "Reset to my role layout"
+  },
+  "programme": {
+    "title": "Change programme",
+    "switch": "Change workspace or programme",
+    "find": "Find programme or workspace",
+    "yours": "Your programmes",
+    "others": "Other workspaces",
+    "none": "No programme match",
+    "current": "Current",
+    "hint": "Esc to close",
+    "createWorkspace": "New workspace",
+    "now": "You dey {name}",
+    "goBack": "Go back",
+    "count": "{count} programmes",
+    "everything": "Everything wey you see dey follow you."
+  },
+  "agent": {
+    "state": {
+      "available": "Available",
+      "wrap": "Wrap-up",
+      "break": "Break",
+      "offline": "Out of queues"
+    },
+    "aria": "Agent state: {state}, {time}",
+    "menu": "Agent state",
+    "yourState": "Your state · {programme}",
+    "breakReason": "Pick reason for your break",
+    "back": "Back",
+    "reason": {
+      "lunch": "Lunch",
+      "prayer": "Prayer",
+      "training": "Training",
+      "comfort": "Comfort"
+    },
+    "hint": {
+      "available": "Ready for next contact",
+      "wrap": "Finish your notes after call",
+      "break": "Lunch, prayer, training, comfort",
+      "offline": "You still dey inside Kasuwa"
+    },
+    "signOutQueues": "Leave the queues",
+    "localNote": "E dey this device only. Dialler never receive am yet."
+  },
+  "tip": {
+    "label": "Tip:",
+    "press": "press",
+    "body": "to search or run any command from anywhere.",
+    "gotIt": "I don see",
+    "never": "No show tips again"
   }
 }

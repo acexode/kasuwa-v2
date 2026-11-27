@@ -21,7 +21,37 @@
     "title": "Menu de commandes",
     "placeholder": "Saisissez une commande ou une recherche...",
     "empty": "Aucune commande correspondante",
-    "backToCommands": "Retour aux commandes"
+    "backToCommands": "Retour aux commandes",
+    "results": "Résultats",
+    "selected": "{count, plural, one {# {object} sélectionné} other {# {object} sélectionnés}}",
+    "thisRecord": "Cet élément : {object}",
+    "groupSelection": "Sélection",
+    "groupThisRecord": "Cette fiche",
+    "groupRecent": "Récents",
+    "groupSuggested": "Suggestions",
+    "askAi": "Demander à Kasuwa IA : « {query} »",
+    "groupAskAi": "Demander à l'IA",
+    "modeCommands": "Commandes",
+    "modeRecords": "Fiches",
+    "modeGoto": "Aller à",
+    "modeHelp": "Aide",
+    "narrow": "Affiner avec",
+    "narrowHint": {
+      "commands": "commandes",
+      "records": "fiches",
+      "goto": "aller à",
+      "help": "aide"
+    },
+    "loadingRecords": "Chargement des fiches",
+    "groupRecords": "Fiches",
+    "hintMove": "↑↓ naviguer",
+    "hintOpen": "↵ ouvrir",
+    "hintChoose": "↵ choisir",
+    "hintNewTab": "⌘↵ nouvel onglet",
+    "hintPick": "1–9 choisir",
+    "hintBack": "⌫ si vide : retour",
+    "hintClearPrefix": "⌫ efface le préfixe",
+    "hintClose": "échap fermer"
   },
   "shortcuts": {
     "title": "Raccourcis clavier",
@@ -33,7 +63,10 @@
     },
     "openCommandMenu": "Ouvrir le menu de commandes",
     "showHelp": "Afficher les raccourcis clavier",
-    "toggleSidebar": "Afficher ou masquer la barre latérale"
+    "toggleSidebar": "Afficher ou masquer la barre latérale",
+    "filter": "Filtrer les raccourcis",
+    "noMatch": "Aucun raccourci ne correspond",
+    "footer": "Les touches simples fonctionnent hors des champs de saisie. Sous Windows et Linux, ⌘ correspond à Ctrl."
   },
   "commands": {
     "goTo": "Aller à {name}",
@@ -43,11 +76,111 @@
     "themeDark": "Thème : sombre",
     "themeSystem": "Thème : suivre le système",
     "shortcuts": "Raccourcis clavier",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "switchProgramme": "Changer de programme…",
+    "groupPreferences": "Préférences",
+    "density": "Densité : {name}",
+    "densities": {
+      "compact": "compacte",
+      "default": "par défaut",
+      "comfortable": "confortable"
+    },
+    "language": "Langue : {name}",
+    "groupAgent": "Agent",
+    "stateAvailable": "Définir l'état : Disponible",
+    "stateWrap": "Définir l'état : Post-appel",
+    "stateBreak": "Définir l'état : Pause…",
+    "stateBreakTitle": "Pause",
+    "reason": {
+      "lunch": "Déjeuner",
+      "prayer": "Prière",
+      "training": "Formation",
+      "comfort": "Pause rapide"
+    }
   },
   "impersonation": {
     "viewingAs": "Vous consultez Kasuwa en tant que {name}",
     "minutesLeft": "{minutes, plural, one {# minute restante} other {# minutes restantes}}",
     "stop": "Arrêter l'usurpation"
+  },
+  "pinned": "Épinglés",
+  "more": "Plus",
+  "help": "Aide",
+  "rail": "Navigation Kasuwa",
+  "railCollapsed": "Navigation Kasuwa, réduite",
+  "expandGroup": "développer",
+  "collapseGroup": "réduire",
+  "assistant": "Assistant IA",
+  "offlineBanner": "Vous êtes hors ligne. Les modifications se synchroniseront au retour de la connexion.",
+  "allHubs": "Tous les pôles",
+  "done": "Terminé",
+  "searchHubs": "Rechercher des pôles et des fiches",
+  "favourites": "Favoris",
+  "hubs": {
+    "sales": "Ventes",
+    "contactCentre": "Centre de contact",
+    "marketing": "Marketing",
+    "service": "Service",
+    "automation": "Automatisation",
+    "insights": "Analyses",
+    "records": "Fiches"
+  },
+  "user": {
+    "density": "Densité",
+    "densities": {
+      "compact": "Compacte",
+      "default": "Par défaut",
+      "comfortable": "Confortable"
+    },
+    "resetLayout": "Revenir à la disposition de mon rôle"
+  },
+  "programme": {
+    "title": "Changer de programme",
+    "switch": "Changer d'espace ou de programme",
+    "find": "Trouver un programme ou un espace",
+    "yours": "Vos programmes",
+    "others": "Autres espaces",
+    "none": "Aucun programme ne correspond",
+    "current": "Actuel",
+    "hint": "Échap pour fermer",
+    "createWorkspace": "Nouvel espace",
+    "now": "Vous êtes dans {name}",
+    "goBack": "Revenir",
+    "count": "{count} programmes",
+    "everything": "Tout ce que vous voyez vous suit."
+  },
+  "agent": {
+    "state": {
+      "available": "Disponible",
+      "wrap": "Post-appel",
+      "break": "Pause",
+      "offline": "Déconnecté des files"
+    },
+    "aria": "État de l'agent : {state}, {time}",
+    "menu": "État de l'agent",
+    "yourState": "Votre état · {programme}",
+    "breakReason": "Choisissez un motif de pause",
+    "back": "Retour",
+    "reason": {
+      "lunch": "Déjeuner",
+      "prayer": "Prière",
+      "training": "Formation",
+      "comfort": "Pause rapide"
+    },
+    "hint": {
+      "available": "Prêt pour le prochain contact",
+      "wrap": "Terminer les notes après un appel",
+      "break": "Déjeuner, prière, formation, pause rapide",
+      "offline": "Reste connecté à Kasuwa"
+    },
+    "signOutQueues": "Se déconnecter des files",
+    "localNote": "Conservé sur cet appareil. Pas encore envoyé au dialer."
+  },
+  "tip": {
+    "label": "Astuce :",
+    "press": "appuyez sur",
+    "body": "pour rechercher ou lancer une commande depuis n'importe où.",
+    "gotIt": "Compris",
+    "never": "Ne plus afficher les astuces"
   }
 }

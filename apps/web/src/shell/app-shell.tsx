@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Keyboard, LogOut, Moon } from 'lucide-react';
+import { ArrowLeftRight, Coffee, Globe, Inbox, Keyboard, LogOut, Moon, Rows3, UserCheck, Timer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -11,6 +11,10 @@ import { useAuth } from '@/lib/auth';
 import type { ListResponse, ObjectMetadata } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
 import { useTheme } from '@/lib/theme';
+import { useLocale } from 'next-intl';
+import { LOCALES, LOCALE_NAMES } from '@/i18n/config';
+import { usePreferences, type Density } from '@/lib/preferences';
+import { loadFolded, loadRail, resolveRailCollapsed, setAgentState, setRailCollapsed, useRailChoice } from '@/navigation/shell-prefs';
 import '@/features';
 import { useS4Shell } from '@/features/navigation/use-s4-shell';
 import { CommandMenu } from './command-menu';
@@ -19,6 +23,9 @@ import { HelpOverlay } from './help-overlay';
 import { ImpersonationBanner } from './impersonation-banner';
 import { MobileNav } from './mobile-nav';
 import { PageChromeProvider } from './page-chrome';
+import { openProgrammeSwitcher, ProgrammeSheet } from './programme-switcher';
+import { ShortcutTip } from './shortcut-tip';
+import { BREAK_REASONS } from './agent-state';
 import { useCommands, useCommandScope, type Command } from './registry/commands';
 import { groupNav, registerNavItem, setNavSource, useNavState } from './registry/nav';
 import { SidePanelHost } from './side-panel-host';
@@ -32,6 +39,7 @@ function registerDefaults() {
   if (defaultsRegistered) return;
   defaultsRegistered = true;
   registerNavItem({ id: 'home', labelKey: 'nav.home', icon: 'home', href: (t) => `/${t}`, section: 'main', order: 0, match: 'exact', mobile: true });
+  registerNavItem({ id: 'my-work', labelKey: 'nav.myWork', icon: Inbox, href: (t) => `/${t}/tasks`, section: 'main', order: 10, mobile: true });
   registerNavItem({ id: 'settings', labelKey: 'nav.settings', icon: 'settings', href: (t) => `/${t}/settings`, section: 'workspace', order: 100 });
 }
 
@@ -73,6 +81,8 @@ function useShellCommands(tenant: string) {
   const tn = useTranslations();
   const { setTheme } = useTheme();
   const { signOut } = useAuth();
+  const { save, setLocale } = usePreferences();
+  const locale = useLocale();
   const nav = useNavState();
   const list = useMemo<Command[]>(() => {
     const goto = groupNav(nav).flatMap((g) => g.items).map<Command>((i) => ({
@@ -88,10 +98,16 @@ function useShellCommands(tenant: string) {
       { id: 'shell.theme.light', label: t('themeLight'), group: t('groupGeneral'), scope: 'global', keywords: ['theme', 'appearance'], run: () => setTheme('light') },
       { id: 'shell.theme.dark', label: t('themeDark'), group: t('groupGeneral'), scope: 'global', icon: Moon, keywords: ['theme', 'appearance'], run: () => setTheme('dark') },
       { id: 'shell.theme.system', label: t('themeSystem'), group: t('groupGeneral'), scope: 'global', keywords: ['theme', 'appearance'], run: () => setTheme('system') },
+      { id: 'shell.programme', label: t('switchProgramme'), group: t('groupPreferences'), scope: 'global', icon: ArrowLeftRight, shortcut: 'mod+o', keywords: ['workspace', 'room'], run: ({ close }) => { close(); openProgrammeSwitcher(); } },
+      ...(['compact', 'default', 'comfortable'] as Density[]).map<Command>((d) => ({ id: `shell.density.${d}`, label: t('density', { name: t(`densities.${d}`) }), group: t('groupPreferences'), scope: 'global', icon: Rows3, keywords: ['density', 'rows', 'spacing'], run: () => void save({ density: d }) })),
+      ...LOCALES.filter((l) => l !== locale).map<Command>((l) => ({ id: `shell.locale.${l}`, label: t('language', { name: LOCALE_NAMES[l] }), group: t('groupPreferences'), scope: 'global', icon: Globe, keywords: ['language', 'locale'], run: () => void setLocale(l) })),
+      { id: 'agent.available', label: t('stateAvailable'), group: t('groupAgent'), scope: 'global', icon: UserCheck, keywords: ['agent', 'status', 'ready'], run: () => setAgentState(tenant, 'available') },
+      { id: 'agent.wrap', label: t('stateWrap'), group: t('groupAgent'), scope: 'global', icon: Timer, keywords: ['agent', 'status', 'after call'], run: () => setAgentState(tenant, 'wrap') },
+      { id: 'agent.break', label: t('stateBreak'), group: t('groupAgent'), scope: 'global', icon: Coffee, keywords: ['agent', 'status', 'lunch', 'prayer'], run: () => ({ id: 'agent.break', title: t('stateBreakTitle'), commands: BREAK_REASONS.map<Command>((r) => ({ id: `agent.break.${r}`, label: t(`reason.${r}`), scope: 'global', icon: Coffee, run: ({ close }) => { setAgentState(tenant, 'break', r); close(); } })) }) },
       { id: 'shell.shortcuts', label: t('shortcuts'), group: t('groupGeneral'), scope: 'global', icon: Keyboard, keywords: ['help', 'keys'], run: () => setHelpOpen(true) },
       { id: 'shell.signout', label: t('signOut'), group: t('groupGeneral'), scope: 'global', icon: LogOut, run: () => void signOut() },
     ];
-  }, [nav, t, tn, tenant, setTheme, signOut]);
+  }, [nav, t, tn, tenant, setTheme, signOut, save, setLocale, locale]);
   useCommands(list);
 }
 
@@ -99,19 +115,22 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
   const t = useTranslations('shell');
   const router = useRouter();
   const { state } = useAuth();
-  const [collapsed, setCollapsed] = useState(false);
+  const choice = useRailChoice();
+  const [width, setWidth] = useState(1440);
+  const collapsed = resolveRailCollapsed(choice, width);
+  const toggleCollapsed = () => setRailCollapsed(!collapsed);
   registerDefaults();
   // Set during render so child queries (which fire in effects) always carry the right header.
   setTenant(tenant);
 
   useEffect(() => {
-    try { setCollapsed(localStorage.getItem('kasuwa.sidebar') === 'collapsed'); } catch { /* storage blocked */ }
+    loadRail();
+    loadFolded();
+    const onResize = () => setWidth(window.innerWidth);
+    onResize();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
   }, []);
-  const toggleCollapsed = () =>
-    setCollapsed((c) => {
-      try { localStorage.setItem('kasuwa.sidebar', c ? 'open' : 'collapsed'); } catch { /* storage blocked */ }
-      return !c;
-    });
 
   const authed = state.status === 'authenticated';
   const member = authed && state.me.memberships.some((m) => m.slug === tenant);
@@ -131,6 +150,7 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
   useShortcut('mod+k', toggleCommandMenu, { description: t('shortcuts.openCommandMenu'), allowInInput: true });
   useShortcut('?', () => setHelpOpen(true), { description: t('shortcuts.showHelp') });
   useShortcut('mod+b', toggleCollapsed, { description: t('shortcuts.toggleSidebar') });
+  useShortcut('mod+\\', toggleCollapsed, { description: t('shortcuts.toggleSidebar'), allowInInput: true });
 
   if (!member) {
     return (
@@ -152,7 +172,7 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
         <Sidebar tenant={tenant} collapsed={collapsed} onToggle={toggleCollapsed} />
         <div className="flex min-w-0 flex-1 flex-col">
           <ImpersonationBanner />
-          <Topbar />
+          <Topbar tenant={tenant} />
           <main id="main" className="min-h-0 flex-1 overflow-auto pb-14 md:pb-0">{children}</main>
           <MobileNav tenant={tenant} />
         </div>
@@ -160,6 +180,8 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
       <CommandMenu />
       <HelpOverlay />
       <SidePanelHost />
+      <ProgrammeSheet tenant={tenant} />
+      <ShortcutTip />
       <ShortcutHost />
     </PageChromeProvider>
   );

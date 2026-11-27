@@ -61,6 +61,41 @@
           "why": "Inset ring on the active rail item."
         },
         {
+          "token": "--k-rail-card",
+          "light": "#121823",
+          "dark": "#121823",
+          "source": "relay",
+          "why": "Raised block on the rail: programme switcher and user block (app-shell 000)."
+        },
+        {
+          "token": "--k-rail-card-ring",
+          "light": "#1E2633",
+          "dark": "#1E2633",
+          "source": "relay",
+          "why": "Inset ring on rail cards and the rail search field."
+        },
+        {
+          "token": "--k-rail-scope-bg",
+          "light": "#0F2A2A",
+          "dark": "#0F2A2A",
+          "source": "relay",
+          "why": "Programme block fill on the rail; carries the 2px jade-glow edge."
+        },
+        {
+          "token": "--k-rail-attention-bg",
+          "light": "#2A2416",
+          "dark": "#2A2416",
+          "source": "relay",
+          "why": "Count pill on the rail when the count needs action (champagne on obsidian)."
+        },
+        {
+          "token": "--k-rail-attention-fg",
+          "light": "#E0B45C",
+          "dark": "#E0B45C",
+          "source": "relay",
+          "why": "Text and dot of the attention count pill on the rail."
+        },
+        {
           "token": "--k-canvas",
           "light": "#F4F5F7",
           "dark": "#0A0E15",

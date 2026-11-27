@@ -1,18 +1,67 @@
 'use client';
 
+import { Sparkles } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { Avatar, DropdownMenu, IconButton, OfflineBar } from '@kasuwa/ui';
 import { NotificationBell } from '@/features/notifications/notification-bell';
 import { OfflineIndicator } from '@/features/offline/indicator';
-import { ThemeSwitcher } from '@/lib/theme';
+import { useOnline } from '@/features/offline/offline-api';
+import { useAuth } from '@/lib/auth';
+import { AgentStateMenu } from './agent-state';
 import { ActionsTarget, BreadcrumbTarget } from './page-chrome';
+import { ProgrammeChip } from './programme-switcher';
+import { getCommands } from './registry/commands';
+import { openSidePanel, useSidePanelStack } from './registry/side-panels';
+import { useAccountItems } from './user-menu';
 
-export function Topbar() {
+/** Opens the assistant panel with the same context the "Ask AI" command uses. */
+function toggleAssistant(open: boolean) {
+  if (open) return;
+  const ask = getCommands().find((c) => c.id === 'ai.ask');
+  if (ask) void ask.run({ tenant: null, push: () => undefined, close: () => undefined, openSidePanel, openPage: () => undefined });
+  else openSidePanel('ai.chat', {});
+}
+
+function AccountButton() {
+  const t = useTranslations('shell');
+  const { state } = useAuth();
+  const items = useAccountItems();
+  const user = state.me?.user;
   return (
-    <header className="z-sticky flex h-10 shrink-0 items-center gap-3 border-b border-border bg-bg px-3">
-      <BreadcrumbTarget className="min-w-0 flex-1 truncate" />
-      <ActionsTarget className="flex shrink-0 items-center gap-2" />
-      <OfflineIndicator />
-      <NotificationBell />
-      <ThemeSwitcher />
-    </header>
+    <DropdownMenu
+      align="end"
+      items={items}
+      trigger={<button type="button" aria-label={t('userMenu')} className="rounded-full md:hidden"><Avatar name={user?.name || user?.email || '?'} size="sm" /></button>}
+    />
+  );
+}
+
+export function Topbar({ tenant }: { tenant: string }) {
+  const t = useTranslations('shell');
+  const online = useOnline();
+  const stack = useSidePanelStack();
+  const aiOpen = stack[stack.length - 1]?.pageId === 'ai.chat';
+  return (
+    <>
+      <header className="z-sticky flex h-11 shrink-0 items-center gap-3 border-b border-divider bg-surface pr-4 pl-3 md:pl-6">
+        <ProgrammeChip tenant={tenant} />
+        <BreadcrumbTarget className="hidden min-w-0 flex-1 truncate text-md md:block" />
+        <span className="flex-1 md:hidden" />
+        <ActionsTarget className="flex shrink-0 items-center gap-2" />
+        <span className="hidden md:inline-flex"><AgentStateMenu tenant={tenant} /></span>
+        <span className="md:hidden"><AgentStateMenu tenant={tenant} compact /></span>
+        <OfflineIndicator />
+        <NotificationBell />
+        <IconButton
+          label={t('assistant')}
+          aria-pressed={aiOpen}
+          icon={<Sparkles size={16} />}
+          onClick={() => toggleAssistant(aiOpen)}
+          className={aiOpen ? 'bg-jade-tint text-jade-text' : undefined}
+        />
+        <AccountButton />
+      </header>
+      {!online && <OfflineBar>{t('offlineBanner')}</OfflineBar>}
+    </>
   );
 }

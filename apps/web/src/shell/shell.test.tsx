@@ -99,6 +99,89 @@ describe('command menu', () => {
   });
 });
 
+describe('command menu states', () => {
+  it('shows the narrowing hints and a Suggested section when empty', async () => {
+    const off = registerCommand({ id: 'cm.sugg', label: 'Do a suggested thing', scope: 'global', run: () => undefined });
+    renderApp(<CommandMenu />);
+    act(() => openCommandMenu());
+    await screen.findByRole('combobox', { name: 'Command menu' });
+    expect(screen.getByText('Narrow with')).toBeInTheDocument();
+    expect(screen.getByText('Suggested')).toBeInTheDocument();
+    off();
+  });
+
+  it('puts Ask AI last for a question, preselected, and hands it to the assistant', async () => {
+    registerSidePanelPage({ id: 'ai.chat', title: 'Ask AI', load: async () => ({ default: () => null }) });
+    const off = registerCommand({ id: 'cm.q', label: 'Which thing', scope: 'global', run: () => undefined });
+    renderApp(<><CommandMenu /><SidePanelHost /></>);
+    act(() => openCommandMenu());
+    await userEvent.type(await screen.findByRole('combobox'), 'which deals close this month?');
+    const options = screen.getAllByRole('option');
+    const ask = options[options.length - 1]!;
+    expect(ask).toHaveTextContent('Ask Kasuwa AI');
+    expect(ask).toHaveAttribute('aria-selected', 'true');
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(screen.getByRole('dialog', { name: 'Ask AI' })).toBeInTheDocument());
+    off();
+  });
+
+  it('narrows to commands with the ">" prefix and shows a mode chip', async () => {
+    const a = registerCommand({ id: 'cm.pref', label: 'Open pipeline', scope: 'global', run: () => undefined });
+    const b = registerCommand({ id: 'nav.fake', label: 'Open Fake page', scope: 'global', run: () => undefined });
+    renderApp(<CommandMenu />);
+    act(() => openCommandMenu());
+    await userEvent.type(await screen.findByRole('combobox'), '>open');
+    expect(screen.getByText('Commands', { selector: 'span' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /Open pipeline/ })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: /Open Fake page/ })).not.toBeInTheDocument();
+    a();
+    b();
+  });
+
+  it('picks a nested row with its number key', async () => {
+    const pick = vi.fn();
+    const off = registerCommand({
+      id: 'cm.stage', label: 'Change stage…', scope: 'global',
+      run: () => ({ id: 's', title: 'Change stage', commands: [
+        { id: 'cm.s1', label: 'Discovery', scope: 'global', run: () => undefined },
+        { id: 'cm.s2', label: 'Proposal', scope: 'global', run: pick },
+      ] }),
+    });
+    renderApp(<CommandMenu />);
+    act(() => openCommandMenu());
+    await userEvent.type(await screen.findByRole('combobox'), 'change stage');
+    await userEvent.keyboard('{Enter}');
+    await screen.findByRole('option', { name: /Proposal/ });
+    await userEvent.keyboard('2');
+    expect(pick).toHaveBeenCalled();
+    off();
+  });
+
+  it('restores the last query when reopened within ten seconds', async () => {
+    renderApp(<CommandMenu />);
+    act(() => openCommandMenu());
+    await userEvent.type(await screen.findByRole('combobox'), 'zzz');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('combobox')).not.toBeInTheDocument());
+    act(() => openCommandMenu());
+    expect(await screen.findByRole('combobox')).toHaveValue('zzz');
+  });
+});
+
+describe('shortcuts overlay', () => {
+  it('filters shortcuts', async () => {
+    const a = registerCommand({ id: 'ov.a', label: 'Alpha thing', scope: 'global', shortcut: 'g a', run: () => undefined });
+    const b = registerCommand({ id: 'ov.b', label: 'Beta thing', scope: 'global', shortcut: 'g b', run: () => undefined });
+    renderApp(<HelpOverlay />);
+    act(() => setHelpOpen(true));
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Filter shortcuts' }), 'beta');
+    expect(screen.getByText('Beta thing')).toBeInTheDocument();
+    expect(screen.queryByText('Alpha thing')).not.toBeInTheDocument();
+    a();
+    b();
+  });
+});
+
 describe('shortcuts', () => {
   it('fires hook shortcuts, ignores typing in inputs, supports sequences', async () => {
     const single = vi.fn();

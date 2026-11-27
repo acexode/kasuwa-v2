@@ -1,8 +1,9 @@
 {
-  "home": "Accueil",
+  "home": "Aujourd'hui",
   "settings": "Paramètres",
   "sections": {
     "objects": "Objets",
     "workspace": "Espace de travail"
-  }
+  },
+  "myWork": "Mon travail"
 }
