@@ -1,0 +1,491 @@
+import { Injectable } from '@nestjs/common';
+import { sql, SQL } from 'drizzle-orm';
+import { z } from 'zod';
+import {
+  DEFAULT_PAGE_LIMIT, fieldValueSchema, MAX_PAGE_LIMIT, storageKind, uuidv7,
+  type ActorValue, type Filter, type ListEnvelope,
+} from '@kasuwa/shared';
+import { row, rows, toIso, Tx } from '../db/db.service';
+import { badRequest, conflict, forbidden, notFound, preconditionFailed, zodErrors, type FieldError } from '../http/problem';
+import { OutboxService } from '../events/outbox.service';
+import { MetadataService } from '../metadata/metadata.service';
+import { fieldColumn, jsonColumnOf, type FieldMeta, type ObjectMeta } from '../metadata/metadata.types';
+import { READONLY_SYSTEM_FIELDS } from '../metadata/standard-objects';
+import { RecordWriteHookRegistry, type WriteOp } from './write-hooks';
+import { PermissionService } from '../permissions/permission.service';
+import type { RequestContext } from '../request-context/request-context';
+import {
+  buildSort, col, compileFilter, decodeCursor, encodeCursor, keysetAfter, normaliseSort, orderBy, param, resolveField,
+  sortKeySelects, sortSignature, type SortInput,
+} from './query';
+
+export type RecordData = Record<string, unknown> & { id: string };
+export type ListQuery = { filter?: Filter; sort?: SortInput[] | string; cursor?: string; limit?: number; withDeleted?: boolean };
+export type WriteOptions = { source?: ActorValue['source'] };
+export type { WriteOp };
+export type PositionInput = number | 'first' | 'last';
+
+export const AGGREGATE_OPS = ['count', 'sum', 'avg', 'min', 'max'] as const;
+export const DATE_GRANULARITIES = ['day', 'week', 'month', 'quarter', 'year'] as const;
+export type AggregateQuery = {
+  filter?: Filter;
+  groupBy?: { field: string; granularity?: (typeof DATE_GRANULARITIES)[number] }[];
+  aggregates?: { op: (typeof AGGREGATE_OPS)[number]; field?: string; alias?: string }[];
+  withDeleted?: boolean;
+};
+
+const MAX_BATCH = 100;
+const MAX_GROUPS = 1000;
+
+export function actorValue(ctx: RequestContext, source?: ActorValue['source']): ActorValue {
+  const bySource: Record<string, ActorValue['source']> = { user: 'MANUAL', api_key: 'API', agent: 'AGENT', system: 'SYSTEM', workflow: 'WORKFLOW' };
+  return { source: source ?? bySource[ctx.actor.type] ?? 'SYSTEM', id: ctx.memberId ?? ctx.actor.id, name: ctx.userName ?? (ctx.actor.type === 'system' ? 'System' : '') };
+}
+
+type Prepared = {
+  columns: Map<string, SQL>;
+  json: Record<string, unknown>;
+  programmeId?: string | null;
+  position?: PositionInput;
+  /** field api name -> new value (for unique checks and events) */
+  values: Map<string, unknown>;
+};
+
+@Injectable()
+export class RecordsService {
+  constructor(
+    private readonly metadata: MetadataService,
+    private readonly permissions: PermissionService,
+    private readonly outbox: OutboxService,
+    private readonly hooks: RecordWriteHookRegistry,
+  ) {}
+
+  // ---- helpers ------------------------------------------------------------------
+
+  private async object(ctx: RequestContext, tx: Tx, apiName: string): Promise<ObjectMeta> {
+    const obj = (await this.metadata.index(ctx.tenantId, tx)).object(apiName);
+    if (!obj || !obj.isActive) throw notFound(`Unknown object "${apiName}"`);
+    return obj;
+  }
+
+  private from(obj: ObjectMeta): SQL {
+    return sql`${sql.identifier(obj.tableName)} r`;
+  }
+
+  private scope(obj: ObjectMeta, withDeleted: boolean): SQL[] {
+    const parts: SQL[] = [];
+    if (obj.storage === 'generic') parts.push(sql`r.object_id = ${obj.id}`);
+    if (!withDeleted) parts.push(sql`r.deleted_at is null`);
+    return parts;
+  }
+
+  private where(parts: (SQL | null)[]): SQL {
+    const list = parts.filter((p): p is SQL => p !== null);
+    return list.length ? sql`where ${sql.join(list, sql` and `)}` : sql``;
+  }
+
+  toRecord(obj: ObjectMeta, r: Record<string, unknown>): RecordData {
+    const jcol = jsonColumnOf(obj);
+    const bag = (r[jcol] ?? {}) as Record<string, unknown>;
+    const out: Record<string, unknown> = {};
+    for (const f of obj.fields) {
+      if (!f.isActive || f.type === 'FORMULA') continue;
+      let v = f.isCustom ? bag[f.apiName] : r[fieldColumn(f)];
+      if (v === undefined || v === null) {
+        out[f.apiName] = null;
+        continue;
+      }
+      if (f.type === 'NUMBER' || f.type === 'RATING' || f.type === 'POSITION') v = typeof v === 'string' ? Number(v) : v;
+      else if (f.type === 'DATE_TIME') v = toIso(v);
+      out[f.apiName] = v;
+    }
+    return out as RecordData;
+  }
+
+  private async strip(ctx: RequestContext, tx: Tx, obj: ObjectMeta, rec: RecordData): Promise<RecordData> {
+    const readable = await this.permissions.readableFields(ctx, obj.apiName, tx);
+    return this.permissions.stripUnreadable(readable, rec) as RecordData;
+  }
+
+  private async assertReadablePaths(ctx: RequestContext, tx: Tx, obj: ObjectMeta, paths: string[]): Promise<void> {
+    const readable = await this.permissions.readableFields(ctx, obj.apiName, tx);
+    const denied = [...new Set(paths.map((p) => p.split('.')[0]!))].filter((p) => !readable.has(p));
+    if (denied.length) throw forbidden(`You cannot query fields: ${denied.join(', ')}`);
+  }
+
+  private async defaultProgramme(ctx: RequestContext, tx: Tx): Promise<string | null> {
+    if (ctx.programmeIds !== '*' && ctx.programmeIds.length === 1) return ctx.programmeIds[0]!;
+    const p = await row<{ id: string }>(tx, sql`select id from programme where is_default limit 1`);
+    if (p) return p.id;
+    if (ctx.programmeIds !== '*' && ctx.programmeIds.length > 1) return null;
+    return null;
+  }
+
+  private async resolvePosition(tx: Tx, obj: ObjectMeta, p: PositionInput): Promise<number> {
+    if (typeof p === 'number') return p;
+    const scope = this.where(this.scope(obj, false));
+    const agg = p === 'first' ? sql`coalesce(min(r.position), 0) - 1` : sql`coalesce(max(r.position), 0) + 1`;
+    const res = await row<{ p: number }>(tx, sql`select ${agg} as p from ${this.from(obj)} ${scope}`);
+    return Number(res!.p);
+  }
+
+  // ---- validation of writes -----------------------------------------------------
+
+  private async prepare(ctx: RequestContext, tx: Tx, obj: ObjectMeta, body: Record<string, unknown>, mode: 'create' | 'update'): Promise<Prepared> {
+    const errors: FieldError[] = [];
+    const denied: string[] = [];
+    const updatable = await this.permissions.updatableFields(ctx, obj.apiName, tx);
+    const prepared: Prepared = { columns: new Map(), json: {}, values: new Map() };
+    const known = new Map(obj.fields.filter((f) => f.isActive).map((f) => [f.apiName, f]));
+
+    const apply = (f: FieldMeta, value: unknown): void => {
+      prepared.values.set(f.apiName, value);
+      if (f.isCustom) {
+        prepared.json[f.apiName] = value;
+        return;
+      }
+      const c = fieldColumn(f);
+      if (value === null) prepared.columns.set(c, sql`null`);
+      else prepared.columns.set(c, param(value, storageKind(f.type), f.apiName));
+    };
+
+    for (const [key, raw] of Object.entries(body)) {
+      if (key === 'position') {
+        if (raw === 'first' || raw === 'last' || (typeof raw === 'number' && Number.isFinite(raw))) prepared.position = raw as PositionInput;
+        else errors.push({ field: key, message: 'Expected a number, "first" or "last"' });
+        continue;
+      }
+      if (key === 'programmeId') {
+        if (mode === 'update') errors.push({ field: key, message: 'A record cannot move between programmes' });
+        else if (!obj.programmeScoped) errors.push({ field: key, message: `${obj.apiName} is not programme-scoped` });
+        else if (raw !== null && !z.string().uuid().safeParse(raw).success) errors.push({ field: key, message: 'Expected a uuid' });
+        else prepared.programmeId = raw as string | null;
+        continue;
+      }
+      const f = known.get(key);
+      if (!f) {
+        errors.push({ field: key, message: 'Unknown field' });
+        continue;
+      }
+      if (READONLY_SYSTEM_FIELDS.has(key) || f.type === 'FORMULA') {
+        errors.push({ field: key, message: 'This field is read-only' });
+        continue;
+      }
+      if (!updatable.has(key)) {
+        denied.push(key);
+        continue;
+      }
+      if (raw === null) {
+        if (!f.isNullable) errors.push({ field: key, message: 'Cannot be null' });
+        else apply(f, null);
+        continue;
+      }
+      const parsed = fieldValueSchema(f.type, { options: f.options, settings: f.settings }).safeParse(raw);
+      if (!parsed.success) {
+        errors.push(...zodErrors(parsed.error, key));
+        continue;
+      }
+      let v: unknown = parsed.data;
+      if (f.type === 'DATE_TIME') v = new Date(v as string).toISOString();
+      apply(f, v);
+    }
+    if (denied.length) throw forbidden(`You cannot write fields: ${denied.join(', ')}`);
+
+    if (mode === 'create') {
+      for (const f of known.values()) {
+        if (f.isSystem || f.type === 'FORMULA' || prepared.values.has(f.apiName)) continue;
+        if (f.defaultValue !== null && f.defaultValue !== undefined && updatable.has(f.apiName)) apply(f, f.defaultValue);
+        else if (!f.isNullable) errors.push({ field: f.apiName, message: 'Required' });
+      }
+    }
+    if (errors.length) throw badRequest('Record validation failed', errors);
+    return prepared;
+  }
+
+  private async assertUnique(tx: Tx, obj: ObjectMeta, values: Map<string, unknown>, excludeId?: string): Promise<void> {
+    const errors: FieldError[] = [];
+    for (const f of obj.fields) {
+      if (!f.isUnique || !values.has(f.apiName)) continue;
+      const v = values.get(f.apiName);
+      if (v === null || v === undefined) continue;
+      const rf = resolveField(obj, f.apiName);
+      const parts = [...this.scope(obj, false), sql`${rf.expr} = ${param(v, rf.kind, f.apiName)}`];
+      if (excludeId) parts.push(sql`r.id <> ${excludeId}`);
+      const hit = await row(tx, sql`select 1 from ${this.from(obj)} ${this.where(parts)} limit 1`);
+      if (hit) errors.push({ field: f.apiName, message: 'Must be unique' });
+    }
+    if (errors.length) throw conflict('Unique constraint violated', errors);
+  }
+
+  // ---- reads --------------------------------------------------------------------
+
+  async list(tx: Tx, ctx: RequestContext, object: string, q: ListQuery = {}): Promise<ListEnvelope<RecordData>> {
+    const obj = await this.object(ctx, tx, object);
+    await this.permissions.assertObject(ctx, object, 'read', tx);
+    const limit = Math.min(Math.max(Math.trunc(q.limit ?? DEFAULT_PAGE_LIMIT) || DEFAULT_PAGE_LIMIT, 1), MAX_PAGE_LIMIT);
+
+    const sortInput = normaliseSort(q.sort);
+    const specs = buildSort(obj, sortInput);
+    await this.assertReadablePaths(ctx, tx, obj, [...collectPaths(q.filter), ...specs.map((s) => s.rf.path)]);
+    const predicate = compileFilter(obj, q.filter);
+    const base = [...this.scope(obj, q.withDeleted === true), predicate];
+
+    const sig = sortSignature(specs);
+    const after = q.cursor ? keysetAfter(specs, decodeCursor(q.cursor, sig)) : null;
+    const data = await rows<Record<string, unknown>>(
+      tx,
+      sql`select r.*, ${sortKeySelects(specs)} from ${this.from(obj)} ${this.where([...base, after])} order by ${orderBy(specs)} limit ${limit + 1}`,
+    );
+    const total = await row<{ n: number }>(tx, sql`select count(*)::int as n from ${this.from(obj)} ${this.where(base)}`);
+
+    const hasNextPage = data.length > limit;
+    const page = hasNextPage ? data.slice(0, limit) : data;
+    const readable = await this.permissions.readableFields(ctx, object, tx);
+    const last = page[page.length - 1];
+    const endCursor = last ? encodeCursor(sig, specs.map((_, i) => (last[`__k${i}`] as string | null) ?? null)) : null;
+    return {
+      data: page.map((r) => this.permissions.stripUnreadable(readable, this.toRecord(obj, r)) as RecordData),
+      pageInfo: { endCursor, hasNextPage },
+      totalCount: total?.n ?? 0,
+    };
+  }
+
+  async get(tx: Tx, ctx: RequestContext, object: string, id: string, opts: { withDeleted?: boolean } = {}): Promise<RecordData> {
+    const obj = await this.object(ctx, tx, object);
+    await this.permissions.assertObject(ctx, object, 'read', tx);
+    const r = await this.fetchRow(tx, obj, id, opts.withDeleted === true, false);
+    return this.strip(ctx, tx, obj, this.toRecord(obj, r));
+  }
+
+  private async fetchRow(tx: Tx, obj: ObjectMeta, id: string, withDeleted: boolean, lock: boolean): Promise<Record<string, unknown>> {
+    if (!z.string().uuid().safeParse(id).success) throw notFound('Record not found');
+    const r = await row<Record<string, unknown>>(
+      tx,
+      sql`select r.* from ${this.from(obj)} ${this.where([...this.scope(obj, withDeleted), sql`r.id = ${id}`])} ${lock ? sql`for update` : sql``}`,
+    );
+    if (!r) throw notFound('Record not found');
+    return r;
+  }
+
+  // ---- writes -------------------------------------------------------------------
+
+  async create(tx: Tx, ctx: RequestContext, object: string, body: Record<string, unknown>, opts: WriteOptions = {}): Promise<RecordData> {
+    const obj = await this.object(ctx, tx, object);
+    await this.permissions.assertObject(ctx, object, 'create', tx);
+    const prepared = await this.prepare(ctx, tx, obj, body, 'create');
+    await this.assertUnique(tx, obj, prepared.values);
+    const id = uuidv7();
+    await this.hooks.run({ ctx, object, op: 'create', id, before: null, patch: body, tx });
+
+    let programmeId: string | null = null;
+    if (obj.programmeScoped) {
+      programmeId = prepared.programmeId !== undefined ? prepared.programmeId : await this.defaultProgramme(ctx, tx);
+      if (!programmeId && ctx.programmeIds !== '*') throw badRequest('programmeId is required', [{ field: 'programmeId', message: 'Choose a programme' }]);
+    }
+    const position = prepared.position !== undefined ? await this.resolvePosition(tx, obj, prepared.position) : 0;
+    const actor = JSON.stringify(actorValue(ctx, opts.source));
+
+    const cols: [string, SQL][] = [
+      ['id', sql`${id}::uuid`], ['tenant_id', sql`${ctx.tenantId}::uuid`], ['programme_id', sql`${programmeId}::uuid`],
+      ['position', sql`${position}::double precision`], ['created_by', sql`${actor}::jsonb`], ['updated_by', sql`${actor}::jsonb`],
+      ['created_at', sql`date_trunc('milliseconds', clock_timestamp())`], ['updated_at', sql`date_trunc('milliseconds', clock_timestamp())`],
+    ];
+    if (obj.storage === 'generic') cols.push(['object_id', sql`${obj.id}::uuid`]);
+    for (const [c, v] of prepared.columns) cols.push([c, v]);
+    cols.push([jsonColumnOf(obj), sql`${JSON.stringify(prepared.json)}::jsonb`]);
+
+    const inserted = await row<Record<string, unknown>>(
+      tx,
+      sql`insert into ${sql.identifier(obj.tableName)} as r (${sql.join(cols.map(([c]) => sql.identifier(c)), sql`, `)})
+          values (${sql.join(cols.map(([, v]) => v), sql`, `)}) returning r.*`,
+    );
+    const rec = this.toRecord(obj, inserted!);
+    await this.outbox.emit(tx, ctx, { type: 'record.created', object, recordId: id, payload: { record: rec, programmeId } }, actorValue(ctx).name);
+    return this.strip(ctx, tx, obj, rec);
+  }
+
+  async createMany(tx: Tx, ctx: RequestContext, object: string, bodies: Record<string, unknown>[], opts: WriteOptions = {}): Promise<RecordData[]> {
+    if (bodies.length === 0) throw badRequest('records must not be empty');
+    if (bodies.length > MAX_BATCH) throw badRequest(`At most ${MAX_BATCH} records per batch`);
+    const out: RecordData[] = [];
+    const errors: FieldError[] = [];
+    for (const [i, b] of bodies.entries()) {
+      try {
+        out.push(await this.createIsolated(tx, ctx, object, b, opts));
+      } catch (e) {
+        const pe = e as { errors?: FieldError[]; detail?: string; title?: string; getStatus?: () => number };
+        if (typeof pe.getStatus === 'function' && pe.getStatus() === 403) throw e;
+        if (!pe.errors && !pe.detail) throw e;
+        for (const fe of pe.errors ?? [{ field: '', message: pe.detail ?? 'Invalid' }]) errors.push({ field: `records[${i}]${fe.field ? '.' + fe.field : ''}`, message: fe.message });
+      }
+    }
+    if (errors.length) throw badRequest('Batch validation failed; nothing was created', errors);
+    return out;
+  }
+
+  /** Savepoint so a failing batch item rolls back cleanly (the whole batch is then rejected). */
+  private createIsolated(tx: Tx, ctx: RequestContext, object: string, body: Record<string, unknown>, opts: WriteOptions): Promise<RecordData> {
+    return tx.transaction((sp) => this.create(sp, ctx, object, body, opts));
+  }
+
+  async update(
+    tx: Tx, ctx: RequestContext, object: string, id: string, body: Record<string, unknown>,
+    opts: WriteOptions & { ifMatch?: string } = {},
+  ): Promise<RecordData> {
+    const obj = await this.object(ctx, tx, object);
+    await this.permissions.assertObject(ctx, object, 'update', tx);
+    const current = await this.fetchRow(tx, obj, id, false, true);
+    const before = this.toRecord(obj, current);
+    if (opts.ifMatch !== undefined && opts.ifMatch !== '*' && opts.ifMatch !== (before.updatedAt as string)) {
+      throw preconditionFailed('The record was modified since you loaded it');
+    }
+    const prepared = await this.prepare(ctx, tx, obj, body, 'update');
+    await this.assertUnique(tx, obj, prepared.values, id);
+    await this.hooks.run({ ctx, object, op: 'update', id, before, patch: body, tx });
+    if (prepared.position !== undefined) prepared.columns.set('position', sql`${await this.resolvePosition(tx, obj, prepared.position)}::double precision`);
+
+    const sets: SQL[] = [];
+    for (const [c, v] of prepared.columns) sets.push(sql`${sql.identifier(c)} = ${v}`);
+    const jcol = jsonColumnOf(obj);
+    if (Object.keys(prepared.json).length) sets.push(sql`${sql.identifier(jcol)} = ${sql.identifier(jcol)} || ${JSON.stringify(prepared.json)}::jsonb`);
+    if (!sets.length) return this.strip(ctx, tx, obj, before);
+
+    sets.push(sql`updated_by = ${JSON.stringify(actorValue(ctx, opts.source))}::jsonb`);
+    sets.push(sql`updated_at = greatest(date_trunc('milliseconds', clock_timestamp()), updated_at + interval '1 millisecond')`);
+    const updated = await row<Record<string, unknown>>(
+      tx,
+      sql`update ${sql.identifier(obj.tableName)} as r set ${sql.join(sets, sql`, `)} ${this.where([...this.scope(obj, false), sql`r.id = ${id}`])} returning r.*`,
+    );
+    const after = this.toRecord(obj, updated!);
+    const changedFields = Object.keys(after).filter((k) => k !== 'updatedAt' && k !== 'updatedBy' && JSON.stringify(after[k]) !== JSON.stringify(before[k]));
+    if (changedFields.length) {
+      await this.outbox.emit(
+        tx, ctx,
+        { type: 'record.updated', object, recordId: id, payload: { before, after, changedFields, programmeId: (after.programmeId as string | null) ?? null } },
+        actorValue(ctx).name,
+      );
+    }
+    return this.strip(ctx, tx, obj, after);
+  }
+
+  /** Soft delete (moves to trash). */
+  async softDelete(tx: Tx, ctx: RequestContext, object: string, id: string): Promise<void> {
+    const obj = await this.object(ctx, tx, object);
+    await this.permissions.assertObject(ctx, object, 'softDelete', tx);
+    const cur = await this.fetchRow(tx, obj, id, false, true);
+    await this.hooks.run({ ctx, object, op: 'delete', id, before: this.toRecord(obj, cur), patch: {}, tx });
+    const r = await row<Record<string, unknown>>(
+      tx,
+      sql`update ${sql.identifier(obj.tableName)} as r set deleted_at = date_trunc('milliseconds', clock_timestamp()),
+            updated_at = greatest(date_trunc('milliseconds', clock_timestamp()), updated_at + interval '1 millisecond')
+          ${this.where([...this.scope(obj, false), sql`r.id = ${id}`])} returning r.*`,
+    );
+    const rec = this.toRecord(obj, r!);
+    await this.outbox.emit(tx, ctx, { type: 'record.deleted', object, recordId: id, payload: { record: rec, programmeId: (rec.programmeId as string | null) ?? null } }, actorValue(ctx).name);
+  }
+
+  async restore(tx: Tx, ctx: RequestContext, object: string, id: string): Promise<RecordData> {
+    const obj = await this.object(ctx, tx, object);
+    await this.permissions.assertObject(ctx, object, 'softDelete', tx);
+    const cur = await this.fetchRow(tx, obj, id, true, true);
+    if (!cur.deleted_at) throw conflict('Record is not in the trash');
+    await this.hooks.run({ ctx, object, op: 'restore', id, before: this.toRecord(obj, cur), patch: {}, tx });
+    const r = await row<Record<string, unknown>>(
+      tx,
+      sql`update ${sql.identifier(obj.tableName)} as r set deleted_at = null,
+            updated_at = greatest(date_trunc('milliseconds', clock_timestamp()), updated_at + interval '1 millisecond')
+          ${this.where([...this.scope(obj, true), sql`r.id = ${id}`])} returning r.*`,
+    );
+    const rec = this.toRecord(obj, r!);
+    await this.outbox.emit(tx, ctx, { type: 'record.restored', object, recordId: id, payload: { record: rec, programmeId: (rec.programmeId as string | null) ?? null } }, actorValue(ctx).name);
+    return this.strip(ctx, tx, obj, rec);
+  }
+
+  /** Permanent delete. */
+  async destroy(tx: Tx, ctx: RequestContext, object: string, id: string): Promise<void> {
+    const obj = await this.object(ctx, tx, object);
+    await this.permissions.assertObject(ctx, object, 'destroy', tx);
+    const cur = await this.fetchRow(tx, obj, id, true, true);
+    const rec = this.toRecord(obj, cur);
+    await this.hooks.run({ ctx, object, op: 'delete', id, before: rec, patch: {}, tx });
+    await tx.execute(sql`delete from ${sql.identifier(obj.tableName)} as r ${this.where([...this.scope(obj, true), sql`r.id = ${id}`])}`);
+    await this.outbox.emit(tx, ctx, { type: 'record.destroyed', object, recordId: id, payload: { record: rec, programmeId: (rec.programmeId as string | null) ?? null } }, actorValue(ctx).name);
+  }
+
+  // ---- aggregate ----------------------------------------------------------------
+
+  async aggregate(tx: Tx, ctx: RequestContext, object: string, q: AggregateQuery) {
+    const obj = await this.object(ctx, tx, object);
+    await this.permissions.assertObject(ctx, object, 'read', tx);
+    const groupBy = q.groupBy ?? [];
+    if (groupBy.length > 2) throw badRequest('At most 2 groupBy fields', [{ field: 'groupBy', message: 'Max 2' }]);
+    const aggregates = q.aggregates?.length ? q.aggregates : [{ op: 'count' as const }];
+    if (aggregates.length > 10) throw badRequest('At most 10 aggregates');
+
+    await this.assertReadablePaths(ctx, tx, obj, [
+      ...collectPaths(q.filter), ...groupBy.map((g) => g.field), ...aggregates.flatMap((a) => (a.field ? [a.field] : [])),
+    ]);
+
+    const groupSelects: SQL[] = [];
+    const groupExprs: SQL[] = [];
+    groupBy.forEach((g, i) => {
+      const rf = resolveField(obj, g.field);
+      if (rf.kind === 'json') throw badRequest(`Cannot group by ${g.field}`, [{ field: g.field, message: 'Not groupable' }]);
+      let expr = rf.expr;
+      if (g.granularity) {
+        if (!(DATE_GRANULARITIES as readonly string[]).includes(g.granularity)) throw badRequest(`Bad granularity "${g.granularity}"`);
+        if (rf.kind !== 'timestamptz' && rf.kind !== 'date') throw badRequest(`${g.field} is not a date field`, [{ field: g.field, message: 'Not a date' }]);
+        const ts = rf.kind === 'date' ? sql`${rf.expr}::timestamp` : sql`${rf.expr} at time zone 'UTC'`;
+        expr = sql`to_char(date_trunc(${sql.raw(`'${g.granularity}'`)}, ${ts}), 'YYYY-MM-DD')`;
+      } else if (rf.kind === 'timestamptz' || rf.kind === 'date') {
+        expr = sql`${rf.expr}::text`;
+      }
+      groupExprs.push(expr);
+      groupSelects.push(sql`${expr} as ${sql.identifier(`g${i}`)}`);
+    });
+    const aggSelects: SQL[] = [];
+    const aliases: string[] = [];
+    aggregates.forEach((a, i) => {
+      if (!(AGGREGATE_OPS as readonly string[]).includes(a.op)) throw badRequest(`Unknown aggregate "${a.op}"`);
+      const alias = a.alias ?? (a.field ? `${a.op}_${a.field.replace(/\./g, '_')}` : a.op);
+      if (!/^[A-Za-z][A-Za-z0-9_]{0,62}$/.test(alias)) throw badRequest(`Bad alias "${alias}"`);
+      aliases.push(alias);
+      if (a.op === 'count') {
+        aggSelects.push(a.field ? sql`count(${resolveField(obj, a.field).expr})::bigint as ${sql.identifier(`a${i}`)}` : sql`count(*)::bigint as ${sql.identifier(`a${i}`)}`);
+        return;
+      }
+      if (!a.field) throw badRequest(`"${a.op}" needs a field`, [{ field: 'aggregates', message: 'field required' }]);
+      const rf = resolveField(obj, a.field);
+      if ((a.op === 'sum' || a.op === 'avg') && rf.kind !== 'numeric' && rf.kind !== 'float') {
+        throw badRequest(`"${a.op}" needs a numeric field`, [{ field: a.field, message: 'Not numeric' }]);
+      }
+      if (rf.kind === 'json' || rf.kind === 'boolean' || rf.kind === 'uuid') throw badRequest(`Cannot ${a.op} ${a.field}`, [{ field: a.field, message: 'Unsupported type' }]);
+      aggSelects.push(sql`${sql.raw(a.op)}(${rf.expr})::text as ${sql.identifier(`a${i}`)}`);
+    });
+
+    const predicate = compileFilter(obj, q.filter);
+    const where = this.where([...this.scope(obj, q.withDeleted === true), predicate]);
+    const result = await rows<Record<string, unknown>>(
+      tx,
+      sql`select ${sql.join([...groupSelects, ...aggSelects], sql`, `)} from ${this.from(obj)} ${where}
+          ${groupExprs.length ? sql`group by ${sql.join(groupExprs, sql`, `)} order by ${sql.join(groupExprs.map((e) => sql`${e} nulls last`), sql`, `)}` : sql``}
+          limit ${MAX_GROUPS}`,
+    );
+    return result.map((r) => ({
+      group: Object.fromEntries(groupBy.map((g, i) => [g.granularity ? `${g.field}:${g.granularity}` : g.field, r[`g${i}`] ?? null])),
+      values: Object.fromEntries(aggregates.map((a, i) => [aliases[i]!, a.op === 'count' ? Number(r[`a${i}`]) : (r[`a${i}`] ?? null)])),
+    }));
+  }
+}
+
+/** Field paths referenced by a filter (for read-permission checks). */
+export function collectPaths(filter: Filter | undefined | null): string[] {
+  if (!filter) return [];
+  const out: string[] = [];
+  for (const [k, v] of Object.entries(filter)) {
+    if (k === 'and' || k === 'or') (v as Filter[]).forEach((f) => out.push(...collectPaths(f)));
+    else if (k === 'not') out.push(...collectPaths(v as Filter));
+    else out.push(k);
+  }
+  return out;
+}

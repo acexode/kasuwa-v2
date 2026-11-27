@@ -1,0 +1,5 @@
+{
+  "title": "Home",
+  "greeting": "Welcome back, {name}",
+  "greetingAnon": "Welcome back"
+}

@@ -1,0 +1,16 @@
+{
+  "loading": "Chargement",
+  "save": "Enregistrer",
+  "cancel": "Annuler",
+  "confirm": "Confirmer",
+  "delete": "Supprimer",
+  "close": "Fermer",
+  "back": "Retour",
+  "search": "Rechercher",
+  "retry": "Réessayer",
+  "noResults": "Aucun résultat",
+  "error": "Une erreur est survenue",
+  "expand": "Ouvrir en pleine page",
+  "language": "Langue",
+  "items": "{count, plural, =0 {Aucun élément} one {# élément} other {# éléments}}"
+}

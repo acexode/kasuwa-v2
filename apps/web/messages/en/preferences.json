@@ -1,0 +1,16 @@
+{
+  "title": "Preferences",
+  "language": "Language",
+  "theme": "Theme",
+  "themes": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "timeZone": "Time zone",
+  "weekStart": "First day of week",
+  "monday": "Monday",
+  "sunday": "Sunday",
+  "saturday": "Saturday",
+  "preview": "Preview"
+}
