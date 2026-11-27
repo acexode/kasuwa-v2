@@ -36,6 +36,12 @@ export class ChannelsController {
     return { data: this.accounts.drivers.providers(k ? kind.parse(k) : undefined).map((p) => ({ ...p, capabilities: this.accounts.drivers.require(p.kind, p.provider).capabilities })) };
   }
 
+  @Get('overview')
+  @TenantRoute()
+  async overview(@Ctx() ctx: RequestContext) {
+    return { data: await this.accounts.overview(ctx) };
+  }
+
   @Get('accounts')
   @TenantRoute()
   async list(@Ctx() ctx: RequestContext, @Query('kind') k?: string) {

@@ -7,6 +7,8 @@ import { Badge, Banner, Button, Card, Field, Input, Select, Switch, Tabs, Textar
 import { api } from '@/lib/api';
 import type { ItemResponse } from '@/lib/contracts';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { PromptsTab } from './prompts-tab';
+import { ToolsTab } from './tools-tab';
 import { notify } from '@/shell/notify';
 import {
   useAddMcpServer, useAgentRuns, useAgents, useAiSettings, useDeleteAgent, useDeleteMcpServer, useDeleteSkill, useMcpServers, useModels, useRunAgent,
@@ -26,6 +28,8 @@ export function AiSettingsPage() {
         items={[
           { value: 'models', label: t('tabs.models'), content: <ModelsTab /> },
           { value: 'agents', label: t('tabs.agents'), content: <AgentsTab /> },
+          { value: 'prompts', label: t('tabs.prompts'), content: <PromptsTab /> },
+          { value: 'tools', label: t('tabs.tools'), content: <ToolsTab /> },
           { value: 'skills', label: t('tabs.skills'), content: <SkillsTab /> },
           { value: 'mcp', label: t('tabs.mcp'), content: <McpTab /> },
         ]}

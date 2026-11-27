@@ -1,6 +1,7 @@
 import { Global, Inject, Injectable, Module, OnModuleInit, Optional } from '@nestjs/common';
 import { FoundationPermissionPort, FoundationRecordGateway } from './adapters/foundation';
 import { AgentService } from './agents/agent.service';
+import { AiAdminService } from './admin.service';
 import { AiController } from './ai.controller';
 import { AiAssistService } from './assist.service';
 import { ChatService } from './chat/chat.service';
@@ -17,6 +18,7 @@ class AiToolBootstrap implements OnModuleInit {
     private readonly registry: ToolRegistry,
     private readonly gateway: AiGateway,
     private readonly skills: SkillService,
+    private readonly admin: AiAdminService,
     @Inject(RECORD_GATEWAY) private readonly records: RecordGateway,
     @Inject(PERMISSION_PORT) private readonly permissions: FoundationPermissionPort,
     @Optional() @Inject(VIEWS_PORT) private readonly views?: ViewsPort,
@@ -25,6 +27,7 @@ class AiToolBootstrap implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
+    this.admin.attach();
     this.skills.registerTools(this.registry);
     registerBuiltinTools(this.registry, { records: this.records, permissions: this.permissions, views: this.views, workflows: this.workflows, webSearch: this.webSearch, gateway: this.gateway });
   }
@@ -34,7 +37,7 @@ class AiToolBootstrap implements OnModuleInit {
 @Module({
   controllers: [AiController],
   providers: [
-    AiGateway, ToolRegistry, SkillService, ChatService, AgentService, AiAssistService, AiToolBootstrap,
+    AiAdminService, AiGateway, ToolRegistry, SkillService, ChatService, AgentService, AiAssistService, AiToolBootstrap,
     FoundationRecordGateway, FoundationPermissionPort,
     { provide: RECORD_GATEWAY, useExisting: FoundationRecordGateway },
     { provide: PERMISSION_PORT, useExisting: FoundationPermissionPort },

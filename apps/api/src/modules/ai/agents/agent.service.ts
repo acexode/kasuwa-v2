@@ -180,15 +180,19 @@ export class AgentService {
     return this.drive(ctx, agent, runId, transcript, undefined);
   }
 
-  private system(agent: Agent): string {
-    return `${agent.prompt}\n\nYou are an automated agent named "${agent.name}". Work with the tools you have; if you need a human, use ask_question, request_form or propose_action. When finished, reply with a short result.`;
+  /** The agent's own prompt plus the workspace-editable `agent.system` preamble. */
+  private async system(ctx: RequestContext, agent: Agent): Promise<string> {
+    const base = await this.gateway.renderTemplate(ctx, 'agent.system', { agentName: agent.name });
+    return `${agent.prompt}
+
+${base.text}`;
   }
 
   private async drive(ctx: RequestContext, agent: Agent, runId: string, transcript: MemoryTranscript, _unused: undefined): Promise<RunResult> {
     const steps: ChatEvent[] = [];
     try {
       const gen = runLoop({
-        ctx, gateway: this.gateway, registry: this.registry, dbs: this.dbs, transcript, system: this.system(agent), allow: agent.tools,
+        ctx, gateway: this.gateway, registry: this.registry, dbs: this.dbs, transcript, system: await this.system(ctx, agent), allow: agent.tools,
         tier: agent.modelTier, model: agent.model ?? undefined, runId, skipApproval: true, purpose: 'agent', subjects: [{ type: 'agent', id: agent.id }],
       });
       let end;

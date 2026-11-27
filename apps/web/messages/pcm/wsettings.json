@@ -75,7 +75,8 @@
       "domains": "Sending domains",
       "topics": "Unsubscribe topics",
       "unsubscribers": "Unsubscribers",
-      "email": "Email settings"
+      "email": "Email settings",
+      "channels": "Channels"
     },
     "topicsHelp": "Topics let people stop one kind of email without leaving everything.",
     "newTopic": "New topic",
@@ -104,7 +105,30 @@
     },
     "emailHelp": "Mail accounts and channels get their own pages.",
     "connectedAccounts": "Connected accounts",
-    "channels": "Channels"
+    "channels": "Channels",
+    "overview": {
+      "help": "All the ways wey you dey reach customers, and how each one dey stand now.",
+      "manage": "Manage",
+      "setUp": "Set am up",
+      "nothing": "Nothing dey set up yet.",
+      "names": {
+        "EMAIL": "Email",
+        "WHATSAPP": "WhatsApp",
+        "SMS": "SMS",
+        "WEBCHAT": "Web chat",
+        "USSD": "USSD",
+        "MESSENGER": "Messenger",
+        "INSTAGRAM": "Instagram",
+        "TELEGRAM": "Telegram"
+      },
+      "status": {
+        "active": "Dey work",
+        "pending": "Dey wait",
+        "disabled": "Off",
+        "failed": "E fail",
+        "not_configured": "No set up"
+      }
+    }
   },
   "layout": {
     "title": "Layout",
@@ -187,7 +211,9 @@
       "health": "Health",
       "queues": "Queues",
       "config": "Configuration",
-      "flags": "Feature flags"
+      "flags": "Feature flags",
+      "workers": "Workers",
+      "apps": "Apps"
     },
     "status": "Status",
     "uptime": "How long e don dey run",
@@ -207,6 +233,39 @@
     "configReadOnly": "Read only. Change these ones for the server environment. Secrets dem dey hidden.",
     "empty": "(empty)",
     "masked": "Hidden",
-    "workspace": "Workspace"
+    "workspace": "Workspace",
+    "workers": {
+      "none": "No worker don run yet.",
+      "never": "never",
+      "noReason": "We no write the reason",
+      "status": {
+        "idle": "E dey rest",
+        "busy": "E dey busy",
+        "failing": "E dey fail"
+      },
+      "counts": {
+        "waiting": "Dey wait",
+        "active": "Dey run",
+        "failed": "Don fail"
+      },
+      "lastCompleted": "Last time e finish: {when}",
+      "lastFailed": "Last time e fail: {when}"
+    },
+    "apps": {
+      "none": "No app dey installed.",
+      "never": "never",
+      "noMessage": "We no write any message",
+      "noFailures": "No fail for recent time.",
+      "recent": "Recent failures",
+      "status": {
+        "healthy": "E dey fine",
+        "attention": "Need attention"
+      },
+      "installs": "{n, plural, one {# install} other {# installs}}",
+      "lastRun": "Last time function run: {when}",
+      "lastJob": "Last job: {when}",
+      "functionErrors": "{errors} errors for {runs} runs (24 h)",
+      "failedJobs": "{n} jobs don fail (7 days)"
+    }
   }
 }

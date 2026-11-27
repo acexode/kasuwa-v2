@@ -183,5 +183,26 @@
     "standard": "Standard",
     "system": "System",
     "inactive": "No active"
+  },
+  "indexes": {
+    "tab": "Indexes",
+    "new": "New index",
+    "hint": "Indexes dey make search and filter for these fields quick. We dey build am for back, e no go block your team.",
+    "fields": "Fields wey dey index",
+    "pick": "Choose reach {max} fields",
+    "unique": "Unique",
+    "uniqueHint": "Two records no fit get the same values. The build go fail if duplicates don dey already.",
+    "create": "Create index",
+    "none": "No custom index yet.",
+    "uniqueBadge": "Unique",
+    "deleteTitle": "Delete this index?",
+    "delete": "Delete index for {fields}",
+    "system": "Platform indexes ({count})",
+    "status": {
+      "building": "Dey build",
+      "ready": "Ready",
+      "failed": "E fail",
+      "system": "Platform"
+    }
   }
 }

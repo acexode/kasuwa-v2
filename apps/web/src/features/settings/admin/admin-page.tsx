@@ -6,6 +6,7 @@ import { Banner, Card, Select, Switch, Tabs, Tag } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { SettingsPage } from '../chrome';
 import { useAction, useData } from '../security/use-s1';
+import { AppsHealthPanel, WorkersPanel } from './monitoring-panels';
 
 type Health = { status: string; uptimeSeconds: number; nodeVersion: string; environment: string; tenants: number; users: number; indicators: { id: string; label: string; status: string; latencyMs: number }[] };
 type Queue = { name: string; counts: Record<string, number> };
@@ -112,6 +113,8 @@ export function AdminPage() {
         <Tabs defaultValue="health" items={[
           { value: 'health', label: t('tabs.health'), content: <HealthPanel /> },
           { value: 'queues', label: t('tabs.queues'), content: <QueuesPanel /> },
+          { value: 'workers', label: t('tabs.workers'), content: <WorkersPanel /> },
+          { value: 'apps', label: t('tabs.apps'), content: <AppsHealthPanel /> },
           { value: 'config', label: t('tabs.config'), content: <ConfigPanel /> },
           { value: 'flags', label: t('tabs.flags'), content: <FlagsPanel /> },
         ]} />

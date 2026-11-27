@@ -24,6 +24,7 @@ import { RecordTypesService } from './record-types.service';
 import { TranslationsService } from './translations.service';
 import { DataModelSubscribers } from './data-model.subscribers';
 import { DefsService } from './defs.service';
+import { ObjectIndexService } from './indexes.service';
 
 const searchPermissions = {
   provide: SEARCH_PERMISSIONS,
@@ -43,7 +44,7 @@ const searchPermissions = {
   providers: [
     DefsService, FxService, FormulaService, RecomputeScheduler, ValidationService, DedupService, SearchService,
     searchPermissions, DataModelSubscribers, GraphqlService, OptionsService, RecordTypesService,
-    TranslationsService, ManyToManyService, ExportService, AutoNumberService,
+    TranslationsService, ManyToManyService, ExportService, AutoNumberService, ObjectIndexService,
   ],
   exports: [DefsService, FxService, FormulaService, ValidationService, DedupService, SearchService],
 })

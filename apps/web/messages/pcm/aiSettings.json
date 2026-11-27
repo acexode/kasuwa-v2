@@ -4,7 +4,9 @@
     "models": "Models and data rules",
     "agents": "Agents",
     "skills": "Skills",
-    "mcp": "MCP"
+    "mcp": "MCP",
+    "prompts": "Prompts",
+    "tools": "Tools"
   },
   "models": {
     "heading": "Models",
@@ -69,5 +71,47 @@
     "createKey": "Make key",
     "keyOnce": "Copy dis key now. Dem no go show am again.",
     "revoke": "Cancel am"
+  },
+  "prompts": {
+    "heading": "System and agent prompts",
+    "hint": "These prompts dey work for the whole workspace. Every time you save, e go make new version, and you fit bring back any old one.",
+    "prompt": "Prompt",
+    "locale": "Language",
+    "body": "Wetin the prompt talk",
+    "names": {
+      "chat": "Assistant system prompt",
+      "agent": "Agent starter prompt"
+    },
+    "locales": {
+      "en": "English",
+      "fr": "French",
+      "pcm": "Naija Pidgin"
+    },
+    "fallback": "No {locale} version dey for this prompt, so we dey use this one.",
+    "variables": "Variables wey you fit use: {list}",
+    "save": "Save am as new version",
+    "saved": "Prompt don save",
+    "restored": "Version don come back",
+    "builtin": "E come with am",
+    "live": "Dey work now",
+    "version": "Version {n}",
+    "restore": "Bring back version {n}",
+    "history": "Old versions"
+  },
+  "tools": {
+    "heading": "Tools wey AI fit use",
+    "hint": "Off any tool wey you no want assistant or agents use for this workspace. The main tools go still dey on.",
+    "search": "Search tools",
+    "summary": "{on} for {total} tools dey on",
+    "none": "No tool match.",
+    "kind": {
+      "read": "Read",
+      "write": "Write",
+      "pause": "E dey ask person",
+      "meta": "Helper"
+    },
+    "external": "From outside",
+    "approval": "Need approval",
+    "core": "Main one"
   }
 }

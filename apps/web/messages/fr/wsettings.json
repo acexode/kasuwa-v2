@@ -75,7 +75,8 @@
       "domains": "Domaines d'envoi",
       "topics": "Sujets de désabonnement",
       "unsubscribers": "Désabonnés",
-      "email": "Paramètres e-mail"
+      "email": "Paramètres e-mail",
+      "channels": "Canaux"
     },
     "topicsHelp": "Les sujets permettent de se désabonner d'un type d'e-mail sans tout quitter.",
     "newTopic": "Nouveau sujet",
@@ -104,7 +105,30 @@
     },
     "emailHelp": "Les comptes de messagerie et les canaux se gèrent dans leurs propres pages.",
     "connectedAccounts": "Comptes connectés",
-    "channels": "Canaux"
+    "channels": "Canaux",
+    "overview": {
+      "help": "Tous vos moyens de joindre les clients, avec leur état actuel.",
+      "manage": "Gérer",
+      "setUp": "Configurer",
+      "nothing": "Rien n'est encore configuré.",
+      "names": {
+        "EMAIL": "E-mail",
+        "WHATSAPP": "WhatsApp",
+        "SMS": "SMS",
+        "WEBCHAT": "Chat web",
+        "USSD": "USSD",
+        "MESSENGER": "Messenger",
+        "INSTAGRAM": "Instagram",
+        "TELEGRAM": "Telegram"
+      },
+      "status": {
+        "active": "Actif",
+        "pending": "En attente",
+        "disabled": "Désactivé",
+        "failed": "Échec",
+        "not_configured": "Non configuré"
+      }
+    }
   },
   "layout": {
     "title": "Mise en page",
@@ -187,7 +211,9 @@
       "health": "Santé",
       "queues": "Files",
       "config": "Configuration",
-      "flags": "Indicateurs de fonctionnalités"
+      "flags": "Indicateurs de fonctionnalités",
+      "workers": "Workers",
+      "apps": "Applications"
     },
     "status": "État",
     "uptime": "Disponibilité",
@@ -207,6 +233,39 @@
     "configReadOnly": "Lecture seule. Modifiez ces valeurs dans l'environnement du serveur. Les secrets sont masqués.",
     "empty": "(vide)",
     "masked": "Masqué",
-    "workspace": "Espace de travail"
+    "workspace": "Espace de travail",
+    "workers": {
+      "none": "Aucun worker n'a encore tourné.",
+      "never": "jamais",
+      "noReason": "Aucune raison enregistrée",
+      "status": {
+        "idle": "Inactif",
+        "busy": "Occupé",
+        "failing": "En échec"
+      },
+      "counts": {
+        "waiting": "En attente",
+        "active": "Actifs",
+        "failed": "Échoués"
+      },
+      "lastCompleted": "Dernière réussite : {when}",
+      "lastFailed": "Dernier échec : {when}"
+    },
+    "apps": {
+      "none": "Aucune application installée.",
+      "never": "jamais",
+      "noMessage": "Aucun message enregistré",
+      "noFailures": "Aucun échec récent.",
+      "recent": "Échecs récents",
+      "status": {
+        "healthy": "Sain",
+        "attention": "À surveiller"
+      },
+      "installs": "{n, plural, one {# installation} other {# installations}}",
+      "lastRun": "Dernière exécution de fonction : {when}",
+      "lastJob": "Dernière tâche : {when}",
+      "functionErrors": "{errors} erreurs sur {runs} exécutions (24 h)",
+      "failedJobs": "{n} tâches échouées (7 jours)"
+    }
   }
 }

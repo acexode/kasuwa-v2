@@ -4,7 +4,9 @@
     "models": "Modèles et politique de données",
     "agents": "Agents",
     "skills": "Compétences",
-    "mcp": "MCP"
+    "mcp": "MCP",
+    "prompts": "Prompts",
+    "tools": "Outils"
   },
   "models": {
     "heading": "Modèles",
@@ -69,5 +71,47 @@
     "createKey": "Créer une clé",
     "keyOnce": "Copiez cette clé maintenant. Elle ne sera plus affichée.",
     "revoke": "Révoquer"
+  },
+  "prompts": {
+    "heading": "Prompts système et agents",
+    "hint": "Ces prompts s'appliquent à tout l'espace de travail. Chaque enregistrement crée une nouvelle version et vous pouvez restaurer une version antérieure.",
+    "prompt": "Prompt",
+    "locale": "Langue",
+    "body": "Texte du prompt",
+    "names": {
+      "chat": "Prompt système de l'assistant",
+      "agent": "Préambule des agents"
+    },
+    "locales": {
+      "en": "Anglais",
+      "fr": "Français",
+      "pcm": "Pidgin nigérian"
+    },
+    "fallback": "Il n'existe pas de version {locale} de ce prompt, celle-ci est donc utilisée.",
+    "variables": "Variables disponibles : {list}",
+    "save": "Enregistrer comme nouvelle version",
+    "saved": "Prompt enregistré",
+    "restored": "Version restaurée",
+    "builtin": "Intégré",
+    "live": "Actif",
+    "version": "Version {n}",
+    "restore": "Restaurer la version {n}",
+    "history": "Historique des versions"
+  },
+  "tools": {
+    "heading": "Outils disponibles pour l'IA",
+    "hint": "Désactivez les outils que l'assistant ou les agents ne doivent pas utiliser dans cet espace. Les outils essentiels restent actifs.",
+    "search": "Rechercher un outil",
+    "summary": "{on} outils activés sur {total}",
+    "none": "Aucun outil ne correspond.",
+    "kind": {
+      "read": "Lecture",
+      "write": "Écriture",
+      "pause": "Demande à une personne",
+      "meta": "Auxiliaire"
+    },
+    "external": "Externe",
+    "approval": "Approbation requise",
+    "core": "Essentiel"
   }
 }

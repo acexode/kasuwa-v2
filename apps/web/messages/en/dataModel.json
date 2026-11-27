@@ -183,5 +183,26 @@
     "standard": "Standard",
     "system": "System",
     "inactive": "Inactive"
+  },
+  "indexes": {
+    "tab": "Indexes",
+    "new": "New index",
+    "hint": "Indexes make searches and filters on these fields faster. They are built in the background without blocking your team.",
+    "fields": "Indexed fields",
+    "pick": "Choose up to {max} fields",
+    "unique": "Unique",
+    "uniqueHint": "No two records may share the same values. The build fails if duplicates already exist.",
+    "create": "Create index",
+    "none": "No custom indexes yet.",
+    "uniqueBadge": "Unique",
+    "deleteTitle": "Delete this index?",
+    "delete": "Delete index on {fields}",
+    "system": "Platform indexes ({count})",
+    "status": {
+      "building": "Building",
+      "ready": "Ready",
+      "failed": "Failed",
+      "system": "Platform"
+    }
   }
 }

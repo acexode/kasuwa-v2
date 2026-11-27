@@ -21,7 +21,9 @@ export class McpServerService {
   build(ctx: RequestContext): Server {
     const server = new Server({ name: 'kasuwa', version: '0.1.0' }, { capabilities: { tools: {} }, instructions: 'Kasuwa CRM. Tools act with the permissions of the signed-in user.' });
 
-    server.setRequestHandler(ListToolsRequestSchema, async () => ({
+    server.setRequestHandler(ListToolsRequestSchema, async () => {
+      await this.registry.refreshDisabled(ctx.tenantId);
+      return {
       tools: this.registry.visible(ctx, MCP_TOOLS).map((t) => {
         const spec = this.registry.spec(t);
         return {
@@ -31,7 +33,8 @@ export class McpServerService {
           annotations: { readOnlyHint: t.kind === 'read', destructiveHint: t.name.startsWith('delete_') },
         };
       }),
-    }));
+      };
+    });
 
     server.setRequestHandler(CallToolRequestSchema, async (req) => {
       const name = req.params.name;

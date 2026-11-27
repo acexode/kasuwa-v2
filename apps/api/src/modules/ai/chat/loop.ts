@@ -118,6 +118,7 @@ export async function* runLoop(p: LoopParams): AsyncGenerator<ChatEvent, LoopEnd
   let credits = 0;
 
   for (let step = 0; step < max; step++) {
+    await p.registry.refreshDisabled(p.ctx.tenantId);
     const visible = p.registry.visible(p.ctx, p.allow);
     // Large tool sets are exposed lazily: the core read tools plus whatever the model discovered.
     const lazy = visible.length > LAZY_THRESHOLD;

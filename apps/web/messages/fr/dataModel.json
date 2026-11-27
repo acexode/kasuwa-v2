@@ -183,5 +183,26 @@
     "standard": "Standard",
     "system": "Système",
     "inactive": "Inactif"
+  },
+  "indexes": {
+    "tab": "Index",
+    "new": "Nouvel index",
+    "hint": "Les index accélèrent les recherches et les filtres sur ces champs. Ils sont créés en arrière-plan sans bloquer votre équipe.",
+    "fields": "Champs indexés",
+    "pick": "Choisissez jusqu'à {max} champs",
+    "unique": "Unique",
+    "uniqueHint": "Deux enregistrements ne peuvent pas avoir les mêmes valeurs. La création échoue si des doublons existent déjà.",
+    "create": "Créer l'index",
+    "none": "Aucun index personnalisé pour le moment.",
+    "uniqueBadge": "Unique",
+    "deleteTitle": "Supprimer cet index ?",
+    "delete": "Supprimer l'index sur {fields}",
+    "system": "Index de la plateforme ({count})",
+    "status": {
+      "building": "Création",
+      "ready": "Prêt",
+      "failed": "Échec",
+      "system": "Plateforme"
+    }
   }
 }

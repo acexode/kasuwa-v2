@@ -79,6 +79,12 @@ export class InstanceAdminController {
     return data(await this.svc.queueJobs(name, state as 'failed'));
   }
 
+  @Get('workers') @UseGuards(JwtAuthGuard, InstanceAdminGuard)
+  async workers() { return data(await this.svc.workers()); }
+
+  @Get('apps/health') @UseGuards(JwtAuthGuard, InstanceAdminGuard)
+  async appsHealth() { return data(await this.svc.appsHealth()); }
+
   @Get('config') @UseGuards(JwtAuthGuard, InstanceAdminGuard)
   config() { return data(this.svc.configVariables()); }
 
