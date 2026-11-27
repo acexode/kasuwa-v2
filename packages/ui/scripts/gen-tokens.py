@@ -215,6 +215,13 @@ rail = """
 .k-rail-scope svg { color: var(--k-rail-text); }
 .k-rail-scope [aria-current="page"] { box-shadow: inset 0 0 0 1px var(--k-rail-active-ring); }
 .k-rail-scope [aria-current="page"] svg { color: var(--k-jade-glow); }
+/* Rail scrolling: no track, a thin thumb that appears only while the pointer is over the rail. */
+.k-rail-scope * { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.k-rail-scope:hover * { scrollbar-color: var(--k-rail-active-ring) transparent; }
+.k-rail-scope ::-webkit-scrollbar { width: 6px; height: 6px; }
+.k-rail-scope ::-webkit-scrollbar-track, .k-rail-scope ::-webkit-scrollbar-button { display: none; background: transparent; }
+.k-rail-scope ::-webkit-scrollbar-thumb { background: transparent; border-radius: 3px; }
+.k-rail-scope:hover ::-webkit-scrollbar-thumb { background: var(--k-rail-active-ring); }
 """
 
 sel_auto = ":root:not([data-theme=" + Q + "light" + Q + "])"
