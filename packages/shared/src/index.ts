@@ -8,3 +8,4 @@ export * from './permissions/flags';
 export * from './api/envelope';
 export * from './workflow';
 export * from './app-manifest';
+export * from './expression';

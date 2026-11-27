@@ -6,6 +6,7 @@ import { UsageModule } from './usage/usage.module';
 import { WorkflowsModule } from './workflows/workflows.module';
 import { AppsModule } from './apps';
 import { S4Module } from './common/s4.module';
+import { DataModelModule } from './metadata-advanced/data-model.module';
 
 /**
  * Feature modules. Each stream adds its module here (one line each) and keeps its code in `modules/<name>/`.
@@ -20,3 +21,4 @@ export const FEATURE_MODULES: Type<unknown>[] = [
 ];
 export const FEATURE_MODULES: Type<unknown>[] = [AppsModule];
 export const FEATURE_MODULES: Type<unknown>[] = [S4Module];
+export const FEATURE_MODULES: Type<unknown>[] = [DataModelModule];

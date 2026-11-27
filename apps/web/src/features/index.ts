@@ -5,6 +5,7 @@
  */
 import './_example/register';
 import './ai/register';
+import './data-model/register';
 import './objects/register';
 import './settings/ai/register';
 import './workflows/register';

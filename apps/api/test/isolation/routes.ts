@@ -76,6 +76,16 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'S4 list layouts', method: 'get', path: () => '/layouts', list: true, skip: ['otherProgramme'] },
   { name: 'S4 navigation', method: 'get', path: () => '/navigation', list: true, skip: ['otherProgramme'] },
   { name: 'S4 notifications', method: 'get', path: () => '/notifications', list: true, skip: ['otherProgramme'] },
+  // ---- S3: search, dedup, validation, formulas, graphql
+  { name: 'search for victim', method: 'get', path: () => '/search?q=Victim', list: true },
+  { name: 'duplicates of victim company', method: 'post', path: (fx) => `/records/company/duplicates`, body: (fx) => ({ id: fx.victim.companyId }), list: true },
+  { name: 'merge victim company', method: 'post', path: () => '/records/company/merge', body: (fx) => ({ survivorId: fx.victim.companyId, mergeIds: ['00000000-0000-4000-8000-000000000001'] }) },
+  { name: 'list validation rules of victim object', method: 'get', path: (fx) => `/metadata/objects/${fx.victim.objectId}/validation-rules`, skip: ['otherProgramme'] },
+  { name: 'create validation rule on victim object', method: 'post', path: (fx) => `/metadata/objects/${fx.victim.objectId}/validation-rules`, body: () => ({ name: 'x', expression: 'true', errorMessage: 'm' }), skip: ['otherProgramme'] },
+  { name: 'formula values of victim company', method: 'post', path: (fx) => `/metadata/objects/${fx.victim.objectId}/formula/values`, body: (fx) => ({ ids: [fx.victim.customId] }), skip: ['otherProgramme'] },
+  { name: 'add option on victim field', method: 'post', path: (fx) => `/metadata/fields/${fx.victim.fieldId}/options`, body: () => ({ value: 'X', label: 'X' }), skip: ['otherProgramme'] },
+  { name: 'graphql list companies', method: 'post', path: () => '/graphql', body: () => ({ query: '{ companies { edges { node { id name } } } }' }), list: true },
+  { name: 'tenant openapi', method: 'get', path: () => '/openapi/tenant.json', list: true, skip: ['otherProgramme'] },
   // ---- tenancy
   { name: 'list programmes', method: 'get', path: () => '/programmes', list: true, skip: [] },
   // ---- S7: AI, usage, audit, MCP (collections are tenant-scoped; the attacker must never see another tenant's rows)
