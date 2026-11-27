@@ -77,10 +77,9 @@ export function FrontComponentHost({ installationId, componentId, props, classNa
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- post/router are stable enough; the frame is keyed by channel
   }, [srcDoc, channel]);
 
-  useEffect(() => { if (tree) post({ t: 'init', props: props ?? {} }); }, [JSON.stringify(props ?? {})]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (tree) post({ t: 'init', props: props ?? {} }); }, [JSON.stringify(props ?? {})]);
 
   if (source.isPending) return <Skeleton className="h-24 w-full" />;
   if (source.error || !source.data) return <Banner tone="danger" title={t('componentLoadError')}>{source.error?.message}</Banner>;

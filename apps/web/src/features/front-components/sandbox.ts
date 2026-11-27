@@ -129,7 +129,7 @@ export function buildFrameHtml(bundle: string, channel: string): string {
     worker.postMessage(e.data.data);
   });
 })();
-<\/script></body></html>`;
+</script></body></html>`;
 }
 
 export const IFRAME_SANDBOX = 'allow-scripts';
