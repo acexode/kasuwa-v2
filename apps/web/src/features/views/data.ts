@@ -1,7 +1,7 @@
 'use client';
 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import { api, getAccessToken, getTenant } from '@/lib/api';
 import type { Filter, ItemResponse, ListResponse, RecordRow } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
@@ -122,4 +122,3 @@ export function useRealtimeRecords(object: string) {
   }, [object, tenant, qc]);
 }
 
-export const useStableParams = <T,>(v: T): T => useMemo(() => v, [JSON.stringify(v)]); // eslint-disable-line react-hooks/exhaustive-deps

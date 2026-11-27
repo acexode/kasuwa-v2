@@ -37,7 +37,8 @@ export function CellEditor({ field, value, onCommit, onCancel }: { field: FieldM
   const commitText = () => {
     const r = fromEditText(field, text, value);
     if (!r.ok) return setError(true);
-    JSON.stringify(r.value) === JSON.stringify(value ?? null) ? onCancel() : onCommit(r.value);
+    if (JSON.stringify(r.value) === JSON.stringify(value ?? null)) onCancel();
+    else onCommit(r.value);
   };
   const key = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') { e.preventDefault(); commitText(); }
@@ -125,7 +126,8 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
   const allSelected = allIds.length > 0 && allIds.every((id) => selection.has(id));
   const toggle = useCallback((id: string, on: boolean) => {
     const next = new Set(selection);
-    on ? next.add(id) : next.delete(id);
+    if (on) next.add(id);
+    else next.delete(id);
     onSelectionChange(next);
   }, [selection, onSelectionChange]);
 
@@ -147,7 +149,7 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
         if (row.kind === 'group') {
           if (idx !== 0) return null;
           return (
-            <button type="button" className="flex items-center gap-1 font-medium" aria-expanded={!row.collapsed} onClick={() => setCollapsed((c) => { const n = new Set(c); n.has(row.key) ? n.delete(row.key) : n.add(row.key); return n; })}>
+            <button type="button" className="flex items-center gap-1 font-medium" aria-expanded={!row.collapsed} onClick={() => setCollapsed((c) => { const n = new Set(c); if (n.has(row.key)) n.delete(row.key); else n.add(row.key); return n; })}>
               {row.collapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
               {row.label} <span className="text-fg-muted">({row.count})</span>
             </button>

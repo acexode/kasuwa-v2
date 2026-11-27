@@ -75,7 +75,6 @@ export function ObjectIndexPage({ object }: { object: string }) {
   useEffect(() => {
     if (view && fields.length) setStateRaw(initialState(view, fields, urlFilter));
     setSelection(new Set());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view?.id, fields.length, JSON.stringify(view)]);
 
   const setState = useCallback((fn: (s: ViewState) => ViewState) => setStateRaw((s) => (s ? fn(s) : s)), []);
@@ -240,7 +239,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
           ) : view.type === 'LIST' ? (
             <ListView
               rows={rows} titleField={titleField} subFields={cols.map((c) => c.field).filter((f) => f.id !== titleField?.id)} selection={selection}
-              onToggle={(id, on) => setSelection((s) => { const n = new Set(s); on ? n.add(id) : n.delete(id); return n; })} onOpenRecord={open} onEndReached={onEnd}
+              onToggle={(id, on) => setSelection((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; })} onOpenRecord={open} onEndReached={onEnd}
             />
           ) : (
             <TableView
