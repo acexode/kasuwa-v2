@@ -13,7 +13,7 @@ import type { IsolationFixture } from './fixture';
 
 export type IsolationCase = {
   name: string;
-  method: 'get' | 'post' | 'patch' | 'delete';
+  method: 'get' | 'post' | 'put' | 'patch' | 'delete';
   path: (fx: IsolationFixture) => string;
   body?: (fx: IsolationFixture) => object;
   /** Collection endpoint: expect 200/4xx but never any victim id in the body. */
@@ -118,4 +118,18 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'S1 list members', method: 'get', path: () => '/members', list: true },
   { name: 'S1 list api keys', method: 'get', path: () => '/api-keys', list: true },
   { name: 'S1 security settings', method: 'get', path: () => '/security/settings', list: true },
+  // ---- W4-1: sales core (id routes resolve through the records service, so foreign and other-programme ids must 404)
+  { name: 'W4-1 list pipelines', method: 'get', path: () => '/sales/pipelines', list: true },
+  { name: 'W4-1 account hierarchy', method: 'get', path: (fx) => `/sales/accounts/${fx.victim.companyId}/hierarchy` },
+  { name: 'W4-1 account relationship map', method: 'get', path: (fx) => `/sales/accounts/${fx.victim.companyId}/relationship-map` },
+  { name: 'W4-1 account summary', method: 'get', path: (fx) => `/sales/accounts/${fx.victim.companyId}/summary` },
+  { name: 'W4-1 contact summary', method: 'get', path: (fx) => `/sales/contacts/${fx.victim.personId}/summary` },
+  { name: 'W4-1 opportunity guidance', method: 'get', path: (fx) => `/sales/opportunities/${fx.victim.opportunityId}/guidance` },
+  { name: 'W4-1 opportunity relationship map', method: 'get', path: (fx) => `/sales/opportunities/${fx.victim.opportunityId}/relationship-map` },
+  { name: 'W4-1 opportunity splits', method: 'get', path: (fx) => `/sales/opportunities/${fx.victim.opportunityId}/splits` },
+  { name: 'W4-1 replace splits', method: 'put', path: (fx) => `/sales/opportunities/${fx.victim.opportunityId}/splits`, body: (fx) => ({ splits: [{ memberId: fx.t2.memberId, percent: 100 }] }) },
+  { name: 'W4-1 pipeline board of unknown id', method: 'get', path: () => '/sales/pipelines/00000000-0000-4000-8000-000000000001/board' },
+  { name: 'W4-1 convert unknown lead', method: 'post', path: () => '/leads/00000000-0000-4000-8000-000000000001/convert', body: () => ({}) },
+  { name: 'W4-1 convert preview of unknown lead', method: 'get', path: () => '/leads/00000000-0000-4000-8000-000000000001/convert-preview' },
+  { name: 'W4-1 assign unknown lead', method: 'post', path: () => '/leads/00000000-0000-4000-8000-000000000001/assign' },
 ];
