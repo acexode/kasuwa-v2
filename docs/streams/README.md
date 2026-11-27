@@ -22,4 +22,4 @@ The goal is **Twenty feature parity** (`kasuwa-feature-spec.md`, every ✅/🔒/
 | S7 AI, usage and audit | K18, K23 (credits and limits), K24 | `ai/`, `mcp/`, `usage/`, `audit/`; web `ai/`, `settings/{ai,usage,audit}` |
 | S8 Apps platform | K21 (apps, SDK, CLI, marketplace), Zapier | `packages/sdk/`, `packages/cli/`, `apps/api/src/modules/apps/`; web `settings/apps/`, `marketplace/` |
 
-Wave 2 briefs are written by the orchestrator once wave 1 lands, so they can reference the real foundation APIs.
+Briefs: [S1](S1-security.md) · [S2](S2-views.md) · [S3](S3-data-model.md) · [S4](S4-record-page.md) · [S5](S5-workflows.md) · [S6](S6-email.md) · [S7](S7-ai.md) · [S8](S8-apps.md). Each brief gets a "Foundation APIs" note added once wave 1 merges.
