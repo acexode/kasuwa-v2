@@ -94,5 +94,10 @@
   "contextUsed": "Context used: {percent}% of this chat's memory",
   "thinking": "Thinking",
   "working": "Working",
-  "steps": "{count, plural, one {# step} other {# steps}}"
+  "steps": "{count, plural, one {# step} other {# steps}}",
+  "lookingLabel": "Looking at:",
+  "lookingValueView": "{object} · {name} ({count})",
+  "unsaved": "Nothing is saved yet",
+  "cancelAction": "Cancel",
+  "createTask": "Create task"
 }

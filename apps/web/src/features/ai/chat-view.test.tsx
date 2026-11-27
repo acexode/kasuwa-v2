@@ -49,7 +49,7 @@ describe('ChatView approvals', () => {
     const user = userEvent.setup();
     renderApp(<ChatView threadId="t1" />, { msgs: { ...messages, ai } });
     await screen.findByText('Update person p1');
-    await user.click(screen.getByRole('button', { name: 'Reject' }));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(streamSse).toHaveBeenCalledWith('/ai/approvals/a1/decision', expect.objectContaining({ body: { decision: 'reject' } })));
   });
 });

@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ai from '../../../messages/en/ai.json';
@@ -102,7 +102,7 @@ describe('context chip and suggestions', () => {
   it('drops the context from the request once the chip is removed', async () => {
     const user = userEvent.setup();
     render(<ChatView view={view} />);
-    await user.click(await screen.findByTestId('context-chip'));
+    await user.click(within(await screen.findByTestId('context-chip')).getByRole('button', { name: 'Stop using this context' }));
     expect(screen.queryByTestId('context-chip')).toBeNull();
     await user.type(screen.getByLabelText('Message'), 'hello{Enter}');
     await waitFor(() => expect(streamSse).toHaveBeenCalled());
@@ -124,7 +124,7 @@ describe('context chip and suggestions', () => {
 
   it('renders record-page suggestions and the record chip', async () => {
     render(<ChatView record={{ object: 'company', id: 'c1', label: 'Adebayo & Sons' }} />);
-    expect(await screen.findByText('Looking at: Adebayo & Sons')).toBeInTheDocument();
+    expect(await screen.findByTestId('record-chip')).toHaveTextContent('Looking at: Adebayo & Sons');
     expect(screen.getByRole('button', { name: 'Draft a WhatsApp follow-up' })).toBeInTheDocument();
   });
 });
