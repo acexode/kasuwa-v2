@@ -7,6 +7,7 @@ import { RecordsService } from '../../core/records/records.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 
 const PAGE = 200;
+const BOM = String.fromCharCode(0xfeff);
 
 /** RFC 4180 field. Objects and arrays are written as JSON. Leading `= + - @` are neutralised against spreadsheet injection. */
 export function csvCell(v: unknown): string {
@@ -56,7 +57,7 @@ export class ExportService {
         cursor = page.pageInfo.endCursor;
       }
       const file = `${o.apiName}.csv`;
-      files[file] = strToU8(`﻿${lines.join('\r\n')}\r\n`);
+      files[file] = strToU8(`${BOM}${lines.join('\r\n')}\r\n`);
       manifest.objects.push({
         apiName: o.apiName, label: o.labelPlural, file, rowCount: count,
         fields: fields.map((f) => ({ apiName: f.apiName, label: f.label, type: f.type })),

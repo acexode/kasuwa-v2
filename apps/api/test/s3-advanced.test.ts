@@ -185,7 +185,7 @@ describe('auto-number, reference data and export', () => {
     const nos = [];
     for (const id of ids) nos.push((await A.get(`/records/caseFile/${id}`)).body.data.caseNo);
     // earlier records in this tenant also get numbers when their queued events drain, so assert order not absolute values
-    const n = nos.map((x: string) => Number(x.slice(3)));
+    const n = nos.map((x: string) => Number(x.slice(3))) as [number, number, number];
     expect(nos.every((x: string) => /^CS-\d{4}$/.test(x))).toBe(true);
     expect(n[1]).toBe(n[0] + 1);
     expect(n[2]).toBe(n[1] + 1);

@@ -95,7 +95,7 @@ export class SearchService {
     const title = this.titleOf(o, rec.values, cfg.fields);
     const raw = cfg.fields.map((n) => flattenValue(rec.values[n])).filter(Boolean).join(' ');
     // The text parser keeps emails/urls as single tokens; add a split copy so prefixes of each part match.
-    const body = `${raw} ${raw.replace(/[@._+/\-]+/g, ' ')}`;
+    const body = `${raw} ${raw.replace(/[@._+/-]+/g, ' ')}`;
     await tx.execute(sql`insert into search_doc (tenant_id, programme_id, object, record_id, title, body)
       values (${tenantId}, ${rec.programmeId}, ${o.apiName}, ${id}, ${title}, ${body})
       on conflict (tenant_id, object, record_id) do update
