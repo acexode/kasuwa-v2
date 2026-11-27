@@ -17,24 +17,34 @@ export function SearchBox({ value, onChange }: { value: string; onChange: (v: st
   );
 }
 
-export function FieldsMenu({ fields, state, setState }: { fields: FieldMetadata[]; state: ViewState; setState: (fn: (s: ViewState) => ViewState) => void }) {
+type StateProps = { fields: FieldMetadata[]; state: ViewState; setState: (fn: (s: ViewState) => ViewState) => void };
+
+/** Show / hide / reorder the view's columns. Used by the toolbar popover and the "⋯" menu's fields dialog. */
+export function FieldsList({ fields, state, setState }: StateProps) {
   const t = useTranslations('views');
   const byId = new Map(gridFields(fields).map((f) => [f.id, f]));
   return (
+    <ul className="max-h-80 w-full min-w-64 overflow-auto" aria-label={t('fields')}>
+      {state.fields.filter((f) => byId.has(f.fieldId)).map((vf) => {
+        const f = byId.get(vf.fieldId)!;
+        return (
+          <li key={vf.fieldId} className="flex items-center gap-1 px-1 py-0.5">
+            <Checkbox aria-label={t('showField', { field: f.label })} checked={vf.isVisible} onCheckedChange={(c) => setState((s) => ({ ...s, fields: setFieldProp(s.fields, vf.fieldId, { isVisible: c === true }) }))} />
+            <span className="min-w-0 flex-1 truncate text-base">{f.label}</span>
+            <IconButton label={t('moveUp', { field: f.label })} size="sm" variant="ghost" onClick={() => setState((s) => ({ ...s, fields: moveField(s.fields, vf.fieldId, -1) }))} icon={<ChevronUp size={14} />} />
+            <IconButton label={t('moveDown', { field: f.label })} size="sm" variant="ghost" onClick={() => setState((s) => ({ ...s, fields: moveField(s.fields, vf.fieldId, 1) }))} icon={<ChevronDown size={14} />} />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function FieldsMenu(props: StateProps) {
+  const t = useTranslations('views');
+  return (
     <Popover trigger={<Button size="sm" variant="ghost" leftIcon={<Columns3 size={14} />}>{t('fields')}</Button>}>
-      <ul className="max-h-80 w-64 overflow-auto" aria-label={t('fields')}>
-        {state.fields.filter((f) => byId.has(f.fieldId)).map((vf) => {
-          const f = byId.get(vf.fieldId)!;
-          return (
-            <li key={vf.fieldId} className="flex items-center gap-1 px-1 py-0.5">
-              <Checkbox aria-label={t('showField', { field: f.label })} checked={vf.isVisible} onCheckedChange={(c) => setState((s) => ({ ...s, fields: setFieldProp(s.fields, vf.fieldId, { isVisible: c === true }) }))} />
-              <span className="min-w-0 flex-1 truncate text-base">{f.label}</span>
-              <IconButton label={t('moveUp', { field: f.label })} size="sm" variant="ghost" onClick={() => setState((s) => ({ ...s, fields: moveField(s.fields, vf.fieldId, -1) }))} icon={<ChevronUp size={14} />} />
-              <IconButton label={t('moveDown', { field: f.label })} size="sm" variant="ghost" onClick={() => setState((s) => ({ ...s, fields: moveField(s.fields, vf.fieldId, 1) }))} icon={<ChevronDown size={14} />} />
-            </li>
-          );
-        })}
-      </ul>
+      <div className="w-64"><FieldsList {...props} /></div>
     </Popover>
   );
 }

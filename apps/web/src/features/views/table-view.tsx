@@ -184,6 +184,7 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
       aria-label={ariaLabel}
       className="min-h-0 flex-1"
       columns={columns}
+      rowHeight={state.settings.compact ? 26 : 32}
       rows={items}
       getRowId={(i) => (i.kind === 'row' ? i.row.id : `g:${i.key}`)}
       columnWidths={widths}

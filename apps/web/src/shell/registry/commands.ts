@@ -35,6 +35,8 @@ export type Command = {
   shortcut?: string;
   /** Section heading in the menu ("Navigate", "Create"...). */
   group?: string;
+  /** Permission flag needed to run it; the menu hides the command without it. */
+  requires?: string;
   /** Hide the command when false. */
   when?: () => boolean;
   run: (ctx: CommandContext) => void | Promise<void> | CommandPage;

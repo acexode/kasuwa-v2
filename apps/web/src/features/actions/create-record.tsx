@@ -1,0 +1,100 @@
+'use client';
+
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { ChevronDown, Plus } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useRef, useState } from 'react';
+import { Button, DropdownMenu, IconButton, Input, Select } from '@kasuwa/ui';
+import { api, ApiError, getTenant } from '@/lib/api';
+import type { FieldMetadata, ItemResponse, RecordRow } from '@/lib/contracts';
+import { qk } from '@/lib/query-client';
+import { notify } from '@/shell/notify';
+import { openSidePanel } from '@/shell/registry/side-panels';
+import { titleValue } from './action-model';
+
+/** Create a record, refresh the lists and open the new record in the side panel. */
+export function useCreateRecord(object: string, opts: { open?: boolean } = {}) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (values: Record<string, unknown>) => (await api.post<ItemResponse<RecordRow>>(`/records/${object}`, values)).data,
+    onSuccess: (rec) => {
+      void qc.invalidateQueries({ queryKey: qk(getTenant(), 'records', object) });
+      if (opts.open !== false) openSidePanel('record', { object, id: rec.id, tenant: getTenant() });
+    },
+  });
+}
+
+export type CreateMode = 'inline' | 'form';
+
+/** "+ Create": primary action creates inline (new row / card), the caret offers the full form. */
+export function CreateButton({ label, onInline, onForm }: { label: string; onInline: () => void; onForm: () => void }) {
+  const t = useTranslations('actions');
+  return (
+    <div className="flex items-center">
+      <Button size="sm" variant="primary" leftIcon={<Plus size={14} />} className="rounded-r-none" onClick={onInline} title={t('createShortcut')}>
+        {t('create', { object: label })}
+      </Button>
+      <DropdownMenu
+        align="end"
+        trigger={<IconButton label={t('createOptions')} size="sm" variant="primary" className="rounded-l-none border-l border-primary-fg/30" icon={<ChevronDown size={14} />} />}
+        items={[{ label: t('createWithForm'), icon: <Plus size={14} aria-hidden />, onSelect: onForm }]}
+      />
+    </div>
+  );
+}
+
+export type InlineNewRowProps = {
+  object: string;
+  singular: string;
+  titleField: Pick<FieldMetadata, 'apiName' | 'type'> | undefined;
+  /** Kanban: choose the column the new card lands in. */
+  column?: { field: string; options: { value: string; label: string }[]; initial?: string };
+  onClose: () => void;
+  /** Validation failed (other required fields): hand over to the full form with what was typed. */
+  onNeedsForm: (defaults: Record<string, unknown>) => void;
+};
+
+/** A new row (table / list) or card (board) at the top of the grid, focused on the title. Enter creates, Esc cancels. */
+export function InlineNewRow({ object, singular, titleField, column, onClose, onNeedsForm }: InlineNewRowProps) {
+  const t = useTranslations('actions');
+  const [text, setText] = useState('');
+  const [col, setCol] = useState(column?.initial ?? column?.options[0]?.value);
+  const ref = useRef<HTMLInputElement>(null);
+  const create = useCreateRecord(object);
+  useEffect(() => ref.current?.focus(), []);
+
+  const submit = async () => {
+    const values: Record<string, unknown> = {};
+    if (titleField && text.trim()) values[titleField.apiName] = titleValue(titleField.type, text);
+    if (column && col) values[column.field] = col;
+    if (!text.trim()) return onNeedsForm(values);
+    try {
+      await create.mutateAsync(values);
+      onClose();
+    } catch (e) {
+      if (e instanceof ApiError && e.isValidation) onNeedsForm(values);
+      else notify.error(e);
+    }
+  };
+
+  return (
+    <div className="flex items-center gap-2 border-b border-border bg-surface-active/40 px-3 py-1.5" role="group" aria-label={t('newRow', { object: singular })} data-testid="inline-new-row">
+      <Input
+        ref={ref}
+        aria-label={t('newRowName', { object: singular })}
+        placeholder={t('newRowPlaceholder', { object: singular })}
+        className="h-8 max-w-sm flex-1"
+        value={text}
+        disabled={create.isPending}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') { e.preventDefault(); void submit(); }
+          else if (e.key === 'Escape') { e.preventDefault(); onClose(); }
+        }}
+      />
+      {column && <Select aria-label={t('column')} value={col} onValueChange={setCol} options={column.options} className="w-40" />}
+      <Button size="sm" variant="primary" disabled={create.isPending} onClick={() => void submit()}>{t('save')}</Button>
+      <Button size="sm" variant="ghost" onClick={onClose}>{t('cancel')}</Button>
+    </div>
+  );
+}

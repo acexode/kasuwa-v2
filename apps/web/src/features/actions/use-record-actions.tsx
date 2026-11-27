@@ -1,0 +1,130 @@
+'use client';
+
+import { useQueryClient } from '@tanstack/react-query';
+import { Download, GitMerge, Heart, PenLine, Play, RotateCcw, Trash2, UserCog, XCircle, type LucideIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useMemo, useState, type ReactNode } from 'react';
+import type { MenuItem } from '@kasuwa/ui';
+import { useFavourites } from '@/features/navigation/use-favourites';
+import { useBulk } from '@/features/views/data';
+import { api, getTenant } from '@/lib/api';
+import type { FieldMetadata, Filter } from '@/lib/contracts';
+import { qk } from '@/lib/query-client';
+import { useConfirm } from '@/shell/confirm';
+import { notify } from '@/shell/notify';
+import { useAccess } from './access';
+import { availableActions, type ActionId } from './action-model';
+import { AssignOwnerDialog, MergeDialog, WorkflowDialog } from './dialogs';
+
+export type ActionDef = { id: ActionId; label: string; icon: LucideIcon; danger?: boolean; run: () => void | Promise<void> };
+
+export type RecordActionsOptions = {
+  object: string;
+  ids: string[];
+  /** Total records the actions apply to (differs from ids.length for "all matching"). */
+  count?: number;
+  /** Server-side target for bulk delete when the selection is "all matching". */
+  target?: { ids?: string[]; filter?: Filter };
+  allMatching?: boolean;
+  trash?: boolean;
+  fields: FieldMetadata[];
+  labelOf?: (id: string) => string;
+  /** Called after an action succeeded (clear selection, leave the page...). */
+  onDone?: () => void;
+  onExport?: () => void;
+  onSetField?: () => void;
+};
+
+/** One definition of the record/selection actions, rendered by the action bar, the context menu and the header menu. */
+export function useRecordActions(o: RecordActionsOptions): { actions: ActionDef[]; dialogs: ReactNode; menuItems: MenuItem[] } {
+  const t = useTranslations('actions');
+  const confirm = useConfirm();
+  const qc = useQueryClient();
+  const bulk = useBulk(o.object);
+  const fav = useFavourites();
+  const { has, can } = useAccess();
+  const [dialog, setDialog] = useState<'merge' | 'workflow' | 'owner' | null>(null);
+  const count = o.count ?? o.ids.length;
+  const hasOwnerField = o.fields.some((f) => f.apiName === 'ownerId');
+
+  const ids = useMemo(
+    () => availableActions({ count, allMatching: o.allMatching, trash: o.trash, hasOwnerField, has, can: (a) => can(o.object, a) }),
+    [count, o.allMatching, o.trash, hasOwnerField, has, can, o.object],
+  );
+
+  const invalidate = () => qc.invalidateQueries({ queryKey: qk(getTenant(), 'records', o.object) });
+  const done = () => o.onDone?.();
+
+  const run: Record<ActionId, () => void | Promise<void>> = {
+    update: () => o.onSetField?.(),
+    export: () => o.onExport?.(),
+    assignOwner: () => setDialog('owner'),
+    merge: () => setDialog('merge'),
+    runWorkflow: () => setDialog('workflow'),
+    favourite: () => {
+      for (const id of o.ids) if (!fav.isFavourite(id)) fav.toggle({ object: o.object, recordId: id, label: o.labelOf?.(id) ?? id.slice(0, 8) });
+      notify.success(t('favourited', { count: o.ids.length }));
+    },
+    delete: async () => {
+      if (!(await confirm({ title: t('deleteTitle', { count }), description: t('deleteBody'), confirmLabel: t('delete'), danger: true }))) return;
+      try {
+        const r = await bulk.remove.mutateAsync(o.target ?? { ids: o.ids });
+        notify.success(t('deleted', { count: r.succeeded }));
+        done();
+      } catch (e) {
+        notify.error(e);
+      }
+    },
+    restore: async () => {
+      try {
+        const r = await bulk.restore.mutateAsync(o.ids);
+        notify.success(t('restored', { count: r.succeeded }));
+        done();
+      } catch (e) {
+        notify.error(e);
+      }
+    },
+    destroy: async () => {
+      if (!(await confirm({ title: t('destroyTitle', { count }), description: t('destroyBody'), confirmLabel: t('destroy'), danger: true }))) return;
+      const res = await Promise.allSettled(o.ids.map((id) => api.delete(`/records/${o.object}/${id}`, { query: { hard: true } })));
+      const failed = res.filter((r) => r.status === 'rejected').length;
+      await invalidate();
+      if (failed) notify.error(new Error(t('destroyFailed', { count: failed })));
+      else notify.success(t('destroyed', { count: o.ids.length }));
+      done();
+    },
+  };
+
+  const meta: Record<ActionId, { label: string; icon: LucideIcon; danger?: boolean }> = {
+    update: { label: t('update'), icon: PenLine },
+    assignOwner: { label: t('assignOwner'), icon: UserCog },
+    favourite: { label: t('addToFavourites'), icon: Heart },
+    merge: { label: t('merge'), icon: GitMerge },
+    runWorkflow: { label: t('runWorkflow'), icon: Play },
+    export: { label: t('export'), icon: Download },
+    delete: { label: t('delete'), icon: Trash2, danger: true },
+    restore: { label: t('restore'), icon: RotateCcw },
+    destroy: { label: t('destroy'), icon: XCircle, danger: true },
+  };
+
+  const actions = ids
+    .filter((id) => (id === 'update' ? !!o.onSetField : id === 'export' ? !!o.onExport : true))
+    .map<ActionDef>((id) => ({ id, ...meta[id], run: run[id] }));
+
+  const menuItems = actions.map<MenuItem>((a) => {
+    const I = a.icon;
+    return { label: a.label, icon: <I size={14} aria-hidden />, danger: a.danger, onSelect: () => void a.run() };
+  });
+
+  const close = (v: boolean) => {
+    if (!v) setDialog(null);
+  };
+  const dialogs = (
+    <>
+      <MergeDialog open={dialog === 'merge'} onOpenChange={close} object={o.object} ids={o.ids} onDone={done} />
+      <WorkflowDialog open={dialog === 'workflow'} onOpenChange={close} object={o.object} ids={o.ids} onDone={done} />
+      <AssignOwnerDialog open={dialog === 'owner'} onOpenChange={close} object={o.object} ids={o.ids} onDone={done} />
+    </>
+  );
+  return { actions, dialogs, menuItems };
+}

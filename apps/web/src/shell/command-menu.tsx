@@ -5,6 +5,9 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { cn, fuzzyBest, KbdShortcut, Modal } from '@kasuwa/ui';
+import { useAccess } from '@/features/actions/access';
+import { CommandCatalog } from '@/features/actions/command-catalog';
+import { flagFor } from '@/features/actions/command-flags';
 import { getTenant } from '@/lib/api';
 import { setCommandMenuOpen, useCommandMenuOpen } from './command-menu-state';
 import {
@@ -42,6 +45,7 @@ export function CommandMenu() {
   const commands = useCommandList();
   const scopes = useActiveScopes();
   const providers = useSearchProviders();
+  const { has } = useAccess();
   const [query, setQuery] = useState('');
   const [stack, setStack] = useState<CommandPage[]>([]);
   const [active, setActive] = useState(0);
@@ -92,11 +96,12 @@ export function CommandMenu() {
   useEffect(() => {
     const onRun = (e: Event) => {
       const cmd = getCommands().find((c) => c.id === (e as CustomEvent<string>).detail);
-      if (cmd) void execute(cmd.run);
+      const flag = cmd && flagFor(cmd);
+      if (cmd && (!flag || has(flag))) void execute(cmd.run);
     };
     window.addEventListener('kasuwa:run-command', onRun);
     return () => window.removeEventListener('kasuwa:run-command', onRun);
-  }, [execute]);
+  }, [execute, has]);
 
   // Nested page with a dynamic command source.
   useEffect(() => {
@@ -128,7 +133,14 @@ export function CommandMenu() {
   }, [query, providers, page]);
 
   const rows = useMemo<Row[]>(() => {
-    const base = page ? pageRows : commands.filter((c) => scopes.has(c.scope) && (c.when?.() ?? true)).map(fromCommand);
+    // Record / selection commands first (they are what the user is acting on), then the rest in registration order.
+    const rank = (c: Command) => (c.scope === 'selection' ? 0 : c.scope === 'record' ? 1 : 2);
+    const base = page
+      ? pageRows
+      : commands
+          .filter((c) => scopes.has(c.scope) && (c.when?.() ?? true) && (!flagFor(c) || has(flagFor(c)!)))
+          .sort((a, b) => rank(a) - rank(b))
+          .map(fromCommand);
     const dynamicPage = page && !Array.isArray(page.commands);
     if (!query.trim() || dynamicPage) return page ? base : [...base];
     const scored = base
@@ -140,7 +152,7 @@ export function CommandMenu() {
       .sort((a, b) => b.s - a.s)
       .map((x) => x.r);
     return [...scored, ...remote];
-  }, [page, pageRows, commands, scopes, query, remote]);
+  }, [page, pageRows, commands, scopes, query, remote, has]);
 
   useEffect(() => setActive(0), [query, page]);
   useEffect(() => {
@@ -159,6 +171,8 @@ export function CommandMenu() {
   const grouped = !query.trim() || !!page;
 
   return (
+    <>
+    <CommandCatalog />
     <Modal open={open} onOpenChange={(o) => (o ? setCommandMenuOpen(true) : close())} label={t('title')}>
       <div className="flex items-center gap-2 border-b border-border px-3">
         {page ? (
@@ -211,5 +225,6 @@ export function CommandMenu() {
         })}
       </ul>
     </Modal>
+    </>
   );
 }
