@@ -277,6 +277,29 @@ export class DedupService {
       r = await tx.execute(sql`update ${sql.raw(tbl)} set target_id = ${survivor}::uuid where target_object = ${o.apiName} and target_id = any(${m}::uuid[])`);
       bump(tbl, r.rowCount);
     }
+    // Favourites, shares, territories and segment membership follow the survivor; rows it already has are dropped.
+    const oid = (await rows<{ id: string }>(tx, sql`select id from object_metadata where api_name = ${o.apiName}`))[0]?.id;
+    if (oid) {
+      await tx.execute(sql`delete from favourite f where f.kind = 'RECORD' and f.object_id = ${oid} and f.record_id = any(${m}::uuid[])
+        and exists (select 1 from favourite y where y.kind = 'RECORD' and y.object_id = ${oid} and y.member_id = f.member_id and y.record_id = ${survivor}::uuid)`);
+      r = await tx.execute(sql`update favourite set record_id = ${survivor}::uuid where kind = 'RECORD' and object_id = ${oid} and record_id = any(${m}::uuid[])`);
+      bump('favourite', r.rowCount);
+      const sh = await tx.execute(sql`insert into record_share (tenant_id, object_id, record_id, grantee_type, grantee_id, access, reason, created_by)
+        select tenant_id, object_id, ${survivor}::uuid, grantee_type, grantee_id, access, reason, created_by from record_share where object_id = ${oid} and record_id = any(${m}::uuid[])
+        on conflict (object_id, record_id, grantee_type, grantee_id) do nothing`);
+      await tx.execute(sql`delete from record_share where object_id = ${oid} and record_id = any(${m}::uuid[])`);
+      bump('record_share', sh.rowCount);
+    }
+    const ta = await tx.execute(sql`insert into territory_assignment (tenant_id, model_id, territory_id, object, record_id, source)
+      select tenant_id, model_id, territory_id, object, ${survivor}::uuid, source from territory_assignment where object = ${o.apiName} and record_id = any(${m}::uuid[])
+      on conflict (model_id, object, record_id, territory_id) do nothing`);
+    await tx.execute(sql`delete from territory_assignment where object = ${o.apiName} and record_id = any(${m}::uuid[])`);
+    bump('territory_assignment', ta.rowCount);
+    const sm = await tx.execute(sql`insert into segment_member (tenant_id, segment_id, record_id, contactable, exclusion_reason)
+      select m2.tenant_id, m2.segment_id, ${survivor}::uuid, m2.contactable, m2.exclusion_reason from segment_member m2 join segment s on s.id = m2.segment_id
+      where s.object_type = ${o.apiName} and m2.record_id = any(${m}::uuid[]) on conflict (segment_id, record_id) do nothing`);
+    await tx.execute(sql`delete from segment_member m2 using segment s where s.id = m2.segment_id and s.object_type = ${o.apiName} and m2.record_id = any(${m}::uuid[])`);
+    bump('segment_member', sm.rowCount);
     return counts;
   }
 }

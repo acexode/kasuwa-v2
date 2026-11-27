@@ -1,10 +1,11 @@
-import { Injectable, OnModuleInit, UnprocessableEntityException } from '@nestjs/common';
+import { Injectable, OnModuleInit, Optional, UnprocessableEntityException } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { DbService, row, rows, toIso, type Tx } from '../../core/db/db.service';
 import { OutboxService } from '../../core/events/outbox.service';
 import { badRequest, conflict, notFound } from '../../core/http/problem';
 import { RecordsService, actorValue } from '../../core/records/records.service';
 import { MaintenanceService } from '../../core/maintenance/maintenance.service';
+import { StorageSweepService, type SweptFile } from '../files/storage-sweep.service';
 import { RecordWriteHookRegistry } from '../../core/records/write-hooks';
 import type { RequestContext } from '../../core/request-context/request-context';
 
@@ -36,11 +37,14 @@ export class LegalHoldService implements OnModuleInit {
     private readonly outbox: OutboxService,
     private readonly hooks: RecordWriteHookRegistry,
     private readonly maintenance: MaintenanceService,
+    @Optional() private readonly sweeper?: StorageSweepService,
   ) {}
 
   onModuleInit(): void {
     // The trash purge is a retention mechanism too: held records stay in the trash.
     this.maintenance.addPurgeGuard((tx, object, id, programmeId) => this.isHeld(tx, object, id, programmeId));
+    // The storage sweep must not delete a blob whose record is held, even after the attachment row is gone.
+    this.sweeper?.addHoldGuard((tx, file) => this.isFileHeld(tx, file));
     this.hooks.register({
       id: 'w49-legal-hold', objects: '*', ops: ['delete'], order: 5,
       run: async ({ ctx, object, id, before, tx }) => {
@@ -140,6 +144,16 @@ export class LegalHoldService implements OnModuleInit {
           ) order by placed_at limit 5`,
     );
     return r.map(toInfo);
+  }
+
+  /** A stored file is held when the record it hangs off (now or when it was detached) or its attachment is held. */
+  async isFileHeld(tx: Tx, file: SweptFile): Promise<boolean> {
+    if (file.originObject && file.originId && (await this.isHeld(tx, file.originObject, file.originId))) return true;
+    if (!file.attachmentId) return false;
+    const a = await row<{ target_object: string | null; target_id: string | null; programme_id: string | null }>(tx, sql`select target_object, target_id, programme_id from attachment where id = ${file.attachmentId}`);
+    if (!a) return false;
+    if (await this.isHeld(tx, 'attachment', file.attachmentId, a.programme_id)) return true;
+    return a.target_object && a.target_id ? this.isHeld(tx, a.target_object, a.target_id, a.programme_id) : false;
   }
 
   async isHeld(tx: Tx, object: string, id: string, programmeId: string | null = null): Promise<boolean> {
