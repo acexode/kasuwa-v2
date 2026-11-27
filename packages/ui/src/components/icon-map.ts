@@ -1,23 +1,31 @@
 import {
-  Activity, AlarmClock, Archive, AtSign, BarChart3, Bell, Bookmark, Briefcase, Building2, Calendar, Camera, CheckSquare, Clipboard,
-  Clock, Cloud, Coins, Contact, CreditCard, Database, File, FileText, Filter, Flag, Folder, Gift, Globe, Handshake, Heart, HelpCircle,
-  Home, Inbox, Key, Layers, LayoutDashboard, LifeBuoy, Link, List, Lock, Mail, Map, MapPin, Megaphone, MessageSquare, Package, Paperclip,
-  Phone, PieChart, Puzzle, Receipt, Rocket, Search, Settings, Shield, ShoppingCart, Star, StickyNote, Store, Tag, Target, Ticket, Truck,
-  User, Users, Wallet, Wrench, Zap, Workflow, type LucideIcon,
+  AlarmClock, AtSign, Bookmark, Camera, Clipboard, Cloud, Contact, Database, Flag, Folder, Gift, Handshake, Heart, Key, Layers,
+  LayoutDashboard, LifeBuoy, Map, Puzzle, Rocket, Shield, ShoppingCart, Tag, Target, Truck, Wallet, Wrench,
 } from 'lucide-react';
+import { KASUWA_ICONS, type IconComponent } from '../icons';
 
-/** Curated icon set addressable by name (object/nav icons in metadata are stored as these names). */
-export const ICON_MAP: Record<string, LucideIcon> = {
-  activity: Activity, alarm: AlarmClock, archive: Archive, 'at-sign': AtSign, chart: BarChart3, bell: Bell, bookmark: Bookmark,
-  briefcase: Briefcase, building: Building2, calendar: Calendar, camera: Camera, 'check-square': CheckSquare, clipboard: Clipboard,
-  clock: Clock, cloud: Cloud, coins: Coins, contact: Contact, 'credit-card': CreditCard, database: Database, file: File,
-  'file-text': FileText, filter: Filter, flag: Flag, folder: Folder, gift: Gift, globe: Globe, handshake: Handshake, heart: Heart,
-  help: HelpCircle, home: Home, inbox: Inbox, key: Key, layers: Layers, dashboard: LayoutDashboard, lifebuoy: LifeBuoy, link: Link,
-  list: List, lock: Lock, mail: Mail, map: Map, 'map-pin': MapPin, megaphone: Megaphone, message: MessageSquare, package: Package,
-  paperclip: Paperclip, phone: Phone, 'pie-chart': PieChart, puzzle: Puzzle, receipt: Receipt, rocket: Rocket, search: Search,
-  settings: Settings, shield: Shield, cart: ShoppingCart, star: Star, note: StickyNote, store: Store, tag: Tag, target: Target,
-  ticket: Ticket, truck: Truck, user: User, users: Users, wallet: Wallet, wrench: Wrench, zap: Zap, workflow: Workflow,
+const K = KASUWA_ICONS;
+
+/**
+ * Curated icon set addressable by name (object/nav icons in metadata are stored as these names).
+ * Every design icon is addressable by its own name. The legacy names below keep working and point at the design drawing
+ * that means the same thing. Names with no drawing in the designs yet stay on lucide (marked below).
+ */
+export const ICON_MAP: Record<string, IconComponent> = {
+  ...K,
+  // legacy names -> design icons
+  activity: K.realtime, archive: K.archive, chart: K['bar-chart'], bell: K.notifications, briefcase: K.briefcase, building: K.accounts,
+  calendar: K.calendar, 'check-square': K['add-task'], clock: K.clock, coins: K.currency, 'credit-card': K.card, file: K.file,
+  'file-text': K['file-text'], filter: K.filter, globe: K.webchat, help: K.help, home: K.home, inbox: K['my-work'], link: K.link,
+  list: K.list, lock: K.lock, mail: K.email, 'map-pin': K.territories, megaphone: K.broadcasts, message: K.sms, package: K.catalogue,
+  paperclip: K.attach, phone: K.call, 'pie-chart': K.segments, receipt: K.invoices, search: K.search, settings: K.settings, star: K.star,
+  note: K['log-activity'], store: K.store, ticket: K.tickets, user: K.person, users: K.contacts, zap: K.trigger, workflow: K.workflows,
+  // no design counterpart yet: lucide
+  alarm: AlarmClock, 'at-sign': AtSign, bookmark: Bookmark, camera: Camera, clipboard: Clipboard, cloud: Cloud, contact: Contact,
+  database: Database, flag: Flag, folder: Folder, gift: Gift, handshake: Handshake, heart: Heart, key: Key, layers: Layers,
+  dashboard: LayoutDashboard, lifebuoy: LifeBuoy, map: Map, puzzle: Puzzle, rocket: Rocket, shield: Shield, cart: ShoppingCart, tag: Tag,
+  target: Target, truck: Truck, wallet: Wallet, wrench: Wrench,
 };
 
 /** Unknown names fall back to a generic icon, so bad metadata never crashes the UI. */
-export const getIcon = (name?: string | null): LucideIcon => (name && ICON_MAP[name]) || File;
+export const getIcon = (name?: string | null): IconComponent => (name && ICON_MAP[name]) || K.file;
