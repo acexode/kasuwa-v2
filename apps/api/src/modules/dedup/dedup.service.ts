@@ -206,11 +206,11 @@ export class DedupService {
         ${JSON.stringify({ mergedIds: merged, changedFields: changed, relinked: moved })}::jsonb, ${objectApi}, ${input.survivorId})`);
     await tx.execute(sql`insert into outbox_event (id, tenant_id, type, object, record_id, payload, actor)
       values (gen_random_uuid(), ${ctx.tenantId}, 'record.updated', ${objectApi}, ${input.survivorId},
-        ${JSON.stringify({ changedFields: changed, merged })}::jsonb, ${JSON.stringify(actor)}::jsonb)`);
+        ${JSON.stringify({ before: survivor.values, after: { ...survivor.values, ...chosen }, changedFields: changed, programmeId: survivor.programmeId, merged })}::jsonb, ${JSON.stringify(actor)}::jsonb)`);
     for (const id of merged) {
       await tx.execute(sql`insert into outbox_event (id, tenant_id, type, object, record_id, payload, actor)
         values (gen_random_uuid(), ${ctx.tenantId}, 'record.deleted', ${objectApi}, ${id},
-          ${JSON.stringify({ mergedInto: input.survivorId })}::jsonb, ${JSON.stringify(actor)}::jsonb)`);
+          ${JSON.stringify({ record: others.get(id)!.values, programmeId: others.get(id)!.programmeId, mergedInto: input.survivorId })}::jsonb, ${JSON.stringify(actor)}::jsonb)`);
     }
     return { survivorId: input.survivorId, mergedIds: merged, changedFields: changed, relinked: moved };
   }
@@ -232,7 +232,7 @@ export class DedupService {
         const { values, sink } = makeSink();
         const tbl = owner.storage === 'generic' ? 'custom_record' : `"${owner.tableName}"`;
         let text: string;
-        if (owner.storage === 'table' && f.isSystem) {
+        if (!f.isCustom) {
           text = `UPDATE ${tbl} SET "${columnOf(f)}" = ${sink.param(survivor)}::uuid WHERE "${columnOf(f)}" = ANY(${sink.param(merged)}::uuid[])`;
         } else {
           const c = owner.storage === 'generic' ? 'data' : 'custom';

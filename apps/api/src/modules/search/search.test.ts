@@ -17,7 +17,7 @@ const c1 = randomUUID();
 beforeAll(async () => {
   f = await createTenant();
   await f.db.withTenantTx(f.ctx, async (tx) => {
-    [progA, progB] = await addProgrammes(tx, f.tenantId, ['A', 'B']);
+    [progA, progB] = (await addProgrammes(tx, f.tenantId, ['A', 'B'])) as [string, string];
     await addObject(tx, f.tenantId, { apiName: 'person', storage: 'table', table: 'person', system: true }, [
       { apiName: 'name', type: 'FULL_NAME', isSystem: true },
       { apiName: 'emails', type: 'EMAILS', isSystem: true },

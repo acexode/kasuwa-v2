@@ -43,6 +43,32 @@ export class FormulaService {
     return out;
   }
 
+  /**
+   * Current values of every formula field (query-time ones computed now, stored ones read back) for the given records.
+   * The foundation records API does not return FORMULA fields yet; clients use this until it does.
+   */
+  async valuesFor(tx: Tx, defs: ObjectDefs, object: ObjectDef, ids: string[]): Promise<Record<string, Record<string, unknown>>> {
+    const fields = object.fields.filter((f) => f.type === 'FORMULA' && f.isActive);
+    if (!fields.length || !ids.length) return {};
+    const { values, sink } = makeSink();
+    const cols: string[] = [];
+    for (const f of fields) {
+      const c = resolveColumn({ defs, object, alias: 't', sink }, [f.apiName]);
+      if (c) cols.push(`${c.sql} AS "${f.apiName}"`);
+    }
+    if (!cols.length) return {};
+    const src = rowSource(object);
+    const text = `SELECT t.id, ${cols.join(', ')} FROM ${src.from} t WHERE ${src.where('t', sink)} AND t.id = ANY(${sink.param(ids)}::uuid[])`;
+    const res = await rows<Record<string, unknown>>(tx, bindSql(text, values));
+    return Object.fromEntries(
+      res.map((r) => {
+        const { id, ...rest } = r;
+        for (const k of Object.keys(rest)) if (typeof rest[k] === 'string' && fields.find((f) => f.apiName === k)?.settings.resultType === 'number') rest[k] = Number(rest[k]);
+        return [id as string, rest];
+      }),
+    );
+  }
+
   /** Stored formulas ordered so that a formula runs after the stored formulas it reads. */
   storedFormulas(object: ObjectDef): FieldDef[] {
     const stored = object.fields.filter((f) => f.type === 'FORMULA' && f.isActive && f.settings.stored === true);
@@ -169,7 +195,7 @@ export class FormulaService {
   }
 
   private linkExpr(o: ObjectDef, rel: FieldDef, alias: string) {
-    return o.storage === 'table' && rel.isSystem
+    return !rel.isCustom
       ? `${alias}.${columnOf(rel)}`
       : `(${jsonContainer(o, alias)}->>'${rel.apiName}')::uuid`;
   }

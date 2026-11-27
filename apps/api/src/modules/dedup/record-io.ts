@@ -23,7 +23,7 @@ export async function readRecord(tx: Tx, o: ObjectDef, id: string): Promise<RawR
   const j = r.j;
   const values: Record<string, unknown> = {};
   for (const f of o.fields) {
-    if (o.storage === 'generic' || !f.isSystem) {
+    if (f.isCustom) {
       const c = (o.storage === 'generic' ? j.data : j.custom) as Record<string, unknown> | undefined;
       values[f.apiName] = c?.[f.apiName] ?? null;
     } else {
@@ -40,7 +40,7 @@ export async function writeFields(tx: Tx, o: ObjectDef, id: string, input: Recor
   for (const [k, v] of Object.entries(input)) {
     const f = o.field(k);
     if (!f || !copyable(f)) continue;
-    if (o.storage === 'table' && f.isSystem) sys[columnOf(f)] = v;
+    if (!f.isCustom) sys[columnOf(f)] = v;
     else custom[k] = v;
   }
   if (Object.keys(sys).length) {

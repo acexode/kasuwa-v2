@@ -8,6 +8,7 @@ export type FieldDef = {
   label: string;
   type: FieldType;
   isSystem: boolean;
+  isCustom: boolean;
   isActive: boolean;
   isNullable: boolean;
   isUnique: boolean;
@@ -39,7 +40,7 @@ type ObjRow = {
   duplicate_criteria: unknown; programme_scoped: boolean;
 };
 type FieldRow = {
-  id: string; object_id: string; api_name: string; label: string; type: FieldType; is_system: boolean; is_active: boolean;
+  id: string; object_id: string; api_name: string; label: string; type: FieldType; is_system: boolean; is_custom: boolean; is_active: boolean;
   is_nullable: boolean; is_unique: boolean; settings: Record<string, unknown>; options: FieldDef['options'];
   relation: FieldDef['relation']; position: number;
 };
@@ -52,7 +53,7 @@ export async function loadObjectDefs(tx: Tx): Promise<ObjectDefs> {
   );
   const fields = await rows<FieldRow>(
     tx,
-    sql`select id, object_id, api_name, label, type, is_system, is_active, is_nullable, is_unique, settings, options, relation, position
+    sql`select id, object_id, api_name, label, type, is_system, is_custom, is_active, is_nullable, is_unique, settings, options, relation, position
         from field_metadata order by position, api_name`,
   );
   const byApiName = new Map<string, ObjectDef>();
@@ -61,7 +62,7 @@ export async function loadObjectDefs(tx: Tx): Promise<ObjectDefs> {
     const fs: FieldDef[] = fields
       .filter((f) => f.object_id === o.id)
       .map((f) => ({
-        id: f.id, apiName: f.api_name, label: f.label, type: f.type, isSystem: f.is_system, isActive: f.is_active,
+        id: f.id, apiName: f.api_name, label: f.label, type: f.type, isSystem: f.is_system, isCustom: f.is_custom, isActive: f.is_active,
         isNullable: f.is_nullable, isUnique: f.is_unique, settings: f.settings ?? {}, options: f.options,
         relation: f.relation, position: f.position,
       }));

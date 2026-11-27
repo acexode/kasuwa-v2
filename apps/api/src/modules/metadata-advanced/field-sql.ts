@@ -93,7 +93,8 @@ export function resolveColumn(ctx: ColumnCtx, path: string[]): { sql: string; ty
   const field = fieldByPathHead(ctx.object, head!);
   if (!field || !field.isActive) return undefined;
   const container = jsonContainer(ctx.object, ctx.alias);
-  const onTable = ctx.object.storage === 'table' && field.isSystem;
+  // Standard columns (and a generic object's base columns) are real columns; custom fields live in json.
+  const onTable = !field.isCustom;
 
   if (field.type === 'RELATION' || field.type === 'MORPH_RELATION') {
     const idExpr = field.type === 'MORPH_RELATION'

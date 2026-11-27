@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { row, rows, type Tx } from '../../core/db/db.service';
 import type { RequestContext } from '../../core/request-context/request-context';
@@ -8,6 +8,7 @@ import { readRecord } from '../dedup/record-io';
 
 /** Which objects the caller may read; the HTTP layer supplies the real implementation (PermissionService). */
 export type SearchPermissions = { readableObjects(ctx: RequestContext, objects: string[]): Promise<string[]> };
+export const SEARCH_PERMISSIONS = 'SEARCH_PERMISSIONS';
 export const allowAll: SearchPermissions = { readableObjects: async (_c, o) => o };
 
 export type SearchHit = { object: string; id: string; title: string; snippet: string; score: number };
@@ -51,7 +52,10 @@ const searchable = (f: FieldDef) =>
 
 @Injectable()
 export class SearchService {
-  constructor(private readonly perms: SearchPermissions = allowAll) {}
+  private readonly perms: SearchPermissions;
+  constructor(@Optional() @Inject(SEARCH_PERMISSIONS) perms?: SearchPermissions) {
+    this.perms = perms ?? allowAll;
+  }
 
   async getFields(tx: Tx, o: ObjectDef): Promise<{ fields: string[]; isEnabled: boolean }> {
     const r = await row<{ fields: string[]; is_enabled: boolean }>(tx, sql`select fields, is_enabled from search_config where object_id = ${o.id}`);

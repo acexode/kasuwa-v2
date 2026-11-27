@@ -35,7 +35,7 @@ export function compileRollup(ctx: ColumnCtx, cfg: RollupConfig): { sql: string;
   const ca = 'ru';
   const cctx: ColumnCtx = { ...ctx, object: child, alias: ca, depth: (ctx.depth ?? 0) + 1, aliasSeq: { n: 10 } };
   const src = rowSource(child);
-  const link = child.storage === 'table' && rel.isSystem
+  const link = !rel.isCustom
     ? `${ca}.${columnOf(rel)}`
     : `(${jsonContainer(child, ca)}->>'${rel.apiName}')::uuid`;
   const parentId = `${ctx.alias}.id`;
