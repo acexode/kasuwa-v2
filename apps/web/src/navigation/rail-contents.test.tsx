@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { render } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { HelpIcon, ICON_MAP, getIcon } from '@kasuwa/ui';
 import '@/features';
 import { registerShellNav } from '@/shell/app-shell';
@@ -120,3 +121,38 @@ describe('rail labels', () => {
     }
   });
 });
+
+describe('rail icons look different at small sizes', () => {
+  // Distinct path data is not enough: two bar charts or two suns differ in code but not to the eye. Rasterise each icon
+  // and compare the ink: a high overlap (intersection over union) means a person would take them for the same icon.
+  const SIZE = 32;
+  const ink = async (Icon: ReturnType<typeof getIcon>) => {
+    const sharp = (await import('sharp')).default;
+    const svg = renderToStaticMarkup(<Icon size={SIZE} />).replace(/currentColor/g, '#000').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+    const { data } = await sharp(Buffer.from(svg), { density: 72 }).flatten({ background: '#fff' }).greyscale().raw().toBuffer({ resolveWithObject: true });
+    return Uint8Array.from(data, (v) => (v < 160 ? 1 : 0));
+  };
+  const overlap = (a: Uint8Array, b: Uint8Array) => {
+    let both = 0, either = 0;
+    for (let i = 0; i < a.length; i++) { const x = a[i] ?? 0, y = b[i] ?? 0; both += x & y; either += x | y; }
+    return both / either;
+  };
+
+  it('no two rail icons are near-identical', async () => {
+    const items = [...everyItem, { id: 'help', icon: HelpIcon } as NavItem];
+    const marks = await Promise.all(items.map((i) => ink(iconOf(i))));
+    const worst: string[] = [];
+    let max = 0;
+    for (let a = 0; a < items.length; a++) {
+      for (let b = a + 1; b < items.length; b++) {
+        const o = overlap(marks[a]!, marks[b]!);
+        max = Math.max(max, o);
+        if (o > MAX_OVERLAP) worst.push(`${items[a]!.id} ~ ${items[b]!.id}: ${o.toFixed(2)}`);
+      }
+    }
+    if (process.env.RAIL_OVERLAP_LOG) console.log('max overlap', max.toFixed(3));
+    expect(worst).toEqual([]);
+  });
+});
+
+const MAX_OVERLAP = 0.65;

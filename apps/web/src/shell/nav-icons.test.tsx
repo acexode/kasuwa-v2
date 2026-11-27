@@ -9,11 +9,11 @@ const NAV_PATHS: Record<string, string[]> = {
   "inbox": ["M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"], // conversations
   "sales.board": ["M4 6h16","M6 12h12","M9 18h6"], // pipeline
   "calls": ["M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"], // call
-  "qa": ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6"], // qa
+  "qa": ["M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM8 11l2 2 3.5-4","M20 20l-3.5-3.5"], // qa-inspect (Kasuwa extension; the circle-tick reads as Help at 16px)
   "quotes": ["M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h4"], // file-text
-  "gamification": ["M8 21V11M12 21V5M16 21v-7M4 21h16"], // leaderboard
+  "gamification": ["M9 11h6v10H9zM3 15h6v6H3zM15 17h6v4h-6z","M12 3l.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L9 5.2l2.1-.3z"], // podium (Kasuwa extension, so the Leaderboard is not another bar chart)
   "forecast": ["M3 17l6-6 4 4 8-8M14 7h7v7"], // forecast
-  "territories": ["M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4"], // territories
+  "territories": ["M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"], // territory-map (Kasuwa extension; the pin belongs to Check-ins)
   "invoices": ["M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"], // invoices
   "payments": ["M3 6h18v12H3zM3 10h18M7 15h3"], // payments
   "catalog": ["M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"], // catalogue
@@ -25,7 +25,7 @@ const NAV_PATHS: Record<string, string[]> = {
   "surveys": ["M9 11l3 3 8-8M20 12v7H4V5h11"], // surveys
   "wallboards": ["M3 4h18v13H3zM8 21h8M12 17v4"], // wallboard
   "service": ["M4 5h16v11H8l-4 4z","M9 10h6"], // tickets
-  "campaigns": ["M4 6h16M4 12h16M4 18h10"], // queues (the sitemap calls this page Queues)
+  "campaigns": ["M5 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z","M2 16a3 3 0 0 1 6 0M9 16a3 3 0 0 1 6 0M16 16a3 3 0 0 1 6 0","M4 20l3 2 3-2"], // queue-line (Kasuwa extension; the sitemap calls this page Queues)
   "marketing": ["M3 11v2a1 1 0 0 0 1 1h3l9 5V5L7 10H4a1 1 0 0 0-1 1zM19 9a3 3 0 0 1 0 6"], // broadcasts
   "calendar": ["M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"], // calendar
   "reports": ["M3 20h18","M6 16v-5","M11 16V6","M16 16v-8","M21 16v-3"], // reports

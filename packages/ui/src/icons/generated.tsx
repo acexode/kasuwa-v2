@@ -196,12 +196,20 @@ export const DashboardsIcon = createIcon("dashboards", {"viewBox":"0 0 24 24","s
 export const EventsIcon = createIcon("events", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"}],["path",{"d":"M12 12.5l1.2 2.3 2.3 1.2-2.3 1.2L12 19.5l-1.2-2.3-2.3-1.2 2.3-1.2z"}]]});
 export const CheckInIcon = createIcon("check-in", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM9 10l2 2 4-4"}]]});
 export const CompetitorsIcon = createIcon("competitors", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M4 4l11 11M13 17l4-4M15 15l4 4"}],["path",{"d":"M20 4 9 15M11 17l-4-4M9 15l-4 4"}]]});
-export const DealRegistrationIcon = createIcon("deal-registration", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M6 3h8l4 4v14H6zM14 3v4h4M9 14l2 2 4-4"}]]});
+export const DealRegistrationIcon = createIcon("deal-registration", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M8 21h8M7 17h10l-1-4a3 3 0 0 0-1.5-2 3.5 3.5 0 1 0-3 0A3 3 0 0 0 8 13z"}]]});
 export const MdfRequestsIcon = createIcon("mdf-requests", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 6a1 1 0 0 1 1-1h13v3M3 6v12a2 2 0 0 0 2 2h15V8H4a1 1 0 0 1-1-1M16 14h.01"}]]});
 export const PartnersIcon = createIcon("partners", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M9 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM15 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"}]]});
 export const PurchaseOrdersIcon = createIcon("purchase-orders", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 6h11v10H3zM14 9h4l3 3v4h-7"}],["path",{"d":"M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"}]]});
-export const SalesOrdersIcon = createIcon("sales-orders", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M9 3h6v4H9zM9 5H6v16h12V5h-3M9 12h6M9 16h4"}]]});
+export const SalesOrdersIcon = createIcon("sales-orders", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 4h3l2 11h10l2-8H7"}],["path",{"d":"M9.5 19.5h.01M17.5 19.5h.01"}]]});
 export const SubscriptionsIcon = createIcon("subscriptions", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M17 3l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 21l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"}]]});
+export const QueueLineIcon = createIcon("queue-line", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M5 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"}],["path",{"d":"M2 16a3 3 0 0 1 6 0M9 16a3 3 0 0 1 6 0M16 16a3 3 0 0 1 6 0"}],["path",{"d":"M4 20l3 2 3-2"}]]});
+export const PodiumIcon = createIcon("podium", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M9 11h6v10H9zM3 15h6v6H3zM15 17h6v4h-6z"}],["path",{"d":"M12 3l.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L9 5.2l2.1-.3z"}]]});
+export const AttributionNodesIcon = createIcon("attribution-nodes", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 5l8 7M3 12h8M3 19l8-7"}],["path",{"d":"M15 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"}],["path",{"d":"M18 12h3"}]]});
+export const SettingsGearIcon = createIcon("settings-gear", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M10.19 5.24L10.51 2.62L13.49 2.62L13.81 5.24L15.5 5.94L17.58 4.31L19.69 6.42L18.06 8.5L18.76 10.19L21.38 10.51L21.38 13.49L18.76 13.81L18.06 15.5L19.69 17.58L17.58 19.69L15.5 18.06L13.81 18.76L13.49 21.38L10.51 21.38L10.19 18.76L8.5 18.06L6.42 19.69L4.31 17.58L5.94 15.5L5.24 13.81L2.62 13.49L2.62 10.51L5.24 10.19L5.94 8.5L4.31 6.42L6.42 4.31L8.5 5.94z"}],["path",{"d":"M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"}]]});
+export const ScriptDocIcon = createIcon("script-doc", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M14 3H6v18h5M14 3l4 4v3M14 3v4h4M9 8h2"}],["path",{"d":"M13 13h8v5.5h-3l-2 2.5v-2.5h-3z"}]]});
+export const TerritoryMapIcon = createIcon("territory-map", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"}]]});
+export const BlueprintFlowIcon = createIcon("blueprint-flow", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 6l5 6-5 6M10 6l5 6-5 6M17 6l4 6-4 6"}]]});
+export const QaInspectIcon = createIcon("qa-inspect", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM8 11l2 2 3.5-4"}],["path",{"d":"M20 20l-3.5-3.5"}]]});
 
 /** Every design icon by its kebab-case name. */
 export const KASUWA_ICONS = {
@@ -406,6 +414,14 @@ export const KASUWA_ICONS = {
   "purchase-orders": PurchaseOrdersIcon,
   "sales-orders": SalesOrdersIcon,
   "subscriptions": SubscriptionsIcon,
+  "queue-line": QueueLineIcon,
+  "podium": PodiumIcon,
+  "attribution-nodes": AttributionNodesIcon,
+  "settings-gear": SettingsGearIcon,
+  "script-doc": ScriptDocIcon,
+  "territory-map": TerritoryMapIcon,
+  "blueprint-flow": BlueprintFlowIcon,
+  "qa-inspect": QaInspectIcon,
 } as const;
 
 export type KasuwaIconName = keyof typeof KASUWA_ICONS;

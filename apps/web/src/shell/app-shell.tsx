@@ -41,7 +41,7 @@ export function registerShellNav() {
   defaultsRegistered = true;
   registerNavItem({ id: 'home', labelKey: 'nav.home', icon: 'today', href: (t) => `/${t}`, section: 'main', order: 0, match: 'exact', mobile: true });
   registerNavItem({ id: 'my-work', labelKey: 'nav.myWork', icon: MyWorkIcon, href: (t) => `/${t}/tasks`, section: 'main', order: 10, mobile: true });
-  registerNavItem({ id: 'settings', labelKey: 'nav.settings', icon: 'settings', href: (t) => `/${t}/settings`, section: 'workspace', order: 100 });
+  registerNavItem({ id: 'settings', labelKey: 'nav.settings', icon: 'settings-gear', href: (t) => `/${t}/settings`, section: 'workspace', order: 100 });
 }
 
 // Fallback so the sidebar is useful before/without the metadata API.
