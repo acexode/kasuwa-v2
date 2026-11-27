@@ -124,7 +124,7 @@ export async function* runLoop(p: LoopParams): AsyncGenerator<ChatEvent, LoopEnd
     const visible = p.registry.visible(p.ctx, p.allow);
     // Large tool sets are exposed lazily: the core read tools plus whatever the model discovered.
     const lazy = visible.length > LAZY_THRESHOLD;
-    const core = new Set(['search_tools', 'search_records', 'get_record', 'list_objects', 'read_view', 'read_records', 'suggest_filter', 'bulk_update_records', 'ask_question', 'list_skills', 'load_skill']);
+    const core = new Set(['search_tools', 'search_records', 'get_record', 'list_objects', 'read_view', 'suggest_filter', 'bulk_update_records', 'ask_question', 'list_skills', 'load_skill']);
     const offered = lazy ? visible.filter((t) => core.has(t.name) || loaded.has(t.name)) : visible;
 
     const messages = await p.transcript.messages();

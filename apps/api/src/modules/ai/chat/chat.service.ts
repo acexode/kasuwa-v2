@@ -139,7 +139,7 @@ export class ChatService {
       lines.push(`The user is looking at the ${v.object} view "${v.name ?? 'unnamed'}"${v.count != null ? ` showing ${v.count} records` : ''}. View filter: ${JSON.stringify(v.filter ?? {})}. Sort: ${JSON.stringify(v.sort ?? [])}.${v.search ? ` Search box: "${v.search}".` : ''} Use read_view to list its records, and suggest_filter to propose a new filter for it.`);
     }
     if (c.selection?.ids.length && (await readable(c.selection.object))) {
-      lines.push(`The user selected ${c.selection.ids.length} ${c.selection.object} records. Ids: ${c.selection.ids.join(',')}. Use read_records to read them and bulk_update_records to change them (the user approves first).`);
+      lines.push(`The user selected ${c.selection.ids.length} ${c.selection.object} records. Ids: ${c.selection.ids.join(',')}. Read them with search_records (filter {"id":{"in":[...]}}) and change them with bulk_update_records to change them (the user approves first).`);
     }
     return lines.length ? lines.join('\n') : null;
   }

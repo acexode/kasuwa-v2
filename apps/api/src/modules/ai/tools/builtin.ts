@@ -98,23 +98,6 @@ export function registerBuiltinTools(reg: ToolRegistry, d: BuiltinDeps): void {
   });
 
   reg.register({
-    name: 'read_records',
-    description: 'Read several records of one object by id (up to 50). Use it for the rows the user selected.',
-    schema: z.object({ object: ObjectName, ids: z.array(z.string().uuid()).min(1).max(50) }),
-    kind: 'read',
-    flag: AI,
-    async execute({ object, ids }, { ctx }) {
-      await d.permissions?.assertObject(ctx, object, 'read');
-      const out: unknown[] = [];
-      for (const id of ids) {
-        const rec = await d.records.get(ctx, object, id);
-        if (rec) out.push(rec);
-      }
-      return mask(ctx, object, out);
-    },
-  });
-
-  reg.register({
     name: 'suggest_filter',
     description:
       'Propose a filter for the view the user is looking at. Nothing is changed until the user presses Apply. Use the filter DSL: {"field":{"op":value}}, combined with and / or / not. Ops: eq, neq, gt, gte, lt, lte, in, nin, contains, notContains, startsWith, isEmpty, isNotEmpty, between, relative.',

@@ -55,7 +55,7 @@ export const LOCKED_TOOLS = new Set(['search_tools', 'ask_question', 'request_fo
 const DISABLED_TTL_MS = 5_000;
 
 /** Above this many visible tools the chat switches to a lazy catalogue (search, then load). */
-export const LAZY_THRESHOLD = 30;
+export const LAZY_THRESHOLD = 40;
 
 @Injectable()
 export class ToolRegistry {
