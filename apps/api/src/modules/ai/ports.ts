@@ -31,7 +31,7 @@ export type PermissionPort = {
 
 export type ViewsPort = { createView(ctx: RequestContext, args: { object: string; name: string; filter?: unknown; sort?: unknown; fields?: string[] }): Promise<{ id: string }> };
 export type WorkflowPort = { run(ctx: RequestContext, args: { workflowId: string; input?: Record<string, unknown> }): Promise<{ runId: string }> };
-export type WebSearchPort = { search(query: string, limit: number): Promise<Array<{ title: string; url: string; snippet: string }>> };
+export type WebSearchPort = { search(query: string, limit: number, ctx?: RequestContext): Promise<Array<{ title: string; url: string; snippet: string }>> };
 
 export const RECORD_GATEWAY = Symbol('S7_RECORD_GATEWAY');
 export const PERMISSION_PORT = Symbol('S7_PERMISSION_PORT');
