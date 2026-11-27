@@ -13,7 +13,7 @@ export type IsolationFixture = {
   clients: { t1Admin: Client; t2Admin: Client; t1P2Member: Client };
   tokens: { t2Admin: string; t1P2Member: string };
   /** Victim data: tenant T1, programme P1. */
-  victim: { companyId: string; personId: string; opportunityId: string; noteId: string; customId: string; objectId: string; fieldId: string };
+  victim: { companyId: string; personId: string; opportunityId: string; noteId: string; customId: string; objectId: string; fieldId: string; callId: string; treeId: string; scriptId: string; scorecardId: string; evaluationId: string; wallboardId: string };
   /** Every victim record/metadata id, to detect leaks in list responses. */
   victimIds: string[];
 };
@@ -48,8 +48,18 @@ export async function buildFixture(app: NestExpressApplication): Promise<Isolati
   const others = [await seed(a1, t1p2, 'T1P2'), await seed(a2, t2.programmeId, 'T2P1'), await seed(a2, t2p2, 'T2P2')];
   void others;
 
-  const victim = { ...v, objectId: obj.body.data.id as string, fieldId };
-  const victimIds = [...Object.values(v), victim.objectId, fieldId];
+  // W4-6 contact-centre victim data (tenant T1, programme P1).
+  const call = await a1.post('/records/call', { direction: 'INBOUND', status: 'ENDED', fromNumber: '+2348031110000', personId: v.personId, programmeId: t1.programmeId });
+  const tree = await a1.post('/dispositions/trees', { name: 'Victim tree', programmeId: t1.programmeId });
+  const script = await a1.post('/scripts', { name: 'Victim script', programmeId: t1.programmeId });
+  const card = await a1.post('/qa/scorecards', { name: 'Victim card', programmeId: t1.programmeId, sections: [{ id: 's1', title: 'S', questions: [{ id: 'q1', text: 'Greeted?' }] }] });
+  const board = await a1.post('/wallboards', { name: 'Victim board', programmeId: t1.programmeId });
+  for (const r of [call, tree, script, card, board]) if (r.status !== 201) throw new Error(`fixture W4-6 seed failed: ${r.status} ${JSON.stringify(r.body)}`);
+  const evaluation = await a1.post('/qa/evaluations', { callId: call.body.data.id, scorecardId: card.body.data.id });
+  if (evaluation.status !== 201) throw new Error(`fixture W4-6 evaluation failed: ${JSON.stringify(evaluation.body)}`);
+  const cc = { callId: call.body.data.id as string, treeId: tree.body.data.id as string, scriptId: script.body.data.id as string, scorecardId: card.body.data.id as string, evaluationId: evaluation.body.data.id as string, wallboardId: board.body.data.id as string };
+  const victim = { ...v, objectId: obj.body.data.id as string, fieldId, ...cc };
+  const victimIds = [...Object.values(v), victim.objectId, fieldId, ...Object.values(cc)];
   return {
     t1, t2, t1p2, t2p2,
     clients: { t1Admin: a1, t2Admin: a2, t1P2Member: api(app, p2Member.token, t1.slug) },
