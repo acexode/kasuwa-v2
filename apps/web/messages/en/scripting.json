@@ -1,0 +1,66 @@
+{
+  "title": "Call scripts",
+  "name": "Script name",
+  "campaign": "Campaign (optional)",
+  "create": "Create script",
+  "published": "{count, plural, one {# live version} other {# live versions}}",
+  "drafts": "{count, plural, one {# draft} other {# drafts}}",
+  "empty": "No scripts yet.",
+  "runner": {
+    "loading": "Loading script…",
+    "none": "No script is published for this call.",
+    "done": "Script complete.",
+    "mustRead": "Read this out to the customer",
+    "choose": "Choose",
+    "acknowledge": "I have read this statement to the customer",
+    "next": "Continue"
+  },
+  "builder": {
+    "type": {
+      "say": "Say",
+      "question": "Question",
+      "branch": "Branch",
+      "form": "Form",
+      "compliance": "Compliance statement",
+      "end": "End"
+    },
+    "remove": "Remove",
+    "text": "Text",
+    "textHint": "What the agent says. Use {{contact.firstName}} for record values.",
+    "variable": "Variable name",
+    "answerType": "Answer type",
+    "answer": {
+      "text": "Free text",
+      "choice": "Choice",
+      "yesno": "Yes or no"
+    },
+    "required": "Required",
+    "options": "Options",
+    "optionsHint": "Comma separated",
+    "branchVariable": "Variable to test (e.g. interested)",
+    "cases": "Cases",
+    "casesHint": "One per line: equals:yes=>nodeId",
+    "default": "Otherwise go to",
+    "formTitle": "Form title",
+    "fields": "Fields",
+    "fieldsHint": "One per line: person.city|City|required",
+    "next": "Next step",
+    "start": "Starts at",
+    "variant": "Variant",
+    "weight": "Traffic share",
+    "addType": "Step type",
+    "addNode": "Add step",
+    "saveDraft": "Save draft",
+    "publish": "Publish",
+    "saved": "Draft saved.",
+    "published": "Script published.",
+    "versions": "Versions",
+    "status": {
+      "DRAFT": "Draft",
+      "PUBLISHED": "Live",
+      "ARCHIVED": "Archived"
+    },
+    "stats": "Results by variant",
+    "statLine": "{started} started, {completed} finished ({rate}%)"
+  }
+}

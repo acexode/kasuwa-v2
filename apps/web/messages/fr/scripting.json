@@ -1,0 +1,66 @@
+{
+  "title": "Scripts d'appel",
+  "name": "Nom du script",
+  "campaign": "Campagne (facultatif)",
+  "create": "Créer le script",
+  "published": "{count, plural, one {# version publiée} other {# versions publiées}}",
+  "drafts": "{count, plural, one {# brouillon} other {# brouillons}}",
+  "empty": "Aucun script pour le moment.",
+  "runner": {
+    "loading": "Chargement du script…",
+    "none": "Aucun script publié pour cet appel.",
+    "done": "Script terminé.",
+    "mustRead": "À lire au client",
+    "choose": "Choisir",
+    "acknowledge": "J'ai lu cette déclaration au client",
+    "next": "Continuer"
+  },
+  "builder": {
+    "type": {
+      "say": "Dire",
+      "question": "Question",
+      "branch": "Embranchement",
+      "form": "Formulaire",
+      "compliance": "Déclaration de conformité",
+      "end": "Fin"
+    },
+    "remove": "Retirer",
+    "text": "Texte",
+    "textHint": "Ce que dit l'agent. Utilisez {{contact.firstName}} pour les valeurs de la fiche.",
+    "variable": "Nom de la variable",
+    "answerType": "Type de réponse",
+    "answer": {
+      "text": "Texte libre",
+      "choice": "Choix",
+      "yesno": "Oui ou non"
+    },
+    "required": "Obligatoire",
+    "options": "Options",
+    "optionsHint": "Séparées par des virgules",
+    "branchVariable": "Variable à tester (ex. interested)",
+    "cases": "Cas",
+    "casesHint": "Un par ligne : equals:yes=>nodeId",
+    "default": "Sinon aller à",
+    "formTitle": "Titre du formulaire",
+    "fields": "Champs",
+    "fieldsHint": "Un par ligne : person.city|Ville|required",
+    "next": "Étape suivante",
+    "start": "Commence à",
+    "variant": "Variante",
+    "weight": "Part du trafic",
+    "addType": "Type d'étape",
+    "addNode": "Ajouter une étape",
+    "saveDraft": "Enregistrer le brouillon",
+    "publish": "Publier",
+    "saved": "Brouillon enregistré.",
+    "published": "Script publié.",
+    "versions": "Versions",
+    "status": {
+      "DRAFT": "Brouillon",
+      "PUBLISHED": "Publié",
+      "ARCHIVED": "Archivé"
+    },
+    "stats": "Résultats par variante",
+    "statLine": "{started} démarrés, {completed} terminés ({rate} %)"
+  }
+}
