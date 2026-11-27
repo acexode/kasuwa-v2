@@ -4,11 +4,13 @@ import { FieldTypeSchema } from '../metadata/field-type';
 /** Every manifest item carries a stable universalId so re-applies update in place and removals can be pruned. */
 const universalId = z.string().uuid();
 const apiName = z.string().regex(/^[a-z][a-zA-Z0-9_]{0,62}$/, 'api names start with a lowercase letter');
+/** Matches the metadata engine: camelCase letters and digits only. */
+const metaName = z.string().regex(/^[a-z][a-zA-Z0-9]{0,62}$/, 'use camelCase letters and digits, starting with a letter');
 const semver = z.string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/);
 
 export const ManifestObjectFieldSchema = z.object({
   universalId,
-  apiName,
+  apiName: metaName,
   label: z.string().min(1),
   description: z.string().optional(),
   icon: z.string().optional(),
@@ -25,12 +27,12 @@ export type ManifestObjectField = z.infer<typeof ManifestObjectFieldSchema>;
 
 export const ManifestObjectSchema = z.object({
   universalId,
-  apiName,
+  apiName: metaName,
   labelSingular: z.string().min(1),
   labelPlural: z.string().min(1),
   description: z.string().optional(),
   icon: z.string().optional(),
-  labelIdentifierField: apiName.optional(),
+  labelIdentifierField: metaName.optional(),
   fields: z.array(ManifestObjectFieldSchema).default([]),
 });
 export type ManifestObject = z.infer<typeof ManifestObjectSchema>;

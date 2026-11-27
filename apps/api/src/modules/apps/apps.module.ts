@@ -11,7 +11,8 @@ import { TriggerService } from './trigger.service';
 import { MarketplaceService } from './marketplace/marketplace.service';
 import { FUNCTION_RUNTIME } from './runtime/function-runtime';
 import { IsolatedVmRuntime } from './runtime/isolated-vm-runtime';
-import { SqlBillingPort, SqlTimelinePort, UnwiredAiPort, UnwiredMessagingPort, UnwiredRecordsPort } from './defaults';
+import { CoreRecordsPort, AppEventSubscriber } from './core-ports';
+import { SqlBillingPort, SqlTimelinePort, UnwiredAiPort, UnwiredMessagingPort } from './defaults';
 import { APPS_AI_PORT, APPS_BILLING_PORT, APPS_MESSAGING_PORT, APPS_RECORDS_PORT, APPS_TIMELINE_PORT } from './ports';
 
 /** Background loops: per-minute cron triggers and the hourly marketplace sync. Off unless APPS_SCHEDULER=true. */
@@ -46,7 +47,8 @@ export class AppsScheduler implements OnModuleInit, OnApplicationShutdown {
     InlineAppJobQueue,
     { provide: APPS_JOB_QUEUE, useExisting: InlineAppJobQueue },
     { provide: FUNCTION_RUNTIME, useClass: IsolatedVmRuntime },
-    { provide: APPS_RECORDS_PORT, useClass: UnwiredRecordsPort },
+    { provide: APPS_RECORDS_PORT, useClass: CoreRecordsPort },
+    AppEventSubscriber,
     { provide: APPS_AI_PORT, useClass: UnwiredAiPort },
     { provide: APPS_MESSAGING_PORT, useClass: UnwiredMessagingPort },
     { provide: APPS_TIMELINE_PORT, useClass: SqlTimelinePort },

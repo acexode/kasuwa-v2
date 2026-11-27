@@ -42,7 +42,8 @@ export class FunctionService {
       memberId: null,
       roleIds: inst.role_id ? [inst.role_id] : [],
       permissionFlags: new Set(flags.map((f) => f.flag)),
-      actor: { type: 'system', id: inst.id },
+      // api_key, not system: system actors bypass object permissions. An 'app' actor type is requested for the shared contract.
+      actor: { type: 'api_key', id: inst.id },
     };
   }
 

@@ -1,6 +1,7 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
-import { ALL_PERMISSION_FLAGS } from '@kasuwa/shared';
+import { ALL_PERMISSION_FLAGS, optionsSchemaFor, parseFieldSettings, uuidv5, uuidv7, type FieldType } from '@kasuwa/shared';
+import { BASE_FIELDS } from '../../../core/metadata/standard-objects';
 import { diffManifests, type AppManifest, type ManifestChange, type ManifestDiff } from '@kasuwa/shared/app-manifest';
 import { row, rows, type Tx } from '../../../core/db/db.service';
 import type { RequestContext } from '../../../core/request-context/request-context';
@@ -95,16 +96,33 @@ export class ManifestSyncService {
     }
     if (!o) return undefined;
     const apiName = String(o.apiName);
+    const labelField = (o.labelIdentifierField as string | undefined) ?? 'name';
     const clash = await row<{ universal_id: string }>(tx, sql`select universal_id from object_metadata where tenant_id = ${t} and api_name = ${apiName} and universal_id <> ${change.universalId}`);
     if (clash) throw new AppsError('object_conflict', `An object named "${apiName}" already exists and is not owned by this app`, 409);
-    const res = await row<{ id: string }>(tx, sql`insert into object_metadata
-      (tenant_id, universal_id, api_name, label_singular, label_plural, description, icon, is_custom, is_system, storage, table_name, label_identifier_field)
-      values (${t}, ${change.universalId}, ${apiName}, ${String(o.labelSingular)}, ${String(o.labelPlural)}, ${(o.description as string) ?? null}, ${(o.icon as string) ?? null}, true, false, 'generic', 'custom_record', ${(o.labelIdentifierField as string) ?? null})
+    const res = await row<{ id: string; inserted: boolean }>(tx, sql`insert into object_metadata
+      (id, tenant_id, universal_id, api_name, label_singular, label_plural, description, icon, is_custom, is_system, storage, table_name, label_identifier_field)
+      values (${uuidv7()}, ${t}, ${change.universalId}, ${apiName}, ${String(o.labelSingular)}, ${String(o.labelPlural)}, ${(o.description as string) ?? null}, ${(o.icon as string) ?? null}, true, false, 'generic', 'custom_record', ${labelField})
       on conflict (tenant_id, universal_id) do update set api_name = excluded.api_name, label_singular = excluded.label_singular, label_plural = excluded.label_plural,
         description = excluded.description, icon = excluded.icon, label_identifier_field = excluded.label_identifier_field, updated_at = now()
-      returning id`);
+      returning id, (xmax = 0) as inserted`);
+    if (res?.inserted) {
+      // Same shape the metadata engine gives any custom object: system base fields, plus a name field unless the app names its own label field.
+      let position = 0;
+      for (const f of BASE_FIELDS) {
+        await this.insertPlainField(tx, t, res.id, { apiName: f.apiName, label: f.label, type: f.type, isNullable: f.isNullable ?? true, isSystem: true }, uuidv5(`app-base:${change.universalId}:${f.apiName}`), ++position);
+      }
+      if (!o.labelIdentifierField) {
+        await this.insertPlainField(tx, t, res.id, { apiName: 'name', label: 'Name', type: 'TEXT', isNullable: false, isSystem: false, defaultValue: '' }, uuidv5(`app-name:${change.universalId}`), ++position);
+      }
+    }
     void next;
     return res?.id;
+  }
+
+  private async insertPlainField(tx: Tx, tenantId: string, objectId: string, f: { apiName: string; label: string; type: string; isNullable: boolean; isSystem: boolean; defaultValue?: unknown }, universalId: string, position: number): Promise<void> {
+    await tx.execute(sql`insert into field_metadata (id, tenant_id, object_id, universal_id, api_name, label, type, is_system, is_custom, is_nullable, default_value, position)
+      values (${uuidv7()}, ${tenantId}, ${objectId}, ${universalId}, ${f.apiName}, ${f.label}, ${f.type}, ${f.isSystem}, ${!f.isSystem}, ${f.isNullable},
+        ${f.defaultValue === undefined ? null : JSON.stringify(f.defaultValue)}::jsonb, ${position}) on conflict (object_id, api_name) do nothing`);
   }
 
   private async objectIdByRef(tx: Tx, tenantId: string, ref: string): Promise<string | undefined> {
@@ -122,16 +140,26 @@ export class ManifestSyncService {
     const objRef = targetObject ?? String(f.__objectUniversalId);
     const objectId = await this.objectIdByRef(tx, t, objRef);
     if (!objectId) throw new AppsError('unknown_object', `Field "${String(f.apiName)}" targets unknown object "${objRef}"`, 422);
-    const pos = Number(f.__position ?? 0);
+    const pos = 20 + Number(f.__position ?? 0);
+    const type = String(f.type) as FieldType;
+    const errors: string[] = [];
+    if (f.options) { const r = optionsSchemaFor(type).safeParse(f.options); if (!r.success) errors.push(...r.error.issues.map((i) => `options.${i.path.join('.')}: ${i.message}`)); }
+    const sRes = parseFieldSettings(type, (f.settings as Record<string, unknown> | undefined) ?? {});
+    if (!sRes.success) errors.push(...sRes.error.issues.map((i) => `settings.${i.path.join('.')}: ${i.message}`));
+    if (errors.length) throw new AppsError('invalid_field', `Field "${String(f.apiName)}" is invalid: ${errors.join('; ')}`, 422);
     const res = await row<{ id: string }>(tx, sql`insert into field_metadata
-      (tenant_id, object_id, universal_id, api_name, label, description, icon, type, is_custom, is_system, is_nullable, is_unique, default_value, options, settings, relation, position)
-      values (${t}, ${objectId}, ${change.universalId}, ${String(f.apiName)}, ${String(f.label)}, ${(f.description as string) ?? null}, ${(f.icon as string) ?? null}, ${String(f.type)}, true, false,
+      (id, tenant_id, object_id, universal_id, api_name, label, description, icon, type, is_custom, is_system, is_nullable, is_unique, default_value, options, settings, relation, position)
+      values (${uuidv7()}, ${t}, ${objectId}, ${change.universalId}, ${String(f.apiName)}, ${String(f.label)}, ${(f.description as string) ?? null}, ${(f.icon as string) ?? null}, ${String(f.type)}, true, false,
         ${f.isNullable !== false}, ${f.isUnique === true}, ${f.defaultValue === undefined ? null : JSON.stringify(f.defaultValue)}::jsonb, ${f.options ? JSON.stringify(f.options) : null}::jsonb,
-        ${JSON.stringify(f.settings ?? {})}::jsonb, ${f.relation ? JSON.stringify(f.relation) : null}::jsonb, ${pos})
+        ${JSON.stringify(sRes.success ? sRes.data : {})}::jsonb, ${f.relation ? JSON.stringify(f.relation) : null}::jsonb, ${pos})
       on conflict (tenant_id, universal_id) do update set api_name = excluded.api_name, label = excluded.label, description = excluded.description, icon = excluded.icon,
         type = excluded.type, is_nullable = excluded.is_nullable, is_unique = excluded.is_unique, default_value = excluded.default_value, options = excluded.options,
         settings = excluded.settings, relation = excluded.relation, position = excluded.position, updated_at = now()
       returning id`);
+    if ((sRes.success ? sRes.data : {}).indexed === true) {
+      const obj = await row<{ table_name: string; storage: string; id: string }>(tx, sql`select table_name, storage, id from object_metadata where id = ${objectId}`);
+      if (obj) await tx.execute(sql`select kasuwa_ensure_field_index(${obj.table_name}, ${String(f.apiName)}, ${obj.storage === 'generic' ? obj.id : null})`);
+    }
     return res?.id;
   }
 

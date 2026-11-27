@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import { PermissionFlag } from '@kasuwa/shared';
 import { summarizeRequestedPermissions, type AppManifest, type ManifestDiff } from '@kasuwa/shared/app-manifest';
 import { DbService, row, rows } from '../../core/db/db.service';
+import { MetadataService } from '../../core/metadata/metadata.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { RegistryService } from './registry.service';
 import { ManifestSyncService, DestructiveChangeError } from './sync/manifest-sync.service';
@@ -57,6 +58,7 @@ export class LifecycleService implements OnModuleInit {
 
   constructor(
     private readonly db: DbService,
+    private readonly metadata: MetadataService,
     private readonly registry: RegistryService,
     private readonly sync: ManifestSyncService,
     private readonly variables: VariablesService,
@@ -216,6 +218,7 @@ export class LifecycleService implements OnModuleInit {
         await tx.execute(sql`delete from app_installed_item where installation_id = ${inst.id}`);
         await tx.execute(sql`update app_installation set status = 'uninstalled', manifest = null, role_id = null, error = null, updated_at = now() where id = ${inst.id}`);
       });
+      await this.metadata.invalidate(ctx.tenantId);
       return diff;
     }
 
@@ -232,6 +235,7 @@ export class LifecycleService implements OnModuleInit {
       await tx.execute(sql`update app_installation set manifest = ${JSON.stringify(next)}::jsonb, version = ${next.version}, status = 'installed', error = null,
         installed_at = coalesce(installed_at, now()), updated_at = now() where id = ${inst.id}`);
     });
+    await this.metadata.invalidate(ctx.tenantId);
     if (isInstall) {
       await this.billing.onInstall(ctx, { slug: inst.slug, billing: next.billing });
       // Post-install runs against committed state; a failure is logged but keeps the install.

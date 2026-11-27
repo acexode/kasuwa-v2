@@ -22,7 +22,7 @@ const onTimeline = defineLogicFunction({
   universalId: ids.onTimeline,
   name: 'updateLastContact',
   description: 'Keeps "last contacted" fields on a person in step with their timeline.',
-  triggers: [{ type: 'recordEvent', universalId: ids.onTimelineTrigger, event: 'record.created', object: 'timeline_activity' }],
+  triggers: [{ type: 'recordEvent', universalId: ids.onTimelineTrigger, event: 'record.created', object: 'timelineActivity' }],
   handler: async (event, ctx) => {
     const e = event.payload as RecordEventPayload;
     const row = (e.after ?? {}) as TimelineRow;
@@ -58,7 +58,7 @@ export default defineApp({
   role: defineRole({
     universalId: ids.role, label: 'Last Contact app',
     objectPermissions: [
-      { object: 'timeline_activity', canRead: true, canCreate: false, canUpdate: false, canSoftDelete: false, canDestroy: false },
+      { object: 'timelineActivity', canRead: true, canCreate: false, canUpdate: false, canSoftDelete: false, canDestroy: false },
       { object: 'person', canRead: true, canCreate: false, canUpdate: true, canSoftDelete: false, canDestroy: false },
     ],
   }),

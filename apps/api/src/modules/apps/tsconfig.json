@@ -7,6 +7,6 @@
       "@kasuwa/sdk": ["../../../../../packages/sdk/src/index.ts"]
     }
   },
-  "include": ["./**/*.ts", "../../../test/**/*.ts"],
+  "include": ["./**/*.ts", "../../../test/helpers/*.ts"],
   "exclude": ["vitest.config.ts"]
 }

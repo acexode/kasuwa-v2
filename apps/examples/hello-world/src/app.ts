@@ -19,7 +19,9 @@ const sayHello = defineLogicFunction({
   description: 'Greets someone and counts how many greetings this workspace has sent.',
   triggers: [{ type: 'http', universalId: ids.sayHelloHttp, path: '/hello', method: 'POST', isAuthRequired: true }],
   handler: async (event, ctx) => {
-    const name = (event.payload as { name?: string } | null)?.name ?? 'world';
+    // Works for commands ({ name }) and for the HTTP trigger ({ body: { name } }).
+    const payload = (event.payload ?? {}) as { name?: string; body?: { name?: string } };
+    const name = payload.body?.name ?? payload.name ?? 'world';
     const previous = (await ctx.kv.get<number>('greetings')) ?? 0;
     await ctx.kv.set('greetings', previous + 1);
     ctx.log.info('greeting', name);

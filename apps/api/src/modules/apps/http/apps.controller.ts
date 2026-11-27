@@ -1,4 +1,4 @@
-import { All, Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, Req, applyDecorators } from '@nestjs/common';
+import { All, Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { z } from 'zod';
 import { PermissionFlag } from '@kasuwa/shared';
 import { diffManifests, parseAppManifest } from '@kasuwa/shared/app-manifest';
@@ -11,8 +11,9 @@ import { TriggerService } from '../trigger.service';
 import { MarketplaceService } from '../marketplace/marketplace.service';
 import { AppsError } from '../errors';
 
-/** Placeholder until S0's `@TenantRoute()` (tenant + auth guard) is available; replace at integration. */
-export const AppsRoute = () => applyDecorators();
+import { TenantRoute } from '../../../core/auth/guards';
+
+const AppsRoute = TenantRoute;
 
 const parse = <T extends z.ZodType>(schema: T, v: unknown): z.infer<T> => {
   const r = schema.safeParse(v);
