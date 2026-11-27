@@ -1,18 +1,53 @@
 {
+  "primaryNav": "Main menu",
+  "mobileNav": "Main menu",
+  "workspaces": "Workspaces",
+  "switchWorkspace": "Change workspace",
+  "createWorkspace": "Open new workspace",
+  "language": "Language",
+  "signOut": "Comot",
+  "userMenu": "Your menu",
   "search": "Find",
   "menu": "Menu",
-  "signOut": "Comot",
-  "language": "Language",
+  "expandSidebar": "Open di side menu",
+  "collapseSidebar": "Close di side menu",
+  "theme": {
+    "label": "Colour mode",
+    "light": "Bright",
+    "dark": "Dark",
+    "system": "Follow your phone"
+  },
   "commandMenu": {
     "title": "Command menu",
     "placeholder": "Type wetin you wan do or find...",
-    "empty": "Nothing match"
+    "empty": "Nothing match",
+    "backToCommands": "Go back to commands"
   },
   "shortcuts": {
-    "title": "Keyboard shortcut dem"
+    "title": "Keyboard shortcut dem",
+    "then": "then",
+    "scope": {
+      "global": "Everywhere",
+      "record": "Inside one record",
+      "selection": "When you don select rows"
+    },
+    "openCommandMenu": "Open command menu",
+    "showHelp": "Show keyboard shortcut dem",
+    "toggleSidebar": "Open or close di side menu"
   },
   "commands": {
     "goTo": "Go {name}",
+    "groupNavigate": "Waka go",
+    "groupGeneral": "General",
+    "themeLight": "Colour: bright",
+    "themeDark": "Colour: dark",
+    "themeSystem": "Colour: follow your phone",
+    "shortcuts": "Keyboard shortcut dem",
     "signOut": "Comot"
+  },
+  "impersonation": {
+    "viewingAs": "You dey see Kasuwa as {name}",
+    "minutesLeft": "{minutes, plural, one {# minute remain} other {# minutes remain}}",
+    "stop": "Comot from dis person account"
   }
 }

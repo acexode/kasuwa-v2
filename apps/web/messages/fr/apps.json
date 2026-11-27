@@ -1,0 +1,105 @@
+{
+  "title": "Applications",
+  "navLabel": "Applications",
+  "browse": "Parcourir la place de marché",
+  "developer": "Développeur",
+  "loadError": "Impossible de charger les applications",
+  "healthy": "En bonne santé",
+  "unhealthy": "À examiner",
+  "status": {
+    "pending": "En attente",
+    "installing": "Installation",
+    "installed": "Installée",
+    "upgrading": "Mise à jour",
+    "uninstalling": "Suppression",
+    "uninstalled": "Supprimée",
+    "failed": "Échec"
+  },
+  "empty": {
+    "title": "Aucune application installée",
+    "description": "Les applications ajoutent des objets, des automatisations et des écrans à votre espace de travail. Parcourez la place de marché pour en trouver une."
+  },
+  "tabs": {
+    "overview": "Vue d'ensemble",
+    "variables": "Paramètres",
+    "logs": "Journaux",
+    "history": "Historique",
+    "danger": "Supprimer"
+  },
+  "pricing": "Tarification",
+  "functions": "Fonctions",
+  "noFunctions": "Cette application n'a aucune fonction.",
+  "checkHealth": "Lancer le contrôle d'état",
+  "healthChecked": "Contrôle d'état terminé",
+  "permissions": {
+    "title": "Ce que cette application peut faire",
+    "none": "Cette application ne demande aucun accès particulier.",
+    "broad": "Accès étendu",
+    "objects": "Fiches qu'elle peut utiliser",
+    "flags": "Autorisations de l'espace de travail",
+    "network": "Peut contacter ces serveurs",
+    "secrets": "Stocke des secrets"
+  },
+  "billing": {
+    "free": "Gratuit",
+    "recurring": "{price} par {interval}",
+    "month": "mois",
+    "year": "an",
+    "metered": "{credits} crédits par {unit}"
+  },
+  "variables": {
+    "none": "Cette application n'a aucun paramètre.",
+    "save": "Enregistrer",
+    "clear": "Effacer",
+    "saved": "Paramètre enregistré",
+    "secret": "Secret",
+    "secretSet": "Défini (masqué)",
+    "scope": {
+      "workspace": "Tout l'espace de travail",
+      "user": "Par utilisateur"
+    }
+  },
+  "logs": {
+    "empty": "Aucune fonction n'a encore été exécutée."
+  },
+  "jobs": {
+    "install": "Installée",
+    "upgrade": "Mise à jour",
+    "uninstall": "Supprimée",
+    "apply": "Mise à jour depuis la CLI"
+  },
+  "upgrade": {
+    "action": "Passer à la dernière version",
+    "done": "Application mise à jour"
+  },
+  "uninstall": {
+    "heading": "Supprimer cette application",
+    "action": "Désinstaller",
+    "title": "Désinstaller {name} ?",
+    "description": "Cela supprime les objets, les champs et les paramètres créés par l'application, ainsi que les données qu'ils contiennent. Cette action est irréversible.",
+    "confirm": "Désinstaller",
+    "done": "Application supprimée"
+  },
+  "componentLoadError": "Impossible de charger ce composant",
+  "componentError": "Ce composant a rencontré une erreur",
+  "developerPage": {
+    "title": "Développeur",
+    "intro": "Enregistrez ici vos propres applications, puis installez-les comme n'importe quelle autre. Pour le travail quotidien, utilisez la ligne de commande kasuwa : kasuwa app dev.",
+    "registrations": "Vos applications enregistrées",
+    "none": {
+      "title": "Rien d’enregistré pour le moment",
+      "description": "Lancez kasuwa app apply depuis un dossier d'application, ou publiez un manifeste ci-dessous."
+    },
+    "public": "Publique",
+    "publishTitle": "Publier un manifeste",
+    "publishHint": "Collez le fichier dist/manifest.json produit par kasuwa app build.",
+    "manifest": "Manifeste JSON",
+    "publish": "Publier la version",
+    "published": "Version publiée",
+    "npmTitle": "Importer depuis npm",
+    "npmPackage": "Nom du paquet",
+    "npmHint": "Le paquet doit contenir kasuwa.manifest.json et le mot-clé kasuwa-app.",
+    "import": "Importer",
+    "imported": "Paquet importé"
+  }
+}

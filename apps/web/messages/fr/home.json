@@ -1,5 +1,7 @@
 {
   "title": "Accueil",
   "greeting": "Bon retour, {name}",
-  "greetingAnon": "Bon retour"
+  "greetingAnon": "Bon retour",
+  "hint": "Allez où vous voulez avec le menu de commandes : rechercher, naviguer ou lancer une action.",
+  "openMenu": "Ouvrir le menu de commandes"
 }

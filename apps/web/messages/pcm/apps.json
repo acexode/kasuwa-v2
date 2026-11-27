@@ -1,0 +1,105 @@
+{
+  "title": "Apps",
+  "navLabel": "Apps",
+  "browse": "Check di marketplace",
+  "developer": "Developer",
+  "loadError": "We no fit load di apps",
+  "healthy": "E dey okay",
+  "unhealthy": "E need attention",
+  "status": {
+    "pending": "E dey wait",
+    "installing": "E dey install",
+    "installed": "E don install",
+    "upgrading": "E dey upgrade",
+    "uninstalling": "E dey comot",
+    "uninstalled": "E don comot",
+    "failed": "E fail"
+  },
+  "empty": {
+    "title": "You never install any app",
+    "description": "Apps dey add objects, automations and screens to your workspace. Go check di marketplace make you see one."
+  },
+  "tabs": {
+    "overview": "Overview",
+    "variables": "Settings",
+    "logs": "Logs",
+    "history": "History",
+    "danger": "Comot am"
+  },
+  "pricing": "Price",
+  "functions": "Functions",
+  "noFunctions": "Dis app no get any function.",
+  "checkHealth": "Check if e dey okay",
+  "healthChecked": "Health check don finish",
+  "permissions": {
+    "title": "Wetin dis app fit do",
+    "none": "Dis app no ask for any special access.",
+    "broad": "Wide access",
+    "objects": "Records wey e fit use",
+    "flags": "Workspace permissions",
+    "network": "Servers wey e fit reach",
+    "secrets": "E dey keep secrets"
+  },
+  "billing": {
+    "free": "Free",
+    "recurring": "{price} every {interval}",
+    "month": "month",
+    "year": "year",
+    "metered": "{credits} credits for every {unit}"
+  },
+  "variables": {
+    "none": "Dis app no get any setting.",
+    "save": "Save am",
+    "clear": "Clear am",
+    "saved": "Setting don save",
+    "secret": "Secret",
+    "secretSet": "E don set (hidden)",
+    "scope": {
+      "workspace": "Di whole workspace",
+      "user": "Each person"
+    }
+  },
+  "logs": {
+    "empty": "No function don run yet."
+  },
+  "jobs": {
+    "install": "E don install",
+    "upgrade": "E don upgrade",
+    "uninstall": "E don comot",
+    "apply": "Dem update am from CLI"
+  },
+  "upgrade": {
+    "action": "Upgrade to di latest",
+    "done": "App don upgrade"
+  },
+  "uninstall": {
+    "heading": "Comot dis app",
+    "action": "Uninstall",
+    "title": "You wan uninstall {name}?",
+    "description": "Dis one go comot di objects, fields and settings wey di app make, plus all di data inside dem. You no fit bring am back.",
+    "confirm": "Uninstall",
+    "done": "App don comot"
+  },
+  "componentLoadError": "We no fit load dis component",
+  "componentError": "Wahala happen for dis component",
+  "developerPage": {
+    "title": "Developer",
+    "intro": "Register your own apps here, then install dem like any other app. For everyday work, use di kasuwa command line: kasuwa app dev.",
+    "registrations": "Di apps wey you register",
+    "none": {
+      "title": "You never register anything",
+      "description": "Run kasuwa app apply from inside app folder, or publish manifest for below."
+    },
+    "public": "Public",
+    "publishTitle": "Publish manifest",
+    "publishHint": "Paste di dist/manifest.json wey kasuwa app build make.",
+    "manifest": "Manifest JSON",
+    "publish": "Publish version",
+    "published": "Version don publish",
+    "npmTitle": "Bring am from npm",
+    "npmPackage": "Package name",
+    "npmHint": "Di package must get kasuwa.manifest.json and di kasuwa-app keyword.",
+    "import": "Bring am",
+    "imported": "Package don come"
+  }
+}

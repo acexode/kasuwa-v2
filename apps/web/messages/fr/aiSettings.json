@@ -1,0 +1,73 @@
+{
+  "title": "IA",
+  "tabs": {
+    "models": "Modèles et politique de données",
+    "agents": "Agents",
+    "skills": "Compétences",
+    "mcp": "MCP"
+  },
+  "models": {
+    "heading": "Modèles",
+    "hint": "Choisissez les modèles que cet espace de travail peut utiliser. Les appels ne vont qu'aux modèles activés.",
+    "tier": {
+      "fast": "Rapide",
+      "smart": "Performant"
+    },
+    "unavailable": "Aucune clé API configurée (le fournisseur factice est utilisé en développement)",
+    "policy": "Politique de données",
+    "regions": "Régions autorisées (séparées par des virgules : us, eu, global, local). Vide = toutes.",
+    "providers": "Fournisseurs autorisés (séparés par des virgules). Vide = tous.",
+    "redaction": "Masquer les numéros de carte, les numéros de téléphone et les e-mails avant qu'ils n'atteignent un modèle",
+    "cache": "Mettre en cache les réponses identiques pendant 24 heures",
+    "sensitive": "Noms de champs sensibles, jamais envoyés à un modèle (séparés par des virgules)",
+    "retention": "Conserver l'audit des requêtes et réponses pendant (jours)",
+    "save": "Enregistrer les paramètres",
+    "saved": "Paramètres enregistrés"
+  },
+  "agents": {
+    "heading": "Agents",
+    "new": "Nouvel agent",
+    "name": "Nom",
+    "prompt": "Instructions",
+    "tier": "Niveau de modèle",
+    "tools": "Outils autorisés (séparés par des virgules)",
+    "role": "Identifiant du rôle (l'agent ne peut faire que ce que ce rôle permet)",
+    "triggers": "Déclencheurs (JSON)",
+    "active": "Actif",
+    "save": "Enregistrer l'agent",
+    "run": "Exécuter maintenant",
+    "runs": "Journal d'exécution",
+    "noRuns": "Aucune exécution pour le moment",
+    "delete": "Supprimer",
+    "invalidTriggers": "Les déclencheurs doivent être du JSON valide",
+    "empty": "Aucun agent pour le moment"
+  },
+  "skills": {
+    "heading": "Compétences",
+    "new": "Nouvelle compétence",
+    "name": "Nom (minuscules, tirets)",
+    "label": "Libellé",
+    "description": "Description",
+    "body": "Marche à suivre (markdown)",
+    "save": "Enregistrer la compétence",
+    "system": "Intégrée",
+    "delete": "Supprimer"
+  },
+  "mcp": {
+    "heading": "Serveurs MCP",
+    "hint": "Connectez des serveurs MCP externes et leurs outils deviendront disponibles dans le chat, après approbation. Activez la fonctionnalité ci-dessous.",
+    "enable": "Activer le client MCP pour cet espace de travail",
+    "name": "Nom",
+    "url": "URL du serveur",
+    "token": "Jeton Bearer (facultatif)",
+    "add": "Ajouter le serveur",
+    "sync": "Synchroniser les outils",
+    "tools": "{count, plural, =0 {Aucun outil} one {# outil} other {# outils}}",
+    "keys": "Votre accès MCP",
+    "keysHint": "Utilisez une clé API dans Claude, Cursor ou tout autre client MCP. Point de terminaison : /api/mcp",
+    "keyLabel": "Libellé de la clé",
+    "createKey": "Créer une clé",
+    "keyOnce": "Copiez cette clé maintenant. Elle ne sera plus affichée.",
+    "revoke": "Révoquer"
+  }
+}
