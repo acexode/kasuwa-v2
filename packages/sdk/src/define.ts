@@ -1,4 +1,4 @@
-import type { AppManifestInput, LogicFunctionTrigger, ManifestFrontComponent } from '@kasuwa/shared/app-manifest';
+import type { AppManifestInput, LogicFunctionTrigger, ManifestFrontComponent } from '@kasuwa/shared';
 import type { FunctionEvent, LogicFunctionContext } from './runtime';
 
 type Item<K extends keyof AppManifestInput> = NonNullable<AppManifestInput[K]> extends (infer T)[] ? T : NonNullable<AppManifestInput[K]>;

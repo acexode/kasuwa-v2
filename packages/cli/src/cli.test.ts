@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { diffManifests, parseAppManifest } from '@kasuwa/shared/app-manifest';
+import { diffManifests, parseAppManifest } from '@kasuwa/shared';
 import { ApiClient, applyManifest, buildApp, formatDiff, initApp, removeProfile, resolveProfile, saveProfile } from './index';
 
 process.env.KASUWA_SDK_SRC = join(__dirname, '../../sdk/src/index.ts');

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
-import type { AppManifest, ManifestLogicFunction } from '@kasuwa/shared/app-manifest';
+import type { AppManifest, ManifestLogicFunction } from '@kasuwa/shared';
 import type { FunctionEvent, HostMethod } from '@kasuwa/sdk';
 import { DbService, row, rows, type Tx } from '../../core/db/db.service';
 import { NIL_UUID, type RequestContext } from '../../core/request-context/request-context';

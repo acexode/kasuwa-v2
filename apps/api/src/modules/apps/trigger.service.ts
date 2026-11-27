@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
-import type { AppManifest } from '@kasuwa/shared/app-manifest';
+import type { AppManifest } from '@kasuwa/shared';
 import { DbService, rows } from '../../core/db/db.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { FunctionService, type InstallationRow } from './function.service';

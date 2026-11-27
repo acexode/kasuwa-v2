@@ -1,7 +1,7 @@
 import type { AiClient, FindOptions, MessagingIngest, RecordData, TimelineWriter } from '@kasuwa/sdk';
 import type { RequestContext } from '../../core/request-context/request-context';
 import type { Tx } from '../../core/db/db.service';
-import type { ManifestChange } from '@kasuwa/shared/app-manifest';
+import type { ManifestChange } from '@kasuwa/shared';
 
 /**
  * Seams to other streams' services. Each has a default in `defaults.ts`; the owning stream's module

@@ -1,7 +1,7 @@
 import { All, Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { z } from 'zod';
 import { PermissionFlag } from '@kasuwa/shared';
-import { diffManifests, parseAppManifest } from '@kasuwa/shared/app-manifest';
+import { diffManifests, parseAppManifest } from '@kasuwa/shared';
 import { getRequestContext } from '../../../core/request-context/request-context';
 import { LifecycleService } from '../lifecycle.service';
 import { FunctionService } from '../function.service';

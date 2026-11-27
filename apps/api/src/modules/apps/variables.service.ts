@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
-import type { AppManifest, ManifestVariable } from '@kasuwa/shared/app-manifest';
+import type { AppManifest, ManifestVariable } from '@kasuwa/shared';
 import { DbService, row, rows, type Tx } from '../../core/db/db.service';
 import { NIL_UUID, type RequestContext } from '../../core/request-context/request-context';
 import { AppSecretsService } from './secrets.service';

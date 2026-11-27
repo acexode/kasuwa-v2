@@ -1,4 +1,4 @@
-import { diffManifests, type AppManifest, type ManifestChange, type ManifestDiff } from '@kasuwa/shared/app-manifest';
+import { diffManifests, type AppManifest, type ManifestChange, type ManifestDiff } from '@kasuwa/shared';
 import { ApiClient, ApiError } from './api';
 
 export type Installed = { id: string; slug: string; version: string; status: string };

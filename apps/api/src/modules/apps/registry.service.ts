@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
-import { parseAppManifest, stableStringify, type AppManifest } from '@kasuwa/shared/app-manifest';
+import { parseAppManifest, stableStringify, type AppManifest } from '@kasuwa/shared';
 import { DbService, row, rows } from '../../core/db/db.service';
 import { AppsError } from './errors';
 

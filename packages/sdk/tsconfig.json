@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true, "lib": ["ES2023", "DOM"], "types": [],
-    "paths": { "@kasuwa/shared/app-manifest": ["../shared/src/app-manifest/index.ts"], "@kasuwa/shared": ["../shared/src/index.ts"] }
+    "paths": { "@kasuwa/shared": ["../shared/src/app-manifest/index.ts"], "@kasuwa/shared": ["../shared/src/index.ts"] }
   },
   "include": ["src", "test"]
 }

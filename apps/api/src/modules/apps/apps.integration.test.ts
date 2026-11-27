@@ -5,7 +5,7 @@ import request from 'supertest';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { AppManifest } from '@kasuwa/shared/app-manifest';
+import type { AppManifest } from '@kasuwa/shared';
 import { ApiClient, applyManifest, buildApp } from '../../../../../packages/cli/src';
 import { DbService, row } from '../../core/db/db.service';
 import { systemContext } from '../../core/request-context/request-context';

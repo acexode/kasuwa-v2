@@ -6,3 +6,4 @@ export * from './filter/schema';
 export * from './filter/evaluate';
 export * from './permissions/flags';
 export * from './api/envelope';
+export * from './app-manifest';

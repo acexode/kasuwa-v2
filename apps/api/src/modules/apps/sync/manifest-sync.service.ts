@@ -2,7 +2,7 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { ALL_PERMISSION_FLAGS, optionsSchemaFor, parseFieldSettings, uuidv5, uuidv7, type FieldType } from '@kasuwa/shared';
 import { BASE_FIELDS } from '../../../core/metadata/standard-objects';
-import { diffManifests, type AppManifest, type ManifestChange, type ManifestDiff } from '@kasuwa/shared/app-manifest';
+import { diffManifests, type AppManifest, type ManifestChange, type ManifestDiff } from '@kasuwa/shared';
 import { row, rows, type Tx } from '../../../core/db/db.service';
 import type { RequestContext } from '../../../core/request-context/request-context';
 import { APPS_COLLECTION_HANDLERS, type CollectionSyncHandler } from '../ports';

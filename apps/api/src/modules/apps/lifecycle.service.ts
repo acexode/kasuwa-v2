@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { PermissionFlag } from '@kasuwa/shared';
-import { summarizeRequestedPermissions, type AppManifest, type ManifestDiff } from '@kasuwa/shared/app-manifest';
+import { summarizeRequestedPermissions, type AppManifest, type ManifestDiff } from '@kasuwa/shared';
 import { DbService, row, rows } from '../../core/db/db.service';
 import { MetadataService } from '../../core/metadata/metadata.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';

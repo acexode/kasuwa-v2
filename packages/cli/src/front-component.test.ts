@@ -1,7 +1,7 @@
 import { runInNewContext } from 'node:vm';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { validateUiTree as sharedValidate } from '@kasuwa/shared/app-manifest';
+import { validateUiTree as sharedValidate } from '@kasuwa/shared';
 import { buildApp } from './build';
 import { buildFrameHtml, buildWorkerSource, FRAME_CSP, IFRAME_SANDBOX } from '../../../apps/web/src/features/front-components/sandbox';
 import { handleRpc, safeInternalPath } from '../../../apps/web/src/features/front-components/rpc';

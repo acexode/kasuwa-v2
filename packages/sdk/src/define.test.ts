@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseAppManifest } from '@kasuwa/shared/app-manifest';
+import { parseAppManifest } from '@kasuwa/shared';
 import { defineApp, defineField, defineLogicFunction, defineObject, toManifestInput } from './index';
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;

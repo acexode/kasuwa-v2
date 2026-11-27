@@ -54,6 +54,10 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'create field on victim object', method: 'post', path: (fx) => `/metadata/objects/${fx.victim.objectId}/fields`, body: () => ({ apiName: 'evil', label: 'Evil', type: 'TEXT' }), skip: ['otherProgramme'] },
   { name: 'PATCH field metadata', method: 'patch', path: (fx) => `/metadata/fields/${fx.victim.fieldId}`, body: () => ({ label: 'Hijack' }), skip: ['otherProgramme'] },
   { name: 'DELETE field metadata', method: 'delete', path: (fx) => `/metadata/fields/${fx.victim.fieldId}`, skip: ['otherProgramme'] },
+  // ---- apps (S8): per-tenant installations, hooks and registrations
+  { name: 'list installed apps', method: 'get', path: () => '/apps/installed', list: true },
+  { name: 'list app hooks', method: 'get', path: () => '/apps/hooks', list: true },
+  { name: 'list app registrations', method: 'get', path: () => '/apps/registrations', list: true },
   // ---- tenancy
   { name: 'list programmes', method: 'get', path: () => '/programmes', list: true, skip: [] },
 ];

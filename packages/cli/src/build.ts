@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { build } from 'esbuild';
-import { parseAppManifest, type AppManifest } from '@kasuwa/shared/app-manifest';
+import { parseAppManifest, type AppManifest } from '@kasuwa/shared';
 import { isDefinedApp, toManifestInput } from '@kasuwa/sdk';
 
 export const ENTRY_CANDIDATES = ['src/app.ts', 'src/app.js', 'kasuwa.app.ts'];

@@ -2,7 +2,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { DbService, row, rows, type Tx } from '../../core/db/db.service';
-import type { ManifestChange } from '@kasuwa/shared/app-manifest';
+import type { ManifestChange } from '@kasuwa/shared';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import type { KasuwaEvent } from '../../core/events/events.types';
 import { eventMatches } from './trigger.service';

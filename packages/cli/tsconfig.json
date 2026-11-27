@@ -9,7 +9,7 @@
       "node"
     ],
     "paths": {
-      "@kasuwa/shared/app-manifest": [
+      "@kasuwa/shared": [
         "../shared/src/app-manifest/index.ts"
       ],
       "@kasuwa/shared": [

@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Injectable, Logger } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
-import { parseAppManifest, summarizeRequestedPermissions, type AppManifest } from '@kasuwa/shared/app-manifest';
+import { parseAppManifest, summarizeRequestedPermissions, type AppManifest } from '@kasuwa/shared';
 import { DbService, row, rows } from '../../../core/db/db.service';
 import { RegistryService } from '../registry.service';
 import { AppsError } from '../errors';
