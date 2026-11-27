@@ -10,7 +10,7 @@ import { useAction, useData, type Member } from '../security/use-s1';
 /** Members holding a role, and a quick way to move another member into it. */
 export function AssignmentTab({ roleId }: { roleId: string }) {
   const t = useTranslations('wsettings.roles');
-  const members = useData<Member[]>('/members');
+  const members = useData<Member[]>('/members/admin');
   const [pick, setPick] = useState('');
   const assign = useAction((memberId: string) => api.patch(`/members/${memberId}/role`, { roleId }), () => setPick(''));
   const all = members.data ?? [];

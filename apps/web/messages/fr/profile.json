@@ -23,7 +23,17 @@
     "title": "E-mail",
     "verified": "Vérifié",
     "unverified": "Non vérifié",
-    "hint": "Votre e-mail sert à vous connecter. Pour le changer, contactez un administrateur."
+    "hint": "Votre e-mail sert à vous connecter. Le changer demande un lien de confirmation envoyé à la nouvelle adresse.",
+    "change": "Changer l'e-mail",
+    "newEmail": "Nouvelle adresse e-mail",
+    "password": "Votre mot de passe, pour confirmer",
+    "send": "Envoyer le lien de confirmation",
+    "cancel": "Annuler",
+    "sent": "Consultez {email} pour trouver le lien de confirmation. Il ne fonctionne qu'une fois et expire dans 24 heures.",
+    "pending": "En attente de votre confirmation pour {email}. Le lien expire {when}.",
+    "cancelPending": "Annuler le changement",
+    "cancelled": "Changement d'e-mail annulé.",
+    "tooMany": "Trop de demandes. Réessayez dans une heure."
   },
   "password": {
     "title": "Changer le mot de passe",

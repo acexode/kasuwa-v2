@@ -27,7 +27,7 @@ export function MembersPage() {
   const [impReason, setImpReason] = useState('');
   const [impMinutes, setImpMinutes] = useState('30');
   const [impBusy, setImpBusy] = useState(false);
-  const members = useData<Member[]>('/members');
+  const members = useData<Member[]>('/members/admin');
   const roles = useData<Role[]>('/roles');
   const invites = useData<Invitation[]>('/invitations');
   const [open, setOpen] = useState(false);

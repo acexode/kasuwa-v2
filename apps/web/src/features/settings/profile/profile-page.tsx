@@ -4,12 +4,12 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { Avatar, Badge, Button, Card, Field, Input } from '@kasuwa/ui';
-import { api } from '@/lib/api';
+import { Avatar, Badge, Banner, Button, Card, Field, Input } from '@kasuwa/ui';
+import { api, ApiError } from '@/lib/api';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { notify } from '@/shell/notify';
 import { fileToAvatar } from './avatar';
-import { useMyProfile, useUpdateProfile } from './use-profile';
+import { useCancelEmailChange, useEmailChange, useMyProfile, useRequestEmailChange, useUpdateProfile } from './use-profile';
 
 /** "Mary Ann" becomes two given names. Any number is fine; none beyond the first word is required. */
 export const splitGiven = (s: string) => s.trim().split(/\s+/).filter(Boolean);
@@ -81,6 +81,21 @@ function NameCard() {
 function EmailCard() {
   const t = useTranslations('profile');
   const { data } = useMyProfile();
+  const pending = useEmailChange();
+  const request = useRequestEmailChange();
+  const cancel = useCancelEmailChange();
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const submit = async () => {
+    try {
+      const r = await request.mutateAsync({ newEmail: email, currentPassword: password });
+      notify.success(t('email.sent', { email: r.newEmail }));
+      setOpen(false); setEmail(''); setPassword('');
+    } catch (e) {
+      notify.error(e instanceof ApiError && e.status === 429 ? t('email.tooMany') : e);
+    }
+  };
   return (
     <Card className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
@@ -89,6 +104,23 @@ function EmailCard() {
       </div>
       <Input value={data?.email ?? ''} readOnly aria-label={t('email.title')} />
       <p className="text-sm text-fg-muted">{t('email.hint')}</p>
+      {pending.data && (
+        <Banner tone="info" action={<Button size="sm" variant="ghost" loading={cancel.isPending} onClick={() => void cancel.mutateAsync().then(() => notify.success(t('email.cancelled'))).catch((e) => notify.error(e))}>{t('email.cancelPending')}</Button>}>
+          {t('email.pending', { email: pending.data.newEmail, when: new Date(pending.data.expiresAt).toLocaleString() })}
+        </Banner>
+      )}
+      {open ? (
+        <div className="flex flex-col gap-2">
+          <Field label={t('email.newEmail')}>{(id) => <Input id={id} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
+          <Field label={t('email.password')}>{(id) => <Input id={id} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>
+          <div className="flex gap-2">
+            <Button variant="primary" loading={request.isPending} disabled={!email || !password} onClick={() => void submit()}>{t('email.send')}</Button>
+            <Button variant="ghost" onClick={() => setOpen(false)}>{t('email.cancel')}</Button>
+          </div>
+        </div>
+      ) : (
+        <div><Button variant="secondary" onClick={() => setOpen(true)}>{t('email.change')}</Button></div>
+      )}
     </Card>
   );
 }

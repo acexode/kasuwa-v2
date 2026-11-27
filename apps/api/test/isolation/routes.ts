@@ -198,7 +198,8 @@ export const ISOLATION_CASES: IsolationCase[] = [
   // ---- S1: sharing and access configuration
   { name: 'S1 share a victim record', method: 'post', path: () => '/access/shares', body: (fx) => ({ objectId: fx.victim.objectId, recordId: fx.victim.customId, granteeType: 'member', granteeId: fx.t2.memberId, access: 'full' }) },
   { name: 'S1 list row-level rules', method: 'get', path: () => '/access/rules', list: true },
-  { name: 'S1 list members', method: 'get', path: () => '/members', list: true },
+  { name: 'S1 list members', method: 'get', path: () => '/members/admin', list: true },
+  { name: 'Members directory', method: 'get', path: () => '/members/directory', list: true },
   { name: 'S1 list api keys', method: 'get', path: () => '/api-keys', list: true },
   { name: 'S1 security settings', method: 'get', path: () => '/security/settings', list: true },
   // ---- W4-7: revenue intelligence (id routes must not resolve across tenants or programmes; lists must not leak victim ids)

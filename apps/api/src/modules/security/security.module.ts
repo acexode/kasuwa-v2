@@ -11,6 +11,7 @@ import { ApiKeysService } from './api-keys.service';
 import { ApprovedDomainsService } from './approved-domains.service';
 import { AuthEventsService } from './auth-events.service';
 import { SecurityAuthHooks } from './auth-hooks';
+import { EmailChangeService } from './email-change.service';
 import { FlagGuard } from './http';
 import { ApiKeyAuthStrategy, LoginThrottleInterceptor, TenantPolicyInterceptor, TwoFactorLoginHook } from './integration';
 import { LoginFlowsController } from './login-flows.controller';
@@ -37,7 +38,7 @@ import { UserProfileService } from './user-profile.service';
   controllers: [LoginFlowsController, SecuritySettingsController, InvitationsController, MembersController, MyProfileController, ProfileSecurityController, LoginSecurityController, ApiKeysController, ImpersonationController, SsoAdminController, RolesController, PermissionSetsController, AccessController, WorkspaceController],
   providers: [
     FlagGuard, SettingsService, InvitationsService, ApprovedDomainsService, MembersService, TwoFactorService, PasskeysService, SessionsService, LoginGuardService,
-    ApiKeysService, ImpersonationService, SsoService, RolesService, PermissionSetsService, AccessService, RlsSyncService, WorkspaceService, UserProfileService,
+    ApiKeysService, ImpersonationService, SsoService, RolesService, PermissionSetsService, AccessService, RlsSyncService, WorkspaceService, UserProfileService, EmailChangeService,
     ApiKeyAuthStrategy, TwoFactorLoginHook, AuthEventsService, SecurityAuthHooks,
     { provide: APP_INTERCEPTOR, useClass: LoginThrottleInterceptor },
     { provide: APP_INTERCEPTOR, useClass: TenantPolicyInterceptor },

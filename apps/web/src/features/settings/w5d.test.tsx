@@ -161,7 +161,7 @@ describe('member detail', () => {
   it('shows the role flags and changes the role', async () => {
     let patched: unknown;
     server.use(
-      http.get('/api/v1/members', () => HttpResponse.json({ data: [{ id: 'm1', userId: 'u1', email: 'ada@acme.test', name: 'Ada', status: 'active', roleIds: ['r1'], attributes: {} }] })),
+      http.get('/api/v1/members/admin', () => HttpResponse.json({ data: [{ id: 'm1', userId: 'u1', email: 'ada@acme.test', name: 'Ada', status: 'active', roleIds: ['r1'], attributes: {} }] })),
       http.get('/api/v1/roles', () => HttpResponse.json({ data: [{ id: 'r1', label: 'Admin' }, { id: 'r2', label: 'Member' }] })),
       http.get('/api/v1/roles/r1', () => HttpResponse.json({ data: { id: 'r1', label: 'Admin', flags: ['SECURITY'] } })),
       http.patch('/api/v1/members/m1/role', async ({ request }) => { patched = await request.json(); return new HttpResponse(null, { status: 204 }); }),
@@ -176,7 +176,7 @@ describe('member detail', () => {
 
 describe('role assignment', () => {
   it('lists holders of the role', async () => {
-    server.use(http.get('/api/v1/members', () => HttpResponse.json({ data: [
+    server.use(http.get('/api/v1/members/admin', () => HttpResponse.json({ data: [
       { id: 'm1', userId: 'u1', email: 'ada@acme.test', name: 'Ada', status: 'active', roleIds: ['r1'], attributes: {} },
       { id: 'm2', userId: 'u2', email: 'bo@acme.test', name: 'Bo', status: 'active', roleIds: ['r2'], attributes: {} },
     ] })));

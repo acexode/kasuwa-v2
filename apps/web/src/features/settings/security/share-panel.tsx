@@ -14,7 +14,7 @@ type Team = { id: string; name: string };
 export default function SharePanel({ objectId, recordId }: SharePanelProps) {
   const t = useTranslations('access');
   const shares = useData<Share[]>(`/access/shares?objectId=${objectId}&recordId=${recordId}`);
-  const members = useData<Member[]>('/members');
+  const members = useData<Member[]>('/members/admin');
   const teams = useData<Team[]>('/teams');
   const roles = useData<Role[]>('/roles');
   const [type, setType] = useState<'member' | 'team' | 'role'>('member');

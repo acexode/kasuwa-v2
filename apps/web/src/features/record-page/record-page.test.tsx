@@ -34,7 +34,7 @@ function mockApi(overrides: { tier?: string } = {}) {
     http.get('/api/v1/navigation', () => HttpResponse.json({ data: { tenant: [], personal: [] } })),
     http.get('/api/v1/notes', () => HttpResponse.json({ data: [] })),
     http.get('/api/v1/blueprint/transitions', () => HttpResponse.json({ data: [], pageInfo: { endCursor: null, hasNextPage: false } })),
-    http.get('/api/v1/members', () => HttpResponse.json({ data: [] })),
+    http.get('/api/v1/members/directory', () => HttpResponse.json({ data: [] })),
     http.get('/api/v1/programmes', () => HttpResponse.json({ data: [] })),
   );
 }

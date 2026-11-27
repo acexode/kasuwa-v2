@@ -109,8 +109,8 @@ export class MembersController {
   constructor(private readonly mentions: MentionsService) {}
 
   /**
-   * Mentionable / assignable members. Note `GET /members` itself is served by the admin members list in the security
-   * module (flag-gated), so the name-resolving lookup used by pickers and chips lives at `/members/directory`.
+   * Mentionable / assignable members: the name-resolving lookup used by pickers and chips. Open to every member of
+   * the tenant. The flag-gated admin list (roles, status) is `GET /members/admin` in the security module.
    */
   @Get('directory')
   async directory(@Query('q') q?: string, @Query('limit') limit?: string, @Query('ids') ids?: string) {

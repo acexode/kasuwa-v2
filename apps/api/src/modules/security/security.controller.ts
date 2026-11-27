@@ -1,6 +1,6 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, Query, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import type { RegistrationResponseJSON } from '@simplewebauthn/server';
-import { AuthenticatedRoute } from '../../core/auth/guards';
+import { AuthenticatedRoute, Throttle, ThrottleGuard } from '../../core/auth/guards';
 import { PermissionFlag } from '@kasuwa/shared';
 import { ApiKeysService } from './api-keys.service';
 import { ApprovedDomainsService } from './approved-domains.service';
@@ -8,6 +8,7 @@ import { badRequest } from './errors';
 import { clientIp, currentCtx, RequireFlags } from './http';
 import { ImpersonationService } from './impersonation.service';
 import { InvitationsService } from './invitations.service';
+import { EmailChangeService } from './email-change.service';
 import { LoginGuardService } from './login-guard.service';
 import { MembersService } from './members.service';
 import { PasskeysService } from './passkeys.service';
@@ -86,7 +87,8 @@ export class InvitationsController {
 export class MembersController {
   constructor(private readonly members: MembersService, private readonly twoFactor: TwoFactorService) {}
 
-  @Get('members') @RequireFlags(F.WORKSPACE_MEMBERS)
+  /** Admin list (roles, status, attributes). The name-resolving picker lookup is `GET /members/directory`. */
+  @Get('members/admin') @RequireFlags(F.WORKSPACE_MEMBERS)
   async list() { return data(await this.members.list(currentCtx())); }
 
   @Patch('members/:id/role') @RequireFlags(F.WORKSPACE_MEMBERS) @HttpCode(204)
@@ -141,7 +143,16 @@ export class MembersController {
 /** The signed-in user's own profile, experience preferences and password (W5-C). */
 @Controller('me')
 export class MyProfileController {
-  constructor(private readonly profile: UserProfileService) {}
+  constructor(private readonly profile: UserProfileService, private readonly emailChange: EmailChangeService) {}
+
+  @Get('email-change') @RequireFlags()
+  async pendingEmailChange() { return data(await this.emailChange.pending(currentCtx())); }
+
+  @Post('email-change') @RequireFlags() @HttpCode(202)
+  async requestEmailChange(@Body() b: unknown, @Req() req: AuthedReq) { return data(await this.emailChange.request(currentCtx(), b, clientIp(req))); }
+
+  @Delete('email-change') @RequireFlags() @HttpCode(204)
+  async cancelEmailChange() { await this.emailChange.cancel(currentCtx()); }
 
   @Get('profile') @RequireFlags()
   async get() { return data(await this.profile.get(currentCtx())); }
@@ -211,8 +222,13 @@ export class ProfileSecurityController {
 
 /** Public: which identity provider handles an email's domain (login page). */
 @Controller('auth')
+@UseGuards(ThrottleGuard)
 export class LoginSecurityController {
-  constructor(private readonly sso: SsoService) {}
+  constructor(private readonly sso: SsoService, private readonly emailChange: EmailChangeService) {}
+
+  /** Public: the single-use link sent to the new address lands here (from the web confirm page). */
+  @Post('email-change/confirm') @Throttle({ name: 'email-change-confirm', capacity: 10, perMinute: 10 }) @HttpCode(200)
+  async confirmEmailChange(@Body() b: unknown) { return data(await this.emailChange.confirm(b)); }
 
   @Get('sso/discover')
   async discover(@Query('email') email = '') { return data(await this.sso.discover(email)); }
