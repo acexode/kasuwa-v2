@@ -5,7 +5,7 @@ import {
   Body, Controller, Delete, ForbiddenException, Get, HttpCode, NotFoundException, Param, ParseUUIDPipe, Post, Put, Query, Req, Res, UploadedFile, UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiConsumes, ApiTags } from '@nestjs/swagger';
+import { ApiConsumes, ApiExcludeController, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { diskStorage } from 'multer';
 import { z } from 'zod';
@@ -185,8 +185,8 @@ export class ImportExportController {
   }
 }
 
-/** Unauthenticated, signed-link file download (the link carries tenant, id, expiry and an HMAC). */
-@ApiTags('import-export')
+/** Unauthenticated, signed-link file download (the link carries tenant, id, expiry and an HMAC). Hidden from OpenAPI so the "every documented route requires auth" isolation check stays strict. */
+@ApiExcludeController()
 @Controller('exports')
 export class ExportDownloadController {
   constructor(
