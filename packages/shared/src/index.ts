@@ -9,3 +9,4 @@ export * from './api/envelope';
 export * from './workflow';
 export * from './app-manifest';
 export * from './expression';
+export * from './marketing';

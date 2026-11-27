@@ -1,0 +1,373 @@
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { PermissionFlag } from '@kasuwa/shared';
+import { z } from 'zod';
+import { Ctx, TenantRoute } from '../../core/auth/guards';
+import { badRequest, parse } from '../../core/http/problem';
+import { PermissionService } from '../../core/permissions/permission.service';
+import type { RequestContext } from '../../core/request-context/request-context';
+import { AbTestService } from './ab-tests.service';
+import { AttributionService } from './attribution.service';
+import { BroadcastsService } from './broadcasts.service';
+import { MarketingEventsService } from './events.service';
+import { EnrolInput, JourneysService } from './journeys.service';
+import { OptOutService } from './optout.service';
+import { ScoringService } from './scoring.service';
+import { VisitorsService } from './visitors.service';
+
+const uuid = new ParseUUIDPipe();
+
+/**
+ * Marketing actions. Definitions (journeys, segments, forms, events...) are standard objects served by the generic records API;
+ * these routes cover what records cannot: activation, enrolment, scoring, sending, attribution and tracking.
+ * Configuration needs MARKETING_MANAGE, anything that messages people needs MARKETING_SEND.
+ */
+@ApiTags('marketing')
+@Controller('marketing')
+export class MarketingController {
+  constructor(
+    private readonly journeys: JourneysService,
+    private readonly scoring: ScoringService,
+    private readonly attribution: AttributionService,
+    private readonly ab: AbTestService,
+    private readonly broadcasts: BroadcastsService,
+    private readonly optouts: OptOutService,
+    private readonly events: MarketingEventsService,
+    private readonly visitors: VisitorsService,
+    private readonly permissions: PermissionService,
+  ) {}
+
+  private manage(ctx: RequestContext): void { this.permissions.assertFlag(ctx, PermissionFlag.MARKETING_MANAGE); }
+  private send(ctx: RequestContext): void { this.permissions.assertFlag(ctx, PermissionFlag.MARKETING_SEND); }
+
+  @Get('status')
+  @TenantRoute()
+  status() {
+    return { data: this.broadcasts.integrationStatus() };
+  }
+
+  // ---- journeys ------------------------------------------------------------------------------------------
+  @Post('journeys/validate')
+  @TenantRoute()
+  async validate(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    await this.permissions.assertObject(ctx, 'journey', 'read');
+    return { data: { problems: this.journeys.validate((body as { definition?: unknown })?.definition) } };
+  }
+
+  @Post('journeys/:id/activate')
+  @TenantRoute()
+  async activate(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    this.manage(ctx);
+    return { data: await this.journeys.activate(ctx, id) };
+  }
+
+  @Post('journeys/:id/pause')
+  @TenantRoute()
+  async pause(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    this.manage(ctx);
+    await this.journeys.setStatus(ctx, id, 'paused');
+    return { data: { status: 'paused' } };
+  }
+
+  @Post('journeys/:id/archive')
+  @TenantRoute()
+  async archive(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    this.manage(ctx);
+    await this.journeys.setStatus(ctx, id, 'archived');
+    return { data: { status: 'archived' } };
+  }
+
+  @Post('journeys/:id/enrol')
+  @TenantRoute()
+  async enrol(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    this.send(ctx);
+    return { data: await this.journeys.enrolMany(ctx, id, parse(EnrolInput, body).personIds) };
+  }
+
+  @Get('journeys/:id/enrolments')
+  @TenantRoute()
+  async enrolments(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Query('status') status?: string) {
+    await this.permissions.assertObject(ctx, 'journey', 'read');
+    return { data: await this.journeys.enrolments(ctx, id, status) };
+  }
+
+  @Get('journeys/:id/stats')
+  @TenantRoute()
+  async journeyStats(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    await this.permissions.assertObject(ctx, 'journey', 'read');
+    return { data: await this.journeys.stats(ctx, id) };
+  }
+
+  @Post('journeys/enrolments/:enrolmentId/exit')
+  @TenantRoute()
+  async exit(@Ctx() ctx: RequestContext, @Param('enrolmentId', uuid) enrolmentId: string) {
+    this.send(ctx);
+    await this.journeys.exitEnrolment(ctx, enrolmentId);
+    return { data: { ok: true } };
+  }
+
+  // ---- scoring -------------------------------------------------------------------------------------------
+  @Get('scoring/rules')
+  @TenantRoute()
+  async rules(@Ctx() ctx: RequestContext) {
+    await this.permissions.assertObject(ctx, 'person', 'read');
+    return { data: await this.scoring.listRules(ctx) };
+  }
+
+  @Post('scoring/rules')
+  @TenantRoute()
+  async createRule(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.manage(ctx);
+    return { data: await this.scoring.createRule(ctx, body) };
+  }
+
+  @Put('scoring/rules/:id')
+  @TenantRoute()
+  async updateRule(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    this.manage(ctx);
+    await this.scoring.updateRule(ctx, id, body);
+    return { data: { ok: true } };
+  }
+
+  @Delete('scoring/rules/:id')
+  @TenantRoute()
+  async deleteRule(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    this.manage(ctx);
+    await this.scoring.deleteRule(ctx, id);
+    return { data: { ok: true } };
+  }
+
+  @Get('scoring/config')
+  @TenantRoute()
+  async config(@Ctx() ctx: RequestContext) {
+    await this.permissions.assertObject(ctx, 'person', 'read');
+    return { data: await this.scoring.config(ctx) };
+  }
+
+  @Put('scoring/config')
+  @TenantRoute()
+  async setConfig(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.manage(ctx);
+    return { data: await this.scoring.setConfig(ctx, body) };
+  }
+
+  /** Rule score and the AI score side by side (the AI score appears once its module is bound). */
+  @Get('scoring/people/:personId')
+  @TenantRoute()
+  async personScore(@Ctx() ctx: RequestContext, @Param('personId', uuid) personId: string) {
+    await this.permissions.assertObject(ctx, 'person', 'read');
+    return { data: await this.scoring.scoreOf(ctx, personId) };
+  }
+
+  @Post('scoring/people/:personId/recompute')
+  @TenantRoute()
+  async recompute(@Ctx() ctx: RequestContext, @Param('personId', uuid) personId: string) {
+    this.manage(ctx);
+    return { data: await this.scoring.recomputePerson(ctx.tenantId, personId) };
+  }
+
+  // ---- attribution ---------------------------------------------------------------------------------------
+  @Get('attribution/influence')
+  @TenantRoute()
+  async influence(@Ctx() ctx: RequestContext, @Query() q: Record<string, string>) {
+    await this.permissions.assertObject(ctx, 'opportunity', 'read');
+    return { data: await this.attribution.influence(ctx, q) };
+  }
+
+  @Get('attribution/:object/:id')
+  @TenantRoute()
+  async touchSummary(@Ctx() ctx: RequestContext, @Param('object') object: string, @Param('id', uuid) id: string) {
+    if (object !== 'person' && object !== 'opportunity') throw badRequest('object must be person or opportunity');
+    await this.permissions.assertObject(ctx, object, 'read');
+    return { data: await this.attribution.summary(ctx, object, id) };
+  }
+
+  @Get('attribution/people/:id/touches')
+  @TenantRoute()
+  async touches(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    await this.permissions.assertObject(ctx, 'person', 'read');
+    return { data: await this.attribution.touches(ctx, id) };
+  }
+
+  // ---- A/B tests on email campaigns ----------------------------------------------------------------------
+  @Get('campaigns/:id/ab-test')
+  @TenantRoute()
+  async abGet(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    this.manage(ctx);
+    return { data: await this.ab.get(ctx, id) };
+  }
+
+  @Put('campaigns/:id/ab-test')
+  @TenantRoute()
+  async abSet(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    this.manage(ctx);
+    return { data: await this.ab.configure(ctx, id, body) };
+  }
+
+  @Post('campaigns/:id/ab-test/start')
+  @TenantRoute()
+  async abStart(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    this.send(ctx);
+    return { data: await this.ab.start(ctx, id) };
+  }
+
+  @Post('campaigns/:id/ab-test/winner')
+  @TenantRoute()
+  async abWinner(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    this.send(ctx);
+    return { data: await this.ab.pickWinner(ctx, id, parse(z.object({ variantId: z.string().uuid() }), body).variantId) };
+  }
+
+  // ---- broadcasts ----------------------------------------------------------------------------------------
+  @Get('broadcasts')
+  @TenantRoute()
+  async broadcastList(@Ctx() ctx: RequestContext) {
+    this.manage(ctx);
+    return { data: await this.broadcasts.list(ctx) };
+  }
+
+  @Post('broadcasts')
+  @TenantRoute()
+  async broadcastCreate(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.manage(ctx);
+    await this.permissions.assertObject(ctx, 'segment', 'read');
+    return { data: await this.broadcasts.create(ctx, body) };
+  }
+
+  @Get('broadcasts/:id/estimate')
+  @TenantRoute()
+  async broadcastEstimate(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    this.manage(ctx);
+    return { data: await this.broadcasts.estimate(ctx, id) };
+  }
+
+  @Get('broadcasts/:id/stats')
+  @TenantRoute()
+  async broadcastStats(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    this.manage(ctx);
+    return { data: await this.broadcasts.stats(ctx, id) };
+  }
+
+  @Post('broadcasts/:id/start')
+  @TenantRoute()
+  async broadcastStart(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    this.send(ctx);
+    const b = parse(z.object({ at: z.string().datetime().optional() }), body ?? {});
+    return { data: await this.broadcasts.start(ctx, id, b.at ? new Date(b.at) : undefined) };
+  }
+
+  @Post('broadcasts/:id/cancel')
+  @TenantRoute()
+  async broadcastCancel(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    this.send(ctx);
+    await this.broadcasts.cancel(ctx, id);
+    return { data: { ok: true } };
+  }
+
+  @Put('broadcasts/rates')
+  @TenantRoute()
+  async setRate(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.manage(ctx);
+    await this.broadcasts.setRate(ctx, body);
+    return { data: { ok: true } };
+  }
+
+  // ---- opt-outs ------------------------------------------------------------------------------------------
+  /** The channel layer posts every inbound message here; a keyword takes effect within this request. */
+  @Post('optouts/inbound')
+  @TenantRoute()
+  async inbound(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.send(ctx);
+    return { data: await this.optouts.handleInbound(ctx.tenantId, body) };
+  }
+
+  @Get('optouts/keywords')
+  @TenantRoute()
+  async keywords(@Ctx() ctx: RequestContext) {
+    this.manage(ctx);
+    return { data: { custom: await this.optouts.customKeywords(ctx), all: await this.optouts.keywords(ctx.tenantId) } };
+  }
+
+  @Post('optouts/keywords')
+  @TenantRoute()
+  async addKeyword(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.manage(ctx);
+    await this.optouts.addKeyword(ctx, body);
+    return { data: { ok: true } };
+  }
+
+  @Delete('optouts/keywords/:keyword')
+  @TenantRoute()
+  async removeKeyword(@Ctx() ctx: RequestContext, @Param('keyword') keyword: string) {
+    this.manage(ctx);
+    await this.optouts.removeKeyword(ctx, keyword);
+    return { data: { ok: true } };
+  }
+
+  // ---- events --------------------------------------------------------------------------------------------
+  @Get('events/:id/registrations')
+  @TenantRoute()
+  async registrations(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Query('status') status?: string) {
+    await this.permissions.assertObject(ctx, 'marketingEvent', 'read');
+    return { data: await this.events.registrations(ctx, id, status) };
+  }
+
+  @Get('events/:id/stats')
+  @TenantRoute()
+  async eventStats(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    await this.permissions.assertObject(ctx, 'marketingEvent', 'read');
+    return { data: await this.events.stats(ctx, id) };
+  }
+
+  @Post('events/:id/close-out')
+  @TenantRoute()
+  async closeOut(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    await this.permissions.assertObject(ctx, 'marketingEvent', 'update');
+    return { data: await this.events.closeOut(ctx, id) };
+  }
+
+  @Post('registrations/:id/check-in')
+  @TenantRoute()
+  async checkIn(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    await this.permissions.assertObject(ctx, 'eventRegistration', 'update');
+    return { data: await this.events.checkIn(ctx, id) };
+  }
+
+  @Post('registrations/:id/cancel')
+  @TenantRoute()
+  async cancelRegistration(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    await this.permissions.assertObject(ctx, 'eventRegistration', 'update');
+    await this.events.cancel(ctx, id);
+    return { data: { ok: true } };
+  }
+
+  // ---- web tracking --------------------------------------------------------------------------------------
+  @Get('tracking/site')
+  @TenantRoute()
+  async site(@Ctx() ctx: RequestContext) {
+    this.manage(ctx);
+    const key = await this.visitors.siteKey(ctx);
+    const base = process.env.PUBLIC_BASE_URL ?? 'http://localhost:4100';
+    return { data: { siteKey: key, snippet: `<script src="${base}/api/v1/public/track/${key}/k.js" async></script>` } };
+  }
+
+  /** Appends the identification token so a click from an email tells the snippet who is visiting. */
+  @Post('tracking/link')
+  @TenantRoute()
+  async link(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.send(ctx);
+    const b = parse(z.object({ personId: z.string().uuid(), url: z.string().url() }), body);
+    await this.permissions.assertObject(ctx, 'person', 'read');
+    const u = new URL(b.url);
+    u.searchParams.set('kct', await this.visitors.linkToken(ctx, b.personId));
+    return { data: { url: u.toString() } };
+  }
+
+  @Get('tracking/people/:id/visits')
+  @TenantRoute()
+  async visits(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    await this.permissions.assertObject(ctx, 'person', 'read');
+    return { data: await this.visitors.visits(ctx, id) };
+  }
+
+}

@@ -13,7 +13,8 @@ export type IsolationFixture = {
   clients: { t1Admin: Client; t2Admin: Client; t1P2Member: Client };
   tokens: { t2Admin: string; t1P2Member: string };
   /** Victim data: tenant T1, programme P1. */
-  victim: { companyId: string; personId: string; opportunityId: string; noteId: string; customId: string; objectId: string; fieldId: string };
+  victim: { companyId: string; personId: string; opportunityId: string; noteId: string; customId: string; objectId: string; fieldId: string;
+    /** W4-4 marketing objects */ segmentId: string; journeyId: string; formId: string; sequenceId: string; eventId: string };
   /** Every victim record/metadata id, to detect leaks in list responses. */
   victimIds: string[];
 };
@@ -41,8 +42,13 @@ export async function buildFixture(app: NestExpressApplication): Promise<Isolati
     const note = await c.post('/records/note', { title: `${label} note`, programmeId });
     await c.post('/records/noteTarget', { noteId: note.body.data.id, targetObject: 'person', targetId: person.body.data.id, programmeId });
     const custom = await c.post('/records/isoThing', { name: `${label} thing`, programmeId });
-    for (const r of [company, person, opp, note, custom]) if (r.status !== 201) throw new Error(`fixture seed failed: ${JSON.stringify(r.body)}`);
-    return { companyId: company.body.data.id, personId: person.body.data.id, opportunityId: opp.body.data.id, noteId: note.body.data.id, customId: custom.body.data.id };
+    const segment = await c.post('/records/segment', { name: `${label} segment`, objectType: 'person', rules: { filter: {} }, programmeId });
+    const journey = await c.post('/records/journey', { name: `${label} journey`, programmeId });
+    const form = await c.post('/records/marketingForm', { name: `${label} form`, slug: `form-${label.toLowerCase()}`, programmeId });
+    const sequence = await c.post('/records/sequence', { name: `${label} sequence`, programmeId });
+    const event = await c.post('/records/marketingEvent', { name: `${label} event`, programmeId });
+    for (const r of [company, person, opp, note, custom, segment, journey, form, sequence, event]) if (r.status !== 201) throw new Error(`fixture seed failed: ${JSON.stringify(r.body)}`);
+    return { companyId: company.body.data.id, personId: person.body.data.id, opportunityId: opp.body.data.id, noteId: note.body.data.id, customId: custom.body.data.id, segmentId: segment.body.data.id, journeyId: journey.body.data.id, formId: form.body.data.id, sequenceId: sequence.body.data.id, eventId: event.body.data.id };
   };
   const v = await seed(a1, t1.programmeId, 'T1P1');
   const others = [await seed(a1, t1p2, 'T1P2'), await seed(a2, t2.programmeId, 'T2P1'), await seed(a2, t2p2, 'T2P2')];
