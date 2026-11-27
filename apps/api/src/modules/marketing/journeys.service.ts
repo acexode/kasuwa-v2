@@ -156,8 +156,8 @@ export class JourneysService {
   async tick(tenantId: string): Promise<number> {
     const ctx = systemContext(tenantId);
     const due = await this.db.withTenantTx(ctx, (tx) => rows<{ id: string; current_step: string | null; wait_event: unknown; journey_id: string }>(tx, sql`
-      update journey_enrolment set next_run_at = now() + make_interval(mins => ${LEASE_MINUTES})
-      where id in (select id from journey_enrolment e where status = 'active' and next_run_at <= now() and exists (select 1 from journey j where j.id = e.journey_id and j.status = 'active') order by next_run_at limit 200 for update skip locked)
+      with picked as materialized (select id from journey_enrolment e where status = 'active' and next_run_at <= now() and exists (select 1 from journey j where j.id = e.journey_id and j.status = 'active') order by next_run_at limit 200 for update skip locked)
+      update journey_enrolment set next_run_at = now() + make_interval(mins => ${LEASE_MINUTES}) where id in (select id from picked)
       returning id, current_step, wait_event, journey_id`));
     for (const d of due) {
       try {

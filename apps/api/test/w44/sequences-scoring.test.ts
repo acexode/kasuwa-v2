@@ -117,11 +117,14 @@ describe('sequences', () => {
     const acct = randomUUID();
     await A.post(`/sequences/${id}/enrol`, { personIds: people, accountId: acct });
     sentEmails.length = 0;
-    expect((await seq.tick(t.tenantId)).ran).toBe(2); // throttle
-    expect((await seq.tick(t.tenantId)).ran).toBe(1); // daily limit of 3 reached after one more
-    const r = await seq.tick(t.tenantId);
-    expect(r.ran).toBe(0);
-    expect(sentEmails).toHaveLength(3);
+    // Other sequences in this tenant may be due too, so count this sequence's mail only.
+    const mine = () => sentEmails.filter((m) => /^t[1-5]@x.com$/.test(m.to[0]!)).length;
+    await seq.tick(t.tenantId);
+    expect(mine()).toBe(2); // throttle
+    await seq.tick(t.tenantId);
+    expect(mine()).toBe(3); // daily limit of 3 reached
+    await seq.tick(t.tenantId);
+    expect(mine()).toBe(3);
     const deferred = await q<{ n: number }>(app, t.tenantId, (tx) => row(tx, sql`select count(*)::int n from sequence_enrolment where sequence_id = ${id} and status = 'active' and next_due_at > now() + interval '1 hour'`) as never);
     expect(deferred.n).toBe(2);
   });

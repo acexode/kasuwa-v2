@@ -115,8 +115,8 @@ export class SequencesService {
     for (const seq of sequences) {
       const settings = parseSettings(seq.settings);
       const due = await this.db.withTenantTx(sys, (tx) => rows<EnrolRow>(tx, sql`
-        update sequence_enrolment set next_due_at = now() + make_interval(mins => ${LEASE_MINUTES})
-        where id in (select id from sequence_enrolment where sequence_id = ${seq.id} and status = 'active' and next_due_at <= now() order by next_due_at limit ${settings.throttlePerMinute} for update skip locked)
+        with picked as materialized (select id from sequence_enrolment where sequence_id = ${seq.id} and status = 'active' and next_due_at <= now() order by next_due_at limit ${settings.throttlePerMinute} for update skip locked)
+        update sequence_enrolment set next_due_at = now() + make_interval(mins => ${LEASE_MINUTES}) where id in (select id from picked)
         returning id, sequence_id, person_id, owner_member_id, account_id, step_index, status`));
       for (const e of due) {
         try {
