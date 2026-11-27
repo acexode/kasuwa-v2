@@ -97,5 +97,6 @@
   "deleted": "{count} records deleted",
   "updated": "{count} records updated",
   "someFailed": "{count} records could not be updated",
-  "rowCount": "{loaded} of {total} loaded"
+  "rowCount": "{loaded} of {total} loaded",
+  "addRecord": "+ Add record"
 }

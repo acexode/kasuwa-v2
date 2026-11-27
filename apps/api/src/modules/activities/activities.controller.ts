@@ -110,7 +110,7 @@ export class MembersController {
 
   /** Mentionable / assignable members. */
   @Get()
-  async list(@Query('q') q?: string, @Query('limit') limit?: string) {
-    return { data: await this.mentions.listMembers(getRequestContext(), q ?? '', limit ? Number(limit) : 20) };
+  async list(@Query('q') q?: string, @Query('limit') limit?: string, @Query('ids') ids?: string) {
+    return { data: await this.mentions.listMembers(getRequestContext(), q ?? '', limit ? Number(limit) : 20, ids ? ids.split(',').filter(Boolean) : undefined) };
   }
 }

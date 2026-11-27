@@ -16,10 +16,10 @@ const NOT_TABULAR = new Set(['RICH_TEXT', 'RAW_JSON', 'MORPH_RELATION', 'FILES',
 export const gridFields = (fields: FieldMetadata[]): FieldMetadata[] =>
   fields.filter((f) => f.isActive && !NOT_TABULAR.has(f.type)).sort((a, b) => a.position - b.position);
 
-/** Default columns when a view has no stored field config: the first nine non-internal fields. */
+/** Default columns when a view has no stored field config: the first nine non-internal fields (relations included: they render as title chips). */
 export function defaultViewFields(fields: FieldMetadata[]): ViewFieldDto[] {
   const all = gridFields(fields);
-  const visible = new Set(all.filter((f) => !HIDE_BY_DEFAULT.has(f.apiName) && f.type !== 'RELATION').slice(0, 9).map((f) => f.id));
+  const visible = new Set(all.filter((f) => !HIDE_BY_DEFAULT.has(f.apiName)).slice(0, 9).map((f) => f.id));
   return all.map((f, i) => ({ fieldId: f.id, position: i, width: null, isVisible: visible.has(f.id), aggregateOp: null }));
 }
 

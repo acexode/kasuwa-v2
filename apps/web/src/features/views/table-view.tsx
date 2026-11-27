@@ -3,14 +3,21 @@
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, EyeOff, MoreHorizontal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
-import { Checkbox, DataGrid, DatePicker, DateTimePicker, DropdownMenu, EmptyState, IconButton, Input, MultiSelect, Select, type GridColumn } from '@kasuwa/ui';
+import { Avatar, Button, Checkbox, DataGrid, DropdownMenu, EmptyState, IconButton, type GridColumn } from '@kasuwa/ui';
 import type { FieldMetadata, RecordRow } from '@/lib/contracts';
-import { useFormat } from '@/lib/preferences';
-import { renderValue } from '@/features/objects/render-value';
-import { fromEditText, isEditable, toEditText } from './cell-edit';
+import { isFieldEditable } from '@/features/fields/codec';
+import { FieldDisplay } from '@/features/fields/field-display';
+import { fieldIcon } from '@/features/fields/field-icons';
+import { FieldInput } from '@/features/fields/field-input';
 import { EMPTY_GROUP, groupRows } from './grouping';
 import { AGGREGATE_LABELS, aggregateOpsFor } from './aggregates';
 import { cycleSort, setFieldProp, visibleFields, type ViewState } from './view-state';
+
+/** Plain text of a title cell (text or full name) for the chip. */
+function titleText(field: FieldMetadata, v: unknown): string {
+  if (v && typeof v === 'object') return [(v as { firstName?: string }).firstName, (v as { lastName?: string }).lastName].filter(Boolean).join(' ');
+  return typeof v === 'string' || typeof v === 'number' ? String(v) : '';
+}
 
 type Item = { kind: 'row'; row: RecordRow } | { kind: 'group'; key: string; label: string; count: number; collapsed: boolean };
 
@@ -27,51 +34,24 @@ export type TableViewProps = {
   onPatch: (row: RecordRow, patch: Record<string, unknown>) => void;
   ariaLabel: string;
   empty?: React.ReactNode;
+  /** Shows a "+ Add record" call to action in the default empty state. */
+  onCreate?: () => void;
   /** Content of a column's footer cell for its chosen aggregate (rendered under the column by the grid's footer row). */
   renderFooter?: (field: FieldMetadata, op: string) => React.ReactNode;
 };
 
-/** Inline editor for one cell. Enter or blur commits, Escape cancels. */
+/** Inline editor for one cell: the shared per-type input; it commits on Enter, blur or pick, and Escape cancels. */
 export function CellEditor({ field, value, onCommit, onCancel }: { field: FieldMetadata; value: unknown; onCommit: (v: unknown) => void; onCancel: () => void }) {
-  const t = useTranslations('views');
-  const [text, setText] = useState(() => toEditText(field, value));
-  const [error, setError] = useState(false);
-  const commitText = () => {
-    const r = fromEditText(field, text, value);
-    if (!r.ok) return setError(true);
-    if (JSON.stringify(r.value) === JSON.stringify(value ?? null)) onCancel();
-    else onCommit(r.value);
-  };
-  const key = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') { e.preventDefault(); commitText(); }
-    if (e.key === 'Escape') { e.preventDefault(); onCancel(); }
-  };
-  const opts = (field.options ?? []).map((o) => ({ value: o.value, label: o.label }));
-  switch (field.type) {
-    case 'BOOLEAN':
-      return <Checkbox aria-label={field.label} checked={Boolean(value)} onCheckedChange={(c) => onCommit(c === true)} />;
-    case 'SELECT':
-      return <Select aria-label={field.label} value={(value as string) ?? undefined} onValueChange={(v) => onCommit(v)} options={opts} placeholder={t('choose')} className="w-full" />;
-    case 'MULTI_SELECT':
-      return <MultiSelect aria-label={field.label} value={(value as string[]) ?? []} onValueChange={(v) => onCommit(v)} options={opts} className="w-full" />;
-    case 'DATE':
-      return <DatePicker value={(value as string) ?? null} onValueChange={(v) => onCommit(v)} />;
-    case 'DATE_TIME':
-      return <DateTimePicker value={(value as string) ?? null} onValueChange={(v: string | null) => onCommit(v)} />;
-    default:
-      return (
-        <Input
-          autoFocus
-          aria-label={field.label}
-          aria-invalid={error}
-          className="h-7 w-full"
-          value={text}
-          onChange={(e) => { setText(e.target.value); setError(false); }}
-          onKeyDown={key}
-          onBlur={commitText}
-        />
-      );
-  }
+  return (
+    <div className="w-full" onClick={(e) => e.stopPropagation()}>
+      <FieldInput
+        field={field}
+        value={value}
+        onCancel={onCancel}
+        onCommit={(v) => (JSON.stringify(v ?? null) === JSON.stringify(value ?? null) ? onCancel() : onCommit(v))}
+      />
+    </div>
+  );
 }
 
 function ColumnHeader({ field, state, setState, ariaSort }: { field: FieldMetadata; state: ViewState; setState: TableViewProps['setState']; ariaSort?: 'ascending' | 'descending' }) {
@@ -79,9 +59,11 @@ function ColumnHeader({ field, state, setState, ariaSort }: { field: FieldMetada
   const vf = state.fields.find((f) => f.fieldId === field.id);
   const sort = state.sorts.find((s) => s.field === field.apiName);
   const ops = aggregateOpsFor(field.type);
+  const TypeIcon = fieldIcon(field.type);
   return (
     <div className="flex w-full items-center gap-1" aria-sort={ariaSort}>
       <button type="button" className="flex min-w-0 flex-1 items-center gap-1 truncate text-left font-medium" onClick={(e) => setState((s) => ({ ...s, sorts: cycleSort(s.sorts, field.apiName, e.shiftKey) }))} title={t('sortHint')}>
+        <TypeIcon size={13} aria-hidden className="shrink-0 text-fg-subtle" />
         <span className="truncate">{field.label}</span>
         {sort && (sort.dir === 'asc' ? <ArrowUp size={12} aria-label={t('ascending')} /> : <ArrowDown size={12} aria-label={t('descending')} />)}
       </button>
@@ -105,9 +87,8 @@ function ColumnHeader({ field, state, setState, ariaSort }: { field: FieldMetada
   );
 }
 
-export function TableView({ fields, state, setState, rows, loading, onEndReached, selection, onSelectionChange, onOpenRecord, onPatch, ariaLabel, empty, renderFooter }: TableViewProps) {
+export function TableView({ fields, state, setState, rows, loading, onEndReached, selection, onSelectionChange, onOpenRecord, onPatch, ariaLabel, empty, onCreate, renderFooter }: TableViewProps) {
   const t = useTranslations('views');
-  const fmt = useFormat();
   const [editing, setEditing] = useState<{ rowId: string; fieldId: string } | null>(null);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const cols = useMemo(() => visibleFields(state, fields), [state, fields]);
@@ -169,13 +150,22 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
             />
           );
         }
-        // The first column opens the record, like a link.
-        const content = renderValue(field, r[field.apiName], fmt);
-        return idx === 0 ? <button type="button" className="max-w-full truncate text-left font-medium hover:underline" onClick={(e) => { e.stopPropagation(); onOpenRecord(r); }}>{content}</button> : content;
+        const content = <FieldDisplay field={field} value={r[field.apiName]} mode="compact" />;
+        // The first column is the record title: a chip that opens the record.
+        if (idx === 0) {
+          const name = titleText(field, r[field.apiName]);
+          return (
+            <button type="button" className="inline-flex h-6 max-w-full items-center gap-1.5 rounded-md bg-surface-active px-1.5 text-left text-sm font-medium hover:underline" onClick={(e) => { e.stopPropagation(); onOpenRecord(r); }}>
+              <span aria-hidden className="inline-flex"><Avatar name={name || "?"} size="xs" /></span>
+              <span className="truncate">{name || content}</span>
+            </button>
+          );
+        }
+        return content;
       },
     }));
     return [select, ...dataCols];
-  }, [cols, state, setState, selection, allSelected, allIds, editing, fmt, onPatch, onOpenRecord, onSelectionChange, toggle, t, renderFooter]);
+  }, [cols, state, setState, selection, allSelected, allIds, editing, onPatch, onOpenRecord, onSelectionChange, toggle, t, renderFooter]);
 
   const widths = useMemo(() => Object.fromEntries(cols.map(({ field, vf }) => [field.id, vf.width ?? 180])), [cols]);
 
@@ -195,10 +185,10 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
       onCellActivate={(_p, item, column) => {
         if (item.kind !== 'row') return;
         const f = cols.find((c) => c.field.id === column.id)?.field;
-        if (f && isEditable(f)) setEditing({ rowId: item.row.id, fieldId: f.id });
+        if (f && isFieldEditable(f)) setEditing({ rowId: item.row.id, fieldId: f.id });
         else onOpenRecord(item.row);
       }}
-      empty={empty ?? <EmptyState title={t('empty')} description={t('emptyHint')} />}
+      empty={empty ?? <EmptyState title={t('empty')} description={t('emptyHint')} action={onCreate ? <Button size="sm" onClick={onCreate}>{t('addRecord')}</Button> : undefined} />}
     />
   );
 }

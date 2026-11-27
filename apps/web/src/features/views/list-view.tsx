@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { Checkbox, EmptyState } from '@kasuwa/ui';
 import type { FieldMetadata, RecordRow } from '@/lib/contracts';
-import { useFormat } from '@/lib/preferences';
 import { renderValue } from '@/features/objects/render-value';
 
 export type ListViewProps = {
@@ -21,7 +20,6 @@ export type ListViewProps = {
 /** Compact, touch-friendly rows (title + up to three secondary values). Virtualised for long lists. */
 export function ListView({ rows, titleField, subFields, selection, onToggle, onOpenRecord, onEndReached }: ListViewProps) {
   const t = useTranslations('views');
-  const fmt = useFormat();
   const ref = useRef<HTMLDivElement>(null);
   const v = useVirtualizer({ count: rows.length, getScrollElement: () => ref.current, estimateSize: () => 56, overscan: 8 });
   if (!rows.length) return <EmptyState title={t('empty')} description={t('emptyHint')} />;
@@ -41,9 +39,9 @@ export function ListView({ rows, titleField, subFields, selection, onToggle, onO
             <li key={r.id} className="absolute inset-x-0 flex items-center gap-3 border-b border-border px-3" style={{ top: 0, height: vi.size, transform: `translateY(${vi.start}px)` }}>
               <Checkbox aria-label={t('selectRow')} checked={selection.has(r.id)} onCheckedChange={(c) => onToggle(r.id, c === true)} />
               <button type="button" className="min-w-0 flex-1 text-left" onClick={() => onOpenRecord(r)}>
-                <div className="truncate font-medium">{titleField ? renderValue(titleField, r[titleField.apiName], fmt) : r.id}</div>
+                <div className="truncate font-medium">{titleField ? renderValue(titleField, r[titleField.apiName]) : r.id}</div>
                 <div className="flex gap-3 truncate text-sm text-fg-muted">
-                  {subFields.slice(0, 3).map((f) => <span key={f.id} className="truncate">{renderValue(f, r[f.apiName], fmt)}</span>)}
+                  {subFields.slice(0, 3).map((f) => <span key={f.id} className="truncate">{renderValue(f, r[f.apiName])}</span>)}
                 </div>
               </button>
             </li>

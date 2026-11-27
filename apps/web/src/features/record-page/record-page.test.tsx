@@ -34,6 +34,7 @@ function mockApi(overrides: { tier?: string } = {}) {
     http.get('/api/v1/notes', () => HttpResponse.json({ data: [] })),
     http.get('/api/v1/blueprint/transitions', () => HttpResponse.json({ data: [], pageInfo: { endCursor: null, hasNextPage: false } })),
     http.get('/api/v1/members', () => HttpResponse.json({ data: [] })),
+    http.get('/api/v1/programmes', () => HttpResponse.json({ data: [] })),
   );
 }
 
@@ -58,8 +59,10 @@ describe('RecordPage', () => {
     expect(screen.getByRole('tab', { name: 'Notes' })).toBeInTheDocument();
     const fields = await screen.findByLabelText('Fields', { selector: 'dl' });
     expect(within(fields).getByText('Employees')).toBeInTheDocument();
-    // system fields are hidden except created at
-    expect(within(fields).getByText('Created at')).toBeInTheDocument();
+    // system fields stay out of the card; created at/by live in the header, and the title is edited there too
+    expect(within(fields).queryByText('Created at')).not.toBeInTheDocument();
+    expect(within(fields).queryByText('Name')).not.toBeInTheDocument();
+    expect(screen.getByText(/^Created /)).toBeInTheDocument();
   });
 
   it('shows conditional widgets only when the record matches', async () => {

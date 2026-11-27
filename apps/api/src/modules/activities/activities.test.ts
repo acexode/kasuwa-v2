@@ -151,6 +151,16 @@ describe('notes, tasks, comments (integration)', () => {
     expect(await ms.listMembers(t.ctx(), 'User 1')).toHaveLength(1);
   });
 
+  it('resolves members by id in bulk, ignoring junk ids', async () => {
+    const ms = new MentionsService(notifications, dbs);
+    const [a, b] = t.members;
+    const found = await ms.listMembers(t.ctx(), '', 20, [a!.id, b!.id, 'not-a-uuid']);
+    expect(found.map((m) => m.id).sort()).toEqual([a!.id, b!.id].sort());
+    expect(found.every((m) => m.name)).toBe(true);
+    expect(await ms.listMembers(t.ctx(), '', 20, ['not-a-uuid'])).toEqual([]);
+    expect(await ms.listMembers(t.ctx(), '', 20, [crypto.randomUUID()])).toEqual([]);
+  });
+
   it('comments: threading, mentions, author-only edit', async () => {
     const [, ada] = t.members;
     const target = { object: 'company', id: company };
