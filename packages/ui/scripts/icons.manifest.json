@@ -3140,5 +3140,227 @@
   ],
   "source": "kasuwa-extension",
   "dataFill": false
+ },
+ {
+  "name": "dashboards-hub",
+  "viewBox": "0 0 24 24",
+  "strokeWidth": 1.8,
+  "fill": "none",
+  "linecap": "round",
+  "linejoin": "round",
+  "inner": "<path d=\"M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z\"></path>",
+  "uses": 6,
+  "labels": [
+   "Dashboards",
+   "Hubs",
+   "Kasuwa navigation"
+  ],
+  "source": "design",
+  "page": "mobile/006_cfe5b0bc",
+  "dataFill": false
+ },
+ {
+  "name": "globe-meridian",
+  "viewBox": "0 0 24 24",
+  "strokeWidth": 2,
+  "fill": "none",
+  "linecap": "round",
+  "linejoin": "round",
+  "inner": "<path d=\"M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18\"></path>",
+  "uses": 3,
+  "labels": [],
+  "source": "design",
+  "page": "automation-ai/000_5edb2189",
+  "dataFill": false
+ },
+ {
+  "name": "chevrons-right",
+  "viewBox": "0 0 24 24",
+  "strokeWidth": 2.4,
+  "fill": "none",
+  "linecap": "round",
+  "linejoin": "round",
+  "inner": "<path d=\"M5 5l7 7-7 7M13 5l7 7-7 7\"></path>",
+  "uses": 3,
+  "labels": [
+   "WAIT Wait 3 days Business days only"
+  ],
+  "source": "design",
+  "page": "automation-ai/001_11a1fd0d",
+  "dataFill": false
+ },
+ {
+  "name": "passkey",
+  "viewBox": "0 0 24 24",
+  "strokeWidth": 1.8,
+  "fill": "none",
+  "linecap": "round",
+  "linejoin": "round",
+  "inner": "<path d=\"M14 7a4 4 0 1 1-2.8 6.8L5 20H3v-2l1-1h2v-2h2l1.2-1.2A4 4 0 0 1 14 7zM15.5 9.5h.01\"></path>",
+  "uses": 3,
+  "labels": [
+   "Sign in with a passkey",
+   "Use a passkey instead",
+   "Use a passkey"
+  ],
+  "source": "design",
+  "page": "onboarding/000_92aff24a",
+  "dataFill": false
+ },
+ {
+  "name": "edit-pencil",
+  "viewBox": "0 0 24 24",
+  "strokeWidth": 2,
+  "fill": "none",
+  "linecap": "round",
+  "linejoin": "round",
+  "inner": "<path d=\"M4 20h4L19 9l-4-4L4 16z\"></path>",
+  "uses": 2,
+  "labels": [],
+  "source": "design",
+  "page": "automation-ai/000_5edb2189",
+  "dataFill": false
+ },
+ {
+  "name": "chart-bar",
+  "viewBox": "0 0 18 18",
+  "strokeWidth": 0,
+  "fill": "none",
+  "linecap": "round",
+  "linejoin": "round",
+  "inner": "<rect fill=\"currentColor\" height=\"3\" rx=\"1\" width=\"14\" x=\"2\" y=\"3\"></rect><rect fill=\"currentColor\" height=\"3\" rx=\"1\" width=\"10\" x=\"2\" y=\"8\"></rect><rect fill=\"currentColor\" height=\"3\" rx=\"1\" width=\"6\" x=\"2\" y=\"13\"></rect>",
+  "uses": 1,
+  "labels": [
+   "Bar Compare categories"
+  ],
+  "source": "design",
+  "page": "analytics-qa/001_f3e2c6be",
+  "dataFill": false
+ },
+ {
+  "name": "chart-line",
+  "viewBox": "0 0 18 18",
+  "strokeWidth": 1.8,
+  "fill": "none",
+  "linecap": "round",
+  "linejoin": "round",
+  "inner": "<polyline fill=\"none\" points=\"2,14 7,9 11,11 17,4\" stroke=\"currentColor\" stroke-width=\"1.8\"></polyline>",
+  "uses": 1,
+  "labels": [
+   "Line Change over time"
+  ],
+  "source": "design",
+  "page": "analytics-qa/001_f3e2c6be",
+  "dataFill": false
+ },
+ {
+  "name": "chart-stacked-bar",
+  "viewBox": "0 0 18 18",
+  "strokeWidth": 0,
+  "fill": "none",
+  "linecap": "round",
+  "linejoin": "round",
+  "inner": "<rect fill=\"currentColor\" height=\"8\" width=\"4\" x=\"3\" y=\"9\"></rect><rect fill=\"currentColor\" height=\"3\" opacity=\"0.5\" width=\"4\" x=\"3\" y=\"5\"></rect><rect fill=\"currentColor\" height=\"11\" width=\"4\" x=\"11\" y=\"6\"></rect><rect fill=\"currentColor\" height=\"3\" opacity=\"0.5\" width=\"4\" x=\"11\" y=\"2\"></rect>",
+  "uses": 1,
+  "labels": [
+   "Stacked bar Parts of a total, over time"
+  ],
+  "source": "design",
+  "page": "analytics-qa/001_f3e2c6be",
+  "dataFill": false
+ },
+ {
+  "name": "chart-funnel",
+  "viewBox": "0 0 18 18",
+  "strokeWidth": 0,
+  "fill": "none",
+  "linecap": "round",
+  "linejoin": "round",
+  "inner": "<rect fill=\"currentColor\" height=\"3\" width=\"16\" x=\"1\" y=\"3\"></rect><rect fill=\"currentColor\" height=\"3\" width=\"12\" x=\"3\" y=\"8\"></rect><rect fill=\"currentColor\" height=\"3\" width=\"6\" x=\"6\" y=\"13\"></rect>",
+  "uses": 1,
+  "labels": [
+   "Funnel Ordered stages"
+  ],
+  "source": "design",
+  "page": "analytics-qa/001_f3e2c6be",
+  "dataFill": false
+ },
+ {
+  "name": "chart-table",
+  "viewBox": "0 0 18 18",
+  "strokeWidth": 1.4,
+  "fill": "none",
+  "linecap": "round",
+  "linejoin": "round",
+  "inner": "<path d=\"M2 3h14v12H2zM2 7h14M2 11h14M7 3v12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"></path>",
+  "uses": 1,
+  "labels": [
+   "Table Rows and totals"
+  ],
+  "source": "design",
+  "page": "analytics-qa/001_f3e2c6be",
+  "dataFill": false
+ },
+ {
+  "name": "chart-pivot",
+  "viewBox": "0 0 18 18",
+  "strokeWidth": 0,
+  "fill": "none",
+  "linecap": "round",
+  "linejoin": "round",
+  "inner": "<path d=\"M2 3h14v12H2zM6 3v12M2 7h14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"></path><rect fill=\"currentColor\" height=\"4\" width=\"4\" x=\"2\" y=\"3\"></rect>",
+  "uses": 1,
+  "labels": [
+   "Pivot Rows × columns summary"
+  ],
+  "source": "design",
+  "page": "analytics-qa/001_f3e2c6be",
+  "dataFill": false
+ },
+ {
+  "name": "chart-map",
+  "viewBox": "0 0 18 18",
+  "strokeWidth": 0,
+  "fill": "none",
+  "linecap": "round",
+  "linejoin": "round",
+  "inner": "<rect fill=\"currentColor\" height=\"4\" width=\"4\" x=\"3\" y=\"3\"></rect><rect fill=\"currentColor\" height=\"4\" opacity=\"0.5\" width=\"4\" x=\"8\" y=\"3\"></rect><rect fill=\"currentColor\" height=\"4\" opacity=\"0.5\" width=\"4\" x=\"3\" y=\"8\"></rect><rect fill=\"currentColor\" height=\"4\" width=\"4\" x=\"8\" y=\"8\"></rect><rect fill=\"currentColor\" height=\"4\" opacity=\"0.3\" width=\"4\" x=\"13\" y=\"8\"></rect>",
+  "uses": 1,
+  "labels": [
+   "Map Nigeria or Ghana by state or region"
+  ],
+  "source": "design",
+  "page": "analytics-qa/001_f3e2c6be",
+  "dataFill": false
+ },
+ {
+  "name": "chart-record-list",
+  "viewBox": "0 0 18 18",
+  "strokeWidth": 1.6,
+  "fill": "none",
+  "linecap": "round",
+  "linejoin": "round",
+  "inner": "<path d=\"M2 4h14M2 9h14M2 14h10\" stroke=\"currentColor\" stroke-width=\"1.6\"></path>",
+  "uses": 1,
+  "labels": [
+   "Record list Live list from a saved view"
+  ],
+  "source": "design",
+  "page": "analytics-qa/001_f3e2c6be",
+  "dataFill": false
+ },
+ {
+  "name": "shield",
+  "viewBox": "0 0 24 24",
+  "strokeWidth": 1.8,
+  "fill": "none",
+  "linecap": "round",
+  "linejoin": "round",
+  "inner": "<path d=\"M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z\"></path>",
+  "uses": 1,
+  "labels": [],
+  "source": "design",
+  "page": "onboarding/001_c9e17f75",
+  "dataFill": false
  }
 ]

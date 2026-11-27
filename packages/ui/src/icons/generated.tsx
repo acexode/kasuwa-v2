@@ -210,6 +210,20 @@ export const ScriptDocIcon = createIcon("script-doc", {"viewBox":"0 0 24 24","st
 export const TerritoryMapIcon = createIcon("territory-map", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"}]]});
 export const BlueprintFlowIcon = createIcon("blueprint-flow", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 6l5 6-5 6M10 6l5 6-5 6M17 6l4 6-4 6"}]]});
 export const QaInspectIcon = createIcon("qa-inspect", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM8 11l2 2 3.5-4"}],["path",{"d":"M20 20l-3.5-3.5"}]]});
+export const DashboardsHubIcon = createIcon("dashboards-hub", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"}]]});
+export const GlobeMeridianIcon = createIcon("globe-meridian", {"viewBox":"0 0 24 24","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"}]]});
+export const ChevronsRightIcon = createIcon("chevrons-right", {"viewBox":"0 0 24 24","strokeWidth":2.4,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M5 5l7 7-7 7M13 5l7 7-7 7"}]]});
+export const PasskeyIcon = createIcon("passkey", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M14 7a4 4 0 1 1-2.8 6.8L5 20H3v-2l1-1h2v-2h2l1.2-1.2A4 4 0 0 1 14 7zM15.5 9.5h.01"}]]});
+export const EditPencilIcon = createIcon("edit-pencil", {"viewBox":"0 0 24 24","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M4 20h4L19 9l-4-4L4 16z"}]]});
+export const ChartBarIcon = createIcon("chart-bar", {"viewBox":"0 0 18 18","strokeWidth":0,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["rect",{"fill":"currentColor","height":"3","rx":"1","width":"14","x":"2","y":"3"}],["rect",{"fill":"currentColor","height":"3","rx":"1","width":"10","x":"2","y":"8"}],["rect",{"fill":"currentColor","height":"3","rx":"1","width":"6","x":"2","y":"13"}]]});
+export const ChartLineIcon = createIcon("chart-line", {"viewBox":"0 0 18 18","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["polyline",{"fill":"none","points":"2,14 7,9 11,11 17,4","stroke":"currentColor","stroke-width":"1.8"}]]});
+export const ChartStackedBarIcon = createIcon("chart-stacked-bar", {"viewBox":"0 0 18 18","strokeWidth":0,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["rect",{"fill":"currentColor","height":"8","width":"4","x":"3","y":"9"}],["rect",{"fill":"currentColor","height":"3","opacity":"0.5","width":"4","x":"3","y":"5"}],["rect",{"fill":"currentColor","height":"11","width":"4","x":"11","y":"6"}],["rect",{"fill":"currentColor","height":"3","opacity":"0.5","width":"4","x":"11","y":"2"}]]});
+export const ChartFunnelIcon = createIcon("chart-funnel", {"viewBox":"0 0 18 18","strokeWidth":0,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["rect",{"fill":"currentColor","height":"3","width":"16","x":"1","y":"3"}],["rect",{"fill":"currentColor","height":"3","width":"12","x":"3","y":"8"}],["rect",{"fill":"currentColor","height":"3","width":"6","x":"6","y":"13"}]]});
+export const ChartTableIcon = createIcon("chart-table", {"viewBox":"0 0 18 18","strokeWidth":1.4,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M2 3h14v12H2zM2 7h14M2 11h14M7 3v12","fill":"none","stroke":"currentColor","stroke-width":"1.4"}]]});
+export const ChartPivotIcon = createIcon("chart-pivot", {"viewBox":"0 0 18 18","strokeWidth":0,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M2 3h14v12H2zM6 3v12M2 7h14","fill":"none","stroke":"currentColor","stroke-width":"1.4"}],["rect",{"fill":"currentColor","height":"4","width":"4","x":"2","y":"3"}]]});
+export const ChartMapIcon = createIcon("chart-map", {"viewBox":"0 0 18 18","strokeWidth":0,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["rect",{"fill":"currentColor","height":"4","width":"4","x":"3","y":"3"}],["rect",{"fill":"currentColor","height":"4","opacity":"0.5","width":"4","x":"8","y":"3"}],["rect",{"fill":"currentColor","height":"4","opacity":"0.5","width":"4","x":"3","y":"8"}],["rect",{"fill":"currentColor","height":"4","width":"4","x":"8","y":"8"}],["rect",{"fill":"currentColor","height":"4","opacity":"0.3","width":"4","x":"13","y":"8"}]]});
+export const ChartRecordListIcon = createIcon("chart-record-list", {"viewBox":"0 0 18 18","strokeWidth":1.6,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M2 4h14M2 9h14M2 14h10","stroke":"currentColor","stroke-width":"1.6"}]]});
+export const ShieldIcon = createIcon("shield", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"}]]});
 
 /** Every design icon by its kebab-case name. */
 export const KASUWA_ICONS = {
@@ -422,6 +436,20 @@ export const KASUWA_ICONS = {
   "territory-map": TerritoryMapIcon,
   "blueprint-flow": BlueprintFlowIcon,
   "qa-inspect": QaInspectIcon,
+  "dashboards-hub": DashboardsHubIcon,
+  "globe-meridian": GlobeMeridianIcon,
+  "chevrons-right": ChevronsRightIcon,
+  "passkey": PasskeyIcon,
+  "edit-pencil": EditPencilIcon,
+  "chart-bar": ChartBarIcon,
+  "chart-line": ChartLineIcon,
+  "chart-stacked-bar": ChartStackedBarIcon,
+  "chart-funnel": ChartFunnelIcon,
+  "chart-table": ChartTableIcon,
+  "chart-pivot": ChartPivotIcon,
+  "chart-map": ChartMapIcon,
+  "chart-record-list": ChartRecordListIcon,
+  "shield": ShieldIcon,
 } as const;
 
 export type KasuwaIconName = keyof typeof KASUWA_ICONS;

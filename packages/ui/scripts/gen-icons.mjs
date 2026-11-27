@@ -31,7 +31,7 @@ for (const icon of manifest) {
   seen.add(comp);
   const spec = {
     viewBox: icon.viewBox,
-    ...(icon.strokeWidth ? { strokeWidth: icon.strokeWidth } : {}),
+    ...(icon.strokeWidth != null ? { strokeWidth: icon.strokeWidth } : {}),
     ...(icon.fill === 'currentColor' ? { fill: 'currentColor' } : {}),
     ...(icon.linecap ? { strokeLinecap: icon.linecap } : {}),
     ...(icon.linejoin ? { strokeLinejoin: icon.linejoin } : {}),
