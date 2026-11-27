@@ -146,8 +146,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     remember(next);
   }, [remember]);
 
-  // Density is a document-level switch: the root font size scales every rem-based token.
-  useEffect(() => { document.documentElement.dataset.density = prefs.density; }, [prefs.density]);
+  // Density is a document-level switch for the density tokens. The stored 'comfortable' is the token set's 'default' row.
+  useEffect(() => { document.documentElement.dataset.density = prefs.density === 'compact' ? 'compact' : 'default'; }, [prefs.density]);
 
   const fmtRef = useRef<FormatOptions>({});
   fmtRef.current = { locale, timeZone, dateFormat: prefs.dateFormat, timeFormat: prefs.timeFormat, numberFormat: prefs.numberFormat };
