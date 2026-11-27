@@ -90,5 +90,9 @@
   "filterProposal": "Filter wey I suggest",
   "applyFilter": "Apply filter",
   "filterDone": "Don apply",
-  "filterNeedsView": "Open list of records to apply dis filter."
+  "filterNeedsView": "Open list of records to apply dis filter.",
+  "contextUsed": "Context wey don use: {percent}% of dis chat memory",
+  "thinking": "E dey think",
+  "working": "E dey work",
+  "steps": "{count, plural, one {# step} other {# steps}}"
 }

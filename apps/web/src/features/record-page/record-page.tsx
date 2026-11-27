@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { api } from '@/lib/api';
 import { Banner, Breadcrumb, Button, IconButton, Skeleton } from '@kasuwa/ui';
 import { LayoutEditor } from '@/features/layouts/layout-editor';
 import { startEditing, stopEditing } from '@/features/layouts/editor-state';
@@ -36,6 +37,14 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
   const [tabValue, setTabValue] = useState<string | null>(null);
   const draft = editorStore.use().draft;
   useCommandScope('record');
+  const restore = async () => {
+    try {
+      await api.post(`/bulk/${object}/restore`, { ids: [id] });
+      void rec.refetch();
+    } catch (e) {
+      notify.error(e);
+    }
+  };
 
   if (meta.error || rec.error) return <Banner tone="danger" className="m-4">{(meta.error ?? rec.error)!.message}</Banner>;
   if (meta.isPending || rec.isPending || layout.isPending || !meta.data || !rec.data) {
@@ -49,7 +58,7 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
   const isFav = fav.isFavourite(id);
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-4 p-2">
+    <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-4 md:px-7">
       <BreadcrumbSlot>
         <Breadcrumb
           navLabel={t('breadcrumb')}
@@ -61,6 +70,11 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
         <RecordNavControls object={object} id={id} go={(to) => router.push(`/${tenant}/objects/${object}/${to}`)} />
       </PageActions>
 
+      {rec.data.deletedAt ? (
+        <Banner tone="warning" title={t('deleted.title')} action={<Button size="sm" variant="secondary" onClick={() => void restore()}>{t('deleted.restore')}</Button>}>
+          {t('deleted.hint')}
+        </Banner>
+      ) : null}
       <RecordHeader
         object={object}
         objectMeta={objectMeta}

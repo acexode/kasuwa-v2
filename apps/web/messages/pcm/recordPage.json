@@ -100,7 +100,11 @@
       "CUSTOM": "Custom"
     }
   },
-  "relation": { "search": "Find {object}…", "none": "We no see any record", "clear": "Clear am" },
+  "relation": {
+    "search": "Find {object}…",
+    "none": "We no see any record",
+    "clear": "Clear am"
+  },
   "related": {
     "configure": "Put the object and the relation field for the widget settings.",
     "editing": "Related {object} go show here.",
@@ -147,7 +151,12 @@
     "assignee": "Who go do am",
     "me": "Me",
     "reminder": "Remind me",
-    "reminders": { "none": "No reminder", "10": "10 minutes before", "60": "1 hour before", "1440": "1 day before" },
+    "reminders": {
+      "10": "10 minutes before",
+      "60": "1 hour before",
+      "1440": "1 day before",
+      "none": "No reminder"
+    },
     "add": "Add task",
     "empty": "No task dey yet",
     "markDone": "Mark {title} as done",
@@ -158,7 +167,13 @@
     "noneMine": "Dem never give you any task",
     "noneMineHint": "The tasks wey dem give you go show here.",
     "openRecord": "Open {object}",
-    "groups": { "overdue": "Dem don pass time", "today": "Today", "upcoming": "Wey dey come", "noDate": "No deadline", "done": "Wey don finish" }
+    "groups": {
+      "overdue": "Dem don pass time",
+      "today": "Today",
+      "upcoming": "Wey dey come",
+      "noDate": "No deadline",
+      "done": "Wey don finish"
+    }
   },
   "comments": {
     "title": "Comments",
@@ -177,7 +192,10 @@
     "title": "Timeline",
     "empty": "Nothing don happen yet",
     "system": "System",
-    "views": { "activity": "Activity", "comments": "Comments" },
+    "views": {
+      "activity": "Activity",
+      "comments": "Comments"
+    },
     "kinds": {
       "created": "create this {noun}",
       "updated": "update this {noun}",
@@ -185,7 +203,9 @@
       "restored": "bring back this {noun}",
       "linked": "link one {noun}",
       "comment": "comment"
-    }
+    },
+    "today": "Today",
+    "yesterday": "Yesterday"
   },
   "files": {
     "title": "Files",
@@ -217,8 +237,22 @@
     "moveUp": "Move {label} up",
     "moveDown": "Move {label} down",
     "delete": "Delete {label}",
-    "types": { "OBJECT": "Object", "VIEW": "View", "RECORD": "Record", "DASHBOARD": "Dashboard", "LINK": "Link", "FOLDER": "Folder", "SECTION": "Section" },
-    "target": { "objectApiName": "Object name", "viewId": "View id", "recordId": "Record id", "dashboardId": "Dashboard id", "url": "Address" }
+    "types": {
+      "OBJECT": "Object",
+      "VIEW": "View",
+      "RECORD": "Record",
+      "DASHBOARD": "Dashboard",
+      "LINK": "Link",
+      "FOLDER": "Folder",
+      "SECTION": "Section"
+    },
+    "target": {
+      "objectApiName": "Object name",
+      "viewId": "View id",
+      "recordId": "Record id",
+      "dashboardId": "Dashboard id",
+      "url": "Address"
+    }
   },
   "notifications": {
     "title": "Notifications",
@@ -231,8 +265,16 @@
     "preferencesTitle": "Notification settings",
     "type": "Notification",
     "toggle": "{type} through {channel}",
-    "channels": { "in_app": "Inside app", "web_push": "Browser push", "email": "Email" },
-    "types": { "mention": "Person mention me", "task_assigned": "Dem give me task", "task_reminder": "Time reach for task reminder" },
+    "channels": {
+      "in_app": "Inside app",
+      "web_push": "Browser push",
+      "email": "Email"
+    },
+    "types": {
+      "mention": "Person mention me",
+      "task_assigned": "Dem give me task",
+      "task_reminder": "Time reach for task reminder"
+    },
     "browserPush": "Browser notifications",
     "pushUnsupported": "This browser no support push notifications.",
     "pushDenied": "Dem block notifications for this site for your browser settings.",
@@ -240,5 +282,10 @@
     "disablePush": "Off browser notifications",
     "pushOn": "Browser notifications don on for this device.",
     "pushOff": "Browser notifications don off for this device."
+  },
+  "deleted": {
+    "title": "Dem don delete dis record",
+    "hint": "E open for read-only. Restore am make you fit edit again.",
+    "restore": "Restore"
   }
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, FilePlus2, Filter as FilterIcon, ListChecks, Mic, Pencil, Plus, RotateCw, Search, Send, Share2, Sparkles, SquarePen, Trash2, Users, X } from 'lucide-react';
+import { Check, ChevronDown, FilePlus2, Filter as FilterIcon, ListChecks, Mic, Pencil, Plus, RotateCw, Search, Send, Share2, Sparkles, SquarePen, Trash2, Users, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Badge, Banner, Button, Card, Chip, DropdownMenu, IconButton, Input, Textarea, toast } from '@kasuwa/ui';
@@ -16,6 +16,7 @@ import { suggestionsFor, type SuggestionKey } from './suggestions';
 import { useVoiceInput } from './voice';
 import { addUser, applyEvent, fromStored, type ChatItem, type PendingApproval, type ServerEvent, type StoredMessage } from './chat-state';
 import { streamSse } from './sse';
+import { contextPercent, groupItems, stepsSummary, type RenderBlock as RenderBlockT } from './chat-blocks';
 
 type Mention = { object: string; id: string; label: string };
 
@@ -250,28 +251,36 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
           {status.data?.configured && status.data.creditsExhausted ? <CreditsBanner status={status.data} locale={locale} /> : null}
           {items.length === 0 ? (
             <div className="flex flex-col gap-3 pt-4" data-testid="ai-empty">
-              <h2 className="text-lg font-semibold">{t('helpTitle')}</h2>
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col items-start gap-2">
+                <span aria-hidden className="flex size-8 items-center justify-center rounded-lg bg-jade-tint text-jade-text"><Sparkles size={16} /></span>
+                <h2 className="text-lg font-semibold text-ink">{t('helpTitle')}</h2>
+                <p className="text-base text-slate">{t('emptyHint')}</p>
+              </div>
+              <div className="flex flex-col gap-1" role="list">
                 {suggestionsFor({ view, selection }, !!record).map((sg) => {
                   const Icon = SUGGESTION_ICON[sg.key];
                   return (
-                    <button key={sg.key} type="button" className="flex items-center gap-2 rounded-md px-2 py-2 text-left text-base hover:bg-surface-hover disabled:opacity-50" disabled={status.data?.configured === false} onClick={() => void send(t(`prompt.${sg.key}`, { count: sg.count ?? 0 }))}>
+                    <button key={sg.key} type="button" className="flex items-center gap-2 rounded-lg px-2 py-2 text-left text-base text-ink ring-1 ring-ring hover:bg-surface-hover disabled:opacity-50" disabled={status.data?.configured === false} onClick={() => void send(t(`prompt.${sg.key}`, { count: sg.count ?? 0 }))}>
                       <Icon size={14} aria-hidden className="text-fg-muted" />
                       {t(`suggest.${sg.key}`, { count: sg.count ?? 0 })}
                     </button>
                   );
                 })}
               </div>
-              <p className="text-sm text-fg-muted">{t('emptyHint')}</p>
-            </div>
+              </div>
           ) : null}
-          {items.map((it) => (
-            <ChatRow key={it.id} item={it} busy={busy} onDecide={decide} onRetry={retry} status={status.data} locale={locale} />
-          ))}
+          {groupItems(items).map((b) =>
+            b.kind === 'steps' ? (
+              <ToolSteps key={b.id} block={b} busy={busy} />
+            ) : (
+              <ChatRow key={b.item.id} item={b.item} busy={busy} onDecide={decide} onRetry={retry} status={status.data} locale={locale} />
+            ),
+          )}
+          {busy && items[items.length - 1]?.kind === 'user' ? <ThinkingDots /> : null}
           <div ref={bottom} />
         </div>
 
-        <div className="border-t border-border p-3">
+        <div className="border-t border-divider p-3">
           {mentions.length || skillChips.length || ((view || selection?.ids.length) && !chipOff) ? (
             <div className="mb-2 flex flex-wrap gap-1">
               {!chipOff && (selection?.ids.length || view) ? (
@@ -318,6 +327,7 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
               ))}
             </Card>
           ) : null}
+          <div className="rounded-xl bg-field ring-1 ring-ring-control focus-within:ring-2 focus-within:ring-focus">
           <div className="flex items-end gap-2">
             <Textarea
               aria-label={t('composer')}
@@ -331,10 +341,10 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
                   void send();
                 }
               }}
-              className="flex-1"
+              className="flex-1 !border-0 !bg-transparent !shadow-none !ring-0"
             />
           </div>
-          <div className="mt-2 flex items-center gap-1">
+          <div className="flex items-center gap-1 px-2 pb-2">
             <DropdownMenu
               align="start"
               trigger={<IconButton label={t('attach')} size="sm" icon={<Plus size={14} />} />}
@@ -342,6 +352,7 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
             />
             {voice.supported ? <IconButton label={voice.listening ? t('voiceStop') : t('voice')} size="sm" aria-pressed={voice.listening} icon={<Mic size={14} />} onClick={voice.toggle} /> : null}
             <span className="flex-1" />
+            <ContextMeter percent={contextPercent(items, CONTEXT_WINDOW_TOKENS)} label={t('contextUsed', { percent: contextPercent(items, CONTEXT_WINDOW_TOKENS) })} />
             {busy ? (
               <Button variant="secondary" leftIcon={<X size={14} />} onClick={() => abort.current?.abort()}>
                 {t('stop')}
@@ -351,6 +362,7 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
                 {t('send')}
               </Button>
             )}
+          </div>
           </div>
         </div>
       </section>
@@ -409,8 +421,8 @@ function FilterCard({ proposal }: { proposal: { object: string; filter: Filter; 
 
 function ChatRow({ item, busy, onDecide, onRetry, status, locale }: { item: ChatItem; busy: boolean; onDecide: Decide; onRetry: () => void; status?: AiStatus; locale: string }) {
   const t = useTranslations('ai');
-  if (item.kind === 'user') return <div className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-lg bg-primary-subtle px-3 py-2 text-base">{item.text}</div>;
-  if (item.kind === 'assistant') return <div className="max-w-[85%] whitespace-pre-wrap rounded-lg bg-bg-subtle px-3 py-2 text-base">{item.text}{item.streaming ? <span className="animate-pulse"> ▍</span> : null}</div>;
+  if (item.kind === 'user') return <div className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-xl bg-surface-sunken px-3 py-2 text-base text-ink">{item.text}</div>;
+  if (item.kind === 'assistant') return <div className="whitespace-pre-wrap text-base leading-relaxed text-ink">{item.text}{item.streaming ? <span aria-hidden className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse bg-jade" /> : null}</div>;
   if (item.kind === 'error' && (item.code === 'ai_limit' || item.code === 'ai_policy')) return status ? <CreditsBanner status={status} locale={locale} /> : <div role="alert" className="rounded-lg bg-danger-subtle px-3 py-2 text-base text-danger">{item.message}</div>;
   if (item.kind === 'error')
     return (
@@ -472,5 +484,73 @@ function ToolCard({ item, busy, onDecide, label }: { item: Extract<ChatItem, { k
         </details>
       ) : null}
     </Card>
+  );
+}
+
+/** The model's window in tokens for the meter. Models list their own, but the chat needs no admin call to draw an estimate. */
+const CONTEXT_WINDOW_TOKENS = 200_000;
+
+function ContextMeter({ percent, label }: { percent: number; label: string }) {
+  const r = 7;
+  const c = 2 * Math.PI * r;
+  return (
+    <span role="img" aria-label={label} title={label} data-testid="context-meter" className="mr-1 inline-flex items-center gap-1 text-xs tabular-nums text-slate">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+        <circle cx="9" cy="9" r={r} fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="2" />
+        <circle cx="9" cy="9" r={r} fill="none" strokeWidth="2" strokeLinecap="round" className={percent >= 85 ? 'stroke-danger' : 'stroke-jade'} strokeDasharray={c} strokeDashoffset={c * (1 - percent / 100)} transform="rotate(-90 9 9)" />
+      </svg>
+      {percent}%
+    </span>
+  );
+}
+
+function ThinkingDots() {
+  const t = useTranslations('ai');
+  return (
+    <span role="status" className="inline-flex items-center gap-2 text-sm text-slate">
+      <span aria-hidden className="inline-flex gap-1">
+        {[0, 1, 2].map((i) => <span key={i} className="size-1.5 animate-pulse rounded-full bg-jade" style={{ animationDelay: `${i * 150}ms` }} />)}
+      </span>
+      {t('thinking')}
+    </span>
+  );
+}
+
+/** Plain tool calls as one collapsible list: open while something runs, closed once all are done. */
+function ToolSteps({ block, busy }: { block: Extract<RenderBlockT, { kind: 'steps' }>; busy: boolean }) {
+  const t = useTranslations('ai');
+  const running = block.tools.some((x) => x.state === 'running');
+  const [open, setOpen] = useState<boolean | null>(null);
+  const expanded = open ?? running;
+  const failed = block.tools.some((x) => x.state === 'error');
+  return (
+    <div data-testid="tool-steps">
+      <button type="button" aria-expanded={expanded} onClick={() => setOpen(!expanded)} className="flex max-w-full items-center gap-1.5 rounded-md px-1 py-0.5 text-sm text-slate hover:bg-surface-hover">
+        <ChevronDown size={14} aria-hidden className={expanded ? '' : '-rotate-90'} />
+        <span className="font-medium text-ink">{running && busy ? t('working') : t('steps', { count: block.tools.length })}</span>
+        <span aria-hidden>·</span>
+        <span className="truncate">{stepsSummary(block.tools)}</span>
+        {failed ? <Badge tone="danger">{t('state.error')}</Badge> : null}
+      </button>
+      {expanded ? (
+        <ul className="ml-3 mt-1 space-y-1 border-l border-divider pl-3">
+          {block.tools.map((tool) => (
+            <li key={tool.id} data-testid={`tool-${tool.name}`} className="text-sm text-slate">
+              <span className="flex items-center gap-1.5">
+                <span aria-hidden className={`size-1.5 rounded-full ${tool.state === 'done' ? 'bg-jade' : tool.state === 'running' ? 'animate-pulse bg-champagne' : 'bg-danger'}`} />
+                <span className="font-mono text-xs">{tool.name}</span>
+                {tool.summary ? <span>{tool.summary}</span> : null}
+              </span>
+              {tool.result ? (
+                <details>
+                  <summary className="cursor-pointer text-xs text-fg-subtle">{t('result')}</summary>
+                  <pre className="max-h-48 overflow-auto rounded bg-surface-sunken p-2 text-xs">{tool.result}</pre>
+                </details>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
 }

@@ -18,7 +18,7 @@ function NoteForm({ target, note, onDone }: { target: { object: string; id: stri
   const [body, setBody] = useState<RichDoc>(note?.body ?? EMPTY_DOC);
   return (
     <form
-      className="flex flex-col gap-2 rounded border border-border p-2"
+      className="flex flex-col gap-2 rounded-card bg-surface p-3 ring-1 ring-ring"
       onSubmit={(e) => {
         e.preventDefault();
         save.mutate({ id: note?.id, title, body }, { onSuccess: onDone, onError: (err) => notify.error(err) });
@@ -55,13 +55,13 @@ export function NotesWidget({ object, recordId, editing }: WidgetProps) {
       {!composing && notes.data.length === 0 && <EmptyState title={t('empty')} description={t('emptyHint')} />}
       <ul className="flex flex-col gap-2">
         {notes.data.map((n) => (
-          <li key={n.id} className="rounded border border-border p-2">
+          <li key={n.id} className="rounded-card bg-surface p-3 ring-1 ring-ring">
             {editId === n.id ? (
               <NoteForm target={target} note={n} onDone={() => setEditId(null)} />
             ) : (
               <>
                 <div className="flex items-center gap-2">
-                  <strong className="flex-1 truncate text-sm">{n.title || t('untitled')}</strong>
+                  <strong className="flex-1 truncate text-base font-semibold text-ink">{n.title || t('untitled')}</strong>
                   <span className="text-xs text-fg-subtle">{fmt.relative(n.updatedAt)}</span>
                   <IconButton size="sm" variant="ghost" label={t('edit', { title: n.title || t('untitled') })} icon={<Pencil size={12} />} onClick={() => setEditId(n.id)} />
                   <IconButton size="sm" variant="ghost" label={t('delete', { title: n.title || t('untitled') })} icon={<Trash2 size={12} />} onClick={() => del.mutate(n.id, { onError: (e) => notify.error(e) })} />

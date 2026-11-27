@@ -21,7 +21,7 @@ export function TaskRow({ task, members }: { task: Task; members: Map<string, st
   const del = useDeleteTask();
   const done = task.status === 'DONE';
   return (
-    <li className="flex items-center gap-2 rounded border border-border px-2 py-1.5">
+    <li className="flex items-center gap-2 rounded-card bg-surface px-3 py-2 ring-1 ring-ring">
       <Checkbox
         aria-label={done ? t('markOpen', { title: task.title }) : t('markDone', { title: task.title })}
         checked={done}
