@@ -1,10 +1,10 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FileDown, FileText, PenTool } from 'lucide-react';
+import { FileDown, PenTool } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Button, Dialog, EmptyState, Field, Input, Select, Skeleton, Tag } from '@kasuwa/ui';
+import { Banner, Button, Dialog, EmptyState, Field, Input, Select, Skeleton, Tag, FileTextIcon } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import type { WidgetProps } from '@/features/layouts/types';
@@ -61,7 +61,7 @@ export function DocumentsWidget({ object, recordId, editing }: WidgetProps) {
         <div className="flex flex-wrap items-end gap-2">
           <Field label={t('template')}>{(id) => <Select id={id} value={templateId ?? templates.data![0]!.id} onValueChange={setTemplateId} options={templates.data!.map((x) => ({ value: x.id, label: x.name }))} />}</Field>
           <Field label={t('format')}>{(id) => <Select id={id} value={format} onValueChange={(v) => setFormat(v as 'pdf' | 'docx')} options={[{ value: 'pdf', label: 'PDF' }, { value: 'docx', label: 'DOCX' }]} />}</Field>
-          <Button variant="primary" leftIcon={<FileText size={14} />} loading={generate.isPending} onClick={() => generate.mutate()}>{t('generate')}</Button>
+          <Button variant="primary" leftIcon={<FileTextIcon size={14} />} loading={generate.isPending} onClick={() => generate.mutate()}>{t('generate')}</Button>
         </div>
       ) : (
         <Banner tone="info" title={t('noTemplates')} />

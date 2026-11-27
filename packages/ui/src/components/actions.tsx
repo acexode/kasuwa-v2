@@ -4,7 +4,7 @@ import * as RCheckbox from '@radix-ui/react-checkbox';
 import * as RRadio from '@radix-ui/react-radio-group';
 import * as RSelect from '@radix-ui/react-select';
 import * as RSwitch from '@radix-ui/react-switch';
-import { Check, ChevronDown, Loader2, Minus, type LucideIcon } from 'lucide-react';
+import { CheckIcon, ChevronDownIcon, IconComponent, MinusIcon, SpinnerIcon } from '../icons';
 import {
   forwardRef,
   useId,
@@ -64,7 +64,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       )}
       {...rest}
     >
-      {loading ? <Loader2 size={14} aria-hidden className="animate-spin" /> : leftIcon}
+      {loading ? <SpinnerIcon size={14} aria-hidden className="animate-spin" /> : leftIcon}
       {children}
     </button>
   );
@@ -186,8 +186,8 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
       {...rest}
     >
       <RCheckbox.Indicator className="text-fg-on-primary">
-        <Check size={12} strokeWidth={3} className="in-data-[state=indeterminate]:hidden" />
-        <Minus size={12} strokeWidth={3} className="hidden in-data-[state=indeterminate]:block" />
+        <CheckIcon size={12} strokeWidth={3} className="in-data-[state=indeterminate]:hidden" />
+        <MinusIcon size={12} strokeWidth={3} className="hidden in-data-[state=indeterminate]:block" />
       </RCheckbox.Indicator>
     </RCheckbox.Root>
   );
@@ -278,7 +278,7 @@ export function Select({ options, placeholder, className, id, disabled, value, o
           })()}
         </RSelect.Value>
         <RSelect.Icon>
-          <ChevronDown size={14} className="text-fg-subtle" />
+          <ChevronDownIcon size={14} className="text-fg-subtle" />
         </RSelect.Icon>
       </RSelect.Trigger>
       <RSelect.Portal>
@@ -293,7 +293,7 @@ export function Select({ options, placeholder, className, id, disabled, value, o
               >
                 <RSelect.ItemText>{o.label}</RSelect.ItemText>
                 <RSelect.ItemIndicator className="absolute right-2">
-                  <Check size={14} className="text-jade-text" />
+                  <CheckIcon size={14} className="text-jade-text" />
                 </RSelect.ItemIndicator>
               </RSelect.Item>
             ))}
@@ -304,7 +304,7 @@ export function Select({ options, placeholder, className, id, disabled, value, o
   );
 }
 
-export type IconProps = { icon: LucideIcon; size?: number; className?: string; label?: string };
+export type IconProps = { icon: IconComponent; size?: number; className?: string; label?: string };
 
 /** lucide wrapper: decorative unless `label` is given. */
 export function Icon({ icon: I, size = 16, className, label }: IconProps) {

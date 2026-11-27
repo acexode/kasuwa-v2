@@ -1,10 +1,9 @@
 'use client';
 
-import { ChevronDown, CircleHelp, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { cn, formatShortcut, getIcon, IconButton, Tooltip } from '@kasuwa/ui';
+import { cn, formatShortcut, getIcon, IconButton, Tooltip, ChevronDownIcon, HelpIcon, SearchIcon, SidebarIcon } from '@kasuwa/ui';
 import { buildRail, type RailHub } from '@/navigation/hubs';
 import { toggleHubFolded, useFoldedHubs } from '@/navigation/shell-prefs';
 import { openCommandMenu, setHelpOpen } from './command-menu-state';
@@ -86,7 +85,7 @@ function HubGroup({ hub, tenant, collapsed, folded, isCurrent, label, onNavigate
       >
         <span>{label}</span>
         {folded && hasCurrent && <span aria-hidden className="size-1.5 rounded-full bg-jade-glow" />}
-        <ChevronDown size={12} aria-hidden className={cn('ml-auto transition-transform', folded && '-rotate-90')} />
+        <ChevronDownIcon size={12} aria-hidden className={cn('ml-auto transition-transform', folded && '-rotate-90')} />
       </button>
       {!folded && links}
     </div>
@@ -133,7 +132,7 @@ function HelpLink({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: 
       onClick={() => { onNavigate?.(); setHelpOpen(true); }}
       className={cn('flex h-[30px] items-center gap-2.5 rounded-menu px-2.5 text-md font-medium text-fg-muted outline-none hover:bg-white/5 hover:text-fg focus-visible:ring-2 focus-visible:ring-jade-glow', collapsed && 'size-9 justify-center px-0')}
     >
-      <CircleHelp size={16} aria-hidden />
+      <HelpIcon size={16} aria-hidden />
       {collapsed ? <span className="sr-only">{t('help')}</span> : <span>{t('help')}</span>}
     </button>
   );
@@ -155,7 +154,7 @@ export function Sidebar({ tenant, collapsed, onToggle }: { tenant: string; colla
         {!collapsed && <span className="text-lg font-semibold tracking-tight text-fg">Kasuwa</span>}
         <IconButton
           label={`${collapsed ? t('expandSidebar') : t('collapseSidebar')} (⌘\\)`}
-          icon={collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+          icon={collapsed ? <SidebarIcon size={16} /> : <SidebarIcon size={16} />}
           onClick={onToggle}
           className={collapsed ? 'mx-auto' : 'ml-auto'}
         />
@@ -163,7 +162,7 @@ export function Sidebar({ tenant, collapsed, onToggle }: { tenant: string; colla
       <ProgrammeBlock tenant={tenant} collapsed={collapsed} />
       {collapsed ? (
         <Tooltip content={t('search')} side="right">
-          <IconButton label={t('search')} icon={<Search size={16} />} onClick={openCommandMenu} className="mx-auto" />
+          <IconButton label={t('search')} icon={<SearchIcon size={16} />} onClick={openCommandMenu} className="mx-auto" />
         </Tooltip>
       ) : (
         <button
@@ -172,7 +171,7 @@ export function Sidebar({ tenant, collapsed, onToggle }: { tenant: string; colla
           aria-label={t('search')}
           className="flex h-8 items-center gap-2 rounded-menu bg-rail-card px-2.5 text-md text-fg-subtle shadow-[inset_0_0_0_1px_var(--k-rail-card-ring)] outline-none hover:text-fg-muted focus-visible:ring-2 focus-visible:ring-jade-glow"
         >
-          <Search size={15} aria-hidden />
+          <SearchIcon size={15} aria-hidden />
           <span className="flex-1 text-left">{t('search')}</span>
           {/* One quiet chip, per app-shell 000: ⌘K on Mac, Ctrl K elsewhere. */}
           <span aria-hidden className="rounded-[5px] border border-rail-kbd-ring px-[5px] font-mono text-[11px] leading-4 text-rail-kbd-fg">

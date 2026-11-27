@@ -47,7 +47,7 @@ export const createIcon = (name: string, spec: IconSpec): IconComponent => {
         // Decorative unless the caller labels it.
         'aria-hidden': ariaLabel ? undefined : (ariaHidden ?? true),
         'aria-label': ariaLabel,
-        role: ariaLabel ? 'img' : undefined,
+        role: rest.role ?? (ariaLabel ? 'img' : undefined),
         focusable: 'false',
       },
       spec.shapes.map(([tag, props], i) =>

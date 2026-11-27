@@ -4,7 +4,7 @@ import * as RAvatar from '@radix-ui/react-avatar';
 import * as RScroll from '@radix-ui/react-scroll-area';
 import * as RSeparator from '@radix-ui/react-separator';
 import * as RTabs from '@radix-ui/react-tabs';
-import { ChevronRight, X } from 'lucide-react';
+import { ChevronRightIcon, CloseIcon } from '../icons';
 import { type HTMLAttributes, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 
@@ -35,7 +35,7 @@ export function Tag({ color = 'gray', children, className, onRemove, removeLabel
       <span className="truncate">{children}</span>
       {onRemove && (
         <button type="button" aria-label={removeLabel} onClick={onRemove} className="rounded-sm opacity-70 hover:opacity-100">
-          <X size={11} />
+          <CloseIcon size={11} />
         </button>
       )}
     </span>
@@ -203,7 +203,7 @@ export function Breadcrumb({ items, linkComponent, navLabel = 'Breadcrumb' }: Br
                   {c.label}
                 </span>
               )}
-              {!last && <ChevronRight size={12} className="text-text-disabled" aria-hidden />}
+              {!last && <ChevronRightIcon size={12} className="text-text-disabled" aria-hidden />}
             </li>
           );
         })}

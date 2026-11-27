@@ -1,10 +1,10 @@
 'use client';
 
-import { ArrowLeft, ChevronRight, Clock, CornerDownLeft, Search, Sparkles } from 'lucide-react';
+import { ArrowLeft, CornerDownLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { cn, fuzzyBest, KbdShortcut, Modal, Skeleton } from '@kasuwa/ui';
+import { cn, fuzzyBest, KbdShortcut, Modal, Skeleton, ChevronRightIcon, ClockIcon, SearchIcon, SparklesIcon } from '@kasuwa/ui';
 import { useAccess } from '@/features/actions/access';
 import { CommandCatalog } from '@/features/actions/command-catalog';
 import { flagFor } from '@/features/actions/command-flags';
@@ -220,7 +220,7 @@ export function CommandMenu() {
 
     if (!q) {
       const recent: Row[] = mode === 'all'
-        ? getRecent(getTenant() ?? '').map((e) => ({ key: `recent:${e.key}`, label: e.label, description: e.description, kind: e.kind, href: e.href, icon: Clock, group: t('groupRecent'), section: 'recent' as const, run: (ctx: CommandContext) => { if (e.href) ctx.push(e.href); } }))
+        ? getRecent(getTenant() ?? '').map((e) => ({ key: `recent:${e.key}`, label: e.label, description: e.description, kind: e.kind, href: e.href, icon: ClockIcon, group: t('groupRecent'), section: 'recent' as const, run: (ctx: CommandContext) => { if (e.href) ctx.push(e.href); } }))
         : [];
       const mapped = pool.map(toRow);
       const ctxRows = mapped.filter((r) => r.section === 'context');
@@ -238,7 +238,7 @@ export function CommandMenu() {
       out.push({
         key: 'ask-ai',
         label: t('askAi', { query: q }),
-        icon: Sparkles,
+        icon: SparklesIcon,
         group: t('groupAskAi'),
         section: 'ask',
         run: ({ close: done, openSidePanel: openPanel }) => { done(); openPanel('ai.chat', { initialPrompt: q }); },
@@ -285,13 +285,13 @@ export function CommandMenu() {
               <ArrowLeft size={16} />
             </button>
           ) : (
-            <Search size={16} className="shrink-0 text-slate" aria-hidden />
+            <SearchIcon size={16} className="shrink-0 text-slate" aria-hidden />
           )}
           {contextChip && <span className="shrink-0 truncate rounded-chip bg-seg-track px-2 py-0.5 text-sm font-medium text-slate-strong">{contextChip}</span>}
           {page && (
             <span className="flex shrink-0 items-center gap-1 rounded-chip bg-jade-tint px-2 py-0.5 text-sm font-medium text-jade-text">
               {page.title}
-              <ChevronRight size={12} aria-hidden />
+              <ChevronRightIcon size={12} aria-hidden />
             </span>
           )}
           {!page && modeLabel[mode] && <span className="shrink-0 rounded-chip bg-seg-track px-2 py-0.5 text-sm font-medium text-slate-strong">{modeLabel[mode]}</span>}

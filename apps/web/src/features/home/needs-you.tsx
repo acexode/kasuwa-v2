@@ -1,10 +1,10 @@
 'use client';
 
-import { BellOff, Check } from 'lucide-react';
+import { BellOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Avatar, Button, cn, IconButton, Popover, toast } from '@kasuwa/ui';
+import { Avatar, Button, cn, IconButton, Popover, toast, CheckIcon } from '@kasuwa/ui';
 import { snoozeChoices, type NeedItem, type SnoozeChoice, type Tone } from './today-model';
 
 export type NeedsActions = {
@@ -114,7 +114,7 @@ function Row({ item, phase, focused, now, onFocus, onRun, onDone, onUndoInline, 
                 ))}
               </ul>
             </Popover>
-            <IconButton label={t('needs.done')} title={t('needs.doneHint')} variant="ghost" size="sm" icon={<Check size={15} />} onClick={onDone} />
+            <IconButton label={t('needs.done')} title={t('needs.doneHint')} variant="ghost" size="sm" icon={<CheckIcon size={15} />} onClick={onDone} />
           </span>
         </div>
       </div>

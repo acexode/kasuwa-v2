@@ -1,11 +1,10 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Check, ChevronsUpDown, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { cn, Popover, Sheet, toast } from '@kasuwa/ui';
+import { cn, Popover, Sheet, toast, CheckIcon, ChevronsUpDownIcon, SearchIcon } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import type { ListResponse } from '@/lib/contracts';
@@ -75,7 +74,7 @@ export function ProgrammeList({ tenant, onDone }: { tenant: string; onDone: () =
   return (
     <div className="k-rail-scope flex w-72 max-w-[calc(100vw-1.5rem)] flex-col gap-1 rounded-menu p-1.5 shadow-[0_0_0_1px_var(--k-rail-active-ring)]">
       <label className="flex h-8 items-center gap-2 rounded-menu bg-rail-card px-2 text-base text-rail-label shadow-[inset_0_0_0_1px_var(--k-rail-card-ring)]">
-        <Search size={14} aria-hidden />
+        <SearchIcon size={14} aria-hidden />
         <input
           autoFocus
           value={q}
@@ -92,7 +91,7 @@ export function ProgrammeList({ tenant, onDone }: { tenant: string; onDone: () =
           <button key={p.id} type="button" role="menuitemradio" aria-checked={p.id === current?.id} onClick={() => pick(p)} className={cn(row, p.id === current?.id && 'bg-surface-active')}>
             <Tile name={p.name} className="size-7" />
             <span className="min-w-0 flex-1 truncate text-base font-medium text-fg">{p.name}</span>
-            {p.id === current?.id && <Check size={14} className="text-jade-glow" aria-label={t('current')} />}
+            {p.id === current?.id && <CheckIcon size={14} className="text-jade-glow" aria-label={t('current')} />}
           </button>
         ))}
         {others.length > 0 && <div className={heading}>{t('others')}</div>}
@@ -134,7 +133,7 @@ export function ProgrammeBlock({ tenant, collapsed = false }: { tenant: string; 
         <span className="flex items-center gap-2.5">
           <Tile name={ws} className="size-7" />
           <span className="min-w-0 flex-1 truncate text-md font-semibold text-fg">{ws}</span>
-          <ChevronsUpDown size={14} className="shrink-0 text-rail-label" aria-hidden />
+          <ChevronsUpDownIcon size={14} className="shrink-0 text-rail-label" aria-hidden />
         </span>
         {current && (
           <span className="mt-2 flex flex-col rounded-r-menu bg-rail-scope-bg py-1.5 pr-2 pl-2.5 shadow-[inset_2px_0_0_var(--k-jade-glow)]">
@@ -174,7 +173,7 @@ export function ProgrammeChip({ tenant }: { tenant: string }) {
         <span className="truncate text-base font-semibold text-ink">{ws}</span>
         {current && <span className="truncate text-sm text-slate">{current.name}</span>}
       </span>
-      <ChevronsUpDown size={14} className="shrink-0 text-slate" aria-hidden />
+      <ChevronsUpDownIcon size={14} className="shrink-0 text-slate" aria-hidden />
     </button>
   );
 }

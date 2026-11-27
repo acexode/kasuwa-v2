@@ -1,10 +1,9 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { Button, DropdownMenu, IconButton, Input, Select } from '@kasuwa/ui';
+import { Button, DropdownMenu, IconButton, Input, Select, ChevronDownIcon, PlusIcon } from '@kasuwa/ui';
 import { api, ApiError, getTenant } from '@/lib/api';
 import type { FieldMetadata, ItemResponse, RecordRow } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
@@ -31,13 +30,13 @@ export function CreateButton({ label, onInline, onForm }: { label: string; onInl
   const t = useTranslations('actions');
   return (
     <div className="flex items-center">
-      <Button size="sm" variant="primary" leftIcon={<Plus size={14} />} className="rounded-r-none" onClick={onInline} title={t('createShortcut')}>
+      <Button size="sm" variant="primary" leftIcon={<PlusIcon size={14} />} className="rounded-r-none" onClick={onInline} title={t('createShortcut')}>
         {t('create', { object: label })}
       </Button>
       <DropdownMenu
         align="end"
-        trigger={<IconButton label={t('createOptions')} size="sm" variant="primary" className="rounded-l-none border-l border-primary-fg/30" icon={<ChevronDown size={14} />} />}
-        items={[{ label: t('createWithForm'), icon: <Plus size={14} aria-hidden />, onSelect: onForm }]}
+        trigger={<IconButton label={t('createOptions')} size="sm" variant="primary" className="rounded-l-none border-l border-primary-fg/30" icon={<ChevronDownIcon size={14} />} />}
+        items={[{ label: t('createWithForm'), icon: <PlusIcon size={14} aria-hidden />, onSelect: onForm }]}
       />
     </div>
   );

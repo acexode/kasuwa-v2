@@ -1,10 +1,10 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { Pencil, Sigma, Trash2 } from 'lucide-react';
+import { Sigma } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Button, Card, Dialog, Field, IconButton, Input, Select, Switch, Tag, Textarea, toast } from '@kasuwa/ui';
+import { Banner, Button, Card, Dialog, Field, IconButton, Input, Select, Switch, Tag, Textarea, toast, EditIcon, TrashIcon } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { useConfirm } from '@/shell/confirm';
 import { errText, optionsFromLines, useInvalidate, type AdminField, type AdminObject } from './admin-model';
@@ -74,7 +74,7 @@ export function FieldEditDialog({ field, onClose, objectApiName }: { field: Admi
       description={`${field.apiName} · ${field.type}`}
       footer={
         <>
-          {field.isCustom && <Button variant="ghost" className="mr-auto text-danger" leftIcon={<Trash2 size={14} />} onClick={() => void askDelete()}>{t('delete')}</Button>}
+          {field.isCustom && <Button variant="ghost" className="mr-auto text-danger" leftIcon={<TrashIcon size={14} />} onClick={() => void askDelete()}>{t('delete')}</Button>}
           <Button variant="ghost" onClick={onClose}>{t('cancel')}</Button>
           <Button variant="primary" disabled={!label.trim() || save.isPending} onClick={() => save.mutate()}>{t('save')}</Button>
         </>
@@ -135,7 +135,7 @@ export function FieldsTab({ object, allObjects }: { object: AdminObject; allObje
             <span className={x.isActive ? '' : 'text-fg-subtle line-through'}>{x.label} <span className="text-fg-muted">({x.apiName})</span></span>
             <span className="flex items-center gap-2">
               <Tag color={x.type === 'FORMULA' ? 'teal' : 'gray'}>{x.type}</Tag>
-              <IconButton size="sm" variant="ghost" label={t('editField', { label: x.label })} icon={<Pencil size={14} />} onClick={() => setEditing(x.id)} />
+              <IconButton size="sm" variant="ghost" label={t('editField', { label: x.label })} icon={<EditIcon size={14} />} onClick={() => setEditing(x.id)} />
             </span>
           </div>
         ))}

@@ -1,9 +1,8 @@
 'use client';
 
-import { Video } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
-import { Button, EmptyState, Skeleton, Tag } from '@kasuwa/ui';
+import { Button, EmptyState, Skeleton, Tag, MeetIcon } from '@kasuwa/ui';
 import { useFormat } from '@/lib/preferences';
 import { useList } from '@/features/email/hooks';
 import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
@@ -35,7 +34,7 @@ export function EventList({ events }: { events: EventView[] }) {
               <li key={e.id} className="flex flex-wrap items-center gap-2 rounded border border-border p-2">
                 <span className="w-28 text-sm text-fg-muted">{e.is_all_day ? t('allDay') : `${f.dateTime(e.starts_at).split(',').pop()?.trim()}`}</span>
                 <span className="font-medium">{e.title || t('untitled')}</span>
-                {e.conference_url && <a className="inline-flex items-center gap-1 text-sm text-primary" href={e.conference_url} target="_blank" rel="noreferrer"><Video size={12} />{t('join')}</a>}
+                {e.conference_url && <a className="inline-flex items-center gap-1 text-sm text-primary" href={e.conference_url} target="_blank" rel="noreferrer"><MeetIcon size={12} />{t('join')}</a>}
                 <span className="ml-auto flex gap-1">{e.participants.slice(0, 3).map((p) => <Tag key={p.email} color={p.response === 'accepted' ? 'green' : p.response === 'declined' ? 'red' : 'gray'}>{p.displayName ?? p.email}</Tag>)}</span>
               </li>
             ))}

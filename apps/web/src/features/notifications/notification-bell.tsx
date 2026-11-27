@@ -1,11 +1,10 @@
 'use client';
 
-import { Bell } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Badge, Button, cn, EmptyState, IconButton, Popover } from '@kasuwa/ui';
+import { Badge, Button, cn, EmptyState, IconButton, Popover, NotificationsIcon } from '@kasuwa/ui';
 import { useFormat } from '@/lib/preferences';
 import { useMarkAllRead, useMarkRead, useNotifications, type AppNotification } from './use-notifications';
 
@@ -41,7 +40,7 @@ export function NotificationBell({ enabled = true }: { enabled?: boolean }) {
       className="w-96 max-w-[calc(100vw-1rem)] p-0"
       trigger={
         <span className="relative inline-flex">
-          <IconButton size="sm" variant="ghost" label={unread ? t('bellUnread', { count: unread }) : t('bell')} icon={<Bell size={16} />} />
+          <IconButton size="sm" variant="ghost" label={unread ? t('bellUnread', { count: unread }) : t('bell')} icon={<NotificationsIcon size={16} />} />
           {unread > 0 && <Badge tone="danger" className="pointer-events-none absolute -right-1 -top-1">{unread > 99 ? '99+' : unread}</Badge>}
         </span>
       }

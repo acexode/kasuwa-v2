@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import { IconComponent } from '@kasuwa/ui';
 import { createStore } from './store';
 
 /**
@@ -14,7 +14,7 @@ export type NavItem = {
   id: string;
   label?: string;
   labelKey?: string;
-  icon?: string | LucideIcon;
+  icon?: string | IconComponent;
   href: (tenant: string) => string;
   section: string;
   /** Lower first. */

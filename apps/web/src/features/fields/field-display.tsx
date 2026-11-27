@@ -1,9 +1,8 @@
 'use client';
 
-import { Check, ExternalLink, FileText, MapPin, Star, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { cn, Tag, TAG_COLORS, type TagColor } from '@kasuwa/ui';
+import { cn, Tag, TAG_COLORS, type TagColor, CheckIcon, CloseIcon, FileTextIcon, OpenIcon, StarIcon, TerritoriesIcon } from '@kasuwa/ui';
 import type { FieldMetadata, Money } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { ActorChip, EntityChip, RecordChip, RefChip } from './chips';
@@ -109,9 +108,9 @@ export function FieldDisplay({ field, value, mode = 'full', empty }: FieldDispla
       return <span className="tabular-nums">{formatDuration(Number(value)) || text(value)}</span>;
     case 'BOOLEAN':
       return value ? (
-        <span className="inline-flex items-center gap-1"><Check size={14} className="text-jade-text" aria-hidden />{t('yes')}</span>
+        <span className="inline-flex items-center gap-1"><CheckIcon size={14} className="text-jade-text" aria-hidden />{t('yes')}</span>
       ) : (
-        <span className="inline-flex items-center gap-1 text-fg-muted"><X size={14} aria-hidden />{t('no')}</span>
+        <span className="inline-flex items-center gap-1 text-fg-muted"><CloseIcon size={14} aria-hidden />{t('no')}</span>
       );
     case 'DATE':
       return <span>{fmt.date(text(value))}</span>;
@@ -138,7 +137,7 @@ export function FieldDisplay({ field, value, mode = 'full', empty }: FieldDispla
       const max = typeof (field.settings as { max?: unknown } | null)?.max === 'number' ? ((field.settings as { max: number }).max) : 5;
       return (
         <span className="inline-flex items-center gap-0.5" role="img" aria-label={t('ratingOf', { value: n, max })}>
-          {Array.from({ length: max }, (_, i) => <Star key={i} size={14} aria-hidden className={i < n ? 'fill-current text-ink' : 'text-ring-control'} />)}
+          {Array.from({ length: max }, (_, i) => <StarIcon key={i} size={14} aria-hidden className={i < n ? 'fill-current text-ink' : 'text-ring-control'} />)}
         </span>
       );
     }
@@ -169,7 +168,7 @@ export function FieldDisplay({ field, value, mode = 'full', empty }: FieldDispla
           items={links.map((l) => (
             <a key={l.url} href={hrefOf(l.url)} target="_blank" rel="noreferrer noopener" onClick={(e) => e.stopPropagation()} className="inline-flex h-[var(--k-chip-h)] max-w-full items-center gap-1 rounded-full bg-surface-sunken px-2.5 text-sm font-medium text-jade-text shadow-[inset_0_0_0_1px_var(--k-ring-control)] hover:underline">
               <span className="truncate">{l.label || domainOf(l.url)}</span>
-              <ExternalLink size={12} aria-hidden className="shrink-0" />
+              <OpenIcon size={12} aria-hidden className="shrink-0" />
             </a>
           ))}
         />
@@ -183,7 +182,7 @@ export function FieldDisplay({ field, value, mode = 'full', empty }: FieldDispla
       return <span className={cn(compact ? 'truncate' : 'whitespace-pre-wrap break-words')}>{compact ? richTextPlain(value) : (isObj(value) ? text(value.markdown) : text(value))}</span>;
     case 'FILES': {
       const files = Array.isArray(value) ? value.filter(isObj) : [];
-      return <ChipRow compact={compact} items={files.map((f, i) => <EntityChip key={text(f.fileId) || i} icon={<FileText size={14} aria-hidden className="text-fg-muted" />}>{text(f.label) || t('file')}</EntityChip>)} />;
+      return <ChipRow compact={compact} items={files.map((f, i) => <EntityChip key={text(f.fileId) || i} icon={<FileTextIcon size={14} aria-hidden className="text-fg-muted" />}>{text(f.label) || t('file')}</EntityChip>)} />;
     }
     case 'ARRAY': {
       const items = Array.isArray(value) ? value : [];
@@ -199,7 +198,7 @@ export function FieldDisplay({ field, value, mode = 'full', empty }: FieldDispla
       // A relation whose metadata names no target: show a short id rather than the raw value.
       return <code className="font-mono text-xs text-fg-muted">{text(value).slice(0, 8)}</code>;
     case 'GEOLOCATION':
-      return <span className="inline-flex items-center gap-1"><MapPin size={14} aria-hidden className="text-fg-muted" />{geoLabel(value) || '–'}</span>;
+      return <span className="inline-flex items-center gap-1"><TerritoriesIcon size={14} aria-hidden className="text-fg-muted" />{geoLabel(value) || '–'}</span>;
     case 'FORMULA': {
       // Formula results are typed by the expression, so render by the runtime shape.
       if (typeof value === 'boolean') return <FieldDisplay field={{ ...field, type: 'BOOLEAN' }} value={value} mode={mode} />;

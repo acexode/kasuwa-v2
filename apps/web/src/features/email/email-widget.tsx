@@ -1,9 +1,8 @@
 'use client';
 
-import { Mail, Paperclip } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Button, EmptyState, Skeleton, Tag } from '@kasuwa/ui';
+import { Button, EmptyState, Skeleton, Tag, AttachIcon, EmailIcon } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { openSidePanel } from '@/shell/registry/side-panels';
@@ -26,7 +25,7 @@ export function EmailWidget({ object, recordId }: { object: string; recordId: st
     <section aria-label={t('widget.title')} className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
         <h3 className="text-md font-semibold">{t('widget.title')}</h3>
-        <Button size="sm" leftIcon={<Mail size={14} />} onClick={() => openSidePanel('email.composer', { links: [{ object, recordId }] })}>{t('compose')}</Button>
+        <Button size="sm" leftIcon={<EmailIcon size={14} />} onClick={() => openSidePanel('email.composer', { links: [{ object, recordId }] })}>{t('compose')}</Button>
       </div>
       {!data?.length ? (
         <EmptyState title={t('widget.empty')} />
@@ -44,7 +43,7 @@ export function EmailWidget({ object, recordId }: { object: string; recordId: st
                 }}
               >
                 <span className={m.isRead ? 'text-fg-muted' : 'font-semibold'}>{m.subject ?? t('widget.hiddenSubject')}</span>
-                {m.hasAttachments && <Paperclip size={12} aria-label={t('widget.attachments')} />}
+                {m.hasAttachments && <AttachIcon size={12} aria-label={t('widget.attachments')} />}
                 <Tag color={m.direction === 'incoming' ? 'blue' : 'green'}>{t(`direction.${m.direction}`)}</Tag>
                 <span className="ml-auto text-sm text-fg-muted">{f.relative(m.sentAt)}</span>
               </button>

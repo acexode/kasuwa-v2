@@ -1,12 +1,11 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Avatar, Button, cn, Skeleton, Stat, StatusChip, type StatusTone } from '@kasuwa/ui';
+import { Avatar, Button, cn, Skeleton, Stat, StatusChip, type StatusTone, CheckIcon } from '@kasuwa/ui';
 import { useRecent } from '@/features/actions/recent';
 import { useAccess } from '@/features/actions/access';
 import { useMembers, useUpdateTask } from '@/features/activities/api';
@@ -224,7 +223,7 @@ function Step({ n, done, title, body, status, action, doneLabel }: { doneLabel: 
   return (
     <li className="flex items-start gap-4 border-b border-divider py-4">
       <span aria-hidden className={cn('mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-sm font-semibold', done ? 'bg-status-available-tint text-status-available-text' : 'bg-surface-sunken text-fg-muted')}>
-        {done ? <Check size={14} /> : n}
+        {done ? <CheckIcon size={14} /> : n}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-md font-semibold">{title}</span>

@@ -3,8 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Badge, Button, Dialog, DropdownMenu, EmptyState, Field, IconButton, Select, Skeleton } from '@kasuwa/ui';
-import { MoreHorizontal } from 'lucide-react';
+import { Badge, Button, Dialog, DropdownMenu, EmptyState, Field, IconButton, Select, Skeleton, MoreIcon } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import type { ListResponse, Money, RecordRow } from '@/lib/contracts';
 import { formatMoney } from '@/lib/format';
@@ -100,7 +99,7 @@ export function PipelineBoardPage() {
                         <a className="min-w-0 truncate font-medium hover:underline" href={`/${tenant}/objects/opportunity/${d.id}`}>{d.name}</a>
                         <DropdownMenu
                           align="end"
-                          trigger={<IconButton label={t('board.moveCard')} variant="ghost" size="sm" icon={<MoreHorizontal size={14} />} />}
+                          trigger={<IconButton label={t('board.moveCard')} variant="ghost" size="sm" icon={<MoreIcon size={14} />} />}
                           items={moveTargets(board.data.stages, s.key).map((target) => ({ label: t('board.moveTo', { stage: target.name }), onSelect: () => request(d, target) }))}
                         />
                       </div>

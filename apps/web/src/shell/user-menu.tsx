@@ -1,8 +1,8 @@
 'use client';
 
-import { Check, ChevronsUpDown, Keyboard, Languages, LogOut, Moon, RotateCcw, Rows3 } from 'lucide-react';
+import { Keyboard, Languages, Moon, Rows3 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Avatar, cn, DropdownMenu, type MenuItem } from '@kasuwa/ui';
+import { Avatar, cn, DropdownMenu, type MenuItem, CheckIcon, ChevronsUpDownIcon, ExitIcon, RotateCcwIcon } from '@kasuwa/ui';
 import { LOCALES, LOCALE_NAMES } from '@/i18n/config';
 import { useAuth } from '@/lib/auth';
 import { usePreferences, type Density } from '@/lib/preferences';
@@ -21,17 +21,17 @@ export function useAccountItems(): MenuItem[] {
   const { signOut, state } = useAuth();
   const { theme, setTheme } = useTheme();
   const { density, save, setLocale } = usePreferences();
-  const tick = (on: boolean) => (on ? <Check size={14} /> : <span className="size-3.5" />);
+  const tick = (on: boolean) => (on ? <CheckIcon size={14} /> : <span className="size-3.5" />);
   return [
     { type: 'label', label: state.me?.user.email ?? '' },
     { label: t('theme.label'), icon: <Moon size={14} />, children: THEMES.map<MenuItem>((v) => ({ label: t(`theme.${v}`), icon: tick(v === theme), onSelect: () => setTheme(v) })) },
     { label: t('user.density'), icon: <Rows3 size={14} />, children: DENSITIES.map<MenuItem>((v) => ({ label: t(`user.densities.${v}`), icon: tick(v === density), onSelect: () => void save({ density: v }) })) },
     { label: t('language'), icon: <Languages size={14} />, children: LOCALES.map<MenuItem>((l) => ({ label: LOCALE_NAMES[l], icon: tick(l === locale), onSelect: () => void setLocale(l) })) },
     { type: 'separator' },
-    { label: t('user.resetLayout'), icon: <RotateCcw size={14} />, onSelect: resetRailLayout },
+    { label: t('user.resetLayout'), icon: <RotateCcwIcon size={14} />, onSelect: resetRailLayout },
     { label: t('commands.shortcuts'), icon: <Keyboard size={14} />, shortcut: '?', onSelect: () => setHelpOpen(true) },
     { type: 'separator' },
-    { label: t('signOut'), icon: <LogOut size={14} />, onSelect: () => void signOut() },
+    { label: t('signOut'), icon: <ExitIcon size={14} />, onSelect: () => void signOut() },
   ];
 }
 
@@ -66,7 +66,7 @@ export function UserMenu({ tenant, collapsed = false, className }: { tenant: str
                 <span className="truncate text-base font-medium text-fg">{name}</span>
                 <span className="truncate text-sm text-rail-label">{stateLabel}</span>
               </span>
-              <ChevronsUpDown size={14} className="shrink-0 text-rail-label" aria-hidden />
+              <ChevronsUpDownIcon size={14} className="shrink-0 text-rail-label" aria-hidden />
             </>
           )}
         </button>

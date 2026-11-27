@@ -1,6 +1,6 @@
 import {
   AlarmClock, AtSign, Bookmark, Camera, Clipboard, Cloud, Contact, Database, Flag, Folder, Gift, Handshake, Heart, Key, Layers,
-  LayoutDashboard, LifeBuoy, Map, Puzzle, Rocket, Shield, ShoppingCart, Tag, Target, Truck, Wallet, Wrench,
+  LayoutDashboard, Map, Puzzle, Rocket, Shield, ShoppingCart, Tag, Truck, Wallet, Wrench,
 } from 'lucide-react';
 import { KASUWA_ICONS, type IconComponent } from '../icons';
 
@@ -19,12 +19,17 @@ export const ICON_MAP: Record<string, IconComponent> = {
   'file-text': K['file-text'], filter: K.filter, globe: K.webchat, help: K.help, home: K.home, inbox: K['my-work'], link: K.link,
   list: K.list, lock: K.lock, mail: K.email, 'map-pin': K.territories, megaphone: K.broadcasts, message: K.sms, package: K.catalogue,
   paperclip: K.attach, phone: K.call, 'pie-chart': K.segments, receipt: K.invoices, search: K.search, settings: K.settings, star: K.star,
-  note: K['log-activity'], store: K.store, ticket: K.tickets, user: K.person, users: K.contacts, zap: K.trigger, workflow: K.workflows,
+  note: K['log-activity'], store: K.store, ticket: K.tickets, user: K.contacts, users: K.contacts, zap: K.trigger, workflow: K.workflows,
+  // object metadata also stores lucide-style kebab names; the Contact object is stored as 'user' and shows the design's Contacts drawing
+  'sticky-note': K['log-activity'], 'message-square': K.sms, 'message-circle': K.conversations, 'user-plus': K.leads, target: K.opportunities,
+  'phone-off': K['end-call'], pencil: K.edit, 'list-ordered': K['numbered-list'], 'life-buoy': K.tickets, 'git-branch': K.automation,
+  'calendar-days': K.calendar, 'book-open': K['knowledge-base'], 'arrow-right-left': K.transfer, 'alert-triangle': K.warning,
+  undo: K['rotate-ccw'], smile: K.emoji, columns: K.table, lifebuoy: K.tickets, banknote: K['record-payment'], 'file-spreadsheet': K.invoices,
   // no design counterpart yet: lucide
   alarm: AlarmClock, 'at-sign': AtSign, bookmark: Bookmark, camera: Camera, clipboard: Clipboard, cloud: Cloud, contact: Contact,
   database: Database, flag: Flag, folder: Folder, gift: Gift, handshake: Handshake, heart: Heart, key: Key, layers: Layers,
-  dashboard: LayoutDashboard, lifebuoy: LifeBuoy, map: Map, puzzle: Puzzle, rocket: Rocket, shield: Shield, cart: ShoppingCart, tag: Tag,
-  target: Target, truck: Truck, wallet: Wallet, wrench: Wrench,
+  dashboard: LayoutDashboard, map: Map, puzzle: Puzzle, rocket: Rocket, shield: Shield, cart: ShoppingCart, tag: Tag,
+  truck: Truck, wallet: Wallet, wrench: Wrench,
 };
 
 /** Unknown names fall back to a generic icon, so bad metadata never crashes the UI. */

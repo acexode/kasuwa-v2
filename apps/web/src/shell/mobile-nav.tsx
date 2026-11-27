@@ -1,11 +1,10 @@
 'use client';
 
-import { Ellipsis, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { Avatar, cn, getIcon, Input, Sheet, type MenuItem } from '@kasuwa/ui';
+import { Avatar, cn, getIcon, Input, Sheet, type MenuItem, MoreIcon, SearchIcon } from '@kasuwa/ui';
 import { useAuth } from '@/lib/auth';
 import type { RailHub } from '@/navigation/hubs';
 import { toggleHubFolded, useFoldedHubs } from '@/navigation/shell-prefs';
@@ -44,10 +43,10 @@ export function MobileNav({ tenant }: { tenant: string }) {
       <nav aria-label={t('mobileNav')} className="fixed inset-x-0 bottom-0 z-sidebar flex h-14 border-t border-divider bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
         {link(today)}
         {link(inbox)}
-        <button type="button" className={cell} onClick={openCommandMenu}><Search size={20} aria-hidden />{t('search')}</button>
+        <button type="button" className={cell} onClick={openCommandMenu}><SearchIcon size={20} aria-hidden />{t('search')}</button>
         {link(work)}
         <button type="button" className={cn(cell, open && 'text-jade-text')} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
-          <Ellipsis size={20} aria-hidden />{t('more')}
+          <MoreIcon size={20} aria-hidden />{t('more')}
         </button>
       </nav>
       <MoreSheet tenant={tenant} open={open} onOpenChange={setOpen} />

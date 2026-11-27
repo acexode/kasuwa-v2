@@ -1,9 +1,8 @@
 'use client';
 
-import { Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { cn } from '@kasuwa/ui';
+import { cn, EditIcon } from '@kasuwa/ui';
 import type { FieldMetadata } from '@/lib/contracts';
 import { isFieldEditable, sameValue } from './codec';
 import { FieldDisplay } from './field-display';
@@ -53,7 +52,7 @@ export function InlineField({ field, value, onSave, pending, mode = 'full', read
         onClick={(e) => { e.stopPropagation(); start(); }}
         className="shrink-0 rounded p-0.5 text-fg-subtle opacity-0 hover:text-fg focus-visible:opacity-100 group-hover:opacity-100"
       >
-        <Pencil size={12} aria-hidden />
+        <EditIcon size={12} aria-hidden />
       </button>
     </div>
   );

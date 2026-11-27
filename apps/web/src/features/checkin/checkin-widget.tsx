@@ -1,10 +1,10 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Camera, MapPin } from 'lucide-react';
+import { Camera } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
-import { Banner, Button, Field, Input, Skeleton } from '@kasuwa/ui';
+import { Banner, Button, Field, Input, Skeleton, TerritoriesIcon } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { uploadFile } from '@/features/activities/upload';
@@ -85,7 +85,7 @@ export function CheckinWidget({ object, recordId, editing }: WidgetProps) {
       {here ? (
         <div className="flex flex-col gap-2">
           <p className="text-base">{t('since', { time: new Date(open.data!.checkedInAt).toLocaleTimeString() })}{open.data!.distanceFromRecordM !== null && ` ${t('distance', { m: open.data!.distanceFromRecordM })}`}</p>
-          <Button variant="primary" leftIcon={<MapPin size={14} />} loading={checkOut.isPending} onClick={() => checkOut.mutate()}>{t('checkOut')}</Button>
+          <Button variant="primary" leftIcon={<TerritoriesIcon size={14} />} loading={checkOut.isPending} onClick={() => checkOut.mutate()}>{t('checkOut')}</Button>
         </div>
       ) : !elsewhere ? (
         <div className="flex flex-col gap-2">
@@ -93,7 +93,7 @@ export function CheckinWidget({ object, recordId, editing }: WidgetProps) {
           <div className="flex flex-wrap items-center gap-2">
             <input ref={photo} type="file" accept="image/*" capture="environment" className="sr-only" aria-label={t('photo')} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             <Button variant="secondary" leftIcon={<Camera size={14} />} onClick={() => photo.current?.click()}>{file ? file.name : t('photo')}</Button>
-            <Button variant="primary" leftIcon={<MapPin size={14} />} loading={checkIn.isPending} onClick={() => checkIn.mutate()}>{t('checkIn')}</Button>
+            <Button variant="primary" leftIcon={<TerritoriesIcon size={14} />} loading={checkIn.isPending} onClick={() => checkIn.mutate()}>{t('checkIn')}</Button>
           </div>
         </div>
       ) : null}

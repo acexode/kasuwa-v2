@@ -3,9 +3,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Pin } from 'lucide-react';
 import { useState } from 'react';
-import { Banner, Button, Card, EmptyState, Field, Input, Select, Skeleton, Tag, Textarea } from '@kasuwa/ui';
+import { Banner, Button, Card, EmptyState, Field, Input, Select, Skeleton, Tag, Textarea, PinIcon } from '@kasuwa/ui';
 import { errMessage, usePortal } from '../portal/portal-context';
 
 type Category = { id: string; name: string; description: string | null; topicCount: number };
@@ -55,7 +54,7 @@ function List() {
             <li key={x.id}>
               <Link href={p.href(`/community/${x.id}`)}>
                 <Card className="flex items-center gap-3 hover:bg-surface-hover">
-                  <div className="flex-1"><p className="font-medium">{x.isPinned && <Pin aria-label={t('pinned')} className="mr-1 inline size-3.5" />}{x.title}</p><p className="text-sm text-fg-muted">{x.author} · {fmt(x.lastActivityAt)}</p></div>
+                  <div className="flex-1"><p className="font-medium">{x.isPinned && <PinIcon aria-label={t('pinned')} className="mr-1 inline size-3.5" />}{x.title}</p><p className="text-sm text-fg-muted">{x.author} · {fmt(x.lastActivityAt)}</p></div>
                   {x.status === 'PENDING' && <Tag color="orange">{t('pending')}</Tag>}
                   {x.bestReplyId && <Tag color="green">{t('answered')}</Tag>}
                   <span className="text-sm text-fg-muted">{t('replies', { count: x.replyCount })}</span>

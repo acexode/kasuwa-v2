@@ -5,7 +5,7 @@ import { registerNavItem } from '@/shell/registry/nav';
 import { registerSidePanelPage } from '@/shell/registry/side-panels';
 import { OpportunityLineItems } from './opportunity-line-items';
 
-registerNavItem({ id: 'catalog', labelKey: 'catalog.nav', icon: 'package', href: (t) => `/${t}/catalog`, section: 'main', order: 42 });
+registerNavItem({ id: 'catalog', labelKey: 'catalog.nav', icon: 'catalogue', href: (t) => `/${t}/catalog`, section: 'main', order: 42 });
 
 registerCommand({ id: 'catalog.open', label: 'Open product catalogue', keywords: ['products', 'price book', 'discounts'], scope: 'global', group: 'Navigate', run: ({ tenant, push, close }) => { close(); if (tenant) push(`/${tenant}/catalog`); } });
 

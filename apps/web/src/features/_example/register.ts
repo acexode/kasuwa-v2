@@ -1,4 +1,4 @@
-import { FlaskConical } from 'lucide-react';
+import { AbTestsIcon } from '@kasuwa/ui';
 import { registerCommand } from '@/shell/registry/commands';
 import { openSidePanel, registerSidePanelPage } from '@/shell/registry/side-panels';
 import { notify } from '@/shell/notify';
@@ -19,7 +19,7 @@ if (process.env.NODE_ENV !== 'production') {
     label: 'Example: open side panel',
     group: 'Developer',
     scope: 'global',
-    icon: FlaskConical,
+    icon: AbTestsIcon,
     keywords: ['demo', 'sample'],
     run: ({ close }) => {
       close();
@@ -32,7 +32,7 @@ if (process.env.NODE_ENV !== 'production') {
     label: 'Example: nested command page',
     group: 'Developer',
     scope: 'global',
-    icon: FlaskConical,
+    icon: AbTestsIcon,
     shortcut: 'g e',
     run: () => ({
       id: 'example.nested.page',

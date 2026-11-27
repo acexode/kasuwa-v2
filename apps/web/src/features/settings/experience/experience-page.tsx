@@ -1,9 +1,9 @@
 'use client';
 
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
-import { Avatar, Card, cn, Field, SegmentedControl, Select, Separator, Tag } from '@kasuwa/ui';
+import { Avatar, Card, cn, Field, SegmentedControl, Select, Separator, Tag, WallboardIcon, type IconComponent } from '@kasuwa/ui';
 import { LOCALES, LOCALE_NAMES, type Locale } from '@/i18n/config';
 import { formatDate, formatDateTime, formatMoney, formatNumber } from '@/lib/format';
 import { useFormat, usePreferences, type Prefs } from '@/lib/preferences';
@@ -11,7 +11,7 @@ import { useTheme, type ThemeChoice } from '@/lib/theme';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { notify } from '@/shell/notify';
 
-const THEMES: { id: ThemeChoice; icon: typeof Sun }[] = [{ id: 'light', icon: Sun }, { id: 'dark', icon: Moon }, { id: 'system', icon: Monitor }];
+const THEMES: { id: ThemeChoice; icon: IconComponent }[] = [{ id: 'light', icon: Sun }, { id: 'dark', icon: Moon }, { id: 'system', icon: WallboardIcon }];
 
 /** Every IANA zone the runtime knows, with the common Nigerian default first. */
 export function timeZoneOptions(): string[] {

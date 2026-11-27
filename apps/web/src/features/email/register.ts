@@ -1,4 +1,4 @@
-import { Mail } from 'lucide-react';
+import { EmailIcon } from '@kasuwa/ui';
 import { registerCommand } from '@/shell/registry/commands';
 import { openSidePanel, registerSidePanelPage } from '@/shell/registry/side-panels';
 
@@ -14,7 +14,7 @@ registerCommand({
   keywords: ['send', 'mail', 'write'],
   group: 'Create',
   scope: 'global',
-  icon: Mail,
+  icon: EmailIcon,
   shortcut: 'mod+shift+e',
   run: ({ close }) => {
     close();

@@ -2,7 +2,8 @@
 
 import * as RProgress from '@radix-ui/react-progress';
 import * as RToast from '@radix-ui/react-toast';
-import { AlertTriangle, CheckCircle2, Info, Loader2, OctagonAlert, X } from 'lucide-react';
+import { OctagonAlert } from 'lucide-react';
+import { CloseIcon, InfoIcon, QaIcon, SpinnerIcon, WarningIcon } from '../icons';
 import { useSyncExternalStore, type HTMLAttributes, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { Button } from './actions';
@@ -37,7 +38,7 @@ export function dismissToast(id: number) {
 }
 const subscribe = (l: () => void) => (listeners.add(l), () => void listeners.delete(l));
 
-const toastIcon = { default: Info, success: CheckCircle2, error: OctagonAlert, warning: AlertTriangle } as const;
+const toastIcon = { default: InfoIcon, success: QaIcon, error: OctagonAlert, warning: WarningIcon } as const;
 const toastColor = { default: 'text-slate-strong', success: 'text-jade-text', error: 'text-status-critical-text', warning: 'text-champagne-text' } as const;
 
 /** Mount once in the app shell. */
@@ -69,7 +70,7 @@ export function Toaster({ dismissLabel = 'Dismiss' }: { dismissLabel?: string })
               </RToast.Action>
             )}
             <RToast.Close aria-label={dismissLabel} className="rounded-chip text-slate hover:text-ink focus-visible:outline-2 focus-visible:outline-focus">
-              <X size={14} />
+              <CloseIcon size={14} />
             </RToast.Close>
           </RToast.Root>
         );
@@ -95,7 +96,7 @@ export function Skeleton({ className, ...rest }: HTMLAttributes<HTMLDivElement>)
 
 /** Use only for in-button / inline waits; prefer Skeleton for page content. */
 export function Spinner({ size = 16, label = 'Loading' }: { size?: number; label?: string }) {
-  return <Loader2 size={size} role="status" aria-label={label} className="animate-spin text-slate motion-reduce:animate-none" />;
+  return <SpinnerIcon size={size} role="status" aria-label={label} className="animate-spin text-slate motion-reduce:animate-none" />;
 }
 
 /* ---------- EmptyState / Banner / ProgressBar ---------- */
@@ -120,7 +121,7 @@ const bannerCls: Record<BannerTone, string> = {
   warning: 'text-champagne-text shadow-[inset_2px_0_0_var(--k-champagne),0_0_0_1px_var(--k-ring)]',
   danger: 'text-status-critical-text shadow-[inset_2px_0_0_var(--k-danger),0_0_0_1px_var(--k-ring)]',
 };
-const bannerIcon = { info: Info, success: CheckCircle2, warning: AlertTriangle, danger: OctagonAlert } as const;
+const bannerIcon = { info: InfoIcon, success: QaIcon, warning: WarningIcon, danger: OctagonAlert } as const;
 
 export type BannerProps = { tone?: BannerTone; title?: string; children?: ReactNode; action?: ReactNode; className?: string };
 

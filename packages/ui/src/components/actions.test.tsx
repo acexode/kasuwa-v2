@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { Button, Checkbox, Field, Icon, IconButton, Input, NumberInput, RadioGroup, Select, Switch, Textarea } from './actions';
-import { Search } from 'lucide-react';
+import { SearchIcon } from '../icons';
 
 describe('actions', () => {
   it('Button fires onClick and respects loading', async () => {
@@ -15,7 +15,7 @@ describe('actions', () => {
   });
 
   it('IconButton exposes its label as the accessible name', () => {
-    render(<IconButton label="Search" icon={<Search />} />);
+    render(<IconButton label="Search" icon={<SearchIcon size={24} />} />);
     expect(screen.getByRole('button', { name: 'Search' })).toBeInTheDocument();
   });
 
@@ -67,7 +67,7 @@ describe('actions', () => {
   });
 
   it('Icon is hidden from AT unless labelled', () => {
-    const { container } = render(<Icon icon={Search} />);
+    const { container } = render(<Icon icon={SearchIcon} />);
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 });

@@ -1,10 +1,9 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Breadcrumb, Button, Card, EmptyState, Field, Input, Select, Skeleton } from '@kasuwa/ui';
+import { Breadcrumb, Button, Card, EmptyState, Field, Input, Select, Skeleton, PlusIcon, TrashIcon } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import type { ItemResponse, ListResponse } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
@@ -65,11 +64,11 @@ export function JoinedReportsPage() {
               <Input aria-label={t('right')} placeholder={t('right')} value={j.right} onChange={(e) => setJoin(i, { right: e.target.value })} />
               <div className="flex gap-1">
                 <Select aria-label={t('kind')} value={j.kind} onValueChange={(v) => setJoin(i, { kind: v as Join['kind'] })} options={[{ value: 'LEFT', label: t('left_') }, { value: 'INNER', label: t('inner') }]} />
-                <Button size="sm" variant="ghost" aria-label={t('removeJoin')} onClick={() => setJoins((js) => js.filter((_, k) => k !== i))}><Trash2 size={14} /></Button>
+                <Button size="sm" variant="ghost" aria-label={t('removeJoin')} onClick={() => setJoins((js) => js.filter((_, k) => k !== i))}><TrashIcon size={14} /></Button>
               </div>
             </fieldset>
           ))}
-          {joins.length < 3 && <div><Button size="sm" variant="secondary" leftIcon={<Plus size={14} />} onClick={() => setJoins((js) => [...js, { alias: `j${js.length + 1}`, object: '', left: 'id', right: 'id', kind: 'LEFT' }])}>{t('addJoin')}</Button></div>}
+          {joins.length < 3 && <div><Button size="sm" variant="secondary" leftIcon={<PlusIcon size={14} />} onClick={() => setJoins((js) => [...js, { alias: `j${js.length + 1}`, object: '', left: 'id', right: 'id', kind: 'LEFT' }])}>{t('addJoin')}</Button></div>}
           <Field label={t('type')}>{(id) => <Select id={id} value={type} onValueChange={(v) => setType(v as 'TABULAR' | 'SUMMARY')} options={[{ value: 'SUMMARY', label: t('summary') }, { value: 'TABULAR', label: t('tabular') }]} />}</Field>
           {type === 'TABULAR' ? (
             <Field label={t('columns')} hint={t('columnsHint')}>{(id) => <Input id={id} value={columns} onChange={(e) => setColumns(e.target.value)} />}</Field>
@@ -105,7 +104,7 @@ export function JoinedReportsPage() {
             <ul className="flex flex-col gap-2">{saved.data.map((s) => (
               <li key={s.id}><Card className="flex items-center justify-between gap-2 p-2">
                 <button type="button" className="truncate text-left hover:underline" onClick={() => { setPrimary(s.definition.primary.object); setJoins(s.definition.joins); setType(s.definition.type); setColumns(s.definition.columns.join(', ')); setGroupBy(s.definition.groupings.rows[0]?.field ?? ''); setAggOp(s.definition.aggregates[0]?.op ?? 'sum'); setAggField(s.definition.aggregates[0]?.field ?? ''); }}>{s.name}</button>
-                <Button size="sm" variant="ghost" aria-label={t('delete', { name: s.name })} onClick={() => remove.mutate(s.id)}><Trash2 size={14} /></Button>
+                <Button size="sm" variant="ghost" aria-label={t('delete', { name: s.name })} onClick={() => remove.mutate(s.id)}><TrashIcon size={14} /></Button>
               </Card></li>
             ))}</ul>
           )}

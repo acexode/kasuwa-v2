@@ -1,7 +1,7 @@
 'use client';
 
 import * as RPopover from '@radix-ui/react-popover';
-import { Check, ChevronDown } from 'lucide-react';
+import { CheckIcon, ChevronDownIcon } from '../icons';
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { fuzzyScore } from '../lib/fuzzy';
@@ -119,7 +119,7 @@ function ComboboxBase({ options, placeholder, emptyText = 'No results', disabled
             onKeyDown={onKey}
             className={cn('min-w-12 flex-1 bg-transparent py-0.5 outline-none', single ? 'placeholder:text-fg' : 'placeholder:text-fg-subtle')}
           />
-          <ChevronDown size={14} className="shrink-0 text-fg-subtle" aria-hidden />
+          <ChevronDownIcon size={14} className="shrink-0 text-fg-subtle" aria-hidden />
         </div>
       </RPopover.Anchor>
       <RPopover.Portal>
@@ -151,7 +151,7 @@ function ComboboxBase({ options, placeholder, emptyText = 'No results', disabled
                   {o.color && <span className={cn('size-2 rounded-full', tagClass[o.color].split(' ')[0])} />}
                   <span className="flex-1 truncate">{o.label}</span>
                   {o.description && <span className="text-sm text-fg-subtle">{o.description}</span>}
-                  {sel && <Check size={12} />}
+                  {sel && <CheckIcon size={12} />}
                 </li>
               );
             })}
@@ -192,7 +192,7 @@ export function ColorPicker({ value, onValueChange, label = 'Colour' }: ColorPic
           onClick={() => onValueChange(c)}
           className={cn('flex size-6 items-center justify-center rounded-full border-2', tagClass[c], value === c ? 'border-fg' : 'border-transparent')}
         >
-          {value === c && <Check size={12} />}
+          {value === c && <CheckIcon size={12} />}
         </button>
       ))}
     </div>

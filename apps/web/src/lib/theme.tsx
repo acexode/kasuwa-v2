@@ -1,9 +1,9 @@
 'use client';
 
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { DropdownMenu, IconButton } from '@kasuwa/ui';
+import { DropdownMenu, IconButton, WallboardIcon } from '@kasuwa/ui';
 
 export type ThemeChoice = 'light' | 'dark' | 'system';
 const KEY = 'kasuwa.theme';
@@ -43,14 +43,14 @@ export function useTheme() {
 export function ThemeSwitcher() {
   const { theme, setTheme } = useTheme();
   const t = useTranslations('shell.theme');
-  const Icon = theme === 'dark' ? Moon : theme === 'light' ? Sun : Monitor;
+  const Icon = theme === 'dark' ? Moon : theme === 'light' ? Sun : WallboardIcon;
   return (
     <DropdownMenu
       trigger={<IconButton label={t('label')} icon={<Icon size={16} />} />}
       items={[
         { label: t('light'), icon: <Sun size={14} />, onSelect: () => setTheme('light') },
         { label: t('dark'), icon: <Moon size={14} />, onSelect: () => setTheme('dark') },
-        { label: t('system'), icon: <Monitor size={14} />, onSelect: () => setTheme('system') },
+        { label: t('system'), icon: <WallboardIcon size={14} />, onSelect: () => setTheme('system') },
       ]}
     />
   );

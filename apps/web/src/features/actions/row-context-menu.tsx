@@ -1,9 +1,9 @@
 'use client';
 
-import { ExternalLink, PanelRight } from 'lucide-react';
+import { PanelRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { cn, type MenuItem } from '@kasuwa/ui';
+import { cn, type MenuItem, OpenIcon } from '@kasuwa/ui';
 
 /** DataGrid rows carry aria-rowindex = index + 2 (header is row 1). Returns the data index, or null. */
 export function rowIndexFromTarget(target: EventTarget | null): number | null {
@@ -77,7 +77,7 @@ export function RowContextMenu({ enabled, rowIds, selection, onSelectOnly, items
           className="fixed z-popover min-w-48 rounded-md border border-border bg-surface p-1 shadow-md"
         >
           <button type="button" role="menuitem" className={entry} onClick={run(() => onOpen(at.id))}><PanelRight size={14} aria-hidden />{t('open')}</button>
-          <button type="button" role="menuitem" className={entry} onClick={run(() => onOpenFull(at.id))}><ExternalLink size={14} aria-hidden />{t('openFullPage')}</button>
+          <button type="button" role="menuitem" className={entry} onClick={run(() => onOpenFull(at.id))}><OpenIcon size={14} aria-hidden />{t('openFullPage')}</button>
           {items.length > 0 && <div role="separator" className="my-1 h-px bg-border" />}
           {items.map((it, i) =>
             it.type === 'separator' || it.type === 'label' || it.children ? null : (

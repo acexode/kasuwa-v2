@@ -1,8 +1,7 @@
 'use client';
 
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, ChevronUp, Columns3, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Button, Checkbox, Field, IconButton, Input, Popover, Select } from '@kasuwa/ui';
+import { Button, Checkbox, Field, IconButton, Input, Popover, Select, AdminIcon, ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, SearchIcon, SortIcon, TableIcon } from '@kasuwa/ui';
 import type { FieldMetadata } from '@/lib/contracts';
 import { gridFields, moveField, setFieldProp, type ViewState } from './view-state';
 import type { ViewType } from './model';
@@ -11,7 +10,7 @@ export function SearchBox({ value, onChange }: { value: string; onChange: (v: st
   const t = useTranslations('views');
   return (
     <div className="relative">
-      <Search size={14} className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-fg-subtle" aria-hidden />
+      <SearchIcon size={14} className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-fg-subtle" aria-hidden />
       <Input type="search" aria-label={t('searchInView')} placeholder={t('search')} className="h-8 w-48 pl-7" value={value} onChange={(e) => onChange(e.target.value)} />
     </div>
   );
@@ -31,8 +30,8 @@ export function FieldsList({ fields, state, setState }: StateProps) {
           <li key={vf.fieldId} className="flex items-center gap-1 px-1 py-0.5">
             <Checkbox aria-label={t('showField', { field: f.label })} checked={vf.isVisible} onCheckedChange={(c) => setState((s) => ({ ...s, fields: setFieldProp(s.fields, vf.fieldId, { isVisible: c === true }) }))} />
             <span className="min-w-0 flex-1 truncate text-base">{f.label}</span>
-            <IconButton label={t('moveUp', { field: f.label })} size="sm" variant="ghost" onClick={() => setState((s) => ({ ...s, fields: moveField(s.fields, vf.fieldId, -1) }))} icon={<ChevronUp size={14} />} />
-            <IconButton label={t('moveDown', { field: f.label })} size="sm" variant="ghost" onClick={() => setState((s) => ({ ...s, fields: moveField(s.fields, vf.fieldId, 1) }))} icon={<ChevronDown size={14} />} />
+            <IconButton label={t('moveUp', { field: f.label })} size="sm" variant="ghost" onClick={() => setState((s) => ({ ...s, fields: moveField(s.fields, vf.fieldId, -1) }))} icon={<ChevronUpIcon size={14} />} />
+            <IconButton label={t('moveDown', { field: f.label })} size="sm" variant="ghost" onClick={() => setState((s) => ({ ...s, fields: moveField(s.fields, vf.fieldId, 1) }))} icon={<ChevronDownIcon size={14} />} />
           </li>
         );
       })}
@@ -43,7 +42,7 @@ export function FieldsList({ fields, state, setState }: StateProps) {
 export function FieldsMenu(props: StateProps) {
   const t = useTranslations('views');
   return (
-    <Popover trigger={<Button size="sm" variant="ghost" leftIcon={<Columns3 size={14} />}>{t('fields')}</Button>}>
+    <Popover trigger={<Button size="sm" variant="ghost" leftIcon={<TableIcon size={14} />}>{t('fields')}</Button>}>
       <div className="w-64"><FieldsList {...props} /></div>
     </Popover>
   );
@@ -55,13 +54,13 @@ export function SortMenu({ fields, state, setState }: { fields: FieldMetadata[];
   const opts = sortable.map((f) => ({ value: f.apiName, label: f.label }));
   const sorts = state.sorts;
   return (
-    <Popover trigger={<Button size="sm" variant="ghost" leftIcon={<ArrowUpDown size={14} />}>{sorts.length ? t('sortCount', { count: sorts.length }) : t('sort')}</Button>}>
+    <Popover trigger={<Button size="sm" variant="ghost" leftIcon={<SortIcon size={14} />}>{sorts.length ? t('sortCount', { count: sorts.length }) : t('sort')}</Button>}>
       <div className="flex w-72 flex-col gap-2">
         {sorts.map((s, i) => (
           <div key={i} className="flex items-center gap-1.5">
             <Select aria-label={t('sortField')} value={s.field} options={opts} onValueChange={(field) => setState((st) => ({ ...st, sorts: st.sorts.map((x, j) => (j === i ? { ...x, field } : x)) }))} />
-            <IconButton label={s.dir === 'asc' ? t('ascending') : t('descending')} size="sm" variant="ghost" onClick={() => setState((st) => ({ ...st, sorts: st.sorts.map((x, j) => (j === i ? { ...x, dir: x.dir === 'asc' ? 'desc' : 'asc' } : x)) }))} icon={s.dir === 'asc' ? <ArrowUp size={14} /> : <ArrowDown size={14} />} />
-            <IconButton label={t('removeSort')} size="sm" variant="ghost" onClick={() => setState((st) => ({ ...st, sorts: st.sorts.filter((_, j) => j !== i) }))} icon={<X size={14} />} />
+            <IconButton label={s.dir === 'asc' ? t('ascending') : t('descending')} size="sm" variant="ghost" onClick={() => setState((st) => ({ ...st, sorts: st.sorts.map((x, j) => (j === i ? { ...x, dir: x.dir === 'asc' ? 'desc' : 'asc' } : x)) }))} icon={s.dir === 'asc' ? <ArrowUpIcon size={14} /> : <ArrowDownIcon size={14} />} />
+            <IconButton label={t('removeSort')} size="sm" variant="ghost" onClick={() => setState((st) => ({ ...st, sorts: st.sorts.filter((_, j) => j !== i) }))} icon={<CloseIcon size={14} />} />
           </div>
         ))}
         {sorts.length < 3 && opts[0] && (
@@ -81,7 +80,7 @@ export function ViewSettingsMenu({ type, fields, state, setState }: { type: View
   const set = (patch: Record<string, unknown>) => setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
   const none = '__none__';
   return (
-    <Popover trigger={<Button size="sm" variant="ghost" leftIcon={<SlidersHorizontal size={14} />}>{t('settings')}</Button>}>
+    <Popover trigger={<Button size="sm" variant="ghost" leftIcon={<AdminIcon size={14} />}>{t('settings')}</Button>}>
       <div className="flex w-72 flex-col gap-3">
         {(type === 'TABLE' || type === 'LIST') && (
           <>

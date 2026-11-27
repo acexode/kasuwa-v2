@@ -1,9 +1,8 @@
 'use client';
 
-import { CircleHelp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { KbdShortcut } from '@kasuwa/ui';
+import { KbdShortcut, HelpIcon } from '@kasuwa/ui';
 import { dismissTip, tipDismissed } from '@/navigation/shell-prefs';
 
 /** First-time tip, shown once per device after the shell settles. "Don't show tips" is remembered separately. */
@@ -20,7 +19,7 @@ export function ShortcutTip({ delayMs = 2500 }: { delayMs?: number }) {
   return (
     <div role="status" className="fixed bottom-20 left-4 z-toast flex max-w-sm flex-col gap-2 rounded-menu bg-surface p-3 text-md text-ink shadow-[var(--k-shadow-overlay)] md:bottom-4 md:left-[264px]">
       <span className="flex items-start gap-2">
-        <CircleHelp size={16} className="mt-0.5 shrink-0 text-slate-strong" aria-hidden />
+        <HelpIcon size={16} className="mt-0.5 shrink-0 text-slate-strong" aria-hidden />
         <span>
           <strong className="font-semibold">{t('label')}</strong> {t('press')} <KbdShortcut combo="mod+k" className="align-middle" /> {t('body')}
         </span>

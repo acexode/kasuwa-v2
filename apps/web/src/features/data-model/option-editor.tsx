@@ -1,9 +1,8 @@
 'use client';
 
-import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Button, ColorPicker, Dialog, Field, IconButton, Input, Popover, Select, Tag, TAG_COLORS, type TagColor } from '@kasuwa/ui';
+import { Banner, Button, ColorPicker, Dialog, Field, IconButton, Input, Popover, Select, Tag, TAG_COLORS, type TagColor, ArrowDownIcon, ArrowUpIcon, TrashIcon } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { notify } from '@/shell/notify';
 import { errText, reorderValues, toOptionValue, useInvalidate, type AdminOption } from './admin-model';
@@ -83,9 +82,9 @@ export function OptionEditor({ fieldId, options, isNullable = true }: { fieldId:
                 else e.target.value = o.label;
               }}
             />
-            <IconButton size="sm" variant="ghost" label={t('moveUp', { label: o.label })} icon={<ArrowUp size={14} />} disabled={i === 0} onClick={() => void run(() => api.put(`${base}/options-order`, { values: reorderValues(ordered.map((x) => x.value), o.value, -1) }))} />
-            <IconButton size="sm" variant="ghost" label={t('moveDown', { label: o.label })} icon={<ArrowDown size={14} />} disabled={i === ordered.length - 1} onClick={() => void run(() => api.put(`${base}/options-order`, { values: reorderValues(ordered.map((x) => x.value), o.value, 1) }))} />
-            <IconButton size="sm" variant="ghost" label={t('remove', { label: o.label })} icon={<Trash2 size={14} />} disabled={ordered.length <= 1} onClick={() => void askRemove(o)} />
+            <IconButton size="sm" variant="ghost" label={t('moveUp', { label: o.label })} icon={<ArrowUpIcon size={14} />} disabled={i === 0} onClick={() => void run(() => api.put(`${base}/options-order`, { values: reorderValues(ordered.map((x) => x.value), o.value, -1) }))} />
+            <IconButton size="sm" variant="ghost" label={t('moveDown', { label: o.label })} icon={<ArrowDownIcon size={14} />} disabled={i === ordered.length - 1} onClick={() => void run(() => api.put(`${base}/options-order`, { values: reorderValues(ordered.map((x) => x.value), o.value, 1) }))} />
+            <IconButton size="sm" variant="ghost" label={t('remove', { label: o.label })} icon={<TrashIcon size={14} />} disabled={ordered.length <= 1} onClick={() => void askRemove(o)} />
           </li>
         ))}
       </ul>

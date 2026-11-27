@@ -1,9 +1,8 @@
 'use client';
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { Button, EmptyState, IconButton, Tabs } from '@kasuwa/ui';
+import { Button, EmptyState, IconButton, Tabs, ChevronLeftIcon, ChevronRightIcon } from '@kasuwa/ui';
 import type { FieldMetadata, RecordRow } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { renderValue } from '@/features/objects/render-value';
@@ -63,8 +62,8 @@ export function CalendarView({ fields, settings, rows, titleField, anchor, onAnc
     <div className="flex min-h-0 flex-1 flex-col" data-testid="calendar">
       <div className="flex items-center justify-between gap-2 border-b border-border p-2">
         <div className="flex items-center gap-1">
-          <IconButton label={t('previous')} variant="ghost" size="sm" onClick={() => onAnchorChange(stepAnchor(anchor, layout, -1))} icon={<ChevronLeft size={16} />} />
-          <IconButton label={t('next')} variant="ghost" size="sm" onClick={() => onAnchorChange(stepAnchor(anchor, layout, 1))} icon={<ChevronRight size={16} />} />
+          <IconButton label={t('previous')} variant="ghost" size="sm" onClick={() => onAnchorChange(stepAnchor(anchor, layout, -1))} icon={<ChevronLeftIcon size={16} />} />
+          <IconButton label={t('next')} variant="ghost" size="sm" onClick={() => onAnchorChange(stepAnchor(anchor, layout, 1))} icon={<ChevronRightIcon size={16} />} />
           <Button size="sm" variant="secondary" onClick={() => onAnchorChange(new Date())}>{t('today')}</Button>
           <h2 className="ml-2 text-md font-semibold" aria-live="polite">{title}</h2>
         </div>

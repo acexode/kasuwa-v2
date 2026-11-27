@@ -1,9 +1,9 @@
 'use client';
 
-import { Wifi, WifiOff } from 'lucide-react';
+import { Wifi } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Badge, Button, IconButton, Popover, Switch, toast } from '@kasuwa/ui';
+import { Badge, Button, IconButton, Popover, Switch, toast, OfflineIcon } from '@kasuwa/ui';
 import { applyLowBandwidth, setLowBandwidth, useLowBandwidth } from './low-bandwidth';
 import { discardQueued, overwriteQueued, syncNow, useOnline, useQueueStatus } from './offline-api';
 import { registerServiceWorker } from './register-sw';
@@ -43,7 +43,7 @@ export function OfflineIndicator() {
       className="w-80 max-w-[calc(100vw-1rem)] p-3"
       trigger={
         <span className="relative inline-flex" data-testid="offline-indicator">
-          <IconButton size="sm" variant="ghost" label={label} icon={online ? <Wifi size={16} /> : <WifiOff size={16} />} />
+          <IconButton size="sm" variant="ghost" label={label} icon={online ? <Wifi size={16} /> : <OfflineIcon size={16} />} />
           {(!online || waiting > 0) && <Badge tone={conflicts ? 'danger' : 'accent'} className="pointer-events-none absolute -right-1 -top-1">{!online && !waiting ? '!' : waiting}</Badge>}
         </span>
       }
