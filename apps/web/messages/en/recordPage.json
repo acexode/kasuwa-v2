@@ -432,6 +432,13 @@
       "whatsapp": "Send WhatsApp",
       "reply": "Reply",
       "opportunity": "New opportunity"
+    },
+    "panel": {
+      "next": "Next record",
+      "previous": "Previous record",
+      "openFull": "Open full page",
+      "position": "{index} of {total}",
+      "dock": "Dock beside the list"
     }
   }
 }

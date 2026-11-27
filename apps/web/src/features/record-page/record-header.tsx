@@ -77,14 +77,14 @@ export function RecordHeader({ object, objectMeta, recordId, record, variant = '
       )}
       <div className={variant === 'page' ? 'mt-1.5 flex flex-wrap items-center gap-4' : 'flex items-start gap-3'}>
         {person
-          ? <Avatar name={label} size="lg" />
-          : <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-surface-sunken text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)]"><Icon size={20} aria-hidden /></span>}
+          ? <Avatar name={label} size={variant === 'page' ? 'lg' : 'md'} />
+          : <span className={`grid shrink-0 place-items-center rounded-xl ${variant === 'page' ? 'size-12' : 'size-9'} bg-surface-sunken text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)]`}><Icon size={variant === 'page' ? 20 : 18} aria-hidden /></span>}
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
           {editing && labelField ? (
             <FieldInput field={labelField} value={record[labelField.apiName]} onCommit={save} onCancel={() => setEditing(false)} />
           ) : (
             <div className="group flex items-center gap-1">
-              <Heading className={variant === 'page' ? 'm-0 truncate rounded-md text-[32px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink' : 'truncate text-lg font-semibold text-ink'}>{label}</Heading>
+              <Heading className={variant === 'page' ? 'm-0 truncate rounded-md text-[32px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink' : 'm-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.015em] text-ink'}>{label}</Heading>
               {canEdit && (
                 <button type="button" aria-label={t('edit', { field: labelField!.label })} onClick={() => setEditing(true)} className="shrink-0 rounded p-1 text-fg-subtle opacity-0 hover:bg-surface-active hover:text-fg focus-visible:opacity-100 group-hover:opacity-100">
                   <Pencil size={12} aria-hidden />
@@ -93,7 +93,7 @@ export function RecordHeader({ object, objectMeta, recordId, record, variant = '
             </div>
           )}
           {parts.length > 0 && (
-            <p className="m-0 flex flex-wrap items-center text-[14px] leading-[1.5] text-slate-strong">
+            <p className={`m-0 flex flex-wrap items-center leading-[1.5] text-slate-strong ${variant === 'page' ? 'text-[14px]' : 'text-[13px]'}`}>
               {parts.map((p, i) => <span key={i} className="inline-flex items-center">{i > 0 && <span aria-hidden className="text-text-disabled">&nbsp;·&nbsp;</span>}{p}</span>)}
             </p>
           )}

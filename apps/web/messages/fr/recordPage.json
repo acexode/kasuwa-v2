@@ -432,6 +432,13 @@
       "whatsapp": "Envoyer un WhatsApp",
       "reply": "Répondre",
       "opportunity": "Nouvelle opportunité"
+    },
+    "panel": {
+      "next": "Fiche suivante",
+      "previous": "Fiche précédente",
+      "openFull": "Ouvrir en pleine page",
+      "position": "{index} sur {total}",
+      "dock": "Ancrer à côté de la liste"
     }
   }
 }

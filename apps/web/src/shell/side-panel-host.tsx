@@ -12,6 +12,7 @@ import { api, getTenant } from '@/lib/api';
 import type { ItemResponse, RecordRow } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
 import { closeSidePanel, getSidePanelPage, sidePanelBack, useSidePanelStack } from './registry/side-panels';
+import { createStore } from './registry/store';
 
 type AnyProps = Record<string, unknown>;
 const lazyCache = new Map<string, LazyExoticComponent<ComponentType<AnyProps>>>();
@@ -46,6 +47,10 @@ function usePanelTitle(pageId: string | undefined, props: unknown, fallback: str
 
 const DOCK_QUERY = '(min-width: 1280px)';
 export const DOCK_WIDTH = 420;
+/** The record preview is 560px wide, docked or not. */
+export const RECORD_PANEL_WIDTH = 560;
+/** Whether the record preview docks beside the page (the panel's own dock button toggles it). */
+export const recordDock = createStore(false);
 
 /** True on screens wide enough to dock a panel beside the page instead of covering it. */
 function useCanDock(): boolean {
@@ -74,20 +79,46 @@ export function SidePanelHost() {
   const regTitle = reg ? (typeof reg.title === 'function' ? reg.title(top!.props) : reg.title) : '';
   const title = usePanelTitle(top?.pageId, top?.props, regTitle);
   const canDock = useCanDock();
-  const docked = !!top && top.pageId === 'ai.chat' && canDock;
+  const wantsDock = recordDock.use();
+  const isRecordPreview = top?.pageId === 'record.preview';
+  const docked = !!top && canDock && (top.pageId === 'ai.chat' || (isRecordPreview && wantsDock));
+  const width = isRecordPreview ? RECORD_PANEL_WIDTH : DOCK_WIDTH;
   // The shell pads the page by this much so a docked panel pushes content instead of covering it.
   useEffect(() => {
     if (!docked) return;
-    document.documentElement.style.setProperty('--k-dock-w', `${DOCK_WIDTH}px`);
+    document.documentElement.style.setProperty('--k-dock-w', `${width}px`);
     return () => void document.documentElement.style.removeProperty('--k-dock-w');
-  }, [docked]);
+  }, [docked, width]);
   useEffect(() => {
-    if (!docked) return;
+    if (!docked && !isRecordPreview) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !e.defaultPrevented && closeSidePanel();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [docked]);
+  }, [docked, isRecordPreview]);
   const fullHref = reg?.fullPage && getTenant() ? reg.fullPage(top!.props, getTenant()!) : null;
+
+  if (isRecordPreview && top && Page) {
+    const body = (
+      <Suspense fallback={panelFallback}>
+        <Page key={top.key} {...(top.props as AnyProps)} />
+      </Suspense>
+    );
+    if (docked) {
+      return (
+        <aside role="dialog" aria-label={title} data-testid="docked-panel" style={{ width }} className="fixed bottom-0 right-0 top-11 z-dialog flex max-w-full flex-col overflow-hidden border-l border-ring bg-surface max-md:hidden">
+          {body}
+        </aside>
+      );
+    }
+    return (
+      <>
+        <div aria-hidden className="fixed inset-0 z-dialog bg-ink/5" onClick={closeSidePanel} />
+        <aside role="dialog" aria-label={title} style={{ width }} className="fixed inset-y-0 right-0 z-dialog flex max-w-full flex-col overflow-hidden border-l border-ring bg-surface shadow-[-16px_0_40px_rgba(11,15,23,0.14)]">
+          {body}
+        </aside>
+      </>
+    );
+  }
 
   if (docked && top && Page) {
     return (
