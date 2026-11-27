@@ -327,7 +327,7 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
               ))}
             </Card>
           ) : null}
-          <div className="rounded-xl bg-field ring-1 ring-ring-control focus-within:ring-2 focus-within:ring-focus">
+          <div className="rounded-xl bg-field ring-1 ring-ring-control focus-within:ring-slate">
           <div className="flex items-end gap-2">
             <Textarea
               aria-label={t('composer')}
@@ -341,7 +341,7 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
                   void send();
                 }
               }}
-              className="flex-1 !border-0 !bg-transparent !shadow-none !ring-0"
+              className="flex-1 !border-0 !bg-transparent !shadow-none !ring-0 focus-visible:!outline-none"
             />
           </div>
           <div className="flex items-center gap-1 px-2 pb-2">
