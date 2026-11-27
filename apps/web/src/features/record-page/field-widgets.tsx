@@ -10,6 +10,7 @@ import { useFormat } from '@/lib/preferences';
 import type { FieldMetadata } from '@/lib/contracts';
 import { notify } from '@/shell/notify';
 import { FieldEditor, isEditable } from './field-editors';
+import { relationTarget, RelationValue } from './relation-field';
 import { useRecordUpdate } from './use-record-update';
 
 /** One label + value row that turns into an editor on click. */
@@ -19,6 +20,8 @@ export function FieldRow({ object, recordId, field, value }: { object: string; r
   const [editing, setEditing] = useState(false);
   const update = useRecordUpdate(object, recordId);
   const editable = isEditable(field);
+  const target = relationTarget(field);
+  const display = target ? <RelationValue target={target} id={value} /> : renderValue(field, value, fmt);
 
   const commit = (v: unknown) => {
     setEditing(false);
@@ -32,6 +35,14 @@ export function FieldRow({ object, recordId, field, value }: { object: string; r
       <dd className="min-w-0 break-words py-1">
         {editing ? (
           <FieldEditor field={field} value={value} onCommit={commit} onCancel={() => setEditing(false)} labels={{ first: t('firstName'), last: t('lastName'), empty: t('empty') }} />
+        ) : editable && target ? (
+          // A link inside the edit button would nest interactive elements, so relations get a separate pencil.
+          <span className={cn('flex w-full min-w-0 items-center gap-1 px-1', update.isPending && 'opacity-60')}>
+            <span className="min-w-0 flex-1">{display}</span>
+            <button type="button" aria-label={t('edit', { field: field.label })} onClick={() => setEditing(true)} className="shrink-0 rounded p-0.5 text-fg-subtle hover:bg-surface-active hover:text-fg">
+              <Pencil size={12} aria-hidden />
+            </button>
+          </span>
         ) : editable ? (
           <button
             type="button"
@@ -39,11 +50,11 @@ export function FieldRow({ object, recordId, field, value }: { object: string; r
             onClick={() => setEditing(true)}
             className={cn('group flex w-full min-w-0 items-center gap-1 rounded px-1 text-left hover:bg-surface-active', update.isPending && 'opacity-60')}
           >
-            <span className="min-w-0 flex-1">{renderValue(field, value, fmt)}</span>
+            <span className="min-w-0 flex-1">{display}</span>
             <Pencil size={12} aria-hidden className="shrink-0 text-fg-subtle opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />
           </button>
         ) : (
-          <span className="px-1">{renderValue(field, value, fmt)}</span>
+          <span className="px-1">{display}</span>
         )}
       </dd>
     </div>

@@ -17,18 +17,10 @@ import { notify } from '@/shell/notify';
 import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
 import { useCommandScope } from '@/shell/registry/commands';
 import { useRecordNeighbours } from './record-nav';
-import type { FieldMetadata, ObjectMetadata, RecordRow } from '@/lib/contracts';
+import { recordLabel } from './record-label';
+import type { FieldMetadata } from '@/lib/contracts';
 
-/** Human label of a record from the object's label identifier field. */
-export function recordLabel(meta: Pick<ObjectMetadata, 'labelIdentifierField'> | null | undefined, rec: RecordRow | undefined, fallback: string): string {
-  const key = meta?.labelIdentifierField;
-  const v = key ? rec?.[key] : undefined;
-  if (v && typeof v === 'object') {
-    const n = v as { firstName?: string; lastName?: string };
-    return [n.firstName, n.lastName].filter(Boolean).join(' ') || fallback;
-  }
-  return typeof v === 'string' && v ? v : fallback;
-}
+export { recordLabel };
 
 export function RecordPage({ object, id }: { object: string; id: string }) {
   const t = useTranslations('recordPage');

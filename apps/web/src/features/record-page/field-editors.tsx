@@ -3,16 +3,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { Checkbox, CurrencyInput, Input, MultiSelect, Select, type MoneyValue } from '@kasuwa/ui';
 import type { FieldMetadata } from '@/lib/contracts';
+import { relationTarget, RelationEditor } from './relation-field';
 
 /**
  * Inline editors per field type. Until the S2 cell-editor registry lands these are the record page's own,
  * deliberately simple: each takes the stored value and returns the value to PATCH.
  */
 export const EDITABLE_TYPES = new Set<string>([
-  'TEXT', 'NUMBER', 'NUMERIC', 'BOOLEAN', 'DATE', 'DATE_TIME', 'SELECT', 'MULTI_SELECT', 'CURRENCY', 'FULL_NAME', 'EMAILS', 'PHONES', 'LINKS',
+  'TEXT', 'NUMBER', 'NUMERIC', 'BOOLEAN', 'DATE', 'DATE_TIME', 'SELECT', 'MULTI_SELECT', 'CURRENCY', 'FULL_NAME', 'EMAILS', 'PHONES', 'LINKS', 'RELATION',
 ]);
 
-export const isEditable = (f: Pick<FieldMetadata, 'type' | 'isSystem'>): boolean => EDITABLE_TYPES.has(f.type) && !f.isSystem;
+export const isEditable = (f: Pick<FieldMetadata, 'type' | 'isSystem' | 'relation'>): boolean =>
+  EDITABLE_TYPES.has(f.type) && !f.isSystem && (f.type !== 'RELATION' || relationTarget(f) !== null);
 
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const str = (v: unknown): string => (typeof v === 'string' ? v : v == null ? '' : String(v));
@@ -79,6 +81,8 @@ export function FieldEditor({ field, value, onCommit, onCancel, labels }: Editor
           options={(field.options ?? []).map((o) => ({ value: o.value, label: o.label }))}
         />
       );
+    case 'RELATION':
+      return <RelationEditor field={field} value={value} onCommit={onCommit} onCancel={onCancel} />;
     case 'CURRENCY':
       return <CurrencyInput value={(value as MoneyValue) ?? null} onValueChange={(v) => onCommit(v)} aria-label={field.label} />;
     case 'FULL_NAME':
