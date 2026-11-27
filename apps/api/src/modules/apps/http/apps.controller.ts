@@ -8,6 +8,7 @@ import { FunctionService } from '../function.service';
 import { VariablesService } from '../variables.service';
 import { RegistryService } from '../registry.service';
 import { TriggerService } from '../trigger.service';
+import { HooksService } from '../hooks.service';
 import { MarketplaceService } from '../marketplace/marketplace.service';
 import { AppsError } from '../errors';
 
@@ -39,6 +40,7 @@ export class AppsController {
     private readonly variables: VariablesService,
     private readonly registry: RegistryService,
     private readonly triggers: TriggerService,
+    private readonly hooks: HooksService,
   ) {}
 
   // ---- install flow ----
@@ -157,6 +159,24 @@ export class AppsController {
     const fc = inst.manifest?.frontComponents.find((f) => f.universalId === componentId || f.name === componentId);
     if (!fc?.code) throw new AppsError('not_found', 'Front component not found', 404);
     return { data: { name: fc.name, universalId: fc.universalId, code: fc.code, slots: fc.slots } };
+  }
+
+  // ---- outbound hooks (Zapier REST hooks and API-created subscriptions) ----
+
+  @AppsRoute() @Post('hooks') @HttpCode(201)
+  async subscribe(@Body() body: unknown) {
+    const b = parse(z.object({ targetUrl: z.string(), event: z.string(), object: z.string().optional(), source: z.enum(['api', 'zapier']).optional() }), body);
+    return { data: await this.hooks.subscribe(getRequestContext(), b) };
+  }
+
+  @AppsRoute() @Get('hooks')
+  async listHooks() {
+    return { data: await this.hooks.list(getRequestContext()) };
+  }
+
+  @AppsRoute() @Delete('hooks/:id') @HttpCode(204)
+  async unsubscribe(@Param('id') id: string) {
+    await this.hooks.unsubscribe(getRequestContext(), id);
   }
 
   // ---- developer registrations ----

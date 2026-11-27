@@ -6,6 +6,7 @@ import { OnKasuwaEvent } from '../../core/events/on-event.decorator';
 import type { KasuwaEvent } from '../../core/events/events.types';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { TriggerService } from './trigger.service';
+import { HooksService } from './hooks.service';
 import type { AppRecordsPort } from './ports';
 
 /**
@@ -46,11 +47,12 @@ export class CoreRecordsPort implements AppRecordsPort {
 /** Routes platform record events to app functions that subscribed to them in their manifests. */
 @Injectable()
 export class AppEventSubscriber {
-  constructor(private readonly triggers: TriggerService) {}
+  constructor(private readonly triggers: TriggerService, private readonly hooks: HooksService) {}
 
   @OnKasuwaEvent('record.*')
   async onRecordEvent(event: KasuwaEvent): Promise<void> {
     if (!event.object || !event.recordId) return;
+    await this.hooks.deliver(event);
     // Apps must not be woken by their own bookkeeping.
     if (event.object.startsWith('app')) return;
     const p = event.payload as { record?: Record<string, unknown>; before?: Record<string, unknown>; after?: Record<string, unknown>; changedFields?: string[] };

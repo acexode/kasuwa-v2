@@ -1,4 +1,7 @@
-import { fileURLToPath } from 'node:url';
+import { createHmac } from 'node:crypto';
+import { createServer } from 'node:http';
+import { join } from 'node:path';
+import request from 'supertest';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -9,9 +12,10 @@ import { systemContext } from '../../core/request-context/request-context';
 import { addMember, api, drainEvents, signup, startApp, type TestTenant } from '../../../test/helpers/app';
 import { InlineAppJobQueue } from './lifecycle.service';
 import { MarketplaceService } from './marketplace/marketplace.service';
+import { HooksService } from './hooks.service';
 
-process.env.KASUWA_SDK_SRC = fileURLToPath(new URL('../../../../../packages/sdk/src/index.ts', import.meta.url));
-const examples = fileURLToPath(new URL('../../../../../apps/examples', import.meta.url));
+process.env.KASUWA_SDK_SRC = join(__dirname, '../../../../../packages/sdk/src/index.ts');
+const examples = join(__dirname, '../../../../../apps/examples');
 
 let app: NestExpressApplication;
 let t: TestTenant;
@@ -75,7 +79,7 @@ describe('example apps: install and run', () => {
     const r2 = await A.post(`/apps/installed/${helloId}/functions/sayHello/invoke`, { payload: { name: 'Grace' } });
     expect(r2.body.data.result.greetingsSent).toBe(2);
 
-    expect((await A.raw('put', `/apps/installed/${helloId}/variables/GREETING`).send({ value: 'Welcome' })).status).toBe(204);
+    expect((await request(app.getHttpServer()).put(`/api/v1/apps/installed/${helloId}/variables/GREETING`).set('Authorization', `Bearer ${t.token}`).set('X-Kasuwa-Tenant', t.slug).send({ value: 'Welcome' })).status).toBe(204);
     const r3 = await A.post(`/apps/installed/${helloId}/functions/sayHello/invoke`, { payload: { name: 'Linus' } });
     expect(r3.body.data.result.message).toBe('Welcome, Linus!');
 
@@ -229,12 +233,56 @@ describe('manifest round trip: define, build, apply, modify, re-apply, uninstall
   });
 });
 
+describe('outbound hooks (Zapier REST hooks)', () => {
+  it('delivers signed record events to subscribers and honours unsubscribe', async () => {
+    const hooks = app.get(HooksService);
+    hooks.allowPrivateTargets = true;
+    const received: { headers: Record<string, unknown>; body: string }[] = [];
+    const server = createServer((req, res) => {
+      let body = '';
+      req.on('data', (c) => (body += c));
+      req.on('end', () => { received.push({ headers: req.headers, body }); res.writeHead(200).end('ok'); });
+    });
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    const port = (server.address() as { port: number }).port;
+    try {
+      const bad = await A.post('/apps/hooks', { targetUrl: `http://127.0.0.1:${port}/h`, event: 'record.exploded' });
+      expect(bad.status).toBe(422);
+      const sub = await A.post('/apps/hooks', { targetUrl: `http://127.0.0.1:${port}/h`, event: 'record.created', object: 'company', source: 'zapier' });
+      expect(sub.status, JSON.stringify(sub.body)).toBe(201);
+      await A.post('/records/company', { name: 'Hooked Ltd' });
+      await A.post('/records/person', { name: { firstName: 'No', lastName: 'Hook' } });
+      await drainEvents(app);
+      expect(received).toHaveLength(1);
+      const body = JSON.parse(received[0]!.body);
+      expect(body).toMatchObject({ type: 'record.created', object: 'company' });
+      expect(body.data.record.name).toBe('Hooked Ltd');
+      expect(received[0]!.headers['x-kasuwa-signature']).toBe(`sha256=${createHmac('sha256', sub.body.data.secret).update(received[0]!.body).digest('hex')}`);
+
+      expect((await A.delete(`/apps/hooks/${sub.body.data.id}`)).status).toBe(204);
+      await A.post('/records/company', { name: 'After unsubscribe' });
+      await drainEvents(app);
+      expect(received).toHaveLength(1);
+      expect((await A.get('/apps/hooks')).body.data).toEqual([]);
+    } finally {
+      hooks.allowPrivateTargets = false;
+      server.close();
+    }
+  });
+
+  it('refuses plain-http and private targets in production mode', async () => {
+    const r = await A.post('/apps/hooks', { targetUrl: 'http://example.com/h', event: 'record.created' });
+    expect(r.status).toBe(422);
+    const p = await A.post('/apps/hooks', { targetUrl: 'https://127.0.0.1/h', event: 'record.created' });
+    expect(p.status).toBe(422);
+  });
+});
+
 describe('marketplace', () => {
   it('lists bundled apps publicly and shows permissions on detail', async () => {
     const market = app.get(MarketplaceService);
     const slugs = await market.syncBundled(examples, { featured: ['hello-world'] });
     expect(slugs).toEqual(expect.arrayContaining(['hello-world', 'last-contact']));
-    const { default: request } = await import('supertest');
     const list = await request(app.getHttpServer()).get('/api/v1/apps/marketplace');
     expect(list.status).toBe(200);
     expect(list.body.data.map((l: { slug: string }) => l.slug)).toEqual(expect.arrayContaining(['hello-world', 'last-contact']));
