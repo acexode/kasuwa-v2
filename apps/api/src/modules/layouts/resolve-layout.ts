@@ -32,13 +32,14 @@ export function layoutScore(c: Candidate, input: ResolveInput): number {
   return score;
 }
 
-/** Most specific applicable layout; ties break towards the earlier candidate in the list. */
+/** Most specific applicable layout; on a tie a non-default beats the default, then the earlier candidate wins. */
 export function resolveLayout<T extends Candidate>(candidates: T[], input: ResolveInput): T | null {
   let best: T | null = null;
   let bestScore = -1;
   for (const c of candidates) {
     const s = layoutScore(c, input);
-    if (s > bestScore) {
+    // On equal specificity a tenant-edited layout beats the seeded default.
+    if (s > bestScore || (s === bestScore && best?.isDefault && !c.isDefault)) {
       best = c;
       bestScore = s;
     }

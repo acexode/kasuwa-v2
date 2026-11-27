@@ -1,6 +1,6 @@
-import { RecordDetailPage } from '@/features/objects/record-detail-page';
+import { RecordPage } from '@/features/record-page/record-page';
 
 export default async function Page({ params }: { params: Promise<{ tenant: string; object: string; id: string }> }) {
   const { object, id } = await params;
-  return <RecordDetailPage object={object} id={id} />;
+  return <RecordPage object={object} id={id} />;
 }

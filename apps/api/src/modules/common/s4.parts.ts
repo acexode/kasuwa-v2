@@ -1,4 +1,4 @@
-import { CommentsController, NotesController, TasksController } from '../activities/activities.controller';
+import { CommentsController, MembersController, NotesController, TasksController } from '../activities/activities.controller';
 import { CommentsService } from '../activities/comments.service';
 import { MentionsService } from '../activities/mentions.service';
 import { NotesService } from '../activities/notes.service';
@@ -17,7 +17,7 @@ import { TimelineActivityService } from '../timeline/timeline.service';
 
 export const ActivitiesModuleControllers = [
   LayoutsController, NavigationController, CommandsController, NotesController, TasksController, CommentsController,
-  FilesController, FileDownloadController, NotificationsController, TimelineController,
+  FilesController, FileDownloadController, MembersController, NotificationsController, TimelineController,
 ];
 
 export const ActivitiesProviders = [

@@ -72,7 +72,7 @@ describe('notes, tasks, comments (integration)', () => {
     dbs = makeDbService();
     notifications = new NotificationService(dbs);
     timeline = new TimelineActivityService(dbs);
-    const mentions = new MentionsService(notifications);
+    const mentions = new MentionsService(notifications, dbs);
     const outbox = new OutboxService();
     notes = new NotesService(dbs, outbox, mentions);
     tasks = new TasksService(dbs, outbox, mentions, notifications, scheduler);
@@ -142,6 +142,13 @@ describe('notes, tasks, comments (integration)', () => {
     expect(await tasks.myTasks(t.ctx(1))).toEqual([]);
     expect((await tasks.myTasks(t.ctx(1), { includeDone: true })).length).toBe(1);
     expect((await tasks.list(t.ctx(0), { target: { object: 'company', id: company } })).length).toBe(1);
+  });
+
+  it('lists mentionable members with search', async () => {
+    const ms = new MentionsService(notifications, dbs);
+    expect((await ms.listMembers(t.ctx())).length).toBe(3);
+    expect(await ms.listMembers(t.ctx(), 'no-such-person')).toEqual([]);
+    expect(await ms.listMembers(t.ctx(), 'User 1')).toHaveLength(1);
   });
 
   it('comments: threading, mentions, author-only edit', async () => {

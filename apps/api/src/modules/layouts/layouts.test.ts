@@ -20,6 +20,13 @@ describe('resolveLayout (pure)', () => {
     expect(resolveLayout([def, prog, role, rt], { roleIds: [], programmeIds: ['p2'], recordTypeId: null })?.name).toBe('def');
   });
 
+  it('a custom layout without restrictions beats the seeded default', () => {
+    const def = { ...base, isDefault: true, name: 'def' };
+    const custom = { ...base, name: 'custom' };
+    expect(resolveLayout([def, custom], { roleIds: [], programmeIds: '*' })?.name).toBe('custom');
+    expect(resolveLayout([custom, def], { roleIds: [], programmeIds: '*' })?.name).toBe('custom');
+  });
+
   it('excludes layouts whose restrictions do not match', () => {
     expect(layoutScore({ ...base, roleIds: ['r2'] }, { roleIds: ['r1'], programmeIds: '*' })).toBe(-1);
     expect(layoutScore({ ...base, programmeIds: ['p1'] }, { roleIds: [], programmeIds: '*' })).toBe(1);

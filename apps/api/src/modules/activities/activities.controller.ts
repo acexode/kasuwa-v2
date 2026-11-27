@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, P
 import { getRequestContext } from '../../core/request-context/request-context';
 import { TenantRoute } from '../common/foundation';
 import { CommentsService, type CommentInput } from './comments.service';
+import { MentionsService } from './mentions.service';
 import { NotesService, TargetSchema, type NoteInput } from './notes.service';
 import { TasksService, type TaskInput } from './tasks.service';
 
@@ -99,5 +100,17 @@ export class CommentsController {
   @HttpCode(204)
   async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.comments.remove(getRequestContext(), id);
+  }
+}
+
+@Controller('members')
+@TenantRoute()
+export class MembersController {
+  constructor(private readonly mentions: MentionsService) {}
+
+  /** Mentionable / assignable members. */
+  @Get()
+  async list(@Query('q') q?: string, @Query('limit') limit?: string) {
+    return { data: await this.mentions.listMembers(getRequestContext(), q ?? '', limit ? Number(limit) : 20) };
   }
 }

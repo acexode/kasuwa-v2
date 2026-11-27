@@ -10,7 +10,6 @@ export function defaultRecordPageTabs(): TabInput[] {
       position: 0,
       widgets: [
         { type: 'FIELDS', title: 'Fields', config: {}, grid: { x: 0, y: 0, w: 12, h: 10 }, position: 0 },
-        { type: 'RELATED_TABLE', title: 'Related', config: {}, grid: { x: 0, y: 10, w: 12, h: 8 }, position: 1 },
       ],
     },
     {
