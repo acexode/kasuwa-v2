@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PermissionFlag } from '@kasuwa/shared';
 import { sql } from 'drizzle-orm';
-import { DbService, row, rows } from '../../core/db/db.service';
+import { DbService, row, rows, type Tx } from '../../core/db/db.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { requireFlag } from '../common/foundation';
 import { buildNavTree, wouldCycle } from './build-tree';
@@ -31,17 +31,29 @@ export class NavigationService {
     const input = NavItemInputSchema.parse(raw);
     if (input.scope === 'tenant') requireFlag(ctx, PermissionFlag.WORKSPACE);
     else if (!ctx.memberId) throw new BadRequestException('Personal items need a member');
-    return this.dbs.withTenantTx(ctx, async (tx) => {
-      const member = input.scope === 'tenant' ? null : ctx.memberId;
-      const pos = input.position ?? (await row<{ p: number }>(tx, sql`
-        select coalesce(max(position), 0) + 1 as p from navigation_menu_item
-        where parent_id is not distinct from ${input.parentId ?? null}::uuid and member_id is not distinct from ${member}::uuid`))!.p;
-      const r = await row<Row>(tx, sql`
-        insert into navigation_menu_item (tenant_id, member_id, parent_id, type, label, icon, target, position)
-        values (${ctx.tenantId}, ${member}, ${input.parentId ?? null}, ${input.type}, ${input.label}, ${input.icon ?? null},
-                ${JSON.stringify(input.target)}::jsonb, ${pos}) returning *`);
-      return toItem(r!);
-    });
+    return this.dbs.withTenantTx(ctx, (tx) => this.createInTx(tx, ctx, input));
+  }
+
+  /** The insert, for callers already inside a transaction (app installs). Permission checks are the caller's. */
+  async createInTx(tx: Tx, ctx: Pick<RequestContext, 'tenantId' | 'memberId'>, input: NavItemInput): Promise<NavItem> {
+    const member = input.scope === 'tenant' ? null : ctx.memberId;
+    const pos = input.position ?? (await row<{ p: number }>(tx, sql`
+      select coalesce(max(position), 0) + 1 as p from navigation_menu_item
+      where parent_id is not distinct from ${input.parentId ?? null}::uuid and member_id is not distinct from ${member}::uuid`))!.p;
+    const r = await row<Row>(tx, sql`
+      insert into navigation_menu_item (tenant_id, member_id, parent_id, type, label, icon, target, position)
+      values (${ctx.tenantId}, ${member}, ${input.parentId ?? null}, ${input.type}, ${input.label}, ${input.icon ?? null},
+              ${JSON.stringify(input.target)}::jsonb, ${pos}) returning *`);
+    return toItem(r!);
+  }
+
+  async replaceInTx(tx: Tx, id: string, input: NavItemInput): Promise<void> {
+    await tx.execute(sql`update navigation_menu_item set type = ${input.type}, label = ${input.label}, icon = ${input.icon ?? null}, parent_id = ${input.parentId ?? null},
+      target = ${JSON.stringify(input.target)}::jsonb, position = coalesce(${input.position ?? null}::double precision, position), updated_at = now() where id = ${id}`);
+  }
+
+  async removeInTx(tx: Tx, id: string): Promise<void> {
+    await tx.execute(sql`delete from navigation_menu_item where id = ${id}`);
   }
 
   async update(

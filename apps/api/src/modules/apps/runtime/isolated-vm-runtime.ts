@@ -10,7 +10,8 @@ import {
 /** Sandbox sdk names are identifiers: `records.find` is exposed to the isolate as `records_find`. */
 const sdkName = (m: string): string => m.replace('.', '_');
 
-const LOG_MARK = '\u0001';
+/** Printable marker the wrapper puts in front of a log line's level (the sandbox only carries plain strings). */
+const LOG_MARK = '@@';
 
 /**
  * The code that runs INSIDE the shared sandbox (the body of its `main(input, ctx)`): loads the CommonJS bundle, builds
@@ -68,7 +69,7 @@ export class IsolatedVmRuntime implements FunctionRuntime {
     const logs: LogLine[] = [];
     for (const line of r.logs) {
       if (logs.length >= MAX_LOG_LINES) break;
-      const m = /^\u0001(info|warn|error)\u0001([\s\S]*)$/.exec(line);
+      const m = /^@@(info|warn|error)@@([\s\S]*)$/.exec(line);
       logs.push({ level: (m?.[1] as LogLine['level'] | undefined) ?? 'info', message: (m ? m[2]! : line).slice(0, 2000), at: Date.now() });
     }
     const done = (partial: Omit<FunctionRunResult, 'logs' | 'durationMs'>): FunctionRunResult => ({ ...partial, logs, durationMs: Date.now() - started });

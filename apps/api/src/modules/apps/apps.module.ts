@@ -8,6 +8,9 @@ import { VariablesService } from './variables.service';
 import { FunctionService } from './function.service';
 import { InlineAppJobQueue, LifecycleService, APPS_JOB_QUEUE } from './lifecycle.service';
 import { HooksService, ManifestWebhookHandler } from './hooks.service';
+import { ManifestUiHandler } from './sync/ui-collections';
+import { S4Module } from '../common/s4.module';
+import { ViewsModule } from '../views/views.module';
 import { TriggerService } from './trigger.service';
 import { MarketplaceService } from './marketplace/marketplace.service';
 import { FUNCTION_RUNTIME } from './runtime/function-runtime';
@@ -44,11 +47,12 @@ export class AppsScheduler implements OnModuleInit, OnApplicationShutdown {
 }
 
 @Module({
+  imports: [ViewsModule, S4Module],
   controllers: [AppsController, MarketplaceController],
   providers: [
     AppSecretsService, RegistryService, ManifestSyncService, VariablesService, FunctionService, LifecycleService, TriggerService, MarketplaceService, AppsScheduler,
-    InlineAppJobQueue, HooksService, ManifestWebhookHandler,
-    { provide: APPS_COLLECTION_HANDLERS, useFactory: (w: ManifestWebhookHandler) => [w], inject: [ManifestWebhookHandler] },
+    InlineAppJobQueue, HooksService, ManifestWebhookHandler, ManifestUiHandler,
+    { provide: APPS_COLLECTION_HANDLERS, useFactory: (w: ManifestWebhookHandler, ui: ManifestUiHandler) => [w, ui], inject: [ManifestWebhookHandler, ManifestUiHandler] },
     { provide: APPS_JOB_QUEUE, useExisting: InlineAppJobQueue },
     { provide: FUNCTION_RUNTIME, useClass: IsolatedVmRuntime },
     { provide: APPS_RECORDS_PORT, useClass: CoreRecordsPort },

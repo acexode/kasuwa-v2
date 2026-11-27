@@ -20,6 +20,8 @@ import { NotificationService } from '../notifications/notifications.service';
 import { listRegisteredTimelineTypes } from '../timeline/timeline.registry';
 import { UsageService } from '../usage/usage.service';
 import { RunEngineService } from '../workflows/run-engine.service';
+import { AppManifestSchema } from '@kasuwa/shared';
+import { InlineAppJobQueue } from '../apps/lifecycle.service';
 
 // One integration test per cross-module binding: the owner's port is called through the real container.
 let app: NestExpressApplication;
@@ -56,6 +58,7 @@ async function publish(name: string, trigger: object, steps: object[]): Promise<
   return { id: wf.id as string, versionId: vid };
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- step outputs are free-form JSON
 type Run = { id: string; status: string; state: { steps: Record<string, { output?: Record<string, any>; error?: string }> } };
 const runsOf = (wfId: string) => dbs.withTenantTx(sys(), (tx) => rows<Run>(tx, sql`select id, status, state from workflow_run where workflow_id = ${wfId} order by created_at`));
 
@@ -318,5 +321,55 @@ describe('scheduled reports run as their owner', () => {
     await ownerSql(sql`update tenant_member set status = 'suspended' where id = ${owner.memberId}`);
     await app.get(ScheduleService).deliver(t.tenantId, s.body.data.id);
     expect(mailer.sent.length).toBe(before + 1);
+  });
+});
+
+describe('S8 manifest collections -> S2 views and S4 layouts, navigation, commands', () => {
+  const uid = () => randomUUID();
+  const waitJob = async (jobId: string) => {
+    await app.get(InlineAppJobQueue).idle();
+    return (await a.get(`/apps/jobs/${jobId}`)).body.data as { status: string; error: string | null; installationId: string };
+  };
+
+  it('applies views, page layouts, navigation items and commands, and removes them on uninstall', async () => {
+    const [viewId, layoutId, tabId, widgetId, navId, cmdId, fnId] = [uid(), uid(), uid(), uid(), uid(), uid(), uid()];
+    const manifest = AppManifestSchema.parse({
+      universalId: uid(), slug: `ui-demo-${viewId.slice(0, 6)}`, name: 'UI demo', version: '1.0.0',
+      logicFunctions: [{ universalId: fnId, name: 'doThing', code: 'exports.handler = async () => ({ ok: true });' }],
+      views: [{ universalId: viewId, name: 'Demo accounts', object: 'company', type: 'TABLE', fields: [{ field: 'name', width: 240 }], sorts: [{ field: 'name', direction: 'asc' }] }],
+      pageLayouts: [{ universalId: layoutId, name: 'Demo layout', object: 'company', tabs: [{ universalId: tabId, title: 'Overview', widgets: [{ universalId: widgetId, title: 'Activity', type: 'TIMELINE' }] }] }],
+      navigationItems: [{ universalId: navId, label: 'Demo accounts', target: { kind: 'object', object: 'company', view: viewId }, folder: 'Demo apps', position: 5 }],
+      commandItems: [{ universalId: cmdId, label: 'Do the thing', action: { kind: 'function', logicFunctionUniversalId: fnId }, availability: { objects: ['company'], scope: 'single_record' } }],
+    });
+    expect((await a.post('/apps/registrations', { manifest })).status).toBe(201);
+    const res = await a.post('/apps/installed', { slug: manifest.slug, version: manifest.version, acceptPermissions: true });
+    expect(res.status, JSON.stringify(res.body)).toBe(202);
+    const job = await waitJob(res.body.data.id);
+    expect(job.status, job.error ?? '').toBe('succeeded');
+
+    const one = <T>(q: ReturnType<typeof sql>) => dbs.withTenantTx(sys(), (tx) => row<T>(tx, q));
+    const view = await one<{ id: string; name: string; sorts: unknown }>(sql`select id, name, sorts from "view" where name = 'Demo accounts'`);
+    expect(view).toMatchObject({ name: 'Demo accounts', sorts: [{ field: 'name', dir: 'asc' }] });
+    expect(await one(sql`select 1 as x from view_field where view_id = ${view!.id}`)).toBeTruthy();
+    expect(await one(sql`select 1 as x from page_layout l join page_layout_tab t on t.layout_id = l.id join page_layout_widget w on w.tab_id = t.id where l.name = 'Demo layout' and w.type = 'TIMELINE'`)).toBeTruthy();
+    const nav = await one<{ type: string; target: { viewId: string }; parent_id: string }>(sql`select type, target, parent_id from navigation_menu_item where label = 'Demo accounts'`);
+    expect(nav).toMatchObject({ type: 'VIEW', target: { viewId: view!.id } });
+    expect(await one(sql`select 1 as x from navigation_menu_item where id = ${nav!.parent_id} and type = 'FOLDER' and label = 'Demo apps'`)).toBeTruthy();
+    expect(await one(sql`select 1 as x from command_menu_item where label = 'Do the thing' and action_type = 'RUN_FUNCTION' and availability = 'SINGLE_RECORD'`)).toBeTruthy();
+
+    // An upgrade changes them in place (same rows, new content).
+    const v2 = AppManifestSchema.parse({ ...manifest, version: '1.1.0', views: [{ ...manifest.views[0]!, name: 'Renamed accounts' }] });
+    expect((await a.post('/apps/registrations', { manifest: v2 })).status).toBe(201);
+    const up = await a.post(`/apps/installed/${job.installationId}/upgrade`, { version: '1.1.0', acceptPermissions: true });
+    expect(up.status, JSON.stringify(up.body)).toBe(202);
+    expect((await waitJob(up.body.data.id)).status).toBe('succeeded');
+    expect((await one<{ id: string }>(sql`select id from "view" where name = 'Renamed accounts'`))!.id).toBe(view!.id);
+
+    const un = await a.delete(`/apps/installed/${job.installationId}?confirm=true`);
+    expect((await waitJob(un.body.data.id)).status).toBe('succeeded');
+    expect(await one(sql`select 1 as x from "view" where id = ${view!.id}`)).toBeFalsy();
+    expect(await one(sql`select 1 as x from page_layout where name = 'Demo layout'`)).toBeFalsy();
+    expect(await one(sql`select 1 as x from navigation_menu_item where label = 'Demo accounts'`)).toBeFalsy();
+    expect(await one(sql`select 1 as x from command_menu_item where label = 'Do the thing'`)).toBeFalsy();
   });
 });
