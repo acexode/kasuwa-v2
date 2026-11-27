@@ -190,5 +190,39 @@ The designs draw their own icons as inline `<svg>` elements: 212 distinct ones a
 5. **Nav icons.** Each sidebar item must show the exact icon that `app-shell` shows for it. For example, Accounts is the building drawn `M4 21V5l8-3 8 3v16M9 21v-5h6v5`. Check every item in the Chidinma, Tunde and Emeka shells.
 6. **Tests.** Every `ICON_MAP` name resolves. A snapshot test checks that the nav items use the design paths.
 
+## W10-N: Sidebar contents to the sitemap, and one unique icon per item
+The user reviewed the rail and found two problems:
+- several items fall back to the same default "file" icon;
+- the rail lists all of the roughly 80 active objects, including internal link and line tables such as Note targets, Quote lines and Timeline activities.
+
+The rule from the user: **every sidebar item has its own icon, and no two items share one.**
+
+**Owns:**
+- `apps/web/src/navigation/**`;
+- the nav object list in `apps/web/src/shell/app-shell.tsx`;
+- the `icon:` values in `features/*/register.ts`;
+- `packages/ui/src/icons/**` and `packages/ui/scripts/icons.manifest.json`, plus the icon generator.
+
+1. **Rail contents follow `ai-sitemap` exactly.**
+   - Sitemap page 000 sets the always-on items, each hub's items in order, the Records group and the bottom group.
+   - Page 001 is the route map. Use it for which old route each item opens.
+   - Hubs link to the **existing** routes. Do not move routes; the `/:ws/:prog/` URL change is a later piece of work.
+2. **Records group: user-facing objects that are not already in a hub, by permission.**
+   - Never show internal objects: link and join tables (`*_target`, Opportunity competitors, splits, team, contact roles), line tables (`* lines`, PO lines, price book entries), timeline activities, attachments, messages, pipeline stages, and rule or config objects that have a settings page.
+   - Per the sitemap, Notes has no nav entry.
+   - Keep the hidden list in one place with a comment, and cover it with a test.
+   - Custom objects always appear, unless an admin placed them in a hub.
+3. **No duplicates.** A feature page and an object for the same thing (Invoices, Quotes, Payments, Territories, Conversations, Tickets) appear once, where the sitemap puts them.
+4. **Unique icons.**
+   - Every visible rail item, across every role's hubs plus the Records group for the seeded objects, gets a distinct icon, and none is the fallback.
+   - Use the design's icon wherever the designs show one for that item.
+   - Where the designs have none, draw a new icon **in the same style**: 24×24 viewBox, the design's stroke width (mostly 1.8), round caps and joins, simple geometry consistent with the set. Add it to the manifest marked `"source": "kasuwa-extension"`, regenerate, and list it in your report.
+   - Produce a contact sheet (PNG and HTML) of every rail item with its icon, so the user can review them.
+5. **Tests.**
+   - Every rail item resolves to an icon that is not the fallback.
+   - All rail icons are pairwise distinct.
+   - The hidden objects never appear.
+   - The hub items match the sitemap's order.
+
 ## W10-E and W10-F
 W10-E covers Conversations and Service desk. W10-F covers Sales and Marketing. Each starts after W10-C and W10-D merge, and the orchestrator will add its scope then.
