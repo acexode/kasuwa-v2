@@ -12,6 +12,7 @@ import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { DefsService } from './defs.service';
 import { ExportService } from './export.service';
+import { IndexInput, ObjectIndexService } from './indexes.service';
 import { ManyToManyService } from './many-to-many.service';
 import { OptionsService } from './options.service';
 import { RECORD_TYPE_FIELD, RecordTypesService } from './record-types.service';
@@ -45,6 +46,7 @@ export class AdvancedController {
     private readonly exporter: ExportService,
     private readonly metadata: MetadataService,
     private readonly permissions: PermissionService,
+    private readonly indexes: ObjectIndexService,
   ) {}
 
   private admin(ctx: RequestContext) {
@@ -90,6 +92,27 @@ export class AdvancedController {
   @ApiOperation({ summary: 'Delete an option; `remapTo` moves records that used it' })
   async deleteOption(@Ctx() ctx: RequestContext, @Param('fieldId') fieldId: string, @Param('value') value: string, @Query('remapTo') remapTo?: string) {
     return { data: await this.mutate(ctx, (tx, defs) => this.options.remove(tx, defs, fieldId, value, remapTo || undefined)) };
+  }
+
+  // ---- custom indexes -----------------------------------------------------------------------------
+
+  @Get('metadata/objects/:objectId/indexes')
+  async listIndexes(@Ctx() ctx: RequestContext, @Param('objectId') objectId: string) {
+    this.admin(ctx);
+    return { data: await this.indexes.list(ctx, objectId) };
+  }
+
+  @Post('metadata/objects/:objectId/indexes')
+  async createIndex(@Ctx() ctx: RequestContext, @Param('objectId') objectId: string, @Body() body: unknown) {
+    this.admin(ctx);
+    return { data: await this.indexes.create(ctx, objectId, parse(IndexInput, body)) };
+  }
+
+  @Delete('metadata/indexes/:id')
+  @HttpCode(204)
+  async deleteIndex(@Ctx() ctx: RequestContext, @Param('id') id: string) {
+    this.admin(ctx);
+    await this.indexes.remove(ctx, id);
   }
 
   // ---- record types ---------------------------------------------------------------------------------

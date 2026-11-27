@@ -38,6 +38,15 @@ export type ChannelAccount = {
   config: Record<string, unknown>; status: string; qualityRating: string | null; priority: number; webhookUrl: string; credentialKeys: string[]; createdAt: string;
 };
 
+export type ChannelStatus = 'active' | 'pending' | 'disabled' | 'failed';
+export type ChannelOverview = {
+  channel: string;
+  status: ChannelStatus | 'not_configured';
+  /** Settings path below /{tenant}/ that manages this channel. */
+  href: string;
+  items: { id: string; name: string; detail: string | null; status: ChannelStatus }[];
+};
+
 export const publicApiBase = (): string => (process.env.API_URL ?? `http://localhost:${process.env.PORT ?? 4100}`).replace(/\/$/, '');
 
 @Injectable()
@@ -81,6 +90,36 @@ export class ChannelAccountsService {
 
   async list(ctx: RequestContext, q: { kind?: string } = {}): Promise<ChannelAccount[]> {
     return this.db.withTenantTx(ctx, async (tx) => (await rows<AccountRow>(tx, sql`select * from channel_account where deleted_at is null ${q.kind ? sql`and kind = ${q.kind}` : sql``} order by created_at`)).map((r) => this.present(r)));
+  }
+
+  /**
+   * One row per channel for the Communication settings page: every channel kind with its configured entries and a
+   * normalised status. Secrets, tokens and webhook URLs are never included.
+   */
+  async overview(ctx: RequestContext): Promise<ChannelOverview[]> {
+    const { accounts, domains, menus } = await this.db.withTenantTx(ctx, async (tx) => ({
+      accounts: await rows<{ id: string; kind: ChannelKind; provider: string; name: string; status: string; display_phone: string | null; identifier: string | null }>(tx, sql`select id, kind, provider, name, status, display_phone, identifier from channel_account where deleted_at is null order by created_at`),
+      domains: await rows<{ id: string; domain: string; status: string }>(tx, sql`select id, domain, status from sending_domain order by created_at`),
+      menus: await rows<{ id: string; name: string; service_code: string; status: string }>(tx, sql`select id, name, service_code, status from ussd_menu order by created_at`),
+    }));
+    const out = new Map<string, ChannelOverview>();
+    const slot = (channel: string, href: string): ChannelOverview => {
+      const hit = out.get(channel);
+      if (hit) return hit;
+      const o: ChannelOverview = { channel, status: 'not_configured', href, items: [] };
+      out.set(channel, o);
+      return o;
+    };
+    // The five channels the page always shows, in a stable order, even when nothing is set up.
+    for (const [c, h] of [['EMAIL', 'settings/communication'], ['WHATSAPP', 'settings/channels'], ['SMS', 'settings/channels'], ['WEBCHAT', 'settings/channels'], ['USSD', 'chatbots']] as const) slot(c, h);
+    for (const d of domains) slot('EMAIL', 'settings/communication').items.push({ id: d.id, name: d.domain, detail: null, status: d.status === 'verified' ? 'active' : d.status === 'failed' ? 'failed' : 'pending' });
+    for (const a of accounts) slot(a.kind, 'settings/channels').items.push({ id: a.id, name: a.name, detail: a.display_phone ?? a.identifier ?? a.provider, status: a.status === 'ACTIVE' ? 'active' : 'disabled' });
+    for (const m of menus) slot('USSD', 'chatbots').items.push({ id: m.id, name: m.name, detail: m.service_code, status: m.status === 'LIVE' ? 'active' : m.status === 'OFF' ? 'disabled' : 'pending' });
+    for (const o of out.values()) {
+      const st = o.items.map((i) => i.status);
+      o.status = !st.length ? 'not_configured' : st.includes('active') ? 'active' : st.includes('failed') ? 'failed' : st.includes('pending') ? 'pending' : 'disabled';
+    }
+    return [...out.values()];
   }
 
   async get(ctx: RequestContext, id: string): Promise<ChannelAccount> {

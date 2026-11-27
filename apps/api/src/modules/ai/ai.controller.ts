@@ -6,6 +6,7 @@ import { getRequestContext } from '../../core/request-context/request-context';
 import { tenantRoute } from '../usage/route';
 import { AgentService } from './agents/agent.service';
 import { isValidCron } from './agents/cron';
+import { AiAdminService, PROMPT_LOCALES } from './admin.service';
 import { AiAssistService } from './assist.service';
 import { ChatService } from './chat/chat.service';
 import type { ChatEvent } from './chat/loop';
@@ -57,6 +58,7 @@ export class AiController {
     private readonly skills: SkillService,
     private readonly agents: AgentService,
     private readonly assist: AiAssistService,
+    private readonly admin: AiAdminService,
   ) {}
 
   // ---- settings and catalogue ----------------------------------------------------------------------------------
@@ -101,6 +103,41 @@ export class AiController {
     const ctx = ctxFor(PermissionFlag.AI_SETTINGS);
     const b = z.object({ locale: z.string().default('en'), body: z.string().min(1) }).parse(body);
     return { data: await this.gateway.publishTemplate(ctx, name, b.locale, b.body) };
+  }
+
+  // ---- prompts and tools (settings) ---------------------------------------------------------------------------
+
+  @Get('prompts')
+  async prompts() {
+    return { data: await this.admin.listPrompts(ctxFor(PermissionFlag.AI_SETTINGS)) };
+  }
+
+  @Get('prompts/:name/versions')
+  async promptVersions(@Param('name') name: string, @Query('locale') locale = 'en') {
+    return { data: await this.admin.versions(ctxFor(PermissionFlag.AI_SETTINGS), name, z.enum(PROMPT_LOCALES).parse(locale)) };
+  }
+
+  @Put('prompts/:name')
+  async putPrompt(@Param('name') name: string, @Body() body: unknown) {
+    const b = z.object({ locale: z.enum(PROMPT_LOCALES).default('en'), body: z.string() }).parse(body);
+    return { data: await this.admin.publish(ctxFor(PermissionFlag.AI_SETTINGS), name, b.locale, b.body) };
+  }
+
+  @Post('prompts/:name/restore')
+  async restorePrompt(@Param('name') name: string, @Body() body: unknown) {
+    const b = z.object({ locale: z.enum(PROMPT_LOCALES).default('en'), version: z.number().int().min(1) }).parse(body);
+    return { data: await this.admin.restore(ctxFor(PermissionFlag.AI_SETTINGS), name, b.locale, b.version) };
+  }
+
+  @Get('tools')
+  async tools() {
+    return { data: await this.admin.listTools(ctxFor(PermissionFlag.AI_SETTINGS)) };
+  }
+
+  @Put('tools/:name')
+  async setTool(@Param('name') name: string, @Body() body: unknown) {
+    const b = z.object({ enabled: z.boolean() }).parse(body);
+    return { data: await this.admin.setTool(ctxFor(PermissionFlag.AI_SETTINGS), name, b.enabled) };
   }
 
   // ---- threads and chat ----------------------------------------------------------------------------------------

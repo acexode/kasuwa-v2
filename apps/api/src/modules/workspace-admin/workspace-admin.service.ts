@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { APP_CONFIG, AppConfig } from '../../core/config/config';
 import { DbService, row, rows } from '../../core/db/db.service';
 import { RedisService } from '../../core/redis/redis.module';
-import { RequestContext } from '../../core/request-context/request-context';
+import { RequestContext, systemContext } from '../../core/request-context/request-context';
 import { badRequest, forbidden, notFound } from '../security/errors';
 import { emitEvent } from '../security/settings.service';
 import { LAB_KEYS, presentLab, redactConfig, SECRET_NAME } from './lab';
@@ -155,6 +155,77 @@ export class WorkspaceAdminService {
     } finally {
       await q.close();
     }
+  }
+
+  /** Queue health for the worker panel: counts plus the last completed job and the most recent failures. */
+  async workers() {
+    const out = [];
+    for (const { name, counts } of await this.queues()) {
+      const q = new Queue(name, { connection: this.redis.options });
+      try {
+        const [lastDone] = await q.getJobs(['completed'], 0, 0, false);
+        const failed = await q.getJobs(['failed'], 0, 4, false);
+        out.push({
+          name, counts,
+          lastCompletedAt: lastDone?.finishedOn ? new Date(lastDone.finishedOn).toISOString() : null,
+          lastFailedAt: failed[0]?.finishedOn ? new Date(failed[0].finishedOn).toISOString() : null,
+          recentFailures: failed.map((j) => ({ id: j.id ?? null, name: j.name, reason: j.failedReason ?? null, attemptsMade: j.attemptsMade, at: j.finishedOn ? new Date(j.finishedOn).toISOString() : null })),
+          status: (counts.failed ?? 0) > 0 ? 'failing' : (counts.active ?? 0) + (counts.waiting ?? 0) > 0 ? 'busy' : 'idle',
+        });
+      } finally {
+        await q.close();
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Installed applications across workspaces: how many installs, when they last ran, and error counts.
+   * Reads each workspace under its own tenant context (tables are RLS-forced), capped at 500 workspaces.
+   */
+  async appsHealth() {
+    const tenants = await this.db.withGlobalTx((tx) => rows<{ id: string; slug: string }>(tx, sql`select id, slug from tenant where status <> 'deleted' order by created_at desc limit 500`));
+    type Inst = { id: string; slug: string; version: string; status: string; error: string | null; last_job_at: string | null; failed_jobs: string; fn_runs: string; fn_errors: string; last_run_at: string | null };
+    type Fail = { app: string; kind: string; message: string | null; at: string };
+    const apps = new Map<string, { slug: string; installs: number; failed: number; versions: Set<string>; lastRunAt: string | null; lastJobAt: string | null; failedJobs7d: number; functionRuns24h: number; functionErrors24h: number; workspaces: { workspace: string; version: string; status: string; error: string | null }[] }>();
+    const failures: (Fail & { workspace: string })[] = [];
+    const later = (a: string | null, b: string | null) => (a && b ? (new Date(a) > new Date(b) ? a : b) : a ?? b);
+    for (const t of tenants) {
+      const ctx = systemContext(t.id);
+      const { installs, fails } = await this.db.withTenantTx(ctx, async (tx) => ({
+        installs: await rows<Inst>(tx, sql`select i.id, i.slug, i.version, i.status, i.error,
+          (select max(j.finished_at) from app_job j where j.installation_id = i.id) as last_job_at,
+          (select count(*) from app_job j where j.installation_id = i.id and j.status = 'failed' and j.created_at > now() - interval '7 days')::text as failed_jobs,
+          (select count(*) from app_function_log f where f.installation_id = i.id and f.created_at > now() - interval '24 hours')::text as fn_runs,
+          (select count(*) from app_function_log f where f.installation_id = i.id and f.status <> 'ok' and f.created_at > now() - interval '24 hours')::text as fn_errors,
+          (select max(f.created_at) from app_function_log f where f.installation_id = i.id) as last_run_at
+          from app_installation i where i.status <> 'uninstalled'`),
+        fails: await rows<Fail>(tx, sql`
+          (select i.slug as app, 'job:' || j.kind as kind, j.error as message, coalesce(j.finished_at, j.created_at) as at from app_job j join app_installation i on i.id = j.installation_id where j.status = 'failed' order by 4 desc limit 10)
+          union all
+          (select i.slug, 'function:' || f.function_name, f.error, f.created_at from app_function_log f join app_installation i on i.id = f.installation_id where f.status <> 'ok' order by 4 desc limit 10)`),
+      }));
+      for (const i of installs) {
+        const a = apps.get(i.slug) ?? { slug: i.slug, installs: 0, failed: 0, versions: new Set<string>(), lastRunAt: null, lastJobAt: null, failedJobs7d: 0, functionRuns24h: 0, functionErrors24h: 0, workspaces: [] };
+        a.installs += 1;
+        if (i.status === 'failed') a.failed += 1;
+        a.versions.add(i.version);
+        a.lastRunAt = later(a.lastRunAt, i.last_run_at);
+        a.lastJobAt = later(a.lastJobAt, i.last_job_at);
+        a.failedJobs7d += Number(i.failed_jobs);
+        a.functionRuns24h += Number(i.fn_runs);
+        a.functionErrors24h += Number(i.fn_errors);
+        a.workspaces.push({ workspace: t.slug, version: i.version, status: i.status, error: i.error });
+        apps.set(i.slug, a);
+      }
+      failures.push(...fails.map((f) => ({ ...f, workspace: t.slug })));
+    }
+    const list = [...apps.values()].map(({ versions, ...a }) => ({
+      ...a, versions: [...versions].sort(),
+      status: a.failed > 0 || a.functionErrors24h > 0 || a.failedJobs7d > 0 ? 'attention' : 'healthy',
+    })).sort((x, y) => x.slug.localeCompare(y.slug));
+    failures.sort((x, y) => new Date(y.at).getTime() - new Date(x.at).getTime());
+    return { apps: list, recentFailures: failures.slice(0, 25) };
   }
 
   configVariables() {

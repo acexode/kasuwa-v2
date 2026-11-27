@@ -42,12 +42,33 @@ export type ToolOutcome =
 
 export class ToolPermissionError extends Error {}
 
+/** Tools the model needs in order to ask a human or discover other tools; switching them off would break every run. */
+export const LOCKED_TOOLS = new Set(['search_tools', 'ask_question', 'request_form', 'propose_action', 'list_skills', 'load_skill']);
+const DISABLED_TTL_MS = 5_000;
+
 /** Above this many visible tools the chat switches to a lazy catalogue (search, then load). */
 export const LAZY_THRESHOLD = 30;
 
 @Injectable()
 export class ToolRegistry {
   private readonly tools = new Map<string, ToolDef>();
+  /** Per-tenant switches (ai_tool_setting). `visible` is synchronous, so callers `await refreshDisabled` first; entries expire after a few seconds so other instances catch up. */
+  private readonly disabled = new Map<string, { names: Set<string>; at: number }>();
+  private loadDisabled: ((tenantId: string) => Promise<string[]>) | undefined;
+
+  setDisabledLoader(fn: (tenantId: string) => Promise<string[]>): void {
+    this.loadDisabled = fn;
+  }
+
+  async refreshDisabled(tenantId: string, force = false): Promise<void> {
+    const hit = this.disabled.get(tenantId);
+    if (!this.loadDisabled || (!force && hit && Date.now() - hit.at < DISABLED_TTL_MS)) return;
+    this.disabled.set(tenantId, { names: new Set(await this.loadDisabled(tenantId)), at: Date.now() });
+  }
+
+  isDisabled(tenantId: string, name: string): boolean {
+    return !LOCKED_TOOLS.has(name) && !!this.disabled.get(tenantId)?.names.has(name);
+  }
 
   register<S extends z.ZodType>(def: ToolDef<S>): void {
     if (this.tools.has(def.name)) throw new Error(`Tool ${def.name} is already registered`);
@@ -75,6 +96,7 @@ export class ToolRegistry {
   visible(ctx: RequestContext, allow?: string[] | null): ToolDef[] {
     return this.all().filter((t) => {
       if (t.tenantId && t.tenantId !== ctx.tenantId) return false;
+      if (this.isDisabled(ctx.tenantId, t.name)) return false;
       if (allow && !allow.includes(t.name)) return false;
       if (t.flag && !ctx.permissionFlags.has(t.flag)) return false;
       return true;
@@ -105,6 +127,8 @@ export class ToolRegistry {
   async run(name: string, rawArgs: unknown, env: ToolEnv, opts: { skipApproval?: boolean } = {}): Promise<ToolOutcome> {
     const t = this.tools.get(name);
     if (!t || (t.tenantId && t.tenantId !== env.ctx.tenantId)) return { status: 'error', error: `Unknown tool ${name}` };
+    await this.refreshDisabled(env.ctx.tenantId);
+    if (this.isDisabled(env.ctx.tenantId, name)) return { status: 'error', error: `Tool ${name} is disabled for this workspace` };
     if (t.flag && !env.ctx.permissionFlags.has(t.flag)) return { status: 'error', error: `Permission ${t.flag} is required for ${name}` };
     const parsed = t.schema.safeParse(rawArgs ?? {});
     if (!parsed.success) return { status: 'error', error: `Invalid arguments: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}` };
