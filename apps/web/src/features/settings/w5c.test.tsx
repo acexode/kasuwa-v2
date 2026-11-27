@@ -93,8 +93,16 @@ describe('locale defaults for legacy toLocale* calls', () => {
 
 describe('preference mapping', () => {
   it('reads the server shape with tenant fallbacks', () => {
-    expect(fromServer({ timeZone: null, preferences: {} }, { currency: 'GHS', timeZone: 'Africa/Accra' })).toMatchObject({ currency: 'GHS', timeZoneSetting: 'Africa/Accra', dateFormat: 'auto', density: 'comfortable' });
+    expect(fromServer({ timeZone: null, preferences: {} }, { currency: 'GHS', timeZone: 'Africa/Accra' })).toMatchObject({ currency: 'GHS', timeZoneSetting: 'Africa/Accra', dateFormat: 'auto', density: 'default' });
     expect(fromServer({ timeZone: 'Europe/Paris', preferences: { timeFormat: '24h', firstDayOfWeek: '1', labs: { x: true } } })).toMatchObject({ timeZoneSetting: 'Europe/Paris', timeFormat: '24h', firstDay: '1', labs: { x: true } });
+  });
+
+  it('migrates the legacy density: unversioned comfortable reads as default, versioned comfortable stays', () => {
+    expect(fromServer({ preferences: { density: 'comfortable' } }).density).toBe('default');
+    expect(fromServer({ preferences: { density: 'comfortable', densityVersion: 2 } }).density).toBe('comfortable');
+    expect(fromServer({ preferences: { density: 'compact' } }).density).toBe('compact');
+    expect(fromServer({ preferences: { density: 'default', densityVersion: 2 } }).density).toBe('default');
+    expect(toServerPatch({ density: 'comfortable' }).preferences).toEqual({ density: 'comfortable', densityVersion: 2 });
   });
 
   it('builds a minimal PATCH body', () => {

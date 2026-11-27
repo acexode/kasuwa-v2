@@ -11,11 +11,15 @@
       "system": "Système"
     },
     "density": "Densité",
-    "densityHint": "Le mode compact affiche plus d'éléments à l'écran.",
+    "densityHint": "Compact affiche plus à l'écran. Confortable offre des cibles plus grandes pour le tactile.",
     "densities": {
-      "comfortable": "Confortable",
-      "compact": "Compact"
-    }
+      "compact": "Compact",
+      "default": "Par défaut",
+      "comfortable": "Confortable"
+    },
+    "densityPreview": "Aperçu",
+    "previewName": "Chidinma Okoro",
+    "previewStatus": "Gagné"
   },
   "language": {
     "title": "Langue et région",

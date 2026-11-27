@@ -3,7 +3,7 @@
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
-import { Card, cn, Field, Select, Separator } from '@kasuwa/ui';
+import { Avatar, Card, cn, Field, SegmentedControl, Select, Separator, Tag } from '@kasuwa/ui';
 import { LOCALES, LOCALE_NAMES, type Locale } from '@/i18n/config';
 import { formatDate, formatDateTime, formatMoney, formatNumber } from '@/lib/format';
 import { useFormat, usePreferences, type Prefs } from '@/lib/preferences';
@@ -69,8 +69,23 @@ export function ExperiencePage() {
           ))}
         </div>
         <Field label={t('appearance.density')} hint={t('appearance.densityHint')}>
-          {(id) => <Select id={id} value={prefs.density} onValueChange={sel('density')} options={(['comfortable', 'compact'] as const).map((v) => ({ value: v, label: t(`appearance.densities.${v}`) }))} />}
+          {() => (
+            <SegmentedControl
+              aria-label={t('appearance.density')}
+              value={prefs.density}
+              onValueChange={sel('density')}
+              options={(['compact', 'default', 'comfortable'] as const).map((v) => ({ value: v, label: t(`appearance.densities.${v}`) }))}
+            />
+          )}
         </Field>
+        {/* The data-density scope makes the row use the chosen option's tokens before the page-level switch lands. */}
+        <div data-density={prefs.density} data-testid="density-preview" aria-label={t('appearance.densityPreview')} role="group" className="overflow-hidden rounded-control bg-surface shadow-[var(--k-shadow-card)]">
+          <div className="flex items-center gap-3 px-[var(--k-cell-px)] text-base" style={{ height: 'var(--k-row-h)' }}>
+            <span className="inline-flex shrink-0 [&>span]:!size-[var(--k-avatar)]"><Avatar name={t('appearance.previewName')} size="sm" /></span>
+            <span className="flex-1 truncate font-medium">{t('appearance.previewName')}</span>
+            <Tag color="green" className="!h-[var(--k-chip-h)]">{t('appearance.previewStatus')}</Tag>
+          </div>
+        </div>
       </Section>
 
       <Section title={t('language.title')}>

@@ -18,7 +18,9 @@ const validTz = (tz: string) => {
 /** Experience and app preferences. Every key is optional; `auto` means "follow the locale or device". */
 export const preferencesSchema = z.object({
   theme: z.enum(['light', 'dark', 'system']),
-  density: z.enum(['comfortable', 'compact']),
+  // 'comfortable' before densityVersion 2 meant the 40px row (now 'default'); clients interpret it, the server stores what it is sent.
+  density: z.enum(['compact', 'default', 'comfortable']),
+  densityVersion: z.literal(2),
   dateFormat: z.enum(['auto', 'dmy', 'mdy', 'ymd']),
   timeFormat: z.enum(['auto', '12h', '24h']),
   numberFormat: z.enum(['auto', 'comma-dot', 'dot-comma', 'space-comma', 'apostrophe-dot']),
