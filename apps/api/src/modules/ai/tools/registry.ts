@@ -5,6 +5,12 @@ import type { LlmToolSpec } from '../llm/types';
 
 export type ToolKind = 'read' | 'write' | 'pause' | 'meta';
 
+/** What the user is looking at in the web app, sent with each chat message. Already validated by the controller. */
+export type ChatContext = {
+  view?: { object: string; viewId?: string; name?: string; filter?: Record<string, unknown>; sort?: unknown; search?: string; count?: number };
+  selection?: { object: string; ids: string[] };
+};
+
 export type ToolEnv = {
   ctx: RequestContext;
   threadId?: string;
@@ -13,6 +19,8 @@ export type ToolEnv = {
   approved?: boolean;
   /** Human answer for pausing tools (ask_question, request_form, propose_action). */
   answer?: unknown;
+  /** The view / selection the user was looking at when they sent the message. */
+  viewContext?: ChatContext;
 };
 
 export type ToolDef<S extends z.ZodType = z.ZodType> = {

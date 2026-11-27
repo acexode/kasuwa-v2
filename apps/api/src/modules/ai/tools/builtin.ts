@@ -1,4 +1,4 @@
-import { PermissionFlag } from '@kasuwa/shared';
+import { PermissionFlag, validateFilterShape } from '@kasuwa/shared';
 import { z } from 'zod';
 import type { AiGateway } from '../gateway/gateway.service';
 import { maskSensitiveFields } from '../gateway/redact';
@@ -77,6 +77,94 @@ export function registerBuiltinTools(reg: ToolRegistry, d: BuiltinDeps): void {
       const rec = await d.records.get(ctx, object, id);
       if (!rec) throw new Error(`${object} ${id} not found`);
       return mask(ctx, object, rec);
+    },
+  });
+
+  // ---- the user's current view and selection ----------------------------------------------------------------
+
+  reg.register({
+    name: 'read_view',
+    description: "List the records in the view the user is looking at, using the view's own filter, sort and search. Returns up to 50 rows plus the number the view shows.",
+    schema: z.object({ limit: z.number().int().min(1).max(50).default(25) }),
+    kind: 'read',
+    flag: AI,
+    async execute({ limit }, { ctx, viewContext }) {
+      const v = viewContext?.view;
+      if (!v) throw new Error('The user is not looking at a view');
+      await d.permissions?.assertObject(ctx, v.object, 'read');
+      const rows = await d.records.query(ctx, v.object, { filter: v.filter, sort: v.sort, limit });
+      return { object: v.object, viewName: v.name ?? null, visibleCount: v.count ?? null, records: await mask(ctx, v.object, rows) };
+    },
+  });
+
+  reg.register({
+    name: 'read_records',
+    description: 'Read several records of one object by id (up to 50). Use it for the rows the user selected.',
+    schema: z.object({ object: ObjectName, ids: z.array(z.string().uuid()).min(1).max(50) }),
+    kind: 'read',
+    flag: AI,
+    async execute({ object, ids }, { ctx }) {
+      await d.permissions?.assertObject(ctx, object, 'read');
+      const out: unknown[] = [];
+      for (const id of ids) {
+        const rec = await d.records.get(ctx, object, id);
+        if (rec) out.push(rec);
+      }
+      return mask(ctx, object, out);
+    },
+  });
+
+  reg.register({
+    name: 'suggest_filter',
+    description:
+      'Propose a filter for the view the user is looking at. Nothing is changed until the user presses Apply. Use the filter DSL: {"field":{"op":value}}, combined with and / or / not. Ops: eq, neq, gt, gte, lt, lte, in, nin, contains, notContains, startsWith, isEmpty, isNotEmpty, between, relative.',
+    schema: z.object({ object: ObjectName, filter: z.record(z.string(), z.unknown()), summary: z.string().max(300).optional() }),
+    kind: 'read',
+    flag: AI,
+    async execute({ object, filter, summary }, { ctx }) {
+      await d.permissions?.assertObject(ctx, object, 'read');
+      const problems = validateFilterShape(filter);
+      if (problems.length) throw new Error(`Invalid filter: ${problems.map((p) => `${p.path}: ${p.message}`).join('; ')}`);
+      // Only fields this user can see on this object may appear, and never sensitive ones.
+      const info = (await d.records.listObjects(ctx)).find((o) => o.apiName === object);
+      if (!info) throw new Error(`Unknown object ${object}`);
+      const allowed = new Set(info.fields.filter((f) => !f.sensitive).map((f) => f.apiName));
+      const bad = new Set<string>();
+      const walk = (f: unknown): void => {
+        if (Array.isArray(f)) return f.forEach(walk);
+        if (!f || typeof f !== 'object') return;
+        for (const [k, v] of Object.entries(f as Record<string, unknown>)) {
+          if (k === 'and' || k === 'or' || k === 'not') walk(v);
+          else if (!allowed.has(k.split('.')[0] as string)) bad.add(k);
+        }
+      };
+      walk(filter);
+      if (bad.size) throw new Error(`Unknown or unavailable fields: ${[...bad].join(', ')}`);
+      return { kind: 'view_filter', object, filter, summary: summary ?? null };
+    },
+  });
+
+  reg.register({
+    name: 'bulk_update_records',
+    description: 'Set the same field values on several records of one object (up to 500, for example the rows the user selected). Requires human approval with a preview.',
+    schema: z.object({ object: ObjectName, ids: z.array(z.string().uuid()).min(1).max(500), data: z.record(z.string(), z.unknown()) }),
+    kind: 'write',
+    flag: AI,
+    needsApproval: true,
+    describe: (a) => `Update ${a.ids.length} ${a.object} record(s): ${JSON.stringify(a.data).slice(0, 160)}`,
+    async execute({ object, ids, data }, { ctx }) {
+      await d.permissions?.assertObject(ctx, object, 'update');
+      const failed: Array<{ id: string; error: string }> = [];
+      let updated = 0;
+      for (const id of ids) {
+        try {
+          await d.records.update(ctx, object, id, data);
+          updated++;
+        } catch (e) {
+          failed.push({ id, error: e instanceof Error ? e.message : String(e) });
+        }
+      }
+      return { updated, failed };
     },
   });
 

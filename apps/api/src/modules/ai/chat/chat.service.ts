@@ -6,7 +6,7 @@ import { AiGateway } from '../gateway/gateway.service';
 import { maskSensitiveFields } from '../gateway/redact';
 import { PERMISSION_PORT, PermissionPort, RECORD_GATEWAY, RecordGateway } from '../ports';
 import { SkillService } from '../skills/skill.service';
-import { ToolRegistry } from '../tools/registry';
+import { ChatContext, ToolRegistry } from '../tools/registry';
 import { applyDecision, ChatEvent, loadApproval, pendingApprovalCount, runLoop, ThreadTranscript } from './loop';
 
 export type Thread = { id: string; title: string | null; ownerMemberId: string; recordRef: unknown; createdAt: string; updatedAt: string; shared?: boolean };
@@ -96,7 +96,7 @@ export class ChatService {
 
   // ---- conversation --------------------------------------------------------------------------------------------
 
-  private async systemPrompt(ctx: RequestContext, skillNames: string[], mentions: Mention[]): Promise<string> {
+  private async systemPrompt(ctx: RequestContext, skillNames: string[], mentions: Mention[], context: ChatContext = {}): Promise<string> {
     const base = await this.gateway.renderTemplate(ctx, 'chat.system', { userName: ctx.actor.id });
     const parts = [base.text];
     for (const name of skillNames) {
@@ -118,21 +118,44 @@ export class ChatService {
       }
       parts.push(`The user mentioned these records:\n${ctxLines.join('\n')}`);
     }
+    const where = await this.contextPrompt(ctx, context);
+    if (where) parts.push(where);
     return parts.join('\n\n');
   }
 
+  /** Tells the model what the user is looking at. Objects the user cannot read are left out. */
+  private async contextPrompt(ctx: RequestContext, c: ChatContext): Promise<string | null> {
+    const lines: string[] = [];
+    const readable = async (object: string) => {
+      try {
+        await this.permissions?.assertObject(ctx, object, 'read');
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    if (c.view && (await readable(c.view.object))) {
+      const v = c.view;
+      lines.push(`The user is looking at the ${v.object} view "${v.name ?? 'unnamed'}"${v.count != null ? ` showing ${v.count} records` : ''}. View filter: ${JSON.stringify(v.filter ?? {})}. Sort: ${JSON.stringify(v.sort ?? [])}.${v.search ? ` Search box: "${v.search}".` : ''} Use read_view to list its records, and suggest_filter to propose a new filter for it.`);
+    }
+    if (c.selection?.ids.length && (await readable(c.selection.object))) {
+      lines.push(`The user selected ${c.selection.ids.length} ${c.selection.object} records. Ids: ${c.selection.ids.join(',')}. Use read_records to read them and bulk_update_records to change them (the user approves first).`);
+    }
+    return lines.length ? lines.join('\n') : null;
+  }
+
   /** Sends a user message and streams the assistant turn, tool calls included. */
-  async *send(ctx: RequestContext, threadId: string, input: { text: string; mentions?: Mention[]; skills?: string[] }): AsyncGenerator<ChatEvent> {
+  async *send(ctx: RequestContext, threadId: string, input: { text: string; mentions?: Mention[]; skills?: string[]; context?: ChatContext }): AsyncGenerator<ChatEvent> {
     await this.getThread(ctx, threadId, { ownerOnly: true });
     const transcript = new ThreadTranscript(this.dbs, ctx, threadId);
     const first = (await transcript.messages()).length === 0;
     await transcript.addUser(input.text);
     try {
-      const system = await this.systemPrompt(ctx, input.skills ?? [], input.mentions ?? []);
-      const end = yield* runLoop({ ctx, gateway: this.gateway, registry: this.registry, dbs: this.dbs, transcript, system, threadId, purpose: 'chat' });
+      const system = await this.systemPrompt(ctx, input.skills ?? [], input.mentions ?? [], input.context);
+      const end = yield* runLoop({ ctx, gateway: this.gateway, registry: this.registry, dbs: this.dbs, transcript, system, threadId, purpose: 'chat', viewContext: input.context });
       if (end.status === 'completed') yield { type: 'done', text: end.text, model: '', credits: 0 };
     } catch (e) {
-      yield { type: 'error', message: e instanceof Error ? e.message : String(e) };
+      yield { type: 'error', message: e instanceof Error ? e.message : String(e), code: (e as { code?: string }).code };
     }
     if (first) await this.generateTitle(ctx, threadId, input.text);
   }
@@ -152,7 +175,7 @@ export class ChatService {
       const end = yield* runLoop({ ctx, gateway: this.gateway, registry: this.registry, dbs: this.dbs, transcript, system, threadId: thread.id, purpose: 'chat' });
       if (end.status === 'completed') yield { type: 'done', text: end.text, model: '', credits: 0 };
     } catch (e) {
-      yield { type: 'error', message: e instanceof Error ? e.message : String(e) };
+      yield { type: 'error', message: e instanceof Error ? e.message : String(e), code: (e as { code?: string }).code };
     }
   }
 
