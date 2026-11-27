@@ -1,8 +1,9 @@
-import { Injectable, Logger, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
+import { Injectable, Logger, OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
 import { Queue, Worker } from 'bullmq';
 import { sql } from 'drizzle-orm';
 import { DbService, rows } from '../../core/db/db.service';
 import { OnKasuwaEvent } from '../../core/events/on-event.decorator';
+import { WorkerRegistry } from '../../core/events/worker-registry';
 import type { KasuwaEvent, RecordUpdatedPayload } from '../../core/events/events.types';
 import { RedisService } from '../../core/redis/redis.module';
 import { systemContext } from '../../core/request-context/request-context';
@@ -28,7 +29,7 @@ export const MAIL_JOBS = {
 export type MailJobName = keyof typeof MAIL_JOBS;
 
 @Injectable()
-export class S6Workers implements OnApplicationBootstrap, OnApplicationShutdown {
+export class S6Workers implements OnModuleInit, OnApplicationShutdown {
   private readonly log = new Logger('S6Workers');
   private worker?: Worker;
   private queue?: Queue;
@@ -43,12 +44,12 @@ export class S6Workers implements OnApplicationBootstrap, OnApplicationShutdown 
     private readonly domains: SendingDomainsService,
     private readonly push: PushService,
     private readonly participants: ParticipantService,
+    private readonly workers: WorkerRegistry,
   ) {}
 
-  /** Starts inside the worker process (worker.ts) or the API when WORKER_INLINE is set. */
-  async onApplicationBootstrap(): Promise<void> {
-    const inWorker = /worker\.(ts|js)$/.test(process.argv[1] ?? '') || ['true', '1'].includes(process.env.WORKER_INLINE ?? '');
-    if (inWorker && !process.env.VITEST) await this.start();
+  /** Registered with core's `WorkerRegistry`: runs in the worker process, or in the API when WORKER_INLINE is set. */
+  onModuleInit(): void {
+    this.workers.register({ name: 's6-mail', start: () => this.start(), stop: () => this.stop() });
   }
 
   async start(): Promise<void> {
@@ -60,9 +61,16 @@ export class S6Workers implements OnApplicationBootstrap, OnApplicationShutdown 
     this.worker.on('error', (e) => this.log.error(e.message));
   }
 
+  async stop(): Promise<void> {
+    const [w, q] = [this.worker, this.queue];
+    this.worker = undefined;
+    this.queue = undefined;
+    await w?.close();
+    await q?.close();
+  }
+
   async onApplicationShutdown(): Promise<void> {
-    await this.worker?.close();
-    await this.queue?.close();
+    await this.stop();
   }
 
   private async tenants(): Promise<string[]> {

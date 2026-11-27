@@ -1,9 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { DbService, row, rows, Tx } from '../../core/db/db.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { OutboxService } from '../../core/events/outbox.service';
+import { PermissionService } from '../../core/permissions/permission.service';
 import { MentionsService } from './mentions.service';
 import { toMarkdown, toPlainText } from './rich-text';
 
@@ -27,7 +28,12 @@ const actorJson = (ctx: RequestContext) => JSON.stringify({ source: ctx.actor.ty
 
 @Injectable()
 export class NotesService {
-  constructor(private readonly dbs: DbService, private readonly outbox: OutboxService, private readonly mentions: MentionsService) {}
+  constructor(private readonly dbs: DbService, private readonly outbox: OutboxService, private readonly mentions: MentionsService, @Optional() private readonly permissions?: PermissionService) {}
+
+  /** Notes are a standard object: writes obey the actor's object permissions like any records write. */
+  private guard(ctx: RequestContext, action: 'create' | 'update' | 'softDelete'): Promise<void> | undefined {
+    return this.permissions?.assertObject(ctx, 'note', action);
+  }
 
   private async hydrate(ctx: RequestContext, rs: Row[]): Promise<Note[]> {
     if (!rs.length) return [];
@@ -43,6 +49,7 @@ export class NotesService {
 
   async create(ctx: RequestContext, raw: NoteInput): Promise<Note> {
     const input = NoteInputSchema.parse(raw);
+    await this.guard(ctx, 'create');
     const { id, newMentions } = await this.dbs.withTenantTx(ctx, async (tx) => {
       const n = await row<{ id: string }>(tx, sql`
         insert into note (tenant_id, title, body, created_by, updated_by)
@@ -59,6 +66,7 @@ export class NotesService {
   }
 
   async update(ctx: RequestContext, id: string, patch: Partial<Pick<NoteInput, 'title' | 'body'>>): Promise<Note> {
+    await this.guard(ctx, 'update');
     const added = await this.dbs.withTenantTx(ctx, async (tx) => {
       const cur = await row<{ title: string; body: unknown }>(tx, sql`select title, body from note where id = ${id} and deleted_at is null`);
       if (!cur) throw new NotFoundException('Note not found');
@@ -95,6 +103,7 @@ export class NotesService {
   }
 
   async addTarget(ctx: RequestContext, id: string, t: Target): Promise<void> {
+    await this.guard(ctx, 'update');
     await this.dbs.withTenantTx(ctx, async (tx) => {
       const n = await row<{ title: string }>(tx, sql`select title from note where id = ${id} and deleted_at is null`);
       if (!n) throw new NotFoundException('Note not found');
@@ -105,6 +114,7 @@ export class NotesService {
   }
 
   async removeTarget(ctx: RequestContext, id: string, t: Target): Promise<void> {
+    await this.guard(ctx, 'update');
     await this.dbs.withTenantTx(ctx, async (tx) => {
       const gone = await rows<{ id: string }>(tx, sql`delete from note_target where note_id = ${id} and target_object = ${t.object} and target_id = ${t.id} returning id`);
       for (const g of gone) {
@@ -122,6 +132,7 @@ export class NotesService {
   }
 
   async remove(ctx: RequestContext, id: string): Promise<void> {
+    await this.guard(ctx, 'softDelete');
     await this.dbs.withTenantTx(ctx, async (tx) => {
       const r = await row(tx, sql`update note set deleted_at = now() where id = ${id} and deleted_at is null returning id`);
       if (!r) throw new NotFoundException('Note not found');

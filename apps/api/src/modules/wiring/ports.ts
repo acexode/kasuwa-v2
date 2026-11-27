@@ -1,0 +1,176 @@
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { sql } from 'drizzle-orm';
+import { uuidv7 } from '@kasuwa/shared';
+import { DbService, row } from '../../core/db/db.service';
+import { NIL_UUID, systemContext, type RequestContext } from '../../core/request-context/request-context';
+import { AiAssistService } from '../ai/assist.service';
+import { AiGateway } from '../ai/gateway/gateway.service';
+import type { ViewsPort, WorkflowPort } from '../ai/ports';
+import { AppsError } from '../apps/errors';
+import type { AppAiPort, AppMessagingPort } from '../apps/ports';
+import { FilesService } from '../files/files.service';
+import { ImportService, type ChannelRow } from '../messaging/import.service';
+import type { FileResolver } from '../messaging/composer.service';
+import { MAILER, type Mailer } from '../messaging/mailer/mailer';
+import { TransactionalMail } from '../messaging/transactional/transactional';
+import { NotificationService, type EmailChannel } from '../notifications/notifications.service';
+import { ViewService } from '../views/view.service';
+import type { AiPort, MailerPort, NotificationPort, PortScope } from '../workflows/ports';
+import { WorkflowsService } from '../workflows/workflows.service';
+
+/** S5 `send_email` step -> the platform mailer (S6). */
+@Injectable()
+export class WorkflowMailerPort implements MailerPort {
+  constructor(@Inject(MAILER) private readonly mailer: Mailer) {}
+
+  async send(msg: { to: string[]; subject: string; body: string; from?: string }): Promise<{ messageId: string }> {
+    const r = await this.mailer.send({ to: msg.to, subject: msg.subject, text: msg.body, from: msg.from });
+    if (!r.accepted.length && r.rejected.length) throw new Error(`Mail was rejected for ${r.rejected.join(', ')}`);
+    return { messageId: r.messageId };
+  }
+}
+
+/** S5 `notify_member` step -> S4 notifications. */
+@Injectable()
+export class WorkflowNotificationPort implements NotificationPort {
+  constructor(private readonly notifications: NotificationService) {}
+
+  async notify(input: { memberId: string; title: string; body?: string; link?: string }, scope?: PortScope): Promise<void> {
+    if (!scope) throw new Error('notify needs the tenant scope');
+    await this.notifications.notify(scope.tenantId, { memberIds: [input.memberId], type: 'workflow.notification', title: input.title, body: input.body, link: input.link });
+  }
+}
+
+/** S5 `ai_agent` / `ai_classify` steps -> S7 (the `ai.agent` and `ai.classify` descriptors). */
+@Injectable()
+export class WorkflowAiPort implements AiPort {
+  constructor(private readonly assist: AiAssistService) {}
+
+  async runAgent(input: { prompt: string; context: unknown; agentId?: string }, scope?: PortScope): Promise<unknown> {
+    if (!input.agentId) throw new Error('ai_agent steps need an agentId');
+    const ctx = scope?.ctx ?? (scope ? systemContext(scope.tenantId, { type: 'workflow', id: input.agentId }) : undefined);
+    if (!ctx) throw new Error('ai_agent needs the tenant scope');
+    return this.assist.actions['ai.agent'].run(ctx, { agentId: input.agentId, input: { prompt: input.prompt, context: input.context } });
+  }
+
+  async classify(input: { text: string; labels: string[] }, scope?: PortScope): Promise<{ label: string; confidence?: number }> {
+    const ctx = scope?.ctx ?? (scope ? systemContext(scope.tenantId, { type: 'workflow', id: uuidv7() }) : undefined);
+    if (!ctx) throw new Error('ai_classify needs the tenant scope');
+    if (input.labels.length < 2) throw new Error('ai_classify needs at least two labels');
+    const r = await this.assist.actions['ai.classify'].run(ctx, { text: input.text, options: input.labels });
+    return { label: r.label ?? input.labels[0]! };
+  }
+}
+
+/** S4 notification `email` channel -> S6 transactional mail (digest template, one item). */
+@Injectable()
+export class NotificationEmailChannel implements EmailChannel {
+  private readonly log = new Logger('NotificationEmail');
+  constructor(private readonly db: DbService, private readonly mail: TransactionalMail) {}
+
+  async send(tenantId: string, memberId: string, n: { title: string; body: string; link?: string | null }): Promise<void> {
+    const who = await this.db.withTenantTx(systemContext(tenantId), (tx) =>
+      row<{ email: string; locale: string | null; workspace: string }>(tx, sql`
+        select u.email, u.locale, t.name as workspace from tenant_member m join "user" u on u.id = m.user_id join tenant t on t.id = m.tenant_id where m.id = ${memberId}`),
+    );
+    if (!who) return;
+    const base = (process.env.WEB_URL ?? 'http://localhost:3100').replace(/\/$/, '');
+    const url = n.link ? (/^https?:/.test(n.link) ? n.link : `${base}${n.link}`) : base;
+    await this.mail.send('digest', who.email, who.locale ?? undefined, { workspace: who.workspace, url, items: [{ title: n.title, body: n.body, url }] });
+    this.log.debug(`emailed notification to member ${memberId}`);
+  }
+}
+
+/** S6 composer attachments by platform file id -> S4 files. */
+@Injectable()
+export class FilesResolver implements FileResolver {
+  constructor(private readonly files: FilesService) {}
+
+  read(ctx: RequestContext, fileId: string): ReturnType<FileResolver['read']> {
+    return this.files.read(ctx, fileId);
+  }
+}
+
+/** S7 `run_workflow` tool -> S5: starts a run of the published version with `input` as the trigger payload. */
+@Injectable()
+export class AgentWorkflowPort implements WorkflowPort {
+  constructor(private readonly db: DbService, private readonly workflows: WorkflowsService) {}
+
+  async run(ctx: RequestContext, args: { workflowId: string; input?: Record<string, unknown> }): Promise<{ runId: string }> {
+    const w = await this.db.withTenantTx(ctx, (tx) => row<{ active_version_id: string | null }>(tx, sql`select active_version_id from workflow where id = ${args.workflowId} and deleted_at is null`));
+    if (!w) throw new Error('Workflow not found');
+    if (!w.active_version_id) throw new Error('The workflow has no published version');
+    const run = await this.workflows.startRun(ctx, args.workflowId, w.active_version_id, { ...(args.input ?? {}), source: 'ai' });
+    return { runId: (run as { id: string }).id };
+  }
+}
+
+/** S7 `create_view` tool -> S2 views. Private to the caller, so the VIEWS permission is not needed. */
+@Injectable()
+export class AgentViewsPort implements ViewsPort {
+  constructor(private readonly db: DbService, private readonly views: ViewService) {}
+
+  async createView(ctx: RequestContext, a: { object: string; name: string; filter?: unknown; sort?: unknown; fields?: string[] }): Promise<{ id: string }> {
+    const meta = await this.db.withTenantTx(ctx, async (tx) => {
+      const o = await row<{ id: string }>(tx, sql`select id from object_metadata where api_name = ${a.object} and is_active`);
+      if (!o) return null;
+      const fs = await Promise.all((a.fields ?? []).map((f) => row<{ id: string }>(tx, sql`select id from field_metadata where object_id = ${o.id} and api_name = ${f} and is_active`)));
+      return { objectId: o.id, fieldIds: fs.filter((x): x is { id: string } => !!x).map((x) => x.id) };
+    });
+    if (!meta) throw new Error(`Unknown object ${a.object}`);
+    const dir = (d: string | undefined): 'asc' | 'desc' => (d === 'desc' ? 'desc' : 'asc');
+    const sorts = Array.isArray(a.sort)
+      ? (a.sort as { field: string; dir?: string; direction?: string }[]).map((s) => ({ field: s.field, dir: dir(s.dir ?? s.direction) }))
+      : typeof a.sort === 'string'
+        ? a.sort.split(',').filter(Boolean).map((p) => ({ field: p.split(':')[0]!, dir: dir(p.split(':')[1]) }))
+        : [];
+    const v = await this.views.create(ctx, {
+      objectId: meta.objectId, name: a.name, type: 'TABLE', visibility: 'PRIVATE',
+      filter: (a.filter as Record<string, unknown> | undefined) ?? {}, sorts, groupBy: [], settings: {},
+      fields: meta.fieldIds.length ? meta.fieldIds.map((fieldId, position) => ({ fieldId, position, isVisible: true })) : undefined,
+    } as never);
+    return { id: v.id };
+  }
+}
+
+/** S8 `ctx.ai.complete` -> S7 gateway (policy, redaction, limits, usage and audit all apply). */
+@Injectable()
+export class GatewayAppAiPort implements AppAiPort {
+  constructor(private readonly gateway: AiGateway) {}
+
+  async complete(ctx: RequestContext, input: Parameters<AppAiPort['complete']>[1]): ReturnType<AppAiPort['complete']> {
+    const r = await this.gateway.complete({
+      ctx, purpose: 'app.complete', tier: input.tier === 'fast' ? 'fast' : 'smart', system: input.system,
+      messages: [{ role: 'user', content: input.prompt }], maxTokens: input.maxTokens,
+    });
+    return { text: r.text, creditsUsed: r.credits };
+  }
+}
+
+/**
+ * S8 `ctx.messaging.ingest` -> S6. Email messages are imported into the S6 message store through the channel that owns
+ * the receiving address; other channels (sms, whatsapp, ...) have no S6 store yet and are rejected with 501.
+ */
+@Injectable()
+export class S6MessagingIngestPort implements AppMessagingPort {
+  constructor(private readonly db: DbService, private readonly importer: ImportService) {}
+
+  async ingest(ctx: RequestContext, installationId: string, m: Parameters<AppMessagingPort['ingest']>[2]): ReturnType<AppMessagingPort['ingest']> {
+    if (m.channel !== 'email') throw new AppsError('not_available', `The ${m.channel} channel is not available on this deployment yet`, 501);
+    const inbound = (m.direction ?? 'inbound') === 'inbound';
+    const handle = (inbound ? m.to : m.from).trim().toLowerCase();
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const ch = await row<ChannelRow>(tx, sql`select c.*, a.owner_member_id, a.aliases from message_channel c join connected_account a on a.id = c.connected_account_id
+        where c.tenant_id = ${ctx.tenantId} and lower(c.handle) = ${handle} order by (c.type = 'shared_inbox') desc limit 1`);
+      if (!ch) throw new AppsError('no_channel', `No mailbox is connected for ${handle}`, 422);
+      const addr = (e: string) => ({ email: e.trim().toLowerCase(), name: '' });
+      const out = await this.importer.importMessage(tx, ctx.actor, ch, {
+        providerMessageId: m.externalId ?? `app:${installationId}:${uuidv7()}`, providerThreadId: null, headerMessageId: null, inReplyTo: null, references: [],
+        subject: String((m.metadata as { subject?: string } | undefined)?.subject ?? ''), text: m.body, html: null,
+        from: addr(m.from), to: [addr(m.to)], cc: [], bcc: [], sentAt: m.sentAt ? new Date(m.sentAt) : new Date(), headers: { 'x-kasuwa-app': installationId }, attachments: [],
+      } as never, await this.importer.blocklistFor(tx, ctx.tenantId, ch.owner_member_id ?? NIL_UUID), null, true);
+      if (!out.messageId) throw new AppsError('skipped', `Message was not imported (${out.reason ?? out.status})`, 422);
+      return { messageId: out.messageId };
+    });
+  }
+}

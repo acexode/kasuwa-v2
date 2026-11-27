@@ -5,6 +5,7 @@ import { FilterSchema, type Filter } from '@kasuwa/shared';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { DbService, row } from '../../core/db/db.service';
+import { OutboxService } from '../../core/events/outbox.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { JobsService } from '../common/jobs.service';
 import { iterateRecords, RECORDS_GATEWAY, type ObjectMeta, type RecordsGateway, type SortSpec } from '../common/records-gateway';
@@ -54,6 +55,7 @@ export class ExportService {
     private readonly db: DbService,
     private readonly jobs: JobsService,
     @Inject(RECORDS_GATEWAY) private readonly gateway: RecordsGateway,
+    private readonly outbox: OutboxService,
   ) {
     jobs.register('export', (d) => this.run(String(d.tenantId), String(d.jobId)));
   }
@@ -67,11 +69,13 @@ export class ExportService {
     const obj = await this.gateway.getObject(ctx, req.object);
     const job = await this.db.withTenantTx(ctx, async (tx) => {
       if (req.viewId && !(await row(tx, sql`select 1 from "view" where id = ${req.viewId}`))) throw new NotFoundException('View not found');
-      return (await row<ExportJobRow>(
+      const created = (await row<ExportJobRow>(
         tx,
         sql`insert into export_job (tenant_id, member_id, object_id, format, spec)
           values (${ctx.tenantId}, ${ctx.memberId}, ${obj.id}, ${req.format}, ${JSON.stringify({ ...req, actor: toActor(ctx) })}::jsonb) returning ${COLS}`,
       ))!;
+      await this.outbox.emit(tx, ctx, { type: 'export.created', object: req.object, payload: { kind: 'records', object: req.object, format: req.format, viewId: req.viewId ?? null, exportJobId: created.id } });
+      return created;
     });
     await this.jobs.enqueue('export', { tenantId: ctx.tenantId, jobId: job.id });
     return job;

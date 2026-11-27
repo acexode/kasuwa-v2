@@ -1,0 +1,36 @@
+import { Global, Module } from '@nestjs/common';
+import { VIEWS_PORT, WORKFLOW_PORT } from '../ai/ports';
+import { FILE_RESOLVER } from '../messaging/composer.service';
+import { EmailModule } from '../messaging/s6.module';
+import { S4Module } from '../common/s4.module';
+import { EMAIL_CHANNEL } from '../notifications/notifications.service';
+import { ViewsModule } from '../views/views.module';
+import { AI_PORT, MAILER_PORT, NOTIFICATION_PORT } from '../workflows/run-engine.service';
+import { WorkflowsModule } from '../workflows/workflows.module';
+import { AgentViewsPort, AgentWorkflowPort, FilesResolver, NotificationEmailChannel, WorkflowAiPort, WorkflowMailerPort, WorkflowNotificationPort } from './ports';
+import { CrossModuleRegistrations } from './registrations';
+import { ModuleSchedules } from './schedules';
+
+/**
+ * Binds the ports each stream declared to the stream that implements them (see the table in apps/api/README.md).
+ * Global, so a stream's own module can keep declaring `@Optional() @Inject(TOKEN)` and receive the real thing.
+ * It sits in its own module (rather than in the owners' modules) because the bindings cross module boundaries
+ * in both directions, e.g. S4 notifications need S6 mail while S6 needs S4 files.
+ */
+@Global()
+@Module({
+  imports: [S4Module, EmailModule, WorkflowsModule, ViewsModule],
+  providers: [
+    WorkflowMailerPort, WorkflowNotificationPort, WorkflowAiPort, NotificationEmailChannel, FilesResolver, AgentWorkflowPort, AgentViewsPort,
+    { provide: MAILER_PORT, useExisting: WorkflowMailerPort },
+    { provide: NOTIFICATION_PORT, useExisting: WorkflowNotificationPort },
+    { provide: AI_PORT, useExisting: WorkflowAiPort },
+    { provide: EMAIL_CHANNEL, useExisting: NotificationEmailChannel },
+    { provide: FILE_RESOLVER, useExisting: FilesResolver },
+    { provide: WORKFLOW_PORT, useExisting: AgentWorkflowPort },
+    { provide: VIEWS_PORT, useExisting: AgentViewsPort },
+    CrossModuleRegistrations, ModuleSchedules,
+  ],
+  exports: [MAILER_PORT, NOTIFICATION_PORT, AI_PORT, EMAIL_CHANNEL, FILE_RESOLVER, WORKFLOW_PORT, VIEWS_PORT],
+})
+export class WiringModule {}

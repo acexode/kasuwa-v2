@@ -68,6 +68,11 @@ export class WorkflowsController {
     return list(await this.svc.triggerManual(ctx, parse(IdParam, id), body.recordIds, body.object));
   }
   @Get('workflows/:id/runs') async runs(@Ctx() ctx: RequestContext, @Param('id') id: string, @Query('status') status?: string) { this.guard(ctx); return list(await this.svc.runs(ctx, parse(IdParam, id), status)); }
+  /** Runs started for one record (the record page's workflow-runs widget), newest first. */
+  @Get('records/:object/:id/workflow-runs') async recordRuns(@Ctx() ctx: RequestContext, @Param('id') id: string, @Query('limit') limit?: string) {
+    this.guard(ctx);
+    return list(await this.svc.runsForRecord(ctx, parse(IdParam, id), Math.min(Math.max(Number(limit) || 20, 1), 100)));
+  }
   @Get('workflow-runs/:runId') async run(@Ctx() ctx: RequestContext, @Param('runId') runId: string) { this.guard(ctx); return item(await this.svc.run(ctx, parse(IdParam, runId))); }
   @Post('workflow-runs/:runId/stop') @HttpCode(200) async stop(@Ctx() ctx: RequestContext, @Param('runId') runId: string) {
     this.guard(ctx);

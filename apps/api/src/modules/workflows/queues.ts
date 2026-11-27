@@ -34,8 +34,3 @@ export class WorkflowQueues implements OnApplicationShutdown {
     await Promise.allSettled([...this.queues.values()].map((q) => q.close()));
   }
 }
-
-/** True in the worker process (or when WORKER_INLINE is on): the one place that should consume jobs. */
-export function isWorkerProcess(inline: boolean): boolean {
-  return inline || /worker\.(ts|js)$/.test(process.argv[1] ?? '');
-}

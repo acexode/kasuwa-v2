@@ -2,15 +2,16 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { evaluateFilter, PermissionFlag, type Filter } from '@kasuwa/shared';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { DbService, row, rows } from '../../core/db/db.service';
+import { DbService, row, rows, type Tx } from '../../core/db/db.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { requireFlag } from '../common/foundation';
 
 export const CommandInputSchema = z.object({
   label: z.string().min(1),
   icon: z.string().nullable().optional(),
-  actionType: z.enum(['RUN_WORKFLOW', 'OPEN_LINK', 'CREATE_RECORD']),
+  actionType: z.enum(['RUN_WORKFLOW', 'OPEN_LINK', 'CREATE_RECORD', 'RUN_FUNCTION', 'OPEN_COMPONENT']),
   // RUN_WORKFLOW { workflowId } | OPEN_LINK { url } | CREATE_RECORD { object, defaults? }
+  // | RUN_FUNCTION { appSlug, logicFunctionUniversalId } | OPEN_COMPONENT { appSlug, frontComponentUniversalId }  (from app manifests)
   actionConfig: z.record(z.string(), z.unknown()).default({}),
   availability: z.enum(['GLOBAL', 'OBJECT', 'SINGLE_RECORD', 'SELECTION']).default('GLOBAL'),
   objectId: z.string().uuid().nullable().optional(),
@@ -55,10 +56,26 @@ export class CommandsService {
   async create(ctx: RequestContext, raw: CommandInput): Promise<CommandItem> {
     requireFlag(ctx, PermissionFlag.WORKSPACE);
     const i = CommandInputSchema.parse(raw);
-    return this.dbs.withTenantTx(ctx, async (tx) => toItem((await row<Row>(tx, sql`
+    return this.dbs.withTenantTx(ctx, (tx) => this.createInTx(tx, ctx, i));
+  }
+
+  /** The insert, for callers already inside a transaction (app installs). The caller checks permissions. */
+  async createInTx(tx: Tx, ctx: Pick<RequestContext, 'tenantId'>, i: CommandInput): Promise<CommandItem> {
+    return toItem((await row<Row>(tx, sql`
       insert into command_menu_item (tenant_id, label, icon, action_type, action_config, availability, object_id, conditional_availability, position, is_active)
       values (${ctx.tenantId}, ${i.label}, ${i.icon ?? null}, ${i.actionType}, ${JSON.stringify(i.actionConfig)}::jsonb, ${i.availability}, ${i.objectId ?? null},
-              ${i.conditionalAvailability ? JSON.stringify(i.conditionalAvailability) : null}::jsonb, ${i.position}, ${i.isActive}) returning *`))!));
+              ${i.conditionalAvailability ? JSON.stringify(i.conditionalAvailability) : null}::jsonb, ${i.position}, ${i.isActive}) returning *`))!);
+  }
+
+  async replaceInTx(tx: Tx, id: string, i: CommandInput): Promise<void> {
+    await tx.execute(sql`update command_menu_item set label = ${i.label}, icon = ${i.icon ?? null}, action_type = ${i.actionType},
+      action_config = ${JSON.stringify(i.actionConfig)}::jsonb, availability = ${i.availability}, object_id = ${i.objectId ?? null},
+      conditional_availability = ${i.conditionalAvailability ? JSON.stringify(i.conditionalAvailability) : null}::jsonb,
+      position = ${i.position}, is_active = ${i.isActive}, updated_at = now() where id = ${id}`);
+  }
+
+  async removeInTx(tx: Tx, id: string): Promise<void> {
+    await tx.execute(sql`delete from command_menu_item where id = ${id}`);
   }
 
   async update(ctx: RequestContext, id: string, raw: CommandInput): Promise<CommandItem> {

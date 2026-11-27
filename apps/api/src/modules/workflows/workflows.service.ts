@@ -177,6 +177,14 @@ export class WorkflowsService {
     });
   }
 
+  async runsForRecord(ctx: RequestContext, recordId: string, limit: number) {
+    return this.t(ctx, async (tx) => {
+      const r = await rows<Record<string, unknown>>(tx, sql`select r.id, r.workflow_id, r.version_id, r.status, r.trigger_type, r.started_at, r.finished_at, r.error, r.created_at, w.name as workflow_name
+        from workflow_run r join workflow w on w.id = r.workflow_id where r.record_id = ${recordId} order by r.created_at desc limit ${limit}`);
+      return r.map((x) => ({ ...runDto(x), workflowName: x.workflow_name }));
+    });
+  }
+
   async run(ctx: RequestContext, runId: string, withState = true) {
     return this.t(ctx, async (tx) => {
       const r = await row<Record<string, unknown>>(tx, sql`select * from workflow_run where id = ${runId}`);

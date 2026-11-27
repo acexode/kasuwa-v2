@@ -80,9 +80,9 @@ export class WorkflowEventsService {
   async onEvent(event: KasuwaEvent): Promise<void> {
     if (!(await this.once(`ev:${event.id}`))) return;
     await this.resumeWaiting(event);
-    if (event.type.startsWith('record.') && event.object) {
+    if ((event.type.startsWith('record.') && event.object) || this.engine.triggers.listensTo(event.type)) {
       await this.dispatch(event.tenantId, {
-        type: event.type, object: event.object, recordId: event.recordId ?? undefined,
+        type: event.type, object: event.object ?? undefined, recordId: event.recordId ?? undefined,
         payload: event.payload, causation: event.payload.causation as CausationChain | undefined,
       });
     }

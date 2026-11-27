@@ -113,18 +113,32 @@ export class ViewService {
 
   async create(ctx: RequestContext, input: CreateViewInput): Promise<ViewRow> {
     if (input.visibility === 'SHARED' && !ctx.permissionFlags.has('VIEWS')) throw new ForbiddenException('Creating shared views requires the VIEWS permission');
-    return this.db.withTenantTx(ctx, async (tx) => {
-      const pos = await row<{ p: number }>(tx, sql`select coalesce(max(position), -1) + 1 as p from "view" where object_id = ${input.objectId}`);
-      const created = await row<{ id: string }>(
-        tx,
-        sql`insert into "view" (tenant_id, object_id, name, type, icon, position, visibility, owner_member_id, shared_with, filter, sorts, group_by, settings)
-          values (${ctx.tenantId}, ${input.objectId}, ${input.name}, ${input.type}, ${input.icon ?? null}, ${pos?.p ?? 0}, ${input.visibility}, ${ctx.memberId},
-            ${json(input.sharedWith ?? { roles: [], teams: [], programmes: [] })}::jsonb, ${json(input.filter)}::jsonb, ${json(input.sorts)}::jsonb,
-            ${json(input.groupBy)}::jsonb, ${json(input.settings)}::jsonb) returning id`,
-      );
-      if (input.fields) await this.replaceFields(tx, ctx, created!.id, input.fields);
-      return this.load(tx, created!.id);
-    });
+    return this.db.withTenantTx(ctx, (tx) => this.createInTx(tx, ctx, input));
+  }
+
+  /** The insert itself, for callers that already hold a transaction (app installs apply views inside theirs). No permission check. */
+  async createInTx(tx: Tx, ctx: RequestContext, input: CreateViewInput): Promise<ViewRow> {
+    const pos = await row<{ p: number }>(tx, sql`select coalesce(max(position), -1) + 1 as p from "view" where object_id = ${input.objectId}`);
+    const created = await row<{ id: string }>(
+      tx,
+      sql`insert into "view" (tenant_id, object_id, name, type, icon, position, visibility, owner_member_id, shared_with, filter, sorts, group_by, settings)
+        values (${ctx.tenantId}, ${input.objectId}, ${input.name}, ${input.type}, ${input.icon ?? null}, ${pos?.p ?? 0}, ${input.visibility}, ${ctx.memberId},
+          ${json(input.sharedWith ?? { roles: [], teams: [], programmes: [] })}::jsonb, ${json(input.filter)}::jsonb, ${json(input.sorts)}::jsonb,
+          ${json(input.groupBy)}::jsonb, ${json(input.settings)}::jsonb) returning id`,
+    );
+    if (input.fields) await this.replaceFields(tx, ctx, created!.id, input.fields);
+    return this.load(tx, created!.id);
+  }
+
+  /** Replaces an existing view's definition inside the caller's transaction (no ownership rules: used by app upgrades). */
+  async replaceInTx(tx: Tx, ctx: RequestContext, id: string, input: CreateViewInput): Promise<void> {
+    await tx.execute(sql`update "view" set name = ${input.name}, type = ${input.type}, icon = ${input.icon ?? null}, filter = ${json(input.filter)}::jsonb,
+      sorts = ${json(input.sorts)}::jsonb, group_by = ${json(input.groupBy)}::jsonb, settings = ${json(input.settings)}::jsonb, updated_at = now() where id = ${id}`);
+    if (input.fields) await this.replaceFields(tx, ctx, id, input.fields);
+  }
+
+  async removeInTx(tx: Tx, id: string): Promise<void> {
+    await tx.execute(sql`delete from "view" where id = ${id}`);
   }
 
   async update(ctx: RequestContext, id: string, input: UpdateViewInput): Promise<ViewRow> {

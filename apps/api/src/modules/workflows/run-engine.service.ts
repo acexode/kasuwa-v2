@@ -78,6 +78,7 @@ export class RunEngineService {
   portsFor(ctx: RequestContext): EnginePorts {
     const t = <T>(fn: (tx: Tx) => Promise<T>) => this.dbs.withTenantTx(ctx, fn).catch((e: unknown) => { throw describeError(e); });
     const sandbox = new IsolatedVmSandbox();
+    const scope = { tenantId: ctx.tenantId, ctx };
     return {
       records: {
         create: (o, d) => t((tx) => this.records.create(tx, ctx, o, d)),
@@ -86,8 +87,8 @@ export class RunEngineService {
         find: (o, filter, limit) => t(async (tx) => (await this.records.list(tx, ctx, o, { filter, limit })).data),
         count: (o, filter) => t(async (tx) => (await this.records.list(tx, ctx, o, { filter, limit: 1 })).totalCount),
       },
-      mailer: this.mailer ?? { send: async (m) => { this.log.log(`[mail:log] to=${m.to.join(',')} subject=${m.subject}`); return { messageId: `log-${uuidv7()}` }; } },
-      notifications: this.notifications ?? { notify: async (n) => { this.log.log(`[notify:log] member=${n.memberId} ${n.title}`); } },
+      mailer: this.mailer ? { send: (m) => this.mailer!.send(m, scope) } : { send: async (m) => { this.log.log(`[mail:log] to=${m.to.join(',')} subject=${m.subject}`); return { messageId: `log-${uuidv7()}` }; } },
+      notifications: this.notifications ? { notify: (n) => this.notifications!.notify(n, scope) } : { notify: async (n) => { this.log.log(`[notify:log] member=${n.memberId} ${n.title}`); } },
       http: {
         request: async (i) => {
           const res = await fetch(i.url, { method: i.method, headers: { 'content-type': 'application/json', ...i.headers }, body: i.body === undefined || i.method === 'GET' ? undefined : JSON.stringify(i.body), signal: AbortSignal.timeout(i.timeoutMs), redirect: 'manual' });
@@ -99,7 +100,7 @@ export class RunEngineService {
       },
       sandbox,
       logicFunctions: { invoke: (name, input) => this.moduleRef.get(LogicFunctionsService, { strict: false }).invokeByName(ctx, name, input) },
-      ai: this.ai ?? {
+      ai: this.ai ? { runAgent: (i) => this.ai!.runAgent(i, scope), classify: (i) => this.ai!.classify(i, scope) } : {
         runAgent: async () => { throw new Error('AI agent steps are not available yet'); },
         classify: async () => { throw new Error('AI classify steps are not available yet'); },
       },

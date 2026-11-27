@@ -1,4 +1,26 @@
-import { evaluateFilter, type MissingRequirement, type TransitionDef, type TransitionOption } from '../shared';
+import { z } from 'zod';
+import { evaluate, evaluateFilter, FilterSchema, parseExpression, transitionDefSchema, transitionRequirementsSchema, type Filter, type MissingRequirement, type TransitionDef, type TransitionOption } from '../shared';
+
+/**
+ * Stage conditions are written in the shared expression language (a string such as `amount > 1000 AND NOT ISBLANK(closeDate)`).
+ * The earlier Filter DSL object is still accepted so blueprints saved before the switch keep working.
+ */
+export const gatingRequirementsSchema = transitionRequirementsSchema.extend({ condition: z.union([FilterSchema, z.string().trim().min(1)]).optional() });
+export const gatingTransitionDefSchema = transitionDefSchema.extend({ requirements: gatingRequirementsSchema.default({ requiredFields: [], requiredAttachments: 0, checklist: [] }) });
+
+const dig = (o: unknown, path: string[]): unknown => path.reduce<unknown>((a, k) => (a && typeof a === 'object' ? (a as Record<string, unknown>)[k] : undefined), o);
+
+/** True when the condition holds for `record`. An expression must evaluate to exactly true; one that does not parse fails closed. */
+export function conditionHolds(condition: unknown, record: Record<string, unknown>, now: Date): boolean {
+  if (typeof condition === 'string') {
+    try {
+      return evaluate(parseExpression(condition), { get: (path) => dig(record, path), now }) === true;
+    } catch {
+      return false;
+    }
+  }
+  return evaluateFilter(condition as Filter, record, now);
+}
 
 export type GatingFacts = {
   /** Merged record as it will look after the write (or as it is now, when listing transitions). */
@@ -27,7 +49,7 @@ export function missingRequirements(t: TransitionDef, f: GatingFacts): MissingRe
   if (r.requiredAttachments > f.attachmentCount) out.push({ kind: 'attachments', needed: r.requiredAttachments, have: f.attachmentCount });
   for (const item of r.checklist) if (!f.checklistDone.has(item.id) && !f.checklistDone.has(`${t.id}:${item.id}`)) out.push({ kind: 'checklist', itemId: item.id, label: item.label });
   if (r.approvalProcessId && !f.approvedProcessIds.has(r.approvalProcessId)) out.push({ kind: 'approval', approvalProcessId: r.approvalProcessId });
-  if (r.condition && !evaluateFilter(r.condition, f.record, f.now)) out.push({ kind: 'condition' });
+  if (r.condition && !conditionHolds(r.condition, f.record, f.now)) out.push({ kind: 'condition' });
   return out;
 }
 

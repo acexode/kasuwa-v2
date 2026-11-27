@@ -2,7 +2,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addMember, api, PASSWORD, rand, signup, startApp, type TestTenant } from './helpers/app';
-import { LogMailer } from '../src/modules/security/ports';
+import { MAILER, type LogMailer } from '../src/modules/messaging/mailer/mailer';
 import { backupCodeFrom } from './helpers/s1';
 
 let app: NestExpressApplication;
@@ -39,7 +39,8 @@ describe('invitations over HTTP', () => {
     const memberRole = roles.find((r) => r.label === 'Member')!;
     const res = await admin.post('/invitations', { email: other.email, roleId: memberRole.id });
     expect(res.status).toBe(201);
-    const link = LogMailer.outbox.at(-1)!.text;
+    // S1 mail goes through S6's mailer (log driver in tests).
+    const link = app.get<LogMailer>(MAILER).sent.at(-1)!.text!;
     const token = link.split('/invite/')[1]!;
     const wrong = await request(srv()).post('/api/v1/invitations/accept').set('Authorization', `Bearer ${t.token}`).send({ token });
     expect(wrong.status).toBe(403);

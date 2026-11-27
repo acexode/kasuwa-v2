@@ -71,15 +71,30 @@ export class LayoutsService {
 
   async create(ctx: RequestContext, raw: LayoutInput, isDefault = false): Promise<Layout> {
     const input = LayoutInputSchema.parse(raw); // ids are interpolated into uuid[] literals below, so validate here too
-    return this.dbs.withTenantTx(ctx, async (tx) => {
-      const l = await row<LayoutRow>(tx, sql`
-        insert into page_layout (tenant_id, name, type, object_id, record_type_id, role_ids, programme_ids, is_default)
-        values (${ctx.tenantId}, ${input.name}, ${input.type}, ${input.objectId ?? null}, ${input.recordTypeId ?? null},
-                ${sql.raw(`'{${input.roleIds.join(',')}}'::uuid[]`)}, ${sql.raw(`'{${input.programmeIds.join(',')}}'::uuid[]`)}, ${isDefault})
-        returning *`);
-      await this.writeTabs(tx, ctx, l!.id, input.tabs);
-      return (await this.hydrate(tx, [l!]))[0]!;
-    });
+    return this.dbs.withTenantTx(ctx, (tx) => this.createInTx(tx, ctx, input, isDefault));
+  }
+
+  /** The insert, for callers already inside a transaction (app installs). */
+  async createInTx(tx: Tx, ctx: RequestContext, raw: LayoutInput, isDefault = false): Promise<Layout> {
+    const input = LayoutInputSchema.parse(raw);
+    const l = await row<LayoutRow>(tx, sql`
+      insert into page_layout (tenant_id, name, type, object_id, record_type_id, role_ids, programme_ids, is_default)
+      values (${ctx.tenantId}, ${input.name}, ${input.type}, ${input.objectId ?? null}, ${input.recordTypeId ?? null},
+              ${sql.raw(`'{${input.roleIds.join(',')}}'::uuid[]`)}, ${sql.raw(`'{${input.programmeIds.join(',')}}'::uuid[]`)}, ${isDefault})
+      returning *`);
+    await this.writeTabs(tx, ctx, l!.id, input.tabs);
+    return (await this.hydrate(tx, [l!]))[0]!;
+  }
+
+  async replaceInTx(tx: Tx, ctx: RequestContext, id: string, raw: LayoutInput): Promise<void> {
+    const input = LayoutInputSchema.parse(raw);
+    await tx.execute(sql`update page_layout set name = ${input.name}, updated_at = now() where id = ${id}`);
+    await tx.execute(sql`delete from page_layout_tab where layout_id = ${id}`);
+    await this.writeTabs(tx, ctx, id, input.tabs);
+  }
+
+  async removeInTx(tx: Tx, id: string): Promise<void> {
+    await tx.execute(sql`delete from page_layout where id = ${id} and not is_default`);
   }
 
   /** Replaces tabs and widgets wholesale: the editor saves the whole layout in one call. */

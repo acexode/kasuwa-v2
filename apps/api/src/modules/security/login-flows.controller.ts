@@ -51,6 +51,10 @@ export class LoginFlowsController {
     if (claims) {
       await this.dbs.withGlobalTx((tx) => tx.execute(sql`update session set auth_method = ${method}, mfa_verified_at = ${mfa ? new Date().toISOString() : null} where id = ${claims.sessionId}`));
     }
+    // Same hooks as a password login (approved-domain auto-join, audit): this is where 2FA, passkey and SSO logins finish.
+    const u = await this.dbs.withGlobalTx((tx) => tx.execute(sql`select email from "user" where id = ${userId}`));
+    const email = (u.rows[0] as { email?: string } | undefined)?.email;
+    if (email) await this.auth.runPostAuthHooks({ type: 'login', userId, email, sessionId: claims?.sessionId, meta: this.meta(req) });
     this.cookie(res, REFRESH_COOKIE, t.refreshToken, this.config.REFRESH_TOKEN_TTL_DAYS * 86_400_000);
     return t;
   }

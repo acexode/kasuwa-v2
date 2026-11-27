@@ -1,21 +1,21 @@
-import { Inject, Injectable, Logger, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
+import { Injectable, Logger, OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
 import { Worker } from 'bullmq';
-import { APP_CONFIG, type AppConfig } from '../../core/config/config';
+import { WorkerRegistry } from '../../core/events/worker-registry';
 import { RedisService } from '../../core/redis/redis.module';
 import { systemContext } from '../../core/request-context/request-context';
 import { ApprovalsService } from '../approvals/approvals.service';
 import { LogicFunctionsService } from '../logic-functions/logic-functions.service';
 import { WebhooksService } from '../webhooks/webhooks.service';
-import { DELIVERIES_QUEUE, isWorkerProcess, RUNS_QUEUE, WF_MAINTENANCE_QUEUE, WorkflowQueues } from './queues';
+import { DELIVERIES_QUEUE, RUNS_QUEUE, WF_MAINTENANCE_QUEUE, WorkflowQueues } from './queues';
 import { RunEngineService } from './run-engine.service';
 import { WorkflowEventsService } from './workflow-events.service';
 
 /**
- * Starts the S5 consumers (runs, webhook deliveries, maintenance cron) in the worker process only.
- * The HTTP process only produces jobs. `WORKER_INLINE=true` runs them in the API process (dev).
+ * The S5 consumers (runs, webhook deliveries, maintenance cron), registered with core's `WorkerRegistry`: they start in
+ * the worker process only (or in the API when `WORKER_INLINE=true`). The HTTP process only produces jobs.
  */
 @Injectable()
-export class WorkflowsRuntime implements OnApplicationBootstrap, OnApplicationShutdown {
+export class WorkflowsRuntime implements OnModuleInit, OnApplicationShutdown {
   private readonly log = new Logger(WorkflowsRuntime.name);
   private workers: Worker[] = [];
 
@@ -27,12 +27,11 @@ export class WorkflowsRuntime implements OnApplicationBootstrap, OnApplicationSh
     private readonly webhooks: WebhooksService,
     private readonly fns: LogicFunctionsService,
     private readonly approvals: ApprovalsService,
-    @Inject(APP_CONFIG) private readonly cfg: AppConfig,
+    private readonly registry: WorkerRegistry,
   ) {}
 
-  async onApplicationBootstrap(): Promise<void> {
-    if (!isWorkerProcess(this.cfg.WORKER_INLINE) || process.env.VITEST) return;
-    await this.start();
+  onModuleInit(): void {
+    this.registry.register({ name: 's5-workflows', start: () => this.start(), stop: () => this.stop() });
   }
 
   async start(): Promise<void> {
@@ -70,8 +69,13 @@ export class WorkflowsRuntime implements OnApplicationBootstrap, OnApplicationSh
     void systemContext;
   }
 
-  async onApplicationShutdown(): Promise<void> {
-    await Promise.allSettled(this.workers.map((w) => w.close()));
+  async stop(): Promise<void> {
+    const ws = this.workers;
     this.workers = [];
+    await Promise.allSettled(ws.map((w) => w.close()));
+  }
+
+  async onApplicationShutdown(): Promise<void> {
+    await this.stop();
   }
 }

@@ -1,5 +1,6 @@
-import { Inject, Injectable, Module, OnApplicationShutdown } from '@nestjs/common';
+import { Inject, Injectable, Module, OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
 import type { Worker } from 'bullmq';
+import { WorkerRegistry } from '../../core/events/worker-registry';
 import { PermissionService } from '../../core/permissions/permission.service';
 import { FIELD_READ_POLICY } from '../timeline/timeline.service';
 import { startReminderWorker } from '../activities/reminder-queue';
@@ -17,22 +18,24 @@ import { BullReminderScheduler } from '../activities/reminder-queue';
 import { REMINDER_SCHEDULER } from '../activities/tasks.service';
 import webpush from 'web-push';
 
-/**
- * Task-reminder consumer. Started in-process when WORKER_INLINE=true; the worker process calls `start()` from
- * `worker.ts` (`app.get(S4Workers).start()`).
- */
+/** Task-reminder consumer, registered with core's `WorkerRegistry` (worker process, or the API when WORKER_INLINE=true). */
 @Injectable()
-export class S4Workers implements OnApplicationShutdown {
+export class S4Workers implements OnModuleInit, OnApplicationShutdown {
   private worker?: Worker;
-  constructor(private readonly tasks: TasksService, @Inject(APP_CONFIG) private readonly config: AppConfig) {}
+  constructor(private readonly tasks: TasksService, @Inject(APP_CONFIG) private readonly config: AppConfig, private readonly workers: WorkerRegistry) {}
+  onModuleInit(): void {
+    this.workers.register({ name: 's4-reminders', start: () => this.start(), stop: () => this.stop() });
+  }
   start(): void {
     this.worker ??= startReminderWorker(this.config.REDIS_URL, this.tasks);
   }
-  async onApplicationBootstrap(): Promise<void> {
-    if (this.config.WORKER_INLINE) this.start();
+  async stop(): Promise<void> {
+    const w = this.worker;
+    this.worker = undefined;
+    await w?.close();
   }
   async onApplicationShutdown(): Promise<void> {
-    await this.worker?.close();
+    await this.stop();
   }
 }
 
