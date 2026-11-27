@@ -9,6 +9,8 @@ import { notify } from '@/shell/notify';
 import { useConfirm } from '@/shell/confirm';
 import { useViewMutations } from './data';
 import type { ViewDto, ViewType } from './model';
+// Swap for `@/features/settings/sharing-picker` once W3-B1 is merged (same name and props).
+import { ViewSharingDialog } from './sharing-dialog-stub';
 
 const ICONS = { TABLE: Table2, KANBAN: Kanban, CALENDAR: Calendar, LIST: List } as const;
 
@@ -44,6 +46,7 @@ export function ViewSwitcher({ object, objectId, views, currentId, fields, canSh
   const m = useViewMutations(object);
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<ViewDto | null>(null);
+  const [sharing, setSharing] = useState<ViewDto | null>(null);
   const [name, setName] = useState('');
   const [type, setType] = useState<ViewType>('TABLE');
   useEffect(() => { if (openCreate) setCreating(true); }, [openCreate]);
@@ -87,6 +90,7 @@ export function ViewSwitcher({ object, objectId, views, currentId, fields, canSh
                   { label: t('rename'), disabled: !owns, onSelect: () => { setName(v.name); setRenaming(v); } },
                   { label: t('duplicate'), onSelect: async () => { try { const d = await m.duplicate.mutateAsync(v.id); onSelect(d.id); } catch (e) { notify.error(e); } } },
                   { label: v.visibility === 'PRIVATE' ? t('shareWithWorkspace') : t('makePrivate'), disabled: !owns || !canShare, onSelect: () => m.update.mutate({ id: v.id, visibility: v.visibility === 'PRIVATE' ? 'SHARED' : 'PRIVATE' }) },
+                  { label: t('shareWith'), disabled: !owns || !canShare || v.visibility === 'PRIVATE', onSelect: () => setSharing(v) },
                   { type: 'separator' },
                   {
                     label: t('delete'), danger: true, disabled: !owns || views.length < 2,
@@ -105,6 +109,15 @@ export function ViewSwitcher({ object, objectId, views, currentId, fields, canSh
       <Button size="sm" variant="ghost" leftIcon={<Plus size={14} />} onClick={() => { setName(''); setCreating(true); }}>{t('newView')}</Button>
       <span className="sr-only"><CurIcon /></span>
 
+      {sharing && (
+        <ViewSharingDialog
+          objectId={objectId}
+          viewId={sharing.id}
+          value={sharing.sharedWith}
+          onChange={(sharedWith) => m.update.mutate({ id: sharing.id, visibility: 'SHARED', sharedWith }, { onError: (e) => notify.error(e), onSuccess: () => notify.success(t('sharing.saved')) })}
+          onClose={() => setSharing(null)}
+        />
+      )}
       <Dialog
         open={creating}
         onOpenChange={setCreating}

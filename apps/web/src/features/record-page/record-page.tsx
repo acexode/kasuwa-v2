@@ -18,6 +18,7 @@ import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
 import { useCommandScope } from '@/shell/registry/commands';
 import { useRecordNeighbours } from './record-nav';
 import { recordLabel } from './record-label';
+import { RecordBlueprintBars, RecordHeaderActions } from './record-header-actions';
 import type { FieldMetadata } from '@/lib/contracts';
 
 export { recordLabel };
@@ -81,12 +82,14 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
           icon={<Star size={16} className={isFav ? 'fill-current text-warning' : ''} />}
           onClick={() => fav.toggle({ object, recordId: id, label })}
         />
+        <RecordHeaderActions object={object} id={id} label={label} />
         {loaded && !draft && (
           <Button size="sm" variant="secondary" leftIcon={<LayoutPanelLeft size={14} />} onClick={() => startEditing(loaded, tabValue ?? undefined)}>
             {t('layout.customise')}
           </Button>
         )}
       </header>
+      <RecordBlueprintBars object={object} id={id} fields={objectMeta.fields} onChanged={() => void rec.refetch()} />
 
       {draft && loaded ? (
         <LayoutEditor
