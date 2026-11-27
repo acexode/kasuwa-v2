@@ -59,7 +59,7 @@ export function CurrencyInput({ value, onValueChange, defaultCurrency = 'NGN', c
         disabled={disabled}
         aria-label={rest['aria-label']}
         inputMode="decimal"
-        className="tabular-nums"
+        className="flex-1 tabular-nums"
         value={shown}
         onFocus={() => setDraft(value ? formatMinor(value.amountMinor, decimals).replace(/,/g, '') : '')}
         onChange={(e) => {
@@ -120,10 +120,11 @@ export function PhoneInput({ value, onValueChange, defaultCountry = 'NG', id, di
     <div className={cn('flex gap-1', className)}>
       <Select
         aria-label="Country"
-        className="w-28 shrink-0"
+        className="w-24 shrink-0"
         value={country.iso}
         disabled={disabled}
         options={COUNTRIES.map((c) => ({ value: c.iso, label: `${flag(c.iso)} +${c.dial} ${c.name}` }))}
+        triggerLabel={(o) => `${o.value} +${COUNTRIES.find((c) => c.iso === o.value)?.dial}`}
         onValueChange={(iso) => {
           setPicked(iso);
           const c = COUNTRIES.find((x) => x.iso === iso)!;
@@ -135,6 +136,7 @@ export function PhoneInput({ value, onValueChange, defaultCountry = 'NG', id, di
         type="tel"
         inputMode="tel"
         autoComplete="tel-national"
+        className="flex-1"
         disabled={disabled}
         value={national}
         placeholder="801 234 5678"

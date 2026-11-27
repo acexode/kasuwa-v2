@@ -22,6 +22,7 @@
   --color-accent-hover: var(--k-accent-hover);
   --color-accent-subtle: var(--k-accent-subtle);
   --color-accent-fg: var(--k-accent-fg);
+  --color-fg-on-accent: var(--k-fg-on-accent);
   --color-danger: var(--k-danger);
   --color-danger-subtle: var(--k-danger-subtle);
   --color-warning: var(--k-warning);
