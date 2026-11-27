@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Banner, Breadcrumb, Button, Dialog, EmptyState, Select, Skeleton } from '@kasuwa/ui';
 import type { FieldMetadata, Filter } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
@@ -22,6 +22,8 @@ import { setRecordNavContext } from '@/features/record-page/record-nav';
 import { useShortcut } from '@/shell/shortcuts';
 import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
 import { openSidePanel } from '@/shell/registry/side-panels';
+import { AskAiButton } from '@/features/ai/ask-ai-button';
+import { publishAiContext, registerFilterApplier } from '@/features/ai/context';
 import { AGGREGATE_LABELS, formatAggregate } from './aggregates';
 import { CalendarView } from './calendar-view';
 import { flattenPages, useAggregate, useColumnAggregates, useBulk, usePatchRecord, useRealtimeRecords, useRecordList, useViewMutations, useViews } from './data';
@@ -222,6 +224,32 @@ export function ObjectIndexPage({ object }: { object: string }) {
   useShortcut('mod+enter', () => setCreating(true), { description: t('createShortcutHelp'), scope: 'global', allowInInput: false });
 
   const title = meta.data?.labelPlural ?? object;
+
+  // Ask AI reads what this page shows and can change its unsaved filter (the Undo restores the previous one).
+  const filterNow = useRef<Filter | undefined>(undefined);
+  filterNow.current = state?.filter;
+  const setUrlFilterRef = useRef(setUrlFilter);
+  setUrlFilterRef.current = setUrlFilter;
+  const ctxKey = JSON.stringify([view?.id, state?.filter, sorts, q, total, [...selection]]);
+  useEffect(() => {
+    if (!view || !state) return;
+    return publishAiContext({
+      view: { object, objectLabel: title, viewId: view.id, name: view.name, filter: state.filter, sort: sorts, search: q || undefined, count: total },
+      selection: selection.size ? { object, objectLabel: title, ids: [...selection] } : undefined,
+    });
+  }, [object, title, ctxKey]);
+  useEffect(
+    () =>
+      registerFilterApplier({
+        object,
+        apply: (f) => {
+          const prev = filterNow.current ?? {};
+          setUrlFilterRef.current(f);
+          return () => setUrlFilterRef.current(prev);
+        },
+      }),
+    [object],
+  );
   const loadError = meta.error ?? views.error ?? records.error;
   const cols = state ? visibleFields(state, fields) : [];
   const setTarget = fields.find((f) => f.apiName === setField);
@@ -231,6 +259,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
       <BreadcrumbSlot><Breadcrumb items={[{ label: title }]} navLabel={t('breadcrumb')} /></BreadcrumbSlot>
       <PageActions>
         {canCreate && view && <CreateButton label={singular} onInline={() => setCreating(true)} onForm={() => openForm()} />}
+        {view && <AskAiButton />}
         {view && state && (
           <ObjectOptionsMenu
             object={object} tenant={tenant} view={view} fields={fields} state={state} setState={setState} trash={trash} onToggleTrash={() => setTrash(!trash)}

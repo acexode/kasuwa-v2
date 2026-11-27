@@ -3,6 +3,7 @@ import { registerCommand } from '@/shell/registry/commands';
 import { registerNavItem } from '@/shell/registry/nav';
 import { registerSidePanelPage } from '@/shell/registry/side-panels';
 import type { ChatViewProps } from './chat-view';
+import { getAiContext } from './context';
 import type { SummaryPanelProps } from './summary-panel';
 
 /** Reads `/<tenant>/objects/<object>/<id>` from the address bar: the record page the user is looking at. */
@@ -37,7 +38,8 @@ registerCommand({
   run: ({ close, openSidePanel }) => {
     close();
     const rec = currentRecord();
-    openSidePanel('ai.chat', rec ? { record: rec } : {});
+    const live = getAiContext();
+    openSidePanel('ai.chat', rec ? { record: rec } : { view: live.view, selection: live.selection });
   },
 });
 

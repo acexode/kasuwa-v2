@@ -333,3 +333,13 @@ function toSettings(r: Record<string, unknown>): AiSettings {
     mcpClientEnabled: r.mcp_client_enabled as boolean,
   };
 }
+
+/**
+ * Whether chat can answer at all: a real provider key is configured and allowed by the workspace policy.
+ * Outside production the built-in mock provider also counts, so local setups keep working without keys.
+ */
+export function isAiConfigured(settings: AiSettings, env: NodeJS.ProcessEnv = process.env): boolean {
+  const models = eligibleModels(settings, MODEL_CATALOGUE, env);
+  if (models.some((m) => m.provider !== 'mock')) return true;
+  return env.NODE_ENV !== 'production' && models.length > 0;
+}

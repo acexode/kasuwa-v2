@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, ForbiddenException, Get, Param, Patch, Post, Put, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { z } from 'zod';
-import { PermissionFlag } from '@kasuwa/shared';
+import { FilterSchema, PermissionFlag } from '@kasuwa/shared';
 import { getRequestContext } from '../../core/request-context/request-context';
 import { tenantRoute } from '../usage/route';
 import { AgentService } from './agents/agent.service';
@@ -10,7 +10,8 @@ import { AiAdminService, PROMPT_LOCALES } from './admin.service';
 import { AiAssistService } from './assist.service';
 import { ChatService } from './chat/chat.service';
 import type { ChatEvent } from './chat/loop';
-import { AiGateway } from './gateway/gateway.service';
+import { UsageService } from '../usage/usage.service';
+import { AiGateway, isAiConfigured } from './gateway/gateway.service';
 import { SkillService } from './skills/skill.service';
 
 function ctxFor(flag: string = PermissionFlag.AI) {
@@ -33,6 +34,21 @@ async function sse(res: Response, gen: AsyncIterable<ChatEvent | { type: string 
 }
 
 const Mention = z.object({ object: z.string(), id: z.string().uuid() });
+/** The view and selection the user is looking at. A filter that is not valid DSL is rejected. */
+const ChatContextBody = z.object({
+  view: z
+    .object({
+      object: z.string().min(1),
+      viewId: z.string().optional(),
+      name: z.string().max(200).optional(),
+      filter: FilterSchema.optional(),
+      sort: z.unknown().optional(),
+      search: z.string().max(200).optional(),
+      count: z.number().int().min(0).optional(),
+    })
+    .optional(),
+  selection: z.object({ object: z.string().min(1), ids: z.array(z.string().uuid()).max(500) }).optional(),
+});
 const Trigger = z.discriminatedUnion('type', [
   z.object({ type: z.literal('record_event'), event: z.string(), object: z.string().optional(), batchSeconds: z.number().int().min(1).max(3600).optional() }),
   z.object({ type: z.literal('cron'), cron: z.string().refine(isValidCron, 'Invalid cron expression') }),
@@ -59,9 +75,29 @@ export class AiController {
     private readonly agents: AgentService,
     private readonly assist: AiAssistService,
     private readonly admin: AiAdminService,
+    private readonly usage: UsageService,
   ) {}
 
   // ---- settings and catalogue ----------------------------------------------------------------------------------
+
+  /** Lets the web app explain why chat cannot answer: no provider, or credits used up. Any AI user may read it. */
+  @Get('status')
+  async status() {
+    const ctx = ctxFor();
+    const [settings, check, balance] = await Promise.all([
+      this.gateway.getSettings(ctx.tenantId),
+      this.usage.check({ tenantId: ctx.tenantId, metric: 'ai_tokens', quantity: 0, memberId: ctx.memberId }),
+      this.usage.balance(ctx.tenantId).catch(() => null),
+    ]);
+    return {
+      data: {
+        configured: isAiConfigured(settings),
+        isAdmin: ctx.permissionFlags.has(PermissionFlag.AI_SETTINGS),
+        creditsExhausted: !check.allowed,
+        credits: balance ? { balance: balance.balance, valueMinor: balance.valueMinor, currency: balance.currency } : null,
+      },
+    };
+  }
 
   @Get('models')
   async models() {
@@ -181,7 +217,7 @@ export class AiController {
   @Post('threads/:id/messages')
   async send(@Param('id') id: string, @Body() body: unknown, @Res() res: Response) {
     const ctx = ctxFor();
-    const b = z.object({ text: z.string().min(1).max(20000), mentions: z.array(Mention).optional(), skills: z.array(z.string()).optional() }).parse(body);
+    const b = z.object({ text: z.string().min(1).max(20000), mentions: z.array(Mention).optional(), skills: z.array(z.string()).optional(), context: ChatContextBody.optional() }).parse(body);
     await sse(res, this.chat.send(ctx, id, b));
   }
 

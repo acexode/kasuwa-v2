@@ -5,7 +5,7 @@ import type { RequestContext } from '../../../core/request-context/request-conte
 import type { UsageSubject } from '../../usage/usage.types';
 import type { AiGateway } from '../gateway/gateway.service';
 import type { LlmMessage, LlmToolCall, ModelTier } from '../llm/types';
-import { LAZY_THRESHOLD, ToolRegistry } from '../tools/registry';
+import { ChatContext, LAZY_THRESHOLD, ToolRegistry } from '../tools/registry';
 
 /** Where a conversation's messages live: an `ai_thread` in chat, memory for an agent run. */
 export type Transcript = {
@@ -83,7 +83,7 @@ export type ChatEvent =
   | { type: 'tool_result'; id: string; name: string; state: 'done' | 'error' | 'rejected'; content: string }
   | { type: 'approval_required'; approvalId: string; tool: string; kind: string; summary: string; args: Record<string, unknown> }
   | { type: 'done'; text: string; model: string; credits: number }
-  | { type: 'error'; message: string };
+  | { type: 'error'; message: string; code?: string };
 
 export type LoopEnd = { status: 'completed'; text: string } | { status: 'paused'; approvalIds: string[] };
 
@@ -105,6 +105,8 @@ export type LoopParams = {
   subjects?: UsageSubject[];
   purpose: string;
   responseSchema?: Record<string, unknown>;
+  /** View and selection the user is looking at; passed to tools. */
+  viewContext?: ChatContext;
 };
 
 const truncate = (s: string, n = 20_000) => (s.length > n ? `${s.slice(0, n)}...[truncated]` : s);
@@ -122,7 +124,7 @@ export async function* runLoop(p: LoopParams): AsyncGenerator<ChatEvent, LoopEnd
     const visible = p.registry.visible(p.ctx, p.allow);
     // Large tool sets are exposed lazily: the core read tools plus whatever the model discovered.
     const lazy = visible.length > LAZY_THRESHOLD;
-    const core = new Set(['search_tools', 'search_records', 'get_record', 'list_objects', 'ask_question', 'list_skills', 'load_skill']);
+    const core = new Set(['search_tools', 'search_records', 'get_record', 'list_objects', 'read_view', 'suggest_filter', 'bulk_update_records', 'ask_question', 'list_skills', 'load_skill']);
     const offered = lazy ? visible.filter((t) => core.has(t.name) || loaded.has(t.name)) : visible;
 
     const messages = await p.transcript.messages();
@@ -146,7 +148,7 @@ export async function* runLoop(p: LoopParams): AsyncGenerator<ChatEvent, LoopEnd
     const pending: string[] = [];
     for (const call of response.toolCalls) {
       yield { type: 'tool_call', id: call.id, name: call.name, args: call.args };
-      const out = await p.registry.run(call.name, call.args, { ctx: p.ctx, threadId: p.threadId, runId: p.runId }, { skipApproval: p.skipApproval });
+      const out = await p.registry.run(call.name, call.args, { ctx: p.ctx, threadId: p.threadId, runId: p.runId, viewContext: p.viewContext }, { skipApproval: p.skipApproval });
       if (out.status === 'approval_required') {
         const id = randomUUID();
         await p.dbs.withTenantTx(p.ctx, (tx) =>

@@ -5,7 +5,7 @@ export type ChatItem =
   | { kind: 'user'; id: string; text: string }
   | { kind: 'assistant'; id: string; text: string; streaming: boolean }
   | { kind: 'tool'; id: string; callId: string; name: string; args: Record<string, unknown>; state: ToolState; result?: string; approvalId?: string; summary?: string; toolKind?: string }
-  | { kind: 'error'; id: string; message: string };
+  | { kind: 'error'; id: string; message: string; code?: string };
 
 export type ServerEvent =
   | { type: 'text'; delta: string }
@@ -13,7 +13,7 @@ export type ServerEvent =
   | { type: 'tool_result'; id: string; name: string; state: 'done' | 'error' | 'rejected'; content: string }
   | { type: 'approval_required'; approvalId: string; tool: string; kind: string; summary: string; args: Record<string, unknown> }
   | { type: 'done' }
-  | { type: 'error'; message: string }
+  | { type: 'error'; message: string; code?: string }
   | { type: 'end' };
 
 let seq = 0;
@@ -40,7 +40,7 @@ export function applyEvent(items: ChatItem[], e: ServerEvent): ChatItem[] {
     case 'tool_result':
       return items.map((it) => (it.kind === 'tool' && it.callId === e.id ? { ...it, state: e.state, result: e.content } : it));
     case 'error':
-      return [...closeStream(items), { kind: 'error', id: nid(), message: e.message }];
+      return [...closeStream(items), { kind: 'error', id: nid(), message: e.message, code: e.code }];
     case 'done':
     case 'end':
       return closeStream(items);
