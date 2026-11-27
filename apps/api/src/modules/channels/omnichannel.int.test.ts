@@ -25,6 +25,7 @@ import { ConversationsService } from '../inbox/conversations.service';
 import { FilesService } from '../files/files.service';
 import { UssdService } from '../ussd/ussd.service';
 
+const startedAt = new Date().toISOString();
 let app: NestExpressApplication;
 let t: TestTenant;
 let A: ReturnType<typeof api>;
@@ -77,7 +78,11 @@ beforeAll(async () => {
   tick = app.get(InboxTickService);
   sys = systemContext(t.tenantId);
 });
-afterAll(async () => { await app?.close(); });
+afterAll(async () => {
+  // These tests emit thousands of outbox events; other suites drain the shared outbox inline, so mark ours handled.
+  await dbs.ownerDb.execute(sql`update outbox_event set dispatched_at = now() where dispatched_at is null and created_at >= ${startedAt}::timestamptz`);
+  await app?.close();
+});
 
 describe('channel accounts', () => {
   it('creates an account, returns the webhook URL and never returns credentials', async () => {
