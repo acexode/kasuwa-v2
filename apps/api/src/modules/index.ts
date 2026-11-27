@@ -15,6 +15,7 @@ import { DataModelModule } from './metadata-advanced/data-model.module';
 import { SalesModule } from './sales/sales.module';
 import { SecurityModule } from './security/security.module';
 import { UsageModule } from './usage/usage.module';
+import { WorkspaceAdminModule } from './workspace-admin/workspace-admin.module';
 import { ViewsModule } from './views/views.module';
 import { ContactCentreModule } from './telephony/contact-centre.module';
 import { EmailModule } from './messaging/s6.module';
@@ -36,6 +37,7 @@ import { OmnichannelModule } from './channels/omnichannel.module';
  */
 export const FEATURE_MODULES: Type<unknown>[] = [
   UsageModule, // S7 (global: UsageService)
+  WorkspaceAdminModule, // W5-D
   AuditModule, // S7 (global: AuditService)
   SecurityModule, // S1: identity, security, permissions, workspace
   DataModelModule, // S3: formulas, validation, dedup, search, GraphQL, metadata-advanced
