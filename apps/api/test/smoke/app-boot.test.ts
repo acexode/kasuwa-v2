@@ -25,6 +25,7 @@ const PROBES: Record<string, string> = {
   AiModule: '/ai/models',
   McpModule: '/mcp/api-keys',
   AppsModule: '/apps/installed',
+  ServiceDeskModule: '/business-hours/calendars',
 };
 
 let app: NestExpressApplication;

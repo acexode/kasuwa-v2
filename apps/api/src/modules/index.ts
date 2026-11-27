@@ -5,6 +5,7 @@ import { AuditModule } from './audit/audit.module';
 import { S4Module } from './common/s4.module';
 import { DashboardsModule } from './dashboards/dashboards.module';
 import { ImportExportModule } from './import-export/import-export.module';
+import { ServiceDeskModule } from './service/service.module';
 import { McpModule } from './mcp/mcp.module';
 import { DataModelModule } from './metadata-advanced/data-model.module';
 import { SecurityModule } from './security/security.module';
@@ -31,4 +32,5 @@ export const FEATURE_MODULES: Type<unknown>[] = [
   AiModule, // S7
   McpModule, // S7
   AppsModule, // S8
+  ServiceDeskModule, // W4-3: tickets, SLAs, business hours, knowledge base, surveys
 ];
