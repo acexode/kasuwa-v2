@@ -118,7 +118,10 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
     setItems(fromStored(r.data, r.pendingApprovals));
   }, []);
 
+  // A thread this view just created has nothing to load; loading would wipe the message being sent.
+  const createdHere = useRef<string | null>(null);
   useEffect(() => {
+    if (threadId && threadId === createdHere.current) return;
     if (threadId) void load(threadId).catch((e) => notify.error(e));
     else setItems([]);
   }, [threadId, load]);
@@ -153,6 +156,7 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
       if (!id) {
         const r = await api.post<ItemResponse<{ id: string }>>('/ai/threads', { recordRef: record ? { object: record.object, id: record.id } : undefined });
         id = r.data.id;
+        createdHere.current = id;
         setThreadId(id);
       }
     } catch (e) {

@@ -227,7 +227,7 @@ describe('RecordPage header integrations', () => {
     const bars = await screen.findByTestId('blueprint-bars');
     expect(await within(bars).findByRole('button', { name: 'Silver' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Summarise' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Ask AI' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ask AI (G then A)' })).toBeInTheDocument();
   });
 
   it('renders no blueprint bar when the object has none', async () => {
