@@ -8,6 +8,7 @@ import {
 import { row, rows, toIso, Tx } from '../db/db.service';
 import { badRequest, conflict, forbidden, notFound, preconditionFailed, zodErrors, type FieldError } from '../http/problem';
 import { OutboxService } from '../events/outbox.service';
+import { RecordLinksService } from './record-links.service';
 import { MetadataService } from '../metadata/metadata.service';
 import { fieldColumn, jsonColumnOf, type FieldMeta, type ObjectMeta } from '../metadata/metadata.types';
 import { READONLY_SYSTEM_FIELDS } from '../metadata/standard-objects';
@@ -72,6 +73,7 @@ export class RecordsService {
     private readonly permissions: PermissionService,
     private readonly outbox: OutboxService,
     private readonly hooks: RecordWriteHookRegistry,
+    private readonly links: RecordLinksService,
     @Optional() @Inject(FORMULA_PORT) formulaPort?: FormulaPort,
     @Optional() private readonly fieldCrypto?: FieldEncryptionService,
   ) {
@@ -610,6 +612,7 @@ export class RecordsService {
     await this.hooks.run({ ctx, object, op: 'delete', id, before: rec, patch: {}, system: {}, tx });
     await tx.execute(sql`delete from ${sql.identifier(obj.tableName)} as r ${this.where([...this.scope(obj, true), sql`r.id = ${id}`])}`);
     if (this.encryptedFields(obj).length) await this.fieldCrypto!.clearRecord(tx, ctx.tenantId, obj.apiName, id);
+    await this.links.cleanupDestroyed(tx, ctx, obj.apiName, [id]);
     await this.outbox.emit(tx, ctx, { type: 'record.destroyed', object, recordId: id, payload: { record: rec, programmeId: (rec.programmeId as string | null) ?? null } }, actorValue(ctx).name);
   }
 

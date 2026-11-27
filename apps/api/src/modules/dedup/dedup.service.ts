@@ -259,6 +259,24 @@ export class DedupService {
     bump('timeline_activity', r.rowCount);
     r = await tx.execute(sql`update timeline_activity set linked_id = ${survivor}::uuid where linked_object = ${o.apiName} and linked_id = any(${m}::uuid[])`);
     bump('timeline_activity.linked', r.rowCount);
+    // Emails and meetings: composite keys, so copy to the survivor (skipping ones it already has), then drop the old rows.
+    for (const [tbl, fk] of [['message_record_link', 'message_id'], ['calendar_event_record_link', 'event_id']] as const) {
+      const moved = await tx.execute(sql`insert into ${sql.raw(tbl)} (tenant_id, ${sql.raw(fk)}, object, record_id)
+        select tenant_id, ${sql.raw(fk)}, object, ${survivor}::uuid from ${sql.raw(tbl)} where object = ${o.apiName} and record_id = any(${m}::uuid[])
+        on conflict do nothing`);
+      await tx.execute(sql`delete from ${sql.raw(tbl)} where object = ${o.apiName} and record_id = any(${m}::uuid[])`);
+      bump(tbl, moved.rowCount);
+    }
+    // Comments, library links, check-ins and e-sign envelopes use target_object/target_id like attachments do.
+    await tx.execute(sql`insert into library_item_link (tenant_id, programme_id, item_id, target_object, target_id)
+      select tenant_id, programme_id, item_id, target_object, ${survivor}::uuid from library_item_link where target_object = ${o.apiName} and target_id = any(${m}::uuid[])
+      on conflict do nothing`);
+    r = await tx.execute(sql`delete from library_item_link where target_object = ${o.apiName} and target_id = any(${m}::uuid[])`);
+    bump('library_item_link', r.rowCount);
+    for (const tbl of ['record_comment', 'check_in', 'esign_envelope']) {
+      r = await tx.execute(sql`update ${sql.raw(tbl)} set target_id = ${survivor}::uuid where target_object = ${o.apiName} and target_id = any(${m}::uuid[])`);
+      bump(tbl, r.rowCount);
+    }
     return counts;
   }
 }

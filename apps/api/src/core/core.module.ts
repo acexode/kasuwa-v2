@@ -26,6 +26,7 @@ import { RecordsController } from './records/records.controller';
 import { DefaultFormulaPort, FORMULA_PORT } from './records/formula-port';
 import { RecordWriteHookRegistry } from './records/write-hooks';
 import { RecordsService } from './records/records.service';
+import { RecordLinksService } from './records/record-links.service';
 import { RedisModule } from './redis/redis.module';
 import { ProvisioningService } from './tenancy/provisioning.service';
 import { TenancyController } from './tenancy/tenancy.controller';
@@ -35,7 +36,7 @@ const providers = [
   { provide: APP_CONFIG, useFactory: loadConfig },
   DbService, EncryptionService, FieldEncryptionService, JwtKeysService,
   AuthStrategyRegistry, BearerJwtStrategy, AuthService, JwtAuthGuard, TenantGuard, ThrottleGuard,
-  MetadataService, PermissionService, RecordsService, RecordWriteHookRegistry, ProvisioningService,
+  MetadataService, PermissionService, RecordsService, RecordLinksService, RecordWriteHookRegistry, ProvisioningService,
   OutboxService, EventRegistry, OutboxDispatcher, WorkerRegistry, WorkersService, RealtimePublisher, RealtimeHub,
   TimelineService, MaintenanceService, IdempotencyInterceptor,
   { provide: FORMULA_PORT, useClass: DefaultFormulaPort },
