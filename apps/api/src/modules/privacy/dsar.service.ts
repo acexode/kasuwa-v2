@@ -12,6 +12,7 @@ import { buildAnonymisePatch } from '../compliance/anonymise';
 import { CertificateService } from '../compliance/certificate.service';
 import { LegalHoldService } from '../compliance/legal-hold.service';
 import { ConsentService } from '../consent/consent.service';
+import { hashContactPoint, sqlTexts, sqlUuids } from '../consent/subjects';
 import { FilesService } from '../files/files.service';
 import { clockState, dsarDueAt } from './dsar-clock';
 
@@ -132,7 +133,8 @@ export class DsarService {
     const idx = await this.metadata.index(ctx.tenantId, tx);
     const sections: Record<string, unknown> = { person };
 
-    sections.consent = { ledger: await this.consent.ledger(tx, personId), preferences: await this.consent.preferences(tx, personId) };
+    // Permission to communicate (own rows, the rows of their leads, rows on their email and phone) and the lawful basis to process.
+    sections.consent = { ledger: await this.consent.ledger(tx, personId), preferences: await this.consent.preferences(tx, personId), processingBasis: await this.consent.processing(tx, personId) };
 
     const byIds = async (object: string, ids: string[]): Promise<RecordData[]> => {
       const out: RecordData[] = [];
@@ -311,11 +313,24 @@ export class DsarService {
       }
 
       // Consent ledger: keep the facts (purpose, status, timestamps), drop the evidence that identifies the person.
-      const cr = await rows<{ id: string }>(tx, sql`select id from consent_record where person_id = ${personId}`);
+      // The contact's leads and contact points are covered too. A contact point keeps only its salted hash, so an opt-out on it still holds.
+      const scope = await this.consent.scopeOf(tx, personId);
+      const rawPoints = scope.points.filter((p) => !p.startsWith('h:'));
+      const subjectConds = [sql`person_id = ${personId}`];
+      if (scope.leadIds.length) subjectConds.push(sql`(subject_type = 'lead' and subject_id in (${sqlUuids(scope.leadIds)}))`);
+      if (rawPoints.length) subjectConds.push(sql`contact_point in (${sqlTexts(rawPoints)})`);
+      const cr = await rows<{ id: string; contact_point: string | null }>(tx, sql`select id, contact_point from consent_record where ${sql.join(subjectConds, sql` or `)}`);
       for (const c of cr) {
         if (!(await guard('consentRecord', c.id))) continue;
-        await tx.execute(sql`update consent_record set ip_address = null, evidence = null, source = null where id = ${c.id}`);
+        const keep = c.contact_point && !c.contact_point.startsWith('h:') ? hashContactPoint(ctx.tenantId, c.contact_point) : c.contact_point;
+        await tx.execute(sql`update consent_record set ip_address = null, evidence = null, source = null, contact_point = ${keep} where id = ${c.id}`);
         bump('consentRecord');
+      }
+      const pb = await rows<{ id: string; person_id: string | null }>(tx, sql`select id, person_id from processing_basis where person_id = ${personId}${scope.leadIds.length ? sql` or lead_id in (${sqlUuids(scope.leadIds)})` : sql``}`);
+      for (const b of pb) {
+        if (b.person_id) await tx.execute(sql`delete from processing_basis where id = ${b.id}`);
+        else await tx.execute(sql`update processing_basis set evidence = null, source = null where id = ${b.id}`);
+        bump('processingBasis');
       }
       await tx.execute(sql`delete from communication_preference where person_id = ${personId}`);
 

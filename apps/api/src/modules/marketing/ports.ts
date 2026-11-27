@@ -21,7 +21,14 @@ export type ConsentPort = {
   readonly configured: boolean;
   canContact(tx: Tx, tenantId: string, q: { personId: string; channel: MarketingChannel; purpose: 'marketing' | 'sales' | 'service'; at?: Date }): Promise<ConsentDecision>;
   /** Writes a consent-ledger entry (form checkbox) or an opt-out (STOP keyword). */
-  record(tx: Tx, tenantId: string, e: { personId: string; channel: MarketingChannel; purpose: string; granted: boolean; source: string; evidence?: Record<string, unknown> }): Promise<void>;
+  record(tx: Tx, tenantId: string, e: { personId: string; channel: MarketingChannel; purpose: string; granted: boolean; source: string; textVersion?: string; evidence?: Record<string, unknown> }): Promise<void>;
+  /**
+   * Same, for a subject that is not (yet) a contact: a lead (with the address the consent was given for) or a bare address
+   * (email or phone), which then governs every record that uses it. Optional: the fallback stores nothing.
+   */
+  recordFor?(tx: Tx, tenantId: string, e: { leadId?: string; address?: string; channel: MarketingChannel; purpose: string; granted: boolean; source: string; textVersion?: string; evidence?: Record<string, unknown> }): Promise<void>;
+  /** Stores the lawful basis for processing (the form's notice), apart from any communication consent. Optional: the fallback stores nothing. */
+  recordProcessingBasis?(tx: Tx, tenantId: string, e: { personId?: string; leadId?: string; lawfulBasis: string; noticeVersion?: string; noticeText?: string; source: string; evidence?: Record<string, unknown> }): Promise<void>;
 };
 
 /** Deny everything: a contact whose consent cannot be verified must not receive marketing. */
@@ -59,7 +66,7 @@ export type LeadInput = {
 };
 export type LeadResult = { personId: string | null; leadId?: string | null; created: boolean };
 export type LeadPort = {
-  captureLead(ctx: RequestContext, input: LeadInput, source: { kind: 'form' | 'event' | 'api'; id?: string; name?: string; target?: 'lead' | 'contact' }): Promise<LeadResult>;
+  captureLead(ctx: RequestContext, input: LeadInput, source: { kind: 'form' | 'event' | 'api'; id?: string; name?: string; target?: 'lead' | 'contact'; /** Contact target: also match an existing contact on its phone number (audience lead_and_contact). */ matchPhone?: boolean }): Promise<LeadResult>;
 };
 
 // ---- SCORING_PORT (W4-7) ----------------------------------------------------------------------------------

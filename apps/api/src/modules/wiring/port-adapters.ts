@@ -55,9 +55,22 @@ export class MarketingConsentAdapter implements MarketingConsentPort {
     const channel = asConsentChannel(e.channel);
     if (!channel) return;
     const ctx = systemContext(tenantId);
-    const input = { personId: e.personId, channel, purpose: e.purpose, source: e.source, evidence: e.evidence };
+    const input = { personId: e.personId, channel, purpose: e.purpose, source: e.source, textVersion: e.textVersion, evidence: e.evidence };
     if (e.granted) await this.consent.grant(ctx, tx, input);
     else await this.consent.withdraw(ctx, tx, input);
+  }
+
+  async recordFor(tx: Tx, tenantId: string, e: Parameters<NonNullable<MarketingConsentPort['recordFor']>>[2]): Promise<void> {
+    const channel = asConsentChannel(e.channel);
+    const subject = e.leadId ? { leadId: e.leadId, contactPoint: e.address } : e.address ? { contactPoint: e.address } : null;
+    if (!channel || !subject) return;
+    const input = { ...subject, channel, purpose: e.purpose, source: e.source, textVersion: e.textVersion, evidence: e.evidence };
+    if (e.granted) await this.consent.grant(systemContext(tenantId), tx, input);
+    else await this.consent.withdraw(systemContext(tenantId), tx, input);
+  }
+
+  async recordProcessingBasis(tx: Tx, tenantId: string, e: NonNullable<Parameters<NonNullable<MarketingConsentPort['recordProcessingBasis']>>[2]>): Promise<void> {
+    await this.consent.recordProcessingBasis(systemContext(tenantId), tx, e);
   }
 }
 

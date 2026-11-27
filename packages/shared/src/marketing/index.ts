@@ -126,8 +126,24 @@ export const FormField = z.object({
 });
 export type FormField = z.infer<typeof FormField>;
 
+/** Who a form submission creates (Dynamics-style audience). Forms that never set it follow their `target`: contact forms create a contact, the rest a lead. */
+export const FORM_AUDIENCES = ['lead', 'contact', 'lead_and_contact'] as const;
+export type FormAudience = (typeof FORM_AUDIENCES)[number];
+export const LAWFUL_BASES = ['CONSENT', 'CONTRACT', 'LEGAL_OBLIGATION', 'VITAL_INTERESTS', 'PUBLIC_TASK', 'LEGITIMATE_INTEREST'] as const;
+export type LawfulBasis = (typeof LAWFUL_BASES)[number];
+
+/** The notice shown on the form. It is the lawful basis for PROCESSING the data; permission to communicate comes only from consent checkboxes. */
+export const FormPrivacyNotice = z.object({
+  lawfulBasis: z.enum(LAWFUL_BASES),
+  version: z.string().max(100).optional(),
+  text: z.string().max(4000).optional(),
+});
+export type FormPrivacyNotice = z.infer<typeof FormPrivacyNotice>;
+
 export const FormSettings = z.object({
   successMessage: z.string().default('Thank you!'),
+  audience: z.enum(FORM_AUDIENCES).optional(),
+  privacyNotice: FormPrivacyNotice.optional(),
   redirectUrl: z.string().url().optional(),
   /** Registration forms: the marketing event the submission registers for. */
   eventId: z.string().uuid().optional(),

@@ -31,6 +31,12 @@ const GrantBody = z.object({
   expiresAt: z.string().datetime().nullable().optional(),
 });
 const WithdrawBody = GrantBody.pick({ purpose: true, channel: true, source: true, textVersion: true, evidence: true });
+const LAWFUL = z.enum(['CONSENT', 'CONTRACT', 'LEGAL_OBLIGATION', 'VITAL_INTERESTS', 'PUBLIC_TASK', 'LEGITIMATE_INTEREST']);
+const ProcessingBody = z.object({
+  lawfulBasis: LAWFUL, purpose: z.string().max(100).optional(), noticeVersion: z.string().max(100).optional(), noticeText: z.string().max(4000).optional(), source: z.string().max(200).optional(),
+});
+const PointGrant = GrantBody.extend({ address: z.string().min(3).max(320) });
+const PointWithdraw = WithdrawBody.extend({ address: z.string().min(3).max(320) });
 const CheckBody = z.object({ personId: Uuid, channel: Channel, purpose: z.enum(CONSENT_PURPOSES), address: z.string().optional() });
 const DndAdd = z.object({ numbers: z.array(z.string().min(3)).min(1).max(5000), source: z.enum(['TENANT', 'NCC', 'CUSTOMER_REQUEST']).default('TENANT'), reason: z.string().max(500).optional() });
 const DndImport = z.object({ csv: z.string().min(1), source: z.enum(['TENANT', 'NCC', 'CUSTOMER_REQUEST']).default('NCC') });
@@ -75,9 +81,87 @@ export class ConsentController {
         await this.permissions.assertObject(ctx, 'person', 'read', tx);
         await this.permissions.assertObject(ctx, 'consentRecord', 'read', tx);
         await this.assertPerson(tx, personId);
-        return { standing: await this.consent.standing(tx, personId), ledger: await this.consent.ledger(tx, personId), preferences: await this.consent.preferences(tx, personId) };
+        // Both bases side by side: permission to communicate (ledger, per channel and purpose) and the lawful basis to process.
+        const ledger = await this.consent.ledger(tx, personId);
+        return { standing: this.consent.standingOf(ledger), ledger, preferences: await this.consent.preferences(tx, personId), processing: await this.consent.processing(tx, personId) };
       }),
     };
+  }
+
+  @Post('people/:personId/processing')
+  @ApiOperation({ summary: 'Record the lawful basis for processing the data of a contact (separate from permission to communicate)' })
+  async setProcessing(@Ctx() ctx: RequestContext, @Param('personId', ParseUUIDPipe) personId: string, @Body() body: unknown) {
+    const b = parse(ProcessingBody, body);
+    return { data: await this.dbs.withTenantTx(ctx, async (tx) => { await this.permissions.assertObject(ctx, 'person', 'update', tx); await this.assertPerson(tx, personId); return this.consent.recordProcessingBasis(ctx, tx, { personId, ...b }); }) };
+  }
+
+  // ---- leads and contact points ------------------------------------------------
+
+  private async assertLead(tx: Tx, leadId: string): Promise<void> {
+    if (!(await row(tx, sql`select 1 from lead where id = ${leadId} and deleted_at is null`))) throw notFound('Lead not found');
+  }
+
+  @Get('leads/:leadId')
+  @ApiOperation({ summary: 'Consent ledger, standing and processing basis recorded against a lead (and its contact points)' })
+  async lead(@Ctx() ctx: RequestContext, @Param('leadId', ParseUUIDPipe) leadId: string) {
+    return {
+      data: await this.dbs.withTenantTx(ctx, async (tx) => {
+        await this.permissions.assertObject(ctx, 'lead', 'read', tx);
+        await this.permissions.assertObject(ctx, 'consentRecord', 'read', tx);
+        await this.assertLead(tx, leadId);
+        const ledger = await this.consent.leadLedger(tx, leadId);
+        return { standing: this.consent.standingOf(ledger), ledger, processing: await this.consent.leadProcessing(tx, leadId) };
+      }),
+    };
+  }
+
+  @Post('leads/:leadId/grant')
+  @ApiOperation({ summary: 'Record a consent grant against a lead' })
+  async leadGrant(@Ctx() ctx: RequestContext, @Param('leadId', ParseUUIDPipe) leadId: string, @Body() body: unknown, @Req() req: Request) {
+    const b = parse(GrantBody.extend({ address: z.string().max(320).optional() }), body);
+    const { address, ...rest } = b;
+    return { data: await this.dbs.withTenantTx(ctx, async (tx) => { await this.permissions.assertObject(ctx, 'lead', 'update', tx); await this.assertLead(tx, leadId); return this.consent.grant(ctx, tx, { leadId, contactPoint: address, ...rest, ipAddress: req.ip }); }) };
+  }
+
+  @Post('leads/:leadId/withdraw')
+  @ApiOperation({ summary: 'Record a withdrawal of consent against a lead' })
+  async leadWithdraw(@Ctx() ctx: RequestContext, @Param('leadId', ParseUUIDPipe) leadId: string, @Body() body: unknown, @Req() req: Request) {
+    const b = parse(WithdrawBody.extend({ address: z.string().max(320).optional() }), body);
+    const { address, ...rest } = b;
+    return { data: await this.dbs.withTenantTx(ctx, async (tx) => { await this.permissions.assertObject(ctx, 'lead', 'update', tx); await this.assertLead(tx, leadId); return this.consent.withdraw(ctx, tx, { leadId, contactPoint: address, ...rest, ipAddress: req.ip }); }) };
+  }
+
+  @Post('leads/:leadId/processing')
+  @ApiOperation({ summary: 'Record the lawful basis for processing the data of a lead' })
+  async leadProcessing(@Ctx() ctx: RequestContext, @Param('leadId', ParseUUIDPipe) leadId: string, @Body() body: unknown) {
+    const b = parse(ProcessingBody, body);
+    return { data: await this.dbs.withTenantTx(ctx, async (tx) => { await this.permissions.assertObject(ctx, 'lead', 'update', tx); await this.assertLead(tx, leadId); return this.consent.recordProcessingBasis(ctx, tx, { leadId, ...b }); }) };
+  }
+
+  @Get('contact-points')
+  @ApiOperation({ summary: 'Consent rows recorded on one email address or phone number, whoever uses it' })
+  async contactPoint(@Ctx() ctx: RequestContext, @Query('address') address: string) {
+    return {
+      data: await this.dbs.withTenantTx(ctx, async (tx) => {
+        await this.permissions.assertObject(ctx, 'consentRecord', 'read', tx);
+        const r = await this.consent.contactPointLedger(tx, address ?? '');
+        return { ...r, standing: this.consent.standingOf(r.ledger) };
+      }),
+    };
+  }
+
+  @Post('contact-points/grant')
+  @ApiOperation({ summary: 'Record a consent grant on an email address or phone number' })
+  async pointGrant(@Ctx() ctx: RequestContext, @Body() body: unknown, @Req() req: Request) {
+    const { address, ...b } = parse(PointGrant, body);
+    return { data: await this.dbs.withTenantTx(ctx, async (tx) => { await this.permissions.assertObject(ctx, 'consentRecord', 'create', tx); return this.consent.grant(ctx, tx, { contactPoint: address, ...b, ipAddress: req.ip }); }) };
+  }
+
+  @Post('contact-points/withdraw')
+  @ApiOperation({ summary: 'Record an opt-out on an email address or phone number: it applies to every record that uses it' })
+  async pointWithdraw(@Ctx() ctx: RequestContext, @Body() body: unknown, @Req() req: Request) {
+    const { address, ...b } = parse(PointWithdraw, body);
+    return { data: await this.dbs.withTenantTx(ctx, async (tx) => { await this.permissions.assertObject(ctx, 'consentRecord', 'create', tx); return this.consent.withdraw(ctx, tx, { contactPoint: address, ...b, ipAddress: req.ip }); }) };
   }
 
   @Post('people/:personId/grant')

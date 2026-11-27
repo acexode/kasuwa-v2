@@ -20,7 +20,11 @@ export function registerComplianceObjects(): void {
     ...common, apiName: 'consentRecord', labelSingular: 'Consent record', labelPlural: 'Consent records', tableName: 'consent_record', labelIdentifierField: 'purpose',
     description: 'Consent ledger: one row per grant or withdrawal, with evidence.',
     fields: [
-      { apiName: 'personId', label: 'Person', type: 'RELATION', isNullable: false, relation: { kind: 'MANY_TO_ONE', targetObject: 'person' } },
+      { apiName: 'personId', label: 'Person', type: 'RELATION', relation: { kind: 'MANY_TO_ONE', targetObject: 'person' } },
+      { apiName: 'subjectType', label: 'Subject type', type: 'SELECT', isNullable: false, defaultValue: 'person', options: opts('person', 'lead', 'contact_point') },
+      { apiName: 'subjectId', label: 'Subject (lead)', type: 'UUID' },
+      { apiName: 'contactPoint', label: 'Contact point', type: 'TEXT' },
+      { apiName: 'carriedFrom', label: 'Carried from', type: 'UUID' },
       { apiName: 'purpose', label: 'Purpose', type: 'TEXT', isNullable: false, defaultValue: 'marketing' },
       { apiName: 'channel', label: 'Channel', type: 'SELECT', isNullable: false, defaultValue: 'ALL', options: opts('ALL', 'EMAIL', 'SMS', 'WHATSAPP', 'VOICE', 'PUSH') },
       { apiName: 'lawfulBasis', label: 'Lawful basis', type: 'SELECT', isNullable: false, defaultValue: 'CONSENT', options: opts(...LAWFUL_BASES) },
