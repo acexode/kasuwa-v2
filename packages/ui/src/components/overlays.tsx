@@ -1,0 +1,259 @@
+import * as RAlert from '@radix-ui/react-alert-dialog';
+import * as RDialog from '@radix-ui/react-dialog';
+import * as RMenu from '@radix-ui/react-dropdown-menu';
+import * as RPopover from '@radix-ui/react-popover';
+import * as RTooltip from '@radix-ui/react-tooltip';
+import { ChevronRight, X } from 'lucide-react';
+import { type ReactNode } from 'react';
+import { cn } from '../lib/cn';
+import { Button, IconButton, type ButtonVariant } from './actions';
+
+const panel = 'rounded-lg border border-border bg-surface shadow-md animate-[k-pop-in_.12s_ease-out]';
+
+/* ---------- Tooltip ---------- */
+export const TooltipProvider = ({ children }: { children: ReactNode }) => (
+  <RTooltip.Provider delayDuration={400}>{children}</RTooltip.Provider>
+);
+
+export type TooltipProps = { content: ReactNode; children: ReactNode; side?: 'top' | 'right' | 'bottom' | 'left' };
+
+/** Wraps a single focusable child. Must be inside TooltipProvider (the app shell provides it). */
+export function Tooltip({ content, children, side = 'top' }: TooltipProps) {
+  return (
+    <RTooltip.Root>
+      <RTooltip.Trigger asChild>{children}</RTooltip.Trigger>
+      <RTooltip.Portal>
+        <RTooltip.Content side={side} sideOffset={6} className="z-tooltip rounded bg-fg px-2 py-1 text-sm text-bg shadow-md">
+          {content}
+        </RTooltip.Content>
+      </RTooltip.Portal>
+    </RTooltip.Root>
+  );
+}
+
+/* ---------- Popover ---------- */
+export type PopoverProps = {
+  trigger: ReactNode;
+  children: ReactNode;
+  open?: boolean;
+  onOpenChange?: (o: boolean) => void;
+  align?: 'start' | 'center' | 'end';
+  className?: string;
+};
+
+export function Popover({ trigger, children, open, onOpenChange, align = 'start', className }: PopoverProps) {
+  return (
+    <RPopover.Root open={open} onOpenChange={onOpenChange}>
+      <RPopover.Trigger asChild>{trigger}</RPopover.Trigger>
+      <RPopover.Portal>
+        <RPopover.Content align={align} sideOffset={4} className={cn('z-popover p-2', panel, className)}>
+          {children}
+        </RPopover.Content>
+      </RPopover.Portal>
+    </RPopover.Root>
+  );
+}
+
+/* ---------- DropdownMenu (nested) ---------- */
+export type MenuItem =
+  | { type: 'separator' }
+  | { type: 'label'; label: string }
+  | {
+      type?: 'item';
+      label: string;
+      icon?: ReactNode;
+      shortcut?: string;
+      danger?: boolean;
+      disabled?: boolean;
+      onSelect?: () => void;
+      /** Presence of children renders a submenu. */
+      children?: MenuItem[];
+    };
+
+const itemCls =
+  'flex h-7 cursor-default items-center gap-2 rounded px-2 text-base outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-surface-active';
+
+function renderItems(items: MenuItem[]): ReactNode {
+  return items.map((it, i) => {
+    if (it.type === 'separator') return <RMenu.Separator key={i} className="my-1 h-px bg-border" />;
+    if (it.type === 'label')
+      return (
+        <RMenu.Label key={i} className="px-2 py-1 text-xs font-medium text-fg-subtle uppercase">
+          {it.label}
+        </RMenu.Label>
+      );
+    const inner = (
+      <>
+        {it.icon}
+        <span className="flex-1 truncate">{it.label}</span>
+        {it.shortcut && <span className="text-xs text-fg-subtle">{it.shortcut}</span>}
+      </>
+    );
+    if (it.children)
+      return (
+        <RMenu.Sub key={i}>
+          <RMenu.SubTrigger className={cn(itemCls, 'data-[state=open]:bg-surface-active')} disabled={it.disabled}>
+            {it.icon}
+            <span className="flex-1 truncate">{it.label}</span>
+            <ChevronRight size={14} className="text-fg-subtle" />
+          </RMenu.SubTrigger>
+          <RMenu.Portal>
+            <RMenu.SubContent sideOffset={4} className={cn('z-popover min-w-40 p-1', panel)}>
+              {renderItems(it.children)}
+            </RMenu.SubContent>
+          </RMenu.Portal>
+        </RMenu.Sub>
+      );
+    return (
+      <RMenu.Item key={i} className={cn(itemCls, it.danger && 'text-danger')} disabled={it.disabled} onSelect={() => it.onSelect?.()}>
+        {inner}
+      </RMenu.Item>
+    );
+  });
+}
+
+export type DropdownMenuProps = { trigger: ReactNode; items: MenuItem[]; align?: 'start' | 'center' | 'end'; className?: string };
+
+export function DropdownMenu({ trigger, items, align = 'start', className }: DropdownMenuProps) {
+  return (
+    <RMenu.Root>
+      <RMenu.Trigger asChild>{trigger}</RMenu.Trigger>
+      <RMenu.Portal>
+        <RMenu.Content align={align} sideOffset={4} className={cn('z-popover min-w-44 p-1', panel, className)}>
+          {renderItems(items)}
+        </RMenu.Content>
+      </RMenu.Portal>
+    </RMenu.Root>
+  );
+}
+
+/* ---------- Dialog ---------- */
+const overlayCls = 'fixed inset-0 z-overlay bg-overlay animate-[k-fade-in_.12s_ease-out]';
+const sizeCls = { sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-2xl' };
+
+export type DialogProps = {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  title: string;
+  description?: string;
+  children?: ReactNode;
+  footer?: ReactNode;
+  size?: keyof typeof sizeCls;
+  /** Close button label (translate it). */
+  closeLabel?: string;
+};
+
+export function Dialog({ open, onOpenChange, title, description, children, footer, size = 'md', closeLabel = 'Close' }: DialogProps) {
+  return (
+    <RDialog.Root open={open} onOpenChange={onOpenChange}>
+      <RDialog.Portal>
+        <RDialog.Overlay className={overlayCls} />
+        <RDialog.Content
+          {...(description ? {} : { 'aria-describedby': undefined })}
+          className={cn('fixed top-[15vh] left-1/2 z-dialog w-[calc(100%-2rem)] -translate-x-1/2 p-4', sizeCls[size], panel)}
+        >
+          <div className="mb-3 flex items-start justify-between gap-2">
+            <div>
+              <RDialog.Title className="text-md font-semibold">{title}</RDialog.Title>
+              {description ? (
+                <RDialog.Description className="mt-0.5 text-base text-fg-muted">{description}</RDialog.Description>
+              ) : null}
+            </div>
+            <RDialog.Close asChild>
+              <IconButton label={closeLabel} size="sm" icon={<X size={14} />} />
+            </RDialog.Close>
+          </div>
+          {children}
+          {footer ? <div className="mt-4 flex justify-end gap-2">{footer}</div> : null}
+        </RDialog.Content>
+      </RDialog.Portal>
+    </RDialog.Root>
+  );
+}
+
+/* ---------- AlertDialog ---------- */
+export type AlertDialogProps = {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  title: string;
+  description?: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  confirmVariant?: ButtonVariant;
+  onConfirm: () => void;
+};
+
+export function AlertDialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
+  confirmVariant = 'primary',
+  onConfirm,
+}: AlertDialogProps) {
+  return (
+    <RAlert.Root open={open} onOpenChange={onOpenChange}>
+      <RAlert.Portal>
+        <RAlert.Overlay className={overlayCls} />
+        <RAlert.Content className={cn('fixed top-[20vh] left-1/2 z-dialog w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 p-4', panel)}>
+          <RAlert.Title className="text-md font-semibold">{title}</RAlert.Title>
+          <RAlert.Description className="mt-1 text-base text-fg-muted">{description ?? ''}</RAlert.Description>
+          <div className="mt-4 flex justify-end gap-2">
+            <RAlert.Cancel asChild>
+              <Button>{cancelLabel}</Button>
+            </RAlert.Cancel>
+            <RAlert.Action asChild>
+              <Button variant={confirmVariant} onClick={onConfirm}>
+                {confirmLabel}
+              </Button>
+            </RAlert.Action>
+          </div>
+        </RAlert.Content>
+      </RAlert.Portal>
+    </RAlert.Root>
+  );
+}
+
+/* ---------- Sheet / SidePanel ---------- */
+export type SheetProps = {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  title: string;
+  children: ReactNode;
+  side?: 'right' | 'left';
+  /** Extra header content (e.g. back / expand buttons). */
+  headerActions?: ReactNode;
+  className?: string;
+  modal?: boolean;
+  closeLabel?: string;
+};
+
+export function Sheet({ open, onOpenChange, title, children, side = 'right', headerActions, className, modal = true, closeLabel = 'Close' }: SheetProps) {
+  return (
+    <RDialog.Root open={open} onOpenChange={onOpenChange} modal={modal}>
+      <RDialog.Portal>
+        {modal && <RDialog.Overlay className={overlayCls} />}
+        <RDialog.Content
+          aria-describedby={undefined}
+          onInteractOutside={modal ? undefined : (e) => e.preventDefault()}
+          className={cn(
+            'fixed inset-y-0 z-dialog flex w-full max-w-lg flex-col border-border bg-surface shadow-lg animate-[k-slide-in-right_.16s_ease-out]',
+            side === 'right' ? 'right-0 border-l' : 'left-0 border-r',
+            className,
+          )}
+        >
+          <div className="flex h-10 shrink-0 items-center gap-1 border-b border-border px-3">
+            <RDialog.Title className="flex-1 truncate text-md font-semibold">{title}</RDialog.Title>
+            {headerActions}
+            <RDialog.Close asChild>
+              <IconButton label={closeLabel} size="sm" icon={<X size={14} />} />
+            </RDialog.Close>
+          </div>
+          <div className="min-h-0 flex-1 overflow-auto">{children}</div>
+        </RDialog.Content>
+      </RDialog.Portal>
+    </RDialog.Root>
+  );
+}

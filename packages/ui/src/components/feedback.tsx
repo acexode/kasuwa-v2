@@ -1,0 +1,146 @@
+import * as RProgress from '@radix-ui/react-progress';
+import * as RToast from '@radix-ui/react-toast';
+import { AlertTriangle, CheckCircle2, Info, Loader2, OctagonAlert, X } from 'lucide-react';
+import { useSyncExternalStore, type HTMLAttributes, type ReactNode } from 'react';
+import { cn } from '../lib/cn';
+import { Button } from './actions';
+
+/* ---------- Toast (imperative) ---------- */
+export type ToastVariant = 'default' | 'success' | 'error' | 'warning';
+export type ToastInput = {
+  title: string;
+  description?: string;
+  variant?: ToastVariant;
+  action?: { label: string; onClick: () => void };
+  /** ms; default 5000, 0 = sticky. */
+  duration?: number;
+};
+type ToastItem = ToastInput & { id: number };
+
+let items: ToastItem[] = [];
+let nextId = 1;
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
+
+/** Show a toast from anywhere (no hook needed). Returns its id. */
+export function toast(t: ToastInput): number {
+  const id = nextId++;
+  items = [...items, { ...t, id }];
+  emit();
+  return id;
+}
+export function dismissToast(id: number) {
+  items = items.filter((i) => i.id !== id);
+  emit();
+}
+const subscribe = (l: () => void) => (listeners.add(l), () => void listeners.delete(l));
+
+const toastIcon = { default: Info, success: CheckCircle2, error: OctagonAlert, warning: AlertTriangle } as const;
+const toastColor = { default: 'text-info', success: 'text-success', error: 'text-danger', warning: 'text-warning' } as const;
+
+/** Mount once in the app shell. */
+export function Toaster({ dismissLabel = 'Dismiss' }: { dismissLabel?: string }) {
+  const list = useSyncExternalStore(subscribe, () => items, () => items);
+  return (
+    <RToast.Provider swipeDirection="right">
+      {list.map((t) => {
+        const variant = t.variant ?? 'default';
+        const I = toastIcon[variant];
+        return (
+          <RToast.Root
+            key={t.id}
+            duration={t.duration === 0 ? Infinity : (t.duration ?? 5000)}
+            onOpenChange={(o) => !o && dismissToast(t.id)}
+            type={variant === 'error' ? 'foreground' : 'background'}
+            className="flex w-full items-start gap-2 rounded-lg border border-border bg-surface p-3 shadow-md animate-[k-pop-in_.12s_ease-out]"
+          >
+            <I size={16} className={cn('mt-0.5 shrink-0', toastColor[variant])} aria-hidden />
+            <div className="min-w-0 flex-1">
+              <RToast.Title className="text-base font-medium">{t.title}</RToast.Title>
+              {t.description && <RToast.Description className="text-base text-fg-muted">{t.description}</RToast.Description>}
+            </div>
+            {t.action && (
+              <RToast.Action altText={t.action.label} asChild>
+                <Button size="sm" onClick={t.action.onClick}>
+                  {t.action.label}
+                </Button>
+              </RToast.Action>
+            )}
+            <RToast.Close aria-label={dismissLabel} className="text-fg-subtle hover:text-fg">
+              <X size={14} />
+            </RToast.Close>
+          </RToast.Root>
+        );
+      })}
+      <RToast.Viewport className="fixed right-3 bottom-3 z-toast flex w-[calc(100%-1.5rem)] max-w-sm flex-col gap-2 outline-none max-md:bottom-16" />
+    </RToast.Provider>
+  );
+}
+
+/* ---------- Skeleton / Spinner ---------- */
+export function Skeleton({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        'h-4 animate-[k-shimmer_1.6s_linear_infinite] rounded bg-[linear-gradient(90deg,var(--k-bg-subtle)_25%,var(--k-surface-active)_50%,var(--k-bg-subtle)_75%)] bg-[length:200%_100%]',
+        className,
+      )}
+      {...rest}
+    />
+  );
+}
+
+/** Use only for in-button / inline waits; prefer Skeleton for page content. */
+export function Spinner({ size = 16, label = 'Loading' }: { size?: number; label?: string }) {
+  return <Loader2 size={size} role="status" aria-label={label} className="animate-spin text-fg-subtle" />;
+}
+
+/* ---------- EmptyState / Banner / ProgressBar ---------- */
+export type EmptyStateProps = { icon?: ReactNode; title: string; description?: string; action?: ReactNode; className?: string };
+
+export function EmptyState({ icon, title, description, action, className }: EmptyStateProps) {
+  return (
+    <div className={cn('flex flex-col items-center gap-2 px-6 py-12 text-center', className)}>
+      {icon && <div className="flex size-10 items-center justify-center rounded-full bg-primary-subtle text-primary">{icon}</div>}
+      <h3 className="text-md font-semibold">{title}</h3>
+      {description && <p className="max-w-sm text-base text-fg-muted">{description}</p>}
+      {action}
+    </div>
+  );
+}
+
+export type BannerTone = 'info' | 'success' | 'warning' | 'danger';
+const bannerCls: Record<BannerTone, string> = {
+  info: 'bg-info-subtle text-info',
+  success: 'bg-success-subtle text-success',
+  warning: 'bg-warning-subtle text-warning',
+  danger: 'bg-danger-subtle text-danger',
+};
+const bannerIcon = { info: Info, success: CheckCircle2, warning: AlertTriangle, danger: OctagonAlert } as const;
+
+export type BannerProps = { tone?: BannerTone; title?: string; children?: ReactNode; action?: ReactNode; className?: string };
+
+export function Banner({ tone = 'info', title, children, action, className }: BannerProps) {
+  const I = bannerIcon[tone];
+  return (
+    <div role={tone === 'danger' ? 'alert' : 'status'} className={cn('flex items-start gap-2 rounded-lg px-3 py-2 text-base', bannerCls[tone], className)}>
+      <I size={16} className="mt-0.5 shrink-0" aria-hidden />
+      <div className="min-w-0 flex-1 text-fg">
+        {title && <div className="font-medium">{title}</div>}
+        {children}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export type ProgressBarProps = { value: number; max?: number; label?: string; className?: string };
+
+export function ProgressBar({ value, max = 100, label, className }: ProgressBarProps) {
+  return (
+    <RProgress.Root value={value} max={max} aria-label={label} className={cn('h-1.5 w-full overflow-hidden rounded-full bg-surface-active', className)}>
+      <RProgress.Indicator className="h-full bg-primary transition-[width]" style={{ width: `${Math.min(100, (value / max) * 100)}%` }} />
+    </RProgress.Root>
+  );
+}
