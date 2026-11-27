@@ -22,6 +22,6 @@ import { MissedCallService } from './missed-call.service';
     AssignmentService, ConversionService, LeadCaptureService, MissedCallService, LeadHooks, LeadEvents, LeadWorkflowRegistrations,
     { provide: LEAD_PORT, useExisting: LeadCaptureService },
   ],
-  exports: [LEAD_PORT, AssignmentService, ConversionService, LeadCaptureService],
+  exports: [LEAD_PORT, AssignmentService, ConversionService, LeadCaptureService, MissedCallService],
 })
 export class LeadsModule {}

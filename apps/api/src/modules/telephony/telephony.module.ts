@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { S4Module } from '../common/s4.module';
 import { WorkflowsModule } from '../workflows/workflows.module';
 import { CallsService } from './calls.service';
@@ -22,6 +22,7 @@ import { WfmService } from './wfm.service';
  * W4-6 telephony: the `TelephonyProvider` SPI (dialler + fake drivers), the `call` object, screen-pop, click-to-call,
  * recordings and the signed event webhook. Provides `TELEPHONY_PORT`.
  */
+@Global()
 @Module({
   imports: [S4Module, WorkflowsModule],
   controllers: [TelephonyController, TelephonyWebhookController],

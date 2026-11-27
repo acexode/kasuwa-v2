@@ -8,11 +8,10 @@ import { defaultSsoVerifier, PORTAL_SSO_VERIFIER, PortalAuthService } from './po
 import { MAX_PORTAL_UPLOAD_BYTES, PortalCustomerService } from './portal-customer.service';
 import { PortalAdminController, PortalPublicController, PortalSelfController } from './portal.controller';
 import { defaultDnsResolver, DNS_TXT_RESOLVER, PortalService } from './portal.service';
-import { LogPortalMail, PORTAL_MAIL_PORT } from './ports';
 
 /**
  * W4-8 portal framework. Global so the partner and community modules reuse `PortalGuard` without importing it.
- * Ports (SERVICE_PORTAL_PORT, BPO_PORTAL_PORT, LEAD_PORT, PRICING_PORT) are optional: unbound means "not available".
+ * Ports (SERVICE_PORTAL_PORT, BPO_PORTAL_PORT, LEAD_PORT, PRICING_PORT, PORTAL_MAIL_PORT) are bound by the wiring module; unbound means "not available" (mail falls back to the log driver).
  */
 @Global()
 @Module({
@@ -20,11 +19,10 @@ import { LogPortalMail, PORTAL_MAIL_PORT } from './ports';
   controllers: [PortalAdminController, PortalPublicController, PortalSelfController, BpoPortalController],
   providers: [
     PortalService, PortalAuthService, PortalSessionResolver, PortalGuard, PortalCustomerService, BpoPortalService,
-    { provide: PORTAL_MAIL_PORT, useClass: LogPortalMail },
     { provide: PORTAL_SSO_VERIFIER, useValue: defaultSsoVerifier },
     { provide: DNS_TXT_RESOLVER, useValue: defaultDnsResolver },
   ],
-  exports: [PortalService, PortalAuthService, PortalSessionResolver, PortalGuard, PORTAL_MAIL_PORT],
+  exports: [PortalService, PortalAuthService, PortalSessionResolver, PortalGuard],
 })
 export class PortalModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {

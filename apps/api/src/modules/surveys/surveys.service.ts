@@ -175,6 +175,25 @@ export class SurveysService {
 
   async respond(token: string, input: { score: number; comment?: string }) {
     const { sys, inv, s } = await this.loadInvite(token);
+    return this.record(sys, inv, s, input);
+  }
+
+  /** Portal rating: answers the open survey invite on a ticket without the emailed token. False when the ticket has none. */
+  async respondForTicket(tenantId: string, ticketId: string, personId: string, input: { score: number; comment?: string }): Promise<boolean> {
+    const sys = systemContext(tenantId);
+    const found = await this.db.withTenantTx(sys, async (tx) => {
+      const inv = await row<{ id: string; survey_id: string; ticket_id: string; person_id: string | null; status: string; expires_at: string; programme_id: string | null }>(tx, sql`
+        select i.id, i.survey_id, i.ticket_id, i.person_id, i.status, i.expires_at, i.programme_id from survey_invite i join survey sv on sv.id = i.survey_id
+        where i.ticket_id = ${ticketId} and i.person_id = ${personId} and i.status <> 'responded' and sv.kind = 'csat' order by i.created_at desc limit 1`);
+      const s = inv ? await row<SurveyRow>(tx, sql`select * from survey where id = ${inv.survey_id}`) : undefined;
+      return inv && s ? { inv, s } : null;
+    });
+    if (!found) return false;
+    await this.record(sys, found.inv, found.s, input);
+    return true;
+  }
+
+  private async record(sys: RequestContext, inv: { id: string; ticket_id: string; person_id: string | null; status: string; expires_at: string; programme_id: string | null }, s: SurveyRow, input: { score: number; comment?: string }) {
     const [min, max] = scoreRange(s.kind);
     if (!Number.isInteger(input.score) || input.score < min || input.score > max) throw badRequest(`Score must be between ${min} and ${max}`, [{ field: 'score', message: `${min}-${max}` }]);
     if (inv.status === 'responded') throw badRequest('This survey was already answered');

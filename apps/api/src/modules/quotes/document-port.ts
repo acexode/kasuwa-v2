@@ -1,5 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { sql } from 'drizzle-orm';
+import { DbService, row } from '../../core/db/db.service';
 import type { RequestContext } from '../../core/request-context/request-context';
+import { FilesService } from '../files/files.service';
 import { renderPdf, type PdfDoc } from './pdf';
 
 /**
@@ -33,5 +36,74 @@ export class BuiltInDocumentRenderer implements DocumentPort {
 
   async sendForSignature(): Promise<SignatureResult> {
     return { status: 'not_configured' };
+  }
+}
+
+/** Token of the W4-10 document service (a registry symbol, so no import of that module is needed). */
+export const DOCUMENTS_SERVICE_PORT = Symbol.for('kasuwa.DOCUMENT_PORT');
+
+type DocumentsService = {
+  renderPdf(ctx: RequestContext, input: { templateId?: string; template?: { blocks: unknown[] }; object?: string; recordId?: string; data?: Record<string, unknown>; fileName?: string }): Promise<{ fileId: string }>;
+  sendForSignature(ctx: RequestContext, input: { fileId: string; name: string; signers: { name: string; email: string }[]; target?: { object: string; id: string } }): Promise<{ envelopeId: string; status: string }>;
+};
+
+const mf = (key: string): string => `{{${key}}}`;
+
+/** A built-in layout as a document-service template: the content travels as merge data, never as template text. */
+function templateFromFallback(doc: PdfDoc): { template: { blocks: unknown[] }; data: Record<string, unknown> } {
+  const data: Record<string, unknown> = { title: doc.title, subtitle: doc.subtitle ?? '', footer: doc.footer ?? '' };
+  const blocks: unknown[] = [{ type: 'heading', level: 1, text: mf('title') }];
+  if (doc.subtitle) blocks.push({ type: 'paragraph', text: mf('subtitle') });
+  (doc.meta ?? []).forEach(([k, v], i) => {
+    data[`meta${i}`] = `${k}: ${v}`;
+    blocks.push({ type: 'paragraph', text: mf(`meta${i}`) });
+  });
+  if (doc.table) {
+    const headers = doc.table.headers;
+    data.rows = doc.table.rows.map((r) => Object.fromEntries(r.map((c, i) => [`c${i}`, c])));
+    const footer = (doc.totals ?? []).map(([label, v], i) => { data[`total${i}`] = v; return { label, value: mf(`total${i}`) }; });
+    blocks.push({ type: 'table', each: 'rows', columns: headers.map((header, i) => ({ header, value: mf(`c${i}`), align: i === 0 ? 'left' : 'right' })), footer });
+  }
+  if (doc.footer) blocks.push({ type: 'paragraph', text: mf('footer') });
+  return { template: { blocks }, data };
+}
+
+/**
+ * DOCUMENT_PORT bound to the W4-10 document service: the tenant's active template for the record's object when one exists,
+ * otherwise the built-in layout rendered by the same engine, so every PDF is stored in the library and linked to its record.
+ * Falls back to the built-in renderer when the service is missing or fails; a quote must always have a PDF.
+ */
+@Injectable()
+export class DocumentsBackedRenderer implements DocumentPort {
+  private readonly log = new Logger('DocumentsBackedRenderer');
+  constructor(
+    private readonly db: DbService,
+    private readonly builtIn: BuiltInDocumentRenderer,
+    @Optional() @Inject(DOCUMENTS_SERVICE_PORT) private readonly real?: DocumentsService,
+    @Optional() private readonly files?: FilesService,
+  ) {}
+
+  async renderPdf(ctx: RequestContext, req: RenderRequest): Promise<RenderedDocument> {
+    if (!this.real || !this.files) return this.builtIn.renderPdf(ctx, req);
+    try {
+      const tpl = await this.db.withTenantTx(ctx, (tx) => row<{ id: string }>(tx, sql`select id from document_template where target_object = ${req.record.object} and is_active and deleted_at is null order by created_at desc limit 1`));
+      const base = { object: req.record.object, recordId: req.record.id, fileName: req.filename };
+      const out = tpl
+        ? await this.real.renderPdf(ctx, { ...base, templateId: tpl.id })
+        : await this.real.renderPdf(ctx, { ...base, ...(({ template, data }) => ({ template, data }))(templateFromFallback(req.fallback)) });
+      const file = await this.files.read(ctx, out.fileId);
+      return { filename: req.filename, contentType: 'application/pdf', bytes: file.content };
+    } catch (e) {
+      this.log.warn(`document service could not render ${req.record.object} ${req.record.id}, using the built-in layout: ${(e as Error).message}`);
+      return this.builtIn.renderPdf(ctx, req);
+    }
+  }
+
+  async sendForSignature(ctx: RequestContext, req: { record: { object: string; id: string }; signers: { name: string; email: string }[] }): Promise<SignatureResult> {
+    if (!this.real || !this.files) return this.builtIn.sendForSignature();
+    const pdf = (await this.files.listForTarget(ctx, req.record)).find((f) => f.mimeType === 'application/pdf');
+    if (!pdf) throw new Error('Render the document first: there is no PDF on the record to sign');
+    const env = await this.real.sendForSignature(ctx, { fileId: pdf.id, name: pdf.name, signers: req.signers, target: req.record });
+    return { status: 'sent', envelopeId: env.envelopeId };
   }
 }

@@ -24,7 +24,7 @@ export type TelephonyPort = {
 };
 
 /** Consumed from W4-9. Until wave 5 binds it, the fallback denies with `not_configured`. */
-export const CONSENT_PORT = 'CONSENT_PORT';
+export const CONSENT_PORT = 'TELEPHONY_CONSENT_PORT';
 export type ConsentPort = {
   canContact(ctx: RequestContext, input: { personId?: string; number: string; channel: 'voice'; purpose: string }): Promise<{ allowed: boolean; reason?: string }>;
 };
