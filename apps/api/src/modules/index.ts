@@ -12,6 +12,7 @@ import { UsageModule } from './usage/usage.module';
 import { ViewsModule } from './views/views.module';
 import { EmailModule } from './messaging/s6.module';
 import { WorkflowsModule } from './workflows/workflows.module';
+import { PortalModule } from './portal/portal.module';
 
 /**
  * Feature modules. Each stream adds its module here (one line each) and keeps its code in `modules/<name>/`.
@@ -31,4 +32,5 @@ export const FEATURE_MODULES: Type<unknown>[] = [
   AiModule, // S7
   McpModule, // S7
   AppsModule, // S8
+  PortalModule, // W4-8: portal framework, customer and BPO portals
 ];
