@@ -1,0 +1,48 @@
+{
+  "save": "Save",
+  "saved": "Saved",
+  "nav": { "section": "Settings", "members": "Members", "teams": "Teams", "roles": "Roles", "security": "Security", "workspace": "Workspace", "profile": "My security", "api-keys": "API keys" },
+  "members": {
+    "title": "Members", "invite": "Invite", "invited": "Invitation sent", "sendInvite": "Send invitation", "email": "Email", "role": "Role", "actions": "Actions",
+    "deactivate": "Deactivate", "reactivate": "Reactivate", "reset2fa": "Reset two-factor", "remove": "Remove", "removeConfirm": "Remove {name} from the workspace?",
+    "pending": "Pending invitations", "noPending": "No pending invitations", "resend": "Resend", "revoke": "Revoke", "publicLink": "Anyone with the invite link can join"
+  },
+  "teams": { "title": "Teams", "name": "Team name", "create": "Create team", "delete": "Delete", "addMember": "Add a member", "removeMember": "Remove from team" },
+  "roles": {
+    "title": "Roles", "hierarchy": "Role hierarchy", "newRole": "New role", "add": "Add", "pick": "Select a role to edit it.", "builtIn": "This is a built-in role and cannot be changed.",
+    "general": "General", "flags": "Permissions", "objects": "Objects", "rules": "Row rules", "label": "Name", "parent": "Reports to", "parentHint": "Managers can read records owned by roles below them.",
+    "none": "None", "allProgrammes": "Access all programmes", "updateSettings": "Can change settings", "object": "Object", "field": "Field",
+    "all": { "read": "Read all records", "create": "Create all", "update": "Update all", "delete": "Delete all", "destroy": "Destroy all" },
+    "actions": { "canRead": "Read", "canCreate": "Create", "canUpdate": "Update", "canSoftDelete": "Delete", "canDestroy": "Destroy" },
+    "matrixHelp": "Click to cycle: inherit (·), allow (✓), deny (✕).",
+    "rulesHelp": "Limit which records this role can see. Roles without a rule see everything they are otherwise allowed to.",
+    "removeRule": "Remove", "matchAll": "Match all conditions", "matchAny": "Match any condition", "literal": "Value", "currentMember": "Current member", "addCondition": "Add condition", "saveRule": "Save rule",
+    "ops": { "eq": "is", "neq": "is not", "in": "is one of", "gt": "greater than", "lt": "less than", "contains": "contains", "isNull": "is empty", "isNotNull": "is not empty" }
+  },
+  "security": {
+    "title": "Security", "auth": "Authentication", "require2fa": "Require two-factor authentication", "ssoRequired": "Require single sign-on", "impersonation": "Allow support impersonation",
+    "password": "Password policy", "minLength": "Minimum length", "upper": "Uppercase letter", "lower": "Lowercase letter", "digit": "Digit", "symbol": "Symbol", "history": "Passwords remembered", "expiry": "Expire after (days)",
+    "blankNever": "Leave blank for never", "blankNone": "Leave blank for no limit", "sessions": "Sessions", "idle": "Idle timeout (minutes)", "absolute": "Maximum lifetime (hours)",
+    "ip": "IP allowlist", "ipList": "Allowed addresses", "ipHint": "One IP or CIDR per line. Empty allows every address."
+  },
+  "domains": { "title": "Approved email domains", "domain": "Domain", "add": "Add and verify", "sent": "Verification code emailed to you", "code": "Code", "verify": "Verify", "verified": "Verified" },
+  "sso": {
+    "title": "Single sign-on", "enabled": "Enabled", "remove": "Remove", "kind": "Protocol", "name": "Name", "domains": "Email domains", "domainsHint": "Users with these domains are sent to this provider.",
+    "defaultRole": "Role for new members", "issuerUrl": "Issuer URL", "clientId": "Client ID", "clientSecret": "Client secret", "metadata": "IdP metadata XML", "import": "Import metadata",
+    "entryPoint": "SSO URL", "entityId": "Entity ID", "cert": "Signing certificate", "add": "Add provider"
+  },
+  "workspace": {
+    "title": "Workspace", "name": "Name", "slug": "Address", "slugHint": "Used in your workspace URL.", "logo": "Logo URL", "locale": "Default language", "currency": "Default currency", "timeZone": "Default time zone",
+    "trash": "Keep deleted records (days)", "embed": "Allowed embed origins", "embedHint": "Origins allowed to embed Kasuwa in an iframe, one per line.",
+    "customDomain": "Custom domain", "connect": "Connect", "unverified": "Not verified", "dnsHelp": "Add these DNS records, then verify.", "domainVerified": "Domain verified"
+  },
+  "profile": {
+    "title": "My security", "2fa": "Two-factor authentication", "on": "On", "off": "Off", "setup": "Set up", "scan": "Scan with your authenticator app, or enter the key manually.", "code": "6-digit code",
+    "confirm": "Turn on", "saveCodes": "Save your backup codes. They are shown once.", "codesLeft": "{count} backup codes left", "codeToManage": "Enter a code to make changes",
+    "newCodes": "New backup codes", "disable": "Turn off", "passkeys": "Passkeys", "addPasskey": "Add a passkey", "passkeyAdded": "Passkey added", "sessions": "Active sessions", "current": "This device",
+    "revoke": "Sign out", "revokeOthers": "Sign out of all other sessions"
+  },
+  "keys": { "title": "API keys", "copyNow": "Copy your key now. You will not see it again.", "copy": "Copy", "name": "Name", "expires": "Expires", "expiresHint": "Optional", "create": "Create key", "revoke": "Revoke", "revoked": "revoked" },
+  "share": { "shareWith": "Share with", "member": "Member", "team": "Team", "role": "Role", "choose": "Choose…", "access": "Access", "share": "Share", "stop": "Stop sharing", "levels": { "read": "Can view", "edit": "Can edit", "full": "Full access" } },
+  "login": { "twoFactor": "Two-step verification", "authCode": "Authenticator or backup code", "smsCode": "Code from SMS", "backupHint": "You can also use a backup code.", "verify": "Verify", "sendSms": "Text me a code instead", "passkey": "Sign in with a passkey", "continueWith": "Continue with {name}" }
+}
