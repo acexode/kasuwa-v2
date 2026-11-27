@@ -54,6 +54,17 @@ export class BpoPortalService {
     return { data: await this.port.reports(p.tenantId, programmeId), meta: { available: true } };
   }
 
+  /** One report as a file. Unknown kinds, periods and formats are a plain 404/400, never another programme's data. */
+  async reportFile(p: PortalPrincipal, programmeId: string, kind: string, period: unknown, format: unknown) {
+    this.programme(p, programmeId);
+    const per = parse(z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use YYYY-MM'), period, 'Period');
+    const fmt = parse(z.enum(['csv', 'pdf']), format ?? 'csv', 'Format');
+    if (!this.port?.reportFile) throw unprocessable('Reports are not available yet');
+    const f = await this.port.reportFile(p.tenantId, programmeId, kind, per, fmt);
+    if (!f) throw notFound('Report not found');
+    return f;
+  }
+
   async tickets(p: PortalPrincipal, programmeId: string, opts: { status?: string; limit?: number }) {
     this.programme(p, programmeId);
     if (!this.port?.tickets) return NA_LIST;
@@ -91,7 +102,7 @@ export class BpoPortalService {
       return row<{ id: string; created_at: string }>(tx, sql`insert into bpo_script_decision (tenant_id, programme_id, script_id, version, decision, comment, decided_by)
         values (${p.tenantId}, ${programmeId}, ${scriptId}, ${version}, ${body.decision}, ${body.comment ?? null}, ${p.portalUserId}) returning id, created_at`);
     });
-    await this.port.scriptDecided?.(p.tenantId, programmeId, scriptId, body.decision, body.comment ?? null);
+    await this.port.scriptDecided?.(p.tenantId, programmeId, scriptId, body.decision, body.comment ?? null, p.portalUserId);
     return { id: saved!.id, scriptId, decision: body.decision, decidedAt: toIso(saved!.created_at) };
   }
 
@@ -104,7 +115,7 @@ export class BpoPortalService {
   async recordingUrl(p: PortalPrincipal, programmeId: string, recordingId: string) {
     this.programme(p, programmeId);
     if (!this.port?.recordingUrl) throw unprocessable('Recordings are not available yet');
-    const url = await this.port.recordingUrl(p.tenantId, programmeId, recordingId);
+    const url = await this.port.recordingUrl(p.tenantId, programmeId, recordingId, p.portalUserId);
     if (!url) throw notFound('Recording not found');
     return { url };
   }

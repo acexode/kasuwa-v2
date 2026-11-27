@@ -10,6 +10,7 @@ import { LeadsModule } from '../leads/leads.module';
 import { InsightsModule } from '../insights/insights.module';
 import { TerritoriesModule } from '../territories/territories.module';
 import { CommerceModule } from '../catalog/commerce.module';
+import { ScriptingModule } from '../scripting/scripting.module';
 import { PORT_BINDINGS, PORT_TOKENS } from './port-bindings';
 import { AI_PORT, MAILER_PORT, NOTIFICATION_PORT } from '../workflows/run-engine.service';
 import { WorkflowsModule } from '../workflows/workflows.module';
@@ -25,7 +26,7 @@ import { ModuleSchedules } from './schedules';
  */
 @Global()
 @Module({
-  imports: [S4Module, EmailModule, WorkflowsModule, ViewsModule, OmnichannelModule, LeadsModule, InsightsModule, TerritoriesModule, CommerceModule],
+  imports: [S4Module, EmailModule, WorkflowsModule, ViewsModule, OmnichannelModule, LeadsModule, InsightsModule, TerritoriesModule, CommerceModule, ScriptingModule],
   providers: [
     WorkflowMailerPort, WorkflowNotificationPort, WorkflowAiPort, NotificationEmailChannel, FilesResolver, AgentWorkflowPort, AgentViewsPort,
     { provide: MAILER_PORT, useExisting: WorkflowMailerPort },

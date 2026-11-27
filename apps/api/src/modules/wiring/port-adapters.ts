@@ -7,6 +7,9 @@ import type { BusinessHoursPort as ChannelHoursPort, ChannelSendRequest, Consent
 import { ChannelSendService } from '../channels/send.service';
 import { CONSENT_CHANNELS, type ConsentChannel, type ConsentPurpose } from '../consent/consent.port';
 import { ConsentService } from '../consent/consent.service';
+import { RecordingsService } from '../telephony/recordings.service';
+import { ScriptingService } from '../scripting/scripting.service';
+import { isReportKind, listReports, reportFile, usageStatement } from './bpo-sections';
 import { LeadCaptureService } from '../leads/capture.service';
 import { MissedCallService } from '../leads/missed-call.service';
 import type { ChannelMessage, ChannelSendPort as MarketingSendPort, ConsentPort as MarketingConsentPort, LeadPort as MarketingLeadPort, ScoringPort as MarketingScoringPort } from '../marketing/ports';
@@ -393,13 +396,38 @@ export class PortalPricingAdapter implements PortalPricingPort {
 // ---- BPO_PORTAL_PORT ---------------------------------------------------------------------------------------------------
 
 /**
- * The sections Kasuwa's own modules can answer: tickets, recordings (metadata), QA results and an SLA dashboard from the
- * ticket data. Reports, usage statements, script approval and signed recording URLs have no provider here, so those
- * methods stay absent and the portal shows "not available" for them (the dialler stream may add them).
+ * Every BPO portal section, answered from Kasuwa's own modules: tickets and the SLA dashboard (tickets), recordings and
+ * signed playback links (telephony), QA results (qa), script approval (scripting), usage statements and on-demand
+ * reports (calls, conversations, messages, usage). Each method is scoped to the programme it is given.
  */
 @Injectable()
 export class BpoPortalAdapter implements BpoPortalPort {
-  constructor(private readonly db: DbService) {}
+  constructor(private readonly db: DbService, private readonly scripts?: ScriptingService, private readonly recordingsSvc?: RecordingsService) {}
+
+  async reports(_tenantId: string, programmeId: string): ReturnType<NonNullable<BpoPortalPort['reports']>> {
+    return listReports(programmeId);
+  }
+
+  async reportFile(tenantId: string, programmeId: string, kind: string, period: string, format: string): ReturnType<NonNullable<BpoPortalPort['reportFile']>> {
+    return isReportKind(kind) ? reportFile(this.db, tenantId, programmeId, kind, period, format) : null;
+  }
+
+  async usageStatement(tenantId: string, programmeId: string, period: string): ReturnType<NonNullable<BpoPortalPort['usageStatement']>> {
+    return usageStatement(this.db, tenantId, programmeId, period);
+  }
+
+  async pendingScripts(tenantId: string, programmeId: string): ReturnType<NonNullable<BpoPortalPort['pendingScripts']>> {
+    return this.scripts ? this.scripts.pendingForProgramme(tenantId, programmeId) : [];
+  }
+
+  async scriptDecided(tenantId: string, programmeId: string, scriptId: string, decision: 'approved' | 'rejected', comment: string | null, decidedBy?: string): Promise<void> {
+    await this.scripts?.applyClientDecision(tenantId, programmeId, scriptId, decision, comment, decidedBy);
+  }
+
+  async recordingUrl(tenantId: string, programmeId: string, recordingId: string, portalUserId?: string): ReturnType<NonNullable<BpoPortalPort['recordingUrl']>> {
+    if (!this.recordingsSvc || !portalUserId) return null;
+    return (await this.recordingsSvc.issuePortalUrl(tenantId, programmeId, recordingId, portalUserId))?.url ?? null;
+  }
 
   async tickets(tenantId: string, programmeId: string, opts: { status?: string; limit: number }): ReturnType<NonNullable<BpoPortalPort['tickets']>> {
     const status = opts.status === 'open' ? sql`and status in ${OPEN}` : opts.status === 'closed' ? sql`and status in ('solved', 'closed')` : sql``;

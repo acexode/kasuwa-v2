@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { DbService, row } from '../../core/db/db.service';
@@ -43,7 +44,7 @@ export class BuiltInDocumentRenderer implements DocumentPort {
 export const DOCUMENTS_SERVICE_PORT = Symbol.for('kasuwa.DOCUMENT_PORT');
 
 type DocumentsService = {
-  renderPdf(ctx: RequestContext, input: { templateId?: string; template?: { blocks: unknown[] }; object?: string; recordId?: string; data?: Record<string, unknown>; fileName?: string }): Promise<{ fileId: string }>;
+  renderPdf(ctx: RequestContext, input: { templateId?: string; template?: { blocks: unknown[] }; object?: string; recordId?: string; data?: Record<string, unknown>; fileName?: string }): Promise<{ fileId: string; libraryItemId?: string }>;
   sendForSignature(ctx: RequestContext, input: { fileId: string; name: string; signers: { name: string; email: string }[]; target?: { object: string; id: string } }): Promise<{ envelopeId: string; status: string }>;
 };
 
@@ -76,6 +77,8 @@ function templateFromFallback(doc: PdfDoc): { template: { blocks: unknown[] }; d
 @Injectable()
 export class DocumentsBackedRenderer implements DocumentPort {
   private readonly log = new Logger('DocumentsBackedRenderer');
+  /** Identical renders that overlap in time share one render, and so one file. */
+  private readonly inflight = new Map<string, Promise<RenderedDocument>>();
   constructor(
     private readonly db: DbService,
     private readonly builtIn: BuiltInDocumentRenderer,
@@ -86,17 +89,37 @@ export class DocumentsBackedRenderer implements DocumentPort {
   async renderPdf(ctx: RequestContext, req: RenderRequest): Promise<RenderedDocument> {
     if (!this.real || !this.files) return this.builtIn.renderPdf(ctx, req);
     try {
-      const tpl = await this.db.withTenantTx(ctx, (tx) => row<{ id: string }>(tx, sql`select id from document_template where target_object = ${req.record.object} and is_active and deleted_at is null order by created_at desc limit 1`));
-      const base = { object: req.record.object, recordId: req.record.id, fileName: req.filename };
-      const out = tpl
-        ? await this.real.renderPdf(ctx, { ...base, templateId: tpl.id })
-        : await this.real.renderPdf(ctx, { ...base, ...(({ template, data }) => ({ template, data }))(templateFromFallback(req.fallback)) });
-      const file = await this.files.read(ctx, out.fileId);
-      return { filename: req.filename, contentType: 'application/pdf', bytes: file.content };
+      const tpl = await this.db.withTenantTx(ctx, (tx) => row<{ id: string; updated_at: string }>(tx, sql`select id, updated_at from document_template where target_object = ${req.record.object} and is_active and deleted_at is null order by created_at desc limit 1`));
+      // Same template version and same content reuse the stored file; an edited quote or template hashes differently and renders a new version.
+      const key = createHash('sha256').update(JSON.stringify({ k: req.templateKey, r: req.record, f: req.filename, t: tpl ? [tpl.id, String(tpl.updated_at)] : null, c: req.fallback })).digest('hex');
+      const pending = this.inflight.get(key);
+      if (pending) return await pending;
+      const run = this.renderOnce(ctx, req, tpl, key);
+      this.inflight.set(key, run);
+      try { return await run; } finally { this.inflight.delete(key); }
     } catch (e) {
       this.log.warn(`document service could not render ${req.record.object} ${req.record.id}, using the built-in layout: ${(e as Error).message}`);
       return this.builtIn.renderPdf(ctx, req);
     }
+  }
+
+  private async renderOnce(ctx: RequestContext, req: RenderRequest, tpl: { id: string } | undefined, key: string): Promise<RenderedDocument> {
+    const real = this.real!;
+    const files = this.files!;
+    const hit = await this.db.withTenantTx(ctx, (tx) => row<{ file_id: string }>(tx, sql`select li.file_id from library_item li join stored_file f on f.id = li.file_id and f.deleted_at is null
+      where li.render_key = ${key} and li.deleted_at is null order by li.created_at desc limit 1`));
+    if (hit) {
+      try {
+        return { filename: req.filename, contentType: 'application/pdf', bytes: (await files.read(ctx, hit.file_id)).content };
+      } catch { /* the stored bytes are gone: render again */ }
+    }
+    const base = { object: req.record.object, recordId: req.record.id, fileName: req.filename };
+    const out = tpl
+      ? await real.renderPdf(ctx, { ...base, templateId: tpl.id })
+      : await real.renderPdf(ctx, { ...base, ...(({ template, data }) => ({ template, data }))(templateFromFallback(req.fallback)) });
+    if (out.libraryItemId) await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`update library_item set render_key = ${key} where id = ${out.libraryItemId}`));
+    const file = await files.read(ctx, out.fileId);
+    return { filename: req.filename, contentType: 'application/pdf', bytes: file.content };
   }
 
   async sendForSignature(ctx: RequestContext, req: { record: { object: string; id: string }; signers: { name: string; email: string }[] }): Promise<SignatureResult> {

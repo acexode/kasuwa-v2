@@ -236,3 +236,33 @@ export class TelephonyWebhookController {
     return { data: await this.calls.ingest(tenantId, connectionId, events) };
   }
 }
+
+/**
+ * Unauthenticated playback of a BPO-portal recording link. The HMAC in the link (tenant, programme, call, portal user,
+ * expiry) is the authorisation; every miss answers the same 404 so links reveal nothing.
+ */
+@ApiExcludeController()
+@Controller('portal/bpo/recordings')
+export class PortalRecordingController {
+  constructor(private readonly recordings: RecordingsService) {}
+
+  @Get(':tenantId/:programmeId/:callId/:userId/audio')
+  async audio(@Param('tenantId') tenantId: string, @Param('programmeId') programmeId: string, @Param('callId') callId: string, @Param('userId') userId: string,
+    @Query('exp') exp: string, @Query('sig') sig: string, @Req() req: Request, @Res() res: Response): Promise<void> {
+    const r = await this.recordings.playPortal(tenantId, programmeId, callId, userId, Number(exp), sig ?? '', req.header('range'));
+    if (!r) throw notFound('Recording not found');
+    res.status(r.stream.status).set({ ...r.stream.headers, 'cache-control': 'private, no-store' });
+    if (!r.stream.body) {
+      res.end();
+      return;
+    }
+    const reader = r.stream.body.getReader();
+    req.on('close', () => void reader.cancel().catch(() => undefined));
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      res.write(value);
+    }
+    res.end();
+  }
+}

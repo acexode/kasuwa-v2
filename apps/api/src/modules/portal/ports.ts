@@ -61,7 +61,8 @@ export type SlaDashboard = {
   programmeId: string; asOf: string;
   metrics: { key: string; label: string; value: number | null; target: number | null; unit: string }[];
 };
-export type ClientReport = { id: string; name: string; period: string; url: string | null };
+/** `kind` and `pdfUrl` are additive: the CSV link stays in `url`. */
+export type ClientReport = { id: string; name: string; period: string; url: string | null; kind?: string; pdfUrl?: string | null };
 export type ClientTicketRow = { id: string; number: string | null; subject: string; status: string; priority: string | null; createdAt: string; slaState: string | null };
 export type UsageStatement = { programmeId: string; period: string; lines: { label: string; quantity: number; unit: string; amountMinor: string | null; currencyCode: string | null }[]; totalMinor: string | null; currencyCode: string | null };
 export type PendingScript = { id: string; name: string; version: string; programmeId: string; submittedAt: string; summary: string | null };
@@ -72,14 +73,16 @@ export type QaResultRow = { id: string; programmeId: string; callId: string | nu
 export type BpoPortalPort = {
   slaDashboard?(tenantId: string, programmeId: string): Promise<SlaDashboard>;
   reports?(tenantId: string, programmeId: string): Promise<ClientReport[]>;
+  /** Generates one report on demand; null when the kind, period or format is unknown. */
+  reportFile?(tenantId: string, programmeId: string, kind: string, period: string, format: string): Promise<{ filename: string; contentType: string; content: Buffer } | null>;
   tickets?(tenantId: string, programmeId: string, opts: { status?: string; limit: number }): Promise<ClientTicketRow[]>;
   usageStatement?(tenantId: string, programmeId: string, period: string): Promise<UsageStatement | null>;
   pendingScripts?(tenantId: string, programmeId: string): Promise<PendingScript[]>;
   /** Called after the client's decision is stored; the dialler stream applies it to the script. */
-  scriptDecided?(tenantId: string, programmeId: string, scriptId: string, decision: 'approved' | 'rejected', comment: string | null): Promise<void>;
+  scriptDecided?(tenantId: string, programmeId: string, scriptId: string, decision: 'approved' | 'rejected', comment: string | null, decidedBy?: string): Promise<void>;
   recordings?(tenantId: string, programmeId: string, opts: { limit: number }): Promise<RecordingRow[]>;
   /** Short-lived signed URL; the implementation must check programme ownership itself. */
-  recordingUrl?(tenantId: string, programmeId: string, recordingId: string): Promise<string | null>;
+  recordingUrl?(tenantId: string, programmeId: string, recordingId: string, portalUserId?: string): Promise<string | null>;
   qaResults?(tenantId: string, programmeId: string, opts: { limit: number }): Promise<QaResultRow[]>;
 };
 export const BPO_PORTAL_PORT = Symbol('BPO_PORTAL_PORT');
