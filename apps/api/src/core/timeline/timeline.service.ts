@@ -69,7 +69,7 @@ export class TimelineService {
       });
     } else {
       const action = event.type.slice('record.'.length);
-      let properties: Record<string, unknown> = {};
+      let properties: Record<string, unknown>;
       if (event.type === 'record.updated') {
         const p = event.payload as RecordUpdatedPayload;
         const diff: Record<string, { before: unknown; after: unknown }> = {};

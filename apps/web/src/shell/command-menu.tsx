@@ -100,7 +100,7 @@ export function CommandMenu() {
 
   // Nested page with a dynamic command source.
   useEffect(() => {
-    if (!page) return setPageRows([]);
+    if (!page) return setPageRows((r) => (r.length ? [] : r));
     if (Array.isArray(page.commands)) return setPageRows(page.commands.map(fromCommand));
     const ac = new AbortController();
     const timer = setTimeout(async () => {
@@ -116,7 +116,7 @@ export function CommandMenu() {
 
   // Search providers (debounced, abortable).
   useEffect(() => {
-    if (page || query.trim().length < 2 || !providers.length) return setRemote([]);
+    if (page || query.trim().length < 2 || !providers.length) return setRemote((r) => (r.length ? [] : r));
     const ac = new AbortController();
     const timer = setTimeout(async () => {
       const lists = await Promise.all(

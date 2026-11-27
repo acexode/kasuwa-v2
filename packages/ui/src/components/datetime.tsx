@@ -118,7 +118,7 @@ export function DatePicker({ value, onValueChange, placeholder = 'Pick a date', 
       open={open}
       onOpenChange={setOpen}
       trigger={
-        <button id={id} type="button" disabled={disabled} className={cn(fieldControl, 'flex h-7 items-center gap-2 text-left', !text && 'text-fg-subtle')}>
+        <button id={id} type="button" disabled={disabled} className={cn(fieldControl, 'flex h-7 w-full items-center gap-2 text-left', !text && 'text-fg-subtle')}>
           <CalIcon size={14} className="shrink-0 text-fg-subtle" aria-hidden />
           <span className="flex-1 truncate">{text || placeholder}</span>
         </button>
@@ -166,7 +166,7 @@ export function DateTimePicker({ value, onValueChange, placeholder = 'Pick date 
       open={open}
       onOpenChange={setOpen}
       trigger={
-        <button id={id} type="button" disabled={disabled} className={cn(fieldControl, 'flex h-7 items-center gap-2 text-left', !text && 'text-fg-subtle')}>
+        <button id={id} type="button" disabled={disabled} className={cn(fieldControl, 'flex h-7 w-full items-center gap-2 text-left', !text && 'text-fg-subtle')}>
           <CalIcon size={14} className="shrink-0 text-fg-subtle" aria-hidden />
           <span className="flex-1 truncate">{text || placeholder}</span>
         </button>
