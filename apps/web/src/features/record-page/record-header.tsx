@@ -4,72 +4,102 @@ import { Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { Avatar, getIcon } from '@kasuwa/ui';
-import { ActorChip } from '@/features/fields/chips';
+import { RelChip } from '@/features/activities/linked-chips';
 import { isFieldEditable, sameValue } from '@/features/fields/codec';
+import { FieldDisplay, isEmptyValue } from '@/features/fields/field-display';
 import { FieldInput } from '@/features/fields/field-input';
 import { labelOf } from '@/features/fields/titles';
+import { refTarget } from '@/features/fields/targets';
 import type { FieldMetadata, ObjectMetadata, RecordRow } from '@/lib/contracts';
-import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
 import { useRecordUpdate } from './use-record-update';
 
 const PERSON_OBJECTS = new Set(['person', 'contact', 'lead', 'user']);
+const SUMMARY_TYPES = new Set(['TEXT', 'SELECT', 'RELATION', 'PHONES', 'EMAILS', 'CURRENCY', 'DATE', 'NUMBER', 'ADDRESS']);
+const OWNER = /owner|assign/i;
+
+/** Pure: the fields that make up the one-line summary under the title (max `limit`, label field and long text excluded). */
+export function summaryFields(objectMeta: { fields: FieldMetadata[]; labelIdentifierField?: string | null }, record: RecordRow, limit = 5): FieldMetadata[] {
+  return objectMeta.fields
+    .filter((f) => f.isActive && !f.isSystem && f.apiName !== objectMeta.labelIdentifierField && f.apiName !== 'programmeId' && SUMMARY_TYPES.has(f.type) && !isEmptyValue(record[f.apiName]))
+    .sort((a, b) => a.position - b.position)
+    .slice(0, limit);
+}
 
 export type RecordHeaderProps = {
   object: string;
   objectMeta: ObjectMetadata & { fields: FieldMetadata[] };
   recordId: string;
   record: RecordRow;
-  /** `page` uses an h1 and a larger avatar; `panel` an h2. */
+  /** `page` uses an h1 and the full header; `panel` an h2 and a compact one. */
   variant?: 'page' | 'panel';
-  /** Buttons shown at the right of the title row (favourite, actions...). */
+  /** The action cluster at the right of the title row. */
   actions?: ReactNode;
+  /** Prev / next controls, shown at the right of the kicker row. */
+  nav?: ReactNode;
+  deleted?: boolean;
 };
 
-/** Avatar or object icon, the record's title (click to edit), and "created by / at". */
-export function RecordHeader({ object, objectMeta, recordId, record, variant = 'page', actions }: RecordHeaderProps) {
+/** Kicker row, avatar or object tile, 32px title (click to edit), one-line summary, then the actions. */
+export function RecordHeader({ object, objectMeta, recordId, record, variant = 'page', actions, nav, deleted }: RecordHeaderProps) {
   const t = useTranslations('fields');
-  const fmt = useFormat();
+  const tw = useTranslations('recordPage.ws');
   const update = useRecordUpdate(object, recordId);
   const [editing, setEditing] = useState(false);
   const labelField = objectMeta.fields.find((f) => f.apiName === objectMeta.labelIdentifierField);
   const label = labelOf(objectMeta, record, recordId.slice(0, 8));
   const Icon = getIcon(objectMeta.icon ?? undefined);
-  const canEdit = !!labelField && isFieldEditable(labelField);
+  const canEdit = !!labelField && isFieldEditable(labelField) && !deleted;
   const Heading = variant === 'page' ? 'h1' : 'h2';
-  const created = record.createdAt ? String(record.createdAt) : null;
-  const creator = record.createdBy && typeof record.createdBy === 'object' ? (record.createdBy as { source?: string; name?: string; id?: string | null }) : null;
+  const person = PERSON_OBJECTS.has(object) || !objectMeta.icon;
 
   const save = (v: unknown) => {
     setEditing(false);
     if (labelField && !sameValue(v, record[labelField.apiName])) update.mutate({ [labelField.apiName]: v }, { onError: (e) => notify.error(e, t('saveFailed')) });
   };
 
+  const parts = summaryFields(objectMeta, record, variant === 'page' ? 5 : 3).map((f) => {
+    const target = refTarget(f);
+    const v = record[f.apiName];
+    const node = target?.kind === 'record' && typeof v === 'string'
+      ? <RelChip object={target.object} id={v} size="md" className="font-medium" />
+      : <span className="tabular-nums"><FieldDisplay field={f} value={v} mode="compact" /></span>;
+    return <span key={f.id} className="inline-flex items-center">{OWNER.test(f.apiName) ? <>{tw('owner')}&nbsp;</> : null}{node}</span>;
+  });
+
   return (
-    <header className="flex items-start gap-3">
-      {PERSON_OBJECTS.has(object) || !objectMeta.icon
-        ? <Avatar name={label} size="lg" />
-        : <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-jade-tint text-jade-text"><Icon size={20} aria-hidden /></span>}
-      <div className="min-w-0 flex-1">
-        {editing && labelField ? (
-          <FieldInput field={labelField} value={record[labelField.apiName]} onCommit={save} onCancel={() => setEditing(false)} />
-        ) : (
-          <div className="group flex items-center gap-1">
-            <Heading className={variant === 'page' ? 'truncate text-2xl font-semibold tracking-tight text-ink' : 'truncate text-lg font-semibold text-ink'}>{label}</Heading>
-            {canEdit && (
-              <button type="button" aria-label={t('edit', { field: labelField!.label })} onClick={() => setEditing(true)} className="shrink-0 rounded p-1 text-fg-subtle opacity-0 hover:bg-surface-active hover:text-fg focus-visible:opacity-100 group-hover:opacity-100">
-                <Pencil size={12} aria-hidden />
-              </button>
-            )}
-          </div>
-        )}
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate">
-          <span className="text-xs font-medium uppercase tracking-widest">{objectMeta.labelSingular}</span>
-          {creator && <span className="inline-flex items-center gap-1">{t('createdBy')} <ActorChip actor={creator} sourceLabel={(s) => t(`source.${s}`)} /></span>}
-          {created && <time dateTime={created} title={fmt.dateTime(created)}>{t('createdAt', { when: fmt.relative(created) })}</time>}
-        </p>
+    <header className={variant === 'page' ? 'border-b border-ring px-7 pb-[18px] pt-4 max-md:px-4' : 'flex flex-col gap-2'}>
+      {variant === 'page' && (
+        <div className="flex h-[26px] items-center justify-between">
+          <span className="text-xs font-medium uppercase tracking-[0.06em] text-slate">{objectMeta.labelSingular}{deleted ? ` · ${tw('deletedKicker')}` : ''}</span>
+          {nav}
+        </div>
+      )}
+      <div className={variant === 'page' ? 'mt-1.5 flex flex-wrap items-center gap-4' : 'flex items-start gap-3'}>
+        {person
+          ? <Avatar name={label} size="lg" />
+          : <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-surface-sunken text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)]"><Icon size={20} aria-hidden /></span>}
+        <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
+          {editing && labelField ? (
+            <FieldInput field={labelField} value={record[labelField.apiName]} onCommit={save} onCancel={() => setEditing(false)} />
+          ) : (
+            <div className="group flex items-center gap-1">
+              <Heading className={variant === 'page' ? 'm-0 truncate rounded-md text-[32px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink' : 'truncate text-lg font-semibold text-ink'}>{label}</Heading>
+              {canEdit && (
+                <button type="button" aria-label={t('edit', { field: labelField!.label })} onClick={() => setEditing(true)} className="shrink-0 rounded p-1 text-fg-subtle opacity-0 hover:bg-surface-active hover:text-fg focus-visible:opacity-100 group-hover:opacity-100">
+                  <Pencil size={12} aria-hidden />
+                </button>
+              )}
+            </div>
+          )}
+          {parts.length > 0 && (
+            <p className="m-0 flex flex-wrap items-center text-[14px] leading-[1.5] text-slate-strong">
+              {parts.map((p, i) => <span key={i} className="inline-flex items-center">{i > 0 && <span aria-hidden className="text-text-disabled">&nbsp;·&nbsp;</span>}{p}</span>)}
+            </p>
+          )}
+        </div>
+        {actions}
       </div>
-      {actions}
     </header>
   );
 }

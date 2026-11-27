@@ -1,12 +1,11 @@
 'use client';
 
-import { LayoutPanelLeft, Star } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { api } from '@/lib/api';
-import { Banner, Breadcrumb, Button, IconButton, Skeleton } from '@kasuwa/ui';
+import { api, ApiError } from '@/lib/api';
+import { Banner, Breadcrumb } from '@kasuwa/ui';
 import { LayoutEditor } from '@/features/layouts/layout-editor';
 import { startEditing, stopEditing } from '@/features/layouts/editor-state';
 import { useSaveLayout } from '@/features/layouts/use-layouts';
@@ -14,13 +13,17 @@ import { editorStore } from '@/features/layouts/editor-state';
 import { useFavourites } from '@/features/navigation/use-favourites';
 import { useObjectMeta, useRecord } from '@/features/objects/use-object';
 import { notify } from '@/shell/notify';
-import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
+import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { useCommandScope } from '@/shell/registry/commands';
 import { RecordNavControls } from './record-nav-controls';
 import { recordLabel } from './record-label';
 import { RecordHeader } from './record-header';
+import { RecordActionsBar } from './record-actions-bar';
+import { DeletedBanner, MergedBanner, MobileActionBar, RecordSkeleton, RestrictedState } from './record-states';
+import { phonesToList } from '@/features/fields/codec';
+import { post } from '@/features/telephony/hooks';
 import { RecordTabs, useRecordLayout } from './record-tabs';
-import { RecordBlueprintBars, RecordHeaderActions } from './record-header-actions';
+import { RecordBlueprintBars } from './record-header-actions';
 import type { FieldMetadata } from '@/lib/contracts';
 
 export { recordLabel };
@@ -46,19 +49,26 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
     }
   };
 
-  if (meta.error || rec.error) return <Banner tone="danger" className="m-4">{(meta.error ?? rec.error)!.message}</Banner>;
-  if (meta.isPending || rec.isPending || layout.isPending || !meta.data || !rec.data) {
-    return <div className="flex flex-col gap-3 p-4" aria-busy><Skeleton className="h-10 w-1/2" /><Skeleton className="h-40 w-full" /></div>;
+  const err = meta.error ?? rec.error;
+  if (err) {
+    if (err instanceof ApiError && err.status === 403) return <RestrictedState singular={meta.data?.labelSingular ?? object} listHref={`/${tenant}/objects/${object}`} />;
+    return <Banner tone="danger" className="m-4">{err.message}</Banner>;
   }
+  if (meta.isPending || rec.isPending || layout.isPending || !meta.data || !rec.data) return <RecordSkeleton />;
 
   const objectMeta = { ...meta.data, fields: meta.data.fields as FieldMetadata[] };
   const label = recordLabel(meta.data, rec.data, id.slice(0, 8));
   const ctx = { object, objectMeta, recordId: id, record: rec.data };
   const loaded = layout.data;
   const isFav = fav.isFavourite(id);
+  const deleted = !!rec.data.deletedAt;
+  const phoneField = objectMeta.fields.find((f) => f.type === 'PHONES');
+  const phone = phoneField ? phonesToList(rec.data[phoneField.apiName])[0] : undefined;
+  const call = () => { if (phone) void post('/telephony/calls/click-to-call', { to: phone, ...(object === 'person' ? { personId: id } : {}) }).then(() => notify.success(t('ws.callPlaced')), (e) => notify.error(e)); };
+  const mergedInto = typeof rec.data.mergedIntoId === 'string' ? rec.data.mergedIntoId : null;
 
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-4 md:px-7">
+    <div className="flex flex-col">
       <BreadcrumbSlot>
         <Breadcrumb
           navLabel={t('breadcrumb')}
@@ -66,50 +76,49 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
           items={[{ label: meta.data.labelPlural, href: `/${tenant}/objects/${object}` }, { label }]}
         />
       </BreadcrumbSlot>
-      <PageActions>
-        <RecordNavControls object={object} id={id} go={(to) => router.push(`/${tenant}/objects/${object}/${to}`)} />
-      </PageActions>
 
-      {rec.data.deletedAt ? (
-        <Banner tone="warning" title={t('deleted.title')} action={<Button size="sm" variant="secondary" onClick={() => void restore()}>{t('deleted.restore')}</Button>}>
-          {t('deleted.hint')}
-        </Banner>
-      ) : null}
+      <div className={deleted || mergedInto ? 'px-7 pt-4 max-md:px-4' : undefined}>
+        {deleted && <DeletedBanner singular={meta.data.labelSingular} deletedAt={String(rec.data.deletedAt)} onRestore={() => void restore()} />}
+        {mergedInto && <MergedBanner singular={meta.data.labelSingular} object={object} intoId={mergedInto} />}
+      </div>
       <RecordHeader
         object={object}
         objectMeta={objectMeta}
         recordId={id}
         record={rec.data}
+        deleted={deleted}
+        nav={<RecordNavControls object={object} id={id} go={(to) => router.push(`/${tenant}/objects/${object}/${to}`)} />}
         actions={(
-          <div className="flex items-center gap-1">
-            <IconButton
-              label={isFav ? t('record.unfavourite') : t('record.favourite')}
-              aria-pressed={isFav}
-              variant="ghost"
-              icon={<Star size={16} className={isFav ? 'fill-current text-warning' : ''} />}
-              onClick={() => fav.toggle({ object, recordId: id, label })}
-            />
-            <RecordHeaderActions object={object} id={id} label={label} />
-            {loaded && !draft && (
-              <Button size="sm" variant="secondary" leftIcon={<LayoutPanelLeft size={14} />} onClick={() => startEditing(loaded, tabValue ?? undefined)}>
-                {t('layout.customise')}
-              </Button>
-            )}
-          </div>
+          <RecordActionsBar
+            object={object}
+            id={id}
+            label={label}
+            record={rec.data}
+            fields={objectMeta.fields}
+            deleted={deleted}
+            favourite={isFav}
+            onToggleFavourite={() => fav.toggle({ object, recordId: id, label })}
+            onCustomise={loaded && !draft ? () => startEditing(loaded, tabValue ?? undefined) : undefined}
+          />
         )}
       />
-      <RecordBlueprintBars object={object} id={id} fields={objectMeta.fields} onChanged={() => void rec.refetch()} />
+      <div className="px-7 empty:hidden max-md:px-4">
+        <RecordBlueprintBars object={object} id={id} fields={objectMeta.fields} onChanged={() => void rec.refetch()} />
+      </div>
 
       {draft && loaded ? (
-        <LayoutEditor
-          ctx={ctx}
-          saving={save.isPending}
-          onCancel={stopEditing}
-          onSave={() => save.mutate(draft, { onSuccess: () => { stopEditing(); notify.success(t('layout.saved')); }, onError: (e) => notify.error(e) })}
-        />
+        <div className="px-7 py-4 max-md:px-4">
+          <LayoutEditor
+            ctx={ctx}
+            saving={save.isPending}
+            onCancel={stopEditing}
+            onSave={() => save.mutate(draft, { onSuccess: () => { stopEditing(); notify.success(t('layout.saved')); }, onError: (e) => notify.error(e) })}
+          />
+        </div>
       ) : (
         <RecordTabs object={object} objectMeta={objectMeta} recordId={id} record={rec.data} layout={loaded} value={tabValue} onValueChange={setTabValue} />
       )}
+      {!deleted && !draft && <MobileActionBar canCall={!!phone} canWhatsApp={object === 'person'} onCall={call} onMore={() => document.querySelector<HTMLElement>('[data-record-more]')?.click()} />}
     </div>
   );
 }

@@ -34,6 +34,6 @@ export function useRecords(object: string) {
 export function useRecord(object: string, id: string) {
   return useQuery({
     queryKey: qk(getTenant(), 'records', object, id),
-    queryFn: async () => (await api.get<ItemResponse<RecordRow>>(`/records/${object}/${id}`)).data,
+    queryFn: async () => (await api.get<ItemResponse<RecordRow>>(`/records/${object}/${id}`, { query: { withDeleted: true } })).data,
   });
 }

@@ -1,11 +1,11 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { ChevronDown, ChevronRight, Plus, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Button, IconButton, Skeleton } from '@kasuwa/ui';
-import { RecordChip } from '@/features/fields/chips';
+import { IconButton, Skeleton } from '@kasuwa/ui';
+import { RelChip } from '@/features/activities/linked-chips';
 import { fieldIcon } from '@/features/fields/field-icons';
 import { InlineField } from '@/features/fields/inline-field';
 import { RefPicker } from '@/features/fields/pickers';
@@ -113,16 +113,16 @@ function RelationSection({ inbound, recordId }: { inbound: Inbound; recordId: st
     patch.mutate({ id: row.id, patch: { [inbound.field.apiName]: v }, updatedAt: row.updatedAt }, { onSuccess: () => void list.refetch(), onError: (e) => notify.error(e) });
   const Chevron = open ? ChevronDown : ChevronRight;
   return (
-    <section aria-label={inbound.object.labelPlural} className="flex flex-col gap-1">
-      <div className="flex items-center justify-between">
-        <button type="button" aria-expanded={open} className="flex items-center gap-1 text-sm font-medium" onClick={() => setOpen((o) => !o)}>
-          <Chevron size={14} aria-hidden />
+    <section aria-label={inbound.object.labelPlural} className="flex flex-col border-b border-divider py-3.5 last:border-b-0">
+      <div className="flex items-center gap-1.5 pb-2">
+        <button type="button" aria-expanded={open} className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink" onClick={() => setOpen((o) => !o)}>
+          <Chevron size={14} aria-hidden className="text-slate" />
           {inbound.object.labelPlural}
-          <span className="text-fg-muted">{total}</span>
         </button>
-        <Button size="sm" variant="ghost" leftIcon={<Plus size={12} />} onClick={() => setAdding((a) => !a)} aria-label={t('addRelated', { object: inbound.object.labelSingular })}>
-          {t('add')}
-        </Button>
+        <span className="tabular-nums text-slate">{total}</span>
+        <button type="button" className="ml-auto text-[12.5px] font-semibold text-jade hover:underline" onClick={() => setAdding((a) => !a)} aria-label={t('addRelated', { object: inbound.object.labelSingular })}>
+          + {t('add')}
+        </button>
       </div>
       {adding && (
         <RefPicker
@@ -137,16 +137,16 @@ function RelationSection({ inbound, recordId }: { inbound: Inbound; recordId: st
         />
       )}
       {open && (list.isPending ? <Skeleton className="h-6 w-1/2" /> : rows.length === 0 ? (
-        <p className="px-1 text-sm text-fg-subtle">{t('noRelated')}</p>
+        <p className="text-[13px] text-fg-subtle">{t('noRelated')}</p>
       ) : (
-        <ul className="flex flex-col gap-1 pl-5">
+        <ul className="flex flex-col">
           {rows.map((r) => (
-            <li key={r.id} className="flex min-w-0 items-center gap-1">
-              <RecordChip object={child} id={r.id} />
-              <IconButton size="sm" variant="ghost" label={t('detach', { object: inbound.object.labelSingular })} icon={<X size={12} />} onClick={() => set(r, null)} />
+            <li key={r.id} className="group/rel flex min-w-0 items-center gap-2 py-[5px]">
+              <RelChip object={child} id={r.id} size="md" />
+              <IconButton size="sm" variant="ghost" className="ml-auto opacity-0 focus-visible:opacity-100 group-hover/rel:opacity-100" label={t('detach', { object: inbound.object.labelSingular })} icon={<X size={12} />} onClick={() => set(r, null)} />
             </li>
           ))}
-          {total > rows.length && <li className="text-xs text-fg-muted">{t('more', { count: total - rows.length })}</li>}
+          {total > rows.length && <li className="text-xs text-slate">{t('more', { count: total - rows.length })}</li>}
         </ul>
       ))}
     </section>
@@ -159,7 +159,7 @@ export function RelationSections({ object, recordId }: { object: string; recordI
   const inbound = inboundRelations(all.data ?? [], object);
   if (!inbound.length) return null;
   return (
-    <div className="flex flex-col gap-3 border-t border-border pt-3" data-testid="relation-sections">
+    <div className="flex flex-col" data-testid="relation-sections">
       {inbound.map((i) => <RelationSection key={`${i.object.apiName}.${i.field.apiName}`} inbound={i} recordId={recordId} />)}
     </div>
   );

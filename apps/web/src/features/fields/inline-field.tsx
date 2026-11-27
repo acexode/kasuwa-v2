@@ -1,6 +1,6 @@
 'use client';
 
-import { Pencil } from 'lucide-react';
+import { Pencil, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { cn } from '@kasuwa/ui';
@@ -17,13 +17,15 @@ export type InlineFieldProps = {
   pending?: boolean;
   mode?: 'compact' | 'full';
   readOnly?: boolean;
+  /** Replaces the muted "Choose…" placeholder, e.g. "Add phone"; shown on hover or focus only. */
+  emptyLabel?: string;
 };
 
 /**
  * A value that turns into its editor on click (Twenty's "inline cell"): display, editor, then save.
  * Booleans toggle at once. Empty values show a muted placeholder that is itself the click target.
  */
-export function InlineField({ field, value, onSave, pending, mode = 'full', readOnly }: InlineFieldProps) {
+export function InlineField({ field, value, onSave, pending, mode = 'full', readOnly, emptyLabel }: InlineFieldProps) {
   const t = useTranslations('fields');
   const [editing, setEditing] = useState(false);
   const editable = !readOnly && isFieldEditable(field);
@@ -36,7 +38,9 @@ export function InlineField({ field, value, onSave, pending, mode = 'full', read
   if (editing) return <FieldInput field={field} value={value} onCommit={commit} onCancel={() => setEditing(false)} />;
 
   const display = (
-    <FieldDisplay field={field} value={value} mode={mode} empty={editable ? <span className="text-fg-subtle">{t('empty')}</span> : undefined} />
+    <FieldDisplay field={field} value={value} mode={mode} empty={editable ? (emptyLabel
+      ? <span className="inline-flex items-center gap-1 text-fg-subtle opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"><Plus size={12} aria-hidden />{emptyLabel}</span>
+      : <span className="text-fg-subtle">{t('empty')}</span>) : undefined} />
   );
   if (!editable) return <span className="block min-w-0 px-1">{display}</span>;
 

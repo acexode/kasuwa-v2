@@ -41,10 +41,10 @@ function useInvalidate(...keys: (readonly unknown[])[]) {
 export function useSaveNote(t: Target) {
   const inv = useInvalidate(k('notes', t.object, t.id), qk(getTenant(), 'timeline', t.object, t.id));
   return useMutation({
-    mutationFn: (v: { id?: string; title: string; body: RichDoc }) =>
+    mutationFn: (v: { id?: string; title: string; body: RichDoc; targets?: Target[] }) =>
       v.id
         ? api.patch<ItemResponse<Note>>(`/notes/${v.id}`, { title: v.title, body: v.body })
-        : api.post<ItemResponse<Note>>('/notes', { title: v.title, body: v.body, targets: [t] }),
+        : api.post<ItemResponse<Note>>('/notes', { title: v.title, body: v.body, targets: v.targets?.length ? v.targets : [t] }),
     onSuccess: inv,
   });
 }

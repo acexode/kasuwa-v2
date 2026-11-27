@@ -6,6 +6,8 @@ import { Skeleton, Tabs } from '@kasuwa/ui';
 import { WIDGET_TYPES, type Layout, type LayoutTab, type LayoutWidget, type WidgetType } from '@/features/layouts/types';
 import { useRecordTypes, useResolvedLayout } from '@/features/layouts/use-layouts';
 import { WidgetGrid, type WidgetContext } from '@/features/layouts/widget-grid';
+import { recordLabel } from './record-label';
+import { RecordWorkspace } from './record-workspace';
 import type { FieldMetadata, ObjectMetadata, RecordRow } from '@/lib/contracts';
 
 const STANDARD: { id: string; type: WidgetType; key: string }[] = [
@@ -53,16 +55,21 @@ export type RecordTabsProps = {
 export function RecordTabs({ object, objectMeta, recordId, record, layout, stacked, value, onValueChange }: RecordTabsProps) {
   const t = useTranslations('fields.tabs');
   const [local, setLocal] = useState<string | null>(null);
-  const tabs = useMemo(() => (layout?.tabs.length ? layout.tabs : standardTabs((k) => t(k))), [layout, t]);
+  const custom = !!layout?.tabs.length;
+  const tabs = useMemo(() => (custom ? layout!.tabs : standardTabs((k) => t(k))), [custom, layout, t]);
   const ctx: WidgetContext = { object, objectMeta, recordId, record };
+  // Objects without a saved layout get the designed workspace; saved layouts keep rendering through the widget grid.
+  if (!custom) return <RecordWorkspace ctx={ctx} recordLabel={recordLabel(objectMeta, record, recordId.slice(0, 8))} stacked={stacked} />;
   const current = value ?? local;
   const active = current && tabs.some((x) => x.id === current) ? current : tabs[0]!.id;
   return (
+    <div className={stacked ? undefined : 'px-7 py-4 max-md:px-4'}>
     <Tabs
       value={active}
       onValueChange={(v) => { setLocal(v); onValueChange?.(v); }}
       items={tabs.map((tab) => ({ value: tab.id, label: tab.title, content: <WidgetGrid tab={stacked ? { ...tab, layoutMode: 'vertical' } : tab} ctx={ctx} /> }))}
     />
+    </div>
   );
 }
 

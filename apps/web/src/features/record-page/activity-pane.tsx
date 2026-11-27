@@ -1,0 +1,76 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { cn } from '@kasuwa/ui';
+import { useFiles, useNotes, useTasks, useTimeline } from '@/features/activities/api';
+import { useList } from '@/features/email/hooks';
+import type { EventView } from '@/features/calendar/calendar-page';
+import type { MessageView } from '@/features/email/email-widget';
+import type { LayoutWidget, WidgetType } from '@/features/layouts/types';
+import { WidgetBody, type WidgetContext } from '@/features/layouts/widget-grid';
+import { CalendarView } from './calendar-view';
+import { Composer } from './composer';
+import { EmailView } from './email-view';
+
+export type ActivityView = 'timeline' | 'tasks' | 'notes' | 'files' | 'emails' | 'calendar';
+export const ACTIVITY_VIEWS: ActivityView[] = ['timeline', 'tasks', 'notes', 'files', 'emails', 'calendar'];
+
+const WIDGET: Record<'timeline' | 'tasks' | 'notes' | 'files', WidgetType> = { timeline: 'TIMELINE', tasks: 'TASKS', notes: 'NOTES', files: 'FILES' };
+const synthetic = (view: keyof typeof WIDGET): LayoutWidget => ({ id: `ws-${view}`, type: WIDGET[view], title: '', config: {}, grid: { x: 0, y: 0, w: 12, h: 6 }, position: 0 });
+
+/** Counts for the view switcher. A view that is still loading shows no count, an empty one shows 0. */
+function useCounts(object: string, id: string): Record<ActivityView, number | undefined> {
+  const target = { object, id };
+  const timeline = useTimeline(target);
+  const tasks = useTasks(target);
+  const notes = useNotes(target);
+  const files = useFiles(target);
+  const emails = useList<MessageView>(`/records/${object}/${id}/messages`);
+  const events = useList<EventView>(`/records/${object}/${id}/events`);
+  const open = tasks.data?.filter((x) => x.status !== 'DONE').length;
+  return {
+    timeline: timeline.data?.length,
+    tasks: open,
+    notes: notes.data?.length,
+    files: files.data?.length,
+    emails: emails.data ? new Set(emails.data.map((m) => m.threadId)).size : undefined,
+    calendar: events.data?.length,
+  };
+}
+
+/** The activity column: composer, the view switcher with counts, then the chosen view. */
+export function ActivityPane({ ctx, readOnly, recordLabel }: { ctx: WidgetContext; readOnly?: boolean; recordLabel: string }) {
+  const t = useTranslations('recordPage.ws');
+  const [view, setView] = useState<ActivityView>('timeline');
+  const counts = useCounts(ctx.object, ctx.recordId);
+  return (
+    <section aria-label={t('activityLabel')} className="min-w-0 px-6 pb-6 pt-[18px] max-md:px-4">
+      {!readOnly && <Composer object={ctx.object} recordId={ctx.recordId} record={ctx.record} fields={ctx.objectMeta.fields} recordLabel={recordLabel} />}
+      <div className="mt-[18px] flex items-center gap-3">
+        <div role="group" aria-label={t('viewLabel')} className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-xl bg-seg-track p-[3px]">
+          {ACTIVITY_VIEWS.map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+              className={cn(
+                'inline-flex h-[30px] items-center gap-[5px] whitespace-nowrap rounded-[9px] px-[11px] text-[13px]',
+                view === v ? 'bg-surface font-semibold text-ink shadow-[0_1px_2px_rgba(16,24,40,0.08),0_0_0_1px_rgba(16,24,40,0.04)]' : 'font-medium text-slate-strong hover:text-ink',
+              )}
+            >
+              {t(`views.${v}`)}
+              {counts[v] !== undefined && <span className="font-normal tabular-nums text-slate">{counts[v]}</span>}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mt-2">
+        {view === 'emails' ? <EmailView object={ctx.object} recordId={ctx.recordId} readOnly={readOnly} />
+          : view === 'calendar' ? <CalendarView object={ctx.object} recordId={ctx.recordId} readOnly={readOnly} />
+          : <WidgetBody widget={synthetic(view)} ctx={ctx} />}
+      </div>
+    </section>
+  );
+}
