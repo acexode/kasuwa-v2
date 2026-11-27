@@ -207,9 +207,9 @@ export function registerBuiltinTools(reg: ToolRegistry, d: BuiltinDeps): void {
     schema: z.object({ query: z.string().min(1), limit: z.number().int().min(1).max(10).default(5) }),
     kind: 'read',
     flag: PermissionFlag.HTTP_REQUEST_TOOL,
-    async execute(a) {
+    async execute(a, { ctx }) {
       if (!d.webSearch) return { results: [], note: 'No web search provider is configured' };
-      return { results: await d.webSearch.search(a.query, a.limit) };
+      return { results: await d.webSearch.search(a.query, a.limit, ctx) };
     },
   });
 
