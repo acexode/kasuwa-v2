@@ -3,6 +3,9 @@ import { UnprocessableEntityException } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DbService } from '../src/core/db/db.service';
+import { OutboxService } from '../src/core/events/outbox.service';
+import { MetadataService } from '../src/core/metadata/metadata.service';
+import { RecordsService } from '../src/core/records/records.service';
 import { RecordWriteHookRegistry } from '../src/core/records/write-hooks';
 import { systemContext } from '../src/core/request-context/request-context';
 import { addMember, addProgramme, api, drainEvents, signup, startApp, type TestTenant } from './helpers/app';
@@ -246,7 +249,6 @@ describe('records: permissions', () => {
         select ${t.tenantId}, r.id, f.id, false, false from role r, field_metadata f join object_metadata o on o.id = f.object_id
         where r.label = 'Member' and o.api_name = 'person' and f.api_name = 'jobTitle'`);
     });
-    const { default: MetadataService } = { default: (await import('../src/core/metadata/metadata.service')).MetadataService };
     await app.get(MetadataService).invalidate(t.tenantId);
     const read = await M.get(`/records/person/${id}`);
     expect(read.body.data.jobTitle).toBeUndefined();
@@ -314,7 +316,6 @@ describe('records: write hooks and causation', () => {
   });
 
   it('workflow actors propagate causation into record events', async () => {
-    const { RecordsService } = await import('../src/core/records/records.service');
     const dbs = app.get(DbService);
     const ctx = { ...systemContext(t.tenantId, { type: 'workflow', id: '00000000-0000-0000-0000-0000000000aa' }), causation: { workflowIds: ['wf1'], depth: 2 } };
     // system actors are full access; actor.type 'workflow' needs roles, so grant via the helper ctx
@@ -325,7 +326,6 @@ describe('records: write hooks and causation', () => {
       await tx.execute(sql`insert into outbox_event (id, tenant_id, type, payload, actor) values (gen_random_uuid(), ${t.tenantId}, 'x', '{}', '{}')`);
     });
     // Use OutboxService directly: the records path attaches the same causation payload.
-    const { OutboxService } = await import('../src/core/events/outbox.service');
     await dbs.withTenantTx(full, (tx) => app.get(OutboxService).emit(tx, full, { type: 'record.created', object: 'company', recordId: '00000000-0000-0000-0000-000000000001', payload: { record: {} } }));
     const rows = await dbs.withTenantTx(systemContext(t.tenantId), (tx) => tx.execute(sql`select payload from outbox_event where record_id = '00000000-0000-0000-0000-000000000001'`));
     expect((rows.rows[0] as { payload: { causation: unknown } }).payload.causation).toEqual({ workflowIds: ['wf1'], depth: 2 });

@@ -71,7 +71,7 @@ export type BadgeProps = { tone?: 'neutral' | 'primary' | 'accent' | 'danger'; c
 const badgeTone = {
   neutral: 'bg-surface-active text-fg-muted',
   primary: 'bg-primary text-fg-on-primary',
-  accent: 'bg-accent text-accent-fg',
+  accent: 'bg-accent text-fg-on-accent',
   danger: 'bg-danger text-fg-on-primary',
 };
 /** Small count/status marker (unread counts, "new"). */
