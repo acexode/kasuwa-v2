@@ -3,7 +3,7 @@ import type { Request } from 'express';
 import { PermissionFlag } from '@kasuwa/shared';
 import { z } from 'zod';
 import { Ctx, Throttle, ThrottleGuard } from '../../core/auth/guards';
-import { notFound, parse, unauthorized } from '../../core/http/problem';
+import { parse, unauthorized } from '../../core/http/problem';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { requireFlag, TenantRoute } from '../common/foundation';
 import { ChatOpsCommandService } from './chatops-commands.service';
@@ -46,7 +46,7 @@ export class ChatOpsPublicController {
   constructor(private readonly svc: ChatOpsService, private readonly commands: ChatOpsCommandService) {}
 
   private provider(name: string): ProviderId {
-    if (!PROVIDER_IDS.includes(name as ProviderId) || (name === 'log' && process.env.NODE_ENV === 'production')) throw notFound('Unknown provider');
+    if (!PROVIDER_IDS.includes(name as ProviderId) || (name === 'log' && process.env.NODE_ENV === 'production')) throw unauthorized('Invalid request');
     return name as ProviderId;
   }
 

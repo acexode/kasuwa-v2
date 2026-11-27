@@ -1,0 +1,205 @@
+{
+  "notFound": "Ce portail n'existe pas ou est désactivé.",
+  "nav": {
+    "tickets": "Mes tickets",
+    "help": "Centre d'aide",
+    "community": "Communauté",
+    "deals": "Enregistrements de deals",
+    "leads": "Leads",
+    "mdf": "MDF",
+    "assets": "Ressources",
+    "client": "Programmes"
+  },
+  "signIn": {
+    "title": "Connexion",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "signIn": "Se connecter",
+    "forgot": "Mot de passe oublié",
+    "emailMeCode": "Recevoir un code par e-mail",
+    "code": "Code à six chiffres",
+    "verify": "Vérifier",
+    "failed": "Échec de la connexion. Vérifiez vos informations et réessayez.",
+    "codeSent": "Si cette adresse a un accès, un code vous a été envoyé.",
+    "resetSent": "Si cette adresse a un accès, un lien de réinitialisation vous a été envoyé."
+  },
+  "accept": {
+    "title": "Choisissez votre mot de passe",
+    "name": "Votre nom",
+    "password": "Mot de passe",
+    "passwordHint": "Au moins 10 caractères.",
+    "save": "Enregistrer et continuer",
+    "failed": "Ce lien a expiré ou a déjà été utilisé. Demandez une nouvelle invitation."
+  },
+  "shell": {
+    "navigation": "Portail",
+    "signOut": "Se déconnecter"
+  },
+  "common": {
+    "notAvailable": "Cette fonction n'est pas encore disponible. Revenez plus tard."
+  },
+  "home": {
+    "welcome": "Bienvenue, {name}",
+    "myTickets": "Mes tickets",
+    "myTicketsHint": "Suivez vos demandes ou ouvrez-en une nouvelle.",
+    "help": "Centre d'aide",
+    "helpHint": "Cherchez des articles ou posez une question.",
+    "community": "Communauté",
+    "communityHint": "Posez des questions et partagez des réponses."
+  },
+  "tickets": {
+    "title": "Mes tickets",
+    "allStatuses": "Tous les statuts",
+    "new": "Nouveau ticket",
+    "subject": "Objet",
+    "description": "De quoi avez-vous besoin ?",
+    "attachments": "Pièces jointes",
+    "attachmentsHint": "Jusqu'à 10 fichiers de 10 Mo.",
+    "submit": "Envoyer la demande",
+    "failed": "Une erreur s'est produite. Réessayez.",
+    "empty": "Vous n'avez pas encore de ticket.",
+    "notFound": "Ticket introuvable.",
+    "back": "Retour aux tickets",
+    "conversation": "Conversation",
+    "yourReply": "Votre réponse",
+    "send": "Envoyer la réponse",
+    "rate": "Comment avons-nous fait ?",
+    "sendRating": "Envoyer la note",
+    "thanksRating": "Merci pour votre avis.",
+    "status": {
+      "new": "Nouveau",
+      "open": "Ouvert",
+      "pending": "En attente de votre réponse",
+      "on_hold": "En pause",
+      "solved": "Résolu",
+      "closed": "Fermé"
+    }
+  },
+  "help": {
+    "title": "Centre d'aide",
+    "search": "Chercher de l'aide",
+    "searchButton": "Rechercher",
+    "noResults": "Aucun article trouvé. Essayez un autre mot ou posez votre question ci-dessous.",
+    "askTitle": "Poser une question",
+    "ask": "Obtenir une réponse",
+    "botUnavailable": "L'assistant n'est pas encore disponible. Vous pouvez ouvrir un ticket.",
+    "botFailed": "L'assistant n'a pas pu répondre. Réessayez.",
+    "sources": "Sources",
+    "stillStuck": "Toujours bloqué ? Ouvrez un ticket",
+    "back": "Retour à l'aide",
+    "articleMissing": "Article introuvable."
+  },
+  "bpo": {
+    "title": "Programmes",
+    "failed": "Impossible de charger cette section.",
+    "notAvailable": "Cette section n'est pas encore disponible.",
+    "nothing": "Rien à afficher.",
+    "noValue": "n/d",
+    "target": "Objectif {value} {unit}",
+    "version": "Version {v}",
+    "comment": "Commentaire",
+    "approve": "Approuver",
+    "reject": "Rejeter",
+    "period": "Mois",
+    "total": "Total",
+    "open": "Ouvrir",
+    "minutes": "min",
+    "noProgrammes": "Aucun programme n'a été partagé avec vous.",
+    "tabs": {
+      "dashboard": "SLA en direct",
+      "tickets": "Tickets",
+      "reports": "Rapports",
+      "usage": "Consommation",
+      "scripts": "Scripts",
+      "recordings": "Enregistrements",
+      "qa": "Qualité"
+    }
+  },
+  "admin": {
+    "nav": "Portails",
+    "title": "Portails",
+    "created": "Portail créé",
+    "kind": "Type",
+    "name": "Nom",
+    "slug": "Adresse",
+    "slugHint": "Lettres minuscules, chiffres et tirets.",
+    "create": "Créer le portail",
+    "empty": "Aucun portail pour le moment.",
+    "address": "Adresse du portail",
+    "kinds": {
+      "customer": "Client",
+      "partner": "Partenaire",
+      "bpo": "Client (BPO)"
+    },
+    "tabs": {
+      "users": "Utilisateurs",
+      "branding": "Image de marque et connexion",
+      "roles": "Rôles"
+    },
+    "users": {
+      "email": "E-mail",
+      "name": "Nom",
+      "role": "Rôle",
+      "choose": "Choisir",
+      "defaultRole": "Rôle par défaut",
+      "invite": "Envoyer l'invitation",
+      "invited": "Invitation envoyée",
+      "resent": "Invitation renvoyée",
+      "empty": "Aucun utilisateur pour le moment.",
+      "resend": "Renvoyer",
+      "disable": "Désactiver",
+      "enable": "Activer",
+      "link": {
+        "customer": "Contact",
+        "partner": "Partenaire",
+        "bpo": "Programme"
+      },
+      "status": {
+        "invited": "Invité",
+        "active": "Actif",
+        "disabled": "Désactivé"
+      }
+    },
+    "branding": {
+      "saved": "Enregistré",
+      "verified": "Domaine vérifié",
+      "title": "Titre du portail",
+      "welcome": "Texte d'accueil",
+      "logo": "Lien du logo",
+      "logoHint": "Un lien https vers une image.",
+      "accent": "Couleur d'accent",
+      "defaultAccent": "Par défaut",
+      "accents": {
+        "blue": "Bleu",
+        "green": "Vert",
+        "purple": "Violet",
+        "orange": "Orange",
+        "red": "Rouge",
+        "teal": "Sarcelle",
+        "pink": "Rose",
+        "gray": "Gris"
+      },
+      "save": "Enregistrer",
+      "signIn": "Méthodes de connexion",
+      "password": "Mot de passe",
+      "emailOtp": "Code par e-mail (sans mot de passe)",
+      "otpAfterPassword": "Exiger un code par e-mail après le mot de passe",
+      "domain": "Domaine personnalisé",
+      "host": "Domaine",
+      "hostHint": "Par exemple support.votreentreprise.com",
+      "setDomain": "Enregistrer le domaine",
+      "verifyDomain": "Vérifier l'enregistrement DNS",
+      "addTxt": "Ajoutez un enregistrement TXT nommé {name} avec la valeur {value}, puis vérifiez-le.",
+      "domainStatus": {
+        "none": "Aucun",
+        "pending": "En attente du DNS",
+        "verified": "Vérifié"
+      },
+      "disablePortal": "Désactiver le portail",
+      "enablePortal": "Activer le portail"
+    },
+    "roles": {
+      "builtIn": "Intégré"
+    }
+  }
+}

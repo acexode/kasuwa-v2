@@ -246,7 +246,6 @@ export class CommunityService {
 
   /** Raises a support ticket from a topic, on behalf of the person who asked, through SERVICE_PORTAL_PORT. */
   async escalate(ctx: RequestContext, topicId: string) {
-    if (!this.tickets) throw new ProblemException(503, 'Service Unavailable', 'Tickets are not available yet', undefined, 'not-available');
     const t = await this.dbs.withTenantTx(ctx, async (tx) => {
       const topic = await row<TopicRow>(tx, sql`select * from community_topic where id = ${topicId} and deleted_at is null`);
       if (!topic) throw notFound('Topic not found');
@@ -256,6 +255,7 @@ export class CommunityService {
         : undefined;
       return { topic, author };
     });
+    if (!this.tickets) throw new ProblemException(503, 'Service Unavailable', 'Tickets are not available yet', undefined, 'not-available');
     if (!t.author?.person_id) throw unprocessable('Only topics from customers linked to a contact can be turned into tickets');
     const ticket = await this.tickets.createTicket(
       { tenantId: ctx.tenantId, portalUserId: t.topic.author_portal_user_id!, contactId: t.author.person_id, accountId: t.author.company_id, programmeIds: t.author.programme_ids, level: 'contact', locale: t.author.locale },

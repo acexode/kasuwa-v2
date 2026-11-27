@@ -1,0 +1,164 @@
+{
+  "portal": {
+    "deals": {
+      "title": "Deal registrations",
+      "new": "Register a deal",
+      "failed": "Could not save. Please try again.",
+      "dealName": "Deal name",
+      "customer": "Customer",
+      "domain": "Customer website",
+      "domainHint": "Helps us spot clashes with existing deals.",
+      "value": "Expected value",
+      "saveDraft": "Save draft",
+      "register": "Register deal",
+      "conflict": "This customer may already be in our pipeline. We will review it before approving.",
+      "protectedUntil": "Protected until {date}",
+      "submit": "Submit",
+      "withdraw": "Withdraw",
+      "empty": "You have not registered any deals.",
+      "status": {
+        "DRAFT": "Draft",
+        "SUBMITTED": "Under review",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "EXPIRED": "Expired",
+        "WITHDRAWN": "Withdrawn",
+        "CONVERTED": "In pipeline"
+      }
+    },
+    "leads": {
+      "title": "Leads offered to you",
+      "empty": "No leads right now.",
+      "unnamed": "New lead",
+      "status": {
+        "OFFERED": "Waiting for you",
+        "ACCEPTED": "Accepted",
+        "REJECTED": "Rejected",
+        "EXPIRED": "Expired",
+        "UNASSIGNED": "Unassigned"
+      },
+      "answerBy": "Answer by {when}",
+      "accept": "Accept lead",
+      "reason": "Reason for rejecting",
+      "reject": "Reject",
+      "failed": "Could not update the lead."
+    },
+    "mdf": {
+      "title": "Market development funds",
+      "new": "New request",
+      "failed": "Could not save. Please try again.",
+      "activity": "Activity",
+      "description": "Description",
+      "budget": "Budget",
+      "saveDraft": "Save draft",
+      "submit": "Submit",
+      "empty": "No MDF requests yet.",
+      "status": {
+        "DRAFT": "Draft",
+        "SUBMITTED": "Under review",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "CLAIM_SUBMITTED": "Claim under review",
+        "CLAIM_APPROVED": "Claim approved",
+        "CLAIM_REJECTED": "Claim rejected",
+        "PAID": "Paid"
+      }
+    },
+    "assets": {
+      "title": "Partner assets",
+      "empty": "Nothing has been shared with your tier yet.",
+      "open": "Open"
+    },
+    "overview": {
+      "empty": "No partner information found.",
+      "tier": {
+        "REGISTERED": "Registered",
+        "SILVER": "Silver",
+        "GOLD": "Gold",
+        "PLATINUM": "Platinum"
+      },
+      "approvedDeals": "Approved deals",
+      "pendingDeals": "Deals under review",
+      "leadsWaiting": "Leads waiting",
+      "opportunities": "Your opportunities",
+      "noOpportunities": "No opportunities yet.",
+      "quotesUnavailable": "Quote details are not available yet."
+    }
+  },
+  "admin": {
+    "nav": "Partner programme",
+    "title": "Partner programme",
+    "recordsHint": "Partners, tiers and assets are managed as records under Partners and Partner assets.",
+    "tabs": {
+      "deals": "Deal registrations",
+      "mdf": "MDF",
+      "leads": "Lead distribution"
+    },
+    "deals": {
+      "empty": "No deal registrations.",
+      "status": {
+        "DRAFT": "Draft",
+        "SUBMITTED": "Submitted",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "EXPIRED": "Expired",
+        "WITHDRAWN": "Withdrawn",
+        "CONVERTED": "Converted"
+      },
+      "conflicts": "Possible conflicts",
+      "conflictOpp": "Open opportunity {name} ({stage})",
+      "conflictReg": "{partner} registered this customer ({status})",
+      "inApproval": "Waiting in the approvals inbox.",
+      "reason": "Reason",
+      "approve": "Approve",
+      "approveOverride": "Approve anyway",
+      "reject": "Reject",
+      "convert": "Create opportunity",
+      "converted": "Opportunity created"
+    },
+    "mdf": {
+      "empty": "No MDF requests.",
+      "status": {
+        "DRAFT": "Draft",
+        "SUBMITTED": "Submitted",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "CLAIM_SUBMITTED": "Claim submitted",
+        "CLAIM_APPROVED": "Claim approved",
+        "CLAIM_REJECTED": "Claim rejected",
+        "PAID": "Paid"
+      },
+      "reason": "Reason",
+      "approve": "Approve",
+      "reject": "Reject",
+      "markPaid": "Mark as paid"
+    },
+    "leads": {
+      "ruleSaved": "Rule saved",
+      "ruleName": "Rule name",
+      "method": "Method",
+      "methods": {
+        "round_robin": "Round robin",
+        "tier_weighted": "Weighted by tier",
+        "first_available": "Least busy partner"
+      },
+      "minTier": "Minimum tier",
+      "anyTier": "Any tier",
+      "acceptHours": "Hours to answer",
+      "addRule": "Add rule",
+      "hours": "{count} hours to answer",
+      "delete": "Delete",
+      "offers": "Recent offers",
+      "noOffers": "No leads have been offered yet.",
+      "unnamed": "Lead",
+      "status": {
+        "OFFERED": "Offered",
+        "ACCEPTED": "Accepted",
+        "REJECTED": "Rejected",
+        "EXPIRED": "Expired",
+        "UNASSIGNED": "Unassigned"
+      },
+      "attempt": "Attempt {n}"
+    }
+  }
+}

@@ -79,7 +79,7 @@ describe('inbound requests are authenticated by signature', () => {
     expect((await post('log/commands', body, signed(body, String(Math.floor(Date.now() / 1000) - 3600)))).status).toBe(401);
     const stranger = cmd('help', 'U-ADMIN', 'T-UNKNOWN');
     expect((await post('log/commands', stranger, signed(stranger))).status).toBe(401);
-    expect((await post('nope/commands', body, signed(body))).status).toBe(404);
+    expect((await post('nope/commands', body, signed(body))).status).toBe(401);
     expect((await post('log/commands', 'garbage', signed('garbage'))).status).toBe(401);
     expect((await post('log/interactions', 'payload=%7B', signed('payload=%7B'))).status).toBe(401);
     expect((await post('log/commands', body, signed(body))).status).toBe(200);

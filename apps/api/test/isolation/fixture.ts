@@ -13,7 +13,7 @@ export type IsolationFixture = {
   clients: { t1Admin: Client; t2Admin: Client; t1P2Member: Client };
   tokens: { t2Admin: string; t1P2Member: string };
   /** Victim data: tenant T1, programme P1. */
-  victim: { companyId: string; personId: string; opportunityId: string; noteId: string; customId: string; objectId: string; fieldId: string };
+  victim: { companyId: string; personId: string; opportunityId: string; noteId: string; customId: string; objectId: string; fieldId: string; portalId: string; partnerId: string; dealId: string; topicId: string; installId: string };
   /** Every victim record/metadata id, to detect leaks in list responses. */
   victimIds: string[];
 };
@@ -48,8 +48,18 @@ export async function buildFixture(app: NestExpressApplication): Promise<Isolati
   const others = [await seed(a1, t1p2, 'T1P2'), await seed(a2, t2.programmeId, 'T2P1'), await seed(a2, t2p2, 'T2P2')];
   void others;
 
-  const victim = { ...v, objectId: obj.body.data.id as string, fieldId };
-  const victimIds = [...Object.values(v), victim.objectId, fieldId];
+  // W4-8: portals, partners, community and chat integrations
+  const portal = await a1.post('/portals', { kind: 'partner', name: 'Victim portal', slug: 'victim-portal' });
+  const partner = await a1.post('/records/partner', { name: 'Victim partner' });
+  const deal = await a1.post('/records/dealRegistration', { name: 'Victim deal', partnerId: partner.body.data.id, customerName: 'Victim customer' });
+  const cat = await a1.post('/records/communityCategory', { name: 'Victim category' });
+  const topic = await a1.post('/records/communityTopic', { title: 'Victim topic', categoryId: cat.body.data.id });
+  const install = await a1.post('/chatops/installs', { provider: 'log', externalTeamId: 'T-VICTIM', secrets: { signingSecret: 'victim-secret-1' } });
+  for (const r of [portal, partner, deal, cat, topic, install]) if (r.status !== 201) throw new Error('fixture W4-8 seed failed: ' + JSON.stringify(r.body));
+  const w48 = { portalId: portal.body.data.id as string, partnerId: partner.body.data.id as string, dealId: deal.body.data.id as string, topicId: topic.body.data.id as string, installId: install.body.data.id as string };
+
+  const victim = { ...v, objectId: obj.body.data.id as string, fieldId, ...w48 };
+  const victimIds = [...Object.values(v), victim.objectId, fieldId, ...Object.values(w48), cat.body.data.id as string];
   return {
     t1, t2, t1p2, t2p2,
     clients: { t1Admin: a1, t2Admin: a2, t1P2Member: api(app, p2Member.token, t1.slug) },

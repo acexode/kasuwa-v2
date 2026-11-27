@@ -19,3 +19,7 @@ import './calendar/register';
 import './campaigns/register';
 import './email/register';
 import './settings-accounts/register';
+import './chatops/register';
+import './community/register';
+import './partners/register';
+import './portal/register';
