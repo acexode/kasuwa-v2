@@ -73,7 +73,7 @@ export class TelephonyRegistrations implements OnModuleInit, OnApplicationShutdo
   }
 
   async purgeAll(): Promise<void> {
-    const tenants = await rows<{ id: string }>(this.db.ownerDb, sql`select distinct tenant_id as id from call_record where retention_until is not null and recording_ref is not null`);
+    const tenants = await rows<{ id: string }>(this.db.ownerDb, sql`select id from tenant where status = 'active'`);
     for (const t of tenants) await this.recordings.purgeExpired(t.id).catch(() => undefined);
   }
 

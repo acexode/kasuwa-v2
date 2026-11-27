@@ -423,7 +423,7 @@ describe('recordings', () => {
   });
 
   it('keeps held recordings through retention purge and purges the rest', async () => {
-    await dbs.ownerPool.query(`update call_record set retention_until = now() - interval '1 day' where id = $1`, [callId]);
+    await dbs.withTenantTx(sys(), (tx) => tx.execute(sql`update call_record set retention_until = now() - interval '1 day' where id = ${callId}`));
     expect((await M.post(`/telephony/calls/${callId}/legal-hold`, { hold: true })).status).toBe(403);
     expect((await A.post(`/telephony/calls/${callId}/legal-hold`, { hold: true, reason: 'litigation' })).status).toBe(200);
     expect((await A.post('/telephony/recordings/purge')).body.data.purged).toEqual([]);
