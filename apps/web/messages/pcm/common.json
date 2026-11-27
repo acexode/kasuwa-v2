@@ -1,0 +1,15 @@
+{
+  "loading": "E dey load",
+  "save": "Save am",
+  "cancel": "Cancel",
+  "confirm": "Confam",
+  "delete": "Delete am",
+  "close": "Close",
+  "back": "Go back",
+  "search": "Find",
+  "retry": "Try again",
+  "noResults": "Nothing dey",
+  "error": "Wahala don happen",
+  "language": "Language",
+  "items": "{count, plural, =0 {Nothing dey} one {# thing} other {# things}}"
+}

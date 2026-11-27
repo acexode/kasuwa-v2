@@ -1,3 +1,5 @@
+'use client';
+
 import { ChevronLeft, ChevronRight, Calendar as CalIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { cn } from '../lib/cn';

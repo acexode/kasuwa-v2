@@ -21,6 +21,10 @@ export type RequestContext = {
   locale: string;
   timeZone: string;
   actor: Actor;
+  /** Display name of the acting user (written to created_by/updated_by). Optional additive field. */
+  userName?: string;
+  /** Set by the workflow engine when actor.type is 'workflow': copied onto record.* events for loop detection. */
+  causation?: { workflowIds: string[]; depth: number };
 };
 
 export const NIL_UUID = '00000000-0000-0000-0000-000000000000';

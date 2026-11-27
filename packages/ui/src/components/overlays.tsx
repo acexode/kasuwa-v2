@@ -1,3 +1,5 @@
+'use client';
+
 import * as RAlert from '@radix-ui/react-alert-dialog';
 import * as RDialog from '@radix-ui/react-dialog';
 import * as RMenu from '@radix-ui/react-dropdown-menu';
@@ -165,6 +167,33 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
           </div>
           {children}
           {footer ? <div className="mt-4 flex justify-end gap-2">{footer}</div> : null}
+        </RDialog.Content>
+      </RDialog.Portal>
+    </RDialog.Root>
+  );
+}
+
+/* ---------- Modal (bare panel; used by the command menu and help overlay) ---------- */
+export type ModalProps = {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  /** Accessible name (visually hidden). */
+  label: string;
+  children: ReactNode;
+  className?: string;
+};
+
+export function Modal({ open, onOpenChange, label, children, className }: ModalProps) {
+  return (
+    <RDialog.Root open={open} onOpenChange={onOpenChange}>
+      <RDialog.Portal>
+        <RDialog.Overlay className={overlayCls} />
+        <RDialog.Content
+          aria-describedby={undefined}
+          className={cn('fixed top-[12vh] left-1/2 z-dialog w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 overflow-hidden', panel, className)}
+        >
+          <RDialog.Title className="sr-only">{label}</RDialog.Title>
+          {children}
         </RDialog.Content>
       </RDialog.Portal>
     </RDialog.Root>

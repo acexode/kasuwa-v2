@@ -1,0 +1,7 @@
+{
+  "title": "Home",
+  "greeting": "Welcome back, {name}",
+  "greetingAnon": "Welcome back",
+  "hint": "Jump anywhere with the command menu: search, navigate, or run an action.",
+  "openMenu": "Open command menu"
+}
