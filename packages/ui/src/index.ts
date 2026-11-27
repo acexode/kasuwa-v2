@@ -8,5 +8,6 @@ export * from './components/pickers';
 export * from './components/datetime';
 export * from './components/inputs';
 export * from './components/panels';
+export * from './components/patterns';
 export * from './components/data-grid';
 export { ICON_MAP, getIcon } from './components/icon-map';

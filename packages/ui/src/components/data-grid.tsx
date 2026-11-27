@@ -58,13 +58,34 @@ export type DataGridProps<T> = {
   'aria-label': string;
 };
 
+/** Row height from the active density token (`--k-row-h`); 32 where tokens are not loaded (tests, SSR). Follows `data-density` changes. */
+export function useDensityRowHeight(): number {
+  const read = () => {
+    if (typeof document === 'undefined') return 32;
+    const n = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k-row-h'));
+    return Number.isFinite(n) && n > 0 ? n : 32;
+  };
+  const [h, setH] = useState(32);
+  useEffect(() => {
+    setH(read());
+    const mo = new MutationObserver(() => setH(read()));
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-density'] });
+    return () => mo.disconnect();
+  }, []);
+  return h;
+}
+
 const DEFAULT_W = 160;
 const DEFAULT_MIN = 60;
 
 export function DataGrid<T>({
-  columns, rows, getRowId, rowHeight = 32, headerHeight = 32, stickyFirstColumn = true, columnWidths, onColumnResize,
+  columns, rows, getRowId, rowHeight: rowHeightProp, headerHeight: headerHeightProp, stickyFirstColumn = true, columnWidths, onColumnResize,
   activeCell, onActiveCellChange, onCellActivate, onRowClick, onEndReached, rowClassName, empty, loading, showFooter, footerHeight = 32, className, ...aria
 }: DataGridProps<T>) {
+  const densityRow = useDensityRowHeight();
+  const rowHeight = rowHeightProp ?? densityRow;
+  // Header is 8px shorter than a comfortable row but never under 32 (component page 06).
+  const headerHeight = headerHeightProp ?? (densityRow <= 32 ? 32 : 40);
   const scrollRef = useRef<HTMLDivElement>(null);
   const gid = useId();
   const [localWidths, setLocalWidths] = useState<Record<string, number>>({});
@@ -190,10 +211,11 @@ export function DataGrid<T>({
         onClick={() => setActive({ row: r, col: c })}
         onDoubleClick={() => onCellActivate?.({ row: r, col: c }, row, col)}
         className={cn(
-          'flex items-center overflow-hidden border-r border-b border-border bg-surface px-2 text-base whitespace-nowrap',
+          'flex items-center overflow-hidden border-b border-divider bg-surface px-[var(--k-cell-px)] text-base whitespace-nowrap',
           col.align === 'right' && 'justify-end tabular-nums',
           sticky && 'sticky left-0 z-sticky',
           isActive && 'outline-2 -outline-offset-2 outline-focus',
+          !isActive && 'hover:bg-surface-hover',
         )}
       >
         {col.cell({ row, rowIndex: r, column: col, isActive })}
@@ -215,7 +237,7 @@ export function DataGrid<T>({
       {...aria}
     >
       <div style={{ width: totalWidth, minWidth: '100%' }}>
-        <div role="row" style={{ height: headerHeight, width: totalWidth }} className="sticky top-0 z-sticky flex border-b border-border bg-bg-subtle">
+        <div role="row" style={{ height: headerHeight, width: totalWidth }} className="sticky top-0 z-sticky flex border-b border-divider bg-surface-sunken">
           {columns.map((c, i) => {
             const sticky = i < stickyCount;
             return (
@@ -225,9 +247,9 @@ export function DataGrid<T>({
                 aria-colindex={i + 1}
                 style={{ width: widths[i], minWidth: widths[i] }}
                 className={cn(
-                  'relative flex shrink-0 items-center overflow-hidden border-r border-border px-2 text-sm font-medium text-fg-muted',
+                  'k-type-th relative flex shrink-0 items-center overflow-hidden px-[var(--k-cell-px)] text-slate',
                   c.align === 'right' && 'justify-end',
-                  sticky && 'sticky left-0 z-sticky bg-bg-subtle',
+                  sticky && 'sticky left-0 z-sticky bg-surface-sunken',
                 )}
               >
                 <span className="truncate">{c.header}</span>
@@ -239,7 +261,7 @@ export function DataGrid<T>({
                     tabIndex={-1}
                     onPointerDown={startResize(c, i)}
                     onKeyDown={resizeByKey(c, i)}
-                    className="absolute top-0 right-0 h-full w-1.5 cursor-col-resize hover:bg-primary"
+                    className="absolute top-0 right-0 h-full w-1.5 cursor-col-resize hover:bg-jade"
                   />
                 )}
               </div>
@@ -272,7 +294,7 @@ export function DataGrid<T>({
           </div>
         )}
         {showFooter && (
-          <div role="row" data-slot="footer" aria-rowindex={rows.length + 2} style={{ height: footerHeight, width: totalWidth }} className="sticky bottom-0 z-sticky flex border-t border-border bg-bg-subtle">
+          <div role="row" data-slot="footer" aria-rowindex={rows.length + 2} style={{ height: footerHeight, width: totalWidth }} className="sticky bottom-0 z-sticky flex border-t border-divider bg-surface-sunken">
             {columns.map((c, i) => (
               <div
                 key={c.id}
@@ -281,9 +303,9 @@ export function DataGrid<T>({
                 data-footer-for={c.id}
                 style={{ width: widths[i], minWidth: widths[i] }}
                 className={cn(
-                  'flex shrink-0 items-center overflow-hidden border-r border-border px-2 text-sm whitespace-nowrap',
+                  'flex shrink-0 items-center overflow-hidden px-[var(--k-cell-px)] text-sm whitespace-nowrap',
                   c.align === 'right' && 'justify-end tabular-nums',
-                  i < stickyCount && 'sticky left-0 z-sticky bg-bg-subtle',
+                  i < stickyCount && 'sticky left-0 z-sticky bg-surface-sunken',
                 )}
               >
                 {c.footer}

@@ -53,6 +53,16 @@ describe('my profile', () => {
     }
   });
 
+  it('accepts the three densities with the version stamp and rejects unknown ones', async () => {
+    for (const density of ['compact', 'default', 'comfortable']) {
+      expect((await A.patch('/me/profile', { preferences: { density, densityVersion: 2 } })).status, density).toBe(200);
+    }
+    const me = await request(app.getHttpServer()).get('/api/v1/auth/me').set('Authorization', `Bearer ${t.token}`);
+    expect(me.body.data.user.preferences).toMatchObject({ density: 'comfortable', densityVersion: 2 });
+    expect((await A.patch('/me/profile', { preferences: { density: 'roomy' } })).status).toBe(400);
+    expect((await A.patch('/me/profile', { preferences: { densityVersion: 3 } })).status).toBe(400);
+  });
+
   it('keeps users apart: B cannot see or change A', async () => {
     const b = await B.get('/me/profile');
     expect(b.body.data.email).toBe(other.email);

@@ -14,6 +14,19 @@ import {
 import { installLocaleDefaults } from './locale-defaults';
 import { useTheme } from './theme';
 
+export type Density = 'compact' | 'default' | 'comfortable';
+
+/**
+ * Before densityVersion 2 the only values were 'comfortable' (the 40px row, token `default`) and 'compact'.
+ * Reading an unversioned 'comfortable' as 'default' keeps every existing user's view unchanged, while a versioned
+ * 'comfortable' is the new 48px row. Pure, for tests.
+ */
+export function migrateDensity(density: string | undefined, version: number | undefined): Density {
+  if (density === 'compact') return 'compact';
+  if (density === 'comfortable') return version === 2 ? 'comfortable' : 'default';
+  return 'default';
+}
+
 /** What the user chose. 'auto' means "follow the language or the device". */
 export type Prefs = {
   /** IANA name, or 'auto' for the device zone. */
@@ -23,7 +36,7 @@ export type Prefs = {
   dateFormat: DateFormatPref;
   timeFormat: TimeFormatPref;
   numberFormat: NumberFormatPref;
-  density: 'comfortable' | 'compact';
+  density: Density;
   openRecordsIn: 'panel' | 'page';
   labs: Record<string, boolean>;
 };
@@ -50,7 +63,7 @@ const KEY = 'kasuwa.prefs.v2';
 
 const browserTz = () => (typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'UTC');
 
-const DEFAULTS: Prefs = { timeZoneSetting: 'auto', firstDay: 'auto', currency: 'NGN', dateFormat: 'auto', timeFormat: 'auto', numberFormat: 'auto', density: 'comfortable', openRecordsIn: 'panel', labs: {} };
+const DEFAULTS: Prefs = { timeZoneSetting: 'auto', firstDay: 'auto', currency: 'NGN', dateFormat: 'auto', timeFormat: 'auto', numberFormat: 'auto', density: 'default', openRecordsIn: 'panel', labs: {} };
 
 /** Maps the server preferences object (plus time zone) onto local state. Pure, for tests. */
 export function fromServer(
@@ -65,7 +78,7 @@ export function fromServer(
     dateFormat: p.dateFormat ?? 'auto',
     timeFormat: p.timeFormat ?? 'auto',
     numberFormat: p.numberFormat ?? 'auto',
-    density: p.density ?? 'comfortable',
+    density: migrateDensity(p.density, p.densityVersion),
     openRecordsIn: p.openRecordsIn ?? 'panel',
     labs: p.labs ?? {},
   };
@@ -75,7 +88,7 @@ export function fromServer(
 export function toServerPatch(p: SavePatch & { timeZone?: string }) {
   const prefs: UserPreferenceValues = {};
   if (p.theme) prefs.theme = p.theme;
-  if (p.density) prefs.density = p.density;
+  if (p.density) { prefs.density = p.density; prefs.densityVersion = 2; }
   if (p.dateFormat) prefs.dateFormat = p.dateFormat;
   if (p.timeFormat) prefs.timeFormat = p.timeFormat;
   if (p.numberFormat) prefs.numberFormat = p.numberFormat;
@@ -97,8 +110,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setDeviceTz(browserTz());
     try {
-      const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Prefs> | null;
-      if (saved) setPrefsState((p) => ({ ...p, ...saved }));
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as (Partial<Prefs> & { densityVersion?: number }) | null;
+      if (saved) setPrefsState((p) => ({ ...p, ...saved, density: migrateDensity(saved.density, saved.densityVersion) }));
     } catch { /* storage blocked */ }
   }, []);
 
@@ -112,7 +125,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const apply = useCallback((patch: Partial<Prefs>) => {
     setPrefsState((p) => {
       const merged = { ...p, ...patch, labs: patch.labs ? { ...p.labs, ...patch.labs } : p.labs };
-      remember(merged);
+      remember({ ...merged, densityVersion: 2 } as Prefs);
       return merged;
     });
   }, [remember]);
@@ -143,11 +156,11 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const hydrate = useCallback<PrefsContext['hydrate']>((user, tenantDefaults) => {
     const next = fromServer(user, tenantDefaults);
     setPrefsState(next);
-    remember(next);
+    remember({ ...next, densityVersion: 2 } as Prefs);
   }, [remember]);
 
-  // Density is a document-level switch for the density tokens. The stored 'comfortable' is the token set's 'default' row.
-  useEffect(() => { document.documentElement.dataset.density = prefs.density === 'compact' ? 'compact' : 'default'; }, [prefs.density]);
+  // Density is a document-level switch for the density tokens; the three values map one to one.
+  useEffect(() => { document.documentElement.dataset.density = prefs.density; }, [prefs.density]);
 
   const fmtRef = useRef<FormatOptions>({});
   fmtRef.current = { locale, timeZone, dateFormat: prefs.dateFormat, timeFormat: prefs.timeFormat, numberFormat: prefs.numberFormat };

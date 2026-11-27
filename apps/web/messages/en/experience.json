@@ -11,11 +11,15 @@
       "system": "System"
     },
     "density": "Density",
-    "densityHint": "Compact fits more on screen.",
+    "densityHint": "Compact fits more on screen. Comfortable has larger targets for touch.",
     "densities": {
-      "comfortable": "Comfortable",
-      "compact": "Compact"
-    }
+      "compact": "Compact",
+      "default": "Default",
+      "comfortable": "Comfortable"
+    },
+    "densityPreview": "Preview",
+    "previewName": "Chidinma Okoro",
+    "previewStatus": "Won"
   },
   "language": {
     "title": "Language and region",

@@ -88,7 +88,7 @@ function ComboboxBase({ options, placeholder, emptyText = 'No results', disabled
     <RPopover.Root open={open && !disabled} onOpenChange={setOpen}>
       <RPopover.Anchor asChild>
         <div
-          className={cn(fieldControl, 'flex min-h-7 flex-wrap items-center gap-1 py-0.5 focus-within:border-focus', fullUnlessSized(className), disabled && 'opacity-50', className)}
+          className={cn(fieldControl, 'flex min-h-[var(--k-ctl-h)] flex-wrap items-center gap-1 py-1 focus-within:border-focus focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus', fullUnlessSized(className), disabled && 'opacity-50', className)}
           onClick={() => inputRef.current?.focus()}
         >
           {multiple &&
@@ -130,7 +130,7 @@ function ComboboxBase({ options, placeholder, emptyText = 'No results', disabled
           onInteractOutside={(e) => {
             if (inputRef.current?.parentElement?.contains(e.target as Node)) e.preventDefault();
           }}
-          className="z-popover max-h-64 w-[var(--radix-popover-trigger-width)] overflow-auto rounded-lg border border-border bg-surface p-1 shadow-md"
+          className="z-popover max-h-64 w-[var(--radix-popover-trigger-width)] overflow-auto rounded-menu bg-surface p-1 shadow-[var(--k-shadow-overlay)]"
         >
           <ul id={listId} role="listbox" aria-multiselectable={multiple || undefined}>
             {visible.length === 0 && <li className="px-2 py-2 text-base text-fg-subtle">{emptyText}</li>}
@@ -146,7 +146,7 @@ function ComboboxBase({ options, placeholder, emptyText = 'No results', disabled
                   onMouseEnter={() => setActive(i)}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => toggle(o)}
-                  className={cn('flex min-h-7 cursor-default items-center gap-2 rounded px-2 text-base', i === active && 'bg-surface-active', o.disabled && 'opacity-50')}
+                  className={cn('flex min-h-9 cursor-default items-center gap-2 rounded-chip px-2 text-base', i === active && 'bg-seg-track', o.disabled && 'opacity-50')}
                 >
                   {o.color && <span className={cn('size-2 rounded-full', tagClass[o.color].split(' ')[0])} />}
                   <span className="flex-1 truncate">{o.label}</span>
@@ -224,7 +224,7 @@ export function IconPicker({ value, onValueChange, trigger, searchLabel = 'Searc
                 onValueChange(n);
                 setOpen(false);
               }}
-              className={cn('flex size-7 items-center justify-center rounded hover:bg-surface-active', value === n && 'bg-primary-subtle text-primary')}
+              className={cn('flex size-7 items-center justify-center rounded-chip hover:bg-seg-track', value === n && 'bg-jade-tint text-jade-text')}
             >
               <I size={16} />
             </button>

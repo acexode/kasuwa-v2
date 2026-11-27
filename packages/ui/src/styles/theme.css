@@ -35,6 +35,7 @@
   --color-rail: var(--k-rail);
   --color-rail-border: var(--k-rail-border);
   --color-rail-text: var(--k-rail-text);
+  --color-rail-text-strong: var(--k-rail-text-strong);
   --color-rail-label: var(--k-rail-label);
   --color-rail-active-bg: var(--k-rail-active-bg);
   --color-rail-active-ring: var(--k-rail-active-ring);

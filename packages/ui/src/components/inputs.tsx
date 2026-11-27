@@ -52,7 +52,7 @@ export function CurrencyInput({ value, onValueChange, defaultCurrency = 'NGN', c
           onValueChange={(c) => onValueChange(value ? { ...value, currencyCode: c } : null)}
         />
       ) : (
-        <span className="flex h-7 items-center rounded border border-border bg-bg-subtle px-2 text-sm text-fg-muted">{code}</span>
+        <span className="flex h-[var(--k-ctl-h)] items-center rounded-[var(--k-ctl-r)] border border-ring-control bg-surface-sunken px-3 text-sm text-slate-strong">{code}</span>
       )}
       <Input
         id={id}

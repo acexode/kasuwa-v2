@@ -33,6 +33,13 @@
           "why": "Rail item labels and monochrome icons."
         },
         {
+          "token": "--k-rail-text-strong",
+          "light": "#E8EBF0",
+          "dark": "#E8EBF0",
+          "source": "kasuwa-extension",
+          "why": "Text on obsidian surfaces that are not the rail: tooltips (component page 04)."
+        },
+        {
           "token": "--k-rail-label",
           "light": "#7D8699",
           "dark": "#7D8699",
@@ -487,6 +494,13 @@
           "dark": "",
           "source": "kasuwa-extension",
           "why": "Table and list rows. Agents scan more rows per screen; SMEs get bigger targets."
+        },
+        {
+          "token": "--k-ctl-h",
+          "light": "32 / 40 / 44",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Button and input height by density (component pages 01 and 02). --k-ctl-h-sm is 28 / 32 / 36; --k-ctl-px and --k-ctl-r scale with it."
         },
         {
           "token": "--k-cell-px",

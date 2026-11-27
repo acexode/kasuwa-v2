@@ -10,7 +10,7 @@ import { type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { Button, IconButton, type ButtonVariant } from './actions';
 
-const panel = 'rounded-lg border border-border bg-surface shadow-md animate-[k-pop-in_.12s_ease-out]';
+const panel = 'rounded-card bg-surface shadow-[var(--k-shadow-overlay)] animate-[k-pop-in_.12s_ease-out] motion-reduce:animate-none';
 
 /* ---------- Tooltip ---------- */
 export const TooltipProvider = ({ children }: { children: ReactNode }) => (
@@ -25,7 +25,7 @@ export function Tooltip({ content, children, side = 'top' }: TooltipProps) {
     <RTooltip.Root>
       <RTooltip.Trigger asChild>{children}</RTooltip.Trigger>
       <RTooltip.Portal>
-        <RTooltip.Content side={side} sideOffset={6} className="z-tooltip rounded bg-fg px-2 py-1 text-sm text-bg shadow-md">
+        <RTooltip.Content side={side} sideOffset={6} className="z-tooltip rounded-menu bg-rail px-2 py-1 text-sm font-medium text-rail-text-strong shadow-[0_0_0_1px_var(--k-rail-active-ring)]">
           {content}
         </RTooltip.Content>
       </RTooltip.Portal>
@@ -73,14 +73,14 @@ export type MenuItem =
     };
 
 const itemCls =
-  'flex h-7 cursor-default items-center gap-2 rounded px-2 text-base outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-surface-active';
+  'flex h-9 cursor-default items-center gap-2 rounded-chip px-2 text-base outline-none data-[disabled]:text-text-disabled data-[highlighted]:bg-seg-track';
 
 function renderItems(items: MenuItem[]): ReactNode {
   return items.map((it, i) => {
-    if (it.type === 'separator') return <RMenu.Separator key={i} className="my-1 h-px bg-border" />;
+    if (it.type === 'separator') return <RMenu.Separator key={i} className="my-1 h-px bg-divider" />;
     if (it.type === 'label')
       return (
-        <RMenu.Label key={i} className="px-2 py-1 text-xs font-medium text-fg-subtle uppercase">
+        <RMenu.Label key={i} className="px-2 py-1 text-xs font-medium tracking-wider text-slate uppercase">
           {it.label}
         </RMenu.Label>
       );
@@ -88,16 +88,16 @@ function renderItems(items: MenuItem[]): ReactNode {
       <>
         {it.icon}
         <span className="flex-1 truncate">{it.label}</span>
-        {it.shortcut && <span className="text-xs text-fg-subtle">{it.shortcut}</span>}
+        {it.shortcut && <span className="font-mono text-xs text-slate">{it.shortcut}</span>}
       </>
     );
     if (it.children)
       return (
         <RMenu.Sub key={i}>
-          <RMenu.SubTrigger className={cn(itemCls, 'data-[state=open]:bg-surface-active')} disabled={it.disabled}>
+          <RMenu.SubTrigger className={cn(itemCls, 'data-[state=open]:bg-seg-track')} disabled={it.disabled}>
             {it.icon}
             <span className="flex-1 truncate">{it.label}</span>
-            <ChevronRight size={14} className="text-fg-subtle" />
+            <ChevronRight size={14} className="text-slate" />
           </RMenu.SubTrigger>
           <RMenu.Portal>
             <RMenu.SubContent sideOffset={4} className={cn('z-popover min-w-40 p-1', panel)}>
@@ -107,7 +107,7 @@ function renderItems(items: MenuItem[]): ReactNode {
         </RMenu.Sub>
       );
     return (
-      <RMenu.Item key={i} className={cn(itemCls, it.danger && 'text-danger')} disabled={it.disabled} onSelect={() => it.onSelect?.()}>
+      <RMenu.Item key={i} className={cn(itemCls, it.danger && 'text-status-critical-text data-[highlighted]:bg-status-critical-tint')} disabled={it.disabled} onSelect={() => it.onSelect?.()}>
         {inner}
       </RMenu.Item>
     );
@@ -121,7 +121,7 @@ export function DropdownMenu({ trigger, items, align = 'start', className }: Dro
     <RMenu.Root>
       <RMenu.Trigger asChild>{trigger}</RMenu.Trigger>
       <RMenu.Portal>
-        <RMenu.Content align={align} sideOffset={4} className={cn('z-popover min-w-44 p-1', panel, className)}>
+        <RMenu.Content align={align} sideOffset={4} className={cn('z-popover min-w-44 rounded-menu p-1', panel, className)}>
           {renderItems(items)}
         </RMenu.Content>
       </RMenu.Portal>
@@ -152,13 +152,13 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
         <RDialog.Overlay className={overlayCls} />
         <RDialog.Content
           {...(description ? {} : { 'aria-describedby': undefined })}
-          className={cn('fixed top-[15vh] left-1/2 z-dialog w-[calc(100%-2rem)] -translate-x-1/2 p-4', sizeCls[size], panel)}
+          className={cn('fixed top-[15vh] left-1/2 z-dialog w-[calc(100%-2rem)] -translate-x-1/2 p-[var(--k-card-pad)]', sizeCls[size], panel)}
         >
           <div className="mb-3 flex items-start justify-between gap-2">
             <div>
-              <RDialog.Title className="text-md font-semibold">{title}</RDialog.Title>
+              <RDialog.Title className="text-lg font-semibold text-ink">{title}</RDialog.Title>
               {description ? (
-                <RDialog.Description className="mt-0.5 text-base text-fg-muted">{description}</RDialog.Description>
+                <RDialog.Description className="mt-0.5 text-base text-slate">{description}</RDialog.Description>
               ) : null}
             </div>
             <RDialog.Close asChild>
@@ -226,15 +226,15 @@ export function AlertDialog({
     <RAlert.Root open={open} onOpenChange={onOpenChange}>
       <RAlert.Portal>
         <RAlert.Overlay className={overlayCls} />
-        <RAlert.Content className={cn('fixed top-[20vh] left-1/2 z-dialog w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 p-4', panel)}>
-          <RAlert.Title className="text-md font-semibold">{title}</RAlert.Title>
-          <RAlert.Description className="mt-1 text-base text-fg-muted">{description ?? ''}</RAlert.Description>
+        <RAlert.Content className={cn('fixed top-[20vh] left-1/2 z-dialog w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 p-[var(--k-card-pad)]', panel)}>
+          <RAlert.Title className="text-lg font-semibold text-ink">{title}</RAlert.Title>
+          <RAlert.Description className="mt-1 text-base text-slate">{description ?? ''}</RAlert.Description>
           <div className="mt-4 flex justify-end gap-2">
             <RAlert.Cancel asChild>
               <Button>{cancelLabel}</Button>
             </RAlert.Cancel>
             <RAlert.Action asChild>
-              <Button variant={confirmVariant} onClick={onConfirm}>
+              <Button variant={confirmVariant === 'danger' ? 'confirm' : confirmVariant} onClick={onConfirm}>
                 {confirmLabel}
               </Button>
             </RAlert.Action>
@@ -268,13 +268,13 @@ export function Sheet({ open, onOpenChange, title, children, side = 'right', hea
           aria-describedby={undefined}
           onInteractOutside={modal ? undefined : (e) => e.preventDefault()}
           className={cn(
-            'fixed inset-y-0 z-dialog flex w-full max-w-lg flex-col border-border bg-surface shadow-lg animate-[k-slide-in-right_.16s_ease-out]',
-            side === 'right' ? 'right-0 border-l' : 'left-0 border-r',
+            'fixed inset-y-0 z-dialog flex w-full max-w-lg flex-col bg-surface shadow-[var(--k-shadow-overlay)] animate-[k-slide-in-right_.16s_ease-out] motion-reduce:animate-none',
+            side === 'right' ? 'right-0' : 'left-0',
             className,
           )}
         >
-          <div className="flex h-10 shrink-0 items-center gap-1 border-b border-border px-3">
-            <RDialog.Title className="flex-1 truncate text-md font-semibold">{title}</RDialog.Title>
+          <div className="flex h-12 shrink-0 items-center gap-1 border-b border-divider px-4">
+            <RDialog.Title className="flex-1 truncate text-lg font-semibold text-ink">{title}</RDialog.Title>
             {headerActions}
             <RDialog.Close asChild>
               <IconButton label={closeLabel} size="sm" icon={<X size={14} />} />

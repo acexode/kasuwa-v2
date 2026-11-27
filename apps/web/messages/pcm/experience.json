@@ -11,11 +11,15 @@
       "system": "Follow system"
     },
     "density": "Density",
-    "densityHint": "Compact go put more things for screen.",
+    "densityHint": "Compact dey show pass for screen. Comfortable big pass for touch.",
     "densities": {
-      "comfortable": "Comfortable",
-      "compact": "Compact"
-    }
+      "compact": "Compact",
+      "default": "Normal",
+      "comfortable": "Comfortable"
+    },
+    "densityPreview": "Preview",
+    "previewName": "Chidinma Okoro",
+    "previewStatus": "Don win"
   },
   "language": {
     "title": "Language and region",

@@ -54,7 +54,7 @@ export type AuthUser = {
 };
 /** Server-persisted experience preferences (`user.preferences`). Every key is optional; absent or 'auto' follows the locale or device. */
 export type UserPreferenceValues = {
-  theme?: 'light' | 'dark' | 'system'; density?: 'comfortable' | 'compact';
+  theme?: 'light' | 'dark' | 'system'; density?: 'compact' | 'default' | 'comfortable'; densityVersion?: 2;
   dateFormat?: 'auto' | 'dmy' | 'mdy' | 'ymd'; timeFormat?: 'auto' | '12h' | '24h';
   numberFormat?: 'auto' | 'comma-dot' | 'dot-comma' | 'space-comma' | 'apostrophe-dot';
   firstDayOfWeek?: 'auto' | '0' | '1' | '6'; currency?: string; openRecordsIn?: 'panel' | 'page'; labs?: Record<string, boolean>;
