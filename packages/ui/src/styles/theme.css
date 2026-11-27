@@ -39,6 +39,11 @@
   --color-rail-label: var(--k-rail-label);
   --color-rail-active-bg: var(--k-rail-active-bg);
   --color-rail-active-ring: var(--k-rail-active-ring);
+  --color-rail-card: var(--k-rail-card);
+  --color-rail-card-ring: var(--k-rail-card-ring);
+  --color-rail-scope-bg: var(--k-rail-scope-bg);
+  --color-rail-attention-bg: var(--k-rail-attention-bg);
+  --color-rail-attention-fg: var(--k-rail-attention-fg);
   --color-canvas: var(--k-canvas);
   --color-surface: var(--k-surface);
   --color-surface-sunken: var(--k-surface-sunken);
