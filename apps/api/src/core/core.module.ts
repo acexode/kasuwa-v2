@@ -8,6 +8,7 @@ import { JwtAuthGuard, TenantGuard, ThrottleGuard } from './auth/guards';
 import { JwtKeysService } from './auth/jwt-keys.service';
 import { APP_CONFIG, loadConfig } from './config/config';
 import { EncryptionService } from './crypto/encryption.service';
+import { FieldEncryptionService } from './crypto/field-encryption.service';
 import { DbService } from './db/db.service';
 import { OutboxDispatcher } from './events/dispatcher.service';
 import { EventRegistry } from './events/event-registry';
@@ -32,7 +33,7 @@ import { TimelineService } from './timeline/timeline.service';
 
 const providers = [
   { provide: APP_CONFIG, useFactory: loadConfig },
-  DbService, EncryptionService, JwtKeysService,
+  DbService, EncryptionService, FieldEncryptionService, JwtKeysService,
   AuthStrategyRegistry, BearerJwtStrategy, AuthService, JwtAuthGuard, TenantGuard, ThrottleGuard,
   MetadataService, PermissionService, RecordsService, RecordWriteHookRegistry, ProvisioningService,
   OutboxService, EventRegistry, OutboxDispatcher, WorkerRegistry, WorkersService, RealtimePublisher, RealtimeHub,

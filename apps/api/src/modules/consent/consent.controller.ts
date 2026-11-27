@@ -1,0 +1,159 @@
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Query, Req } from '@nestjs/common';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { Request } from 'express';
+import { z } from 'zod';
+import { PermissionFlag } from '@kasuwa/shared';
+import { Ctx, TenantRoute } from '../../core/auth/guards';
+import { DbService } from '../../core/db/db.service';
+import { parse } from '../../core/http/problem';
+import { PermissionService } from '../../core/permissions/permission.service';
+import type { RequestContext } from '../../core/request-context/request-context';
+import { CONSENT_CHANNELS, CONSENT_PURPOSES } from './consent.port';
+import { ConsentService } from './consent.service';
+import { DndService } from './dnd.service';
+
+const Channel = z.enum(CONSENT_CHANNELS);
+const Uuid = z.string().uuid();
+const Hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+
+const SettingsBody = z.object({
+  optInMode: z.boolean().optional(),
+  defaultCountry: z.string().length(2).transform((s) => s.toUpperCase()).optional(),
+  defaultTimezone: z.string().min(1).optional(),
+  quietHours: z.record(z.string(), z.object({ start: Hhmm.optional(), end: Hhmm.optional(), timeZone: z.string().optional() })).optional(),
+  regime: z.enum(['NDPA', 'POPIA', 'KENYA_DPA']).optional(),
+  dsarDays: z.record(z.string(), z.number().int().min(1).max(365)).optional(),
+});
+const GrantBody = z.object({
+  purpose: z.string().min(1).max(100), channel: z.union([Channel, z.literal('ALL')]), lawfulBasis: z.string().optional(),
+  source: z.string().max(200).optional(), textVersion: z.string().max(100).optional(), evidence: z.record(z.string(), z.unknown()).optional(),
+  expiresAt: z.string().datetime().nullable().optional(),
+});
+const WithdrawBody = GrantBody.pick({ purpose: true, channel: true, source: true, textVersion: true, evidence: true });
+const CheckBody = z.object({ personId: Uuid, channel: Channel, purpose: z.enum(CONSENT_PURPOSES), address: z.string().optional() });
+const DndAdd = z.object({ numbers: z.array(z.string().min(3)).min(1).max(5000), source: z.enum(['TENANT', 'NCC', 'CUSTOMER_REQUEST']).default('TENANT'), reason: z.string().max(500).optional() });
+const DndImport = z.object({ csv: z.string().min(1), source: z.enum(['TENANT', 'NCC', 'CUSTOMER_REQUEST']).default('NCC') });
+
+@ApiTags('consent')
+@Controller('consent')
+@TenantRoute()
+export class ConsentController {
+  constructor(
+    private readonly dbs: DbService,
+    private readonly consent: ConsentService,
+    private readonly dnd: DndService,
+    private readonly permissions: PermissionService,
+  ) {}
+
+  private admin(ctx: RequestContext): void {
+    this.permissions.assertFlag(ctx, PermissionFlag.COMPLIANCE_ADMIN);
+  }
+
+  @Get('settings')
+  @ApiOperation({ summary: 'Consent and quiet-hours settings of the tenant' })
+  async settings(@Ctx() ctx: RequestContext) {
+    return { data: await this.dbs.withTenantTx(ctx, (tx) => this.consent.settings(tx)) };
+  }
+
+  @Put('settings')
+  @ApiOperation({ summary: 'Update opt-in mode (POPIA s.69), default country, quiet hours and DSAR clocks' })
+  async updateSettings(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.admin(ctx);
+    return { data: await this.consent.updateSettings(ctx, parse(SettingsBody, body)) };
+  }
+
+  @Get('people/:personId')
+  @ApiOperation({ summary: 'Consent ledger, current standing and communication preferences of a contact' })
+  async person(@Ctx() ctx: RequestContext, @Param('personId', ParseUUIDPipe) personId: string) {
+    return {
+      data: await this.dbs.withTenantTx(ctx, async (tx) => {
+        await this.permissions.assertObject(ctx, 'person', 'read', tx);
+        await this.permissions.assertObject(ctx, 'consentRecord', 'read', tx);
+        return { standing: await this.consent.standing(tx, personId), ledger: await this.consent.ledger(tx, personId), preferences: await this.consent.preferences(tx, personId) };
+      }),
+    };
+  }
+
+  @Post('people/:personId/grant')
+  @ApiOperation({ summary: 'Record a consent grant with evidence (source, IP, text version)' })
+  async grant(@Ctx() ctx: RequestContext, @Param('personId', ParseUUIDPipe) personId: string, @Body() body: unknown, @Req() req: Request) {
+    const b = parse(GrantBody, body);
+    return { data: await this.dbs.withTenantTx(ctx, (tx) => this.consent.grant(ctx, tx, { personId, ...b, ipAddress: req.ip })) };
+  }
+
+  @Post('people/:personId/withdraw')
+  @ApiOperation({ summary: 'Record a withdrawal of consent (new ledger row)' })
+  async withdraw(@Ctx() ctx: RequestContext, @Param('personId', ParseUUIDPipe) personId: string, @Body() body: unknown, @Req() req: Request) {
+    const b = parse(WithdrawBody, body);
+    return { data: await this.dbs.withTenantTx(ctx, (tx) => this.consent.withdraw(ctx, tx, { personId, ...b, ipAddress: req.ip })) };
+  }
+
+  @Put('people/:personId/preferences')
+  @ApiOperation({ summary: 'Per-channel communication preferences of a contact' })
+  async preferences(@Ctx() ctx: RequestContext, @Param('personId', ParseUUIDPipe) personId: string, @Body() body: unknown) {
+    const prefs = parse(z.record(Channel, z.boolean()), body);
+    return {
+      data: await this.dbs.withTenantTx(ctx, async (tx) => {
+        await this.permissions.assertObject(ctx, 'person', 'update', tx);
+        return this.consent.setPreferences(ctx, tx, personId, prefs);
+      }),
+    };
+  }
+
+  @Post('check')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'canContact: consent + DND + quiet hours decision for a person, channel and purpose' })
+  async check(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    const b = parse(CheckBody, body);
+    await this.dbs.withTenantTx(ctx, (tx) => this.permissions.assertObject(ctx, 'person', 'read', tx));
+    return { data: await this.consent.canContact(b.personId, b.channel, b.purpose, { ctx, address: b.address }) };
+  }
+
+  @Get('quiet-hours')
+  @ApiOperation({ summary: 'Quiet-hours state for a number or ISO country code' })
+  async quiet(@Ctx() ctx: RequestContext, @Query('number') number: string) {
+    return { data: await this.consent.quietHours(number ?? '', { ctx }) };
+  }
+
+  // ---- DND ---------------------------------------------------------------------
+
+  @Get('dnd')
+  @ApiOperation({ summary: 'Tenant DND list and NCC registry entries' })
+  async dndList(@Ctx() ctx: RequestContext, @Query('search') search?: string, @Query('source') source?: string, @Query('limit') limit?: string, @Query('offset') offset?: string) {
+    return this.dnd.list(ctx, { search, source, limit: limit ? Number(limit) : undefined, offset: offset ? Number(offset) : undefined });
+  }
+
+  @Post('dnd')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Add numbers (any format) to the DND list' })
+  async dndAdd(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.admin(ctx);
+    const b = parse(DndAdd, body);
+    return { data: await this.dbs.withTenantTx(ctx, (tx) => this.dnd.addNumbers(ctx, tx, b.numbers.map((value) => ({ value })), b.source, b.reason)) };
+  }
+
+  @Post('dnd/import')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Import a DND / NCC registry CSV (one number per row)' })
+  async dndImport(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.admin(ctx);
+    const b = parse(DndImport, body);
+    return { data: await this.dnd.importCsv(ctx, b.csv, b.source) };
+  }
+
+  @Post('dnd/sync-registry')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Pull the NCC registry through the driver (stub until the API is integrated)' })
+  async dndSync(@Ctx() ctx: RequestContext) {
+    this.admin(ctx);
+    return { data: await this.dnd.syncFromRegistry(ctx) };
+  }
+
+  @Delete('dnd/:id')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Remove a DND entry' })
+  async dndRemove(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) {
+    this.admin(ctx);
+    await this.dnd.remove(ctx, id);
+  }
+}

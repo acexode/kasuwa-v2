@@ -2,6 +2,7 @@ import type { Type } from '@nestjs/common';
 import { AiModule } from './ai/ai.module';
 import { AppsModule } from './apps';
 import { AuditModule } from './audit/audit.module';
+import { ComplianceModule } from './compliance/compliance.module';
 import { S4Module } from './common/s4.module';
 import { DashboardsModule } from './dashboards/dashboards.module';
 import { ImportExportModule } from './import-export/import-export.module';
@@ -31,4 +32,5 @@ export const FEATURE_MODULES: Type<unknown>[] = [
   AiModule, // S7
   McpModule, // S7
   AppsModule, // S8
+  ComplianceModule, // W4-9: consent, DND, DSAR, retention, legal hold, field encryption
 ];

@@ -40,6 +40,10 @@ export const PermissionFlag = {
   QA_DISPUTE_REVIEW: 'QA_DISPUTE_REVIEW',
   PAYMENT_LINK_CREATE: 'PAYMENT_LINK_CREATE',
   EINVOICE_ISSUE: 'EINVOICE_ISSUE',
+  // W4-9 compliance
+  COMPLIANCE_ADMIN: 'COMPLIANCE_ADMIN',
+  DSAR_MANAGE: 'DSAR_MANAGE',
+  LEGAL_HOLD_MANAGE: 'LEGAL_HOLD_MANAGE',
 } as const;
 
 export type PermissionFlagName = (typeof PermissionFlag)[keyof typeof PermissionFlag];
