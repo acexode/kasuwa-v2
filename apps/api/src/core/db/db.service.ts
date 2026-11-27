@@ -23,6 +23,17 @@ export async function row<T = Record<string, unknown>>(tx: Tx | Db, query: SQL):
   return (await rows<T>(tx, query))[0];
 }
 
+/** drizzle returns timestamps as raw Postgres text ('2026-11-27 01:14:15.945+00'); this turns them into Dates. */
+export function toDate(v: unknown): Date {
+  if (v instanceof Date) return v;
+  let s = String(v).replace(' ', 'T');
+  if (/[+-]\d\d$/.test(s)) s += ':00';
+  else if (!/(Z|[+-]\d\d:\d\d)$/.test(s)) s += 'Z';
+  return new Date(s);
+}
+
+export const toIso = (v: unknown): string => toDate(v).toISOString();
+
 export function programmeSetting(ids: string[] | '*'): string {
   return ids === '*' ? '*' : `{${ids.join(',')}}`;
 }

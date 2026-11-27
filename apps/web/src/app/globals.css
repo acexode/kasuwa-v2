@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+@import '@kasuwa/ui/tokens.css';
+@import '@kasuwa/ui/theme.css';
+/* The kit lives outside this app's directory: tell Tailwind to scan it for class names. */
+@source '../../../../packages/ui/src';
