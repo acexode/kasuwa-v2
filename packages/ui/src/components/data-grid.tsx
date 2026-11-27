@@ -28,6 +28,8 @@ export type GridColumn<T> = {
   align?: 'left' | 'right';
   /** Footer cell (aggregates). Rendered under the column when the grid has `showFooter`. */
   footer?: ReactNode;
+  /** Skip the active-cell outline, e.g. for the row-selection column, whose checkbox has its own focus ring. */
+  hideActiveOutline?: boolean;
 };
 
 export type GridPosition = { row: number; col: number };
@@ -214,7 +216,7 @@ export function DataGrid<T>({
           'flex items-center overflow-hidden border-b border-divider bg-surface px-[var(--k-cell-px)] text-base whitespace-nowrap',
           col.align === 'right' && 'justify-end tabular-nums',
           sticky && 'sticky left-0 z-sticky',
-          isActive && 'outline-2 -outline-offset-2 outline-focus',
+          isActive && !col.hideActiveOutline && 'outline-2 -outline-offset-2 outline-focus',
           !isActive && 'hover:bg-surface-hover',
         )}
       >

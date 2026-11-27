@@ -116,7 +116,7 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
 
   const columns = useMemo<GridColumn<Item>[]>(() => {
     const select: GridColumn<Item> = {
-      id: '__select', width: 44, minWidth: 44, resizable: false,
+      id: '__select', width: 44, minWidth: 44, resizable: false, hideActiveOutline: true,
       header: <Checkbox aria-label={t('selectAll')} checked={allSelected} onCheckedChange={(c) => onSelectionChange(c === true ? new Set(allIds) : new Set())} />,
       cell: ({ row }) => row.kind === 'row'
         ? <Checkbox aria-label={t('selectRow')} checked={selection.has(row.row.id)} onCheckedChange={(c) => toggle(row.row.id, c === true)} />
