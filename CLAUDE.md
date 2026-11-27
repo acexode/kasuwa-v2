@@ -39,6 +39,7 @@ Violations are sent back to you to rewrite.
 - Postgres 16 (with pgvector) at `localhost:5440`, Redis at `localhost:6390`. Both are started by the orchestrator from `docker-compose.yml`.
 - **Do not run `docker compose up/down/restart`.** Other projects share Docker on this machine.
 - Each stream uses **its own database**: `kasuwa_<stream>` (e.g. `kasuwa_s3`). Create it with `npm run db:create -w @kasuwa/api -- kasuwa_<stream>` once the API foundation exists. Never use another stream's database.
+- **Windows drive-letter trap:** always run `npm install` and tests from an **upper-case** `C:\` path. In Git Bash, use `cd /c/...`. In PowerShell, use `Set-Location C:\...`. If npm runs from a lower-case `c:\` path, the workspace junctions record lower-case targets. Node then loads React and vitest twice, giving "Invalid hook call", "reading 'useRef' of null" or "Invalid Chai property". Fix: delete `node_modules/@kasuwa/*` and re-run `npm install` from `C:\`.
 - Ports: API 4100, web 3100. If you need to run a server in parallel with other streams, use `PORT=41xx` / `31xx` with your stream number (e.g. stream 3 → API 4103, web 3103). Kill every process you start before you finish.
 
 ## 5. Git and reporting
