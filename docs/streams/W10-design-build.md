@@ -70,5 +70,57 @@ Build the following to match `app-shell`, `command-menu` and `ai-sitemap`:
 
 Follow `014_*` (shell interaction specs). Wire the programme switcher and agent state to whatever exists today. If the backing data doesn't exist, show the control and report the gap.
 
-## W10-C to W10-F
-These run after W10-A and W10-B merge, two at a time. Each stream owns the `apps/web/src/features/**` folders for its screens and restyles them to its families, using the restyled components and shell. The orchestrator will add a detailed scope for each when it starts.
+## W10-C: Today and the record index (Prompts 5 and 6)
+**Owns:**
+- `apps/web/src/features/home/**` (Today)
+- `features/views/**`
+- the index (list) parts of `features/objects/**`
+- `features/import/**`, but only where the record-index designs show it
+- the index route files under `app/**/objects/[object]/` (not `[id]`)
+
+1. **Today**, matching the `today` family:
+   - the role-aware layouts for Tunde, Chidinma's shift, Musa (light and dark) and Mama Ada;
+   - the first run;
+   - mobile;
+   - the "interaction and headline spec" page.
+   Use the data Today already has. Report any widget whose data doesn't exist.
+2. **Record index**, matching `record-index`:
+   - the table in light, and in dark at compact density;
+   - the filter, the view builder and the selection bar;
+   - create;
+   - grouped rows and Kanban;
+   - trash, empty and no-results states;
+   - the mobile list.
+3. **Density in the table:** the record table must follow density. `table-view.tsx` hard-codes `rowHeight={26|32}`; use `--k-row-h` instead.
+
+## W10-D: Record page, side panel and Ask AI (Prompts 7 and 7b)
+**Owns:**
+- `apps/web/src/features/record-page/**`
+- `features/activities/**` (timeline, tasks, notes, files, emails, calendar)
+- `features/ai/**`
+- `apps/web/src/shell/side-panel-host.tsx`
+- the record show route files under `app/**/objects/[object]/[id]/`
+
+1. **Record page**, matching `record-page`:
+   - the Contact, Opportunity and Ticket (with conversation) layouts, plus Opportunity in dark;
+   - the facts column;
+   - the activity tabs;
+   - the composer modes;
+   - a note linked to four records, with the "Linked to" and "Also on" chips;
+   - the record states and loading;
+   - mobile;
+   - every remaining page in the family.
+2. **Side panel:** the overlay and docked modes, matching the side-panel pages.
+3. **Ask AI**, matching `ask-ai`:
+   - the entry point;
+   - the empty index state;
+   - Apply filter, in light and dark;
+   - the account summary plus create-task flow;
+   - no provider (admin view);
+   - the states page;
+   - the overlay at 1024px;
+   - the full `/ai` page.
+   The panel docks at 420px. The gaps W9-B left belong to you: the context meter, collapsible tool steps and the docked panel. Keep the existing AI API calls.
+
+## W10-E and W10-F
+W10-E covers Conversations and Service desk. W10-F covers Sales and Marketing. Each starts after W10-C and W10-D merge, and the orchestrator will add its scope then.
