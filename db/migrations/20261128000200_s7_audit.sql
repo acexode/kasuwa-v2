@@ -21,6 +21,7 @@ create index audit_event_type_idx on audit_event (tenant_id, type, created_at de
 select kasuwa_enable_tenant_rls('audit_event');
 
 create table audit_event_default partition of audit_event default;
+select kasuwa_enable_tenant_rls('audit_event_default');
 
 create function kasuwa_audit_ensure_partition(d date) returns void language plpgsql as
 $$
@@ -31,6 +32,8 @@ declare
 begin
   if to_regclass(pname) is null then
     execute format('create table %I partition of audit_event for values from (%L) to (%L)', pname, start_d, end_d);
+    -- RLS is per relation: a partition queried directly must be protected too.
+    perform kasuwa_enable_tenant_rls(pname::regclass);
   end if;
 exception when others then
   -- rows already in the default partition for that month, or a concurrent create: keep using default.

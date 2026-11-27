@@ -210,3 +210,7 @@ create table mcp_token (
   created_at timestamptz not null default now()
 );
 create index mcp_token_tenant_idx on mcp_token (tenant_id);
+
+-- Not FORCE: the MCP auth repository resolves bearer tokens on the owner pool before a tenant is known.
+select kasuwa_enable_tenant_rls('mcp_oauth_code', false, 'programme_id', false);
+select kasuwa_enable_tenant_rls('mcp_token', false, 'programme_id', false);
