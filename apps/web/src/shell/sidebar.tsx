@@ -4,7 +4,7 @@ import { ChevronDown, CircleHelp, PanelLeftClose, PanelLeftOpen, Search } from '
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { cn, formatShortcut, getIcon, IconButton, Tooltip } from '@kasuwa/ui';
+import { cn, getIcon, IconButton, Tooltip } from '@kasuwa/ui';
 import { buildRail, type RailHub } from '@/navigation/hubs';
 import { toggleHubFolded, useFoldedHubs } from '@/navigation/shell-prefs';
 import { openCommandMenu, setHelpOpen } from './command-menu-state';
@@ -174,9 +174,9 @@ export function Sidebar({ tenant, collapsed, onToggle }: { tenant: string; colla
         >
           <Search size={15} aria-hidden />
           <span className="flex-1 text-left">{t('search')}</span>
-          {/* One quiet chip, per app-shell 000: ⌘K on Mac, Ctrl K elsewhere. */}
+          {/* One quiet chip reading ⌘K on every platform, exactly as app-shell 000 draws it. Ctrl+K still opens the menu on Windows. */}
           <span aria-hidden className="rounded-[5px] border border-rail-kbd-ring px-[5px] font-mono text-[11px] leading-4 text-rail-kbd-fg">
-            {formatShortcut('mod+k').join(formatShortcut('mod')[0] === '⌘' ? '' : ' ')}
+            ⌘K
           </span>
         </button>
       )}
