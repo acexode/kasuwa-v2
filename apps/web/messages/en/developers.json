@@ -1,0 +1,6 @@
+{
+  "save": "Save", "saved": "Saved", "edit": "Edit", "delete": "Delete",
+  "deliveryStatus": { "PENDING": "Pending", "DELIVERED": "Delivered", "RETRYING": "Retrying", "DEAD": "Failed (dead letter)" },
+  "webhooks": { "title": "Webhooks", "new": "New webhook", "edit": "Edit webhook", "empty": "No webhooks yet", "url": "Endpoint URL", "patterns": "Events", "patternsHint": "Comma separated, wildcards allowed: record.*", "active": "Active", "paused": "Paused", "noDeliveries": "No deliveries yet", "attempts": "{n, plural, one {# attempt} other {# attempts}}", "replay": "Replay", "replayed": "Replay queued", "nextAttempt": "Next attempt {at}", "secretTitle": "Signing secret", "secretHint": "Copy it now, it is not shown again." },
+  "functions": { "new": "New function", "empty": "No functions yet", "pick": "Select or create a function", "name": "Name", "timeout": "Timeout (ms)", "httpPath": "HTTP path", "cron": "Cron", "eventPattern": "Event", "code": "Code", "testInput": "Test input (JSON)", "test": "Run test", "testFailed": "Test failed", "logs": "Recent runs", "noLogs": "No runs yet", "ok": "OK", "failed": "Failed" }
+}

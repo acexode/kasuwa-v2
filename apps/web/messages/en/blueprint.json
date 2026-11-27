@@ -1,0 +1,6 @@
+{
+  "title": "Stage gating (Blueprint)", "intro": "Control which stage changes are allowed and what must be filled in before each one.", "object": "Object", "field": "Stage field",
+  "bar": { "label": "Move to next stage", "moved": "Moved to {stage}", "failed": "Could not change the stage", "needsInfo": "(more information needed)" },
+  "dialog": { "title": "Move to {stage}", "description": "Complete these requirements first.", "move": "Move", "attachments": "Attach {needed} file(s) to the record first ({have} attached).", "approval": "This stage needs an approved request. Submit the record for approval first.", "condition": "The record does not meet the conditions for this stage." },
+  "editor": { "anyStage": "Any stage", "remove": "Remove", "add": "Add transition", "save": "Save", "saved": "Blueprint saved", "requirements": "Requirements", "from": "From", "to": "To", "requiredFields": "Required fields", "requiredFieldsHint": "Comma separated field names", "requiredAttachments": "Attachments needed", "checklist": "Checklist", "checklistHint": "Separate items with semicolons", "approval": "Approval process", "noApproval": "None", "maxDuration": "Max time in stage (hours)", "hasCondition": "Has a record condition", "pick": "Select a transition to edit its requirements." }
+}
