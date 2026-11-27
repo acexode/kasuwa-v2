@@ -5,6 +5,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { assertPublicUrl } from '../../src/modules/mcp/mcp-client.service';
 import { api, addMember, drainEvents, signup, startApp, TestTenant } from '../helpers/app';
 
 let app: NestExpressApplication;
@@ -224,7 +225,6 @@ describe('MCP client', () => {
   });
 
   it('refuses private URLs when private access is not allowed', async () => {
-    const { assertPublicUrl } = await import('../../src/modules/mcp/mcp-client.service');
     await expect(assertPublicUrl('https://127.0.0.1/mcp', false)).rejects.toThrow(/private/);
     await expect(assertPublicUrl('http://example.com/mcp', false)).rejects.toThrow(/https/);
     await expect(assertPublicUrl('https://10.0.0.5/mcp', false)).rejects.toThrow(/private/);

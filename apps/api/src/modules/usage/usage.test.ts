@@ -104,6 +104,6 @@ describe('credits', () => {
     await usage.record({ tenantId: t4.tenantId, kind: 'workflow_run', quantity: 6, memberId: t4.memberId });
     expect((await usage.check({ tenantId: t4.tenantId, metric: 'workflow_run', memberId: t4.memberId })).reason).toBe('member_allowance_exceeded');
     const s = (await usage.summary(t4.tenantId)) as { byKind: Array<{ kind: string }> };
-    expect(s.byKind[0].kind).toBe('workflow_run');
+    expect(s.byKind[0]?.kind).toBe('workflow_run');
   });
 });

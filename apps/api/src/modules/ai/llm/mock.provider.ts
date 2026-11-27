@@ -52,13 +52,20 @@ export class MockProvider implements LlmProvider {
 }
 
 function lastUserText(messages: LlmMessage[]): string {
-  for (let i = messages.length - 1; i >= 0; i--) if (messages[i].role === 'user') return messages[i].content;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (m?.role === 'user') return m.content;
+  }
   return '';
 }
 
 function collectToolResults(messages: LlmMessage[]): string[] {
   const out: string[] = [];
-  for (let i = messages.length - 1; i >= 0 && messages[i].role === 'tool'; i--) out.unshift(messages[i].content);
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (m?.role !== 'tool') break;
+    out.unshift(m.content);
+  }
   return out;
 }
 
@@ -68,14 +75,15 @@ function parseDirectives(text: string, req: LlmRequest): LlmToolCall[] {
   const re = /\[\[tool:([a-zA-Z0-9_.-]+)\s*(\{.*?\})?\]\]/gs;
   for (const m of text.matchAll(re)) {
     // Only call tools the caller actually offered; a real model could not call anything else.
-    if (req.tools && !req.tools.some((t) => t.name === m[1])) continue;
-    let args: Record<string, unknown> = {};
+    const name = m[1] ?? '';
+    if (req.tools && !req.tools.some((t) => t.name === name)) continue;
+    let args: Record<string, unknown>;
     try {
       args = m[2] ? (JSON.parse(m[2]) as Record<string, unknown>) : {};
     } catch {
       args = {};
     }
-    calls.push({ id: `mock_call_${++callSeq}`, name: m[1], args });
+    calls.push({ id: `mock_call_${++callSeq}`, name, args });
   }
   return calls;
 }

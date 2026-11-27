@@ -80,7 +80,7 @@ const mapRow = (r: DbRow): AuditRow => ({
 });
 
 export function categoryOf(type: string): string {
-  const p = type.split('.')[0];
+  const p = type.split('.')[0] ?? '';
   if (p === 'record') return 'data';
   if (p === 'auth') return 'auth';
   if (['admin', 'config', 'role', 'member', 'metadata'].includes(p)) return 'admin';
@@ -150,7 +150,7 @@ export class AuditService implements OnApplicationShutdown {
     const where = sql.join(cond, sql` and `);
     const data = await this.dbs.withTenantTx(systemContext(tenantId), (tx) => rows<DbRow>(tx, sql`select * from audit_event where ${where} order by seq desc limit ${limit + 1}`));
     const page = data.slice(0, limit).map(mapRow);
-    return { data: page, nextBefore: data.length > limit ? page[page.length - 1].seq : null };
+    return { data: page, nextBefore: data.length > limit ? (page[page.length - 1]?.seq ?? null) : null };
   }
 
   async exportCsv(tenantId: string, f: AuditFilter = {}): Promise<string> {
@@ -163,11 +163,12 @@ export class AuditService implements OnApplicationShutdown {
   /** Walks the chain in order. The first remaining row is trusted as the start (retention may have cut older rows). */
   async verify(tenantId: string): Promise<{ ok: boolean; checked: number; startSeq: number | null; fromGenesis: boolean; brokenAtSeq?: number; reason?: string }> {
     const all = await this.dbs.withTenantTx(systemContext(tenantId), (tx) => rows<DbRow>(tx, sql`select * from audit_event where tenant_id = ${tenantId} order by seq asc`));
-    if (!all.length) return { ok: true, checked: 0, startSeq: null, fromGenesis: true };
-    let prev = all[0].prev_hash;
-    let expectedSeq = Number(all[0].seq);
-    const startSeq = Number(all[0].seq);
-    const fromGenesis = all[0].prev_hash === GENESIS_HASH;
+    const first = all[0];
+    if (!first) return { ok: true, checked: 0, startSeq: null, fromGenesis: true };
+    let prev = first.prev_hash;
+    let expectedSeq = Number(first.seq);
+    const startSeq = Number(first.seq);
+    const fromGenesis = first.prev_hash === GENESIS_HASH;
     for (const r of all) {
       const seq = Number(r.seq);
       const fail = (reason: string) => ({ ok: false, checked: seq - startSeq, startSeq, fromGenesis, brokenAtSeq: seq, reason });
@@ -201,7 +202,7 @@ export class AuditService implements OnApplicationShutdown {
   async cleanup(): Promise<number> {
     await this.dbs.ownerPool.query(`select kasuwa_audit_ensure_partition(current_date), kasuwa_audit_ensure_partition((current_date + interval '1 month')::date)`);
     const r = await this.dbs.ownerPool.query<{ n: string }>('select kasuwa_audit_cleanup() n');
-    return Number(r.rows[0].n);
+    return Number(r.rows[0]?.n ?? 0);
   }
 
   // ---- live tail -----------------------------------------------------------------------------------------------

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildStack, Stack } from '../../../../test/s7/stack';
 import { makeTenant, TestTenant } from '../../../../test/s7/helpers';
@@ -32,12 +33,10 @@ describe('agents', () => {
   it('creates an agent as a role target and runs it with its own identity and tool allowlist', async () => {
     const roleId = randomUUID();
     await s.dbs.withTenantTx(t.ctx, async (tx) => {
-      const { sql } = await import('drizzle-orm');
       await tx.execute(sql`insert into role (id, tenant_id, universal_id, label) values (${roleId}, ${t.tenantId}, ${randomUUID()}, 'Agent role')`);
     });
     const a = await s.agents.create(t.ctx, { name: 'Tidy', prompt: 'Keep people tidy', tools: ['update_record', 'get_record'], roleId });
-    const { sql: q } = await import('drizzle-orm');
-    const assigned = await s.dbs.withTenantTx(t.ctx, (tx) => tx.execute(q`select 1 from role_assignment where target_type = 'agent' and target_id = ${a.id}`));
+    const assigned = await s.dbs.withTenantTx(t.ctx, (tx) => tx.execute(sql`select 1 from role_assignment where target_type = 'agent' and target_id = ${a.id}`));
     expect(assigned.rowCount).toBe(1);
 
     const rec = s.records.seed(t.ctx, 'person', { name: 'Before' });

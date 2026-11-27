@@ -31,7 +31,7 @@ describe('audit chain', () => {
     expect(v).toMatchObject({ ok: true, checked: 8, fromGenesis: true });
     const { data } = await audit.query(t.tenantId, { limit: 3 });
     expect(data.map((r) => r.seq)).toEqual([8, 7, 6]);
-    expect(data[0].prevHash).toBe((await audit.query(t.tenantId, { limit: 2 })).data[1].hash);
+    expect(data[0]?.prevHash).toBe((await audit.query(t.tenantId, { limit: 2 })).data[1]?.hash);
   });
 
   it('refuses updates and deletes through the app role', async () => {
@@ -89,9 +89,9 @@ describe('audit chain', () => {
       payload: { before: { a: 1, secret: 's' }, after: { a: 2, secret: 's' }, changedFields: ['a'] },
     });
     const [r] = (await audit.query(t4.tenantId)).data;
-    expect(r.category).toBe('data');
-    expect(r.payload).toMatchObject({ before: { a: 1 }, after: { a: 2 }, outboxEventId: 'e1' });
-    expect(JSON.stringify(r.payload)).not.toContain('secret');
+    expect(r?.category).toBe('data');
+    expect(r?.payload).toMatchObject({ before: { a: 1 }, after: { a: 2 }, outboxEventId: 'e1' });
+    expect(JSON.stringify(r?.payload)).not.toContain('secret');
   });
 
   it('validates retention and cleans up expired rows without breaking verification', async () => {
