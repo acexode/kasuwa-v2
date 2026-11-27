@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { DbService, row, rows, type Tx } from '../../core/db/db.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { RECORDS_GATEWAY, type RecordsGateway } from '../common/records-gateway';
+import { AdvancedChartService, type AdvancedChartResponse } from './advanced-chart.service';
 import { ChartService, mergeFilters, type ChartResponse } from './chart.service';
 import {
   ChartRequestSchema, CreateDashboardSchema, CreateWidgetSchema, LayoutSchema, UpdateDashboardSchema, UpdateWidgetSchema,
@@ -28,6 +29,7 @@ export class DashboardService {
   constructor(
     private readonly db: DbService,
     private readonly charts: ChartService,
+    private readonly advanced: AdvancedChartService,
     @Inject(RECORDS_GATEWAY) private readonly gateway: RecordsGateway,
   ) {}
 
@@ -145,7 +147,7 @@ export class DashboardService {
   }
 
   /** Data for one widget, with the dashboard's own filters (or caller-provided overrides) applied. */
-  async widgetData(ctx: RequestContext, widgetId: string, overrideFilters?: DashboardFilter[]): Promise<ChartResponse | TableWidgetData> {
+  async widgetData(ctx: RequestContext, widgetId: string, overrideFilters?: DashboardFilter[]): Promise<ChartResponse | TableWidgetData | AdvancedChartResponse> {
     const { widget, filters } = await this.db.withTenantTx(ctx, async (tx) => {
       const w = await row<WidgetRow>(tx, sql`select ${WIDGET} from dashboard_widget where id = ${widgetId}`);
       if (!w) throw new NotFoundException('Widget not found');
@@ -159,6 +161,8 @@ export class DashboardService {
       const page = await this.gateway.query(ctx, cfg.object, { filter: mergeFilters(c.filter, cfg.object, overrideFilters ?? filters), sort: c.sort, limit: c.limit ?? 10 });
       return { type: 'TABLE', object: cfg.object, columns: c.columns ?? [], rows: page.rows };
     }
+    const isAdvanced = ['GAUGE', 'HEATMAP', 'COHORT'].includes(widget.type) || (widget.type === 'FUNNEL' && (widget.config as { advanced?: boolean }).advanced === true);
+    if (isAdvanced) return this.advanced.run(ctx, this.advanced.parse(widget.type, { ...widget.config, object: cfg.object }), overrideFilters ?? filters);
     const req = ChartRequestSchema.parse({ ...widget.config, object: cfg.object });
     return this.charts.run(ctx, req, overrideFilters ?? filters);
   }

@@ -11,6 +11,7 @@ import { MAILER, type Mailer } from '../common/mailer';
 import { createGridWriter } from '../import-export/spreadsheet';
 import { tenantDir } from '../common/storage';
 import { DashboardService } from './dashboard.service';
+import { JoinedReportService } from './joined-report.service';
 import { ScheduleSchema } from './dashboard.schemas';
 import { simplePdf } from './pdf';
 import { ReportService, type RenderedReport } from './report.service';
@@ -19,7 +20,7 @@ import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 export type ScheduleRow = {
-  id: string; targetType: 'REPORT' | 'DASHBOARD'; targetId: string; cron: string; tz: string; recipients: string[];
+  id: string; targetType: 'REPORT' | 'DASHBOARD' | 'JOINED_REPORT'; targetId: string; cron: string; tz: string; recipients: string[];
   format: 'CSV' | 'XLSX' | 'PDF'; isActive: boolean; lastRunAt: string | null;
 };
 const COLS = sql`id, target_type as "targetType", target_id as "targetId", cron, tz, recipients, format, is_active as "isActive", last_run_at as "lastRunAt"`;
@@ -40,6 +41,7 @@ export class ScheduleService {
     private readonly jobs: JobsService,
     private readonly reports: ReportService,
     private readonly dashboards: DashboardService,
+    private readonly joined: JoinedReportService,
     @Inject(MAILER) private readonly mailer: Mailer,
     @Optional() private readonly permissions?: PermissionService,
   ) {
@@ -58,7 +60,7 @@ export class ScheduleService {
       throw badRequest('Unknown time zone', [{ field: 'tz', message: 'Use an IANA name such as Africa/Lagos' }]);
     }
     const created = await this.db.withTenantTx(ctx, async (tx) => {
-      const exists = await row(tx, input.targetType === 'REPORT' ? sql`select 1 from report where id = ${input.targetId}` : sql`select 1 from dashboard where id = ${input.targetId}`);
+      const exists = await row(tx, input.targetType === 'REPORT' ? sql`select 1 from report where id = ${input.targetId}` : input.targetType === 'JOINED_REPORT' ? sql`select 1 from joined_report where id = ${input.targetId}` : sql`select 1 from dashboard where id = ${input.targetId}`);
       if (!exists) throw new NotFoundException(`${input.targetType.toLowerCase()} not found`);
       return (await row<ScheduleRow>(
         tx,
@@ -132,10 +134,10 @@ export class ScheduleService {
       }
       ctx = owner;
     }
-    const file = s.targetType === 'REPORT' ? await this.reports.render(ctx, s.targetId, s.format) : await this.renderDashboard(ctx, s.targetId, s.format);
+    const file = s.targetType === 'REPORT' ? await this.reports.render(ctx, s.targetId, s.format) : s.targetType === 'JOINED_REPORT' ? await this.joined.render(ctx, s.targetId, s.format) : await this.renderDashboard(ctx, s.targetId, s.format);
     await this.mailer.send({
       to: s.recipients,
-      subject: `Scheduled ${s.targetType.toLowerCase()}: ${file.filename}`,
+      subject: `Scheduled ${s.targetType.toLowerCase().replace('_', ' ')}: ${file.filename}`,
       text: 'Your scheduled Kasuwa export is attached.',
       attachments: [{ filename: file.filename, content: file.content, contentType: file.contentType }],
     });
