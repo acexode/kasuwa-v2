@@ -29,7 +29,7 @@ export function useActionCommands(scope: Extract<CommandScope, 'record' | 'selec
           return void latest.current.find((x) => x.id === a.id)?.run();
         },
       })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- actions are tracked through `key`; run reads the ref.
+    // actions are tracked through `key`; run reads the latest ref.
     [key, scope, group, count],
   );
   useCommands(list);
