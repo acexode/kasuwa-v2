@@ -71,7 +71,10 @@ export class DndService implements OnModuleInit {
             on conflict (tenant_id, e164) where deleted_at is null do update set source = excluded.source, reason = coalesce(excluded.reason, dnd_entry.reason), updated_at = now()
             returning (xmax = 0) as inserted`,
       );
-      for (const r of res) r.inserted ? added++ : updated++;
+      for (const r of res) {
+        if (r.inserted) added++;
+        else updated++;
+      }
     }
     await this.outbox.emit(tx, ctx, { type: 'dnd.imported', object: 'dndEntry', payload: { source, added, updated, invalid: invalid.length } });
     return { total: numbers.length, added, updated, invalid };

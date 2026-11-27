@@ -1,0 +1,21 @@
+{
+  "nav": "Data requests",
+  "title": "Wetin people ask about their data",
+  "new": "New request", "create": "Create", "created": "Request don log", "cancel": "Cancel", "close": "Close", "all": "All",
+  "empty": "No request dey",
+  "type": "Type of request", "types": { "ACCESS": "Access", "ERASURE": "Erasure" },
+  "personId": "Contact id", "personIdHint": "The contact wey dem dey ask for im data. You need am before you fit finish the request.",
+  "requesterName": "Name of who ask", "requesterEmail": "Email of who ask", "regime": "Law", "regimeDefault": "Workspace default",
+  "status": { "RECEIVED": "We receive am", "VERIFYING": "We dey check identity", "IN_PROGRESS": "E dey go on", "COMPLETED": "E don finish", "REJECTED": "We reject am" },
+  "identity": { "PENDING": "We never check identity", "VERIFIED": "Identity don confirm", "FAILED": "Identity check fail" },
+  "clock": { "on_track": "E dey on track", "due_soon": "Time don near", "overdue": "Time don pass", "closed": "E don close" },
+  "due": "e go due {when}",
+  "verify": "Mark identity as confirmed", "verifyFailed": "Identity check fail",
+  "fulfilAccess": "Build the data export", "accessDone": "Export don ready",
+  "fulfilErasure": "Erase the data", "erasureDone": "Erasure don finish",
+  "eraseTitle": "You wan erase this person data?", "eraseBody": "We go hide the person personal data for records, notes, messages and files. Anything wey dey under legal hold, we go keep am and list am for the certificate. You no fit undo am.",
+  "blocked": "Legal hold dey cover this person. Release am before you erase.",
+  "retained": "{count, plural, one {# item remain because of legal hold} other {# items remain because of legal hold}}",
+  "reject": "Reject", "rejectReason": "Why you dey reject am",
+  "download": "Download ZIP", "certificate": "Certificate"
+}

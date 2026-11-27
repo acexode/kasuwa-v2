@@ -14,7 +14,31 @@ import { RollupDialog } from './rollup-dialog';
 export const FIELD_TYPES = ['TEXT', 'NUMBER', 'NUMERIC', 'BOOLEAN', 'DATE', 'DATE_TIME', 'SELECT', 'MULTI_SELECT', 'RATING', 'CURRENCY', 'RELATION', 'FORMULA'];
 
 /** Edit dialog for one field. Standard fields only allow label, description and visibility; custom fields also delete. */
-export function FieldEditDialog({ field, onClose }: { field: AdminField; onClose: () => void }) {
+const ENCRYPTABLE = ['TEXT', 'EMAILS', 'PHONES'];
+
+/** Field-level encryption switch (W4-9). Re-writes stored values server-side, so it asks first. */
+function EncryptedToggle({ field, objectApiName }: { field: AdminField; objectApiName: string }) {
+  const t = useTranslations('dataModel');
+  const invalidate = useInvalidate();
+  const confirm = useConfirm();
+  const [on, setOn] = useState(field.settings?.encrypted === true);
+  const set = useMutation({
+    mutationFn: (encrypted: boolean) => api.put(`/compliance/encrypted-fields/${objectApiName}/${field.apiName}`, { encrypted }),
+    onSuccess: async (_r, encrypted) => { setOn(encrypted); await invalidate('metadata'); toast({ title: t('saved'), variant: 'success' }); },
+  });
+  return (
+    <div className="flex flex-col gap-1">
+      <Switch
+        checked={on} disabled={set.isPending} label={t('encrypted')}
+        onCheckedChange={async (v) => { if (await confirm({ title: t('encryptedConfirm', { label: field.label }), description: t('encryptedConfirmBody'), confirmLabel: t('save'), danger: !v })) set.mutate(v); }}
+      />
+      <p className="text-sm text-fg-muted">{t('encryptedHint')}</p>
+      {set.error ? <Banner tone="danger">{errText(set.error)}</Banner> : null}
+    </div>
+  );
+}
+
+export function FieldEditDialog({ field, onClose, objectApiName }: { field: AdminField; onClose: () => void; objectApiName?: string }) {
   const t = useTranslations('dataModel');
   const invalidate = useInvalidate();
   const confirm = useConfirm();
@@ -62,6 +86,7 @@ export function FieldEditDialog({ field, onClose }: { field: AdminField; onClose
         <Field label={t('description')}>{(id) => <Textarea id={id} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />}</Field>
         {field.isCustom && <Switch checked={required} onCheckedChange={setRequired} label={t('required')} />}
         <Switch checked={active} disabled={protectedField} onCheckedChange={setActive} label={t('active')} />
+        {objectApiName && ENCRYPTABLE.includes(field.type) && !protectedField && <EncryptedToggle field={field} objectApiName={objectApiName} />}
         {isSelect && field.isCustom && (
           <section aria-label={t('optionsTitle')} className="flex flex-col gap-2">
             <h3 className="text-md font-semibold">{t('optionsTitle')}</h3>
@@ -138,7 +163,7 @@ export function FieldsTab({ object, allObjects }: { object: AdminObject; allObje
         {add.error ? <Banner tone="danger">{errText(add.error)}</Banner> : null}
         <div><Button variant="primary" disabled={!ready || add.isPending} onClick={() => add.mutate()}>{t('addField')}</Button></div>
       </Card>
-      {editField && <FieldEditDialog key={editField.id} field={editField} onClose={() => setEditing(null)} />}
+      {editField && <FieldEditDialog key={editField.id} field={editField} objectApiName={object.apiName} onClose={() => setEditing(null)} />}
       {rollup && <RollupDialog object={object} allObjects={allObjects} onClose={() => setRollup(false)} />}
     </div>
   );

@@ -1,0 +1,21 @@
+{
+  "nav": "Demandes de données",
+  "title": "Demandes des personnes concernées",
+  "new": "Nouvelle demande", "create": "Créer", "created": "Demande enregistrée", "cancel": "Annuler", "close": "Fermer", "all": "Toutes",
+  "empty": "Aucune demande",
+  "type": "Type de demande", "types": { "ACCESS": "Accès", "ERASURE": "Effacement" },
+  "personId": "Identifiant du contact", "personIdHint": "Le contact dont les données sont demandées. Nécessaire pour traiter la demande.",
+  "requesterName": "Nom du demandeur", "requesterEmail": "Email du demandeur", "regime": "Régime", "regimeDefault": "Valeur par défaut de l'espace",
+  "status": { "RECEIVED": "Reçue", "VERIFYING": "Vérification d'identité", "IN_PROGRESS": "En cours", "COMPLETED": "Terminée", "REJECTED": "Rejetée" },
+  "identity": { "PENDING": "Identité non vérifiée", "VERIFIED": "Identité vérifiée", "FAILED": "Échec de la vérification d'identité" },
+  "clock": { "on_track": "Dans les temps", "due_soon": "Échéance proche", "overdue": "En retard", "closed": "Clôturée" },
+  "due": "échéance {when}",
+  "verify": "Marquer l'identité comme vérifiée", "verifyFailed": "Échec de la vérification",
+  "fulfilAccess": "Générer l'export des données", "accessDone": "Export prêt",
+  "fulfilErasure": "Effacer les données", "erasureDone": "Effacement terminé",
+  "eraseTitle": "Effacer les données de cette personne ?", "eraseBody": "Ses données personnelles sont anonymisées dans les enregistrements, notes, messages et fichiers. Ce qui est sous gel juridique est conservé et listé sur le certificat. Cette action est irréversible.",
+  "blocked": "Un gel juridique couvre cette personne. Levez-le avant d'effacer.",
+  "retained": "{count, plural, one {# élément conservé à cause d'un gel juridique} other {# éléments conservés à cause de gels juridiques}}",
+  "reject": "Rejeter", "rejectReason": "Motif du rejet",
+  "download": "Télécharger le ZIP", "certificate": "Certificat"
+}

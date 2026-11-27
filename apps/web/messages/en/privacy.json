@@ -1,0 +1,21 @@
+{
+  "nav": "Data requests",
+  "title": "Data subject requests",
+  "new": "New request", "create": "Create", "created": "Request logged", "cancel": "Cancel", "close": "Close", "all": "All",
+  "empty": "No requests",
+  "type": "Request type", "types": { "ACCESS": "Access", "ERASURE": "Erasure" },
+  "personId": "Contact id", "personIdHint": "The contact whose data is requested. Needed before the request can be fulfilled.",
+  "requesterName": "Requester name", "requesterEmail": "Requester email", "regime": "Regime", "regimeDefault": "Workspace default",
+  "status": { "RECEIVED": "Received", "VERIFYING": "Verifying identity", "IN_PROGRESS": "In progress", "COMPLETED": "Completed", "REJECTED": "Rejected" },
+  "identity": { "PENDING": "Identity not checked", "VERIFIED": "Identity verified", "FAILED": "Identity check failed" },
+  "clock": { "on_track": "On track", "due_soon": "Due soon", "overdue": "Overdue", "closed": "Closed" },
+  "due": "due {when}",
+  "verify": "Mark identity verified", "verifyFailed": "Identity check failed",
+  "fulfilAccess": "Build data export", "accessDone": "Export ready",
+  "fulfilErasure": "Erase data", "erasureDone": "Erasure completed",
+  "eraseTitle": "Erase this person's data?", "eraseBody": "Their personal data is anonymised across records, notes, messages and files. Anything under legal hold is kept and listed on the certificate. This cannot be undone.",
+  "blocked": "A legal hold covers this person. Release it before erasing.",
+  "retained": "{count, plural, one {# item was kept because of a legal hold} other {# items were kept because of legal holds}}",
+  "reject": "Reject", "rejectReason": "Reason for rejecting",
+  "download": "Download ZIP", "certificate": "Certificate"
+}

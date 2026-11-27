@@ -82,5 +82,9 @@
     "hint": "Translate this object, im fields and the options for im select fields. Leave one box empty if you want make the original text stay.", "locale": "Language", "saved": "Translations don save", "save": "Save translations",
     "objectHeading": "Object", "fieldHeading": "Field: {label}", "singular": "Label for one", "plural": "Label for plenty", "optionOf": "Option: {label}", "translationOf": "Translation of {text}",
     "locales": { "fr": "French", "pcm": "Naija Pidgin", "ha": "Hausa", "yo": "Yoruba", "ig": "Igbo" }
-  }
+  },
+  "encrypted": "E dey locked",
+  "encryptedHint": "We go lock the values with AES-256-GCM, with your tenant key. Only exact-match search go work for this field.",
+  "encryptedConfirm": "You wan change how {label} dey locked?",
+  "encryptedConfirmBody": "We go rewrite every value wey dey this field. Sort, group and contains-search no go work for locked fields."
 }
