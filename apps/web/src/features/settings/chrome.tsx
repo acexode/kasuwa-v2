@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Breadcrumb, Button, Dialog, Input } from '@kasuwa/ui';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
-import { registerNavItem } from '@/shell/registry/nav';
+import { registerAdminPage } from './workspace-pages';
 import { useData } from './security/use-s1';
 
 /** Registers the instance-admin link once the API says the user is one. Mounted by every settings page through `SettingsPage`. */
@@ -13,7 +13,7 @@ function useInstanceAdminNav() {
   const yes = q.data?.isInstanceAdmin === true;
   useEffect(() => {
     if (!yes) return;
-    return registerNavItem({ id: 'settings.admin', labelKey: 'wsettings.nav.admin', icon: 'database', href: (t) => `/${t}/settings/admin`, section: 'settings', order: 900 });
+    return registerAdminPage();
   }, [yes]);
 }
 

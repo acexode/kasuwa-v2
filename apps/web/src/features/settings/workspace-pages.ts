@@ -1,15 +1,18 @@
-import { registerSettingsPage } from './registry';
+import { Database, FlaskConical, Globe, Layers, Mail, ShieldCheck } from 'lucide-react';
+import { registerSettingsPage } from './nav/registry';
 
-/** Workspace settings pages owned by W5-D. Orders 200+ so they group after the access pages (100-199). */
-const PAGES: [id: string, path: string, icon: string, flag?: string][] = [
-  ['general', 'general', 'building', 'WORKSPACE'],
-  ['layout', 'layout', 'layers', 'LAYOUTS'],
-  ['communication', 'communication', 'mail', 'MARKETING_MANAGE'],
-  ['translations', 'translations', 'globe', 'DATA_MODEL'],
-  ['legal', 'legal', 'shield', 'WORKSPACE'],
-  ['lab', 'lab', 'zap', 'WORKSPACE'],
+/** Workspace pages added by W5-D (W5-C's table already lists the older ones). Orders 300+ so they follow those. */
+const PAGES: [id: string, path: string, icon: typeof Mail, flag?: string][] = [
+  ['layout', 'layout', Layers, 'LAYOUTS'],
+  ['communication', 'communication', Mail, 'MARKETING_MANAGE'],
+  ['translations', 'translations', Globe, 'DATA_MODEL'],
+  ['legal', 'legal', ShieldCheck, 'WORKSPACE'],
+  ['lab', 'lab', FlaskConical, 'WORKSPACE'],
 ];
 PAGES.forEach(([id, path, icon, flag], i) =>
-  registerSettingsPage({ id, group: 'workspace', labelKey: `wsettings.nav.${id}`, icon, path, order: 200 + i, flag }),
+  registerSettingsPage({ group: 'workspace', id, labelKey: `wsettings.nav.${id}`, icon, flag, href: (t) => `/${t}/settings/${path}`, order: 300 + i }),
 );
-registerSettingsPage({ id: 'admin', group: 'other', labelKey: 'wsettings.nav.admin', icon: 'database', path: 'admin', order: 900, instanceAdminOnly: true }, false);
+
+/** The admin panel link is added by `SettingsPage` once the API confirms the user is an instance admin. */
+export const registerAdminPage = () =>
+  registerSettingsPage({ group: 'other', id: 'admin', labelKey: 'wsettings.nav.admin', icon: Database, href: (t) => `/${t}/settings/admin`, order: 900 });

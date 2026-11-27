@@ -17,7 +17,7 @@ import { LabPage } from './lab/lab-page';
 import { MemberDetailPage } from './members/member-detail-page';
 import { LegalPage } from './privacy/legal-page';
 import { AssignmentTab } from './roles/assignment-tab';
-import { listSettingsPages } from './registry';
+import { getSettingsPages } from './nav/registry';
 import './workspace-pages';
 
 vi.mock('next/navigation', async () => {
@@ -203,9 +203,11 @@ describe('data model overview', () => {
 
 describe('settings registry and catalogs', () => {
   it('registers every workspace page with a path', () => {
-    const ids = listSettingsPages().map((p) => p.id);
-    for (const id of ['general', 'layout', 'communication', 'translations', 'legal', 'lab', 'admin']) expect(ids).toContain(id);
-    expect(listSettingsPages().find((p) => p.id === 'admin')?.instanceAdminOnly).toBe(true);
+    const pages = getSettingsPages('acme');
+    const ids = pages.map((p) => p.id);
+    for (const id of ['layout', 'communication', 'translations', 'legal', 'lab']) expect(ids).toContain(id);
+    expect(pages.find((p) => p.id === 'lab')?.href('acme')).toBe('/acme/settings/lab');
+    expect(ids).not.toContain('admin'); // only appears for instance admins
   });
 
   const keys = (o: unknown, prefix = ''): string[] =>
