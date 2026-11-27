@@ -1,0 +1,28 @@
+{
+  "nav": "Routing",
+  "title": "Routing and queues",
+  "addQueue": "Add queue",
+  "created": "Queue don create",
+  "name": "Name",
+  "mode": "How to assign",
+  "modeHint": "Push dey assign by itself; pull make agent pick the next one.",
+  "push": "Push (by itself)",
+  "pull": "Pull (agent go pick)",
+  "skills": "Skills",
+  "skillsHint": "Use comma separate dem, like ha, loans",
+  "firstResponse": "Time for first reply",
+  "minutes": "For minutes",
+  "create": "Create queue",
+  "remove": "Delete",
+  "members": "Who dey the queue",
+  "waiting": "{count, plural, one {# dey wait} other {# dey wait}}",
+  "agents": "Agents",
+  "presence": {
+    "ONLINE": "Dey online",
+    "AWAY": "E don waka",
+    "OFFLINE": "No dey online"
+  },
+  "presenceFor": "Presence of {name}",
+  "open": "{count, plural, one {# conversation dey open} other {# conversations dey open}}",
+  "skillsFor": "Skills of {name}"
+}

@@ -1,0 +1,28 @@
+{
+  "nav": "Routage",
+  "title": "Routage et files",
+  "addQueue": "Ajouter une file",
+  "created": "File créée",
+  "name": "Nom",
+  "mode": "Attribution",
+  "modeHint": "Push attribue automatiquement ; pull laisse les conseillers prendre la suivante.",
+  "push": "Push (automatique)",
+  "pull": "Pull (les conseillers prennent)",
+  "skills": "Compétences",
+  "skillsHint": "Séparées par des virgules, par exemple ha, prêts",
+  "firstResponse": "Objectif de première réponse",
+  "minutes": "En minutes",
+  "create": "Créer la file",
+  "remove": "Supprimer",
+  "members": "Membres de la file",
+  "waiting": "{count, plural, one {# en attente} other {# en attente}}",
+  "agents": "Conseillers",
+  "presence": {
+    "ONLINE": "En ligne",
+    "AWAY": "Absent",
+    "OFFLINE": "Hors ligne"
+  },
+  "presenceFor": "Présence de {name}",
+  "open": "{count, plural, one {# conversation ouverte} other {# conversations ouvertes}}",
+  "skillsFor": "Compétences de {name}"
+}

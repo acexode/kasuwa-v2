@@ -65,6 +65,10 @@ export const PermissionFlag = {
   KB_PUBLISH: 'KB_PUBLISH',
   MARKETING_MANAGE: 'MARKETING_MANAGE',
   MARKETING_SEND: 'MARKETING_SEND',
+  // W4-5 omnichannel inbox
+  CHANNELS_MANAGE: 'CHANNELS_MANAGE',
+  ROUTING_MANAGE: 'ROUTING_MANAGE',
+  CHATBOTS_MANAGE: 'CHATBOTS_MANAGE',
 } as const;
 
 export type PermissionFlagName = (typeof PermissionFlag)[keyof typeof PermissionFlag];

@@ -86,7 +86,10 @@ describe('isolation: 2 tenants x 2 programmes', () => {
       // listed here so the intent is explicit. All are rate-limited per IP and serve/accept published content only:
       // /public/forms/{tenant}/{slug}[/submit|/embed.js|/page], /public/pages/{tenant}/{slug}, /public/track/{siteKey}/k.js, /public/track/{siteKey}/pv
       '/api/v1/public/forms/{tenant}/{slug}', '/api/v1/public/forms/{tenant}/{slug}/submit', '/api/v1/public/forms/{tenant}/{slug}/embed.js', '/api/v1/public/forms/{tenant}/{slug}/page',
-      '/api/v1/public/pages/{tenant}/{slug}', '/api/v1/public/track/{siteKey}/k.js', '/api/v1/public/track/{siteKey}/pv'];
+      '/api/v1/public/pages/{tenant}/{slug}', '/api/v1/public/track/{siteKey}/k.js', '/api/v1/public/track/{siteKey}/pv',
+      // W4-5: public by design. Provider webhooks (URL token + signature), USSD callbacks, and the web chat widget API (per-visitor session token, rate limited).
+      '/api/v1/public/channels/{token}', '/api/v1/public/ussd/{token}', '/api/v1/public/webchat/{token}/config', '/api/v1/public/webchat/{token}/sessions',
+      '/api/v1/public/webchat/{token}/offline', '/api/v1/public/webchat/messages', '/api/v1/public/webchat/files'];
     const doc = (await request(app.getHttpServer()).get('/api/v1/openapi.json')).body as { paths: Record<string, Record<string, unknown>> };
     for (const [path, methods] of Object.entries(doc.paths)) {
       // W4-8: portal sign-in, public KB and public forum reads are anonymous by design; every other portal route needs a portal token

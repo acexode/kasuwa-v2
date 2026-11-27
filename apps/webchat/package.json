@@ -1,0 +1,15 @@
+{
+  "name": "@kasuwa/webchat",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Embeddable web chat widget (single script, no dependencies, under 50 KB gzipped)",
+  "scripts": {
+    "build": "esbuild src/widget.ts --bundle --minify --format=iife --target=es2019 --outfile=dist/kasuwa-chat.js --log-level=warning",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint -c ../../eslint.config.mjs .",
+    "test": "vitest run --maxWorkers=2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

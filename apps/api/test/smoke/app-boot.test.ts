@@ -40,6 +40,7 @@ const PROBES: Record<string, string> = {
   ChatOpsModule: '/chatops/installs',
   ServiceDeskModule: '/business-hours/calendars',
   MarketingModule: '/segments/status',
+  OmnichannelModule: '/channels/accounts',
 };
 
 let app: NestExpressApplication;

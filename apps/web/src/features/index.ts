@@ -40,3 +40,6 @@ import './knowledge/register';
 import './service/register';
 import './surveys/register';
 import './marketing/register';
+import './channels/register';
+import './chatbots/register';
+import './inbox/register';

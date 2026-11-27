@@ -1,0 +1,28 @@
+{
+  "nav": "Routing",
+  "title": "Routing and queues",
+  "addQueue": "Add a queue",
+  "created": "Queue created",
+  "name": "Name",
+  "mode": "Assignment",
+  "modeHint": "Push assigns automatically; pull lets agents take the next one.",
+  "push": "Push (automatic)",
+  "pull": "Pull (agents take)",
+  "skills": "Skills",
+  "skillsHint": "Comma separated, for example ha, loans",
+  "firstResponse": "First response target",
+  "minutes": "In minutes",
+  "create": "Create queue",
+  "remove": "Delete",
+  "members": "Queue members",
+  "waiting": "{count, plural, one {# waiting} other {# waiting}}",
+  "agents": "Agents",
+  "presence": {
+    "ONLINE": "Online",
+    "AWAY": "Away",
+    "OFFLINE": "Offline"
+  },
+  "presenceFor": "Presence of {name}",
+  "open": "{count, plural, one {# open conversation} other {# open conversations}}",
+  "skillsFor": "Skills of {name}"
+}
