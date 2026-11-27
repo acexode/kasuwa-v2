@@ -61,6 +61,10 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'list approval processes', method: 'get', path: () => '/approval-processes', list: true },
   { name: 'my approvals inbox', method: 'get', path: () => '/approvals/inbox', list: true },
   { name: 'transitions of victim opportunity', method: 'get', path: (fx) => `/records/opportunity/${fx.victim.opportunityId}/transitions?field=stage`, list: true },
+  // ---- apps (S8): per-tenant installations, hooks and registrations
+  { name: 'list installed apps', method: 'get', path: () => '/apps/installed', list: true },
+  { name: 'list app hooks', method: 'get', path: () => '/apps/hooks', list: true },
+  { name: 'list app registrations', method: 'get', path: () => '/apps/registrations', list: true },
   // ---- tenancy
   { name: 'list programmes', method: 'get', path: () => '/programmes', list: true, skip: [] },
   // ---- S7: AI, usage, audit, MCP (collections are tenant-scoped; the attacker must never see another tenant's rows)

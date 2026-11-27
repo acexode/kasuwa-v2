@@ -4,6 +4,7 @@ import { AuditModule } from './audit/audit.module';
 import { McpModule } from './mcp/mcp.module';
 import { UsageModule } from './usage/usage.module';
 import { WorkflowsModule } from './workflows/workflows.module';
+import { AppsModule } from './apps';
 
 /**
  * Feature modules. Each stream adds its module here (one line each) and keeps its code in `modules/<name>/`.
@@ -16,3 +17,4 @@ export const FEATURE_MODULES: Type<unknown>[] = [
   McpModule, // S7
   WorkflowsModule, // S5
 ];
+export const FEATURE_MODULES: Type<unknown>[] = [AppsModule];

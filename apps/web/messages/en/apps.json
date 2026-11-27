@@ -1,0 +1,83 @@
+{
+  "title": "Apps",
+  "navLabel": "Apps",
+  "browse": "Browse marketplace",
+  "developer": "Developer",
+  "loadError": "Could not load apps",
+  "healthy": "Healthy",
+  "unhealthy": "Needs attention",
+  "status": {
+    "pending": "Pending",
+    "installing": "Installing",
+    "installed": "Installed",
+    "upgrading": "Upgrading",
+    "uninstalling": "Removing",
+    "uninstalled": "Removed",
+    "failed": "Failed"
+  },
+  "empty": {
+    "title": "No apps installed",
+    "description": "Apps add objects, automations and screens to your workspace. Browse the marketplace to find one."
+  },
+  "tabs": { "overview": "Overview", "variables": "Settings", "logs": "Logs", "history": "History", "danger": "Remove" },
+  "pricing": "Pricing",
+  "functions": "Functions",
+  "noFunctions": "This app has no functions.",
+  "checkHealth": "Run health check",
+  "healthChecked": "Health check finished",
+  "permissions": {
+    "title": "What this app can do",
+    "none": "This app does not ask for any special access.",
+    "broad": "Broad access",
+    "objects": "Records it can use",
+    "flags": "Workspace permissions",
+    "network": "Can contact these servers",
+    "secrets": "Stores secrets"
+  },
+  "billing": {
+    "free": "Free",
+    "recurring": "{price} per {interval}",
+    "month": "month",
+    "year": "year",
+    "metered": "{credits} credits per {unit}"
+  },
+  "variables": {
+    "none": "This app has no settings.",
+    "save": "Save",
+    "clear": "Clear",
+    "saved": "Setting saved",
+    "secret": "Secret",
+    "secretSet": "Set (hidden)",
+    "scope": { "workspace": "Whole workspace", "user": "Per user" }
+  },
+  "logs": { "empty": "No function runs yet." },
+  "jobs": { "install": "Installed", "upgrade": "Upgraded", "uninstall": "Removed", "apply": "Updated from CLI" },
+  "upgrade": { "action": "Upgrade to latest", "done": "App upgraded" },
+  "uninstall": {
+    "heading": "Remove this app",
+    "action": "Uninstall",
+    "title": "Uninstall {name}?",
+    "description": "This removes the objects, fields and settings the app created, along with the data stored in them. This cannot be undone.",
+    "confirm": "Uninstall",
+    "done": "App removed"
+  },
+  "componentLoadError": "Could not load this component",
+  "componentError": "This component hit an error",
+  "developerPage": {
+    "title": "Developer",
+    "intro": "Register your own apps here, then install them like any other app. Use the kasuwa command line for day-to-day work: kasuwa app dev.",
+    "registrations": "Your registered apps",
+    "none": { "title": "Nothing registered yet", "description": "Run kasuwa app apply from an app folder, or publish a manifest below." },
+    "public": "Public",
+    "publishTitle": "Publish a manifest",
+    "publishHint": "Paste the dist/manifest.json produced by kasuwa app build.",
+    "manifest": "Manifest JSON",
+    "publish": "Publish version",
+    "published": "Version published",
+    "npmTitle": "Import from npm",
+    "npmPackage": "Package name",
+    "npmHint": "The package must include kasuwa.manifest.json and the kasuwa-app keyword.",
+    "import": "Import",
+    "imported": "Package imported"
+  }
+}

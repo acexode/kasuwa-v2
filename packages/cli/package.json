@@ -1,0 +1,26 @@
+{
+  "name": "@kasuwa/cli",
+  "version": "0.1.0",
+  "description": "The kasuwa command line: build, apply and debug Kasuwa apps",
+  "bin": {
+    "kasuwa": "bin/kasuwa.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "scripts": {
+    "build": "esbuild src/index.ts src/main.ts --bundle --platform=node --format=cjs --outdir=dist --packages=external --alias:@kasuwa/shared=../shared/src/app-manifest/index.ts --alias:@kasuwa/sdk=../sdk/src/index.ts --log-level=warning",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint -c ../../eslint.config.mjs .",
+    "test": "vitest run --maxWorkers=2"
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "esbuild": "^0.28.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11"
+  }
+}

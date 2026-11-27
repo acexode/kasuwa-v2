@@ -1,0 +1,15 @@
+{
+  "name": "@kasuwa/zapier",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kasuwa integration for Zapier",
+  "main": "index.js",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node18 --outfile=index.js --log-level=warning",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint -c ../../eslint.config.mjs src",
+    "test": "vitest run --maxWorkers=2",
+    "validate": "npm run build && zapier validate"
+  },
+  "engines": { "node": ">=18" }
+}

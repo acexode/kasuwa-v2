@@ -8,3 +8,4 @@ import './ai/register';
 import './objects/register';
 import './settings/ai/register';
 import './workflows/register';
+import './settings/apps/register';
