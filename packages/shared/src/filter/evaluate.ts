@@ -48,8 +48,9 @@ export function relativeRange(v: RelativeValue, now: Date = new Date()): { from:
     const from = startOfUnit(now, v.unit);
     return { from, to: addUnits(from, v.unit, 1) };
   }
-  if (v.direction === 'past') return { from: addUnits(startOfUnit(now, 'day'), v.unit, -amount), to: addUnits(startOfUnit(now, 'day'), 'day', 1) };
-  return { from: startOfUnit(now, 'day'), to: addUnits(startOfUnit(now, 'day'), v.unit, amount + 0) };
+  const tomorrow = addUnits(startOfUnit(now, 'day'), 'day', 1);
+  if (v.direction === 'past') return { from: addUnits(startOfUnit(now, 'day'), v.unit, -amount), to: tomorrow };
+  return { from: tomorrow, to: addUnits(tomorrow, v.unit, amount) };
 }
 
 const ISO_RE = /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}.*)?$/;

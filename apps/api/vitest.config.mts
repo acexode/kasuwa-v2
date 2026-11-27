@@ -1,4 +1,4 @@
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import swc from 'unplugin-swc';
 import { defineConfig } from 'vitest/config';
 
@@ -10,7 +10,7 @@ export default defineConfig({
     }),
   ],
   resolve: {
-    alias: { '@kasuwa/shared': fileURLToPath(new URL('../../packages/shared/src/index.ts', import.meta.url)) },
+    alias: { '@kasuwa/shared': resolve(process.cwd(), '../../packages/shared/src/index.ts') },
   },
   test: {
     environment: 'node',
