@@ -85,7 +85,12 @@ export class FakeImapServer {
         return send(`${tag} NO [AUTHENTICATIONFAILED] invalid credentials`);
       }
       if (!authed) return send(`${tag} NO not authenticated`);
+      if (cmd === 'LSUB') return ok();
       if (cmd === 'LIST') {
+        if (rest[1] === '') {
+          send('* LIST (\Noselect) "/" ""');
+          return ok();
+        }
         for (const b of this.boxes.values()) send(`* LIST (\\HasNoChildren${b.specialUse ? ' ' + b.specialUse : ''}) "/" "${b.name}"`);
         return ok();
       }

@@ -24,7 +24,7 @@ type ChannelState = ChannelRow & {
   sync_stage: string;
   sync_cursor: string | null;
   failed_attempts: number;
-  throttle_until: Date | null;
+  throttle_until: Date | string | null;
   folder_policy: 'all' | 'selected';
   writeback_enabled: boolean;
 };
@@ -81,7 +81,7 @@ export class SyncService {
     const { ch, account } = loaded;
     const empty = { imported: 0, skipped: 0, duplicates: 0 };
     if (!ch.is_sync_enabled || account.auth_failed_at) return { status: 'disabled', ...empty };
-    if (ch.throttle_until && ch.throttle_until.getTime() > Date.now()) return { status: 'throttled', ...empty };
+    if (ch.throttle_until && new Date(ch.throttle_until).getTime() > Date.now()) return { status: 'throttled', ...empty };
 
     const result = { ...empty };
     try {
@@ -120,7 +120,7 @@ export class SyncService {
   }
 
   private async handleFailure(ctx: RequestContext, ch: ChannelState, account: AccountRow, e: unknown, partial: { imported: number; skipped: number; duplicates: number }): Promise<SyncResult> {
-    const message = (e as Error).message;
+    const message = (e as Error).message.replace(/0000/g, "").slice(0, 500);
     if (e instanceof AuthError) {
       await this.accounts.markAuthFailed(ctx, account.id);
       await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`update message_channel set sync_stage = 'failed', sync_error = ${message}, updated_at = now() where id = ${ch.id}`));

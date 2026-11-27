@@ -26,7 +26,7 @@ export type MessageView = {
 };
 
 type MessageRowRaw = {
-  id: string; thread_id: string; sent_at: Date; from_email: string | null; subject: string | null; body_text: string | null; body_html: string | null;
+  id: string; thread_id: string; sent_at: Date | string; from_email: string | null; subject: string | null; body_text: string | null; body_html: string | null;
   has_attachments: boolean; attachments: unknown[]; level: number; direction: 'incoming' | 'outgoing'; is_read: boolean;
 };
 
@@ -36,7 +36,7 @@ const LEVELS: Visibility[] = ['metadata', 'subject', 'share_everything'];
 export function shapeMessage(r: MessageRowRaw, participants: ParticipantView[]): MessageView {
   const visibility = LEVELS[r.level]!;
   const v: MessageView = {
-    id: r.id, threadId: r.thread_id, sentAt: r.sent_at.toISOString(), from: r.from_email, participants,
+    id: r.id, threadId: r.thread_id, sentAt: new Date(r.sent_at).toISOString(), from: r.from_email, participants,
     direction: r.direction, isRead: r.is_read, hasAttachments: r.has_attachments, visibility,
   };
   if (r.level >= 1) v.subject = r.subject;

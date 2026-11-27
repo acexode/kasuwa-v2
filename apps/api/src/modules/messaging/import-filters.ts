@@ -32,7 +32,7 @@ export function shouldSkipMessage(
   if (labels.some((l) => /^(SPAM|JUNK)$/i.test(l)) || /^yes/i.test(msg.headers['x-spam-flag'] ?? '')) return 'spam';
   if (settings.excludeBulk) {
     const precedence = (msg.headers['precedence'] ?? '').toLowerCase();
-    if (msg.headers['list-unsubscribe'] || msg.headers['list-id'] || ['bulk', 'list', 'junk'].includes(precedence) || /auto-generated|auto-replied/i.test(msg.headers['auto-submitted'] ?? '')) return 'bulk';
+    if (msg.headers['list-unsubscribe'] || msg.headers['list'] || msg.headers['list-id'] || ['bulk', 'list', 'junk'].includes(precedence) || /auto-generated|auto-replied/i.test(msg.headers['auto-submitted'] ?? '')) return 'bulk';
   }
   const counterparties = [msg.from, ...msg.to, ...msg.cc].filter((a) => a.email && !owners.has(normalizeEmail(a.email)));
   if (counterparties.length === 0) return null;

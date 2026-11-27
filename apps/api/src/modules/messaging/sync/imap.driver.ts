@@ -15,10 +15,11 @@ type FolderCursor = Record<string, { validity: string; lastUid: number }>;
 
 const ARCHIVE_ROLES = ['\\Archive', '\\All'];
 
-/** Encodes a message ref as `<folder>\u0000<uid>` so a ref is self-contained across folders. */
-export const imapRefId = (folder: string, uid: number): string => `${folder}\u0000${uid}`;
+// Unit separator: Postgres text cannot hold NUL. Refs are `<folder><SEP><uid>`, self-contained across folders.
+const SEP = String.fromCharCode(31);
+export const imapRefId = (folder: string, uid: number): string => `${folder}${SEP}${uid}`;
 const parseRef = (ref: MessageRef): { folder: string; uid: number } => {
-  const [folder, uid] = ref.id.split('\u0000');
+  const [folder, uid] = ref.id.split(SEP);
   return { folder: folder!, uid: Number(uid) };
 };
 

@@ -21,8 +21,8 @@ export type AccountRow = {
   display_name: string | null;
   aliases: string[];
   scopes: string[];
-  token_expires_at: Date | null;
-  auth_failed_at: Date | null;
+  token_expires_at: Date | string | null;
+  auth_failed_at: Date | string | null;
   access_token_enc: string | null;
   refresh_token_enc: string | null;
   connection_params_enc: string | null;
@@ -153,7 +153,7 @@ export class AccountsService {
   async accessToken(ctx: RequestContext, a: AccountRow): Promise<string> {
     if (a.provider === 'imap_smtp_caldav') throw new Error('IMAP accounts have no OAuth token');
     if (!a.access_token_enc) throw new AuthError('Account has no access token');
-    const fresh = !a.token_expires_at || a.token_expires_at.getTime() - Date.now() > 60_000;
+    const fresh = !a.token_expires_at || new Date(a.token_expires_at).getTime() - Date.now() > 60_000;
     if (fresh) return this.box.decrypt(a.access_token_enc);
     if (!a.refresh_token_enc) throw new AuthError('Access token expired and no refresh token is stored');
     try {
@@ -165,7 +165,7 @@ export class AccountsService {
               token_expires_at = ${t.expiresAt.toISOString()}, auth_failed_at = null where id = ${a.id}`,
         ),
       );
-      a.token_expires_at = t.expiresAt;
+      a.token_expires_at = t.expiresAt.toISOString();
       a.access_token_enc = this.box.encrypt(t.accessToken);
       return t.accessToken;
     } catch (e) {

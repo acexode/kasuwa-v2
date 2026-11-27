@@ -44,6 +44,7 @@ export async function parseMime(raw: Buffer | string, providerMessageId: string,
   for (const [k, v] of m.headers) {
     if (typeof v === 'string') headers[k] = v;
     else if (v && typeof v === 'object' && 'text' in v && typeof (v as { text: unknown }).text === 'string') headers[k] = (v as { text: string }).text;
+    else if (v !== undefined && v !== null) headers[k] = v instanceof Date ? v.toISOString() : JSON.stringify(v); // e.g. list-unsubscribe objects: presence is what matters
   }
   const refs = Array.isArray(m.references) ? m.references : m.references ? [m.references] : [];
   return {
