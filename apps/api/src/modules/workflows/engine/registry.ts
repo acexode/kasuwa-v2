@@ -58,6 +58,8 @@ export type TriggerDefinition = {
   matches(settings: Record<string, unknown>, event: TriggerEvent, now: Date): boolean;
   /** Builds the `trigger` value placed in the run scope. */
   buildPayload(event: TriggerEvent): unknown;
+  /** Outbox event types (other than `record.*`, which are always routed) that this trigger listens to. */
+  eventTypes?: string[];
 };
 
 export class TriggerRegistry {
@@ -68,4 +70,9 @@ export class TriggerRegistry {
   }
   get(type: string): TriggerDefinition | undefined { return this.defs.get(type); }
   types(): string[] { return [...this.defs.keys()]; }
+  /** True when some registered trigger declared interest in this outbox event type. */
+  listensTo(eventType: string): boolean {
+    for (const d of this.defs.values()) if (d.eventTypes?.includes(eventType)) return true;
+    return false;
+  }
 }

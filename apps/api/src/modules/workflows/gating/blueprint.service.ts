@@ -7,18 +7,18 @@ import { RecordsService } from '../../../core/records/records.service';
 import { RecordWriteHookRegistry } from '../../../core/records/write-hooks';
 import type { RequestContext } from '../../../core/request-context/request-context';
 import { z } from 'zod';
-import { transitionDefSchema, transitionRequirementsSchema, type TransitionDef } from '../shared';
+import { parseExpression, type TransitionDef } from '../shared';
 import { writeTimeline } from '../timeline';
-import { listTransitions, type GatingFacts } from './blueprint';
+import { gatingRequirementsSchema, gatingTransitionDefSchema, listTransitions, type GatingFacts } from './blueprint';
 import { createBlueprintHook, type HookEnv } from './pre-write-hooks';
 
 type DefRow = { id: string; object: string; field: string; from_option: string | null; to_option: string; requirements: unknown };
-const toDef = (r: DefRow): TransitionDef => transitionDefSchema.parse({ id: r.id, object: r.object, field: r.field, fromOption: r.from_option, toOption: r.to_option, requirements: r.requirements });
+const toDef = (r: DefRow): TransitionDef => gatingTransitionDefSchema.parse({ id: r.id, object: r.object, field: r.field, fromOption: r.from_option, toOption: r.to_option, requirements: r.requirements }) as TransitionDef;
 
 const SaveSchema = z.object({
   object: z.string().min(1),
   field: z.string().min(1),
-  transitions: z.array(z.object({ fromOption: z.string().nullable(), toOption: z.string().min(1), requirements: transitionRequirementsSchema.default({ requiredFields: [], requiredAttachments: 0, checklist: [] }) })).max(200),
+  transitions: z.array(z.object({ fromOption: z.string().nullable(), toOption: z.string().min(1), requirements: gatingRequirementsSchema.default({ requiredFields: [], requiredAttachments: 0, checklist: [] }) })).max(200),
 });
 
 @Injectable()
@@ -79,6 +79,10 @@ export class BlueprintService implements OnModuleInit {
     const { object, field, transitions } = p.data;
     const seen = new Set<string>();
     for (const t of transitions) {
+      const cond: unknown = t.requirements.condition;
+      if (typeof cond === 'string') {
+        try { parseExpression(cond); } catch (e) { throw badRequest('Invalid stage condition', [{ field: `transitions.${t.toOption}.requirements.condition`, message: (e as Error).message }]); }
+      }
       const k = `${t.fromOption ?? ''}>${t.toOption}`;
       if (seen.has(k)) throw unprocessable(`Duplicate transition ${k}`);
       seen.add(k);

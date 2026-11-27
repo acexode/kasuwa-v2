@@ -1,9 +1,11 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { DbService, row, rows } from '../../core/db/db.service';
 import { badRequest } from '../../core/http/problem';
+import { PermissionService } from '../../core/permissions/permission.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
+import { memberContext } from '../common/member-context';
 import { JobsService } from '../common/jobs.service';
 import { MAILER, type Mailer } from '../common/mailer';
 import { createGridWriter } from '../import-export/spreadsheet';
@@ -31,12 +33,15 @@ export function looksLikeCron(expr: string): boolean {
 
 @Injectable()
 export class ScheduleService {
+  private readonly log = new Logger(ScheduleService.name);
+
   constructor(
     private readonly db: DbService,
     private readonly jobs: JobsService,
     private readonly reports: ReportService,
     private readonly dashboards: DashboardService,
     @Inject(MAILER) private readonly mailer: Mailer,
+    @Optional() private readonly permissions?: PermissionService,
   ) {
     jobs.register(DELIVER, (d) => this.deliver(String(d.tenantId), String(d.scheduleId)));
   }
@@ -113,9 +118,20 @@ export class ScheduleService {
 
   /** Renders the target and mails it. Also callable directly ("send now"). Idempotent per run: a retry re-sends. */
   async deliver(tenantId: string, scheduleId: string): Promise<void> {
-    const ctx = systemContext(tenantId);
-    const s = await this.db.withTenantTx(ctx, (tx) => row<ScheduleRow>(tx, sql`select ${COLS} from report_schedule where id = ${scheduleId}`));
-    if (!s || !s.isActive) return;
+    const sys = systemContext(tenantId);
+    const found = await this.db.withTenantTx(sys, (tx) => row<ScheduleRow & { createdBy: string | null }>(tx, sql`select ${COLS}, created_by as "createdBy" from report_schedule where id = ${scheduleId}`));
+    if (!found || !found.isActive) return;
+    const s: ScheduleRow = found;
+    // Render with the owner's permissions and programme reach (not as system), so a schedule never shows more than its owner can see.
+    let ctx: RequestContext = sys;
+    if (this.permissions) {
+      const owner = found.createdBy ? await memberContext(this.db, this.permissions, tenantId, found.createdBy) : null;
+      if (!owner) {
+        this.log.warn(`schedule ${scheduleId} skipped: its owner is no longer an active member`);
+        return;
+      }
+      ctx = owner;
+    }
     const file = s.targetType === 'REPORT' ? await this.reports.render(ctx, s.targetId, s.format) : await this.renderDashboard(ctx, s.targetId, s.format);
     await this.mailer.send({
       to: s.recipients,

@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { appendFile, mkdir, readFile, rm, stat } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { ALL_PERMISSION_FLAGS } from '@kasuwa/shared';
 import { sql } from 'drizzle-orm';
 import type { Readable } from 'node:stream';
 import { DbService, row, rows } from '../../core/db/db.service';
+import { OutboxService } from '../../core/events/outbox.service';
+import { PermissionService } from '../../core/permissions/permission.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { TimelineActivityService } from '../timeline/timeline.service';
 import {
@@ -49,6 +51,8 @@ export class FilesService {
     private readonly timeline: TimelineActivityService,
     @Inject(STORAGE_DRIVER) private readonly storage: StorageDriver,
     @Inject(FILES_OPTIONS) private readonly opts: FilesOptions,
+    @Optional() private readonly permissions?: PermissionService,
+    @Optional() private readonly outbox?: OutboxService,
   ) {}
 
   private spoolPath(ctx: RequestContext, sessionId: string): string {
@@ -57,6 +61,8 @@ export class FilesService {
 
   async startUpload(ctx: RequestContext, input: { name: string; mimeType: string; size: number; target?: { object: string; id: string } }): Promise<UploadSession> {
     requireFlag(ctx, UPLOAD_FILE_FLAG);
+    // An upload that attaches to a record creates an `attachment` record: object permissions apply.
+    if (input.target) await this.permissions?.assertObject(ctx, 'attachment', 'create');
     const name = sanitiseFileName(input.name);
     const problem = checkUpload(name, input.mimeType, input.size, this.opts.policy);
     if (problem) throw new BadRequestException(problem);
@@ -158,11 +164,23 @@ export class FilesService {
     requireFlag(ctx, DOWNLOAD_FILE_FLAG);
     const r = await this.dbs.withTenantTx(ctx, (tx) => row<FileRow>(tx, sql`select * from stored_file where id = ${id} and deleted_at is null`));
     if (!r) throw new NotFoundException('File not found');
+    // Audit: the signed URL is the last point we can observe (presigned object-store URLs bypass the API).
+    await this.dbs.withTenantTx(ctx, async (tx) => { await this.outbox?.emit(tx, ctx, { type: 'file.downloaded', recordId: r.id, payload: { fileId: r.id, name: r.name, mimeType: r.mime_type, size: Number(r.size) } }); });
     const ttl = this.opts.downloadTtlSeconds ?? 300;
     const expiresAtMs = Date.now() + ttl * 1000;
     const presigned = await this.storage.presignedUrl(r.storage_key, { expiresInSeconds: ttl, fileName: r.name });
     const url = presigned ?? `/api/v1/files/download/${signDownloadToken(this.opts.signingSecret, `${ctx.tenantId}_${r.id}`, expiresAtMs)}`;
     return { url, expiresAt: new Date(expiresAtMs).toISOString() };
+  }
+
+  /** Bytes of a stored file for in-process consumers (e.g. email attachments). Needs DOWNLOAD_FILE like a download. */
+  async read(ctx: RequestContext, id: string): Promise<{ filename: string; contentType: string; content: Buffer }> {
+    requireFlag(ctx, DOWNLOAD_FILE_FLAG);
+    const r = await this.dbs.withTenantTx(ctx, (tx) => row<FileRow>(tx, sql`select * from stored_file where id = ${id} and deleted_at is null`));
+    if (!r) throw new NotFoundException('File not found');
+    const chunks: Buffer[] = [];
+    for await (const c of await this.storage.get(r.storage_key)) chunks.push(Buffer.from(c as Buffer));
+    return { filename: r.name, contentType: r.mime_type, content: Buffer.concat(chunks) };
   }
 
   /** Serves a token from `downloadUrl`. No session needed: the signature is the authorisation. */

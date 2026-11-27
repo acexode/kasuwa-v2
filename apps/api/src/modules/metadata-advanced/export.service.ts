@@ -4,6 +4,7 @@ import { DbService } from '../../core/db/db.service';
 import { MetadataService } from '../../core/metadata/metadata.service';
 import { PermissionService } from '../../core/permissions/permission.service';
 import { RecordsService } from '../../core/records/records.service';
+import { OutboxService } from '../../core/events/outbox.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 
 const PAGE = 200;
@@ -34,6 +35,7 @@ export class ExportService {
     private readonly metadata: MetadataService,
     private readonly records: RecordsService,
     private readonly permissions: PermissionService,
+    private readonly outbox: OutboxService,
   ) {}
 
   async build(ctx: RequestContext): Promise<{ zip: Uint8Array; manifest: ExportManifest }> {
@@ -64,6 +66,7 @@ export class ExportService {
       });
     }
     files['manifest.json'] = strToU8(JSON.stringify(manifest, null, 2));
+    await this.dbs.withTenantTx(ctx, (tx) => this.outbox.emit(tx, ctx, { type: 'export.created', payload: { kind: 'workspace', objects: manifest.objects.map((o) => ({ apiName: o.apiName, rows: o.rowCount })) } }));
     return { zip: zipSync(files, { level: 6 }), manifest };
   }
 }

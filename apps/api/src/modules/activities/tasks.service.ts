@@ -5,6 +5,7 @@ import { DbService, row, rows } from '../../core/db/db.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { NotificationService } from '../notifications/notifications.service';
 import { OutboxService } from '../../core/events/outbox.service';
+import { PermissionService } from '../../core/permissions/permission.service';
 import { MentionsService } from './mentions.service';
 import { TargetSchema, type Target } from './notes.service';
 
@@ -54,7 +55,13 @@ export class TasksService {
     private readonly mentions: MentionsService,
     private readonly notifications: NotificationService,
     @Optional() @Inject(REMINDER_SCHEDULER) private readonly scheduler?: ReminderScheduler,
+    @Optional() private readonly permissions?: PermissionService,
   ) {}
+
+  /** Tasks are a standard object: writes obey the actor's object permissions like any records write. */
+  private guard(ctx: RequestContext, action: 'create' | 'update' | 'softDelete'): Promise<void> | undefined {
+    return this.permissions?.assertObject(ctx, 'task', action);
+  }
 
   private async hydrate(ctx: RequestContext, rs: Row[]): Promise<Task[]> {
     if (!rs.length) return [];
@@ -72,6 +79,7 @@ export class TasksService {
 
   async create(ctx: RequestContext, raw: TaskInput): Promise<Task> {
     const input = TaskInputSchema.parse(raw);
+    await this.guard(ctx, 'create');
     const times = computeReminderTimes(input);
     const out = await this.dbs.withTenantTx(ctx, async (tx) => {
       const t = await row<{ id: string }>(tx, sql`
@@ -109,6 +117,7 @@ export class TasksService {
   }
 
   async update(ctx: RequestContext, id: string, patch: Partial<Omit<TaskInput, 'targets' | 'reminders' | 'reminderOffsetsMinutes'>>): Promise<Task> {
+    await this.guard(ctx, 'update');
     const res = await this.dbs.withTenantTx(ctx, async (tx) => {
       const cur = await row<Row>(tx, sql`select * from task where id = ${id} and deleted_at is null`);
       if (!cur) throw new NotFoundException('Task not found');
@@ -168,6 +177,7 @@ export class TasksService {
   }
 
   async remove(ctx: RequestContext, id: string): Promise<void> {
+    await this.guard(ctx, 'softDelete');
     await this.dbs.withTenantTx(ctx, async (tx) => {
       const r = await row(tx, sql`update task set deleted_at = now() where id = ${id} and deleted_at is null returning id`);
       if (!r) throw new NotFoundException('Task not found');

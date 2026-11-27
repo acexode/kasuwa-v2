@@ -144,7 +144,7 @@ export const integrationActions: ActionHandler[] = [
   {
     type: 'ai_agent',
     async run(s, { ports, scope }) {
-      return { kind: 'ok', output: await ports.ai.runAgent({ prompt: str(s.prompt, 'prompt'), context: scope }) };
+      return { kind: 'ok', output: await ports.ai.runAgent({ prompt: typeof s.prompt === 'string' ? s.prompt : '', context: scope, agentId: typeof s.agentId === 'string' ? s.agentId : undefined }) };
     },
   },
   {

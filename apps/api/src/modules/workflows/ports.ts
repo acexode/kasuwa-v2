@@ -1,3 +1,4 @@
+import type { RequestContext } from '../../core/request-context/request-context';
 import type { Filter } from './shared';
 
 /** Everything the engine needs from the outside world. Real adapters bind to S0/S4/S6/S7 services. */
@@ -10,12 +11,15 @@ export type RecordsPort = {
   count(object: string, filter: Filter | undefined): Promise<number>;
 };
 
+/** Ports that reach other streams' services get the acting scope as a second argument (the engine always passes it). */
+export type PortScope = { tenantId: string; ctx?: RequestContext };
+
 export type MailerPort = {
-  send(msg: { to: string[]; subject: string; body: string; from?: string }): Promise<{ messageId: string }>;
+  send(msg: { to: string[]; subject: string; body: string; from?: string }, scope?: PortScope): Promise<{ messageId: string }>;
 };
 
 export type NotificationPort = {
-  notify(input: { memberId: string; title: string; body?: string; link?: string }): Promise<void>;
+  notify(input: { memberId: string; title: string; body?: string; link?: string }, scope?: PortScope): Promise<void>;
 };
 
 export type HttpPort = {
@@ -33,8 +37,8 @@ export type LogicFunctionPort = { invoke(name: string, input: unknown): Promise<
 
 /** S7 implements these. The default stub fails loudly instead of pretending. */
 export type AiPort = {
-  runAgent(input: { prompt: string; context: unknown }): Promise<unknown>;
-  classify(input: { text: string; labels: string[] }): Promise<{ label: string; confidence?: number }>;
+  runAgent(input: { prompt: string; context: unknown; agentId?: string }, scope?: PortScope): Promise<unknown>;
+  classify(input: { text: string; labels: string[] }, scope?: PortScope): Promise<{ label: string; confidence?: number }>;
 };
 
 export type ApprovalsPort = {
