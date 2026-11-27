@@ -34,6 +34,7 @@
   --k-rail: #0B0F17;
   --k-rail-border: #161C27;
   --k-rail-text: #A7B0C0;
+  --k-rail-text-strong: #E8EBF0;
   --k-rail-label: #7D8699;
   --k-rail-active-bg: #161D29;
   --k-rail-active-ring: #222B3A;
@@ -180,6 +181,7 @@
   --k-rail: #0B0F17;
   --k-rail-border: #161C27;
   --k-rail-text: #A7B0C0;
+  --k-rail-text-strong: #E8EBF0;
   --k-rail-label: #7D8699;
   --k-rail-active-bg: #161D29;
   --k-rail-active-ring: #222B3A;
@@ -327,6 +329,7 @@
     --k-rail: #0B0F17;
     --k-rail-border: #161C27;
     --k-rail-text: #A7B0C0;
+    --k-rail-text-strong: #E8EBF0;
     --k-rail-label: #7D8699;
     --k-rail-active-bg: #161D29;
     --k-rail-active-ring: #222B3A;
@@ -474,6 +477,7 @@
   --k-rail: #0B0F17;
   --k-rail-border: #161C27;
   --k-rail-text: #A7B0C0;
+  --k-rail-text-strong: #E8EBF0;
   --k-rail-label: #7D8699;
   --k-rail-active-bg: #161D29;
   --k-rail-active-ring: #222B3A;
@@ -616,9 +620,9 @@
 }
 
 /* Density: type never shrinks, only row height, padding and chip sizes. Default is the 40px row. */
-:root, [data-density="default"] { --k-row-h: 40px; --k-cell-px: 12px; --k-chip-h: 24px; --k-avatar: 24px; --k-card-pad: 20px; }
-[data-density="compact"] { --k-row-h: 32px; --k-cell-px: 10px; --k-chip-h: 20px; --k-avatar: 20px; --k-card-pad: 16px; }
-[data-density="comfortable"] { --k-row-h: 48px; --k-cell-px: 16px; --k-chip-h: 26px; --k-avatar: 32px; --k-card-pad: 24px; }
+:root, [data-density="default"] { --k-row-h: 40px; --k-cell-px: 12px; --k-chip-h: 24px; --k-avatar: 24px; --k-card-pad: 20px; --k-ctl-h: 40px; --k-ctl-h-sm: 32px; --k-ctl-px: 14px; --k-ctl-r: 10px; }
+[data-density="compact"] { --k-row-h: 32px; --k-cell-px: 10px; --k-chip-h: 20px; --k-avatar: 20px; --k-card-pad: 16px; --k-ctl-h: 32px; --k-ctl-h-sm: 28px; --k-ctl-px: 12px; --k-ctl-r: 8px; }
+[data-density="comfortable"] { --k-row-h: 48px; --k-cell-px: 16px; --k-chip-h: 26px; --k-avatar: 32px; --k-card-pad: 24px; --k-ctl-h: 44px; --k-ctl-h-sm: 36px; --k-ctl-px: 16px; --k-ctl-r: 12px; }
 
 /* Obsidian rail, by token override. Same in both themes. The sidebar's root element carries the class. */
 .k-rail-scope {

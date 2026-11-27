@@ -84,10 +84,10 @@ export function Calendar({ value, onSelect, weekStartsOn = 1, locale = 'en', pre
               tabIndex={ymd === toYmd(focus) ? 0 : -1}
               onClick={() => onSelect(ymd)}
               className={cn(
-                'h-7 rounded tabular-nums hover:bg-surface-active',
+                'h-8 rounded-chip tabular-nums hover:bg-seg-track',
                 !inMonth && 'text-fg-subtle',
-                ymd === today && 'font-semibold text-primary',
-                isSel && 'bg-primary !text-fg-on-primary hover:bg-primary-hover',
+                ymd === today && 'font-semibold text-jade-text shadow-[inset_0_0_0_1px_var(--k-ring-control)]',
+                isSel && 'bg-jade !text-fg-on-primary font-semibold shadow-none hover:bg-jade-deep',
               )}
             >
               {d.getDate()}
@@ -118,7 +118,7 @@ export function DatePicker({ value, onValueChange, placeholder = 'Pick a date', 
       open={open}
       onOpenChange={setOpen}
       trigger={
-        <button id={id} type="button" disabled={disabled} className={cn(fieldControl, 'flex h-7 w-full items-center gap-2 text-left', !text && 'text-fg-subtle')}>
+        <button id={id} type="button" disabled={disabled} className={cn(fieldControl, 'flex h-[var(--k-ctl-h)] w-full items-center gap-2 text-left', !text && 'text-fg-subtle')}>
           <CalIcon size={14} className="shrink-0 text-fg-subtle" aria-hidden />
           <span className="flex-1 truncate">{text || placeholder}</span>
         </button>
@@ -166,7 +166,7 @@ export function DateTimePicker({ value, onValueChange, placeholder = 'Pick date 
       open={open}
       onOpenChange={setOpen}
       trigger={
-        <button id={id} type="button" disabled={disabled} className={cn(fieldControl, 'flex h-7 w-full items-center gap-2 text-left', !text && 'text-fg-subtle')}>
+        <button id={id} type="button" disabled={disabled} className={cn(fieldControl, 'flex h-[var(--k-ctl-h)] w-full items-center gap-2 text-left', !text && 'text-fg-subtle')}>
           <CalIcon size={14} className="shrink-0 text-fg-subtle" aria-hidden />
           <span className="flex-1 truncate">{text || placeholder}</span>
         </button>

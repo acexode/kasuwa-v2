@@ -4,7 +4,7 @@ import * as RCheckbox from '@radix-ui/react-checkbox';
 import * as RRadio from '@radix-ui/react-radio-group';
 import * as RSelect from '@radix-ui/react-select';
 import * as RSwitch from '@radix-ui/react-switch';
-import { Check, ChevronDown, Minus, type LucideIcon } from 'lucide-react';
+import { Check, ChevronDown, Loader2, Minus, type LucideIcon } from 'lucide-react';
 import {
   forwardRef,
   useId,
@@ -15,17 +15,28 @@ import {
 } from 'react';
 import { cn } from '../lib/cn';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'accent';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'tertiary' | 'danger' | 'confirm' | 'accent';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
+/** The design's 2px gap + 2px jade ring, drawn as an outline so it never fights the variant shadows. */
+export const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-fg-on-primary hover:bg-primary-hover',
-  accent: 'bg-accent text-fg-on-accent hover:bg-accent-hover',
-  secondary: 'bg-surface text-fg border border-border-strong hover:bg-surface-hover',
-  ghost: 'text-fg-muted hover:bg-surface-active hover:text-fg',
-  danger: 'bg-danger text-fg-on-primary hover:opacity-90',
+  primary: 'bg-jade text-fg-on-primary font-semibold shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] hover:bg-jade-deep active:bg-jade-deep active:shadow-none disabled:bg-surface-sunken disabled:text-text-disabled disabled:shadow-none',
+  accent: 'bg-accent text-fg-on-accent font-semibold hover:bg-accent-hover disabled:bg-surface-sunken disabled:text-text-disabled',
+  secondary: 'bg-surface text-ink border border-ring-control hover:bg-seg-track active:bg-ring disabled:bg-surface-sunken disabled:text-text-disabled disabled:border-divider',
+  ghost: 'text-slate-strong hover:bg-seg-track hover:text-ink active:bg-ring disabled:text-text-disabled',
+  tertiary: 'text-jade-text font-semibold hover:underline disabled:text-text-disabled disabled:no-underline !px-1',
+  // Red text only: the red fill belongs to the confirm dialog (`confirm`).
+  danger: 'bg-surface text-status-critical-text border border-ring-control hover:bg-status-critical-tint hover:border-status-critical-tint disabled:bg-surface-sunken disabled:text-text-disabled disabled:border-divider',
+  confirm: 'bg-danger text-fg-on-primary font-semibold hover:opacity-90 disabled:bg-surface-sunken disabled:text-text-disabled',
 };
-const sizes: Record<ButtonSize, string> = { sm: 'h-6 px-2 text-sm', md: 'h-7 px-3 text-base', lg: 'h-8 px-4 text-md' };
+// Heights follow data-density (32 / 40 / 44); `lg` is Relay's 44px page-header size at every density.
+const sizes: Record<ButtonSize, string> = {
+  sm: 'h-[var(--k-ctl-h-sm)] px-2.5 text-base rounded-seg',
+  md: 'h-[var(--k-ctl-h)] px-[var(--k-ctl-px)] text-base rounded-[var(--k-ctl-r)]',
+  lg: 'h-11 px-4 text-md rounded-control',
+};
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
@@ -45,14 +56,15 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center gap-1.5 rounded font-medium whitespace-nowrap transition-colors select-none disabled:pointer-events-none disabled:opacity-50',
+        'inline-flex shrink-0 items-center justify-center gap-2 font-medium whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed',
+        focusRing,
         variants[variant],
         sizes[size],
         className,
       )}
       {...rest}
     >
-      {leftIcon}
+      {loading ? <Loader2 size={14} aria-hidden className="animate-spin" /> : leftIcon}
       {children}
     </button>
   );
@@ -65,7 +77,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
   { label, icon, size = 'md', variant = 'ghost', className, ...rest },
   ref,
 ) {
-  const sq = { sm: 'size-6', md: 'size-7', lg: 'size-8' }[size];
+  const sq = { sm: 'size-7', md: 'size-[var(--k-ctl-h-sm)]', lg: 'size-10' }[size];
   return (
     <Button ref={ref} variant={variant} size={size} aria-label={label} title={label} className={cn('!px-0', sq, className)} {...rest}>
       {icon}
@@ -77,20 +89,20 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
 export const fullUnlessSized = (className?: string) => (className && /(^|\s)(w-|flex-1|size-)/.test(className) ? undefined : 'w-full');
 
 export const fieldControl =
-  'min-w-0 rounded border border-border-strong bg-surface px-2 text-base text-fg placeholder:text-fg-subtle hover:border-fg-subtle focus-visible:border-focus focus-visible:outline-1 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger';
+  'min-w-0 rounded-[var(--k-ctl-r)] border border-ring-control bg-field px-3 text-base text-ink placeholder:text-text-disabled hover:border-slate focus-visible:border-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:border-divider disabled:bg-surface-sunken disabled:text-text-disabled read-only:border-transparent read-only:bg-transparent read-only:px-0 aria-[invalid=true]:border-danger';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input(
   { className, ...rest },
   ref,
 ) {
-  return <input ref={ref} className={cn(fieldControl, 'h-7', fullUnlessSized(className), className)} {...rest} />;
+  return <input ref={ref} className={cn(fieldControl, 'h-[var(--k-ctl-h)]', fullUnlessSized(className), className)} {...rest} />;
 });
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea(
   { className, rows = 3, ...rest },
   ref,
 ) {
-  return <textarea ref={ref} rows={rows} className={cn(fieldControl, 'py-1.5', fullUnlessSized(className), className)} {...rest} />;
+  return <textarea ref={ref} rows={rows} className={cn(fieldControl, 'min-h-20 py-2.5', fullUnlessSized(className), className)} {...rest} />;
 });
 
 export type NumberInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'type'> & {
@@ -142,16 +154,16 @@ export function Field({ label, hint, error, children, className }: FieldProps) {
   const id = useId();
   return (
     <div className={cn('flex flex-col gap-1', className)}>
-      <label htmlFor={id} className="text-sm font-medium text-fg-muted">
+      <label htmlFor={id} className="text-sm font-medium text-slate-strong">
         {label}
       </label>
       {children(id)}
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-status-critical-text">
           {error}
         </p>
       ) : hint ? (
-        <p className="text-sm text-fg-subtle">{hint}</p>
+        <p className="text-sm text-slate">{hint}</p>
       ) : null}
     </div>
   );
@@ -167,7 +179,8 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
       ref={ref}
       id={cid}
       className={cn(
-        'flex size-4 shrink-0 items-center justify-center rounded-sm border border-border-strong bg-surface data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary disabled:opacity-50',
+        'flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border border-ring-control bg-field hover:border-slate data-[state=checked]:border-jade data-[state=checked]:bg-jade data-[state=indeterminate]:border-jade data-[state=indeterminate]:bg-jade disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:opacity-60',
+        focusRing,
         className,
       )}
       {...rest}
@@ -196,10 +209,10 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
     <RSwitch.Root
       ref={ref}
       id={sid}
-      className={cn('relative h-4 w-7 shrink-0 rounded-full bg-border-strong transition-colors data-[state=checked]:bg-primary disabled:opacity-50', className)}
+      className={cn('relative h-5 w-9 shrink-0 rounded-full bg-seg-track shadow-[inset_0_0_0_1px_var(--k-ring-control)] transition-colors data-[state=checked]:bg-jade data-[state=checked]:shadow-none disabled:cursor-not-allowed disabled:opacity-50', focusRing, className)}
       {...rest}
     >
-      <RSwitch.Thumb className="block size-3 translate-x-0.5 rounded-full bg-surface shadow-sm transition-transform data-[state=checked]:translate-x-3.5" />
+      <RSwitch.Thumb className="block size-4 translate-x-0.5 rounded-full bg-surface shadow-sm transition-transform data-[state=checked]:translate-x-[18px] motion-reduce:transition-none" />
     </RSwitch.Root>
   );
   if (!label) return sw;
@@ -224,9 +237,9 @@ export function RadioGroup({ options, className, ...rest }: RadioGroupProps) {
             id={`${gid}-${o.value}`}
             value={o.value}
             disabled={o.disabled}
-            className="flex size-4 items-center justify-center rounded-full border border-border-strong bg-surface data-[state=checked]:border-primary disabled:opacity-50"
+            className={cn('flex size-[18px] items-center justify-center rounded-full border border-ring-control bg-field hover:border-slate data-[state=checked]:border-jade disabled:cursor-not-allowed disabled:opacity-60', focusRing)}
           >
-            <RRadio.Indicator className="size-2 rounded-full bg-primary" />
+            <RRadio.Indicator className="size-2.5 rounded-full bg-jade" />
           </RRadio.Item>
           {o.label}
         </label>
@@ -256,7 +269,7 @@ export function Select({ options, placeholder, className, id, disabled, value, o
       <RSelect.Trigger
         id={id}
         aria-label={rest['aria-label']}
-        className={cn(fieldControl, 'inline-flex h-7 items-center justify-between gap-2 text-left data-[placeholder]:text-fg-subtle', fullUnlessSized(className), className)}
+        className={cn(fieldControl, 'inline-flex h-[var(--k-ctl-h)] items-center justify-between gap-2 text-left data-[placeholder]:text-fg-subtle', fullUnlessSized(className), className)}
       >
         <RSelect.Value placeholder={placeholder}>
           {(() => {
@@ -269,18 +282,18 @@ export function Select({ options, placeholder, className, id, disabled, value, o
         </RSelect.Icon>
       </RSelect.Trigger>
       <RSelect.Portal>
-        <RSelect.Content position="popper" sideOffset={4} className="z-popover max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-lg border border-border bg-surface shadow-md">
+        <RSelect.Content position="popper" sideOffset={4} className="z-popover max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-menu bg-surface shadow-[var(--k-shadow-overlay)]">
           <RSelect.Viewport className="p-1">
             {options.map((o) => (
               <RSelect.Item
                 key={o.value}
                 value={o.value}
                 disabled={o.disabled}
-                className="relative flex h-7 cursor-default items-center rounded px-2 pr-7 text-base outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-surface-active"
+                className="relative flex h-9 cursor-default items-center rounded-chip px-2 pr-7 text-base outline-none data-[disabled]:text-text-disabled data-[highlighted]:bg-seg-track"
               >
                 <RSelect.ItemText>{o.label}</RSelect.ItemText>
                 <RSelect.ItemIndicator className="absolute right-2">
-                  <Check size={12} />
+                  <Check size={14} className="text-jade-text" />
                 </RSelect.ItemIndicator>
               </RSelect.Item>
             ))}

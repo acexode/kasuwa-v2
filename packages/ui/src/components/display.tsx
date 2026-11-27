@@ -31,7 +31,7 @@ export type TagProps = { color?: TagColor; children: ReactNode; className?: stri
 /** Select-option tag. Colours come from the option's `color` in metadata. */
 export function Tag({ color = 'gray', children, className, onRemove, removeLabel = 'Remove' }: TagProps) {
   return (
-    <span className={cn('inline-flex h-5 max-w-full items-center gap-1 rounded px-1.5 text-sm font-medium', tagClass[color], className)}>
+    <span className={cn('inline-flex h-5 max-w-full items-center gap-1 rounded-tag px-1.5 text-sm font-medium', tagClass[color], className)}>
       <span className="truncate">{children}</span>
       {onRemove && (
         <button type="button" aria-label={removeLabel} onClick={onRemove} className="rounded-sm opacity-70 hover:opacity-100">
@@ -47,9 +47,9 @@ export type ChipProps = HTMLAttributes<HTMLElement> & { icon?: ReactNode; select
 /** Pill-shaped; a button when onClick is given (filters, toggles). */
 export function Chip({ icon, selected, onClick, className, children, ...rest }: ChipProps) {
   const cls = cn(
-    'inline-flex h-6 items-center gap-1 rounded-full border px-2 text-sm',
-    selected ? 'border-primary bg-primary-subtle text-primary-fg' : 'border-border-strong bg-surface text-fg-muted',
-    onClick && 'hover:bg-surface-hover',
+    'inline-flex h-[var(--k-chip-h)] items-center gap-1 rounded-full border px-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+    selected ? 'border-marker-edge bg-jade-tint text-jade-text' : 'border-ring-control bg-surface text-slate-strong',
+    onClick && 'hover:bg-seg-track',
     className,
   );
   if (onClick)
@@ -69,8 +69,8 @@ export function Chip({ icon, selected, onClick, className, children, ...rest }: 
 
 export type BadgeProps = { tone?: 'neutral' | 'primary' | 'accent' | 'danger'; children: ReactNode; className?: string };
 const badgeTone = {
-  neutral: 'bg-surface-active text-fg-muted',
-  primary: 'bg-primary text-fg-on-primary',
+  neutral: 'bg-seg-track text-slate-strong',
+  primary: 'bg-jade text-fg-on-primary',
   accent: 'bg-accent text-fg-on-accent',
   danger: 'bg-danger text-fg-on-primary',
 };
@@ -94,7 +94,7 @@ export function initials(name: string) {
 
 export function Avatar({ name, src, size = 'md', className }: AvatarProps) {
   return (
-    <RAvatar.Root className={cn('inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-subtle font-semibold text-primary-fg', avatarSize[size], className)}>
+    <RAvatar.Root className={cn('inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-jade-tint font-semibold text-jade-text', avatarSize[size], className)}>
       {src && <RAvatar.Image src={src} alt={name} className="size-full object-cover" />}
       <RAvatar.Fallback aria-label={name}>{initials(name)}</RAvatar.Fallback>
     </RAvatar.Root>
@@ -112,7 +112,7 @@ export function AvatarGroup({ people, max = 3, size = 'sm' }: AvatarGroupProps) 
         <Avatar key={p.name} {...p} size={size} className="ring-2 ring-surface" />
       ))}
       {extra > 0 && (
-        <span className={cn('inline-flex items-center justify-center rounded-full bg-surface-active font-semibold text-fg-muted ring-2 ring-surface', avatarSize[size])}>
+        <span className={cn('inline-flex items-center justify-center rounded-full bg-seg-track font-semibold text-slate-strong ring-2 ring-surface', avatarSize[size])}>
           +{extra}
         </span>
       )}
@@ -122,7 +122,7 @@ export function AvatarGroup({ people, max = 3, size = 'sm' }: AvatarGroupProps) 
 
 /* ---------- Layout ---------- */
 export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-lg border border-border bg-surface p-4 shadow-sm', className)} {...rest} />;
+  return <div className={cn('rounded-card bg-surface p-4 shadow-[var(--k-shadow-card)]', className)} {...rest} />;
 }
 
 export function Separator({ orientation = 'horizontal', className }: { orientation?: 'horizontal' | 'vertical'; className?: string }) {
@@ -130,7 +130,7 @@ export function Separator({ orientation = 'horizontal', className }: { orientati
     <RSeparator.Root
       orientation={orientation}
       decorative
-      className={cn('shrink-0 bg-border', orientation === 'horizontal' ? 'h-px w-full' : 'h-full w-px', className)}
+      className={cn('shrink-0 bg-divider', orientation === 'horizontal' ? 'h-px w-full' : 'h-full w-px', className)}
     />
   );
 }
@@ -140,7 +140,7 @@ export function ScrollArea({ children, className }: { children: ReactNode; class
     <RScroll.Root className={cn('overflow-hidden', className)}>
       <RScroll.Viewport className="size-full">{children}</RScroll.Viewport>
       <RScroll.Scrollbar orientation="vertical" className="flex w-2 touch-none p-0.5 select-none">
-        <RScroll.Thumb className="flex-1 rounded-full bg-border-strong" />
+        <RScroll.Thumb className="flex-1 rounded-full bg-ring-control" />
       </RScroll.Scrollbar>
     </RScroll.Root>
   );
@@ -153,13 +153,13 @@ export type TabsProps = { items: TabItem[]; value?: string; defaultValue?: strin
 export function Tabs({ items, className, ...rest }: TabsProps) {
   return (
     <RTabs.Root className={className} defaultValue={rest.value === undefined ? (rest.defaultValue ?? items[0]?.value) : undefined} {...rest}>
-      <RTabs.List className="flex gap-1 border-b border-border">
+      <RTabs.List className="flex gap-1 border-b border-divider">
         {items.map((t) => (
           <RTabs.Trigger
             key={t.value}
             value={t.value}
             disabled={t.disabled}
-            className="-mb-px h-8 border-b-2 border-transparent px-2.5 text-base text-fg-muted hover:text-fg data-[state=active]:border-primary data-[state=active]:font-medium data-[state=active]:text-fg disabled:opacity-50"
+            className="-mb-px h-[var(--k-ctl-h)] border-b-2 border-transparent px-3 text-base font-medium text-slate-strong hover:border-ring-control hover:text-ink focus-visible:rounded-chip focus-visible:outline-2 focus-visible:outline-focus data-[state=active]:border-jade data-[state=active]:font-semibold data-[state=active]:text-ink disabled:text-text-disabled disabled:hover:border-transparent"
           >
             {t.label}
           </RTabs.Trigger>
@@ -195,15 +195,15 @@ export function Breadcrumb({ items, linkComponent, navLabel = 'Breadcrumb' }: Br
           return (
             <li key={i} className="flex items-center gap-1">
               {c.href && !last ? (
-                <Link href={c.href} className="text-fg-muted hover:text-fg">
+                <Link href={c.href} className="text-slate hover:text-ink hover:underline">
                   {c.label}
                 </Link>
               ) : (
-                <span aria-current={last ? 'page' : undefined} className={last ? 'font-medium' : 'text-fg-muted'}>
+                <span aria-current={last ? 'page' : undefined} className={last ? 'font-semibold text-ink' : 'text-slate'}>
                   {c.label}
                 </span>
               )}
-              {!last && <ChevronRight size={12} className="text-fg-subtle" aria-hidden />}
+              {!last && <ChevronRight size={12} className="text-text-disabled" aria-hidden />}
             </li>
           );
         })}
@@ -232,7 +232,7 @@ export function KbdShortcut({ combo, className }: { combo: string; className?: s
   return (
     <span className={cn('inline-flex items-center gap-0.5', className)}>
       {formatShortcut(combo).map((k, i) => (
-        <kbd key={i} className="inline-flex h-4 min-w-4 items-center justify-center rounded-sm border border-border-strong bg-bg-subtle px-1 font-sans text-xs text-fg-muted">
+        <kbd key={i} className="inline-flex h-4 min-w-4 items-center justify-center rounded-chip border border-ring-control bg-surface-sunken px-1 font-mono text-xs text-slate">
           {k}
         </kbd>
       ))}
