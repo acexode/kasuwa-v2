@@ -23,7 +23,10 @@ export function isActive(pathname: string, href: string, match: NavItem['match']
 
 /** Nav list shared by the desktop sidebar and the mobile drawer. */
 export function NavList({ tenant, collapsed = false, onNavigate }: { tenant: string; collapsed?: boolean; onNavigate?: () => void }) {
-  const groups = groupNav(useNavState());
+  // Settings sub-pages live in the settings drawer (features/settings/nav); the sidebar keeps one "Settings" entry.
+  const groups = groupNav(useNavState())
+    .map((g) => ({ ...g, items: g.items.filter((i) => !/\/settings\/[^/]/.test(i.href(tenant))) }))
+    .filter((g) => g.items.length > 0);
   const pathname = usePathname();
   const label = useNavLabel();
   const t = useTranslations();
