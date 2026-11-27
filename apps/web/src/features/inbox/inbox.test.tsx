@@ -79,11 +79,16 @@ describe('inbox page', () => {
     renderApp(<InboxPage />, { msgs });
     expect(await screen.findByText('Ada Obi')).toBeTruthy();
     expect(screen.getByText('Hello there')).toBeTruthy();
-    expect(screen.getByText('WhatsApp')).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: 'Mine' }));
-    await waitFor(() => expect(seen.some((s) => s.includes('filter=mine'))).toBe(true));
-    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
-    await waitFor(() => expect(seen.some((s) => s.includes('status=DONE'))).toBe(true));
+    expect(screen.getAllByTitle('WhatsApp').length).toBe(2);
+    expect(screen.getByRole('timer').getAttribute('aria-label')).toMatch(/^Waiting \d{2}:\d{2}$/);
+    // The queue loads each tab's open conversations so the tab counts are real.
+    await waitFor(() => expect(seen.some((s) => s.includes('filter=mine') && s.includes('status=OPEN'))).toBe(true));
+    expect(seen.some((s) => s.includes('filter=unassigned'))).toBe(true);
+    expect(screen.getByRole('tab', { name: /^Mine/ }).getAttribute('aria-selected')).toBe('true');
+    await userEvent.click(screen.getByRole('tab', { name: /^All/ }));
+    expect(screen.getByRole('tab', { name: /^All/ }).getAttribute('aria-selected')).toBe('true');
+    await userEvent.click(screen.getByRole('button', { name: 'WhatsApp' }));
+    expect(screen.queryByText('Ada Obi')).toBeNull();
   });
 
   it('opens a thread, shows messages and sends a reply', async () => {
@@ -103,7 +108,7 @@ describe('inbox page', () => {
     await userEvent.click(await screen.findByText('Ada Obi'));
     expect(await screen.findByText('Where is my order?')).toBeTruthy();
     await userEvent.type(screen.getByLabelText('Reply'), 'It ships today');
-    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Send/ }));
     await waitFor(() => expect(replies).toEqual([{ text: 'It ships today' }]));
   });
 

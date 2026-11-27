@@ -22,15 +22,138 @@
   "done": "Terminée",
   "reopen": "Rouvrir",
   "snooze": "Reporter",
-  "snoozeOptions": { "hour": "Dans 1 heure", "evening": "Ce soir", "tomorrow": "Demain matin" },
-  "filters": { "all": "Toutes", "mine": "Les miennes", "unassigned": "Non attribuées", "mentions": "Mentions" },
-  "status": { "OPEN": "Ouvertes", "SNOOZED": "Reportées", "DONE": "Terminées" },
-  "channel": { "WHATSAPP": "WhatsApp", "SMS": "SMS", "WEBCHAT": "Chat web", "MESSENGER": "Messenger", "INSTAGRAM": "Instagram", "TELEGRAM": "Telegram" },
-  "msgStatus": { "QUEUED": "Envoi", "SENT": "Envoyé", "DELIVERED": "Remis", "READ": "Lu", "FAILED": "Échec", "RECEIVED": "Reçu" },
-  "sla": { "breached": "SLA dépassé", "overdue": "En retard", "minutes": "{count, plural, one {# min restante} other {# min restantes}}" },
-  "collision": { "viewing": "{name} consulte aussi cette conversation", "typing": "{name} écrit une réponse" },
-  "canned": { "title": "Réponses types" },
-  "bulk": { "title": "Actions groupées", "selected": "{count, plural, one {# sélectionnée} other {# sélectionnées}}", "high": "Priorité haute", "done": "Mis à jour" },
-  "keys": { "next": "Conversation suivante", "prev": "Conversation précédente", "done": "Marquer la conversation comme terminée" },
-  "panel": { "title": "Contact", "unknown": "Contact inconnu ({address})", "deals": "Affaires ouvertes", "other": "Autres conversations" }
+  "snoozeOptions": {
+    "hour": "Dans 1 heure",
+    "evening": "Ce soir",
+    "tomorrow": "Demain matin"
+  },
+  "filters": {
+    "all": "Toutes",
+    "mine": "Les miennes",
+    "unassigned": "Non attribuées",
+    "mentions": "Mentions"
+  },
+  "status": {
+    "OPEN": "Ouvertes",
+    "SNOOZED": "Reportées",
+    "DONE": "Terminées"
+  },
+  "channel": {
+    "WHATSAPP": "WhatsApp",
+    "SMS": "SMS",
+    "WEBCHAT": "Chat web",
+    "MESSENGER": "Messenger",
+    "INSTAGRAM": "Instagram",
+    "TELEGRAM": "Telegram",
+    "EMAIL": "E-mail",
+    "USSD": "USSD",
+    "VOICE": "Voix"
+  },
+  "msgStatus": {
+    "QUEUED": "Envoi",
+    "SENT": "Envoyé",
+    "DELIVERED": "Remis",
+    "READ": "Lu",
+    "FAILED": "Échec",
+    "RECEIVED": "Reçu"
+  },
+  "sla": {
+    "breached": "SLA dépassé",
+    "overdue": "En retard",
+    "minutes": "{count, plural, one {# min restante} other {# min restantes}}"
+  },
+  "collision": {
+    "viewing": "{name} consulte aussi cette conversation",
+    "typing": "{name} écrit une réponse"
+  },
+  "canned": "réponses types",
+  "bulk": {
+    "title": "Actions groupées",
+    "selected": "{count, plural, one {# sélectionnée} other {# sélectionnées}}",
+    "high": "Priorité haute",
+    "done": "Mis à jour"
+  },
+  "keys": {
+    "next": "Conversation suivante",
+    "prev": "Conversation précédente",
+    "done": "Marquer la conversation comme terminée"
+  },
+  "panel": {
+    "title": "Contact",
+    "unknown": "Contact inconnu ({address})",
+    "deals": "Affaires ouvertes",
+    "other": "Autres conversations",
+    "keyFacts": "Informations clés",
+    "open": "Ouvert",
+    "last3": "3 dernières interactions",
+    "line": "Ligne",
+    "email": "Email",
+    "company": "Société",
+    "role": "Poste"
+  },
+  "agent": "Agent",
+  "messages": "Messages",
+  "programme": "Programme",
+  "switchProgramme": "Changer de programme",
+  "tabs": {
+    "mine": "Les miennes",
+    "unassigned": "Non assignées",
+    "team": "Équipe",
+    "all": "Toutes"
+  },
+  "waiting": "En attente",
+  "atRiskLabel": "À risque",
+  "breachedLabel": "Dépassé",
+  "unread": "Non lu",
+  "waitingCount": "{count} en attente",
+  "atRiskCount": "{count} à risque",
+  "sort": "Attente la plus longue",
+  "hint": {
+    "move": "naviguer",
+    "open": "ouvrir",
+    "resolve": "résoudre",
+    "search": "rechercher"
+  },
+  "assign": "Assigner",
+  "resolve": "Résoudre",
+  "windowHint": "Fenêtre de service client WhatsApp. Une fois fermée, seuls les modèles approuvés peuvent être envoyés.",
+  "windowClosedPill": "Fenêtre fermée · modèles uniquement",
+  "windowOpenPill": "Fenêtre ouverte",
+  "windowLeft": "La fenêtre ferme dans {time}",
+  "windowLeftApprox": "La fenêtre ferme dans ~{time}",
+  "windowClosedNote": "Fenêtre de 24 h fermée. Le texte libre se débloque quand {name} répond.",
+  "day": {
+    "today": "AUJOURD’HUI",
+    "yesterday": "HIER",
+    "earlier": "PLUS TÔT"
+  },
+  "noteLabel": "INTERNE",
+  "noteMeta": "{name} · {time} · invisible pour le client",
+  "notSent": "Non envoyé",
+  "ussdSession": "Session USSD",
+  "switchChannel": "Changer de canal",
+  "emoji": "Émoji",
+  "attach": "Joindre",
+  "templates": "Modèles",
+  "templatesOnly": "Modèles uniquement",
+  "freeTextOff": "Le texte libre est désactivé hors de la fenêtre de 24 h. Choisissez un modèle",
+  "queueReply": "Mettre en file",
+  "queuedHint": "Les réponses en file partent dans l’ordre à la reconnexion",
+  "smsCount": "{count, plural, one {# SMS} other {# SMS}}",
+  "tpl": {
+    "title": "Modèles WhatsApp",
+    "search": "Rechercher un modèle",
+    "onlyApproved": "Seuls les modèles approuvés par Meta sont listés.",
+    "approved": "Approuvé · {category}",
+    "slot": "Valeur du modèle {n}",
+    "template": "modèle",
+    "send": "Envoyer le modèle",
+    "none": "Aucun modèle approuvé"
+  },
+  "offline": {
+    "title": "Indisponible · hors ligne",
+    "body": "Les réponses sont mises en file et partent dans l’ordre à la reconnexion.",
+    "cached": "File en cache affichée",
+    "estimates": "Les temps d’attente sont estimés jusqu’à la reconnexion."
+  }
 }
