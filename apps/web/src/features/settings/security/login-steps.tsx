@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { startAuthentication } from '@simplewebauthn/browser';
 import { Banner, Button, Field, Input } from '@kasuwa/ui';
@@ -54,17 +54,22 @@ export function PasskeyButton({ email, onDone }: { email?: string; onDone: () =>
   );
 }
 
-/** Shows "Continue with <IdP>" when the typed email's domain has single sign-on configured. */
+/** Shows "Continue with <IdP>" when the typed email's domain has single sign-on configured (checked as the user types). */
 export function SsoDiscovery({ email }: { email: string }) {
   const t = useTranslations('access');
   const [providers, setProviders] = useState<{ id: string; name: string }[]>([]);
-  const check = async () => {
-    if (!email.includes('@')) return setProviders([]);
-    const r = await api.get<{ data: { providers: { id: string; name: string }[] } }>('/auth/sso/discover', { query: { email } }).catch(() => null);
-    setProviders(r?.data.providers ?? []);
-  };
+  useEffect(() => {
+    if (!/^[^@s]+@[^@s]+.[^@s]+$/.test(email)) { setProviders([]); return; }
+    let live = true;
+    const timer = setTimeout(async () => {
+      const r = await api.get<{ data: { providers: { id: string; name: string }[] } }>('/auth/sso/discover', { query: { email } }).catch(() => null);
+      if (live) setProviders(r?.data.providers ?? []);
+    }, 350);
+    return () => { live = false; clearTimeout(timer); };
+  }, [email]);
+  if (providers.length === 0) return null;
   return (
-    <div onBlurCapture={() => void check()} className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2">
       {providers.map((p) => <a key={p.id} className="rounded-md border border-border p-2 text-center hover:bg-surface-sunken" href={`/api/v1/auth/sso/${p.id}/start`}>{t('login.continueWith', { name: p.name })}</a>)}
     </div>
   );

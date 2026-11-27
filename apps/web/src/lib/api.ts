@@ -57,11 +57,18 @@ let accessToken: string | null = null;
 let tenantSlug: string | null = null;
 let onAuthFailure: (() => void) | null = null;
 let refreshing: Promise<string | null> | null = null;
+let impersonating = false;
+let onImpersonationEnd: (() => void) | null = null;
 
 export const setAccessToken = (t: string | null) => { accessToken = t; };
 export const getAccessToken = () => accessToken;
 export const setTenant = (slug: string | null) => { tenantSlug = slug; };
 export const getTenant = () => tenantSlug;
+/**
+ * While impersonating, the refresh cookie still belongs to the real user, so a 401 must NOT refresh (that would silently
+ * swap the session back). It ends the impersonation instead.
+ */
+export const setImpersonating = (on: boolean, onEnd: (() => void) | null = null) => { impersonating = on; onImpersonationEnd = on ? onEnd : null; };
 export const setOnAuthFailure = (fn: (() => void) | null) => { onAuthFailure = fn; };
 
 const AUTH_NO_RETRY = ['/auth/login', '/auth/signup', '/auth/refresh', '/auth/logout'];
@@ -121,7 +128,8 @@ async function send(method: string, path: string, o: RequestOptions): Promise<Re
 
 export async function request<T>(method: string, path: string, o: RequestOptions = {}): Promise<T> {
   let res = await send(method, path, o);
-  if (res.status === 401 && !AUTH_NO_RETRY.includes(path)) {
+  if (res.status === 401 && impersonating) onImpersonationEnd?.();
+  else if (res.status === 401 && !AUTH_NO_RETRY.includes(path)) {
     const t = await refreshAccessToken();
     if (t) res = await send(method, path, o);
     if (res.status === 401) onAuthFailure?.();

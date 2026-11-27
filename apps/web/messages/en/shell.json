@@ -44,5 +44,10 @@
     "themeSystem": "Theme: follow system",
     "shortcuts": "Keyboard shortcuts",
     "signOut": "Sign out"
+  },
+  "impersonation": {
+    "viewingAs": "You are viewing Kasuwa as {name}",
+    "minutesLeft": "{minutes, plural, one {# minute left} other {# minutes left}}",
+    "stop": "Stop impersonating"
   }
 }
