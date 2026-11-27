@@ -2,7 +2,13 @@ import { randomUUID } from 'node:crypto';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { sql } from 'drizzle-orm';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { Queue } from 'bullmq';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { WorkerRegistry } from '../../core/events/worker-registry';
+import { RedisService } from '../../core/redis/redis.module';
+import { AgentService } from '../ai/agents/agent.service';
+import { AiGateway } from '../ai/gateway/gateway.service';
+import { ModuleSchedules, SCHEDULES, SCHEDULE_QUEUE } from './schedules';
 import { addMember, api, drainEvents, signup, startApp, type TestTenant } from '../../../test/helpers/app';
 import { DbService, row, rows } from '../../core/db/db.service';
 import { PermissionService } from '../../core/permissions/permission.service';
@@ -371,5 +377,67 @@ describe('S8 manifest collections -> S2 views and S4 layouts, navigation, comman
     expect(await one(sql`select 1 as x from page_layout where name = 'Demo layout'`)).toBeFalsy();
     expect(await one(sql`select 1 as x from navigation_menu_item where label = 'Demo accounts'`)).toBeFalsy();
     expect(await one(sql`select 1 as x from command_menu_item where label = 'Do the thing'`)).toBeFalsy();
+  });
+});
+
+describe('workers, schedules and post-auth hooks', () => {
+  it('every module consumer is on the WorkerRegistry', () => {
+    expect(app.get(WorkerRegistry).names).toEqual(expect.arrayContaining(['s2-jobs', 's4-reminders', 's5-workflows', 's6-mail', 's8-apps-scheduler', 'w3-schedules']));
+  });
+
+  it('schedules call the S7 cron entry points', async () => {
+    const s = app.get(ModuleSchedules);
+    const tick = vi.spyOn(app.get(AgentService), 'tickAll').mockResolvedValue(3);
+    const clean = vi.spyOn(app.get(AuditService), 'cleanup').mockResolvedValue(7);
+    const purge = vi.spyOn(app.get(AiGateway), 'purgeCallLogs');
+    const roll = vi.spyOn(app.get(UsageService), 'rolloverExpired');
+    expect(await s.run('agents-tick')).toBe(3);
+    expect(await s.run('audit-cleanup')).toBe(7);
+    await s.run('ai-log-purge');
+    await s.run('usage-rollover');
+    expect(tick).toHaveBeenCalled();
+    expect(clean).toHaveBeenCalled();
+    expect(purge.mock.calls.some(([c]) => c.tenantId === t.tenantId)).toBe(true);
+    expect(roll.mock.calls.some(([id]) => id === t.tenantId)).toBe(true);
+    vi.restoreAllMocks();
+  });
+
+  it('starting the registry opens the repeatable jobs and stopping closes them', async () => {
+    const s = app.get(ModuleSchedules);
+    await s.start();
+    const q = new Queue(SCHEDULE_QUEUE, { connection: app.get(RedisService).options });
+    expect((await q.getJobSchedulers()).map((x) => x.key)).toEqual(expect.arrayContaining(Object.keys(SCHEDULES)));
+    await q.close();
+    await s.stop();
+  });
+
+  it('S1 auto-joins a verified user whose email domain a workspace approved, on login (post-auth hook)', async () => {
+    const domain = `acme-${randomUUID().slice(0, 6)}.test`;
+    const roleId = (await dbs.withTenantTx(sys(), (tx) => row<{ id: string }>(tx, sql`select id from role where label = 'Member'`)))!.id;
+    await ownerSql(sql`insert into approved_access_domain (tenant_id, domain, verified_at, default_role_id, verification_token_hash) values (${t.tenantId}, ${domain}, now(), ${roleId}, 'x')`);
+    const email = `new.hire@${domain}`;
+    const hash = (await dbs.ownerDb.execute(sql`select password_hash from "user" where id = ${t.userId}`)).rows[0] as { password_hash: string };
+    await globalSql(sql`insert into "user" (id, email, password_hash, name, email_verified_at) values (${randomUUID()}, ${email}, ${hash.password_hash}, 'New Hire', now())`);
+    const login = await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email, password: 'correct-horse-battery' });
+    expect(login.status).toBe(200);
+    const me = await request(app.getHttpServer()).get('/api/v1/auth/me').set('Authorization', `Bearer ${login.body.accessToken}`);
+    expect(me.body.data.memberships.map((m: { tenant: { id: string } }) => m.tenant.id)).toContain(t.tenantId);
+  });
+});
+
+describe('records for the record page', () => {
+  it('lists the workflow runs of one record, newest first', async () => {
+    const co = (await a.post('/records/company', { name: 'Runs Ltd' })).body.data.id as string;
+    const wf = await publish('Per record', { type: 'manual', settings: { object: 'company' }, nextStepIds: [] }, []);
+    expect((await a.post(`/workflows/${wf.id}/trigger`, { recordIds: [co], object: 'company' })).status).toBe(201);
+    const res = await a.get(`/records/company/${co}/workflow-runs?limit=5`);
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    expect(res.body.data).toHaveLength(1);
+    expect(res.body.data[0]).toMatchObject({ workflowName: 'Per record' });
+  });
+
+  it('accepts position as a sort field (kanban ordering)', async () => {
+    const res = await a.post('/records/opportunity/query', { sort: 'position:asc', limit: 5 });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
   });
 });

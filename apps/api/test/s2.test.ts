@@ -7,6 +7,7 @@ import { DbService } from '../src/core/db/db.service';
 import { systemContext } from '../src/core/request-context/request-context';
 import { MAILER, type LogMailer } from '../src/modules/messaging/mailer/mailer';
 import { parseCsv } from '../src/modules/import-export/csv';
+import { JobsService } from '../src/modules/common/jobs.service';
 import { addMember, api, signup, startApp, type TestTenant } from './helpers/app';
 
 process.env.WORKER_INLINE = 'true'; // run S2 queue jobs inside the test process
@@ -32,6 +33,8 @@ const money = (n: number) => ({ amountMinor: String(n * 100), currencyCode: 'NGN
 
 beforeAll(async () => {
   app = await startApp();
+  // Jobs are consumed by registered workers, which start only when asked (worker process / WORKER_INLINE).
+  await app.get(JobsService).startWorkers();
   a = await signup(app);
   b = await signup(app);
   A = api(app, a.token, a.slug);
