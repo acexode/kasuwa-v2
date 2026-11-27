@@ -3,6 +3,7 @@ import { AiModule } from './ai/ai.module';
 import { AppsModule } from './apps';
 import { AuditModule } from './audit/audit.module';
 import { S4Module } from './common/s4.module';
+import { DocumentsModule } from './documents/documents.module';
 import { DashboardsModule } from './dashboards/dashboards.module';
 import { LeadsModule } from './leads/leads.module';
 import { ImportExportModule } from './import-export/import-export.module';
@@ -45,4 +46,5 @@ export const FEATURE_MODULES: Type<unknown>[] = [
   ContactCentreModule, // W4-6: telephony, dispositions, scripting, QA, wallboards
   SalesModule, // W4-1: accounts, pipelines, opportunity extras
   LeadsModule, // W4-1: leads, assignment, conversion, capture
+  DocumentsModule, // W4-10: documents, e-signature, buttons, check-ins, sandboxes
 ];

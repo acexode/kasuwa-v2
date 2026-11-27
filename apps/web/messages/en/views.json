@@ -7,7 +7,7 @@
   "viewCreated": "View created",
   "viewSaved": "View saved",
   "viewMenu": "Options for view {name}",
-  "type": { "TABLE": "Table", "KANBAN": "Kanban", "CALENDAR": "Calendar", "LIST": "List" },
+  "type": { "TABLE": "Table", "KANBAN": "Kanban", "CALENDAR": "Calendar", "LIST": "List", "MAP": "Map" },
   "private": "private",
   "rename": "Rename",
   "duplicate": "Duplicate",

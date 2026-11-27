@@ -1,0 +1,19 @@
+{
+  "offline": "Offline",
+  "online": "Online",
+  "pending": "{count, plural, one {# change waiting to sync} other {# changes waiting to sync}}",
+  "lowBandwidth": "Low-bandwidth mode is on",
+  "onlineTitle": "Connection",
+  "offlineTitle": "You are offline",
+  "offlineBody": "You can keep working on records you opened recently. Your edits are saved on this device and sent when the connection returns.",
+  "lowBandwidthLabel": "Low-bandwidth mode",
+  "lowBandwidthHelp": "Hides images and avatars, uses a plain map list and checks for updates less often.",
+  "waiting": "Waiting to sync",
+  "conflict": "Someone changed this record while you were offline.",
+  "failed": "Could not be saved: {reason}",
+  "keepMine": "Keep my change",
+  "discard": "Discard",
+  "syncNow": "Sync now",
+  "synced": "{count, plural, one {# change synced} other {# changes synced}}",
+  "conflictsFound": "{count, plural, one {# change needs your decision} other {# changes need your decision}}"
+}

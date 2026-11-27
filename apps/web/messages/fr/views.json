@@ -7,7 +7,7 @@
   "viewCreated": "Vue créée",
   "viewSaved": "Vue enregistrée",
   "viewMenu": "Options de la vue {name}",
-  "type": { "TABLE": "Tableau", "KANBAN": "Kanban", "CALENDAR": "Calendrier", "LIST": "Liste" },
+  "type": { "TABLE": "Tableau", "KANBAN": "Kanban", "CALENDAR": "Calendrier", "LIST": "Liste", "MAP": "Carte" },
   "private": "privée",
   "rename": "Renommer",
   "duplicate": "Dupliquer",

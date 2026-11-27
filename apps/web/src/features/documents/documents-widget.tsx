@@ -1,0 +1,109 @@
+'use client';
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { FileDown, FileText, PenTool } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { Banner, Button, Dialog, EmptyState, Field, Input, Select, Skeleton, Tag } from '@kasuwa/ui';
+import { api, getTenant } from '@/lib/api';
+import { qk } from '@/lib/query-client';
+import type { WidgetProps } from '@/features/layouts/types';
+import { notify } from '@/shell/notify';
+
+type Template = { id: string; name: string };
+type Item = { id: string; fileId: string; name: string; kind: string; size: number; createdAt: string };
+type Envelope = { id: string; name: string; status: string; signers: { name: string; viewCount: number; viewSeconds: number; status: string }[] };
+const STATUS_COLOR: Record<string, 'gray' | 'blue' | 'orange' | 'green' | 'red'> = { DRAFT: 'gray', SENT: 'blue', IN_PROGRESS: 'orange', COMPLETED: 'green', DECLINED: 'red', VOIDED: 'gray', EXPIRED: 'gray' };
+
+/** Record-page widget (custom widget name `documents`): generate PDFs, file them, send for signature, track proposals. */
+export function DocumentsWidget({ object, recordId, editing }: WidgetProps) {
+  const t = useTranslations('documents');
+  const qc = useQueryClient();
+  const tenant = getTenant();
+  const [format, setFormat] = useState<'pdf' | 'docx'>('pdf');
+  const [templateId, setTemplateId] = useState<string | null>(null);
+  const [signFor, setSignFor] = useState<Item | null>(null);
+  const [signer, setSigner] = useState({ name: '', email: '' });
+
+  const templates = useQuery({
+    queryKey: qk(tenant, 'doc-templates', object),
+    queryFn: async () => (await api.post<{ data: Template[] }>('/records/documentTemplate/query', { filter: { targetObject: { eq: object }, isActive: { eq: true } } })).data,
+    enabled: !editing,
+  });
+  const items = useQuery({
+    queryKey: qk(tenant, 'doc-items', object, recordId),
+    queryFn: async () => (await api.get<{ data: Item[] }>('/documents/library/items', { query: { object, id: recordId } })).data,
+    enabled: !editing,
+  });
+  const envelopes = useQuery({
+    queryKey: qk(tenant, 'envelopes', object, recordId),
+    queryFn: async () => (await api.get<{ data: Envelope[] }>('/esign/envelopes', { query: { object, id: recordId } })).data,
+    enabled: !editing,
+  });
+  const fail = (e: unknown) => notify.error(e, t('failed'));
+  const generate = useMutation({
+    mutationFn: () => api.post('/documents/generate', { templateId: templateId ?? templates.data?.[0]?.id, object, recordId, format }),
+    onSuccess: () => { notify.success(t('generated')); void qc.invalidateQueries({ queryKey: qk(tenant, 'doc-items', object, recordId) }); },
+    onError: fail,
+  });
+  const sendForSignature = useMutation({
+    mutationFn: () => api.post('/esign/envelopes', { name: signFor!.name.replace(/\.pdf$/i, ''), source: { fileId: signFor!.fileId }, target: { object, id: recordId }, signers: [signer], send: true }),
+    onSuccess: () => { notify.success(t('sent')); setSignFor(null); void qc.invalidateQueries({ queryKey: qk(tenant, 'envelopes', object, recordId) }); },
+    onError: fail,
+  });
+  const download = async (id: string) => window.open((await api.get<{ data: { url: string } }>(`/documents/library/items/${id}/download`)).data.url, '_blank', 'noopener');
+
+  if (editing) return <p className="p-3 text-fg-muted">{t('title')}</p>;
+  if (items.isPending || templates.isPending) return <Skeleton className="m-3 h-24" />;
+  return (
+    <section className="flex flex-col gap-3 p-3" aria-label={t('title')}>
+      {templates.data?.length ? (
+        <div className="flex flex-wrap items-end gap-2">
+          <Field label={t('template')}>{(id) => <Select id={id} value={templateId ?? templates.data![0]!.id} onValueChange={setTemplateId} options={templates.data!.map((x) => ({ value: x.id, label: x.name }))} />}</Field>
+          <Field label={t('format')}>{(id) => <Select id={id} value={format} onValueChange={(v) => setFormat(v as 'pdf' | 'docx')} options={[{ value: 'pdf', label: 'PDF' }, { value: 'docx', label: 'DOCX' }]} />}</Field>
+          <Button variant="primary" leftIcon={<FileText size={14} />} loading={generate.isPending} onClick={() => generate.mutate()}>{t('generate')}</Button>
+        </div>
+      ) : (
+        <Banner tone="info" title={t('noTemplates')} />
+      )}
+      {items.data?.length ? (
+        <ul className="flex flex-col divide-y divide-border">
+          {items.data.map((i) => (
+            <li key={i.id} className="flex items-center gap-2 py-1.5">
+              <span className="min-w-0 flex-1 truncate">{i.name}</span>
+              <Tag color={i.kind === 'SIGNED' ? 'green' : 'gray'}>{t(`kind.${i.kind}`)}</Tag>
+              <Button size="sm" variant="ghost" leftIcon={<FileDown size={14} />} onClick={() => void download(i.id)}>{t('download')}</Button>
+              {i.name.toLowerCase().endsWith('.pdf') && i.kind === 'GENERATED' && <Button size="sm" leftIcon={<PenTool size={14} />} onClick={() => setSignFor(i)}>{t('sendForSignature')}</Button>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <EmptyState title={t('empty')} />
+      )}
+      {!!envelopes.data?.length && (
+        <div className="flex flex-col gap-1 border-t border-border pt-2">
+          <strong className="text-sm">{t('signatures')}</strong>
+          {envelopes.data.map((e) => (
+            <div key={e.id} className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="min-w-0 flex-1 truncate">{e.name}</span>
+              <Tag color={STATUS_COLOR[e.status] ?? 'gray'}>{t(`status.${e.status}`)}</Tag>
+              <span className="text-fg-muted">{t('views', { count: e.signers.reduce((n, s) => n + s.viewCount, 0) })}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      <Dialog
+        open={!!signFor}
+        onOpenChange={(o) => !o && setSignFor(null)}
+        title={t('sendTitle')}
+        closeLabel={t('close')}
+        footer={<Button variant="primary" loading={sendForSignature.isPending} disabled={!signer.name || !signer.email} onClick={() => sendForSignature.mutate()}>{t('send')}</Button>}
+      >
+        <div className="flex flex-col gap-3">
+          <Field label={t('signerName')}>{(id) => <Input id={id} value={signer.name} onChange={(e) => setSigner((s) => ({ ...s, name: e.target.value }))} />}</Field>
+          <Field label={t('signerEmail')}>{(id) => <Input id={id} type="email" value={signer.email} onChange={(e) => setSigner((s) => ({ ...s, email: e.target.value }))} />}</Field>
+        </div>
+      </Dialog>
+    </section>
+  );
+}

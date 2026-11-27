@@ -32,6 +32,7 @@ const PROBES: Record<string, string> = {
   ContactCentreModule: '/telephony/connections',
   SalesModule: '/sales/pipelines',
   LeadsModule: '/leads/capture-config',
+  DocumentsModule: '/documents/library/folders',
 };
 
 let app: NestExpressApplication;

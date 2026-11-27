@@ -20,6 +20,7 @@ import { FilterBar } from './filter-builder';
 import { rangeFilter, visibleRange, type CalendarLayout } from './grouping';
 import { KanbanView } from './kanban-view';
 import { ListView } from './list-view';
+import { MapView } from '@/features/map/map-view';
 import { combineFilters, decodeFilter, encodeFilter, isEmptyFilter, searchFilter } from './model';
 import { TableView } from './table-view';
 import { FieldsMenu, SearchBox, SortMenu, ViewSettingsMenu } from './toolbar';
@@ -240,6 +241,8 @@ export function ObjectIndexPage({ object }: { object: string }) {
               onLayoutChange={(l) => setState((s) => ({ ...s, settings: { ...s.settings, calendarLayout: l } }))}
               onReschedule={editPatch} onOpenRecord={open}
             />
+          ) : view.type === 'MAP' ? (
+            <MapView fields={fields} settings={state.settings} rows={rows} titleField={titleField} onOpenRecord={open} />
           ) : view.type === 'LIST' ? (
             <ListView
               rows={rows} titleField={titleField} subFields={cols.map((c) => c.field).filter((f) => f.id !== titleField?.id)} selection={selection}

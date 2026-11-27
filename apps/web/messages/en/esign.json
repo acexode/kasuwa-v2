@@ -1,0 +1,38 @@
+{
+  "sign": {
+    "invalid": "This signing link is not valid.",
+    "network": "We could not reach the server. Check your connection and try again.",
+    "declineReason": "Why are you declining? (optional)",
+    "progress": "{signed} of {total} signed",
+    "thanks": "Thank you, you have signed.",
+    "thanksBody": "Everyone will get a copy by email once all signatures are in.",
+    "declined": "You declined to sign.",
+    "blocked": {
+      "waiting_for_others": "Other people need to sign before you.",
+      "voided": "The sender cancelled this document.",
+      "expired": "This signing link has expired.",
+      "declined": "This document was declined.",
+      "already_signed": "You have already signed this document.",
+      "completed": "This document is fully signed.",
+      "draft": "This document has not been sent yet.",
+      "unknown": "This document cannot be signed right now."
+    },
+    "document": "Document to sign",
+    "otpIntro": "For your security, we will email a six-digit code to {email}.",
+    "otpCode": "Six-digit code",
+    "otpSend": "Email me a code",
+    "otpResend": "Send a new code",
+    "otpVerify": "Verify",
+    "mode": {
+      "typed": "Type",
+      "drawn": "Draw"
+    },
+    "typedLabel": "Type your full name",
+    "drawLabel": "Draw your signature here",
+    "clear": "Clear",
+    "textField": "Text",
+    "consent": "I agree to sign this document electronically.",
+    "sign": "Sign document",
+    "decline": "Decline"
+  }
+}

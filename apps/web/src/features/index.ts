@@ -28,3 +28,5 @@ import './qa/register';
 import './scripting/register';
 import './telephony/register';
 import './wallboards/register';
+import './documents/register';
+import './offline/register';

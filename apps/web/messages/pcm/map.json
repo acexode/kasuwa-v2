@@ -1,0 +1,12 @@
+{
+  "noField": "Nothing to show for map",
+  "noFieldHint": "This object no get address or location field.",
+  "lowBandwidth": "Low-data mode don on, so map no dey load. Use the list to open visits.",
+  "mapLabel": "Map of records",
+  "stops": "{count, plural, one {# stop} other {# stops}}",
+  "planRoute": "Plan route",
+  "unlocated": "{count, plural, one {# record no get coordinates so we no show am.} other {# records no get coordinates so we no show dem.}}",
+  "routeFailed": "We no fit plan the route.",
+  "routeTotal": "About {km} km if you go straight.",
+  "directions": "Open road directions"
+}

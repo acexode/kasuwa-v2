@@ -1,6 +1,6 @@
 'use client';
 
-import { Calendar, ChevronDown, Kanban, List, Plus, Table2 } from 'lucide-react';
+import { Calendar, ChevronDown, Kanban, List, Plus, Table2, Map as MapIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Button, Dialog, DropdownMenu, Field, Input, Select } from '@kasuwa/ui';
@@ -11,7 +11,7 @@ import { useViewMutations } from './data';
 import type { ViewDto, ViewType } from './model';
 import { ViewSharingDialog } from '@/features/settings/sharing-picker';
 
-const ICONS = { TABLE: Table2, KANBAN: Kanban, CALENDAR: Calendar, LIST: List } as const;
+const ICONS = { TABLE: Table2, KANBAN: Kanban, CALENDAR: Calendar, LIST: List, MAP: MapIcon } as const;
 
 export function defaultSettingsFor(type: ViewType, fields: FieldMetadata[]): Record<string, unknown> {
   if (type === 'KANBAN') {
@@ -21,6 +21,10 @@ export function defaultSettingsFor(type: ViewType, fields: FieldMetadata[]): Rec
   if (type === 'CALENDAR') {
     const f = fields.find((x) => (x.type === 'DATE' || x.type === 'DATE_TIME') && x.isActive && !x.isSystem) ?? fields.find((x) => x.apiName === 'createdAt');
     return f ? { calendarStartField: f.apiName, calendarLayout: 'month' } : {};
+  }
+  if (type === 'MAP') {
+    const f = fields.find((x) => x.type === 'GEOLOCATION' && x.isActive) ?? fields.find((x) => x.type === 'ADDRESS' && x.isActive);
+    return f ? { mapField: f.apiName } : {};
   }
   return {};
 }
@@ -126,7 +130,7 @@ export function ViewSwitcher({ object, objectId, views, currentId, fields, canSh
       >
         <div className="flex flex-col gap-3">
           <Field label={t('viewName')}>{(id) => (<Input id={id} autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && name.trim() && void create()} />)}</Field>
-          <Field label={t('viewType')}>{(id) => (<Select id={id} value={type} onValueChange={(v) => setType(v as ViewType)} options={(['TABLE', 'KANBAN', 'CALENDAR', 'LIST'] as const).map((x) => ({ value: x, label: t(`type.${x}`) }))} />)}</Field>
+          <Field label={t('viewType')}>{(id) => (<Select id={id} value={type} onValueChange={(v) => setType(v as ViewType)} options={(['TABLE', 'KANBAN', 'CALENDAR', 'LIST', 'MAP'] as const).map((x) => ({ value: x, label: t(`type.${x}`) }))} />)}</Field>
         </div>
       </Dialog>
       <Dialog

@@ -1,7 +1,7 @@
 import type { Filter, FilterOp, FieldType } from '@/lib/contracts';
 
 /** What the API returns for a view (apps/api/src/modules/views). */
-export type ViewType = 'TABLE' | 'KANBAN' | 'CALENDAR' | 'LIST';
+export type ViewType = 'TABLE' | 'KANBAN' | 'CALENDAR' | 'LIST' | 'MAP';
 export type SortSpec = { field: string; dir: 'asc' | 'desc' };
 export type GroupSpec = { field: string; granularity?: string; order?: 'position' | 'asc' | 'desc'; hidden?: string[] };
 export type ViewFieldDto = { fieldId: string; position: number; width: number | null; isVisible: boolean; aggregateOp: string | null };

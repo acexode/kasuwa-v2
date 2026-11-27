@@ -48,6 +48,9 @@ export const PermissionFlag = {
   QA_MANAGE: 'QA_MANAGE',
   // W4-1: sales core
   SALES_ADMIN: 'SALES_ADMIN',
+  // W4-10: e-signature and configuration sandboxes
+  ESIGN_SEND: 'ESIGN_SEND',
+  SANDBOX_MANAGE: 'SANDBOX_MANAGE',
 } as const;
 
 export type PermissionFlagName = (typeof PermissionFlag)[keyof typeof PermissionFlag];

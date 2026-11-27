@@ -1,0 +1,7 @@
+{
+  "group": "Custom actions",
+  "unsafe": "That link is not allowed.",
+  "workflowStarted": "{count, plural, one {# workflow run started} other {# workflow runs started}}",
+  "done": "Done",
+  "failed": "The action failed"
+}
