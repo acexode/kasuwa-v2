@@ -56,4 +56,14 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'DELETE field metadata', method: 'delete', path: (fx) => `/metadata/fields/${fx.victim.fieldId}`, skip: ['otherProgramme'] },
   // ---- tenancy
   { name: 'list programmes', method: 'get', path: () => '/programmes', list: true, skip: [] },
+  // ---- S7: AI, usage, audit, MCP (collections are tenant-scoped; the attacker must never see another tenant's rows)
+  { name: 'S7 list AI threads', method: 'get', path: () => '/ai/threads', list: true },
+  { name: 'S7 list AI agents', method: 'get', path: () => '/ai/agents', list: true },
+  { name: 'S7 list AI skills', method: 'get', path: () => '/ai/skills', list: true },
+  { name: 'S7 audit events of victim company', method: 'get', path: (fx) => `/audit/events?recordId=${fx.victim.companyId}`, list: true },
+  { name: 'S7 audit verify', method: 'get', path: () => '/audit/verify', list: true },
+  { name: 'S7 usage balance', method: 'get', path: () => '/usage/balance', list: true },
+  { name: 'S7 usage limits', method: 'get', path: () => '/usage/limits', list: true },
+  { name: 'S7 MCP api keys', method: 'get', path: () => '/mcp/api-keys', list: true },
+  { name: 'S7 MCP servers', method: 'get', path: () => '/mcp/servers', list: true },
 ];
