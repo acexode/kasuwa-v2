@@ -37,6 +37,10 @@ export function openSidePanel(pageId: string, props: unknown = {}) {
   if (!pages.has(pageId)) console.warn(`[side-panel] unknown page "${pageId}"`);
   stack.set((s) => [...s, { pageId, props, key: ++seq }]);
 }
+/** Swap the top page's props in place (e.g. prev/next record) without growing the Back stack. */
+export function replaceSidePanel(pageId: string, props: unknown = {}) {
+  stack.set((s) => (s.length ? [...s.slice(0, -1), { pageId, props, key: s[s.length - 1]!.key }] : s));
+}
 export const sidePanelBack = () => stack.set((s) => s.slice(0, -1));
 export const closeSidePanel = () => stack.set([]);
 export const useSidePanelStack = () => stack.use();

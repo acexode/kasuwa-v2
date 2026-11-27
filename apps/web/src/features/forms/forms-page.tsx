@@ -2,7 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { FORM_FIELD_TYPES, type FormField } from '@kasuwa/shared';
+import type { FormField } from '@kasuwa/shared';
+import { FORM_FIELD_TYPES } from '@kasuwa/shared/marketing-light';
 import { Button, Card, Checkbox, Field, Input, Select, Skeleton, Tag } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { MarketingFrame } from '@/features/marketing/chrome';

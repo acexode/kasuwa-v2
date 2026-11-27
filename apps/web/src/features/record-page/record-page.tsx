@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, LayoutPanelLeft, Star } from 'lucide-react';
+import { LayoutPanelLeft, Star } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -15,7 +15,7 @@ import { useObjectMeta, useRecord } from '@/features/objects/use-object';
 import { notify } from '@/shell/notify';
 import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
 import { useCommandScope } from '@/shell/registry/commands';
-import { useRecordNeighbours } from './record-nav';
+import { RecordNavControls } from './record-nav-controls';
 import { recordLabel } from './record-label';
 import { RecordHeader } from './record-header';
 import { RecordTabs, useRecordLayout } from './record-tabs';
@@ -32,7 +32,6 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
   const rec = useRecord(object, id);
   const layout = useRecordLayout(meta.data, rec.data);
   const save = useSaveLayout();
-  const nb = useRecordNeighbours(object, id);
   const fav = useFavourites();
   const [tabValue, setTabValue] = useState<string | null>(null);
   const draft = editorStore.use().draft;
@@ -47,7 +46,6 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
   const label = recordLabel(meta.data, rec.data, id.slice(0, 8));
   const ctx = { object, objectMeta, recordId: id, record: rec.data };
   const loaded = layout.data;
-  const go = (to: string | null) => to && router.push(`/${tenant}/objects/${object}/${to}`);
   const isFav = fav.isFavourite(id);
 
   return (
@@ -60,13 +58,7 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
         />
       </BreadcrumbSlot>
       <PageActions>
-        {nb.index >= 0 && (
-          <span className="flex items-center gap-1" aria-label={t('record.position', { index: nb.index + 1, total: nb.total })}>
-            <IconButton size="sm" variant="ghost" label={t('record.previous')} icon={<ChevronLeft size={14} />} disabled={!nb.prev} onClick={() => go(nb.prev)} />
-            <span className="text-xs text-fg-muted">{nb.index + 1}/{nb.total}</span>
-            <IconButton size="sm" variant="ghost" label={t('record.next')} icon={<ChevronRight size={14} />} disabled={!nb.next} onClick={() => go(nb.next)} />
-          </span>
-        )}
+        <RecordNavControls object={object} id={id} go={(to) => router.push(`/${tenant}/objects/${object}/${to}`)} />
       </PageActions>
 
       <RecordHeader

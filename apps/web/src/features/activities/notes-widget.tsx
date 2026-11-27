@@ -8,7 +8,8 @@ import type { WidgetProps } from '@/features/layouts/types';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
 import { useDeleteNote, useNotes, useSaveNote, type Note, type RichDoc } from './api';
-import { EMPTY_DOC, RichEditor } from './rich-editor';
+import { EMPTY_DOC } from './rich-doc';
+import { RichEditor } from './rich-editor-lazy';
 
 function NoteForm({ target, note, onDone }: { target: { object: string; id: string }; note?: Note; onDone: () => void }) {
   const t = useTranslations('recordPage.notes');

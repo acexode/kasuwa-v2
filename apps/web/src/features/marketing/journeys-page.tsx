@@ -2,7 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { JOURNEY_STEP_TYPES, validateJourney, type JourneyDefinition, type JourneyStep } from '@kasuwa/shared';
+import type { JourneyDefinition, JourneyStep } from '@kasuwa/shared';
+import { JOURNEY_STEP_TYPES, validateJourney } from '@kasuwa/shared/marketing-light';
 import { Banner, Button, Card, Field, Input, Select, Skeleton, Tag, Textarea } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { MarketingFrame } from './chrome';

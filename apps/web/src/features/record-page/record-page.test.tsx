@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { PageChromeProvider, BreadcrumbTarget, ActionsTarget } from '@/shell/page-chrome';
 import { server } from '@/test/msw';
+import { ShortcutHost } from '@/shell/shortcuts';
 import { router } from '@/test/navigation-mock';
 import '@/features/layouts/register';
 import { RecordPage } from './record-page';
@@ -103,11 +104,30 @@ describe('RecordPage', () => {
     setRecordNavContext('company', ['rec-1', 'rec-2', 'rec-3']);
     page();
     await screen.findByRole('heading', { name: 'Acme Ltd' });
-    expect(screen.getByText('2/3')).toBeInTheDocument();
+    expect(screen.getByTestId('record-position')).toHaveTextContent('2 of 3');
     await userEvent.click(screen.getByRole('button', { name: 'Next record' }));
     expect(router.push).toHaveBeenCalledWith('/acme/objects/company/rec-3');
     await userEvent.click(screen.getByRole('button', { name: 'Previous record' }));
     expect(router.push).toHaveBeenCalledWith('/acme/objects/company/rec-1');
+  });
+
+  it('reports the view size, not just the loaded page, in the position', async () => {
+    mockApi();
+    setRecordNavContext('company', ['rec-1', 'rec-2'], 120);
+    page();
+    await screen.findByRole('heading', { name: 'Acme Ltd' });
+    expect(screen.getByTestId('record-position')).toHaveTextContent('2 of 120');
+  });
+
+  it('steps with the j and k shortcuts', async () => {
+    mockApi();
+    setRecordNavContext('company', ['rec-1', 'rec-2', 'rec-3']);
+    renderS4(<PageChromeProvider><ShortcutHost /><ActionsTarget /><RecordPage object="company" id="rec-2" /></PageChromeProvider>);
+    await screen.findByRole('heading', { name: 'Acme Ltd' });
+    await userEvent.keyboard('j');
+    expect(router.push).toHaveBeenLastCalledWith('/acme/objects/company/rec-3');
+    await userEvent.keyboard('k');
+    expect(router.push).toHaveBeenLastCalledWith('/acme/objects/company/rec-1');
   });
 
   it('toggles favourites', async () => {

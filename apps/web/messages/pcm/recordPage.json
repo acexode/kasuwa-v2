@@ -4,6 +4,7 @@
     "previous": "Record wey dey before",
     "next": "Next record",
     "position": "Record {index} of {total}",
+    "positionShort": "{index} for {total}",
     "favourite": "Add am to favourites",
     "unfavourite": "Remove am from favourites",
     "previewHint": "Click any value make you change am.",

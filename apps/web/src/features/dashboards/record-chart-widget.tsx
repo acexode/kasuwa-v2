@@ -10,7 +10,8 @@ import type { ChartResult } from '@/features/views/data';
 import { getTenant } from '@/lib/api';
 import type { FieldMetadata, Filter } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
-import { Chart, KpiValue, type ChartKind } from './charts';
+import { Chart, type ChartKind } from './charts-lazy';
+import { KpiValue } from './kpi-value';
 
 /** Turns aggregate rows into the shape the chart components draw (labels from the group field's options). */
 export function toChartResult(rows: AggRow[], groupField: FieldMetadata | undefined, valueType: ChartResult['meta']['valueType'], object: string, empty: string): ChartResult {

@@ -14,7 +14,8 @@ import type { ChartResult } from '@/features/views/data';
 import { notify } from '@/shell/notify';
 import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
 import { AdvancedWidget, type AdvancedData } from './advanced-widgets';
-import { Chart, KpiValue, type ChartKind } from './charts';
+import { Chart, type ChartKind } from './charts-lazy';
+import { KpiValue } from './kpi-value';
 import { moveBy, nextSlot, resizeBy, resolveCollisions, type Grid } from './grid-math';
 
 export type Widget = { id: string; dashboardId: string; type: string; title: string | null; grid: Grid; config: Record<string, unknown> };
