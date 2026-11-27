@@ -27,6 +27,13 @@ export class TenancyController {
     return { data: { id: t.tenantId, slug: t.slug } };
   }
 
+  @Get('tenant/object-access')
+  @TenantRoute()
+  @ApiOperation({ summary: "The caller's read/create/update/softDelete/destroy access per object" })
+  async objectAccess(@Ctx() ctx: RequestContext) {
+    return { data: await this.permissions.accessMap(ctx) };
+  }
+
   @Get('tenant')
   @TenantRoute()
   @ApiOperation({ summary: 'The current tenant and the caller\'s access' })

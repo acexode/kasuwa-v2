@@ -85,6 +85,9 @@ export class InvitationsController {
 export class MembersController {
   constructor(private readonly members: MembersService, private readonly twoFactor: TwoFactorService) {}
 
+  @Get('members/directory') @RequireFlags()
+  async directory() { return data(await this.members.directory(currentCtx())); }
+
   @Get('members') @RequireFlags(F.WORKSPACE_MEMBERS)
   async list() { return data(await this.members.list(currentCtx())); }
 

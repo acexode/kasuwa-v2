@@ -28,6 +28,9 @@ export type IsolationCase = {
 const rec = (object: string, key: keyof IsolationFixture['victim']) => (fx: IsolationFixture) => `/records/${object}/${fx.victim[key]}`;
 
 export const ISOLATION_CASES: IsolationCase[] = [
+  // ---- W5-B: effective object access of the caller (own tenant only)
+  { name: 'W5-B GET object-access', method: 'get', path: () => '/tenant/object-access', list: true, skip: ['otherProgramme'] },
+  { name: 'W5-B GET members directory', method: 'get', path: () => '/members/directory', list: true, skip: ['otherProgramme'] },
   // ---- W4-6: contact centre (telephony, dispositions, scripting, QA, wallboards)
   ...['/telephony/connections', '/telephony/agents', '/telephony/recording-policies', '/dispositions/trees', '/scripts', '/qa/scorecards', '/qa/evaluations', '/qa/sampling-rules', '/qa/disputes', '/wallboards']
     .map((p): IsolationCase => ({ name: `W4-6 list ${p}`, method: 'get', path: () => p, list: true })),

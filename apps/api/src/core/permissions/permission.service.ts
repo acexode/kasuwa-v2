@@ -152,6 +152,14 @@ export class PermissionService {
     return out;
   }
 
+  /** The caller's effective access to every active object, for hiding UI actions they cannot run. */
+  async accessMap(ctx: RequestContext): Promise<Record<string, ObjectAccess>> {
+    const idx = await this.metadata.index(ctx.tenantId);
+    const out: Record<string, ObjectAccess> = {};
+    for (const o of idx.objects) if (o.isActive) out[o.apiName] = await this.objectAccess(ctx, o.apiName);
+    return out;
+  }
+
   async assertObject(ctx: RequestContext, object: string, action: ObjectAction, tx?: Tx): Promise<void> {
     const access = await this.objectAccess(ctx, object, tx);
     if (!access[action]) throw forbidden(`You cannot ${action} ${object} records`);
