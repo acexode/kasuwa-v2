@@ -40,6 +40,8 @@ export const PermissionFlag = {
   QA_DISPUTE_REVIEW: 'QA_DISPUTE_REVIEW',
   PAYMENT_LINK_CREATE: 'PAYMENT_LINK_CREATE',
   EINVOICE_ISSUE: 'EINVOICE_ISSUE',
+  // W4-2: commerce settings, payment gateway credentials, tax rules and billing jobs.
+  COMMERCE_ADMIN: 'COMMERCE_ADMIN',
 } as const;
 
 export type PermissionFlagName = (typeof PermissionFlag)[keyof typeof PermissionFlag];
