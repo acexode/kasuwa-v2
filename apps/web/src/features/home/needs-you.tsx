@@ -42,7 +42,7 @@ export function useStableItems(items: NeedItem[], hovering: boolean) {
   useEffect(() => {
     if (!hovering) setHeld(null);
     else setHeld((h) => h ?? items);
-  }, [hovering]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [hovering]); // `items` is read once, when the pointer enters
   if (!held) return { shown: items, pending: 0, release: () => setHeld(null) };
   const live = new Map(items.map((i) => [i.id, i]));
   const shown = held.filter((i) => live.has(i.id)).map((i) => live.get(i.id)!);

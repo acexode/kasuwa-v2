@@ -3,7 +3,7 @@
 import { Calendar, ChevronDown, Kanban, List, Plus, Table2, Map as MapIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Button, Dialog, DropdownMenu, Field, Input, Select } from '@kasuwa/ui';
+import { Button, Dialog, DropdownMenu, Field, IconButton, Input, Select } from '@kasuwa/ui';
 import type { FieldMetadata } from '@/lib/contracts';
 import { notify } from '@/shell/notify';
 import { useConfirm } from '@/shell/confirm';
@@ -41,9 +41,11 @@ export type ViewSwitcherProps = {
   seed?: { filter: unknown; sorts: unknown; groupBy: unknown };
   /** Opens the create dialog on mount (the "Create view" command navigates here with ?newView=1). */
   openCreate?: boolean;
+  /** The current view has unsaved changes: its tab shows a dot. */
+  dirty?: boolean;
 };
 
-export function ViewSwitcher({ object, objectId, views, currentId, fields, canShare, onSelect, seed, openCreate }: ViewSwitcherProps) {
+export function ViewSwitcher({ object, objectId, views, currentId, fields, canShare, onSelect, seed, openCreate, dirty }: ViewSwitcherProps) {
   const t = useTranslations('views');
   const confirm = useConfirm();
   const m = useViewMutations(object);
@@ -75,15 +77,16 @@ export function ViewSwitcher({ object, objectId, views, currentId, fields, canSh
   };
 
   return (
-    <div className="flex items-center gap-1" role="tablist" aria-label={t('views')}>
+    <div className="flex min-w-0 items-end gap-5 overflow-x-auto" role="tablist" aria-label={t('views')}>
       {views.map((v) => {
         const Icon = ICONS[v.type];
         const active = v.id === current?.id;
         const owns = v.ownerMemberId !== null || canShare;
         return (
-          <div key={v.id} className={`flex items-center rounded-md ${active ? 'bg-surface-hover' : ''}`}>
-            <button type="button" role="tab" aria-selected={active} className="flex h-7 items-center gap-1.5 px-2 text-base" onClick={() => onSelect(v.id)}>
+          <div key={v.id} className={`flex items-center ${active ? 'shadow-[inset_0_-2px_0_var(--color-primary)]' : ''}`}>
+            <button type="button" role="tab" aria-selected={active} className={`flex h-10 items-center gap-1.5 px-0.5 text-md whitespace-nowrap ${active ? 'font-semibold text-fg' : 'font-medium text-fg-muted hover:text-fg'}`} onClick={() => onSelect(v.id)}>
               <Icon size={14} aria-hidden /> {v.name}
+              {active && dirty && <span role="img" aria-label={t('unsavedDot')} className="size-1.5 rounded-full bg-status-wrap" />}
               {v.visibility === 'PRIVATE' && <span className="text-sm text-fg-subtle">({t('private')})</span>}
             </button>
             {active && (
@@ -109,7 +112,7 @@ export function ViewSwitcher({ object, objectId, views, currentId, fields, canSh
           </div>
         );
       })}
-      <Button size="sm" variant="ghost" leftIcon={<Plus size={14} />} onClick={() => { setName(''); setCreating(true); }}>{t('newView')}</Button>
+      <IconButton label={t('newView')} title={t('newView')} size="sm" variant="ghost" className="mb-1.5" icon={<Plus size={14} />} onClick={() => { setName(''); setCreating(true); }} />
       <span className="sr-only"><CurIcon /></span>
 
       {sharing && (

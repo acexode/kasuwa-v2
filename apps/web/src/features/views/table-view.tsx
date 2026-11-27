@@ -174,7 +174,6 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
       aria-label={ariaLabel}
       className="min-h-0 flex-1"
       columns={columns}
-      rowHeight={state.settings.compact ? 26 : 32}
       rows={items}
       getRowId={(i) => (i.kind === 'row' ? i.row.id : `g:${i.key}`)}
       columnWidths={widths}
@@ -182,7 +181,7 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
       onEndReached={onEndReached}
       showFooter={!!renderFooter && cols.some((c) => c.vf.aggregateOp)}
       loading={loading}
-      rowClassName={(i) => (i.kind === 'group' ? 'bg-surface-muted font-medium' : i.kind === 'row' && selection.has(i.row.id) ? 'bg-primary-subtle' : undefined)}
+      rowClassName={(i) => (i.kind === 'group' ? 'bg-surface-sunken font-medium' : i.kind === 'row' && selection.has(i.row.id) ? 'bg-primary-subtle' : undefined)}
       onCellActivate={(_p, item, column) => {
         if (item.kind !== 'row') return;
         const f = cols.find((c) => c.field.id === column.id)?.field;

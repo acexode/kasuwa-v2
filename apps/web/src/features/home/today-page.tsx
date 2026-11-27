@@ -311,7 +311,6 @@ export function TodayPage() {
       ...dealsToNeeds(data.deals, now, tenant, tr),
     ];
     return sortNeeds(applySnoozes(all, local.snoozes, local.dismissed, now));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.tasks, data.conversations, data.deals, local.snoozes, local.dismissed, now, tenant, locale]);
 
   const facts = useMemo(

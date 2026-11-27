@@ -38,7 +38,7 @@ export function useTodayLocal(tenant: string) {
     dismissed: new Set(stored.dismissed),
     snoozes: stored.snoozes,
     dismiss: (id: string) => commit((s) => ({ ...s, dismissed: [...new Set([...s.dismissed, id])] })),
-    restore: (id: string) => commit((s) => { const { [id]: _drop, ...rest } = s.snoozes; return { ...s, dismissed: s.dismissed.filter((x) => x !== id), snoozes: rest }; }),
+    restore: (id: string) => commit((s) => { const rest = Object.fromEntries(Object.entries(s.snoozes).filter(([k]) => k !== id)); return { ...s, dismissed: s.dismissed.filter((x) => x !== id), snoozes: rest }; }),
     snooze: (id: string, until: Date) => commit((s) => ({ ...s, snoozes: { ...s.snoozes, [id]: until.toISOString() } })),
   };
 }

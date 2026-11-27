@@ -121,7 +121,7 @@ export function KanbanView({ fields, settings, rows, cardFields, titleField, hid
   };
 
   return (
-    <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto p-3" role="list" aria-label={t('kanbanBoard')} onScroll={(e) => {
+    <div className="flex min-h-0 flex-1 gap-2 overflow-x-auto border-t border-divider px-4 py-3" role="list" aria-label={t('kanbanBoard')} onScroll={(e) => {
       const el = e.currentTarget;
       if (el.scrollWidth - el.scrollLeft - el.clientWidth < 200) onEndReached?.();
     }}>
@@ -135,12 +135,12 @@ export function KanbanView({ fields, settings, rows, cardFields, titleField, hid
             role="listitem"
             aria-label={g.key === EMPTY_GROUP ? t('noValue') : g.label}
             data-testid={`column-${g.key}`}
-            className={`flex w-72 shrink-0 flex-col rounded-lg border bg-surface-muted/50 ${over === g.key ? 'border-primary' : 'border-border'}`}
+            className={`flex w-72 shrink-0 flex-col rounded-card border px-1 ${over === g.key ? 'border-primary bg-primary-subtle' : 'border-transparent'}`}
             onDragOver={(e) => { e.preventDefault(); setOver(g.key); }}
             onDragLeave={() => setOver((o) => (o === g.key ? null : o))}
             onDrop={(e) => { e.preventDefault(); drop(g.key); }}
           >
-            <header className="flex items-center justify-between gap-2 border-b border-border p-2">
+            <header className="flex items-center justify-between gap-2 px-2 pt-1 pb-1.5">
               <span className="flex items-center gap-1.5 font-medium">
                 {g.key === EMPTY_GROUP ? t('noValue') : <Tag color={asColor(g.color)}>{g.label}</Tag>}
                 <Badge>{count}</Badge>
@@ -161,10 +161,10 @@ export function KanbanView({ fields, settings, rows, cardFields, titleField, hid
                   onDragEnd={() => { setDragId(null); setOver(null); }}
                   onDragOver={(e) => { if (dragId && dragId !== r.id) { e.preventDefault(); e.stopPropagation(); setOver(g.key); } }}
                   onDrop={(e) => { if (!dragId || dragId === r.id) return; e.preventDefault(); e.stopPropagation(); drop(g.key, r.id); }}
-                  className={`group rounded-md border border-border bg-surface p-2 shadow-sm ${dragId === r.id ? 'opacity-50' : ''}`}
+                  className={`group rounded-sm border border-divider bg-surface p-2.5 ${dragId === r.id ? 'opacity-50' : ''}`}
                 >
                   <div className="flex items-start justify-between gap-1">
-                    <button type="button" className="min-w-0 truncate text-left font-medium hover:underline" onClick={() => onOpenRecord(r)}>
+                    <button type="button" className="min-w-0 truncate text-left text-md font-medium hover:underline" onClick={() => onOpenRecord(r)}>
                       {titleField ? renderValue(titleField, r[titleField.apiName], fmt) : r.id}
                     </button>
                     {r.isRotting === true && <RottingBadge since={typeof r.rottingSince === 'string' ? r.rottingSince : null} />}
