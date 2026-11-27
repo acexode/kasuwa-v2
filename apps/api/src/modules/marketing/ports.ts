@@ -53,7 +53,7 @@ export const unavailableChannelFallback: ChannelSendPort = {
 // ---- LEAD_PORT (W4-1) -------------------------------------------------------------------------------------
 export const LEAD_PORT = Symbol('LEAD_PORT');
 export type LeadInput = {
-  firstName?: string; lastName?: string; email?: string; phone?: string; company?: string;
+  firstName?: string; lastName?: string; email?: string; phone?: string; company?: string; jobTitle?: string; city?: string;
   extra?: Record<string, unknown>;
   utm?: Record<string, string>;
 };

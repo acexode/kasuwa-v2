@@ -33,6 +33,8 @@ export class FallbackLeadPort implements LeadPort {
         ...(email ? { emails: { primaryEmail: email, additionalEmails: [] } } : {}),
         ...(phone ? { phones: { primaryPhoneNumber: `+${phone}`, additionalPhones: [] } } : {}),
         ...(companyId ? { companyId } : {}),
+        ...(input.jobTitle ? { jobTitle: input.jobTitle } : {}),
+        ...(input.city ? { city: input.city } : {}),
       });
       return { personId: p.id as string, created: true };
     });

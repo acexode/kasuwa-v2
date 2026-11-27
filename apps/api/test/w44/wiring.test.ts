@@ -33,7 +33,7 @@ describe('standard objects', () => {
     expect(seg.status).toBe(201);
     expect((await A.patch(`/records/segment/${seg.body.data.id}`, { name: 'Renamed' })).body.data.name).toBe('Renamed');
     expect((await A.post('/records/segment/query', { filter: { name: { eq: 'Renamed' } } })).body.data).toHaveLength(1);
-    expect((await A.delete(`/records/segment/${seg.body.data.id}`)).status).toBe(200);
+    expect((await A.delete(`/records/segment/${seg.body.data.id}`)).status).toBe(204);
   });
 
   it('adds the marketing permission flags: admins get them, the default member role does not', () => {
