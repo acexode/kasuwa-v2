@@ -1,32 +1,26 @@
 'use client';
 
-import Link from 'next/link';
-import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Banner } from '@kasuwa/ui';
+import { PageHead } from '@/features/sales/page-head';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { useMk, type IntegrationStatus } from './hooks';
 
 export const MARKETING_SECTIONS = ['segments', 'journeys', 'sequences', 'scoring', 'forms', 'pages', 'broadcasts', 'ab-tests', 'events', 'attribution'] as const;
 
-/** Shared page frame: title, section links and the "consent is not configured" notice (marketing sends are blocked until it is). */
-export function MarketingFrame({ title, section, children }: { title: string; section?: (typeof MARKETING_SECTIONS)[number]; children: ReactNode }) {
+/** Shared page frame: the design's eyebrow and title, then the "consent is not configured" notice (marketing sends are blocked until it is). The section links live in the rail's Marketing hub. */
+export function MarketingFrame({ title, section, children, actions, summary }: { title: string; section?: (typeof MARKETING_SECTIONS)[number]; children: ReactNode; actions?: ReactNode; summary?: ReactNode }) {
   const t = useTranslations('marketing');
-  const { tenant } = useParams<{ tenant: string }>();
   const status = useMk<IntegrationStatus>('/marketing/status');
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-4 p-6">
-      <BreadcrumbSlot><span className="font-medium">{t('nav')}</span></BreadcrumbSlot>
-      <nav aria-label={t('sections')} className="flex flex-wrap gap-1 text-sm">
-        <Link href={`/${tenant}/marketing`} className={`rounded px-2 py-1 ${section ? 'text-fg-muted hover:bg-surface-hover' : 'bg-primary-subtle text-primary'}`}>{t('overview')}</Link>
-        {MARKETING_SECTIONS.map((s) => (
-          <Link key={s} href={`/${tenant}/marketing/${s}`} className={`rounded px-2 py-1 ${section === s ? 'bg-primary-subtle text-primary' : 'text-fg-muted hover:bg-surface-hover'}`}>{t(`section.${s}`)}</Link>
-        ))}
-      </nav>
-      {status.data && !status.data.consentConfigured && <Banner tone="warning" title={t('consentOff.title')}>{t('consentOff.body')}</Banner>}
-      <h1 className="text-xl font-semibold">{title}</h1>
-      {children}
+    <div className="flex min-h-full flex-col bg-surface">
+      <BreadcrumbSlot><span className="font-medium">{title}</span></BreadcrumbSlot>
+      <PageHead eyebrow={`${t('nav').toUpperCase()}${section ? ` · ${t(`section.${section}`).toUpperCase()}` : ''}`} title={title} summary={summary} actions={actions} />
+      <div className="flex flex-col gap-4 px-6 pb-8 max-sm:px-4">
+        {status.data && !status.data.consentConfigured && <Banner tone="warning" title={t('consentOff.title')}>{t('consentOff.body')}</Banner>}
+        {children}
+      </div>
     </div>
   );
 }

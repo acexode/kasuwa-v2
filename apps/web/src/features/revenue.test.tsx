@@ -103,7 +103,7 @@ describe('forecast page', () => {
     );
     renderApp(<ForecastPage />, { msgs });
     expect(await screen.findByText('Ada Obi')).toBeInTheDocument();
-    expect(screen.getByText('40%')).toBeInTheDocument();
+    expect(screen.getByText('40% of target')).toBeInTheDocument();
     expect(screen.getByText('adjusted')).toBeInTheDocument();
   });
 });

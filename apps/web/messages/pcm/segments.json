@@ -62,5 +62,6 @@
   "refreshed": "Segment don refresh",
   "historyToggle": "History",
   "noHistory": "Nobody never join or leave yet.",
-  "history": { "join": "Join", "leave": "Leave" }
+  "history": { "join": "Join", "leave": "Leave" },
+  "sentence": {"first": "{object} wey", "and": "and"}
 }
