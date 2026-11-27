@@ -7,8 +7,9 @@ import { useState } from 'react';
 import { Button, Card, Input, Skeleton, Tag } from '@kasuwa/ui';
 import { post, useAct, useGet } from '@/features/telephony/hooks';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { ApprovalTag, type ClientApproval } from './client-approval';
 
-type Script = { id: string; name: string; campaign: string | null; active: boolean; publishedVersions: number; draftVersions: number };
+type Script = { id: string; name: string; campaign: string | null; active: boolean; publishedVersions: number; draftVersions: number; clientApproval?: ClientApproval };
 
 export function ScriptsPage() {
   const t = useTranslations('scripting');
@@ -32,6 +33,7 @@ export function ScriptsPage() {
           {s.campaign && <Tag>{s.campaign}</Tag>}
           <Tag color={s.publishedVersions ? 'green' : 'gray'}>{t('published', { count: s.publishedVersions })}</Tag>
           {s.draftVersions > 0 && <Tag color="amber">{t('drafts', { count: s.draftVersions })}</Tag>}
+          <ApprovalTag approval={s.clientApproval} />
         </Card>
       ))}
       {!scripts.isLoading && !scripts.data?.length && <p className="text-fg-muted">{t('empty')}</p>}

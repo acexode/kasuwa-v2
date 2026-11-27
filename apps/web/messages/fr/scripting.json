@@ -62,5 +62,21 @@
     },
     "stats": "Résultats par variante",
     "statLine": "{started} démarrés, {completed} terminés ({rate} %)"
+  },
+  "approval": {
+    "title": "Approbation du client",
+    "none": "Non requise",
+    "pending": "En attente du client",
+    "approved": "Approuvé par le client",
+    "rejected": "Rejeté par le client",
+    "send": "Envoyer pour approbation du client",
+    "sendLatest": "Envoyer la dernière version",
+    "clear": "Ne plus exiger d’approbation",
+    "sent": "Envoyé au client",
+    "cleared": "L’approbation du client n’est plus requise",
+    "version": "Version {v}",
+    "comment": "Commentaire du client : {comment}",
+    "needsProgramme": "Rattachez ce script à un programme pour demander l’approbation de son client.",
+    "hint": "Un script soumis à approbation ne peut être publié que pour la version approuvée par le client."
   }
 }

@@ -113,7 +113,17 @@
       "scripts": "Scripts",
       "recordings": "Recordings",
       "qa": "Quality"
-    }
+    },
+    "csv": "CSV",
+    "pdf": "PDF",
+    "downloadAs": "Download {name} for {period} as {format}",
+    "downloadFailed": "We no fit download dis report.",
+    "unpriced": "No price yet",
+    "unpricedNote": "Dem never agree price for di lines wey no get price. Your account manager fit confirm am.",
+    "play": "Play",
+    "playAria": "Play di recording from {date}",
+    "linkExpired": "Di link don expire. Press Play again.",
+    "decided": "We don record your decision."
   },
   "admin": {
     "nav": "Portals",

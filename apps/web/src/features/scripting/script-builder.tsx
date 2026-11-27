@@ -5,10 +5,11 @@ import { useEffect, useState } from 'react';
 import { Banner, Button, Card, Checkbox, Field, Input, Select, Skeleton, Tag, Textarea } from '@kasuwa/ui';
 import { post, put, useAct, useGet } from '@/features/telephony/hooks';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { ClientApprovalCard, type ClientApproval } from './client-approval';
 import { casesToText, fieldsToText, newNode, nextId, NODE_TYPES, parseCases, parseFields, toGraph, type EditNode, type Graph, type NodeType } from './graph-edit';
 
 type Version = { id: string; version: number; variant: string; weight: number; status: string; graph: Graph; publishedAt: string | null };
-type ScriptDetail = { id: string; name: string; versions: Version[] };
+type ScriptDetail = { id: string; name: string; programmeId?: string | null; clientApproval?: ClientApproval; versions: Version[] };
 type Stat = { variant: string; version: number; started: number; completed: number; completionRate: number | null };
 
 const nodeOptions = (nodes: EditNode[], self: string) => [{ value: '__none', label: '—' }, ...nodes.filter((n) => n.id !== self).map((n) => ({ value: n.id, label: n.id }))];
@@ -94,6 +95,7 @@ export function ScriptBuilderPage({ id }: { id: string }) {
     <div className="mx-auto flex max-w-4xl flex-col gap-4 p-6">
       <BreadcrumbSlot><span className="font-medium">{script.data?.name}</span></BreadcrumbSlot>
       <h1 className="text-xl font-semibold">{script.data?.name}</h1>
+      <ClientApprovalCard scriptId={id} programmeId={script.data?.programmeId ?? null} approval={script.data?.clientApproval} />
       <Card className="flex flex-wrap items-end gap-3">
         <Field label={t('start')}>{(fid) => <Select id={fid} value={graph.start} onValueChange={(v) => setGraph({ ...graph, start: v })} options={graph.nodes.map((n) => ({ value: n.id, label: n.id }))} />}</Field>
         <Field label={t('variant')}>{(fid) => <Input id={fid} value={variant} onChange={(e) => setVariant(e.target.value)} />}</Field>

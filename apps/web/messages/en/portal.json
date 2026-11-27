@@ -113,7 +113,17 @@
       "scripts": "Scripts",
       "recordings": "Recordings",
       "qa": "Quality"
-    }
+    },
+    "csv": "CSV",
+    "pdf": "PDF",
+    "downloadAs": "Download {name} for {period} as {format}",
+    "downloadFailed": "Could not download this report.",
+    "unpriced": "Unpriced",
+    "unpricedNote": "Unpriced lines have no agreed rate yet. Your account manager can confirm them.",
+    "play": "Play",
+    "playAria": "Play the recording from {date}",
+    "linkExpired": "The playback link has expired. Press Play again.",
+    "decided": "Your decision has been recorded."
   },
   "admin": {
     "nav": "Portals",
