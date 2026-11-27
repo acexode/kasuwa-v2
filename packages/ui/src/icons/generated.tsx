@@ -224,6 +224,35 @@ export const ChartPivotIcon = createIcon("chart-pivot", {"viewBox":"0 0 18 18","
 export const ChartMapIcon = createIcon("chart-map", {"viewBox":"0 0 18 18","strokeWidth":0,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["rect",{"fill":"currentColor","height":"4","width":"4","x":"3","y":"3"}],["rect",{"fill":"currentColor","height":"4","opacity":"0.5","width":"4","x":"8","y":"3"}],["rect",{"fill":"currentColor","height":"4","opacity":"0.5","width":"4","x":"3","y":"8"}],["rect",{"fill":"currentColor","height":"4","width":"4","x":"8","y":"8"}],["rect",{"fill":"currentColor","height":"4","opacity":"0.3","width":"4","x":"13","y":"8"}]]});
 export const ChartRecordListIcon = createIcon("chart-record-list", {"viewBox":"0 0 18 18","strokeWidth":1.6,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M2 4h14M2 9h14M2 14h10","stroke":"currentColor","stroke-width":"1.6"}]]});
 export const ShieldIcon = createIcon("shield", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"}]]});
+export const PaletteIcon = createIcon("palette", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2 0-1.2-.9-1.6-.9-2.7 0-1 .8-1.6 1.9-1.6H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"}],["path",{"d":"M7.5 11h.01M10 7.5h.01M14.5 7.5h.01"}]]});
+export const AtSignIcon = createIcon("at-sign", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"}],["path",{"d":"M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1"}]]});
+export const DatabaseIcon = createIcon("database", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"}]]});
+export const SitemapIcon = createIcon("sitemap", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4"}]]});
+export const KeyIcon = createIcon("key", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M8 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"}],["path",{"d":"M12 12h9M18 12v3M21 12v2"}]]});
+export const AuditLogIcon = createIcon("audit-log", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M13 3H6v18h6M13 3l4 4v2M13 3v4h4"}],["path",{"d":"M17 14a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM17 16v2l1.5 1"}]]});
+export const ShuffleIcon = createIcon("shuffle", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"}]]});
+export const SplitIcon = createIcon("split", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 21v-8M12 13 6 7M12 13l6-6M6 7V4M6 7H3M18 7V4M18 7h3"}]]});
+export const ChannelsIcon = createIcon("channels", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"}],["path",{"d":"M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"}]]});
+export const RoutingIcon = createIcon("routing", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 21v-6M12 15l-5-5V6M12 15l5-5V6M4 9l3-3 3 3M14 9l3-3 3 3"}]]});
+export const FileLockIcon = createIcon("file-lock", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M13 3H6v18h6M13 3l5 5v3M13 3v5h5M15 17h6v4h-6zM16.5 17v-1a1.5 1.5 0 0 1 3 0v1"}]]});
+export const TranslateIcon = createIcon("translate", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 7-6 8M13 21l4-10 4 10M14.5 18h5"}]]});
+export const ScaleIcon = createIcon("scale", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"}]]});
+export const SandboxIcon = createIcon("sandbox", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M5 3h3M11 3h2M16 3h3M21 5v3M21 11v2M21 16v3M19 21h-3M13 21h-2M8 21H5M3 19v-3M3 13v-2M3 8V5M12 9v6M9 12h6"}]]});
+export const CommunityIcon = createIcon("community", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"}]]});
+export const InstanceAdminIcon = createIcon("instance-admin", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 4h18v6H3zM3 14h18v6H3zM7 7h.01M7 17h.01M11 7h4M11 17h4"}]]});
+export const SettingsYouIcon = createIcon("settings-you", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"}],["path",{"d":"M12 7.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6.5 18a6 6 0 0 1 11 0"}]]});
+export const SettingsWorkspaceIcon = createIcon("settings-workspace", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5"}]]});
+export const SettingsDataIcon = createIcon("settings-data", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 7v10c0 1.7 3.6 3 8 3M20 7v4"}],["path",{"d":"M14 18h8M19 15l3 3-3 3"}]]});
+export const SettingsChannelsIcon = createIcon("settings-channels", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 5h11v8H8l-3 3v-3H3z"}],["path",{"d":"M17 9h4v9h-2v3l-3-3h-5v-2"}]]});
+export const SettingsLayoutsIcon = createIcon("settings-layouts", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 4h18v16H3zM3 8h18M7 12h4M7 15h4M14 12h4v5h-4z"}]]});
+export const SettingsAiIcon = createIcon("settings-ai", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"}]]});
+export const SettingsIntegrationsIcon = createIcon("settings-integrations", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"}]]});
+export const SettingsComplianceIcon = createIcon("settings-compliance", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M14 3l7 7-3 3-7-7zM9 8l7 7M3 21l8-8M4 21h8"}]]});
+export const SettingsInstanceAdminIcon = createIcon("settings-instance-admin", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 2l9 5v10l-9 5-9-5V7z"}],["path",{"d":"M13 7l-3 5h4l-3 5"}]]});
+export const TeamsIcon = createIcon("teams", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM6 13a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM18 13a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"}],["path",{"d":"M8 21a4 4 0 0 1 4-3M16 21a4 4 0 0 0-4-3M7.5 12l2.5-3M16.5 12 14 9"}]]});
+export const ProfileCardIcon = createIcon("profile-card", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 5h18v14H3zM8 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 16a3 3 0 0 1 6 0M14 9h5M14 13h4"}]]});
+export const PageLayoutIcon = createIcon("page-layout", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 4h18v16H3zM3 9h18M14 9v11"}]]});
+export const RolesBadgeIcon = createIcon("roles-badge", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M9 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM2.5 20a6.5 6.5 0 0 1 11-4.5"}],["path",{"d":"M16 14l3-1 3 1v3c0 2-1.5 3.5-3 4-1.5-.5-3-2-3-4z"}]]});
 
 /** Every design icon by its kebab-case name. */
 export const KASUWA_ICONS = {
@@ -450,6 +479,35 @@ export const KASUWA_ICONS = {
   "chart-map": ChartMapIcon,
   "chart-record-list": ChartRecordListIcon,
   "shield": ShieldIcon,
+  "palette": PaletteIcon,
+  "at-sign": AtSignIcon,
+  "database": DatabaseIcon,
+  "sitemap": SitemapIcon,
+  "key": KeyIcon,
+  "audit-log": AuditLogIcon,
+  "shuffle": ShuffleIcon,
+  "split": SplitIcon,
+  "channels": ChannelsIcon,
+  "routing": RoutingIcon,
+  "file-lock": FileLockIcon,
+  "translate": TranslateIcon,
+  "scale": ScaleIcon,
+  "sandbox": SandboxIcon,
+  "community": CommunityIcon,
+  "instance-admin": InstanceAdminIcon,
+  "settings-you": SettingsYouIcon,
+  "settings-workspace": SettingsWorkspaceIcon,
+  "settings-data": SettingsDataIcon,
+  "settings-channels": SettingsChannelsIcon,
+  "settings-layouts": SettingsLayoutsIcon,
+  "settings-ai": SettingsAiIcon,
+  "settings-integrations": SettingsIntegrationsIcon,
+  "settings-compliance": SettingsComplianceIcon,
+  "settings-instance-admin": SettingsInstanceAdminIcon,
+  "teams": TeamsIcon,
+  "profile-card": ProfileCardIcon,
+  "page-layout": PageLayoutIcon,
+  "roles-badge": RolesBadgeIcon,
 } as const;
 
 export type KasuwaIconName = keyof typeof KASUWA_ICONS;

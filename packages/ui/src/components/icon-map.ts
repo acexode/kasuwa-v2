@@ -1,6 +1,6 @@
 import {
-  AlarmClock, AtSign, Bookmark, Camera, Clipboard, Cloud, Contact, Database, Flag, Folder, Gift, Heart, Key, Layers,
-  LayoutDashboard, Map, Puzzle, Rocket, Shield, ShoppingCart, Tag, Wrench,
+  AlarmClock, Bookmark, Camera, Clipboard, Cloud, Contact, Flag, Folder, Gift, Heart, Layers,
+  LayoutDashboard, Map, Puzzle, Rocket, ShoppingCart, Tag, Wrench,
 } from 'lucide-react';
 import { KASUWA_ICONS, type IconComponent } from '../icons';
 
@@ -28,9 +28,9 @@ export const ICON_MAP: Record<string, IconComponent> = {
   truck: K['purchase-orders'], repeat: K.subscriptions, 'clipboard-list': K['sales-orders'],
   undo: K['rotate-ccw'], smile: K.emoji, columns: K.table, lifebuoy: K.tickets, banknote: K['record-payment'], 'file-spreadsheet': K.invoices,
   // no design counterpart yet: lucide
-  alarm: AlarmClock, 'at-sign': AtSign, bookmark: Bookmark, camera: Camera, clipboard: Clipboard, cloud: Cloud, contact: Contact,
-  database: Database, flag: Flag, folder: Folder, gift: Gift, heart: Heart, key: Key, layers: Layers,
-  dashboard: LayoutDashboard, map: Map, puzzle: Puzzle, rocket: Rocket, shield: Shield, cart: ShoppingCart, tag: Tag,
+  alarm: AlarmClock, bookmark: Bookmark, camera: Camera, clipboard: Clipboard, cloud: Cloud, contact: Contact,
+  flag: Flag, folder: Folder, gift: Gift, heart: Heart, layers: Layers,
+  dashboard: LayoutDashboard, map: Map, puzzle: Puzzle, rocket: Rocket, cart: ShoppingCart, tag: Tag,
   wrench: Wrench,
 };
 
