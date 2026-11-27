@@ -576,7 +576,17 @@ FULL-PAGE LAYOUT: THREE ZONES ON ONE SHEET, DIVIDED BY HAIRLINES
 3. Centre column, "Activity": the hero zone.
    - At the top, a composer with tabs: Note, WhatsApp, Email, SMS, Log call, Task. It is one input area that changes mode, with channel-appropriate controls (templates for WhatsApp, a subject for email).
    - Below it, the timeline: a vertical hairline with entries grouped by day (sticky day labels). Entries: messages (rendered as compact conversation excerpts, not big bubbles), calls (duration, disposition, a play control for the recording), emails (subject plus first line), field changes (a quiet single line: "Stage changed Proposal → Negotiation by Tunde"), tasks, notes, workflow runs, e-signature events.
-   - A filter line above the timeline: All · Conversations · Calls · Notes · Changes.
+   - Above the activity, a view switch (Relay's segmented control) with counts: Timeline · Tasks · Notes · Files · Emails · Calendar. Each item is a full view, not just a filter:
+     - Timeline: everything, newest first, with a filter line (All · Conversations · Calls · Notes · Changes).
+     - Tasks: open tasks grouped by due (Overdue in critical red, Today, Upcoming, No date), with a checkbox, title, assignee avatar and due date. Completed tasks are collapsed at the bottom. There is an inline "+ Add task" row.
+     - Notes: a list of notes with title, a two-line excerpt, author and date. Clicking one opens it in the side panel, in a rich-text editor.
+     - Files: a list (with a grid toggle) of attachments showing file-type glyph, name, size, uploader and date, with preview on click. A drop zone fills the view when you drag a file over the page. On slow connections, large files show an upload progress bar.
+     - Emails: threads (not single messages), with subject, participants as avatars, the last-message excerpt, a message count and the date. On an account, threads from the account's people are included, and a toggle shows "Only this account's own threads".
+     - Calendar: past and upcoming meetings linked to the record, with time, title, attendees as avatars and the location or call link, split into Upcoming and Past.
+   - Linking model, to show explicitly: notes, tasks, emails and meetings can each be linked to SEVERAL records at once, through join tables. For example, a note about a deal can be linked to the opportunity, the account and two contacts.
+     - Every note, task, email and meeting shows its other links as small record chips ("Also on: Adebayo & Sons, Ọláyínká Adébáyọ̀ +1").
+     - The composer has a "Linked to" row, pre-filled with the current record, where the user can add or remove records with the relation picker.
+     - Removing a link from one record doesn't delete the note, and the UI says so ("Unlink from this record" versus "Delete note").
 4. Right column, "Context" (about 300px): related records as compact ruled lists with counts and "+ Add" (Contacts at this account, Open tickets, Quotes, Invoices), plus Kasuwa-specific context blocks: consent and DND per channel, lead score with its top 3 reasons, SLA status for tickets, territory, and the programme for BPO records. Each block can be collapsed. Admins can configure the order and visibility.
 
 Objects with heavy domain content keep dedicated tabs, placed as underline tabs under the header band: Quote (line items), Invoice (lines and payments), Ticket (conversation thread), Journey (canvas). The default tab is always "Overview" (the three-zone layout).
@@ -584,7 +594,7 @@ Objects with heavy domain content keep dedicated tabs, placed as underline tabs 
 SIDE PANEL (preview from tables, Kanban, inbox)
 - 560px, attached to the right edge, overlaying the content with a hairline edge and shadow level 2.
 - A compact header: avatar, title (20/600), the key facts line, actions, "Open full page" (⤢) and close.
-- Below it, one scrolling column: Facts (top fields only, with "Show all fields"), then the composer, then the timeline.
+- Below it, one scrolling column: Facts (top fields only, with "Show all fields"), then the composer, then the same activity view switch (Timeline · Tasks · Notes · Files · Emails · Calendar) in compact form.
 - J and K move to the next or previous record in the underlying list without closing the panel, and the active marker follows in the table behind it.
 - The panel can be pinned to dock it beside the table and narrow the table.
 
@@ -596,7 +606,9 @@ DELIVERABLES
 - The full page for an Opportunity (blueprint stages, quote related).
 - The full page for a Ticket (SLA timer, conversation thread tab).
 - The side panel over the Opportunities table, docked and overlay.
-- The composer in WhatsApp-template mode and Log-call mode.
+- The composer in WhatsApp-template mode and Log-call mode, including its "Linked to" row.
+- Each activity view on the Account page for Adebayo & Sons: Tasks, Notes, Files (with a drag-over state), Emails (with the people-rollup toggle) and Calendar. Include their empty states, following Relay's empty-state pattern.
+- A note linked to four records, showing its "Also on" chips, and the unlink-versus-delete choice.
 - The mobile single-column record with a sticky bottom action bar.
 - Dark theme for one page.
 
