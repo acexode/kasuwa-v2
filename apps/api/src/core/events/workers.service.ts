@@ -4,6 +4,7 @@ import { MaintenanceService } from '../maintenance/maintenance.service';
 import { RedisService } from '../redis/redis.module';
 import { OutboxDispatcher } from './dispatcher.service';
 import { EventRegistry } from './event-registry';
+import { WorkerRegistry } from './worker-registry';
 import { EVENTS_QUEUE, type KasuwaEvent } from './events.types';
 
 export const MAINTENANCE_QUEUE = 'maintenance';
@@ -11,7 +12,7 @@ export const MAINTENANCE_QUEUE = 'maintenance';
 /**
  * Starts the background machinery: outbox poller, the `events` worker (runs `@OnKasuwaEvent` handlers) and the
  * `maintenance` worker with its cron (trash cleanup). Called by `worker.ts`, or by `main.ts` when WORKER_INLINE=true.
- * Other streams add queues/crons by injecting this service or by creating their own BullMQ workers in their module.
+ * Feature modules add their own workers through `WorkerRegistry.register({ name, start, stop })`; `start()` runs them all.
  */
 @Injectable()
 export class WorkersService implements OnApplicationShutdown {
@@ -26,6 +27,7 @@ export class WorkersService implements OnApplicationShutdown {
     private readonly dispatcher: OutboxDispatcher,
     private readonly registry: EventRegistry,
     private readonly maintenance: MaintenanceService,
+    private readonly registered: WorkerRegistry,
   ) {}
 
   async start(opts: { pollMs?: number } = {}): Promise<void> {
@@ -47,12 +49,14 @@ export class WorkersService implements OnApplicationShutdown {
         .catch((e) => this.log.error(`outbox poll failed: ${(e as Error).message}`))
         .finally(() => (this.polling = false));
     }, opts.pollMs ?? 500);
+    await this.registered.startAll();
     this.log.log('workers started');
   }
 
   async stop(): Promise<void> {
     if (this.poller) clearInterval(this.poller);
     this.poller = undefined;
+    await this.registered.stopAll();
     await Promise.allSettled(this.workers.map((w) => w.close()));
     this.workers = [];
     await this.maintenanceQueue?.close();

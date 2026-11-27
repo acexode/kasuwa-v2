@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   ActorValueSchema, AddressValueSchema, CurrencyValueSchema, EmailsValueSchema, FilesValueSchema,
-  FullNameValueSchema, LinksValueSchema, MorphRelationValueSchema, PhonesValueSchema, RichTextValueSchema,
+  FullNameValueSchema, GeolocationValueSchema, LinksValueSchema, MorphRelationValueSchema, PhonesValueSchema, RichTextValueSchema,
   RelationConfigSchema, type FieldType,
 } from './field-type';
 
@@ -32,8 +32,39 @@ const NumericSettings = z.object({
 });
 const RatingSettings = z.object({ max: z.number().int().min(1).max(10).default(5) });
 const CurrencySettings = z.object({ defaultCurrency: z.string().regex(/^[A-Z]{3}$/).optional() });
-const TextSettings = z.object({ maxLength: z.number().int().min(1).max(100000).optional(), multiline: z.boolean().optional() });
-const FormulaSettings = z.object({ expression: z.string().min(1), resultType: z.string().optional(), stored: z.boolean().optional() });
+/** Auto-number: prefix + zero-padded per-tenant sequence, assigned when the record is created. */
+export const AutoNumberSettingsSchema = z.object({
+  prefix: z.string().max(32).optional(),
+  padding: z.number().int().min(0).max(12).optional(),
+  start: z.number().int().min(0).optional(),
+});
+export type AutoNumberSettings = z.infer<typeof AutoNumberSettingsSchema>;
+const TextSettings = z.object({
+  maxLength: z.number().int().min(1).max(100000).optional(),
+  multiline: z.boolean().optional(),
+  autoNumber: AutoNumberSettingsSchema.optional(),
+});
+
+export const ROLLUP_OPS = ['count', 'sum', 'avg', 'min', 'max'] as const;
+/** `settings.rollup` of a FORMULA field: aggregate over child records that point back at this object. Matches `modules/formula`. */
+export const RollupSettingsSchema = z.object({
+  childObject: z.string().min(1),
+  /** RELATION field on the child that targets this object. */
+  relationField: z.string().min(1),
+  op: z.enum(ROLLUP_OPS),
+  /** Child field to aggregate (omit for count). */
+  field: z.string().optional(),
+  filter: z.record(z.string(), z.unknown()).optional(),
+});
+export type RollupSettings = z.infer<typeof RollupSettingsSchema>;
+const FormulaSettings = z
+  .object({
+    expression: z.string().min(1).optional(),
+    rollup: RollupSettingsSchema.optional(),
+    resultType: z.string().optional(),
+    stored: z.boolean().optional(),
+  })
+  .refine((s) => s.expression !== undefined || s.rollup !== undefined, { message: 'A formula needs an expression or a rollup', path: ['expression'] });
 const Loose = z.object({}).loose();
 
 /** Settings common to every type. `indexed` asks the engine for an expression index on custom fields. */
@@ -126,6 +157,10 @@ export function fieldValueSchema(type: FieldType, ctx: ValueCtx = {}): z.ZodType
       return MorphRelationValueSchema;
     case 'POSITION':
       return z.number();
+    case 'DURATION':
+      return z.number().min(0).finite();
+    case 'GEOLOCATION':
+      return GeolocationValueSchema;
     case 'FORMULA':
       return z.never();
   }

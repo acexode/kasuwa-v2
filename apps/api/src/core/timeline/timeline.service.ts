@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { uuidv5 } from '@kasuwa/shared';
-import { DbService, row, Tx } from '../db/db.service';
+import { DbService, row, rows, Tx } from '../db/db.service';
 import { OnKasuwaEvent } from '../events/on-event.decorator';
 import type { KasuwaEvent, RecordCreatedPayload, RecordDeletedPayload, RecordUpdatedPayload } from '../events/events.types';
 import { MetadataService } from '../metadata/metadata.service';
@@ -41,6 +41,15 @@ export class TimelineService {
     return typeof v === 'string' && v ? v : null;
   }
 
+  /** Fields whose changes must not be recorded (`field_metadata.audit_disabled`, S4). Read fresh: the flag is not in the metadata cache. */
+  private async auditDisabledFields(tenantId: string, object: string): Promise<Set<string>> {
+    const r = await this.dbs.withTenantTx(systemContext(tenantId), (tx) =>
+      rows<{ api_name: string }>(tx, sql`select f.api_name from field_metadata f join object_metadata o on o.id = f.object_id
+        where o.api_name = ${object} and f.audit_disabled`),
+    );
+    return new Set(r.map((x) => x.api_name));
+  }
+
   @OnKasuwaEvent(['record.created', 'record.updated', 'record.deleted', 'record.restored'])
   async onRecordEvent(event: KasuwaEvent): Promise<void> {
     if (!event.object || !event.recordId || SKIP_OBJECTS.has(event.object)) return;
@@ -73,9 +82,16 @@ export class TimelineService {
       if (event.type === 'record.updated') {
         const p = event.payload as RecordUpdatedPayload;
         const diff: Record<string, { before: unknown; after: unknown }> = {};
-        for (const f of p.changedFields) if (!NOISE_FIELDS.has(f)) diff[f] = { before: p.before[f] ?? null, after: p.after[f] ?? null };
-        if (!Object.keys(diff).length) return;
-        properties = { diff };
+        const off = await this.auditDisabledFields(event.tenantId, event.object);
+        const hidden: string[] = [];
+        for (const f of p.changedFields) {
+          if (NOISE_FIELDS.has(f) || off.has(f)) continue;
+          // Sensitive values never reach the timeline; only the fact that the field changed does.
+          if (obj?.fields.find((x) => x.apiName === f)?.settings?.sensitive === true) hidden.push(f);
+          else diff[f] = { before: p.before[f] ?? null, after: p.after[f] ?? null };
+        }
+        if (!Object.keys(diff).length && !hidden.length) return;
+        properties = hidden.length ? { diff, sensitiveFieldsChanged: hidden } : { diff };
       } else {
         properties = { label: this.label(obj, (event.payload as RecordCreatedPayload).record) };
       }

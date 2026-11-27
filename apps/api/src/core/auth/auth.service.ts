@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { hash, verify } from '@node-rs/argon2';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -22,10 +22,28 @@ export const SignupSchema = z.object({
   locale: z.string().min(2).max(10).optional(),
   timeZone: z.string().max(64).optional(),
 });
-export const LoginSchema = z.object({ email: Email, password: z.string().min(1).max(128) });
+export const LoginSchema = z.object({
+  email: Email,
+  password: z.string().min(1).max(128),
+  /** Optional tenant slug the user is signing in to; the session is then scoped to it (when the user is a member). */
+  tenant: z.string().trim().toLowerCase().max(64).optional(),
+});
 
 export type ClientMeta = { userAgent?: string; ip?: string };
-export type SessionTokens = { accessToken: string; refreshToken: string; expiresIn: number };
+export type SessionTokens = { accessToken: string; refreshToken: string; expiresIn: number; sessionId?: string };
+/** Runs after a successful signup or login (the session exists). Used e.g. to auto-join members by approved email domain. */
+export type PostAuthEvent = {
+  type: 'signup' | 'login';
+  userId: string;
+  email: string;
+  /** The tenant created by a signup, or the tenant chosen at login. */
+  tenantId?: string;
+  sessionId?: string;
+  meta: ClientMeta;
+};
+export type PostAuthHook = { readonly name: string; run(event: PostAuthEvent): Promise<void> | void };
+export type SessionOptions = { tenantId?: string | null; authMethod?: string };
+
 export type LoginResult = { tokens: SessionTokens } | { challenge: { type: string; token: string } };
 
 const hashToken = (t: string): string => createHash('sha256').update(t).digest('hex');
@@ -37,6 +55,9 @@ type UserRow = { id: string; email: string; password_hash: string; name: string;
 
 @Injectable()
 export class AuthService {
+  private readonly log = new Logger(AuthService.name);
+  private readonly postAuthHooks: PostAuthHook[] = [];
+
   constructor(
     private readonly dbs: DbService,
     private readonly keys: JwtKeysService,
@@ -44,6 +65,23 @@ export class AuthService {
     private readonly registry: AuthStrategyRegistry,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
+
+  /** Registers a hook run (awaited, errors logged and swallowed) after every signup and completed login. */
+  registerPostAuthHook(hook: PostAuthHook): void {
+    if (this.postAuthHooks.some((h) => h.name === hook.name)) throw new Error(`Post-auth hook "${hook.name}" already registered`);
+    this.postAuthHooks.push(hook);
+  }
+
+  /** Public so 2FA/SSO flows that finish a login themselves can fire the hooks too. */
+  async runPostAuthHooks(event: PostAuthEvent): Promise<void> {
+    for (const h of this.postAuthHooks) {
+      try {
+        await h.run(event);
+      } catch (e) {
+        this.log.error(`post-auth hook ${h.name} failed: ${(e as Error).message}`);
+      }
+    }
+  }
 
   async signup(raw: unknown, meta: ClientMeta): Promise<{ tokens: SessionTokens; tenant: ProvisionedTenant; userId: string }> {
     const parsed = SignupSchema.safeParse(raw);
@@ -60,7 +98,8 @@ export class AuthService {
         values (${userId}, ${input.email}, ${passwordHash}, ${input.name}, ${input.locale ?? input.tenant.defaultLocale ?? 'en'}, ${input.timeZone ?? input.tenant.defaultTimeZone ?? 'Africa/Lagos'})`);
       return this.provisioning.createTenant(tx, tenantId, userId, input.tenant);
     });
-    const tokens = await this.createSession(userId, meta);
+    const tokens = await this.createSession(userId, meta, { tenantId });
+    await this.runPostAuthHooks({ type: 'signup', userId, email: input.email, tenantId, sessionId: tokens.sessionId, meta });
     return { tokens, tenant, userId };
   }
 
@@ -73,7 +112,7 @@ export class AuthService {
   async login(raw: unknown, meta: ClientMeta): Promise<LoginResult> {
     const parsed = LoginSchema.safeParse(raw);
     if (!parsed.success) throw badRequest('Invalid login', parsed.error.issues.map((i) => ({ field: i.path.join('.'), message: i.message })));
-    const { email, password } = parsed.data;
+    const { email, password, tenant: tenantSlug } = parsed.data;
     const user = await row<UserRow>(this.dbs.db, sql`select * from "user" where lower(email) = ${email}`);
     const ok = await verify(user?.password_hash ?? (await dummyHash), password).catch(() => false);
     if (!user || !ok) throw unauthorized('Incorrect email or password');
@@ -82,18 +121,31 @@ export class AuthService {
       const challenge = await hook.beforeSession({ id: user.id, email: user.email });
       if (challenge) return { challenge };
     }
-    return { tokens: await this.createSession(user.id, meta) };
+    const tenantId = tenantSlug ? await this.memberTenantId(user.id, tenantSlug) : undefined;
+    const tokens = await this.createSession(user.id, meta, { tenantId });
+    await this.runPostAuthHooks({ type: 'login', userId: user.id, email: user.email, tenantId, sessionId: tokens.sessionId, meta });
+    return { tokens };
   }
 
+  private async memberTenantId(userId: string, slug: string): Promise<string | undefined> {
+    const r = await this.dbs.withUserTx(userId, (tx) =>
+      row<{ id: string }>(tx, sql`select t.id from tenant t join tenant_member m on m.tenant_id = t.id
+        where m.user_id = ${userId} and m.status = 'active' and lower(t.slug) = ${slug}`),
+    );
+    return r?.id;
+  }
+
+
   /** Issues a session. Exposed so S1's 2FA/SSO flows can finish a login. */
-  async createSession(userId: string, meta: ClientMeta): Promise<SessionTokens> {
+  async createSession(userId: string, meta: ClientMeta, opts: SessionOptions = {}): Promise<SessionTokens> {
     const sessionId = uuidv7();
     const refreshToken = randomBytes(32).toString('base64url');
     const expires = new Date(Date.now() + this.config.REFRESH_TOKEN_TTL_DAYS * 86400_000);
-    await this.dbs.db.execute(sql`insert into session (id, user_id, refresh_token_hash, user_agent, ip, expires_at)
-      values (${sessionId}, ${userId}, ${hashToken(refreshToken)}, ${meta.userAgent?.slice(0, 500) ?? null}, ${meta.ip ?? null}, ${expires.toISOString()})`);
+    await this.dbs.db.execute(sql`insert into session (id, user_id, refresh_token_hash, user_agent, ip, expires_at, scope_tenant_id, auth_method)
+      values (${sessionId}, ${userId}, ${hashToken(refreshToken)}, ${meta.userAgent?.slice(0, 500) ?? null}, ${meta.ip ?? null}, ${expires.toISOString()},
+        ${opts.tenantId ?? null}, ${opts.authMethod ?? 'password'})`);
     const accessToken = await this.keys.signAccessToken({ userId, sessionId });
-    return { accessToken, refreshToken, expiresIn: this.config.ACCESS_TOKEN_TTL_SECONDS };
+    return { accessToken, refreshToken, expiresIn: this.config.ACCESS_TOKEN_TTL_SECONDS, sessionId };
   }
 
   /**

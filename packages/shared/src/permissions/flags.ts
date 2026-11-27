@@ -19,6 +19,8 @@ export const PermissionFlag = {
   // Data movement
   IMPORT_CSV: 'IMPORT_CSV',
   EXPORT_CSV: 'EXPORT_CSV',
+  UPLOAD_FILE: 'UPLOAD_FILE',
+  DOWNLOAD_FILE: 'DOWNLOAD_FILE',
   // Automation and AI
   WORKFLOWS: 'WORKFLOWS',
   AI: 'AI',
@@ -44,7 +46,12 @@ export type PermissionFlagName = (typeof PermissionFlag)[keyof typeof Permission
 export const ALL_PERMISSION_FLAGS: PermissionFlagName[] = Object.values(PermissionFlag);
 
 /** Flags the default Member role receives. */
-export const MEMBER_DEFAULT_FLAGS: PermissionFlagName[] = [PermissionFlag.IMPORT_CSV, PermissionFlag.EXPORT_CSV];
+export const MEMBER_DEFAULT_FLAGS: PermissionFlagName[] = [
+  PermissionFlag.IMPORT_CSV,
+  PermissionFlag.EXPORT_CSV,
+  PermissionFlag.UPLOAD_FILE,
+  PermissionFlag.DOWNLOAD_FILE,
+];
 
 export const OBJECT_ACTIONS = ['read', 'create', 'update', 'softDelete', 'destroy'] as const;
 export type ObjectAction = (typeof OBJECT_ACTIONS)[number];

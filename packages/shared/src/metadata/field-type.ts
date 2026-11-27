@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const FIELD_TYPES = [
   'TEXT', 'NUMBER', 'NUMERIC', 'BOOLEAN', 'DATE', 'DATE_TIME', 'SELECT', 'MULTI_SELECT', 'RATING',
   'CURRENCY', 'ADDRESS', 'EMAILS', 'PHONES', 'LINKS', 'FULL_NAME', 'ACTOR', 'RICH_TEXT', 'FILES',
-  'ARRAY', 'RAW_JSON', 'UUID', 'RELATION', 'MORPH_RELATION', 'POSITION', 'FORMULA',
+  'ARRAY', 'RAW_JSON', 'UUID', 'RELATION', 'MORPH_RELATION', 'POSITION', 'FORMULA', 'DURATION', 'GEOLOCATION',
 ] as const;
 
 export type FieldType = (typeof FIELD_TYPES)[number];
@@ -97,6 +97,14 @@ export const FilesValueSchema = z.array(
 );
 export type FilesValue = z.infer<typeof FilesValueSchema>;
 
+/** Position on the map. `accuracy` is in metres. */
+export const GeolocationValueSchema = z.object({
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+  accuracy: z.number().nonnegative().nullable().optional(),
+});
+export type GeolocationValue = z.infer<typeof GeolocationValueSchema>;
+
 export const MorphRelationValueSchema = z.object({ object: z.string(), id: z.string().uuid() });
 
 /** Config of a many-to-one RELATION field: the column/key holds the target record id. */
@@ -125,6 +133,7 @@ export const COMPOSITE_SUBFIELDS: Partial<Record<FieldType, Record<string, Subfi
   ACTOR: { source: 'text', id: 'text', name: 'text' },
   RICH_TEXT: { markdown: 'text' },
   MORPH_RELATION: { object: 'text', id: 'text' },
+  GEOLOCATION: { lat: 'numeric', lng: 'numeric', accuracy: 'numeric' },
 };
 
 /** Postgres storage class of a field value (drives casts, sort and aggregate typing). */
@@ -141,6 +150,7 @@ export function storageKind(type: FieldType): StorageKind {
     case 'NUMBER':
     case 'NUMERIC':
     case 'RATING':
+    case 'DURATION':
       return 'numeric';
     case 'BOOLEAN':
       return 'boolean';

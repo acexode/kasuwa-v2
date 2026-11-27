@@ -13,6 +13,7 @@ import { OutboxDispatcher } from './events/dispatcher.service';
 import { EventRegistry } from './events/event-registry';
 import { OutboxService } from './events/outbox.service';
 import { EventsController, RealtimeHub, RealtimePublisher } from './events/realtime';
+import { WorkerRegistry } from './events/worker-registry';
 import { WorkersService } from './events/workers.service';
 import { HealthController } from './http/health.controller';
 import { IdempotencyInterceptor } from './http/idempotency.interceptor';
@@ -21,6 +22,7 @@ import { MetadataController } from './metadata/metadata.controller';
 import { MetadataService } from './metadata/metadata.service';
 import { PermissionService } from './permissions/permission.service';
 import { RecordsController } from './records/records.controller';
+import { DefaultFormulaPort, FORMULA_PORT } from './records/formula-port';
 import { RecordWriteHookRegistry } from './records/write-hooks';
 import { RecordsService } from './records/records.service';
 import { RedisModule } from './redis/redis.module';
@@ -33,8 +35,9 @@ const providers = [
   DbService, EncryptionService, JwtKeysService,
   AuthStrategyRegistry, BearerJwtStrategy, AuthService, JwtAuthGuard, TenantGuard, ThrottleGuard,
   MetadataService, PermissionService, RecordsService, RecordWriteHookRegistry, ProvisioningService,
-  OutboxService, EventRegistry, OutboxDispatcher, WorkersService, RealtimePublisher, RealtimeHub,
+  OutboxService, EventRegistry, OutboxDispatcher, WorkerRegistry, WorkersService, RealtimePublisher, RealtimeHub,
   TimelineService, MaintenanceService, IdempotencyInterceptor,
+  { provide: FORMULA_PORT, useClass: DefaultFormulaPort },
 ];
 
 /**

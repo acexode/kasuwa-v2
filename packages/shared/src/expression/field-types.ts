@@ -4,7 +4,7 @@ import type { ExprType } from './types';
 /** Expression type of a stored field; undefined = not usable in expressions. */
 export function exprTypeOfField(type: FieldType, formulaResult?: ExprType): ExprType | undefined {
   switch (type) {
-    case 'NUMBER': case 'NUMERIC': case 'RATING': case 'POSITION':
+    case 'NUMBER': case 'NUMERIC': case 'RATING': case 'POSITION': case 'DURATION':
       return 'number';
     case 'BOOLEAN': return 'boolean';
     case 'DATE': return 'date';
