@@ -1,0 +1,47 @@
+{
+  "nav": { "board": "Pipeline", "pipelines": "Pipelines", "assignment": "Lead assignment" },
+  "common": { "cancel": "Cancel" },
+  "rotting": { "label": "Rotting", "since": "Stuck since {date}" },
+  "board": {
+    "title": "Pipeline", "pipeline": "Pipeline", "empty": "No pipeline yet", "rotting": "{count, plural, one {# rotting} other {# rotting}}",
+    "weighted": "Weighted {amount} at {probability}%", "moveCard": "Move deal", "moveTo": "Move to {stage}",
+    "closeTitle": "Close as {stage}", "closeHint": "Pick the reason this deal is closing.", "close": "Close deal", "reason": "Win/loss reason"
+  },
+  "summary": {
+    "unavailable": "Summary unavailable", "openDeals": "Open deals", "lastContact": "Last contact", "never": "Never", "openTickets": "Open tickets",
+    "notConnected": "Not connected", "consent": "Can contact by", "noConsent": "No consent on record"
+  },
+  "hierarchy": {
+    "rollup": "{accounts, plural, one {# account} other {# accounts}} · {contacts, plural, one {# contact} other {# contacts}} · {deals, plural, one {# open deal} other {# open deals}} {amount}",
+    "empty": "No hierarchy", "standalone": "This account has no parent or child accounts."
+  },
+  "orgChart": { "unnamed": "Unnamed", "primary": "Primary", "empty": "No contacts mapped yet", "influence": { "HIGH": "High influence", "MEDIUM": "Medium influence", "LOW": "Low influence" } },
+  "guidance": { "none": "No checklist or tips for this stage.", "progress": "{stage}: {done} of {total} done" },
+  "convert": {
+    "title": "Convert lead", "step1": "Review what will be created.", "step2": "Optionally create an opportunity.", "close": "Close", "cancel": "Cancel", "next": "Next", "back": "Back",
+    "convert": "Convert", "already": "This lead is already converted.", "contact": "Contact", "account": "Account", "noAccount": "None (consumer lead)",
+    "possibleContacts": "Possible existing contacts", "possibleAccounts": "Possible existing accounts", "linkTo": "Link to",
+    "createOpportunity": "Create an opportunity", "oppName": "Opportunity name", "amount": "Amount",
+    "linkedContact": "Linked existing contact", "createdContact": "Contact created", "linkedAccount": "Linked existing account", "createdAccount": "Account created",
+    "createdOpportunity": "Opportunity created", "converted": "Converted"
+  },
+  "pipelines": {
+    "title": "Pipelines", "intro": "Stages, win probability, how long a deal may sit before it rots, and guided-selling checklists.", "default": "Default", "inactive": "Inactive",
+    "newName": "New pipeline name", "create": "Create pipeline", "name": "Pipeline name", "active": "Active", "delete": "Delete",
+    "stageName": "Stage", "stageKey": "Key", "type": "Type", "types": { "OPEN": "Open", "WON": "Won", "LOST": "Lost" }, "probability": "Probability %", "rotAfter": "Rot after (days)",
+    "up": "Up", "down": "Down", "remove": "Remove", "checklist": "Checklist", "checklistHint": "Separate items with semicolons", "tips": "Tips for reps",
+    "addStage": "Add stage", "save": "Save stages", "saved": "Pipeline saved",
+    "problem": { "required": "Required", "key": "Use UPPER_SNAKE_CASE", "duplicate": "Duplicate key", "range": "0 to 100", "open": "Keep at least one open stage", "count": "A pipeline needs at least two stages" }
+  },
+  "assignment": {
+    "title": "Lead assignment", "intro": "Rules run in order and the first match wins. New leads without an owner are assigned automatically.", "rerun": "Re-run on unassigned leads",
+    "rerunDone": "Assigned {assigned} of {considered} leads", "empty": "No rules yet. Leads stay unassigned until you add one.", "newRule": "New rule", "name": "Rule name", "method": "Method",
+    "methods": { "ROUND_ROBIN": "Round robin", "LOAD_BALANCED": "Load balanced", "TERRITORY": "Territory", "SKILL": "Skill" },
+    "skill": "Skill", "members": "Members", "membersOptional": "Optional: limit to these members", "pickMembers": "Pick members", "criteria": "Criteria (filter)",
+    "criteriaHint": "Leave empty to match every lead", "criteriaInvalid": "Enter a valid JSON filter", "add": "Add rule", "active": "Active", "moveUp": "Move up", "moveDown": "Move down", "delete": "Delete"
+  },
+  "mapping": {
+    "title": "Lead conversion mapping", "intro": "Choose which lead fields fill which fields when a lead is converted. Unmapped basics (name, email, phone, company) are copied automatically.",
+    "remove": "Remove", "source": "Lead field", "targetObject": "Copy to", "targetField": "Field", "contact": "Contact", "account": "Account", "opportunity": "Opportunity", "add": "Add mapping"
+  }
+}

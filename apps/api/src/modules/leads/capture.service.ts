@@ -55,7 +55,6 @@ export class LeadCaptureService implements LeadPort, OnModuleInit {
 
   onModuleInit(): void {
     registerTimelineActivityType({ name: 'lead.recaptured', label: 'Contacted us again', icon: 'repeat' });
-    registerTimelineActivityType({ name: 'lead.assigned', label: 'Lead assigned', icon: 'user-check' });
   }
 
   private withLeadCriteria(defs: ObjectDefs): ObjectDefs {

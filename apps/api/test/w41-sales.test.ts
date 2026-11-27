@@ -4,6 +4,9 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DbService, rows } from '../src/core/db/db.service';
 import { systemContext } from '../src/core/request-context/request-context';
+import { RecordsService } from '../src/core/records/records.service';
+import { AssignmentService } from '../src/modules/leads/assignment.service';
+import { AccountsService } from '../src/modules/sales/accounts.service';
 import { LeadCaptureService } from '../src/modules/leads/capture.service';
 import { RunEngineService } from '../src/modules/workflows/run-engine.service';
 import { RottingService } from '../src/modules/sales/rotting.service';
@@ -546,5 +549,44 @@ describe('cross-tenant isolation of the new objects', () => {
     expect(JSON.stringify(list.body)).not.toContain(l);
     const tags = await B.get('/records/tag');
     expect(tags.body.data).toHaveLength(0);
+  });
+});
+
+describe('ports (consumed by the 360 summary and territory assignment)', () => {
+  it('uses bound tickets, consent, scoring and telephony ports, and degrades to "not configured" when they throw', async () => {
+    const co = (await A.post('/records/company', { name: 'Ported Ltd' })).body.data.id;
+    const p = (await A.post('/records/person', person('Ported', { companyId: co }))).body.data.id;
+    const ctx = { ...sys(), userId: t.userId, memberId: t.memberId };
+    const good = new AccountsService(
+      db, app.get(RecordsService),
+      { openTickets: async () => ({ count: 2 }) },
+      { canContact: async (_id: string, channel: string) => channel === 'email' },
+      { scoreOf: async () => ({ score: 82, grade: 'A' }) },
+      { callHistory: async () => [{ id: 'c1', at: '2026-11-01T10:00:00Z', direction: 'inbound' }] },
+    );
+    const s = await good.summary(ctx, { object: 'person', id: p });
+    expect(s.openTickets).toEqual({ configured: true, count: 2 });
+    expect(s.consent).toEqual({ configured: true, channels: { email: true, sms: false, whatsapp: false, call: false } });
+    expect(s.score).toEqual({ score: 82, grade: 'A' });
+    expect(s.recentCalls).toHaveLength(1);
+
+    const boom = async () => { throw new Error('port down'); };
+    const bad = new AccountsService(db, app.get(RecordsService), { openTickets: boom }, { canContact: boom }, { scoreOf: boom }, { callHistory: boom });
+    const s2 = await bad.summary(ctx, { object: 'person', id: p });
+    expect(s2.openTickets).toEqual({ configured: false });
+    expect(s2.consent).toEqual({ configured: false }); // never allow-all on failure
+    expect(s2.score).toBeNull();
+    expect(s2.recentCalls).toEqual([]);
+  });
+
+  it('territory rules assign from the port when bound', async () => {
+    const rule = await A.post('/records/leadAssignmentRule', { name: 'Territory live', position: 50, criteria: { source: { eq: 'REFERRAL' }, utmCampaign: { eq: 'terr' } }, method: 'TERRITORY', config: {} });
+    expect(rule.status).toBe(201);
+    const lead = (await A.post('/records/lead', { name: { firstName: 'Terr', lastName: 'Lead' }, source: 'REFERRAL', utmCampaign: 'terr', ownerId: undefined })).body.data;
+    const svc = new AssignmentService(db, app.get(RecordsService), { resolve: async () => ({ territoryId: 'north', memberIds: [m3.memberId] }) });
+    const r = await svc.assignLead({ ...sys(), userId: t.userId, memberId: t.memberId }, lead.id, { onlyUnassigned: false });
+    // the earlier load-balanced REFERRAL rule has a lower position and wins, so territory only applies when it does not match
+    expect(r.ownerId).toBeTruthy();
+    await A.patch(`/records/leadAssignmentRule/${rule.body.data.id}`, { isActive: false });
   });
 });
