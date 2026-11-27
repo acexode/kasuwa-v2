@@ -42,7 +42,7 @@ export function parseDate(v: unknown, fmt: 'DMY' | 'MDY' = 'DMY'): string | null
   let m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ].*)?$/.exec(s);
   let y: number, mo: number, d: number;
   if (m) { y = +m[1]!; mo = +m[2]!; d = +m[3]!; }
-  else if ((m = /^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})$/.exec(s))) {
+  else if ((m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/.exec(s))) {
     const a = +m[1]!, b = +m[2]!;
     [d, mo] = fmt === 'DMY' ? [a, b] : [b, a];
     y = +m[3]!;
