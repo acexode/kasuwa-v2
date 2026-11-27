@@ -1,8 +1,10 @@
+'use client';
+
 import * as RCheckbox from '@radix-ui/react-checkbox';
 import * as RRadio from '@radix-ui/react-radio-group';
 import * as RSelect from '@radix-ui/react-select';
 import * as RSwitch from '@radix-ui/react-switch';
-import { Check, ChevronDown, type LucideIcon } from 'lucide-react';
+import { Check, ChevronDown, Minus, type LucideIcon } from 'lucide-react';
 import {
   forwardRef,
   useId,
@@ -18,7 +20,7 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-fg-on-primary hover:bg-primary-hover',
-  accent: 'bg-accent text-accent-fg hover:bg-accent-hover',
+  accent: 'bg-accent text-fg-on-accent hover:bg-accent-hover',
   secondary: 'bg-surface text-fg border border-border-strong hover:bg-surface-hover',
   ghost: 'text-fg-muted hover:bg-surface-active hover:text-fg',
   danger: 'bg-danger text-fg-on-primary hover:opacity-90',
@@ -71,21 +73,24 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
   );
 });
 
+/** Adds w-full unless the caller sets its own width (we do not merge conflicting Tailwind classes). */
+export const fullUnlessSized = (className?: string) => (className && /(^|\s)(w-|flex-1|size-)/.test(className) ? undefined : 'w-full');
+
 export const fieldControl =
-  'w-full rounded border border-border-strong bg-surface px-2 text-base text-fg placeholder:text-fg-subtle hover:border-fg-subtle focus-visible:border-focus focus-visible:outline-1 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger';
+  'min-w-0 rounded border border-border-strong bg-surface px-2 text-base text-fg placeholder:text-fg-subtle hover:border-fg-subtle focus-visible:border-focus focus-visible:outline-1 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input(
   { className, ...rest },
   ref,
 ) {
-  return <input ref={ref} className={cn(fieldControl, 'h-7', className)} {...rest} />;
+  return <input ref={ref} className={cn(fieldControl, 'h-7', fullUnlessSized(className), className)} {...rest} />;
 });
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea(
   { className, rows = 3, ...rest },
   ref,
 ) {
-  return <textarea ref={ref} rows={rows} className={cn(fieldControl, 'py-1.5', className)} {...rest} />;
+  return <textarea ref={ref} rows={rows} className={cn(fieldControl, 'py-1.5', fullUnlessSized(className), className)} {...rest} />;
 });
 
 export type NumberInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'type'> & {
@@ -168,7 +173,8 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
       {...rest}
     >
       <RCheckbox.Indicator className="text-fg-on-primary">
-        <Check size={12} strokeWidth={3} />
+        <Check size={12} strokeWidth={3} className="in-data-[state=indeterminate]:hidden" />
+        <Minus size={12} strokeWidth={3} className="hidden in-data-[state=indeterminate]:block" />
       </RCheckbox.Indicator>
     </RCheckbox.Root>
   );
@@ -239,18 +245,25 @@ export type SelectProps = {
   id?: string;
   className?: string;
   'aria-label'?: string;
+  /** Compact text for the closed trigger (e.g. just the dial code); defaults to the option label. */
+  triggerLabel?: (o: SelectOption) => string;
 };
 
 /** Single-select on Radix Select. Option values must be non-empty strings. */
-export function Select({ options, placeholder, className, id, disabled, value, onValueChange, ...rest }: SelectProps) {
+export function Select({ options, placeholder, className, id, disabled, value, onValueChange, triggerLabel, ...rest }: SelectProps) {
   return (
     <RSelect.Root value={value} onValueChange={onValueChange} disabled={disabled}>
       <RSelect.Trigger
         id={id}
         aria-label={rest['aria-label']}
-        className={cn(fieldControl, 'inline-flex h-7 items-center justify-between gap-2 text-left data-[placeholder]:text-fg-subtle', className)}
+        className={cn(fieldControl, 'inline-flex h-7 items-center justify-between gap-2 text-left data-[placeholder]:text-fg-subtle', fullUnlessSized(className), className)}
       >
-        <RSelect.Value placeholder={placeholder} />
+        <RSelect.Value placeholder={placeholder}>
+          {(() => {
+            const o = options.find((x) => x.value === value);
+            return o ? (triggerLabel ? triggerLabel(o) : o.label) : undefined;
+          })()}
+        </RSelect.Value>
         <RSelect.Icon>
           <ChevronDown size={14} className="text-fg-subtle" />
         </RSelect.Icon>

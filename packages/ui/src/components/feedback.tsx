@@ -1,3 +1,5 @@
+'use client';
+
 import * as RProgress from '@radix-ui/react-progress';
 import * as RToast from '@radix-ui/react-toast';
 import { AlertTriangle, CheckCircle2, Info, Loader2, OctagonAlert, X } from 'lucide-react';

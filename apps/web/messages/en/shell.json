@@ -1,0 +1,48 @@
+{
+  "primaryNav": "Primary",
+  "mobileNav": "Main navigation",
+  "workspaces": "Workspaces",
+  "switchWorkspace": "Switch workspace",
+  "createWorkspace": "Create workspace",
+  "language": "Language",
+  "signOut": "Sign out",
+  "userMenu": "User menu",
+  "search": "Search",
+  "menu": "Menu",
+  "expandSidebar": "Expand sidebar",
+  "collapseSidebar": "Collapse sidebar",
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "commandMenu": {
+    "title": "Command menu",
+    "placeholder": "Type a command or search...",
+    "empty": "No matching commands",
+    "backToCommands": "Back to commands"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "then": "then",
+    "scope": {
+      "global": "Everywhere",
+      "record": "On a record",
+      "selection": "With rows selected"
+    },
+    "openCommandMenu": "Open command menu",
+    "showHelp": "Show keyboard shortcuts",
+    "toggleSidebar": "Toggle sidebar"
+  },
+  "commands": {
+    "goTo": "Go to {name}",
+    "groupNavigate": "Navigate",
+    "groupGeneral": "General",
+    "themeLight": "Theme: light",
+    "themeDark": "Theme: dark",
+    "themeSystem": "Theme: follow system",
+    "shortcuts": "Keyboard shortcuts",
+    "signOut": "Sign out"
+  }
+}

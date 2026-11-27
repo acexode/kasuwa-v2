@@ -1,0 +1,36 @@
+{
+  "workspaces": "Espaces de travail",
+  "switchWorkspace": "Changer d'espace",
+  "language": "Langue",
+  "signOut": "Se déconnecter",
+  "search": "Rechercher",
+  "menu": "Menu",
+  "expandSidebar": "Développer la barre latérale",
+  "collapseSidebar": "Réduire la barre latérale",
+  "theme": {
+    "label": "Thème",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système"
+  },
+  "commandMenu": {
+    "title": "Menu de commandes",
+    "placeholder": "Tapez une commande ou cherchez...",
+    "empty": "Aucune commande trouvée"
+  },
+  "shortcuts": {
+    "title": "Raccourcis clavier",
+    "then": "puis",
+    "scope": {
+      "global": "Partout",
+      "record": "Sur une fiche",
+      "selection": "Avec lignes sélectionnées"
+    }
+  },
+  "commands": {
+    "goTo": "Aller à {name}",
+    "groupNavigate": "Navigation",
+    "groupGeneral": "Général",
+    "signOut": "Se déconnecter"
+  }
+}
