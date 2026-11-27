@@ -57,7 +57,8 @@ export class DbService implements OnApplicationShutdown {
   }
 
   /**
-   * Opens a transaction on the app role with the tenant, user and programme settings that RLS policies read.
+   * Opens a transaction on the app role with the tenant, user, programme, member and role settings that RLS policies read
+   * (`app.member_id` and `app.role_ids` feed S1's row rules; empty means "derive from the database").
    * This is the only way feature code should touch tenant data.
    */
   async withTenantTx<T>(ctx: RequestContext, fn: (tx: Tx) => Promise<T>): Promise<T> {
@@ -66,6 +67,8 @@ export class DbService implements OnApplicationShutdown {
         set_config('app.tenant_id', ${ctx.tenantId}, true),
         set_config('app.user_id', ${ctx.userId}, true),
         set_config('app.programme_ids', ${programmeSetting(ctx.programmeIds)}, true),
+        set_config('app.member_id', ${ctx.memberId ?? ''}, true),
+        set_config('app.role_ids', ${ctx.roleIds.join(',')}, true),
         set_config('statement_timeout', '30000', true)`);
       return fn(tx);
     });

@@ -12,7 +12,8 @@ vi.mock('next/navigation', async () => {
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => '/', useParams: () => ({}) };
 });
 
-const me = { data: { user: { id: 'u1', email: 'ada@acme.test', name: 'Ada' }, memberships: [{ tenantId: 't1', slug: 'acme', name: 'Acme' }] } };
+// The real API nests the tenant inside each membership.
+const me = { data: { user: { id: 'u1', email: 'ada@acme.test', name: 'Ada' }, memberships: [{ memberId: 'm1', status: 'active', tenant: { id: 't1', slug: 'acme', name: 'Acme' } }] } };
 
 beforeEach(() => {
   router.replace.mockClear();
@@ -71,5 +72,45 @@ describe('sign-in flow (against the HTTP contract, mocked)', () => {
     );
     renderApp(<SignInForm />);
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/acme'));
+  });
+  it('renders the second-factor step on a 202 challenge and signs in after the code is verified', async () => {
+    let verified: unknown;
+    server.use(
+      http.post('/api/v1/auth/login', () => HttpResponse.json({ challenge: { type: '2fa', token: 'chal-1' } }, { status: 202 })),
+      http.post('/api/v1/auth/2fa/verify', async ({ request }) => { verified = await request.json(); return HttpResponse.json({ accessToken: 'jwt2' }); }),
+      http.get('/api/v1/auth/me', ({ request }) => (request.headers.get('authorization') === 'Bearer jwt2' ? HttpResponse.json(me) : new HttpResponse(null, { status: 401 }))),
+    );
+    renderApp(<SignInForm />);
+    await userEvent.type(screen.getByLabelText('Email'), 'ada@acme.test');
+    await userEvent.type(screen.getByLabelText('Password'), 'secret123');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    await userEvent.type(await screen.findByLabelText(/Authenticator or backup code/), '123456');
+    await userEvent.click(screen.getByRole('button', { name: 'Verify' }));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/acme'));
+    expect(verified).toEqual({ token: 'chal-1', code: '123456', method: 'totp' });
+  });
+
+  it('offers a passkey button and single sign-on when the email domain has it', async () => {
+    server.use(http.get('/api/v1/auth/sso/discover', () => HttpResponse.json({ data: { providers: [{ id: 'p1', name: 'Okta' }] } })));
+    renderApp(<SignInForm />);
+    expect(screen.getByRole('button', { name: 'Sign in with a passkey' })).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Email'), 'ada@acme.test');
+    expect(await screen.findByText('Continue with Okta')).toBeInTheDocument();
+  });
+
+  it('sends the workspace name nested as the API expects on sign-up', async () => {
+    let body: unknown;
+    server.use(
+      http.post('/api/v1/auth/signup', async ({ request }) => { body = await request.json(); return HttpResponse.json({ accessToken: 'jwt' }); }),
+      http.get('/api/v1/auth/me', () => HttpResponse.json(me)),
+    );
+    renderApp(<SignUpForm />);
+    await userEvent.type(screen.getByLabelText('Full name'), 'Ada');
+    await userEvent.type(screen.getByLabelText('Email'), 'ada@acme.test');
+    await userEvent.type(screen.getByLabelText('Password'), 'secret123');
+    await userEvent.type(screen.getByLabelText('Workspace name'), 'Acme');
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/acme'));
+    expect(body).toEqual({ name: 'Ada', email: 'ada@acme.test', password: 'secret123', tenant: { name: 'Acme' } });
   });
 });

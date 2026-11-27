@@ -4,7 +4,7 @@ import type { NextConfig } from 'next';
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const config: NextConfig = {
-  transpilePackages: ['@kasuwa/ui'],
+  transpilePackages: ['@kasuwa/ui', '@kasuwa/shared'],
   reactStrictMode: true,
   poweredByHeader: false,
   experimental: { optimizePackageImports: ['lucide-react', '@kasuwa/ui'] },

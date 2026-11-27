@@ -1,5 +1,7 @@
 {
   "title": "Home",
   "greeting": "Welcome back, {name}",
-  "greetingAnon": "Welcome back"
+  "greetingAnon": "Welcome back",
+  "hint": "Use di command menu waka go anywhere: find something, go another page, or do something sharp-sharp.",
+  "openMenu": "Open command menu"
 }

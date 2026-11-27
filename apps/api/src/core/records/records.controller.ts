@@ -18,6 +18,7 @@ const QuerySchema = z.object({
   cursor: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(200).optional(),
   withDeleted: bool.optional(),
+  skipCount: bool.optional(),
 });
 
 const AggregateSchema = z.object({
@@ -64,6 +65,7 @@ export class RecordsController {
   @ApiQuery({ name: 'cursor', required: false })
   @ApiQuery({ name: 'limit', required: false, description: 'Default 50, max 200' })
   @ApiQuery({ name: 'withDeleted', required: false, description: 'Include trashed records' })
+  @ApiQuery({ name: 'skipCount', required: false, description: 'Skip the total count (totalCount is -1)' })
   async list(@Ctx() ctx: RequestContext, @Param('object') object: string, @Query() query: Record<string, string>) {
     let filter: unknown;
     if (query.filter) {
@@ -88,7 +90,7 @@ export class RecordsController {
 
   @Post(':object/aggregate')
   @HttpCode(200)
-  @ApiOperation({ summary: 'Group-by and aggregate (count, sum, avg, min, max); up to 2 group fields, date granularity day..year' })
+  @ApiOperation({ summary: 'Group-by and aggregate (count, sum, avg, min, max, countUnique, countEmpty, countNotEmpty, percentEmpty, percentNotEmpty, countTrue, countFalse); up to 2 group fields, date granularity day..year' })
   @ApiBody({ schema: { type: 'object', properties: { filter: { type: 'object' }, groupBy: { type: 'array', items: { type: 'object', properties: { field: { type: 'string' }, granularity: { type: 'string', enum: [...DATE_GRANULARITIES] } } } }, aggregates: { type: 'array', items: { type: 'object', properties: { op: { type: 'string', enum: [...AGGREGATE_OPS] }, field: { type: 'string' }, alias: { type: 'string' } } } } } } })
   async aggregate(@Ctx() ctx: RequestContext, @Param('object') object: string, @Body() body: unknown) {
     const q = parse(AggregateSchema, body ?? {}, 'Aggregate');

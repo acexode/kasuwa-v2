@@ -1,12 +1,16 @@
 {
+  "primaryNav": "Principale",
+  "mobileNav": "Navigation principale",
   "workspaces": "Espaces de travail",
-  "switchWorkspace": "Changer d'espace",
+  "switchWorkspace": "Changer d'espace de travail",
+  "createWorkspace": "Créer un espace de travail",
   "language": "Langue",
   "signOut": "Se déconnecter",
+  "userMenu": "Menu de l'utilisateur",
   "search": "Rechercher",
   "menu": "Menu",
-  "expandSidebar": "Développer la barre latérale",
-  "collapseSidebar": "Réduire la barre latérale",
+  "expandSidebar": "Déplier la barre latérale",
+  "collapseSidebar": "Replier la barre latérale",
   "theme": {
     "label": "Thème",
     "light": "Clair",
@@ -15,8 +19,9 @@
   },
   "commandMenu": {
     "title": "Menu de commandes",
-    "placeholder": "Tapez une commande ou cherchez...",
-    "empty": "Aucune commande trouvée"
+    "placeholder": "Saisissez une commande ou une recherche...",
+    "empty": "Aucune commande correspondante",
+    "backToCommands": "Retour aux commandes"
   },
   "shortcuts": {
     "title": "Raccourcis clavier",
@@ -24,13 +29,25 @@
     "scope": {
       "global": "Partout",
       "record": "Sur une fiche",
-      "selection": "Avec lignes sélectionnées"
-    }
+      "selection": "Avec des lignes sélectionnées"
+    },
+    "openCommandMenu": "Ouvrir le menu de commandes",
+    "showHelp": "Afficher les raccourcis clavier",
+    "toggleSidebar": "Afficher ou masquer la barre latérale"
   },
   "commands": {
     "goTo": "Aller à {name}",
     "groupNavigate": "Navigation",
     "groupGeneral": "Général",
+    "themeLight": "Thème : clair",
+    "themeDark": "Thème : sombre",
+    "themeSystem": "Thème : suivre le système",
+    "shortcuts": "Raccourcis clavier",
     "signOut": "Se déconnecter"
+  },
+  "impersonation": {
+    "viewingAs": "Vous consultez Kasuwa en tant que {name}",
+    "minutesLeft": "{minutes, plural, one {# minute restante} other {# minutes restantes}}",
+    "stop": "Arrêter l'usurpation"
   }
 }
