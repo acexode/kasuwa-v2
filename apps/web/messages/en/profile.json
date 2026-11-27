@@ -1,0 +1,49 @@
+{
+  "title": "Profile",
+  "saved": "Profile saved",
+  "save": "Save changes",
+  "avatar": {
+    "title": "Profile picture",
+    "hint": "PNG, JPEG or WebP. It is cropped to a square.",
+    "upload": "Upload picture",
+    "remove": "Remove",
+    "type": "Use a PNG, JPEG or WebP image.",
+    "size": "That image is too detailed. Try a smaller one."
+  },
+  "name": {
+    "title": "Name",
+    "given": "Given names",
+    "givenHint": "One or more, separated by spaces.",
+    "family": "Family name",
+    "familyHint": "Optional. Leave empty if you do not use one.",
+    "display": "Display name",
+    "displayHint": "Shown to teammates across Kasuwa."
+  },
+  "email": {
+    "title": "Email",
+    "verified": "Verified",
+    "unverified": "Not verified",
+    "hint": "Your email is your sign-in. To change it, ask a workspace admin."
+  },
+  "password": {
+    "title": "Change password",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "mismatch": "The passwords do not match.",
+    "signOutOthers": "Sign out of my other devices",
+    "submit": "Change password",
+    "changed": "Password changed"
+  },
+  "links": {
+    "title": "More",
+    "security": "Two-factor, passkeys and sessions",
+    "securityHint": "protect your sign-in",
+    "apiKeys": "API keys",
+    "apiKeysHint": "personal access for integrations",
+    "accounts": "Connected accounts",
+    "accountsHint": "email and calendars",
+    "notifications": "Notifications",
+    "notificationsHint": "what reaches you and where"
+  }
+}

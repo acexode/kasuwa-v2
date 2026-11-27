@@ -4,7 +4,15 @@ import type { Money } from './contracts';
  * Formatting helpers. All are pure and take explicit options; components get the user's
  * preferences from `usePreferences()` (see lib/preferences.tsx) via `useFormat()`.
  */
-export type FormatOptions = { locale?: string; timeZone?: string };
+export type DateFormatPref = 'auto' | 'dmy' | 'mdy' | 'ymd';
+export type TimeFormatPref = 'auto' | '12h' | '24h';
+export type NumberFormatPref = 'auto' | 'comma-dot' | 'dot-comma' | 'space-comma' | 'apostrophe-dot';
+export type FormatOptions = { locale?: string; timeZone?: string; dateFormat?: DateFormatPref; timeFormat?: TimeFormatPref; numberFormat?: NumberFormatPref };
+
+/** Locale whose digit grouping and decimal mark implement each explicit number-format preference. */
+const NUMBER_LOCALES: Record<Exclude<NumberFormatPref, 'auto'>, string> = { 'comma-dot': 'en-US', 'dot-comma': 'de-DE', 'space-comma': 'fr-FR', 'apostrophe-dot': 'de-CH' };
+export const numLocale = (o: FormatOptions) => (o.numberFormat && o.numberFormat !== 'auto' ? NUMBER_LOCALES[o.numberFormat] : safeLocale(o.locale));
+const hour12 = (o: FormatOptions) => (o.timeFormat === '12h' ? true : o.timeFormat === '24h' ? false : undefined);
 
 const safeLocale = (l?: string) => {
   const loc = l ?? 'en';
@@ -16,7 +24,7 @@ const safeLocale = (l?: string) => {
 };
 
 export function formatNumber(n: number, o: FormatOptions & { maximumFractionDigits?: number; compact?: boolean } = {}) {
-  return new Intl.NumberFormat(safeLocale(o.locale), {
+  return new Intl.NumberFormat(numLocale(o), {
     maximumFractionDigits: o.maximumFractionDigits,
     notation: o.compact ? 'compact' : 'standard',
   }).format(n);
@@ -38,24 +46,45 @@ export const currencyDecimals = (code: string) => new Intl.NumberFormat('en', { 
 export function formatMoney(m: Money, o: FormatOptions = {}) {
   const decimals = currencyDecimals(m.currencyCode);
   // NumberFormat.format accepts decimal strings (ES2023 Intl.NumberFormat v3), keeping full precision.
-  return new Intl.NumberFormat(safeLocale(o.locale), { style: 'currency', currency: m.currencyCode, currencyDisplay: 'narrowSymbol' }).format(
+  return new Intl.NumberFormat(numLocale(o), { style: 'currency', currency: m.currencyCode, currencyDisplay: 'narrowSymbol' }).format(
     minorToDecimal(m.amountMinor, decimals) as unknown as number,
   );
 }
 
 /** Convenience for plain numbers in a currency (default NGN). */
 export function formatCurrency(amount: number, currency = 'NGN', o: FormatOptions = {}) {
-  return new Intl.NumberFormat(safeLocale(o.locale), { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(amount);
+  return new Intl.NumberFormat(numLocale(o), { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(amount);
 }
 
 const toDate = (d: Date | string | number) => (d instanceof Date ? d : new Date(d));
 
+const pad = (n: string) => n.padStart(2, '0');
+
 export function formatDate(d: Date | string | number, o: FormatOptions & { style?: 'short' | 'medium' | 'long' } = {}) {
-  return new Intl.DateTimeFormat(safeLocale(o.locale), { dateStyle: o.style ?? 'medium', timeZone: o.timeZone }).format(toDate(d));
+  const style = o.style ?? 'medium';
+  const loc = safeLocale(o.locale);
+  if (!o.dateFormat || o.dateFormat === 'auto') return new Intl.DateTimeFormat(loc, { dateStyle: style, timeZone: o.timeZone }).format(toDate(d));
+  // Explicit order: build from parts so month names still follow the UI language.
+  // Year-first is always numeric (ISO style); the other orders keep month names for medium and long.
+  const named = style !== 'short' && o.dateFormat !== 'ymd';
+  const parts = new Intl.DateTimeFormat(loc, { day: 'numeric', month: named ? (style === 'long' ? 'long' : 'short') : 'numeric', year: 'numeric', timeZone: o.timeZone }).formatToParts(toDate(d));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  const day = named ? get('day') : pad(get('day'));
+  const month = named ? get('month') : pad(get('month'));
+  const year = get('year');
+  if (o.dateFormat === 'ymd') return `${year}-${month}-${day}`;
+  if (o.dateFormat === 'mdy') return named ? `${month} ${day}, ${year}` : `${month}/${day}/${year}`;
+  return named ? `${day} ${month} ${year}` : `${day}/${month}/${year}`;
+}
+
+export function formatTime(d: Date | string | number, o: FormatOptions = {}) {
+  return new Intl.DateTimeFormat(safeLocale(o.locale), { timeStyle: 'short', hour12: hour12(o), timeZone: o.timeZone }).format(toDate(d));
 }
 
 export function formatDateTime(d: Date | string | number, o: FormatOptions & { style?: 'short' | 'medium' } = {}) {
-  return new Intl.DateTimeFormat(safeLocale(o.locale), { dateStyle: o.style ?? 'medium', timeStyle: 'short', timeZone: o.timeZone }).format(toDate(d));
+  const auto = (!o.dateFormat || o.dateFormat === 'auto') && (!o.timeFormat || o.timeFormat === 'auto');
+  if (auto) return new Intl.DateTimeFormat(safeLocale(o.locale), { dateStyle: o.style ?? 'medium', timeStyle: 'short', timeZone: o.timeZone }).format(toDate(d));
+  return `${formatDate(d, o)} ${formatTime(d, o)}`;
 }
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [

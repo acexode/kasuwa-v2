@@ -1,0 +1,25 @@
+{
+  "title": "App preferences",
+  "saved": "Preference saved",
+  "records": {
+    "title": "Records",
+    "openIn": "Open records in",
+    "openInHint": "Where a record opens when you click it in a list.",
+    "panel": "Side panel",
+    "page": "Full page"
+  },
+  "labs": {
+    "title": "Labs",
+    "hint": "Try early features. They can change or go away.",
+    "empty": "No early features are available right now."
+  },
+  "connect": {
+    "title": "Connections",
+    "accounts": "Connected accounts",
+    "accountsHint": "email and calendars",
+    "notifications": "Notifications",
+    "notificationsHint": "choose what reaches you",
+    "sendingDomains": "Sending domains",
+    "sendingDomainsHint": "send email from your own domain"
+  }
+}

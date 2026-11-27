@@ -1,5 +1,5 @@
-import { ProfileSecurityPage } from '@/features/settings/security/profile-security-page';
+import { ProfilePage } from '@/features/settings/profile/profile-page';
 
 export default function Page() {
-  return <ProfileSecurityPage />;
+  return <ProfilePage />;
 }

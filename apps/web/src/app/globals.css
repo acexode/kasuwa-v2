@@ -3,3 +3,6 @@
 @import '@kasuwa/ui/theme.css';
 /* The kit lives outside this app's directory: tell Tailwind to scan it for class names. */
 @source '../../../../packages/ui/src';
+
+/* Experience > density: compact scales every rem-based size by 10%. Set from the user preference (lib/preferences). */
+html[data-density="compact"] { font-size: 90%; }

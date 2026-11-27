@@ -50,6 +50,14 @@ export type RecordRow = { id: string; updatedAt?: string; createdAt?: string; [f
 // Auth: mirrors GET /auth/me (`{ data }`) as served by the API.
 export type AuthUser = {
   id: string; email: string; name?: string | null; locale?: string | null; timeZone?: string | null; emailVerifiedAt?: string | null;
+  avatarUrl?: string | null; preferences?: UserPreferenceValues;
+};
+/** Server-persisted experience preferences (`user.preferences`). Every key is optional; absent or 'auto' follows the locale or device. */
+export type UserPreferenceValues = {
+  theme?: 'light' | 'dark' | 'system'; density?: 'comfortable' | 'compact';
+  dateFormat?: 'auto' | 'dmy' | 'mdy' | 'ymd'; timeFormat?: 'auto' | '12h' | '24h';
+  numberFormat?: 'auto' | 'comma-dot' | 'dot-comma' | 'space-comma' | 'apostrophe-dot';
+  firstDayOfWeek?: 'auto' | '0' | '1' | '6'; currency?: string; openRecordsIn?: 'panel' | 'page'; labs?: Record<string, boolean>;
 };
 export type TenantSummary = {
   id: string; slug: string; name: string; region?: string; defaultLocale?: string; defaultCurrency?: string; defaultTimeZone?: string; status?: string;
@@ -57,7 +65,7 @@ export type TenantSummary = {
 /** Raw membership as the API nests it. */
 export type ApiMembership = { memberId: string; status: string; tenant: TenantSummary };
 /** Flattened for the UI: `slug`/`name` are lifted from `tenant`. */
-export type TenantMembership = { tenantId: string; memberId: string; slug: string; name: string; status?: string; role?: string | null };
+export type TenantMembership = { tenantId: string; memberId: string; slug: string; name: string; status?: string; role?: string | null; defaultLocale?: string; defaultCurrency?: string; defaultTimeZone?: string };
 export type MeResponse = { user: AuthUser; memberships: TenantMembership[] };
 export type ApiMeResponse = { user: AuthUser; memberships: ApiMembership[] };
 export type TokenResponse = { accessToken: string };
@@ -66,5 +74,5 @@ export type LoginChallenge = { challenge: { type: string; token: string } };
 
 export const flattenMe = (r: ApiMeResponse): MeResponse => ({
   user: r.user,
-  memberships: r.memberships.map((m) => ({ tenantId: m.tenant.id, memberId: m.memberId, slug: m.tenant.slug, name: m.tenant.name, status: m.status })),
+  memberships: r.memberships.map((m) => ({ tenantId: m.tenant.id, memberId: m.memberId, slug: m.tenant.slug, name: m.tenant.name, status: m.status, defaultLocale: m.tenant.defaultLocale, defaultCurrency: m.tenant.defaultCurrency, defaultTimeZone: m.tenant.defaultTimeZone })),
 });
