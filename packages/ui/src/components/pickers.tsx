@@ -1,3 +1,5 @@
+'use client';
+
 import * as RPopover from '@radix-ui/react-popover';
 import { Check, ChevronDown } from 'lucide-react';
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
