@@ -7,6 +7,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Banner, Button, Field, Input } from '@kasuwa/ui';
 import { ApiError } from '@/lib/api';
 import { homeFor, useAuth } from '@/lib/auth';
+import { PasskeyButton, SecondFactorStep, SsoDiscovery } from '@/features/settings/security/login-steps';
 
 function useSubmit(fn: () => Promise<void>) {
   const [busy, setBusy] = useState(false);
@@ -51,16 +52,32 @@ function useRedirectIfAuthed() {
 
 export function SignInForm() {
   const t = useTranslations('auth');
-  const { signIn } = useAuth();
+  const { signIn, completeSignIn } = useAuth();
   const router = useRouter();
   const next = useSearchParams().get('next');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [challenge, setChallenge] = useState<string | null>(null);
   useRedirectIfAuthed();
-  const { busy, submit, fieldErrors, general } = useSubmit(async () => {
-    const me = await signIn(email, password);
+  const finish = async () => {
+    const me = await completeSignIn();
     router.replace(homeFor(me, next));
+  };
+  const { busy, submit, fieldErrors, general } = useSubmit(async () => {
+    const r = await signIn(email, password);
+    if (r.status === 'challenge') return setChallenge(r.token);
+    router.replace(homeFor(r.me, next));
   });
+  if (challenge) {
+    return (
+      <>
+        <SecondFactorStep token={challenge} onDone={finish} />
+        <p className="mt-4 text-center text-base text-fg-muted">
+          <button type="button" onClick={() => { setChallenge(null); setPassword(''); }} className="text-primary hover:underline">{t('backToSignIn')}</button>
+        </p>
+      </>
+    );
+  }
   return (
     <FormShell
       title={t('signInTitle')}
@@ -69,13 +86,18 @@ export function SignInForm() {
     >
       <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
         <Field label={t('email')} error={fieldErrors.email}>
-          {(id) => <Input id={id} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!fieldErrors.email} />}
+          {(id) => <Input id={id} type="email" autoComplete="email webauthn" required value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!fieldErrors.email} />}
         </Field>
+        <SsoDiscovery email={email} />
         <Field label={t('password')} error={fieldErrors.password}>
           {(id) => <Input id={id} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!fieldErrors.password} />}
         </Field>
         <Button type="submit" variant="primary" size="lg" loading={busy}>{t('signIn')}</Button>
       </form>
+      <div className="mt-3 flex flex-col gap-2">
+        <p className="text-center text-sm text-fg-muted">{t('or')}</p>
+        <PasskeyButton email={email || undefined} onDone={finish} />
+      </div>
     </FormShell>
   );
 }
@@ -84,12 +106,13 @@ export function SignUpForm() {
   const t = useTranslations('auth');
   const { signUp } = useAuth();
   const router = useRouter();
+  const next = useSearchParams().get('next');
   const [v, setV] = useState({ name: '', email: '', password: '', workspaceName: '' });
   useRedirectIfAuthed();
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((s) => ({ ...s, [k]: e.target.value }));
   const { busy, submit, fieldErrors, general } = useSubmit(async () => {
     const me = await signUp({ ...v, workspaceName: v.workspaceName || undefined });
-    router.replace(homeFor(me));
+    router.replace(homeFor(me, next));
   });
   return (
     <FormShell

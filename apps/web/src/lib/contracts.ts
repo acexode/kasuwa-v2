@@ -1,5 +1,9 @@
-// TEMP: replace with @kasuwa/shared after wave-1 merge
-// Hand-mirrored from docs/ARCHITECTURE.md §6-7. Keep names identical to the shared package so the swap is an import change.
+// Web-facing contracts. Types that exist in @kasuwa/shared are re-exported from there; the rest are web-only response shapes.
+import type { FieldType, Filter, FilterOp, ProblemDetails as SharedProblem } from '@kasuwa/shared';
+
+export type { FieldType, Filter, FilterOp };
+/** Problem details as the client builds them: `type` is optional because network and parse failures have none. */
+export type ProblemDetails = Omit<SharedProblem, 'type'> & { type?: string };
 
 export type ListResponse<T> = {
   data: T[];
@@ -7,19 +11,6 @@ export type ListResponse<T> = {
   totalCount?: number;
 };
 export type ItemResponse<T> = { data: T };
-
-export type ProblemDetails = {
-  type?: string;
-  title: string;
-  status: number;
-  detail?: string;
-  errors?: { field: string; message: string }[];
-};
-
-export type FieldType =
-  | 'TEXT' | 'NUMBER' | 'NUMERIC' | 'BOOLEAN' | 'DATE' | 'DATE_TIME' | 'SELECT' | 'MULTI_SELECT' | 'RATING' | 'CURRENCY'
-  | 'ADDRESS' | 'EMAILS' | 'PHONES' | 'LINKS' | 'FULL_NAME' | 'ACTOR' | 'RICH_TEXT' | 'FILES' | 'ARRAY' | 'RAW_JSON'
-  | 'UUID' | 'RELATION' | 'MORPH_RELATION' | 'POSITION' | 'FORMULA';
 
 export type Money = { amountMinor: string; currencyCode: string };
 
@@ -56,15 +47,24 @@ export type ObjectMetadata = {
 
 export type RecordRow = { id: string; updatedAt?: string; createdAt?: string; [field: string]: unknown };
 
-export type FilterOp =
-  | 'eq' | 'neq' | 'gt' | 'gte' | 'lt' | 'lte' | 'in' | 'nin' | 'contains' | 'notContains' | 'startsWith'
-  | 'isEmpty' | 'isNotEmpty' | 'between' | 'relative';
-export type Filter =
-  | { and?: Filter[]; or?: Filter[]; not?: Filter }
-  | { [fieldPath: string]: { [op in FilterOp]?: unknown } };
-
-// Auth. The exact /auth/me shape is not pinned in ARCHITECTURE.md; this is the assumed contract (see S0-web report).
-export type AuthUser = { id: string; email: string; name?: string | null; locale?: string | null; timeZone?: string | null };
-export type TenantMembership = { tenantId: string; slug: string; name: string; role?: string | null };
+// Auth: mirrors GET /auth/me (`{ data }`) as served by the API.
+export type AuthUser = {
+  id: string; email: string; name?: string | null; locale?: string | null; timeZone?: string | null; emailVerifiedAt?: string | null;
+};
+export type TenantSummary = {
+  id: string; slug: string; name: string; region?: string; defaultLocale?: string; defaultCurrency?: string; defaultTimeZone?: string; status?: string;
+};
+/** Raw membership as the API nests it. */
+export type ApiMembership = { memberId: string; status: string; tenant: TenantSummary };
+/** Flattened for the UI: `slug`/`name` are lifted from `tenant`. */
+export type TenantMembership = { tenantId: string; memberId: string; slug: string; name: string; status?: string; role?: string | null };
 export type MeResponse = { user: AuthUser; memberships: TenantMembership[] };
+export type ApiMeResponse = { user: AuthUser; memberships: ApiMembership[] };
 export type TokenResponse = { accessToken: string };
+/** 202 body of POST /auth/login when a second factor is required. */
+export type LoginChallenge = { challenge: { type: string; token: string } };
+
+export const flattenMe = (r: ApiMeResponse): MeResponse => ({
+  user: r.user,
+  memberships: r.memberships.map((m) => ({ tenantId: m.tenant.id, memberId: m.memberId, slug: m.tenant.slug, name: m.tenant.name, status: m.status })),
+});

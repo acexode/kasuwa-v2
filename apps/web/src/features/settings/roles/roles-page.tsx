@@ -7,68 +7,14 @@ import { api } from '@/lib/api';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { notify } from '@/shell/notify';
 import { useAction, useData, type Role } from '../security/use-s1';
+import { FieldPermissionsEditor, type FieldPerm } from './field-permissions';
+import { RuleBuilder, type RuleObject } from './rule-builder';
 
-type ObjectMeta = { id: string; apiName: string; labelPlural: string; fields?: { id: string; apiName: string; label: string }[] };
+type ObjectMeta = RuleObject;
 type ObjPerm = { objectId: string; canRead: boolean | null; canCreate: boolean | null; canUpdate: boolean | null; canSoftDelete: boolean | null; canDestroy: boolean | null };
-type RoleDetail = Role & { objectPermissions: ObjPerm[] };
+type RoleDetail = Role & { objectPermissions: ObjPerm[]; fieldPermissions?: FieldPerm[] };
 type Node = { id: string; label: string; memberCount: number; children: Node[] };
 const ACTIONS = ['canRead', 'canCreate', 'canUpdate', 'canSoftDelete', 'canDestroy'] as const;
-
-// A rule row: field op value|ref. Rows are combined with AND or OR (one level; deeper trees are API-only for now).
-type Row = { field: string; op: string; kind: 'value' | 'ref'; value: string };
-const OPS = ['eq', 'neq', 'in', 'gt', 'lt', 'contains', 'isNull', 'isNotNull'];
-const REFS = ['currentMember.id', 'currentMember.userId', 'currentMember.teamIds', 'currentMember.programmeIds'];
-
-function toPredicate(rows: Row[], join: 'and' | 'or') {
-  const leaves = rows.filter((r) => r.field).map((r) => {
-    if (r.op === 'isNull' || r.op === 'isNotNull') return { field: r.field, op: r.op };
-    if (r.kind === 'ref') return { field: r.field, op: r.op, ref: r.value };
-    return { field: r.field, op: r.op, value: r.op === 'in' ? r.value.split(',').map((s) => s.trim()) : Number.isNaN(Number(r.value)) || r.value === '' ? r.value : Number(r.value) };
-  });
-  return leaves.length === 1 ? leaves[0] : { [join]: leaves };
-}
-
-function RuleBuilder({ role, objects }: { role: Role; objects: ObjectMeta[] }) {
-  const t = useTranslations('access');
-  const [objectId, setObjectId] = useState(objects[0]?.id ?? '');
-  const [rows, setRows] = useState<Row[]>([{ field: 'ownerId', op: 'eq', kind: 'ref', value: 'currentMember.id' }]);
-  const [join, setJoin] = useState<'and' | 'or'>('and');
-  const rules = useData<{ id: string; roleId: string; objectId: string }[]>('/access/rules');
-  const obj = objects.find((o) => o.id === objectId);
-  const fieldOptions = (obj?.fields ?? []).map((f) => ({ value: f.apiName, label: f.label }));
-  const save = useAction(() => api.put('/access/rules', { roleId: role.id, objectId, predicate: toPredicate(rows, join) }), () => notify.success(t('saved')));
-  const del = useAction((id: string) => api.delete(`/access/rules/${id}`));
-  const set = (i: number, patch: Partial<Row>) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
-  const mine = (rules.data ?? []).filter((r) => r.roleId === role.id);
-  return (
-    <div className="flex flex-col gap-3">
-      <p className="text-sm text-fg-muted">{t('roles.rulesHelp')}</p>
-      {mine.map((r) => (
-        <div key={r.id} className="flex items-center justify-between rounded-md bg-surface-sunken p-2 text-sm">
-          <span>{objects.find((o) => o.id === r.objectId)?.labelPlural ?? r.objectId}</span>
-          <Button size="sm" variant="ghost" onClick={() => del.mutate(r.id)}>{t('roles.removeRule')}</Button>
-        </div>
-      ))}
-      <Field label={t('roles.object')}>{(id) => <Select id={id} value={objectId} options={objects.map((o) => ({ value: o.id, label: o.labelPlural }))} onValueChange={setObjectId} />}</Field>
-      <Select value={join} options={[{ value: 'and', label: t('roles.matchAll') }, { value: 'or', label: t('roles.matchAny') }]} onValueChange={(v) => setJoin(v as 'and' | 'or')} />
-      {rows.map((r, i) => (
-        <div key={i} className="flex flex-wrap items-center gap-2">
-          <Select className="w-40" value={r.field} placeholder={t('roles.field')} options={fieldOptions} onValueChange={(v) => set(i, { field: v })} />
-          <Select className="w-32" value={r.op} options={OPS.map((o) => ({ value: o, label: t(`roles.ops.${o}`) }))} onValueChange={(v) => set(i, { op: v })} />
-          <Select className="w-32" value={r.kind} options={[{ value: 'value', label: t('roles.literal') }, { value: 'ref', label: t('roles.currentMember') }]} onValueChange={(v) => set(i, { kind: v as Row['kind'], value: v === 'ref' ? REFS[0]! : '' })} />
-          {r.kind === 'ref'
-            ? <Select className="w-48" value={r.value} options={REFS.map((x) => ({ value: x, label: x }))} onValueChange={(v) => set(i, { value: v })} />
-            : <Input className="w-48" value={r.value} onChange={(e) => set(i, { value: e.target.value })} />}
-          <Button size="sm" variant="ghost" onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))}>×</Button>
-        </div>
-      ))}
-      <div className="flex gap-2">
-        <Button variant="secondary" onClick={() => setRows((rs) => [...rs, { field: '', op: 'eq', kind: 'value', value: '' }])}>{t('roles.addCondition')}</Button>
-        <Button variant="primary" loading={save.isPending} onClick={() => save.mutate()} disabled={!objectId || rows.every((r) => !r.field)}>{t('roles.saveRule')}</Button>
-      </div>
-    </div>
-  );
-}
 
 function RoleEditor({ id, roles, objects, flagNames }: { id: string; roles: Role[]; objects: ObjectMeta[]; flagNames: string[] }) {
   const t = useTranslations('access');
@@ -81,6 +27,7 @@ function RoleEditor({ id, roles, objects, flagNames }: { id: string; roles: Role
     await api.patch(`/roles/${id}`, { label, description, canReadAll, canCreateAll, canUpdateAll, canSoftDeleteAll, canDestroyAll, canUpdateSettings, accessAllProgrammes, isDefault, parentRoleId });
     await api.put(`/roles/${id}/flags`, { flags: draft.flags });
     await api.put(`/roles/${id}/object-permissions`, draft.objectPermissions);
+    await api.put(`/roles/${id}/field-permissions`, draft.fieldPermissions ?? []);
   }, () => notify.success(t('saved')));
   if (!draft) return null;
   const editable = draft.isEditable;
@@ -137,6 +84,7 @@ function RoleEditor({ id, roles, objects, flagNames }: { id: string; roles: Role
               </tbody>
             </table>
           </div>) },
+        { value: 'fields', label: t('roles.fields'), content: <FieldPermissionsEditor objects={objects} value={draft.fieldPermissions ?? []} disabled={!editable} onChange={(fieldPermissions) => patch({ fieldPermissions })} /> },
         { value: 'rules', label: t('roles.rules'), content: <div className="pt-3"><RuleBuilder role={draft} objects={objects} /></div> },
       ]} />
       {editable && <div><Button variant="primary" loading={save.isPending} onClick={() => save.mutate()}>{t('save')}</Button></div>}
