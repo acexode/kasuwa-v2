@@ -75,6 +75,20 @@
           "why": "Inset ring on rail cards and the rail search field."
         },
         {
+          "token": "--k-rail-kbd-fg",
+          "light": "#8E98AB",
+          "dark": "#8E98AB",
+          "source": "relay",
+          "why": "The shortcut hint in the rail search field (app-shell 000)."
+        },
+        {
+          "token": "--k-rail-kbd-ring",
+          "light": "#2A3342",
+          "dark": "#2A3342",
+          "source": "relay",
+          "why": "Border of the rail search shortcut hint."
+        },
+        {
           "token": "--k-rail-scope-bg",
           "light": "#0F2A2A",
           "dark": "#0F2A2A",

@@ -20,6 +20,8 @@ RAW = {
     "rail-active-ring": ("#222B3A", "#222B3A"),
     "rail-card": ("#121823", "#121823"),
     "rail-card-ring": ("#1E2633", "#1E2633"),
+    "rail-kbd-fg": ("#8E98AB", "#8E98AB"),
+    "rail-kbd-ring": ("#2A3342", "#2A3342"),
     "rail-scope-bg": ("#0F2A2A", "#0F2A2A"),
     "rail-attention-bg": ("#2A2416", "#2A2416"),
     "rail-attention-fg": ("#E0B45C", "#E0B45C"),

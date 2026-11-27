@@ -41,6 +41,8 @@
   --color-rail-active-ring: var(--k-rail-active-ring);
   --color-rail-card: var(--k-rail-card);
   --color-rail-card-ring: var(--k-rail-card-ring);
+  --color-rail-kbd-fg: var(--k-rail-kbd-fg);
+  --color-rail-kbd-ring: var(--k-rail-kbd-ring);
   --color-rail-scope-bg: var(--k-rail-scope-bg);
   --color-rail-attention-bg: var(--k-rail-attention-bg);
   --color-rail-attention-fg: var(--k-rail-attention-fg);

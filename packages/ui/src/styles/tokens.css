@@ -40,6 +40,8 @@
   --k-rail-active-ring: #222B3A;
   --k-rail-card: #121823;
   --k-rail-card-ring: #1E2633;
+  --k-rail-kbd-fg: #8E98AB;
+  --k-rail-kbd-ring: #2A3342;
   --k-rail-scope-bg: #0F2A2A;
   --k-rail-attention-bg: #2A2416;
   --k-rail-attention-fg: #E0B45C;
@@ -192,6 +194,8 @@
   --k-rail-active-ring: #222B3A;
   --k-rail-card: #121823;
   --k-rail-card-ring: #1E2633;
+  --k-rail-kbd-fg: #8E98AB;
+  --k-rail-kbd-ring: #2A3342;
   --k-rail-scope-bg: #0F2A2A;
   --k-rail-attention-bg: #2A2416;
   --k-rail-attention-fg: #E0B45C;
@@ -345,6 +349,8 @@
     --k-rail-active-ring: #222B3A;
     --k-rail-card: #121823;
     --k-rail-card-ring: #1E2633;
+    --k-rail-kbd-fg: #8E98AB;
+    --k-rail-kbd-ring: #2A3342;
     --k-rail-scope-bg: #0F2A2A;
     --k-rail-attention-bg: #2A2416;
     --k-rail-attention-fg: #E0B45C;
@@ -498,6 +504,8 @@
   --k-rail-active-ring: #222B3A;
   --k-rail-card: #121823;
   --k-rail-card-ring: #1E2633;
+  --k-rail-kbd-fg: #8E98AB;
+  --k-rail-kbd-ring: #2A3342;
   --k-rail-scope-bg: #0F2A2A;
   --k-rail-attention-bg: #2A2416;
   --k-rail-attention-fg: #E0B45C;
