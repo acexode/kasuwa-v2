@@ -118,18 +118,20 @@ describe('throttling', () => {
     process.env.AUTH_THROTTLE_DISABLED = 'false';
     const app2 = await startApp();
     try {
-      const email = `throttle-${Date.now()}-${Math.floor(Math.random() * 1e6)}@x.dev`;
+      // A fresh email per attempt: S1's per-account progressive delay (1s, 2s, 4s, 5s…) would otherwise
+      // dominate this loop and push it past the test timeout. This half only checks that spread IPs never 5xx.
+      const freshEmail = () => `throttle-${Date.now()}-${Math.floor(Math.random() * 1e9)}@x.dev`;
       const statuses: number[] = [];
       for (let i = 0; i < 14; i++) {
-        const r = await request(app2.getHttpServer()).post('/api/v1/auth/login').set('X-Forwarded-For', `10.9.${rand(1).length}.${Math.floor(Math.random() * 250)}`).send({ email, password: 'nope-nope' });
+        const r = await request(app2.getHttpServer()).post('/api/v1/auth/login').set('X-Forwarded-For', `10.9.${rand(1).length}.${Math.floor(Math.random() * 250)}`).send({ email: freshEmail(), password: 'nope-nope' });
         statuses.push(r.status);
       }
       // each request used a different forwarded IP only if trust proxy honours it; both outcomes must never be 5xx
       expect(statuses.every((s) => s === 401 || s === 429), `statuses: ${statuses.join(',')}`).toBe(true);
-      // Fired concurrently: S1's progressive lockout delay would otherwise space sequential attempts out
-      // long enough for the token bucket (10/min) to refill under a loaded test run.
+      // Same IP, fresh emails, fired concurrently: a 429 here can only come from the per-IP token bucket
+      // (10/min), not from the per-account lockout.
       const same = (await Promise.all(Array.from({ length: 14 }, () =>
-        request(app2.getHttpServer()).post('/api/v1/auth/login').set('X-Forwarded-For', '10.77.7.7').send({ email, password: 'nope-nope' }),
+        request(app2.getHttpServer()).post('/api/v1/auth/login').set('X-Forwarded-For', '10.77.7.7').send({ email: freshEmail(), password: 'nope-nope' }),
       ))).map((r) => r.status);
       expect(same, `statuses: ${same.join(',')}`).toContain(429);
     } finally {
