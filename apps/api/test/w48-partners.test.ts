@@ -127,7 +127,7 @@ describe('deal registration', () => {
     expect(conv.body.data.status).toBe('CONVERTED');
     const opps = await pget(app, ua, '/portal/partner/opportunities');
     expect(opps.body.data.map((o: { name: string }) => o.name)).toEqual(['Convertible']);
-    expect(opps.body.meta.quotesAvailable).toBe(false); // PRICING_PORT unbound
+    expect(opps.body.meta.quotesAvailable).toBe(true); // PRICING_PORT is bound to the commerce module
     expect((await pget(app, ub, '/portal/partner/opportunities')).body.data).toEqual([]);
   });
 
@@ -260,6 +260,9 @@ describe('assets, referrals and unbound ports', () => {
   });
 
   it('referrals say "not available" while LEAD_PORT is unbound, and use it once bound', async () => {
+    const svc = app.get(PartnerPortalService) as unknown as { leadPort: unknown };
+    const real = svc.leadPort;
+    svc.leadPort = undefined; // simulate lead capture being unavailable
     expect((await ppost(app, ua, '/portal/partner/referrals', { companyName: 'Referral Ltd', email: 'r@ref.test' })).status).toBe(503);
     const calls: unknown[] = [];
     (app.get(PartnerPortalService) as unknown as { leadPort: unknown }).leadPort = { async captureLead(...a: unknown[]) { calls.push(a); return { leadId: uuidv7(), deduped: false }; } };
@@ -267,7 +270,7 @@ describe('assets, referrals and unbound ports', () => {
     expect(ok.status).toBe(201);
     expect(calls).toHaveLength(1);
     expect((calls[0] as unknown[])[2]).toMatchObject({ channel: 'partner_referral', partnerId: partnerA });
-    (app.get(PartnerPortalService) as unknown as { leadPort: unknown }).leadPort = undefined;
+    svc.leadPort = real;
   });
 
   it('the customer and client areas are closed to partner tokens and vice versa', async () => {

@@ -6,7 +6,9 @@ import { EINVOICE_PROVIDERS, LogEInvoiceProvider, NrsMbsProvider } from '../bill
 import { PaymentWebhookController, PaymentsController } from '../payments/payments.controller';
 import { PaymentsService } from '../payments/payments.service';
 import { FlutterwaveProvider, LogPaymentProvider, PAYMENT_HTTP, PAYMENT_PROVIDERS, PaystackProvider, fetchHttpClient } from '../payments/provider';
-import { BuiltInDocumentRenderer, DOCUMENT_PORT } from '../quotes/document-port';
+import { S4Module } from '../common/s4.module';
+import { DocumentsModule } from '../documents/documents.module';
+import { BuiltInDocumentRenderer, DOCUMENT_PORT, DocumentsBackedRenderer } from '../quotes/document-port';
 import { PublicQuotesController, QuotesController } from '../quotes/quotes.controller';
 import { QuotesService } from '../quotes/quotes.service';
 import { DataModelModule } from '../metadata-advanced/data-model.module';
@@ -25,16 +27,17 @@ import { PricingService } from './pricing.service';
  * W4-2: products, price books, quotes (with approval-gated discounts), orders, invoices, payments, subscriptions, e-invoicing.
  * One Nest module for the four folders (catalog, quotes, billing-docs, payments) because they share the line/total pipeline.
  *
- * Ports: provides PRICING_PORT; consumes DOCUMENT_PORT (W4-10) with a built-in fallback renderer.
- * Wave 5 rebinds DOCUMENT_PORT, and may enable `rawBody` on the Nest app so webhook signatures verify against the exact bytes.
+ * Ports: provides PRICING_PORT; DOCUMENT_PORT renders through the W4-10 document service (DocumentsBackedRenderer), with the
+ * built-in renderer as the fallback. Enabling `rawBody` on the Nest app would let webhook signatures verify against the exact bytes.
  */
 @Module({
-  imports: [DataModelModule, WorkflowsModule],
+  imports: [DataModelModule, WorkflowsModule, DocumentsModule, S4Module],
   controllers: [CatalogController, QuotesController, PublicQuotesController, BillingController, PaymentsController, PaymentWebhookController],
   providers: [
     CommerceSettingsService, PricingService, PricingPortService, CatalogHooksService, OpportunityLinesService, CommerceDocsService, QuotesService, BillingService, PaymentsService, CommerceWiringService,
     { provide: PRICING_PORT, useExisting: PricingPortService },
-    { provide: DOCUMENT_PORT, useClass: BuiltInDocumentRenderer },
+    BuiltInDocumentRenderer,
+    { provide: DOCUMENT_PORT, useClass: DocumentsBackedRenderer },
     { provide: PAYMENT_PROVIDERS, useFactory: () => [new PaystackProvider(), new FlutterwaveProvider(), new LogPaymentProvider()] },
     { provide: PAYMENT_HTTP, useValue: fetchHttpClient },
     { provide: EINVOICE_PROVIDERS, useFactory: () => [new LogEInvoiceProvider(), new NrsMbsProvider()] },

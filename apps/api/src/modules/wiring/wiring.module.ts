@@ -5,6 +5,12 @@ import { EmailModule } from '../messaging/s6.module';
 import { S4Module } from '../common/s4.module';
 import { EMAIL_CHANNEL } from '../notifications/notifications.service';
 import { ViewsModule } from '../views/views.module';
+import { OmnichannelModule } from '../channels/omnichannel.module';
+import { LeadsModule } from '../leads/leads.module';
+import { InsightsModule } from '../insights/insights.module';
+import { TerritoriesModule } from '../territories/territories.module';
+import { CommerceModule } from '../catalog/commerce.module';
+import { PORT_BINDINGS, PORT_TOKENS } from './port-bindings';
 import { AI_PORT, MAILER_PORT, NOTIFICATION_PORT } from '../workflows/run-engine.service';
 import { WorkflowsModule } from '../workflows/workflows.module';
 import { AgentViewsPort, AgentWorkflowPort, FilesResolver, NotificationEmailChannel, WorkflowAiPort, WorkflowMailerPort, WorkflowNotificationPort } from './ports';
@@ -19,7 +25,7 @@ import { ModuleSchedules } from './schedules';
  */
 @Global()
 @Module({
-  imports: [S4Module, EmailModule, WorkflowsModule, ViewsModule],
+  imports: [S4Module, EmailModule, WorkflowsModule, ViewsModule, OmnichannelModule, LeadsModule, InsightsModule, TerritoriesModule, CommerceModule],
   providers: [
     WorkflowMailerPort, WorkflowNotificationPort, WorkflowAiPort, NotificationEmailChannel, FilesResolver, AgentWorkflowPort, AgentViewsPort,
     { provide: MAILER_PORT, useExisting: WorkflowMailerPort },
@@ -30,7 +36,8 @@ import { ModuleSchedules } from './schedules';
     { provide: WORKFLOW_PORT, useExisting: AgentWorkflowPort },
     { provide: VIEWS_PORT, useExisting: AgentViewsPort },
     CrossModuleRegistrations, ModuleSchedules,
+    ...PORT_BINDINGS,
   ],
-  exports: [MAILER_PORT, NOTIFICATION_PORT, AI_PORT, EMAIL_CHANNEL, FILE_RESOLVER, WORKFLOW_PORT, VIEWS_PORT],
+  exports: [MAILER_PORT, NOTIFICATION_PORT, AI_PORT, EMAIL_CHANNEL, FILE_RESOLVER, WORKFLOW_PORT, VIEWS_PORT, ...PORT_TOKENS],
 })
 export class WiringModule {}

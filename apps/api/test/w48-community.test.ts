@@ -135,6 +135,9 @@ describe('forums', () => {
 
   it('escalates a topic to a ticket through SERVICE_PORTAL_PORT, or says it is not available', async () => {
     const t = (await topic(alice, memCat, 'Billing is broken for us')).body.data;
+    const svc = app.get(CommunityService) as unknown as { tickets: unknown };
+    const real = svc.tickets;
+    svc.tickets = undefined; // the real service desk is bound by default: simulate it being unavailable
     expect((await A.post(`/community/topics/${t.id}/escalate`)).status).toBe(503);
     const made: unknown[] = [];
     (app.get(CommunityService) as unknown as { tickets: unknown }).tickets = {
@@ -147,7 +150,7 @@ describe('forums', () => {
     expect((made[0] as [{ contactId: string }, { subject: string }])[1].subject).toBe('Billing is broken for us');
     expect((await A.post(`/community/topics/${t.id}/escalate`)).status).toBe(409);
     expect((await pget(app, alice, `/portal/community/topics/${t.id}`)).body.data.escalated).toBe(true);
-    (app.get(CommunityService) as unknown as { tickets: unknown }).tickets = undefined;
+    svc.tickets = real;
   });
 
   it('moderation needs COMMUNITY_MODERATE and staff objects stay inside their tenant', async () => {

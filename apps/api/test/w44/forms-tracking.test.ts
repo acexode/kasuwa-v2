@@ -34,7 +34,7 @@ afterAll(async () => {
 });
 
 const mkForm = async (slug: string, extra: Record<string, unknown> = {}, publish = true) => {
-  const r = await A.post('/records/marketingForm', { name: `Form ${slug}`, slug, fields: FIELDS, settings: { successMessage: 'Thanks, we will be in touch.' }, ...extra });
+  const r = await A.post('/records/marketingForm', { name: `Form ${slug}`, slug, fields: FIELDS, target: 'contact', settings: { successMessage: 'Thanks, we will be in touch.' }, ...extra });
   expect(r.status, JSON.stringify(r.body)).toBe(201);
   if (publish) expect((await A.post(`/forms/${r.body.data.id}/publish`)).status).toBe(201);
   return r.body.data.id as string;

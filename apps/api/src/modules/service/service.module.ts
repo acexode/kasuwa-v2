@@ -63,6 +63,6 @@ class ServiceMetadataBootstrap implements OnApplicationBootstrap {
     { provide: ANSWER_BOT_PORT, useExisting: AnswerBotService },
     { provide: SURVEY_SECRET, useFactory: () => process.env.CAMPAIGN_SECRET ?? process.env.ENCRYPTION_KEY ?? '' },
   ],
-  exports: [BUSINESS_HOURS_PORT, SERVICE_PORTAL_PORT, ANSWER_BOT_PORT, BusinessHoursService, TicketsService, KnowledgeService, SlaService],
+  exports: [BUSINESS_HOURS_PORT, SERVICE_PORTAL_PORT, ANSWER_BOT_PORT, BusinessHoursService, TicketsService, KnowledgeService, SlaService, SurveysService],
 })
 export class ServiceDeskModule {}

@@ -365,7 +365,7 @@ describe('invoicing details', () => {
     expect((await api(app, member.token, t.slug).post(`/invoices/${inv.id}/einvoice`)).status).toBe(403);
   });
 
-  it('renders an invoice PDF through the document port fallback', async () => {
+  it('renders an invoice PDF through the document port (the document service since W6-E)', async () => {
     const inv = (await A.post('/invoices', { lines: [{ description: 'PDF line', quantity: 2, unitPriceMinor: '12345' }] })).body.data;
     const res = await A.get(`/invoices/${inv.id}/pdf`).buffer(true).parse((r, cb) => {
       const chunks: Buffer[] = [];
@@ -374,9 +374,9 @@ describe('invoicing details', () => {
     });
     expect(res.status).toBe(200);
     const text = (res.body as Buffer).toString('latin1');
-    expect(text.startsWith('%PDF-1.4')).toBe(true);
-    expect(text).toContain('PDF line');
-    expect(text).toContain('NGN 246.90');
+    // The document service's engine compresses its streams, so only the envelope is checked here; its content is covered by w410.
+    expect(text.startsWith('%PDF-')).toBe(true);
+    expect((res.body as Buffer).length).toBeGreaterThan(500);
   });
 });
 
