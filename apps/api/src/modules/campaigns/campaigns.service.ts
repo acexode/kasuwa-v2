@@ -1,0 +1,319 @@
+import { randomUUID } from 'node:crypto';
+import { Inject, Injectable } from '@nestjs/common';
+import { sql } from 'drizzle-orm';
+import { DbService, row, rows, type Tx } from '../../core/db/db.service';
+import { systemContext, type RequestContext } from '../../core/request-context/request-context';
+import { normalizeEmail, isValidEmail } from '../mail-common/addresses';
+import { emitMailEvent } from '../mail-common/events';
+import { json } from '../mail-common/sql';
+import { MAILER, type Mailer } from '../messaging/mailer/mailer';
+import { renderMergeFields } from '../messaging/merge-fields';
+import { TrackingService } from '../messaging/tracking.service';
+import { signUnsubscribe } from './unsubscribe-token';
+
+export const CAMPAIGN_SECRET = Symbol('CAMPAIGN_SECRET');
+
+export type CampaignInput = {
+  name: string; subject: string; bodyHtml: string; fromEmail: string; fromName?: string; replyTo?: string;
+  listId?: string; topicId?: string; throttlePerMinute?: number;
+};
+
+export type CampaignStats = {
+  recipients: number; queued: number; sent: number; delivered: number; opened: number; clicked: number;
+  bounced: number; complained: number; unsubscribed: number; suppressed: number; failed: number;
+};
+
+type CampaignRow = {
+  id: string; tenant_id: string; name: string; subject: string; body_html: string; from_email: string; from_name: string | null; reply_to: string | null;
+  list_id: string | null; topic_id: string | null; status: 'draft' | 'scheduled' | 'sending' | 'sent' | 'cancelled'; scheduled_at: string | null; throttle_per_minute: number;
+};
+
+@Injectable()
+export class CampaignsService {
+  constructor(
+    private readonly db: DbService,
+    @Inject(MAILER) private readonly mailer: Mailer,
+    private readonly tracking: TrackingService,
+    @Inject(CAMPAIGN_SECRET) private readonly secret: string,
+    private readonly publicBaseUrl = process.env.PUBLIC_BASE_URL ?? 'http://localhost:4100',
+  ) {}
+
+  // Lists ------------------------------------------------------------------
+  createList(ctx: RequestContext, name: string): Promise<{ id: string; name: string }> {
+    return this.db.withTenantTx(ctx, async (tx) => (await row<{ id: string; name: string }>(tx, sql`insert into campaign_list (tenant_id, name) values (${ctx.tenantId}, ${name}) returning id, name`))!);
+  }
+
+  listLists(ctx: RequestContext): Promise<{ id: string; name: string; members: number }[]> {
+    return this.db.withTenantTx(ctx, (tx) =>
+      rows(tx, sql`select l.id, l.name, (select count(*)::int from campaign_list_member m where m.list_id = l.id) as members from campaign_list l where l.tenant_id = ${ctx.tenantId} order by l.created_at`),
+    );
+  }
+
+  /** Adds emails (deduped, validated); returns how many were new. */
+  async addMembers(ctx: RequestContext, listId: string, members: { email: string; mergeData?: Record<string, unknown>; personId?: string }[]): Promise<{ added: number; invalid: string[] }> {
+    const invalid: string[] = [];
+    let added = 0;
+    await this.db.withTenantTx(ctx, async (tx) => {
+      for (const m of members) {
+        const email = normalizeEmail(m.email);
+        if (!isValidEmail(email)) {
+          invalid.push(m.email);
+          continue;
+        }
+        const r = await tx.execute(sql`insert into campaign_list_member (tenant_id, list_id, email, person_id, merge_data) values (${ctx.tenantId}, ${listId}, ${email}, ${m.personId ?? null}, ${json(m.mergeData ?? {})}) on conflict do nothing`);
+        added += r.rowCount ?? 0;
+      }
+    });
+    return { added, invalid };
+  }
+
+  /** Audience from people (e.g. the result of a saved view): uses each person's primary email. */
+  async addPeople(ctx: RequestContext, listId: string, personIds: string[]): Promise<{ added: number; skippedNoEmail: number }> {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const people = await rows<{ id: string; email: string | null }>(tx, sql`select id, emails->>'primaryEmail' as email from person where tenant_id = ${ctx.tenantId} and deleted_at is null and id in (select jsonb_array_elements_text(${JSON.stringify(personIds)}::jsonb)::uuid)`);
+      let added = 0;
+      for (const p of people.filter((x) => x.email)) {
+        const r = await tx.execute(sql`insert into campaign_list_member (tenant_id, list_id, email, person_id) values (${ctx.tenantId}, ${listId}, ${normalizeEmail(p.email!)}, ${p.id}) on conflict do nothing`);
+        added += r.rowCount ?? 0;
+      }
+      return { added, skippedNoEmail: people.filter((x) => !x.email).length + (personIds.length - people.length) };
+    });
+  }
+
+  // Topics -----------------------------------------------------------------
+  createTopic(ctx: RequestContext, name: string, description?: string) {
+    return this.db.withTenantTx(ctx, async (tx) => (await row<{ id: string; name: string; description: string | null }>(tx, sql`insert into unsubscribe_topic (tenant_id, name, description) values (${ctx.tenantId}, ${name}, ${description ?? null}) returning id, name, description`))!);
+  }
+
+  listTopics(ctx: RequestContext) {
+    return this.db.withTenantTx(ctx, (tx) => rows<{ id: string; name: string; description: string | null }>(tx, sql`select id, name, description from unsubscribe_topic where tenant_id = ${ctx.tenantId} order by name`));
+  }
+
+  async deleteTopic(ctx: RequestContext, id: string): Promise<void> {
+    await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`delete from unsubscribe_topic where id = ${id} and tenant_id = ${ctx.tenantId}`));
+  }
+
+  // Campaigns --------------------------------------------------------------
+  create(ctx: RequestContext, i: CampaignInput): Promise<{ id: string }> {
+    return this.db.withTenantTx(ctx, async (tx) =>
+      (await row<{ id: string }>(tx, sql`insert into message_campaign (tenant_id, name, subject, body_html, from_email, from_name, reply_to, list_id, topic_id, throttle_per_minute)
+        values (${ctx.tenantId}, ${i.name}, ${i.subject}, ${i.bodyHtml}, ${normalizeEmail(i.fromEmail)}, ${i.fromName ?? null}, ${i.replyTo ?? null}, ${i.listId ?? null}, ${i.topicId ?? null}, ${i.throttlePerMinute ?? 600}) returning id`))!,
+    );
+  }
+
+  async update(ctx: RequestContext, id: string, i: Partial<CampaignInput>): Promise<void> {
+    await this.db.withTenantTx(ctx, (tx) =>
+      tx.execute(sql`update message_campaign set name = coalesce(${i.name ?? null}, name), subject = coalesce(${i.subject ?? null}, subject), body_html = coalesce(${i.bodyHtml ?? null}, body_html),
+        from_email = coalesce(${i.fromEmail ? normalizeEmail(i.fromEmail) : null}, from_email), from_name = coalesce(${i.fromName ?? null}, from_name), reply_to = coalesce(${i.replyTo ?? null}, reply_to),
+        list_id = coalesce(${i.listId ?? null}, list_id), topic_id = coalesce(${i.topicId ?? null}, topic_id), throttle_per_minute = coalesce(${i.throttlePerMinute ?? null}, throttle_per_minute), updated_at = now()
+        where id = ${id} and tenant_id = ${ctx.tenantId} and status = 'draft'`),
+    );
+  }
+
+  list(ctx: RequestContext) {
+    return this.db.withTenantTx(ctx, (tx) => rows(tx, sql`select id, name, subject, status, scheduled_at, sent_at, list_id, topic_id, created_at from message_campaign where tenant_id = ${ctx.tenantId} order by created_at desc`));
+  }
+
+  get(ctx: RequestContext, id: string) {
+    return this.db.withTenantTx(ctx, (tx) => row<CampaignRow>(tx, sql`select * from message_campaign where id = ${id} and tenant_id = ${ctx.tenantId}`));
+  }
+
+  /** Schedules (or starts immediately when `at` is omitted/past). Fails without a list or recipients. */
+  async schedule(ctx: RequestContext, id: string, at?: Date): Promise<{ status: string; recipients: number; suppressed: number }> {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const c = await row<CampaignRow>(tx, sql`select * from message_campaign where id = ${id} and tenant_id = ${ctx.tenantId} for update`);
+      if (!c) throw new Error('Campaign not found');
+      if (c.status !== 'draft') throw new Error(`Campaign is ${c.status}, only drafts can be scheduled`);
+      if (!c.list_id) throw new Error('Campaign has no audience list');
+      const mat = await this.materialize(tx, c);
+      if (mat.recipients === 0) throw new Error('The audience list has no members');
+      const now = !at || at.getTime() <= Date.now();
+      await tx.execute(sql`update message_campaign set status = ${now ? 'sending' : 'scheduled'}, scheduled_at = ${(at ?? new Date()).toISOString()}, updated_at = now() where id = ${id}`);
+      return { status: now ? 'sending' : 'scheduled', ...mat };
+    });
+  }
+
+  async cancel(ctx: RequestContext, id: string): Promise<void> {
+    await this.db.withTenantTx(ctx, async (tx) => {
+      await tx.execute(sql`update message_campaign set status = 'cancelled', updated_at = now() where id = ${id} and tenant_id = ${ctx.tenantId} and status in ('scheduled', 'sending')`);
+      await tx.execute(sql`delete from campaign_delivery where campaign_id = ${id} and status = 'queued' and tenant_id = ${ctx.tenantId}`);
+    });
+  }
+
+  /** Creates one delivery per list member; suppressed and topic-unsubscribed addresses are recorded as such, never sent. */
+  private async materialize(tx: Tx, c: CampaignRow): Promise<{ recipients: number; suppressed: number }> {
+    await tx.execute(
+      sql`insert into campaign_delivery (tenant_id, campaign_id, email, person_id, merge_data, status)
+          select m.tenant_id, ${c.id}, m.email, m.person_id, m.merge_data,
+            case when exists (select 1 from email_suppression s where s.tenant_id = m.tenant_id and s.email = m.email)
+                   or (${c.topic_id}::uuid is not null and exists (select 1 from topic_unsubscribe u where u.topic_id = ${c.topic_id} and u.email = m.email))
+                 then 'suppressed' else 'queued' end
+          from campaign_list_member m where m.list_id = ${c.list_id} on conflict (campaign_id, email) do nothing`,
+    );
+    const r = await row<{ total: number; suppressed: number }>(tx, sql`select count(*)::int total, count(*) filter (where status = 'suppressed')::int suppressed from campaign_delivery where campaign_id = ${c.id}`);
+    return { recipients: r!.total, suppressed: r!.suppressed };
+  }
+
+  async stats(ctx: RequestContext, id: string): Promise<CampaignStats> {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const r = await row<Record<keyof CampaignStats, number>>(
+        tx,
+        sql`select count(*)::int recipients,
+              count(*) filter (where status = 'queued')::int queued,
+              count(*) filter (where status in ('sent', 'delivered', 'bounced', 'complained'))::int sent,
+              count(*) filter (where status = 'delivered')::int delivered,
+              count(*) filter (where opened_at is not null)::int opened,
+              count(*) filter (where clicked_at is not null)::int clicked,
+              count(*) filter (where status = 'bounced')::int bounced,
+              count(*) filter (where status = 'complained')::int complained,
+              count(*) filter (where unsubscribed_at is not null)::int unsubscribed,
+              count(*) filter (where status = 'suppressed')::int suppressed,
+              count(*) filter (where status = 'failed')::int failed
+            from campaign_delivery where campaign_id = ${id} and tenant_id = ${ctx.tenantId}`,
+      );
+      return r!;
+    });
+  }
+
+  unsubscribeUrl(token: string): string {
+    return `${this.publicBaseUrl}/api/v1/public/unsubscribe/${token}`;
+  }
+
+  /**
+   * Throttled sending job (run every minute): promotes due scheduled campaigns, then sends up to
+   * `throttle_per_minute` queued deliveries per sending campaign. Safe to run concurrently (row locks).
+   */
+  async sendTick(tenantId: string): Promise<{ sent: number; failed: number; completed: number }> {
+    const ctx = systemContext(tenantId);
+    await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`update message_campaign set status = 'sending' where tenant_id = ${tenantId} and status = 'scheduled' and scheduled_at <= now()`));
+    const campaigns = await this.db.withTenantTx(ctx, (tx) => rows<CampaignRow>(tx, sql`select * from message_campaign where tenant_id = ${tenantId} and status = 'sending'`));
+    let sent = 0;
+    let failed = 0;
+    let completed = 0;
+    for (const c of campaigns) {
+      const batch = await this.db.withTenantTx(ctx, (tx) =>
+        rows<{ id: string; email: string; person_id: string | null; merge_data: Record<string, unknown> }>(
+          tx,
+          sql`select id, email, person_id, merge_data from campaign_delivery where campaign_id = ${c.id} and status = 'queued' order by email limit ${c.throttle_per_minute} for update skip locked`,
+        ),
+      );
+      for (const d of batch) (await this.sendOne(ctx, c, d)) ? sent++ : failed++;
+      const left = await this.db.withTenantTx(ctx, async (tx) => (await row<{ n: number }>(tx, sql`select count(*)::int n from campaign_delivery where campaign_id = ${c.id} and status = 'queued'`))!.n);
+      if (left === 0) {
+        completed++;
+        await this.db.withTenantTx(ctx, async (tx) => {
+          await tx.execute(sql`update message_campaign set status = 'sent', sent_at = now() where id = ${c.id}`);
+          await emitMailEvent(tx, tenantId, ctx.actor, 'campaign.sent', 'message_campaign', c.id, { name: c.name });
+        });
+      }
+    }
+    return { sent, failed, completed };
+  }
+
+  private async sendOne(ctx: RequestContext, c: CampaignRow, d: { id: string; email: string; person_id: string | null; merge_data: Record<string, unknown> }): Promise<boolean> {
+    try {
+      // A suppression added after scheduling still wins.
+      const blocked = await this.db.withTenantTx(ctx, async (tx) =>
+        !!(await row(tx, sql`select 1 from email_suppression where tenant_id = ${ctx.tenantId} and email = ${d.email}`)) ||
+        (c.topic_id ? !!(await row(tx, sql`select 1 from topic_unsubscribe where topic_id = ${c.topic_id} and email = ${d.email}`)) : false),
+      );
+      if (blocked) {
+        await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`update campaign_delivery set status = 'suppressed' where id = ${d.id}`));
+        return true;
+      }
+      const mergeCtx = await this.mergeContext(ctx, d);
+      const token = signUnsubscribe(this.secret, { t: ctx.tenantId, e: d.email, d: d.id, topic: c.topic_id });
+      const unsubUrl = this.unsubscribeUrl(token);
+      let html = renderMergeFields(c.body_html, { ...mergeCtx, unsubscribeUrl: unsubUrl }, { html: true });
+      if (!html.includes(unsubUrl)) html += `<p style="font-size:12px;color:#666"><a href="${unsubUrl}">Unsubscribe</a></p>`;
+      const out = await this.db.withTenantTx(ctx, (tx) => this.tracking.instrument(tx, { tenantId: ctx.tenantId, deliveryId: d.id }, html, { opens: true, clicks: true }));
+      const res = await this.mailer.send({
+        from: c.from_name ? { email: c.from_email, name: c.from_name } : c.from_email, to: d.email, replyTo: c.reply_to ?? undefined,
+        subject: renderMergeFields(c.subject, mergeCtx), html: out.html, messageId: `<${d.id}@campaigns.kasuwa>`,
+        headers: { 'List-Unsubscribe': `<${unsubUrl}>, <mailto:unsubscribe@${c.from_email.split('@')[1]}?subject=unsubscribe>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click', 'X-Kasuwa-Delivery': d.id, Precedence: 'bulk' },
+      });
+      await this.db.withTenantTx(ctx, async (tx) => {
+        await tx.execute(sql`update campaign_delivery set status = 'sent', sent_at = now(), provider_message_id = ${res.messageId}, error = null where id = ${d.id}`);
+        await tx.execute(sql`insert into delivery_ref (provider_message_id, tenant_id, delivery_id) values (${res.messageId}, ${ctx.tenantId}, ${d.id}) on conflict do nothing`);
+      });
+      return true;
+    } catch (e) {
+      await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`update campaign_delivery set status = 'failed', error = ${(e as Error).message.slice(0, 300)} where id = ${d.id}`));
+      return false;
+    }
+  }
+
+  private async mergeContext(ctx: RequestContext, d: { email: string; person_id: string | null; merge_data: Record<string, unknown> }): Promise<Record<string, unknown>> {
+    const base: Record<string, unknown> = { email: d.email, ...d.merge_data };
+    if (!d.person_id) return base;
+    const p = await this.db.withTenantTx(ctx, (tx) =>
+      row<{ name: unknown; job_title: string | null; city: string | null; company: string | null }>(
+        tx,
+        sql`select p.name, p.job_title, p.city, c.name as company from person p left join company c on c.id = p.company_id where p.id = ${d.person_id}`,
+      ),
+    );
+    return p ? { ...base, person: { name: p.name, jobTitle: p.job_title, city: p.city }, company: { name: p.company } } : base;
+  }
+
+  // Feedback (bounce / complaint / delivered) -------------------------------
+  /** Applies a normalised provider event. Permanent bounces and complaints suppress the address tenant-wide. */
+  async applyFeedback(ev: Feedback): Promise<boolean> {
+    const ref = await row<{ tenant_id: string; delivery_id: string }>(this.db.ownerDb, sql`select tenant_id, delivery_id from delivery_ref where provider_message_id = ${ev.providerMessageId} or delivery_id::text = ${ev.deliveryId ?? ''} limit 1`);
+    if (!ref) return false;
+    const ctx = systemContext(ref.tenant_id);
+    await this.db.withTenantTx(ctx, async (tx) => {
+      const d = await row<{ email: string }>(tx, sql`select email from campaign_delivery where id = ${ref.delivery_id}`);
+      if (!d) return;
+      if (ev.kind === 'delivered') {
+        await tx.execute(sql`update campaign_delivery set status = 'delivered' where id = ${ref.delivery_id} and status = 'sent'`);
+      } else if (ev.kind === 'bounce') {
+        await tx.execute(sql`update campaign_delivery set status = 'bounced' where id = ${ref.delivery_id}`);
+        if (ev.permanent !== false) await tx.execute(sql`insert into email_suppression (tenant_id, email, reason) values (${ref.tenant_id}, ${d.email}, 'bounce') on conflict do nothing`);
+      } else {
+        await tx.execute(sql`update campaign_delivery set status = 'complained' where id = ${ref.delivery_id}`);
+        await tx.execute(sql`insert into email_suppression (tenant_id, email, reason) values (${ref.tenant_id}, ${d.email}, 'complaint') on conflict do nothing`);
+      }
+      await tx.execute(sql`insert into email_event (tenant_id, kind, delivery_id, detail) values (${ref.tenant_id}, ${ev.kind}, ${ref.delivery_id}, ${json({ permanent: ev.permanent ?? null })})`);
+    });
+    return true;
+  }
+
+  async listSuppressions(ctx: RequestContext) {
+    return this.db.withTenantTx(ctx, (tx) => rows<{ email: string; reason: string; created_at: string }>(tx, sql`select email, reason, created_at from email_suppression where tenant_id = ${ctx.tenantId} order by created_at desc`));
+  }
+
+  async removeSuppression(ctx: RequestContext, email: string): Promise<void> {
+    await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`delete from email_suppression where tenant_id = ${ctx.tenantId} and email = ${normalizeEmail(email)} and reason in ('unsubscribe', 'manual')`));
+  }
+
+  newId(): string {
+    return randomUUID();
+  }
+}
+
+export type Feedback = { kind: 'delivered' | 'bounce' | 'complaint'; providerMessageId: string; deliveryId?: string; permanent?: boolean };
+
+/** SNS payloads from SES (Bounce / Complaint / Delivery notifications). */
+export function parseSesFeedback(body: unknown): Feedback[] {
+  const b = body as { Message?: string };
+  const m = (typeof b.Message === 'string' ? JSON.parse(b.Message) : body) as { notificationType?: string; eventType?: string; mail?: { messageId?: string; headers?: { name: string; value: string }[] }; bounce?: { bounceType?: string } };
+  const type = (m.notificationType ?? m.eventType ?? '').toLowerCase();
+  const id = m.mail?.messageId;
+  if (!id) return [];
+  const deliveryId = m.mail?.headers?.find((h) => h.name.toLowerCase() === 'x-kasuwa-delivery')?.value;
+  if (type === 'bounce') return [{ kind: 'bounce', providerMessageId: id, deliveryId, permanent: m.bounce?.bounceType === 'Permanent' }];
+  if (type === 'complaint') return [{ kind: 'complaint', providerMessageId: id, deliveryId }];
+  if (type === 'delivery') return [{ kind: 'delivered', providerMessageId: id, deliveryId }];
+  return [];
+}
+
+export function parseResendFeedback(body: unknown): Feedback[] {
+  const b = body as { type?: string; data?: { email_id?: string; bounce?: { type?: string } } };
+  const id = b.data?.email_id;
+  if (!id) return [];
+  if (b.type === 'email.bounced') return [{ kind: 'bounce', providerMessageId: id, permanent: b.data?.bounce?.type !== 'Transient' }];
+  if (b.type === 'email.complained') return [{ kind: 'complaint', providerMessageId: id }];
+  if (b.type === 'email.delivered') return [{ kind: 'delivered', providerMessageId: id }];
+  return [];
+}
+

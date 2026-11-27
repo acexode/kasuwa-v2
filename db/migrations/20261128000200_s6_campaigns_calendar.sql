@@ -190,3 +190,11 @@ create table booking (
 );
 create index booking_page_time_idx on booking (page_id, starts_at);
 select kasuwa_enable_tenant_rls('booking');
+
+-- Feedback webhooks identify a send by the provider message id and carry no tenant context.
+create table delivery_ref (
+  provider_message_id text primary key,
+  tenant_id uuid not null references tenant(id) on delete cascade,
+  delivery_id uuid not null references campaign_delivery(id) on delete cascade
+);
+select kasuwa_enable_tenant_rls('delivery_ref', false, 'programme_id', false);
