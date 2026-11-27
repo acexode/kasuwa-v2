@@ -1,12 +1,17 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import campaigns from '../../../messages/en/campaigns.json';
 import recordPage from '../../../messages/en/recordPage.json';
 import { server } from '@/test/msw';
 import { messages, renderApp } from '@/test/render';
 import { CampaignEditor, collectPersonIds, listFromView } from './campaign-editor';
+
+vi.mock('next/navigation', async () => {
+  const m = await import('@/test/navigation-mock');
+  return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => '/', useParams: () => ({ tenant: 'acme' }) };
+});
 
 const msgs = { ...messages, campaigns, recordPage };
 const noRefresh = http.post('/api/v1/auth/refresh', () => new HttpResponse(null, { status: 401 }));
@@ -60,8 +65,8 @@ describe('CampaignEditor', () => {
     await userEvent.type(screen.getByLabelText('From address'), 'hello@acme.ng');
     await userEvent.type(screen.getByLabelText('Subject'), 'Hi {{firstName|there}}');
     const body = await screen.findByRole('textbox', { name: 'Message' });
-    await userEvent.click(body);
-    await userEvent.keyboard('Big news');
+    // jsdom cannot drive ProseMirror with real typing; tiptap exposes its instance on the editable element.
+    act(() => void (body as unknown as { editor: { commands: { insertContent: (t: string) => void } } }).editor.commands.insertContent('Big news'));
     const send = screen.getByRole('button', { name: 'Create draft' });
     await waitFor(() => expect(send).toBeEnabled());
 

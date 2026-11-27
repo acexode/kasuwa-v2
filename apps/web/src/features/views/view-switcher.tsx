@@ -9,8 +9,7 @@ import { notify } from '@/shell/notify';
 import { useConfirm } from '@/shell/confirm';
 import { useViewMutations } from './data';
 import type { ViewDto, ViewType } from './model';
-// Swap for `@/features/settings/sharing-picker` once W3-B1 is merged (same name and props).
-import { ViewSharingDialog } from './sharing-dialog-stub';
+import { ViewSharingDialog } from '@/features/settings/sharing-picker';
 
 const ICONS = { TABLE: Table2, KANBAN: Kanban, CALENDAR: Calendar, LIST: List } as const;
 
@@ -114,7 +113,8 @@ export function ViewSwitcher({ object, objectId, views, currentId, fields, canSh
           objectId={objectId}
           viewId={sharing.id}
           value={sharing.sharedWith}
-          onChange={(sharedWith) => m.update.mutate({ id: sharing.id, visibility: 'SHARED', sharedWith }, { onError: (e) => notify.error(e), onSuccess: () => notify.success(t('sharing.saved')) })}
+          // The dialog saves itself (PATCH + cache refresh); nothing more to persist here.
+          onChange={() => undefined}
           onClose={() => setSharing(null)}
         />
       )}

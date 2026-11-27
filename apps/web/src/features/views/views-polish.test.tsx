@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import filter from '../../../messages/en/filter.json';
+import access from '../../../messages/en/access.json';
 import views from '../../../messages/en/views.json';
 import type { FieldMetadata, RecordRow } from '@/lib/contracts';
 import { server } from '@/test/msw';
@@ -25,7 +26,7 @@ beforeAll(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, value: 1200 });
 });
 
-const msgs = { ...messages, views, filter };
+const msgs = { ...messages, views, filter, access };
 const f = (apiName: string, type: FieldMetadata['type'], extra: Partial<FieldMetadata> = {}): FieldMetadata => ({
   id: `id-${apiName}`, objectId: 'o', apiName, label: apiName[0]!.toUpperCase() + apiName.slice(1), type, isSystem: false, isCustom: false, isNullable: true, isActive: true, position: 0, ...extra,
 });
@@ -154,13 +155,16 @@ describe('ViewSwitcher sharing', () => {
     let body: unknown;
     server.use(
       noRefresh,
+      http.get('/api/v1/roles', () => HttpResponse.json({ data: [{ id: 'sales', label: 'Sales' }] })),
+      http.get('/api/v1/teams', () => HttpResponse.json({ data: [] })),
+      http.get('/api/v1/programmes', () => HttpResponse.json({ data: [] })),
       http.patch('/api/v1/views/v', async ({ request }) => { body = await request.json(); return HttpResponse.json({ data: view }); }),
       http.get('/api/v1/views', () => HttpResponse.json({ data: [view], pageInfo: { endCursor: null, hasNextPage: false } })),
     );
     renderApp(<ViewSwitcher object="deal" objectId="o" views={[view]} currentId="v" fields={fields} canShare onSelect={vi.fn()} />, { msgs });
     await userEvent.click(screen.getByRole('button', { name: 'Options for view All' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: /Share with roles/ }));
-    await userEvent.type(await screen.findByLabelText('Roles'), 'sales');
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Sales' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(body).toEqual({ visibility: 'SHARED', sharedWith: { roles: ['sales'], teams: [], programmes: [] } }));
   });

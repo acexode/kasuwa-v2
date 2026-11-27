@@ -1,0 +1,30 @@
+{
+  "title": "Marketplace",
+  "search": "Rechercher des applications",
+  "loadError": "Impossible de charger le marketplace",
+  "featured": "À la une",
+  "all": "Toutes les applications",
+  "source": { "bundled": "Intégrée", "npm": "Communauté" },
+  "empty": { "title": "Aucune application trouvée", "description": "Essayez une autre recherche." },
+  "installed": "Installée",
+  "pricing": "Tarifs",
+  "contents": "Ce qu'elle ajoute",
+  "addsObjects": "Nouveaux objets",
+  "functions": "Fonctions",
+  "notInstallable": "Cette fiche provient de npm et n'a pas encore été importée. Importez-la depuis la page Développeur pour l'installer.",
+  "install": {
+    "action": "Installer",
+    "title": "Installer {name}",
+    "description": "Vérifiez ce que cette application pourra faire dans votre espace de travail.",
+    "permissions": "Autorisations",
+    "creates": "Ajouté à votre modèle de données",
+    "settings": "Paramètres",
+    "acceptBilling": "J'accepte le prix",
+    "accept": "J'ai examiné ces autorisations et je souhaite installer cette application",
+    "cancel": "Annuler",
+    "confirm": "Installer",
+    "installing": "Installation en cours",
+    "done": "Application installée",
+    "loadError": "Impossible de charger les détails de l'installation"
+  }
+}

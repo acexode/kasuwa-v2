@@ -1,0 +1,9 @@
+{
+  "navLabel": "Rapports", "breadcrumb": "Fil d'Ariane", "title": "Rapports", "newReport": "Nouveau rapport", "emptyList": "Aucun rapport pour le moment",
+  "emptyListHint": "Créez des rapports tabulaires, de synthèse ou matriciels et programmez leur envoi par e-mail.", "loadError": "Impossible de charger le rapport",
+  "name": "Nom", "typeLabel": "Type de rapport", "object": "Objet", "choose": "Choisir…", "none": "Aucun", "columns": "Colonnes", "columnsHint": "Noms de champs séparés par des virgules",
+  "rowGroup": "Regrouper les lignes par ({n})", "columnGroup": "Regrouper les colonnes par", "granularity": "Regroupement des dates", "aggregate": "Calculer", "aggregateField": "Sur le champ",
+  "run": "Exécuter le rapport", "save": "Enregistrer", "saved": "Rapport enregistré", "exportAs": "Exporter en {format}", "results": "Résultats", "rowsScanned": "{count} enregistrements analysés",
+  "truncated": "Les résultats reposent uniquement sur les premiers enregistrements", "truncatedHint": "Affinez le filtre pour tout inclure.", "group": "Groupe", "count": "Nombre", "total": "Total",
+  "type": { "TABULAR": "Tabulaire", "SUMMARY": "Synthèse", "MATRIX": "Matrice" }
+}
