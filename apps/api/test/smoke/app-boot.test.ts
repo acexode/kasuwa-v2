@@ -18,6 +18,7 @@ const PROBES: Record<string, string> = {
   DataModelModule: '/metadata/translations',
   ViewsModule: '/views?object=company',
   DashboardsModule: '/dashboards',
+  WorkspaceAdminModule: '/workspace/lab',
   ImportExportModule: '/import-templates?objectId={companyId}',
   S4Module: '/layouts',
   EmailModule: '/email-templates',
