@@ -197,7 +197,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
     onSetField: () => { setSetField(editableSet[0]?.apiName ?? null); setSetValue(null); setSetting(true); },
   });
 
-  useActionCommands('selection', recordActions.actions, selectedCount);
+  useActionCommands('selection', recordActions.actions, selectedCount, { object, ids: [...selection] });
   const singular = meta.data?.labelSingular ?? object;
   const canCreate = can(object, 'create') && !trash;
   const openForm = useCallback((defaults?: Record<string, unknown>) => { setCreating(false); openSidePanel('actions.create', { object, defaults }); }, [object]);

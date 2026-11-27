@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { availableActions, titleValue, type ActionInputs } from './action-model';
-import { buildCatalog, parseRoute, SETTINGS_PAGES, type CatalogInput } from './command-catalog';
+import { buildCatalog, parseRoute, type CatalogInput } from './command-catalog';
 import { flagFor } from './command-flags';
 import { buildOptionsItems } from './options-menu';
 import { pushRecent } from './recent';
@@ -97,6 +97,12 @@ describe('command catalog', () => {
     objects: [obj('person'), obj('company'), obj('taskTarget', { labelIdentifierField: null }), obj('legacy', { isActive: false })],
     dashboards: [{ id: 'd1', name: 'Sales' }],
     views: [{ id: 'v1', name: 'Open deals', object: 'deal' }],
+    settingsPages: [
+      { id: 'profile', label: 'Profile', href: 'settings/profile' },
+      { id: 'roles', label: 'Roles', href: 'settings/roles', flag: 'ROLES' },
+      { id: 'future', label: 'Future page', href: 'settings/future', flag: 'WORKSPACE' },
+      { id: 'secret', label: 'Hidden', href: 'settings/secret', hidden: true },
+    ],
     recent: [{ object: 'person', id: 'p1', label: 'Ada', objectLabel: 'PERSON' }],
     route: {},
     trashView: false,
@@ -127,7 +133,16 @@ describe('command catalog', () => {
     expect(cmds).toContain('actions.settings.profile');
     expect(cmds).not.toContain('actions.settings.roles');
     expect(cmds).not.toContain('actions.runWorkflow');
-    expect(SETTINGS_PAGES.filter((s) => !s.flag).map((s) => s.key)).toEqual(['profile', 'notifications']);
+  });
+
+  it('builds a settings command for every registered page, applying flags and hidden', () => {
+    const all = ids(buildCatalog(input())).filter((i) => i.startsWith('actions.settings.'));
+    expect(all).toEqual(['actions.settings.profile', 'actions.settings.roles', 'actions.settings.future']);
+    expect(ids(buildCatalog(input({ has: (f) => f === 'WORKSPACE' }))).filter((i) => i.startsWith('actions.settings.'))).toEqual(['actions.settings.profile', 'actions.settings.future']);
+    const cmd = buildCatalog(input()).find((c) => c.id === 'actions.settings.future')!;
+    const ctx = { tenant: 'acme', push: vi.fn(), close: vi.fn(), openSidePanel: vi.fn(), openPage: vi.fn() };
+    void cmd.run(ctx);
+    expect(ctx.push).toHaveBeenCalledWith('/acme/settings/future');
   });
 
   it('adds import, export and see-deleted when an object index is open', () => {

@@ -15,28 +15,9 @@ import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
 import { useCommands, type Command } from '@/shell/registry/commands';
 import { openSidePanel, useSidePanelStack } from '@/shell/registry/side-panels';
+import { useSettingsPages } from '@/features/settings/nav/registry';
 import { useAccess, type ObjectAccess } from './access';
 import { addRecent, useRecent, type RecentRecord } from './recent';
-
-/** Settings pages that have routes today. Pages added by the settings registry get their own entries from their features. */
-export const SETTINGS_PAGES: { path: string; key: string; flag?: string }[] = [
-  { path: 'settings/profile', key: 'profile' },
-  { path: 'settings/notifications', key: 'notifications' },
-  { path: 'settings/workspace', key: 'workspace', flag: 'WORKSPACE' },
-  { path: 'settings/members', key: 'members', flag: 'WORKSPACE_MEMBERS' },
-  { path: 'settings/teams', key: 'teams', flag: 'WORKSPACE_MEMBERS' },
-  { path: 'settings/roles', key: 'roles', flag: 'ROLES' },
-  { path: 'settings/security', key: 'security', flag: 'SECURITY' },
-  { path: 'settings/api-keys', key: 'apiKeys', flag: 'API_KEYS_AND_WEBHOOKS' },
-  { path: 'settings/developers/webhooks', key: 'webhooks', flag: 'API_KEYS_AND_WEBHOOKS' },
-  { path: 'settings/developers/functions', key: 'functions', flag: 'API_KEYS_AND_WEBHOOKS' },
-  { path: 'settings/navigation', key: 'navigation', flag: 'LAYOUTS' },
-  { path: 'settings/approvals', key: 'approvals', flag: 'WORKFLOWS' },
-  { path: 'settings/blueprint', key: 'blueprint', flag: 'WORKFLOWS' },
-  { path: 'settings/pipelines', key: 'pipelines', flag: 'SALES_ADMIN' },
-  { path: 'settings/lead-assignment', key: 'leadAssignment', flag: 'SALES_ADMIN' },
-  { path: 'settings/dispositions', key: 'dispositions', flag: 'DISPOSITION_EDIT' },
-];
 
 export type CatalogInput = {
   t: (key: string, values?: Record<string, unknown>) => string;
@@ -45,6 +26,8 @@ export type CatalogInput = {
   objects: ObjectMetadata[];
   dashboards: { id: string; name: string }[];
   views: { id: string; name: string; object: string }[];
+  /** Pages from the settings registry (labels resolved, hrefs tenant-relative); gated by `flag` here. */
+  settingsPages: { id: string; label: string; href: string; flag?: string; hidden?: boolean }[];
   recent: (RecentRecord & { objectLabel?: string })[];
   route: { object?: string; id?: string };
   trashView: boolean;
@@ -96,9 +79,9 @@ export function buildCatalog(i: CatalogInput): Command[] {
   for (const d of i.dashboards) out.push({ id: `actions.nav.dashboard.${d.id}`, label: t('goToDashboard', { name: d.name }), icon: BarChart3, keywords: ['dashboard'], scope: 'global', group: navGroup, run: go(`dashboards/${d.id}`) });
   for (const v of i.views) out.push({ id: `actions.nav.view.${v.id}`, label: t('goToView', { object: v.object, name: v.name }), icon: LayoutList, keywords: ['view'], scope: 'global', group: navGroup, run: go(`objects/${v.object}?view=${v.id}`) });
 
-  for (const s of SETTINGS_PAGES) {
-    if (s.flag && !i.has(s.flag)) continue;
-    out.push({ id: `actions.settings.${s.key}`, label: t('settingsPage', { name: t(`settingsPages.${s.key}`) }), icon: SettingsIcon, keywords: ['settings', 'preferences'], scope: 'global', group: t('groupSettings'), run: go(s.path) });
+  for (const s of i.settingsPages) {
+    if (s.hidden || (s.flag && !i.has(s.flag))) continue;
+    out.push({ id: `actions.settings.${s.id}`, label: t('settingsPage', { name: s.label }), icon: SettingsIcon, keywords: ['settings', 'preferences'], scope: 'global', group: t('groupSettings'), run: go(s.href) });
   }
 
   i.recent.forEach((r) =>
@@ -188,6 +171,7 @@ function useTrackRecent(object: string | undefined, id: string | undefined, obje
 /** Mounted once by the command menu: registers the commands that depend on metadata, permissions and the current route. */
 export function CommandCatalog() {
   const t = useTranslations('actions');
+  const tr = useTranslations();
   const pathname = usePathname() ?? '';
   const search = useSearchParams();
   const { has, can } = useAccess();
@@ -195,6 +179,11 @@ export function CommandCatalog() {
   const recent = useRecent();
   const route = useMemo(() => parseRoute(pathname), [pathname]);
   const tenant = getTenant();
+  const registered = useSettingsPages(tenant ?? '');
+  const settingsPages = useMemo(
+    () => registered.map((p) => ({ id: p.id, label: p.labelKey ? tr(p.labelKey as never) : (p.label ?? p.id), href: p.href(tenant ?? '').replace(`/${tenant}/`, ''), flag: p.flag, hidden: p.hidden })),
+    [registered, tr, tenant],
+  );
 
   const objects = useQuery({
     queryKey: qk(tenant, 'metadata', 'objects-list'),
@@ -229,6 +218,7 @@ export function CommandCatalog() {
       has,
       can,
       objects: objs,
+      settingsPages,
       dashboards: dashboards.data ?? [],
       views: (views.data ?? []).slice(0, 60).flatMap((v) => (byId.get(v.objectId) ? [{ id: v.id, name: v.name, object: byId.get(v.objectId)! }] : [])),
       recent: recent.map((r) => ({ ...r, objectLabel: objs.find((o) => o.apiName === r.object)?.labelSingular })),
@@ -237,7 +227,7 @@ export function CommandCatalog() {
       theme,
       setTheme,
     });
-  }, [t, has, can, objects.data, dashboards.data, views.data, recent, route, search, theme, setTheme]);
+  }, [t, has, can, settingsPages, objects.data, dashboards.data, views.data, recent, route, search, theme, setTheme]);
   useCommands(list);
   return null;
 }

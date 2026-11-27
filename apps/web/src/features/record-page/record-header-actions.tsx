@@ -37,7 +37,7 @@ export function RecordHeaderActions({ object, id, label }: { object: string; id:
     object, ids: [id], fields: meta.data?.fields ?? [], labelOf: () => label,
     onDone: () => router.push(`/${tenant}/objects/${object}`),
   });
-  useActionCommands('record', rec.actions, 1);
+  useActionCommands('record', rec.actions, 1, { object, ids: [id] });
   const items: MenuItem[] = [
     ...rec.menuItems,
     { type: 'separator' },
