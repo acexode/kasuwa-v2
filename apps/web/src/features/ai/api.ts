@@ -20,6 +20,9 @@ export type Agent = { id: string; name: string; prompt: string; modelTier: 'fast
 export type AgentRun = { id: string; status: string; trigger: unknown; output: unknown; error: string | null; created_at: string };
 export type McpServer = { id: string; name: string; url: string; isActive: boolean; authType: string; tools: Array<{ name: string; description: string }>; lastSyncedAt: string | null };
 
+/** Whether chat can answer: provider set up, credits left, and whether the caller can fix it. */
+export type AiStatus = { configured: boolean; isAdmin: boolean; creditsExhausted: boolean; credits: { balance: number; valueMinor: number; currency: string } | null };
+
 const unwrap = <T>(r: ItemResponse<T>) => r.data;
 
 export const aiKeys = {
@@ -31,9 +34,11 @@ export const aiKeys = {
   agents: ['ai', 'agents'] as const,
   runs: (id: string) => ['ai', 'runs', id] as const,
   servers: ['ai', 'mcp-servers'] as const,
+  status: ['ai', 'status'] as const,
 };
 
 export const useThreads = () => useQuery({ queryKey: aiKeys.threads, queryFn: async () => unwrap(await api.get<ItemResponse<Thread[]>>('/ai/threads')) });
+export const useAiStatus = () => useQuery({ queryKey: aiKeys.status, staleTime: 30_000, queryFn: async () => unwrap(await api.get<ItemResponse<AiStatus>>('/ai/status')) });
 export const useSkills = () => useQuery({ queryKey: aiKeys.skills, queryFn: async () => unwrap(await api.get<ItemResponse<Skill[]>>('/ai/skills')) });
 export const useModels = () => useQuery({ queryKey: aiKeys.models, queryFn: async () => unwrap(await api.get<ItemResponse<ModelInfo[]>>('/ai/models')) });
 export const useAiSettings = () => useQuery({ queryKey: aiKeys.settings, queryFn: async () => unwrap(await api.get<ItemResponse<AiSettings>>('/ai/settings')) });
