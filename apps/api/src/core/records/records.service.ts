@@ -14,6 +14,7 @@ import { READONLY_SYSTEM_FIELDS } from '../metadata/standard-objects';
 import { RecordWriteHookRegistry, type WriteOp } from './write-hooks';
 import { bindText, DefaultFormulaPort, FORMULA_PORT, kindOfExprType, type FormulaPort, type FormulaSet } from './formula-port';
 import { PermissionService } from '../permissions/permission.service';
+import { blindTerms, FieldEncryptionService, isEncryptedField } from '../crypto/field-encryption.service';
 import type { RequestContext } from '../request-context/request-context';
 import {
   buildSort, compileFilter, decodeCursor, emptyCheck, encodeCursor, keysetAfter, normaliseSort, orderBy, param, resolveField,
@@ -60,6 +61,8 @@ type Prepared = {
   position?: PositionInput;
   /** field api name -> new value (for unique checks and events) */
   values: Map<string, unknown>;
+  /** Encrypted fields written by this request (plaintext, or null when cleared): drives the blind index. */
+  encrypted?: Map<string, unknown>;
 };
 
 @Injectable()
@@ -70,6 +73,7 @@ export class RecordsService {
     private readonly outbox: OutboxService,
     private readonly hooks: RecordWriteHookRegistry,
     @Optional() @Inject(FORMULA_PORT) formulaPort?: FormulaPort,
+    @Optional() private readonly fieldCrypto?: FieldEncryptionService,
   ) {
     this.formulaPort = formulaPort ?? new DefaultFormulaPort();
   }
@@ -156,7 +160,117 @@ export class RecordsService {
 
   private async strip(ctx: RequestContext, tx: Tx, obj: ObjectMeta, rec: RecordData): Promise<RecordData> {
     const readable = await this.permissions.readableFields(ctx, obj.apiName, tx);
-    return this.permissions.stripUnreadable(readable, rec) as RecordData;
+    return this.reveal(ctx, tx, obj, this.permissions.stripUnreadable(readable, rec) as RecordData);
+  }
+
+  // ---- field-level encryption (inert unless a field has settings.encrypted) ----
+
+  private encryptedFields(obj: ObjectMeta): FieldMeta[] {
+    return this.fieldCrypto ? obj.fields.filter((f) => f.isActive && isEncryptedField(f)) : [];
+  }
+
+  /**
+   * Decrypts encrypted fields that survived the read-permission strip, so only actors with read access ever see
+   * plaintext. Emits one sensitive_field.viewed audit event per record that had a value decrypted.
+   */
+  private async reveal(ctx: RequestContext, tx: Tx, obj: ObjectMeta, rec: RecordData): Promise<RecordData> {
+    const enc = this.encryptedFields(obj);
+    if (!enc.length || !this.fieldCrypto) return rec;
+    const viewed: string[] = [];
+    for (const f of enc) {
+      const v = rec[f.apiName];
+      if (typeof v === 'string' && v.startsWith('kenc1.')) {
+        rec[f.apiName] = await this.fieldCrypto.decryptValue(tx, ctx.tenantId, obj.apiName, f.apiName, v);
+        viewed.push(f.apiName);
+      }
+    }
+    if (viewed.length) {
+      await this.outbox.emit(tx, ctx, { type: 'sensitive_field.viewed', object: obj.apiName, recordId: rec.id, payload: { fields: viewed } }, actorValue(ctx).name);
+    }
+    return rec;
+  }
+
+  /** Encrypts submitted values of encrypted fields in place (column or json bag) and remembers plaintext for the blind index. */
+  private async encryptPrepared(ctx: RequestContext, tx: Tx, obj: ObjectMeta, prepared: Prepared): Promise<void> {
+    const enc = this.encryptedFields(obj);
+    if (!enc.length || !this.fieldCrypto) return;
+    prepared.encrypted = new Map();
+    for (const f of enc) {
+      if (!prepared.values.has(f.apiName)) continue;
+      const plain = prepared.values.get(f.apiName);
+      prepared.encrypted.set(f.apiName, plain ?? null);
+      if (plain === null || plain === undefined) continue;
+      const ct = await this.fieldCrypto.encryptValue(tx, ctx.tenantId, obj.apiName, f.apiName, plain);
+      if (f.isCustom) prepared.json[f.apiName] = ct;
+      else prepared.columns.set(fieldColumn(f), param(ct, storageKind(f.type) === 'text' ? 'text' : 'json', f.apiName));
+    }
+  }
+
+  private async indexEncrypted(ctx: RequestContext, tx: Tx, obj: ObjectMeta, id: string, prepared: Prepared): Promise<void> {
+    if (!prepared.encrypted || !this.fieldCrypto) return;
+    for (const [apiName, plain] of prepared.encrypted) {
+      const f = obj.fields.find((x) => x.apiName === apiName)!;
+      await this.fieldCrypto.setIndex(tx, ctx.tenantId, obj.apiName, apiName, id, f.type, plain);
+    }
+  }
+
+  /**
+   * Equality filters on encrypted fields become "id in (...)" over the blind index; other operators are rejected
+   * (ciphertext cannot be ordered or pattern-matched). Returns the filter unchanged when no encrypted field is used.
+   */
+  private async rewriteEncryptedFilter(ctx: RequestContext, tx: Tx, obj: ObjectMeta, filter: Filter | undefined): Promise<Filter | undefined> {
+    const enc = this.encryptedFields(obj);
+    if (!filter || !enc.length || !this.fieldCrypto) return filter;
+    const byName = new Map(enc.map((f) => [f.apiName, f]));
+    const crypto = this.fieldCrypto;
+    const walk = async (flt: Filter): Promise<Filter> => {
+      const out: Record<string, unknown> = {};
+      const extra: Filter[] = [];
+      for (const [k, v] of Object.entries(flt as Record<string, unknown>)) {
+        if (k === 'and' || k === 'or') {
+          out[k] = await Promise.all((v as Filter[]).map(walk));
+          continue;
+        }
+        if (k === 'not') {
+          out[k] = await walk(v as Filter);
+          continue;
+        }
+        const f = byName.get(k.split('.')[0]!);
+        if (!f) {
+          out[k] = v;
+          continue;
+        }
+        for (const [op, val] of Object.entries((v ?? {}) as Record<string, unknown>)) {
+          if (op === 'isEmpty' || op === 'isNotEmpty') {
+            extra.push({ [k]: { [op]: val } } as Filter);
+            continue;
+          }
+          if (!['eq', 'neq', 'in', 'nin'].includes(op)) {
+            throw badRequest('Field "' + f.apiName + '" is encrypted; only equality filters are supported', [{ field: k, message: 'Encrypted field' }]);
+          }
+          const raw: unknown[] = op === 'in' || op === 'nin' ? (Array.isArray(val) ? val : []) : [val];
+          const probes = raw.flatMap((x) => this.probeTerms(f, x));
+          const ids = await crypto.lookup(tx, ctx.tenantId, obj.apiName, f.apiName, probes);
+          extra.push({ id: { [op === 'eq' || op === 'in' ? 'in' : 'nin']: ids } } as Filter);
+        }
+      }
+      if (!extra.length) return out as Filter;
+      return { and: [...(Object.keys(out).length ? [out as Filter] : []), ...extra] } as Filter;
+    };
+    return walk(filter);
+  }
+
+  private probeTerms(f: FieldMeta, x: unknown): string[] {
+    if (typeof x !== 'string') return [];
+    if (f.type === 'EMAILS') return blindTerms('EMAILS', { primaryEmail: x });
+    if (f.type === 'PHONES') return blindTerms('PHONES', { primaryPhoneNumber: x });
+    return blindTerms('TEXT', x);
+  }
+
+  private assertNotEncrypted(obj: ObjectMeta, paths: string[], what: string): void {
+    const enc = new Set(this.encryptedFields(obj).map((f) => f.apiName));
+    const hit = paths.map((p) => p.split('.')[0]!).find((p) => enc.has(p));
+    if (hit) throw badRequest('Cannot ' + what + ' encrypted field "' + hit + '"', [{ field: hit, message: 'Encrypted field' }]);
   }
 
   private async assertReadablePaths(ctx: RequestContext, tx: Tx, obj: ObjectMeta, paths: string[], fx?: FormulaSet): Promise<void> {
@@ -274,13 +388,14 @@ export class RecordsService {
       }
     }
     if (errors.length) throw badRequest('Record validation failed', errors);
+    await this.encryptPrepared(ctx, tx, obj, prepared);
     return prepared;
   }
 
   private async assertUnique(tx: Tx, obj: ObjectMeta, values: Map<string, unknown>, excludeId?: string): Promise<void> {
     const errors: FieldError[] = [];
     for (const f of obj.fields) {
-      if (!f.isUnique || !values.has(f.apiName)) continue;
+      if (!f.isUnique || !values.has(f.apiName) || isEncryptedField(f)) continue;
       const v = values.get(f.apiName);
       if (v === null || v === undefined) continue;
       const rf = resolveField(obj, f.apiName);
@@ -303,7 +418,8 @@ export class RecordsService {
     const sortInput = normaliseSort(q.sort);
     const specs = buildSort(obj, sortInput, fx);
     await this.assertReadablePaths(ctx, tx, obj, [...collectPaths(q.filter), ...specs.map((s) => s.rf.path)], fx);
-    const predicate = compileFilter(obj, q.filter, new Date(), fx);
+    this.assertNotEncrypted(obj, specs.map((s) => s.rf.path), 'sort by');
+    const predicate = compileFilter(obj, await this.rewriteEncryptedFilter(ctx, tx, obj, q.filter), new Date(), fx);
     const base = [...this.scope(obj, q.withDeleted === true), predicate];
 
     const sig = sortSignature(specs);
@@ -320,7 +436,7 @@ export class RecordsService {
     const last = page[page.length - 1];
     const endCursor = last ? encodeCursor(sig, specs.map((_, i) => (last[`__k${i}`] as string | null) ?? null)) : null;
     return {
-      data: page.map((r) => this.permissions.stripUnreadable(readable, this.toRecord(obj, r, fx)) as RecordData),
+      data: await Promise.all(page.map((r) => this.reveal(ctx, tx, obj, this.permissions.stripUnreadable(readable, this.toRecord(obj, r, fx)) as RecordData))),
       pageInfo: { endCursor, hasNextPage },
       totalCount: total?.n ?? 0,
     };
@@ -379,6 +495,7 @@ export class RecordsService {
       sql`insert into ${sql.identifier(obj.tableName)} as r (${sql.join(cols.map(([c]) => sql.identifier(c)), sql`, `)})
           values (${sql.join(cols.map(([, v]) => v), sql`, `)}) returning r.*`,
     );
+    await this.indexEncrypted(ctx, tx, obj, id, prepared);
     const rec = this.toRecord(obj, inserted!);
     await this.outbox.emit(tx, ctx, { type: 'record.created', object, recordId: id, payload: { record: rec, programmeId } }, actorValue(ctx).name);
     return this.strip(ctx, tx, obj, rec);
@@ -438,6 +555,7 @@ export class RecordsService {
       tx,
       sql`update ${sql.identifier(obj.tableName)} as r set ${sql.join(sets, sql`, `)} ${this.where([...this.scope(obj, false), sql`r.id = ${id}`])} returning r.*`,
     );
+    await this.indexEncrypted(ctx, tx, obj, id, prepared);
     const after = this.toRecord(obj, updated!);
     const changedFields = Object.keys(after).filter((k) => k !== 'updatedAt' && k !== 'updatedBy' && JSON.stringify(after[k]) !== JSON.stringify(before[k]));
     if (changedFields.length) {
@@ -491,6 +609,7 @@ export class RecordsService {
     const rec = this.toRecord(obj, cur);
     await this.hooks.run({ ctx, object, op: 'delete', id, before: rec, patch: {}, system: {}, tx });
     await tx.execute(sql`delete from ${sql.identifier(obj.tableName)} as r ${this.where([...this.scope(obj, true), sql`r.id = ${id}`])}`);
+    if (this.encryptedFields(obj).length) await this.fieldCrypto!.clearRecord(tx, ctx.tenantId, obj.apiName, id);
     await this.outbox.emit(tx, ctx, { type: 'record.destroyed', object, recordId: id, payload: { record: rec, programmeId: (rec.programmeId as string | null) ?? null } }, actorValue(ctx).name);
   }
 
@@ -508,6 +627,8 @@ export class RecordsService {
     await this.assertReadablePaths(ctx, tx, obj, [
       ...collectPaths(q.filter), ...groupBy.map((g) => g.field), ...aggregates.flatMap((a) => (a.field ? [a.field] : [])),
     ], fx);
+    this.assertNotEncrypted(obj, groupBy.map((g) => g.field), 'group by');
+    this.assertNotEncrypted(obj, aggregates.filter((a) => a.field && a.op !== 'count' && a.op !== 'countEmpty' && a.op !== 'countNotEmpty').map((a) => a.field!), 'aggregate');
 
     const groupSelects: SQL[] = [];
     const groupExprs: SQL[] = [];
@@ -569,7 +690,7 @@ export class RecordsService {
       aggSelects.push(sql`${sql.raw(a.op)}(${rf.expr})::text as ${sql.identifier(`a${i}`)}`);
     });
 
-    const predicate = compileFilter(obj, q.filter, new Date(), fx);
+    const predicate = compileFilter(obj, await this.rewriteEncryptedFilter(ctx, tx, obj, q.filter), new Date(), fx);
     const where = this.where([...this.scope(obj, q.withDeleted === true), predicate]);
     const result = await rows<Record<string, unknown>>(
       tx,

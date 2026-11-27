@@ -30,3 +30,5 @@ import './telephony/register';
 import './wallboards/register';
 import './documents/register';
 import './offline/register';
+import './compliance/register';
+import './privacy/register';

@@ -82,5 +82,9 @@
     "hint": "Traduisez cet objet, ses champs et les options de ses champs de sélection. Laissez une case vide pour conserver le texte d'origine.", "locale": "Langue", "saved": "Traductions enregistrées", "save": "Enregistrer les traductions",
     "objectHeading": "Objet", "fieldHeading": "Champ : {label}", "singular": "Libellé au singulier", "plural": "Libellé au pluriel", "optionOf": "Option : {label}", "translationOf": "Traduction de {text}",
     "locales": { "fr": "Français", "pcm": "Pidgin nigérian", "ha": "Haoussa", "yo": "Yoruba", "ig": "Igbo" }
-  }
+  },
+  "encrypted": "Chiffré",
+  "encryptedHint": "Stocke les valeurs en AES-256-GCM avec la clé de votre espace. Seule la recherche par valeur exacte fonctionne sur ce champ.",
+  "encryptedConfirm": "Modifier le chiffrement de {label} ?",
+  "encryptedConfirmBody": "Toutes les valeurs enregistrées de ce champ sont réécrites. Le tri, le regroupement et les recherches « contient » ne fonctionnent pas sur un champ chiffré."
 }

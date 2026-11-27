@@ -51,6 +51,10 @@ export const PermissionFlag = {
   // W4-10: e-signature and configuration sandboxes
   ESIGN_SEND: 'ESIGN_SEND',
   SANDBOX_MANAGE: 'SANDBOX_MANAGE',
+  // W4-9 compliance
+  COMPLIANCE_ADMIN: 'COMPLIANCE_ADMIN',
+  DSAR_MANAGE: 'DSAR_MANAGE',
+  LEGAL_HOLD_MANAGE: 'LEGAL_HOLD_MANAGE',
 } as const;
 
 export type PermissionFlagName = (typeof PermissionFlag)[keyof typeof PermissionFlag];
