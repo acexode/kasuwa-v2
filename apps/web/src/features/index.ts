@@ -9,3 +9,6 @@ import './objects/register';
 import './settings/ai/register';
 import './workflows/register';
 import './settings/apps/register';
+import './layouts/register';
+import './navigation/register';
+import './record-page/register';

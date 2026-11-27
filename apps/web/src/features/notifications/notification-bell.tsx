@@ -1,0 +1,77 @@
+'use client';
+
+import { Bell } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { Badge, Button, cn, EmptyState, IconButton, Popover } from '@kasuwa/ui';
+import { useFormat } from '@/lib/preferences';
+import { useMarkAllRead, useMarkRead, useNotifications, type AppNotification } from './use-notifications';
+
+/** Resolves a notification's app-relative link under the current workspace. */
+export const withTenant = (link: string | null, tenant: string | undefined): string | null =>
+  !link ? null : link.startsWith('/') && tenant && !link.startsWith(`/${tenant}/`) ? `/${tenant}${link}` : link;
+
+/** Topbar bell: unread badge and a panel with the latest notifications. */
+export function NotificationBell({ enabled = true }: { enabled?: boolean }) {
+  const t = useTranslations('recordPage.notifications');
+  const fmt = useFormat();
+  const router = useRouter();
+  const { tenant } = useParams<{ tenant: string }>();
+  const q = useNotifications(enabled);
+  const markRead = useMarkRead();
+  const markAll = useMarkAllRead();
+  const [open, setOpen] = useState(false);
+  const items = q.data?.data ?? [];
+  const unread = q.data?.unreadCount ?? 0;
+
+  const openItem = (n: AppNotification) => {
+    if (!n.readAt) markRead.mutate([n.id]);
+    const href = withTenant(n.link, tenant);
+    setOpen(false);
+    if (href) router.push(href);
+  };
+
+  return (
+    <Popover
+      open={open}
+      onOpenChange={setOpen}
+      align="end"
+      className="w-96 max-w-[calc(100vw-1rem)] p-0"
+      trigger={
+        <span className="relative inline-flex">
+          <IconButton size="sm" variant="ghost" label={unread ? t('bellUnread', { count: unread }) : t('bell')} icon={<Bell size={16} />} />
+          {unread > 0 && <Badge tone="danger" className="pointer-events-none absolute -right-1 -top-1">{unread > 99 ? '99+' : unread}</Badge>}
+        </span>
+      }
+    >
+      <div className="flex items-center justify-between border-b border-border px-3 py-2">
+        <strong className="text-sm">{t('title')}</strong>
+        <Button size="sm" variant="ghost" disabled={!unread} onClick={() => markAll.mutate()}>{t('markAllRead')}</Button>
+      </div>
+      <ul className="max-h-96 overflow-y-auto" aria-label={t('title')}>
+        {items.length === 0 && <li><EmptyState title={t('empty')} /></li>}
+        {items.map((n) => (
+          <li key={n.id}>
+            <button
+              type="button"
+              onClick={() => openItem(n)}
+              className={cn('flex w-full flex-col gap-0.5 border-b border-border px-3 py-2 text-left hover:bg-surface-active', !n.readAt && 'bg-primary-subtle')}
+            >
+              <span className="flex items-center gap-2 text-sm font-medium">
+                {!n.readAt && <span className="size-2 rounded-full bg-primary" aria-label={t('unread')} />}
+                {n.title}
+              </span>
+              {n.body && <span className="truncate text-sm text-fg-muted">{n.body}</span>}
+              <span className="text-xs text-fg-subtle">{fmt.relative(n.createdAt)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="border-t border-border px-3 py-2 text-right">
+        <Link href={`/${tenant}/settings/notifications`} className="text-sm text-primary-fg hover:underline" onClick={() => setOpen(false)}>{t('preferences')}</Link>
+      </div>
+    </Popover>
+  );
+}

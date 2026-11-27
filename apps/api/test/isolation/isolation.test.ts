@@ -72,6 +72,9 @@ describe('isolation: 2 tenants x 2 programmes', () => {
 
   it('every route is either public or guarded: unauthenticated requests never reach a handler', async () => {
     const PUBLIC = ['/api/v1/health', '/api/v1/auth/signup', '/api/v1/auth/login', '/api/v1/auth/refresh', '/api/v1/auth/logout', '/api/v1/docs', '/api/v1/openapi.json', '/api/v1/apps/marketplace', '/api/v1/apps/marketplace/featured', '/api/v1/apps/marketplace/{slug}'];
+    const PUBLIC = ['/api/v1/health', '/api/v1/auth/signup', '/api/v1/auth/login', '/api/v1/auth/refresh', '/api/v1/auth/logout', '/api/v1/docs', '/api/v1/openapi.json',
+      // S4: signed-token download (the HMAC token is the authorisation; <a href> cannot send headers)
+      '/api/v1/files/download/{token}'];
     const doc = (await request(app.getHttpServer()).get('/api/v1/openapi.json')).body as { paths: Record<string, Record<string, unknown>> };
     for (const [path, methods] of Object.entries(doc.paths)) {
       if (PUBLIC.includes(path)) continue;

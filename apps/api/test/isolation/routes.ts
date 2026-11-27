@@ -65,6 +65,17 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'list installed apps', method: 'get', path: () => '/apps/installed', list: true },
   { name: 'list app hooks', method: 'get', path: () => '/apps/hooks', list: true },
   { name: 'list app registrations', method: 'get', path: () => '/apps/registrations', list: true },
+  // ---- S4: activities, timeline, layouts, navigation, notifications (all member- or tenant-scoped lists)
+  { name: 'S4 notes of victim company', method: 'get', path: (fx) => `/notes?object=company&id=${fx.victim.companyId}`, list: true },
+  { name: 'S4 tasks of victim company', method: 'get', path: (fx) => `/tasks?object=company&id=${fx.victim.companyId}`, list: true },
+  { name: 'S4 comments of victim company', method: 'get', path: (fx) => `/comments?object=company&id=${fx.victim.companyId}`, list: true },
+  { name: 'S4 files of victim company', method: 'get', path: (fx) => `/files?object=company&id=${fx.victim.companyId}`, list: true },
+  { name: 'S4 timeline of victim company', method: 'get', path: (fx) => `/timeline?object=company&id=${fx.victim.companyId}`, list: true },
+  { name: 'S4 GET victim note', method: 'get', path: (fx) => `/notes/${fx.victim.noteId}` },
+  { name: 'S4 DELETE victim note', method: 'delete', path: (fx) => `/notes/${fx.victim.noteId}` },
+  { name: 'S4 list layouts', method: 'get', path: () => '/layouts', list: true, skip: ['otherProgramme'] },
+  { name: 'S4 navigation', method: 'get', path: () => '/navigation', list: true, skip: ['otherProgramme'] },
+  { name: 'S4 notifications', method: 'get', path: () => '/notifications', list: true, skip: ['otherProgramme'] },
   // ---- tenancy
   { name: 'list programmes', method: 'get', path: () => '/programmes', list: true, skip: [] },
   // ---- S7: AI, usage, audit, MCP (collections are tenant-scoped; the attacker must never see another tenant's rows)
