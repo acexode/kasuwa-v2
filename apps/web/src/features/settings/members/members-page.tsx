@@ -1,9 +1,13 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Badge, Button, Card, Dialog, DropdownMenu, Field, Input, Select, Switch } from '@kasuwa/ui';
-import { api } from '@/lib/api';
+import { api, getTenant } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { startImpersonation } from '@/lib/impersonation';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { useConfirm } from '@/shell/confirm';
 import { notify } from '@/shell/notify';
@@ -14,6 +18,14 @@ type Invitation = { id: string; email: string; roleId: string; status: string; e
 export function MembersPage() {
   const t = useTranslations('access');
   const confirm = useConfirm();
+  const qc = useQueryClient();
+  const router = useRouter();
+  const { state, refreshMe } = useAuth();
+  const myMemberId = state.status === 'authenticated' ? state.me.memberships.find((m) => m.slug === getTenant())?.memberId : undefined;
+  const [impTarget, setImpTarget] = useState<Member | null>(null);
+  const [impReason, setImpReason] = useState('');
+  const [impMinutes, setImpMinutes] = useState('30');
+  const [impBusy, setImpBusy] = useState(false);
   const members = useData<Member[]>('/members');
   const roles = useData<Role[]>('/roles');
   const invites = useData<Invitation[]>('/invitations');
@@ -59,6 +71,7 @@ export function MembersPage() {
                 m.status === 'active'
                   ? { label: t('members.deactivate'), onSelect: () => act.mutate({ id: m.id, op: 'deactivate' }) }
                   : { label: t('members.reactivate'), onSelect: () => act.mutate({ id: m.id, op: 'reactivate' }) },
+                ...(m.status === 'active' && m.id !== myMemberId ? [{ label: t('members.impersonate'), onSelect: () => { setImpReason(''); setImpTarget(m); } }] : []),
                 { label: t('members.reset2fa'), onSelect: () => act.mutate({ id: m.id, op: 'reset-2fa' }) },
                 { label: t('members.remove'), onSelect: async () => { if (await confirm({ title: t('members.removeConfirm', { name: m.name || m.email }), danger: true })) act.mutate({ id: m.id, op: 'remove' }); } },
               ]}
@@ -84,6 +97,23 @@ export function MembersPage() {
         <Switch label={t('members.publicLink')} checked={!!link} onCheckedChange={(v) => publicLink.mutate(v)} />
         {link && <Input readOnly value={link} onFocus={(e) => e.currentTarget.select()} />}
       </Card>
+
+      <Dialog open={!!impTarget} onOpenChange={(o) => { if (!o) setImpTarget(null); }} title={t('members.impersonateTitle', { name: impTarget?.name || impTarget?.email || '' })}
+        footer={<Button variant="primary" loading={impBusy} disabled={impReason.trim().length < 5} onClick={async () => {
+          if (!impTarget) return;
+          setImpBusy(true);
+          try {
+            await startImpersonation({ targetMemberId: impTarget.id, targetName: impTarget.name || impTarget.email, reason: impReason.trim(), minutes: Number(impMinutes) || 30 }, qc, refreshMe);
+            setImpTarget(null);
+            router.push(`/${getTenant() ?? ''}`);
+          } catch (e) { notify.error(e); } finally { setImpBusy(false); }
+        }}>{t('members.impersonateStart')}</Button>}>
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-fg-muted">{t('members.impersonateHelp')}</p>
+          <Field label={t('members.impersonateReason')}>{(id) => <Input id={id} value={impReason} onChange={(e) => setImpReason(e.target.value)} />}</Field>
+          <Field label={t('members.impersonateMinutes')}>{(id) => <Input id={id} type="number" min={1} max={60} value={impMinutes} onChange={(e) => setImpMinutes(e.target.value)} />}</Field>
+        </div>
+      </Dialog>
 
       <Dialog open={open} onOpenChange={setOpen} title={t('members.invite')}
         footer={<Button variant="primary" loading={invite.isPending} onClick={() => invite.mutate()} disabled={!email}>{t('members.sendInvite')}</Button>}>

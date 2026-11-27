@@ -1,0 +1,76 @@
+{
+  "title": "Email accounts",
+  "connectWith": "Connect with",
+  "imapTitle": "Connect with IMAP and SMTP",
+  "imapHost": "IMAP server",
+  "imapPort": "IMAP port",
+  "smtpHost": "SMTP server",
+  "smtpPort": "SMTP port",
+  "username": "Username",
+  "password": "Password",
+  "testConnection": "Test di connection",
+  "testOk": "Connection dey work. We see {count, plural, one {# folder} other {# folders}}.",
+  "testFailed": "Connection no work.",
+  "connect": "Connect",
+  "connected": "Account don connect",
+  "removed": "Account don comot",
+  "disconnect": "Disconnect",
+  "shared": "Shared",
+  "reconnect": "You need connect am again",
+  "synced": "Sync don finish",
+  "syncNow": "Sync now",
+  "stage": {
+    "pending": "E dey wait",
+    "list_fetch": "E dey list am",
+    "import": "E dey bring am come",
+    "idle": "Everything don update",
+    "failed": "E fail"
+  },
+  "visibility": "Who fit see dis emails",
+  "visibilityHint": "E apply to everybody for di workspace. You go always see your own mail.",
+  "vis": {
+    "metadata": "Only di details",
+    "subject": "Subject and di details",
+    "share_everything": "Everything"
+  },
+  "contactPolicy": "Make contacts from",
+  "policy": {
+    "sent_and_received": "Emails wey you send and wey you receive",
+    "sent": "Only emails wey you send",
+    "none": "No make contacts"
+  },
+  "folderPolicy": "Folders to sync",
+  "folders": {
+    "all": "All folders",
+    "selected": "Only di ones wey you pick"
+  },
+  "chooseFolders": "Pick folders",
+  "excludePersonal": "Skip personal email domains",
+  "excludeGroups": "Skip group addresses",
+  "excludeBulk": "Skip newsletters and bulk mail",
+  "writeback": "Send di read and archive state go back to di mailbox",
+  "syncEnabled": "Sync dey on",
+  "blocklist": "Block list",
+  "blockPlaceholder": "name@example.com or example.com",
+  "block": "Block am",
+  "blocked": "E don block. We don comot di emails wey match.",
+  "unblock": "Comot am",
+  "domains": {
+    "title": "Sending domains",
+    "domain": "Domain",
+    "add": "Add domain",
+    "added": "Domain don add. Put di DNS records for below.",
+    "verify": "Check am",
+    "remove": "Comot am",
+    "instructions": "Add dis records for your DNS provider, then press Check am.",
+    "type": "Type",
+    "host": "Host",
+    "value": "Value",
+    "copy": "Copy",
+    "status": {
+      "pending": "E dey wait",
+      "verified": "E don verify",
+      "failed": "E fail"
+    }
+  }
+}

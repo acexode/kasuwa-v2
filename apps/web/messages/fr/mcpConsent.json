@@ -1,0 +1,8 @@
+{
+  "title": "Autoriser {client} à utiliser Kasuwa ?",
+  "body": "Il pourra rechercher et modifier des fiches en votre nom, avec exactement vos autorisations. Vous pouvez révoquer cet accès à tout moment.",
+  "workspace": "Espace de travail",
+  "allow": "Autoriser",
+  "deny": "Refuser",
+  "signIn": "Connectez-vous d’abord à Kasuwa, puis rouvrez le lien de connexion."
+}

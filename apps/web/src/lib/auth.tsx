@@ -3,18 +3,23 @@
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, refreshAccessToken, setAccessToken, setOnAuthFailure, setTenant } from './api';
-import type { ItemResponse, MeResponse, TenantMembership, TokenResponse } from './contracts';
+import { flattenMe, type ApiMeResponse, type ItemResponse, type LoginChallenge, type MeResponse, type TenantMembership, type TokenResponse } from './contracts';
 
 type AuthState =
   | { status: 'loading'; me: null }
   | { status: 'anonymous'; me: null }
   | { status: 'authenticated'; me: MeResponse };
 
+export type SignInResult = { status: 'ok'; me: MeResponse } | { status: 'challenge'; token: string };
+
 export type SignUpInput = { name: string; email: string; password: string; workspaceName?: string };
 
 type AuthContextValue = {
   state: AuthState;
-  signIn: (email: string, password: string) => Promise<MeResponse>;
+  /** Resolves `challenge` when the account needs a second factor (render `SecondFactorStep`, then call `completeSignIn`). */
+  signIn: (email: string, password: string) => Promise<SignInResult>;
+  /** Call once an access token is stored by a second factor or passkey: loads the profile and marks the session signed in. */
+  completeSignIn: () => Promise<MeResponse>;
   signUp: (input: SignUpInput) => Promise<MeResponse>;
   signOut: () => Promise<void>;
   /** Create an additional workspace for the signed-in user (assumed `POST /tenants`). */
@@ -24,9 +29,15 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+type MeBody = ApiMeResponse | MeResponse;
+
+/** Accepts the API's nested memberships (`{ memberId, tenant }`) and the already-flat shape. */
+const normaliseMe = (m: MeBody): MeResponse =>
+  m.memberships.some((x) => 'tenant' in x) ? flattenMe(m as ApiMeResponse) : (m as MeResponse);
+
 async function loadMe(): Promise<MeResponse> {
-  const r = await api.get<ItemResponse<MeResponse> | MeResponse>('/auth/me');
-  return 'data' in r ? r.data : r;
+  const r = await api.get<ItemResponse<MeBody> | MeBody>('/auth/me');
+  return normaliseMe('data' in r ? r.data : r);
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -76,8 +87,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       refreshMe,
-      signIn: async (email, password) => afterToken(await api.post<TokenResponse>('/auth/login', { email, password })),
-      signUp: async (input) => afterToken(await api.post<TokenResponse>('/auth/signup', input)),
+      signIn: async (email, password) => {
+        const r = await api.post<TokenResponse | LoginChallenge>('/auth/login', { email, password });
+        if ('challenge' in r) return { status: 'challenge', token: r.challenge.token };
+        return { status: 'ok', me: await afterToken(r) };
+      },
+      completeSignIn: async () => {
+        const me = await loadMe();
+        setState({ status: 'authenticated', me });
+        return me;
+      },
+      signUp: async ({ name, email, password, workspaceName }) =>
+        afterToken(await api.post<TokenResponse>('/auth/signup', { name, email, password, tenant: { name: workspaceName?.trim() || name } })),
       signOut: async () => {
         try { await api.post('/auth/logout'); } catch { /* cookie may already be gone */ }
         setAccessToken(null);
@@ -86,9 +107,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         router.replace('/sign-in');
       },
       createWorkspace: async (input) => {
-        const r = await api.post<ItemResponse<TenantMembership>>('/tenants', input);
+        const r = await api.post<ItemResponse<{ id: string; slug: string }>>('/tenants', input);
         await refreshMe();
-        return r.data;
+        return { tenantId: r.data.id, memberId: '', slug: r.data.slug, name: input.name };
       },
     }),
     [state, afterToken, refreshMe, router],

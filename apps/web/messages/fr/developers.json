@@ -1,0 +1,48 @@
+{
+  "save": "Enregistrer",
+  "saved": "Enregistré",
+  "edit": "Modifier",
+  "delete": "Supprimer",
+  "deliveryStatus": {
+    "PENDING": "En attente",
+    "DELIVERED": "Livré",
+    "RETRYING": "Nouvelle tentative",
+    "DEAD": "Échec (file des échecs)"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "new": "Nouveau webhook",
+    "edit": "Modifier le webhook",
+    "empty": "Aucun webhook pour le moment",
+    "url": "URL du point de terminaison",
+    "patterns": "Événements",
+    "patternsHint": "Séparés par des virgules, jokers autorisés : record.*",
+    "active": "Actif",
+    "paused": "En pause",
+    "noDeliveries": "Aucune livraison pour le moment",
+    "attempts": "{n, plural, one {# tentative} other {# tentatives}}",
+    "replay": "Rejouer",
+    "replayed": "Rejeu mis en file",
+    "nextAttempt": "Prochaine tentative : {at}",
+    "secretTitle": "Secret de signature",
+    "secretHint": "Copiez-le maintenant, il ne sera plus affiché."
+  },
+  "functions": {
+    "new": "Nouvelle fonction",
+    "empty": "Aucune fonction pour le moment",
+    "pick": "Sélectionnez ou créez une fonction",
+    "name": "Nom",
+    "timeout": "Délai d'expiration (ms)",
+    "httpPath": "Chemin HTTP",
+    "cron": "Cron",
+    "eventPattern": "Événement",
+    "code": "Code",
+    "testInput": "Données de test (JSON)",
+    "test": "Lancer le test",
+    "testFailed": "Le test a échoué",
+    "logs": "Exécutions récentes",
+    "noLogs": "Aucune exécution pour le moment",
+    "ok": "OK",
+    "failed": "Échec"
+  }
+}

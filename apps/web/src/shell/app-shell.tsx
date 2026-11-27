@@ -12,9 +12,11 @@ import type { ListResponse, ObjectMetadata } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
 import { useTheme } from '@/lib/theme';
 import '@/features';
+import { useS4Shell } from '@/features/navigation/use-s4-shell';
 import { CommandMenu } from './command-menu';
 import { setHelpOpen, toggleCommandMenu } from './command-menu-state';
 import { HelpOverlay } from './help-overlay';
+import { ImpersonationBanner } from './impersonation-banner';
 import { MobileNav } from './mobile-nav';
 import { PageChromeProvider } from './page-chrome';
 import { useCommands, useCommandScope, type Command } from './registry/commands';
@@ -123,6 +125,7 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
   }, [state, member, router]);
 
   useObjectNav(tenant, member);
+  useS4Shell(member);
   useShellCommands(tenant);
   useCommandScope('global');
   useShortcut('mod+k', toggleCommandMenu, { description: t('shortcuts.openCommandMenu'), allowInInput: true });
@@ -148,6 +151,7 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
       <div className="flex h-dvh overflow-hidden bg-bg">
         <Sidebar tenant={tenant} collapsed={collapsed} onToggle={toggleCollapsed} />
         <div className="flex min-w-0 flex-1 flex-col">
+          <ImpersonationBanner />
           <Topbar />
           <main id="main" className="min-h-0 flex-1 overflow-auto pb-14 md:pb-0">{children}</main>
           <MobileNav tenant={tenant} />

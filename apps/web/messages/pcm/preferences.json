@@ -1,0 +1,16 @@
+{
+  "title": "How you want am",
+  "language": "Language",
+  "theme": "Colour mode",
+  "themes": {
+    "light": "Bright",
+    "dark": "Dark",
+    "system": "Follow your phone"
+  },
+  "timeZone": "Time zone",
+  "weekStart": "Di day wey week dey start",
+  "monday": "Monday",
+  "sunday": "Sunday",
+  "saturday": "Saturday",
+  "preview": "See how e go be"
+}
