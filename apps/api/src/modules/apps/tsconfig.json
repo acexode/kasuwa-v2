@@ -1,0 +1,11 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@kasuwa/shared/app-manifest": ["../../../../../packages/shared/src/app-manifest/index.ts"],
+      "@kasuwa/shared": ["../../../../../packages/shared/src/index.ts"],
+      "@kasuwa/sdk": ["../../../../../packages/sdk/src/index.ts"]
+    }
+  },
+  "include": ["./**/*.ts", "../../../test/**/*.ts"]
+}
