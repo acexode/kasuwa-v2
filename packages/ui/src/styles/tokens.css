@@ -33,6 +33,7 @@
   --k-accent-hover: #d09010;
   --k-accent-subtle: #fdf1d3;
   --k-accent-fg: #6b4700;
+  --k-fg-on-accent: #3a2600;
   --k-danger: #c4352a;
   --k-danger-subtle: #fce8e6;
   --k-warning: #b86e00;
@@ -77,6 +78,7 @@
   --k-accent-hover: #d09010;
   --k-accent-subtle: #fdf1d3;
   --k-accent-fg: #6b4700;
+  --k-fg-on-accent: #3a2600;
   --k-danger: #c4352a;
   --k-danger-subtle: #fce8e6;
   --k-warning: #b86e00;
@@ -122,6 +124,7 @@
   --k-accent-hover: #f5c85c;
   --k-accent-subtle: #3a2e10;
   --k-accent-fg: #f6d27a;
+  --k-fg-on-accent: #2a1d00;
   --k-danger: #ef6b60;
   --k-danger-subtle: #3d1b18;
   --k-warning: #e8a23a;
@@ -167,6 +170,7 @@
   --k-accent-hover: #f5c85c;
   --k-accent-subtle: #3a2e10;
   --k-accent-fg: #f6d27a;
+  --k-fg-on-accent: #2a1d00;
   --k-danger: #ef6b60;
   --k-danger-subtle: #3d1b18;
   --k-warning: #e8a23a;
