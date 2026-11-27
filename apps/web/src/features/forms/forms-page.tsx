@@ -9,7 +9,13 @@ import { api } from '@/lib/api';
 import { MarketingFrame } from '@/features/marketing/chrome';
 import { useMk, useMkAction, useRecords } from '@/features/marketing/hooks';
 
-type Form = { id: string; name: string; slug: string; status: string; target: string; fields: FormField[]; settings: { successMessage?: string; redirectUrl?: string; eventId?: string; captcha?: { provider: string } }; submitCount: number };
+type Audience = 'lead' | 'contact' | 'lead_and_contact';
+type Notice = { lawfulBasis: string; version?: string; text?: string };
+type Form = { id: string; name: string; slug: string; status: string; target: string; fields: FormField[]; settings: { successMessage?: string; redirectUrl?: string; eventId?: string; captcha?: { provider: string }; audience?: Audience; privacyNotice?: Notice }; submitCount: number };
+const AUDIENCES: Audience[] = ['lead', 'contact', 'lead_and_contact'];
+const BASES = ['CONSENT', 'CONTRACT', 'LEGAL_OBLIGATION', 'VITAL_INTERESTS', 'PUBLIC_TASK', 'LEGITIMATE_INTEREST'] as const;
+/** A form saved before audiences existed keeps what its target did: contact forms make contacts, the rest leads. */
+export const audienceOf = (f: Pick<Form, 'target' | 'settings'>): Audience => f.settings?.audience ?? (f.target === 'contact' ? 'contact' : 'lead');
 type Submission = { id: string; data: Record<string, unknown>; utm: Record<string, string>; createdAt: string };
 const MAPS = ['firstName', 'lastName', 'fullName', 'email', 'phone', 'company', 'jobTitle', 'city', 'custom'] as const;
 
@@ -69,17 +75,22 @@ export function FormsPage() {
   const [editing, setEditing] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
-  const [target, setTarget] = useState('lead');
+  const [audience, setAudience] = useState<Audience>('lead');
+  const [basis, setBasis] = useState('');
+  const [noticeVersion, setNoticeVersion] = useState('');
+  const [noticeText, setNoticeText] = useState('');
   const [fields, setFields] = useState<FormField[]>([]);
   const [message, setMessage] = useState('');
   const [redirect, setRedirect] = useState('');
   const [open, setOpen] = useState<string | null>(null);
-  const settings = { successMessage: message || undefined, redirectUrl: redirect || undefined };
-  const reset = () => { setEditing(null); setName(''); setSlug(''); setFields([]); setMessage(''); setRedirect(''); };
+  // The notice records why we may PROCESS the data; only a consent box can allow us to COMMUNICATE.
+  const settings = { successMessage: message || undefined, redirectUrl: redirect || undefined, audience, ...(basis ? { privacyNotice: { lawfulBasis: basis, version: noticeVersion || undefined, text: noticeText || undefined } } : {}) };
+  const target = audience === 'contact' ? 'contact' : 'lead';
+  const reset = () => { setEditing(null); setName(''); setSlug(''); setFields([]); setMessage(''); setRedirect(''); setAudience('lead'); setBasis(''); setNoticeVersion(''); setNoticeText(''); };
   const save = useMkAction(() => (editing ? api.patch(`/records/marketingForm/${editing}`, { name, slug, target, fields, settings }) : api.post('/records/marketingForm', { name, slug, target, fields, settings })), { success: t('saved'), onDone: reset });
   const publish = useMkAction((id: string) => api.post(`/forms/${id}/publish`), { success: t('published') });
   const addField = (type: FormField['type'], label: string, mapTo = 'custom') => setFields([...fields, { key: keyOf(label, fields.map((f) => f.key)), label, type, required: false, mapTo }]);
-  const load = (f: Form) => { setEditing(f.id); setName(f.name); setSlug(f.slug); setTarget(f.target); setFields(f.fields ?? []); setMessage(f.settings?.successMessage ?? ''); setRedirect(f.settings?.redirectUrl ?? ''); };
+  const load = (f: Form) => { setEditing(f.id); setName(f.name); setSlug(f.slug); setAudience(audienceOf(f)); setBasis(f.settings?.privacyNotice?.lawfulBasis ?? ''); setNoticeVersion(f.settings?.privacyNotice?.version ?? ''); setNoticeText(f.settings?.privacyNotice?.text ?? ''); setFields(f.fields ?? []); setMessage(f.settings?.successMessage ?? ''); setRedirect(f.settings?.redirectUrl ?? ''); };
 
   return (
     <MarketingFrame title={t('title')} section="forms">
@@ -89,7 +100,7 @@ export function FormsPage() {
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label={t('name')}>{(id) => <Input id={id} value={name} onChange={(e) => { setName(e.target.value); if (!editing) setSlug(slugify(e.target.value)); }} />}</Field>
           <Field label={t('slug')}>{(id) => <Input id={id} value={slug} onChange={(e) => setSlug(e.target.value)} />}</Field>
-          <Field label={t('creates')}>{(id) => <Select id={id} value={target} onValueChange={setTarget} options={[{ value: 'lead', label: t('lead') }, { value: 'contact', label: t('contact') }]} />}</Field>
+          <Field label={t('audience')} hint={t(`audienceHint.${audience}`)}>{(id) => <Select id={id} value={audience} onValueChange={(v) => setAudience(v as Audience)} options={AUDIENCES.map((a) => ({ value: a, label: t(`audiences.${a}`) }))} />}</Field>
         </div>
         {fields.map((f, i) => <FieldRow key={f.key} f={f} onChange={(x) => setFields(fields.map((y, j) => (j === i ? x : y)))} onRemove={() => setFields(fields.filter((_, j) => j !== i))} />)}
         <div className="flex flex-wrap gap-2">
@@ -101,6 +112,15 @@ export function FormsPage() {
           <Button size="sm" onClick={() => addField('text', t('presets.custom'))}>{t('presets.custom')}</Button>
         </div>
         <p className="text-xs text-fg-muted">{t('utmNote')}</p>
+        <div className="flex flex-col gap-2 rounded border border-border p-2">
+          <p className="text-sm font-medium">{t('notice')}</p>
+          <p className="text-xs text-fg-muted">{t('noticeHint')}</p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Field label={t('processingBasis')}>{(id) => <Select id={id} value={basis || 'none'} onValueChange={(v) => setBasis(v === 'none' ? '' : v)} options={[{ value: 'none', label: t('noNotice') }, ...BASES.map((b) => ({ value: b, label: t(`basis.${b}`) }))]} />}</Field>
+            <Field label={t('noticeVersion')}>{(id) => <Input id={id} value={noticeVersion} disabled={!basis} onChange={(e) => setNoticeVersion(e.target.value)} />}</Field>
+            <Field label={t('noticeText')}>{(id) => <Input id={id} value={noticeText} disabled={!basis} onChange={(e) => setNoticeText(e.target.value)} />}</Field>
+          </div>
+        </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={t('successMessage')}>{(id) => <Input id={id} value={message} onChange={(e) => setMessage(e.target.value)} />}</Field>
           <Field label={t('redirectUrl')}>{(id) => <Input id={id} type="url" value={redirect} onChange={(e) => setRedirect(e.target.value)} />}</Field>

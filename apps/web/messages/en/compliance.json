@@ -66,5 +66,12 @@
     "channel_disabled": "The person switched this channel off.", "dnd": "The number is on a do-not-disturb list.", "suppressed": "The email address is suppressed.",
     "quiet_hours": "It is outside contact hours.", "no_address": "There is no usable phone number or email.", "person_not_found": "This person no longer exists.", "allowed": "Allowed"
   },
-  "preferences": "Channel preferences", "ledger": "Consent ledger"
+  "preferences": "Channel preferences", "ledger": "Consent ledger",
+  "communicateTitle": "Permission to communicate",
+  "processingTitle": "Lawful basis for processing",
+  "noProcessing": "No processing basis recorded yet.",
+  "processingHint": "Why the data may be processed. It does not allow marketing: that needs consent per channel and purpose.",
+  "lawfulBasis": {"CONSENT":"Consent","CONTRACT":"Contract","LEGAL_OBLIGATION":"Legal obligation","VITAL_INTERESTS":"Vital interests","PUBLIC_TASK":"Public task","LEGITIMATE_INTEREST":"Legitimate interest"},
+  "noticeVersion": "notice {version}",
+  "subject": {"person":"on the contact","lead":"on a lead","contact_point":"on the address"}
 }

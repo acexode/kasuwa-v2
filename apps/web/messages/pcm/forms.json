@@ -59,5 +59,15 @@
   "preview": "Preview",
   "pageSaved": "Page don save",
   "pageUpdated": "Page don update",
-  "views": "{count, plural, one {# view} other {# views}}"
+  "views": "{count, plural, one {# view} other {# views}}",
+  "audience": "Submissions go create",
+  "audiences": {"lead":"One lead","contact":"One contact","lead_and_contact":"One lead and one contact"},
+  "audienceHint": {"lead":"Every submission go pass lead matching. Dem go link contact only if e don dey already.","contact":"Every submission go match or create one contact. Dem no go create lead.","lead_and_contact":"E go match or create the contact with email or phone, and e go still create lead after e check for double."},
+  "notice": "Privacy notice",
+  "noticeHint": "E dey show with the form. E dey record why you fit use these details. Na only consent box wey the visitor tick go allow you send marketing.",
+  "processingBasis": "Reason to use the data",
+  "noNotice": "No notice dey",
+  "noticeVersion": "Notice version",
+  "noticeText": "Wetin notice talk",
+  "basis": {"CONSENT":"Consent","CONTRACT":"Contract","LEGAL_OBLIGATION":"Law dey require am","VITAL_INTERESTS":"To save life","PUBLIC_TASK":"Public work","LEGITIMATE_INTEREST":"Good business reason"}
 }

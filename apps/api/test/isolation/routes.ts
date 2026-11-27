@@ -259,6 +259,12 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'W49 grant consent for victim person', method: 'post', path: (fx) => `/consent/people/${fx.victim.personId}/grant`, body: () => ({ purpose: 'marketing', channel: 'EMAIL' }) },
   { name: 'W49 withdraw consent for victim person', method: 'post', path: (fx) => `/consent/people/${fx.victim.personId}/withdraw`, body: () => ({ purpose: 'marketing', channel: 'EMAIL' }) },
   { name: 'W49 canContact victim person', method: 'post', path: () => '/consent/check', body: (fx) => ({ personId: fx.victim.personId, channel: 'EMAIL', purpose: 'service' }) },
+  // ---- W7-C: consent on leads and contact points, processing basis
+  { name: 'W7C consent of unknown lead', method: 'get', path: () => '/consent/leads/00000000-0000-4000-8000-000000000001' },
+  { name: 'W7C grant consent on unknown lead', method: 'post', path: () => '/consent/leads/00000000-0000-4000-8000-000000000001/grant', body: () => ({ purpose: 'marketing', channel: 'EMAIL' }) },
+  { name: 'W7C processing basis on unknown lead', method: 'post', path: () => '/consent/leads/00000000-0000-4000-8000-000000000001/processing', body: () => ({ lawfulBasis: 'CONSENT' }) },
+  { name: 'W7C processing basis on victim person', method: 'post', path: (fx) => `/consent/people/${fx.victim.personId}/processing`, body: () => ({ lawfulBasis: 'CONTRACT' }) },
+  { name: 'W7C consent rows on a contact point', method: 'get', path: () => '/consent/contact-points?address=victim%40example.com', list: true },
   { name: 'W49 list DND', method: 'get', path: () => '/consent/dnd', list: true, skip: ['otherProgramme'] },
   { name: 'W49 consent settings', method: 'get', path: () => '/consent/settings', list: true, skip: ['otherProgramme'] },
   { name: 'W49 list DSARs', method: 'get', path: () => '/privacy/dsar', list: true },

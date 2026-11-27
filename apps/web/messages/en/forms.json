@@ -59,5 +59,15 @@
   "preview": "Preview",
   "pageSaved": "Page saved",
   "pageUpdated": "Page updated",
-  "views": "{count, plural, one {# view} other {# views}}"
+  "views": "{count, plural, one {# view} other {# views}}",
+  "audience": "Submissions create",
+  "audiences": {"lead":"A lead","contact":"A contact","lead_and_contact":"A lead and a contact"},
+  "audienceHint": {"lead":"Each submission goes through lead matching. A contact is linked only if one already exists.","contact":"Each submission matches or creates a contact. No lead is created.","lead_and_contact":"Matches or creates the contact by email or phone, and also creates a lead through duplicate matching."},
+  "notice": "Privacy notice",
+  "noticeHint": "Shown with the form. It records why you may process these details. Permission to send marketing comes only from a consent box that the visitor ticks.",
+  "processingBasis": "Basis for processing",
+  "noNotice": "No notice recorded",
+  "noticeVersion": "Notice version",
+  "noticeText": "Notice wording",
+  "basis": {"CONSENT":"Consent","CONTRACT":"Contract","LEGAL_OBLIGATION":"Legal obligation","VITAL_INTERESTS":"Vital interests","PUBLIC_TASK":"Public task","LEGITIMATE_INTEREST":"Legitimate interest"}
 }
