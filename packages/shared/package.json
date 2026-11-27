@@ -1,0 +1,15 @@
+{
+  "name": "@kasuwa/shared",
+  "version": "0.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint -c ../../eslint.config.mjs .",
+    "test": "vitest run --maxWorkers=2"
+  },
+  "dependencies": { "zod": "^4.0.0" }
+}
