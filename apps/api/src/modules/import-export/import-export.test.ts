@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { systemContext } from '../../core/request-context/request-context';
 import { demoObjects, MemoryGateway } from '../common/memory-gateway';
 import type { FieldMeta } from '../common/records-gateway';
-import { csvLine, parseCsv } from './csv';
+import { CsvParser, csvLine, parseCsv } from './csv';
 import { coerceField, minorToMajor, parseDate, valueToCell } from './field-values';
 import { autoMap, buildRecord, dedupKey, runImport, validateMapping, type ImportCounters, type RowError } from './import-engine';
 import { createGridWriter, listSheets, readRows, type SourceRow } from './spreadsheet';
@@ -21,8 +21,7 @@ describe('csv', () => {
     expect(parseCsv('a;b\n1;2')).toEqual([['a', 'b'], ['1', '2']]);
     expect(parseCsv('a,b,\n,,\n')).toEqual([['a', 'b', ''], ['', '', '']]);
   });
-  it('is chunk-boundary safe', async () => {
-    const { CsvParser } = await import('./csv');
+  it('is chunk-boundary safe', () => {
     const text = 'a,"b ""q"" c"\r\n1,2\r\n';
     const out: string[][] = [];
     const p = new CsvParser(',');

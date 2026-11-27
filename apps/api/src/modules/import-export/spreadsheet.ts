@@ -1,6 +1,8 @@
 import { createReadStream, createWriteStream, type WriteStream } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { StringDecoder } from 'node:string_decoder';
 import ExcelJS from 'exceljs';
+import JSZip from 'jszip';
 import { CsvParser, csvLine, detectDelimiter } from './csv';
 
 export type SourceRow = { rowNumber: number; cells: unknown[] };
@@ -29,17 +31,13 @@ export function plainCell(v: unknown): unknown {
   return v;
 }
 
+/** Sheet names in workbook order, read from workbook.xml (the streaming reader does not expose names reliably). */
 export async function listSheets(path: string, kind: FileKind): Promise<string[]> {
   if (kind === 'csv') return ['Sheet1'];
-  const names: string[] = [];
-  const reader = new ExcelJS.stream.xlsx.WorkbookReader(path, { worksheets: 'emit', sharedStrings: 'cache', styles: 'ignore', hyperlinks: 'ignore', entries: 'ignore' });
-  let i = 0;
-  for await (const ws of reader) {
-    i++;
-    names.push(((ws as unknown as { name?: string }).name) || `Sheet${i}`);
-    for await (const _row of ws as unknown as AsyncIterable<unknown>) break;
-  }
-  return names;
+  const zip = await JSZip.loadAsync(await readFile(path));
+  const xml = (await zip.file('xl/workbook.xml')?.async('string')) ?? '';
+  const names = [...xml.matchAll(/<sheet\s[^>]*?name="([^"]*)"/g)].map((m) => m[1]!.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'"));
+  return names.length ? names : ['Sheet1'];
 }
 
 /** Streams rows (1-based row numbers, empty trailing rows skipped). XLSX sheets are selected by name or 0-based index. */
@@ -63,12 +61,16 @@ export async function* readRows(path: string, kind: FileKind, opts: { sheet?: st
     return;
   }
   const reader = new ExcelJS.stream.xlsx.WorkbookReader(path, { worksheets: 'emit', sharedStrings: 'cache', styles: 'ignore', hyperlinks: 'ignore', entries: 'ignore' });
+  let wanted = typeof opts.sheet === 'number' ? opts.sheet : 0;
+  if (typeof opts.sheet === 'string') {
+    const i = (await listSheets(path, 'xlsx')).indexOf(opts.sheet);
+    if (i < 0) throw new Error(`Sheet "${opts.sheet}" not found`);
+    wanted = i;
+  }
   let idx = -1;
   for await (const ws of reader) {
     idx++;
-    const name = (ws as unknown as { name?: string }).name;
-    const want = opts.sheet;
-    const match = want === undefined || (typeof want === 'number' ? want === idx : want === name || want === `Sheet${idx + 1}`);
+    const match = wanted === idx;
     if (!match) continue;
     for await (const row of ws as unknown as AsyncIterable<ExcelJS.Row>) {
       const values = (row.values as unknown[]).slice(1); // exceljs rows are 1-based
