@@ -30,7 +30,14 @@ class ServiceMetadataBootstrap implements OnApplicationBootstrap {
   private readonly log = new Logger('ServiceMetadataBootstrap');
   constructor(private readonly db: DbService, private readonly metadata: MetadataService) {}
 
-  async onApplicationBootstrap(): Promise<void> {
+  onApplicationBootstrap(): void {
+    // Background and skipped under tests (as CommerceWiring does): awaiting a sync of every tenant blocked app boot,
+    // and test databases hold hundreds of tenants, so every test file's startApp() hit the 120s hook timeout.
+    if (process.env.VITEST) return;
+    void this.syncMissingTenants();
+  }
+
+  private async syncMissingTenants(): Promise<void> {
     try {
       const missing = await rows<{ id: string }>(this.db.ownerDb, sql`select t.id from tenant t where t.status = 'active'
         and not exists (select 1 from object_metadata o where o.tenant_id = t.id and o.api_name = 'ticket')`);
