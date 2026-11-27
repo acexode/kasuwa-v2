@@ -84,7 +84,10 @@ export class ServiceLifecycle implements OnModuleInit {
       settings: TicketCreateSettings,
       run: async (raw, a) => {
         const s = TicketCreateSettings.parse(raw);
-        const ctx = { ...systemContext(a.tenantId, { type: 'workflow', id: a.workflowId }), causation: a.state.causation };
+        // Workflow actors are not `system`, so object permissions come from roles: act with the full-access roles, as the engine does.
+        const roleIds = await this.db.withTenantTx(systemContext(a.tenantId), async (tx) =>
+          (await rows<{ id: string }>(tx, sql`select id from role where can_read_all and can_create_all and can_update_all and can_soft_delete_all and can_destroy_all`)).map((r) => r.id));
+        const ctx = this.engine.runContext(a.tenantId, a.workflowId, a.state.causation, roleIds);
         const t = await this.tickets.create(ctx, s);
         return { kind: 'ok', output: { ticketId: t.id, number: t.number } };
       },

@@ -410,3 +410,65 @@ describe('permissions', () => {
     expect(n!.n).toBe(1);
   });
 });
+
+describe('integration points', () => {
+  it('registers SLA workflow triggers and the ticket-create action, which creates a ticket', async () => {
+    const { RunEngineService } = await import('../../src/modules/workflows/run-engine.service');
+    const engine = app.get(RunEngineService);
+    expect(engine.triggers.types()).toEqual(expect.arrayContaining(['ext.sla_warning', 'ext.sla_breached']));
+    const trig = engine.triggers.get('ext.sla_breached')!;
+    expect(trig.matches({ kind: 'resolution' }, { type: 'sla.breached', payload: { kind: 'first_response' } }, new Date())).toBe(false);
+    expect(trig.matches({ kind: 'first_response' }, { type: 'sla.breached', payload: { kind: 'first_response' } }, new Date())).toBe(true);
+    const act = engine.actions.get('ext.ticket_create')!;
+    const out = await act.run({ subject: 'From a workflow', requesterEmail: 'wf@example.com' }, { tenantId: t.tenantId, workflowId: '00000000-0000-4000-8000-0000000000aa', state: {} } as never);
+    expect(out.kind).toBe('ok');
+    const rec = (await A.get(`/records/ticket/${(out as { output: { ticketId: string } }).output.ticketId}`)).body.data;
+    expect(rec.subject).toBe('From a workflow');
+  });
+
+  it('turns inbound email into tickets and appends replies that carry the ticket token', async () => {
+    const chan = '00000000-0000-4000-8000-0000000000c1';
+    expect((await A.patch('/service/settings', { inboundChannelIds: [chan] })).body.data.inboundChannelIds).toEqual([chan]);
+    const mkMessage = async (subject: string, body: string) => q(async (tx) => {
+      const th = await row<{ id: string }>(tx, sql`insert into message_thread (tenant_id, subject) values (${t.tenantId}, ${subject}) returning id`);
+      const m = await row<{ id: string }>(tx, sql`insert into message (tenant_id, thread_id, subject, body_text, from_email) values (${t.tenantId}, ${th!.id}, ${subject}, ${body}, 'inbound.customer@example.com') returning id`);
+      await tx.execute(sql`insert into outbox_event (id, tenant_id, type, object, record_id, payload, actor)
+        values (gen_random_uuid(), ${t.tenantId}, 'email.received', 'message', ${m!.id}, ${JSON.stringify({ channelId: chan })}::jsonb, '{"type":"system","id":"00000000-0000-0000-0000-000000000000"}'::jsonb)`);
+      return m!.id;
+    });
+    await mkMessage('My router is dead', 'Please help, nothing lights up.');
+    await drainEvents(app);
+    const found = (await A.get(`/records/ticket?filter=${encodeURIComponent(JSON.stringify({ subject: { eq: 'My router is dead' } }))}`)).body.data;
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ channel: 'email', requesterEmail: 'inbound.customer@example.com' });
+    await mkMessage(`Re: My router is dead [#${found[0].number}]`, 'It is still dead.');
+    await drainEvents(app);
+    const thread = (await A.get(`/tickets/${found[0].id}/thread`)).body.data;
+    expect(thread.filter((m: any) => m.direction === 'inbound')).toHaveLength(2);
+    const again = (await A.get(`/records/ticket?filter=${encodeURIComponent(JSON.stringify({ subject: { contains: 'router' } }))}`)).body.data;
+    expect(again).toHaveLength(1); // no second ticket
+    // channels not listed are ignored
+    await A.patch('/service/settings', { inboundChannelIds: [] });
+    await mkMessage('Ignored mail', 'x');
+    await drainEvents(app);
+    expect((await A.get(`/records/ticket?filter=${encodeURIComponent(JSON.stringify({ subject: { eq: 'Ignored mail' } }))}`)).body.data).toHaveLength(0);
+  });
+
+  it('closes tickets that stayed solved for a week', async () => {
+    const { ServiceWorkers } = await import('../../src/modules/service/service.workers');
+    const tk = await createTicket({ requesterEmail: 'autoclose@example.com' });
+    await A.patch(`/records/ticket/${tk.id}`, { status: 'solved' });
+    const w = app.get(ServiceWorkers);
+    expect(await w.autoClose(t.tenantId, new Date(Date.now() + 3 * 86_400_000))).toBe(0);
+    const n = await w.autoClose(t.tenantId, new Date(Date.now() + 8 * 86_400_000));
+    expect(n).toBeGreaterThanOrEqual(1);
+    const rec = (await A.get(`/records/ticket/${tk.id}`)).body.data;
+    expect(rec.status).toBe('closed');
+    expect(rec.closedAt).toBeTruthy();
+  });
+
+  it('runs the sweep job per tenant without throwing', async () => {
+    const { ServiceWorkers } = await import('../../src/modules/service/service.workers');
+    await expect(app.get(ServiceWorkers).run('sla-sweep')).resolves.toBeUndefined();
+  });
+});
