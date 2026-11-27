@@ -38,7 +38,7 @@ export class ImportService {
   }
 
   /** Persists one provider message for a channel: filters, dedupes, threads, matches participants, links records. */
-  async importMessage(tx: Tx, actor: Actor, ch: ChannelRow, msg: ParsedMessage, blocklist: BlockEntry[], folderId: string | null = null): Promise<ImportOutcome> {
+  async importMessage(tx: Tx, actor: Actor, ch: ChannelRow, msg: ParsedMessage, blocklist: BlockEntry[], folderId: string | null = null, force = false): Promise<ImportOutcome> {
     const owners = [ch.handle, ...ch.aliases].map(normalizeEmail);
     const skip = shouldSkipMessage(
       msg,
@@ -48,7 +48,7 @@ export class ImportService {
       msg.labels,
     );
     // Shared inboxes take everything except spam: they are team addresses, not personal mail.
-    if (skip && !(ch.type === 'shared_inbox' && skip !== 'spam')) return { status: 'skipped', reason: skip };
+    if (!force && skip && !(ch.type === 'shared_inbox' && skip !== 'spam')) return { status: 'skipped', reason: skip };
 
     const direction = owners.includes(normalizeEmail(msg.from.email)) ? 'outgoing' : 'incoming';
     const seen = await row<{ message_id: string }>(

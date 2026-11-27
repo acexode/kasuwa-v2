@@ -9,6 +9,8 @@ import { createSecretBox } from '../../src/modules/mail-common/secret-box';
 import { ImportService } from '../../src/modules/messaging/import.service';
 import { ParticipantService } from '../../src/modules/messaging/participants.service';
 import { DriverFactory } from '../../src/modules/messaging/sync/driver-factory';
+import { ComposerService } from '../../src/modules/messaging/composer.service';
+import { TrackingService } from '../../src/modules/messaging/tracking.service';
 import { SyncService } from '../../src/modules/messaging/sync/sync.service';
 
 export const OAUTH_CFG = {
@@ -30,6 +32,8 @@ export function createHarness() {
   const participants = new ParticipantService();
   const importer = new ImportService(participants);
   const sync = new SyncService(db, accounts, factory, importer);
+  const tracking = new TrackingService(db, 'http://track.test');
+  const composer = new ComposerService(db, accounts, factory, importer, tracking);
   void OAUTH_SERVICE;
 
   async function addMember(tenantId: string, userId: string): Promise<string> {
@@ -69,5 +73,5 @@ export function createHarness() {
   const q = <T>(t: TenantFixture, fn: (tx: Tx) => Promise<T>) => db.withTenantTx(t.ctx, fn);
   const exec = (t: TenantFixture, query: ReturnType<typeof sql>) => db.withTenantTx(t.ctx, (tx) => tx.execute(query));
 
-  return { config, db, box, oauth, accounts, factory, participants, importer, sync, tenant, extraMember, q, exec };
+  return { config, db, box, oauth, accounts, factory, participants, importer, sync, tracking, composer, tenant, extraMember, q, exec };
 }
