@@ -108,6 +108,7 @@ export class RecordsService {
   }
 
   private async assertReadablePaths(ctx: RequestContext, tx: Tx, obj: ObjectMeta, paths: string[]): Promise<void> {
+    for (const p of paths) resolveField(obj, p); // unknown paths are a 400, not a 403
     const readable = await this.permissions.readableFields(ctx, obj.apiName, tx);
     const denied = [...new Set(paths.map((p) => p.split('.')[0]!))].filter((p) => !readable.has(p));
     if (denied.length) throw forbidden(`You cannot query fields: ${denied.join(', ')}`);
