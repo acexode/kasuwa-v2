@@ -593,6 +593,10 @@ describe('SLAs, snooze and housekeeping', () => {
     const a = await account('SMS');
     const ag = await addMember(app, t, { role: 'Member' });
     await A.patch(`/routing/agents/${ag.memberId}`, { presence: 'ONLINE' });
+    // SLA timers count business hours (BUSINESS_HOURS_PORT); pin an always-open default so the result doesn't depend on when the suite runs.
+    const allDay = [['00:00', '24:00']];
+    expect((await A.post('/business-hours/calendars', { name: 'Always open (SLA test)', timeZone: 'Africa/Lagos', holidaySetId: null, isDefault: true,
+      weekly: { sun: allDay, mon: allDay, tue: allDay, wed: allDay, thu: allDay, fri: allDay, sat: allDay } })).status).toBe(201);
     const qu = (await A.post('/routing/queues', { name: 'SLA', channels: ['SMS'], memberIds: [ag.memberId], firstResponseMinutes: 15, nextResponseMinutes: 30 })).body.data as { id: string };
     await exec(sql`delete from routing_queue where id <> ${qu.id} and channels ? 'SMS'`);
     const from = phone();
