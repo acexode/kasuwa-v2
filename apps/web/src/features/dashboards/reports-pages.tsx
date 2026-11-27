@@ -89,7 +89,7 @@ export function ReportBuilderPage({ id }: { id: string }) {
   const qc = useQueryClient();
   const isNew = id === 'new';
   const existing = useQuery({ queryKey: qk(getTenant(), 'report', id), enabled: !isNew, queryFn: async () => (await api.get<ItemResponse<Report>>(`/reports/${id}`)).data });
-  const objects = useQuery({ queryKey: qk(getTenant(), 'metadata', 'objects'), queryFn: async () => (await api.get<ListResponse<{ id: string; apiName: string; labelPlural: string }>>('/metadata/objects')).data });
+  const objects = useQuery({ queryKey: qk(getTenant(), 'metadata', 'objects'), queryFn: () => api.get<ListResponse<{ id: string; apiName: string; labelPlural: string }>>('/metadata/objects'), select: (r) => r.data });
   const [draft, setDraft] = useState<Report | null>(null);
   const [result, setResult] = useState<{ data: Result; meta: { totalRows: number; truncated: boolean } } | null>(null);
   const report: Report = draft ?? existing.data ?? { id: '', name: '', type: 'SUMMARY', objectId: '', columns: [], groupings: { rows: [], columns: [] }, aggregates: [{ op: 'count' }], filter: {} };

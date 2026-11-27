@@ -52,7 +52,7 @@ function useObjectNav(tenant: string, enabled: boolean) {
     staleTime: 5 * 60_000,
   });
   useEffect(() => {
-    const objs = q.data?.data.filter((o) => o.isActive) ?? FALLBACK_OBJECTS;
+    const objs = (Array.isArray(q.data?.data) ? q.data.data : undefined)?.filter((o) => o.isActive) ?? FALLBACK_OBJECTS;
     setNavSource(
       'metadata',
       objs.map((o, i) => ({

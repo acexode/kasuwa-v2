@@ -13,7 +13,7 @@ import { BlueprintEditor } from './blueprint-editor-page';
 /** Settings > Blueprint: pick an object and one of its select fields, then edit that field's transitions. */
 export function BlueprintSettingsPage() {
   const t = useTranslations('blueprint');
-  const objects = useQuery({ queryKey: qk(getTenant(), 'metadata', 'objects'), queryFn: () => api.get<ListResponse<ObjectMetadata>>('/metadata/objects').then((r) => r.data) });
+  const objects = useQuery({ queryKey: qk(getTenant(), 'metadata', 'objects'), queryFn: () => api.get<ListResponse<ObjectMetadata>>('/metadata/objects'), select: (r) => r.data });
   const [object, setObject] = useState('');
   const [field, setField] = useState('');
   const meta = useObjectMeta(object);
