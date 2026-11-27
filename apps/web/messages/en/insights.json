@@ -1,0 +1,50 @@
+{
+  "nav": "Insights",
+  "breadcrumb": "Breadcrumb",
+  "title": "Revenue insights",
+  "tabs": {
+    "scores": "Scores",
+    "ask": "Ask a question",
+    "anomalies": "Alerts",
+    "quality": "Data quality"
+  },
+  "object": "Object",
+  "objects": {
+    "opportunity": "Deals",
+    "lead": "Leads",
+    "company": "Accounts",
+    "person": "Contacts"
+  },
+  "rescore": "Rescore all",
+  "rescored": "Scores refreshed",
+  "noScores": "No scores yet",
+  "noScoresHint": "Rescore to rank your records.",
+  "scanDone": "{count, plural, one {# new alert} other {# new alerts}}",
+  "scanNow": "Scan now",
+  "noAnomalies": "No open alerts",
+  "severity": {
+    "INFO": "Info",
+    "WARN": "Warning",
+    "CRITICAL": "Critical"
+  },
+  "kind": {
+    "PIPELINE_DROP": "Pipeline drop",
+    "MASS_EXPORT": "Large export",
+    "OFF_HOURS_ACCESS": "Off-hours sign-in"
+  },
+  "acknowledge": "Dismiss",
+  "quality": {
+    "score": "Overall",
+    "completeness": "Completeness",
+    "validity": "Validity"
+  },
+  "qualityDistribution": "Records: {good} good, {fair} fair, {poor} poor.",
+  "weakest": "Most often missing",
+  "missingPct": "missing in {pct}%",
+  "stale": "Not updated in 180 days",
+  "noStale": "Nothing is stale.",
+  "askLabel": "Your question",
+  "askHint": "For example: deals won last quarter by month.",
+  "askPlaceholder": "Accounts by region",
+  "ask": "Ask"
+}
