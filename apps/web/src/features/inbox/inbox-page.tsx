@@ -14,6 +14,8 @@ import {
   inboxApi, useConversations, useInboxAction, useInboxStream, usePanel,
   type Conversation, type Viewer,
 } from './api';
+import { CallMode } from '@/features/telephony/call-mode';
+import { useScreenPops } from '@/features/telephony/screen-pop';
 import { Thread } from './thread';
 import { CHANNEL_ICON, Eyebrow, Kbd, clock, initials, useNow } from './parts';
 import { minutesUntil, moveSelection, selectionAfterRemoval } from './keyboard';
@@ -146,6 +148,7 @@ export function InboxPage() {
   const myMemberId = state.me?.memberships.find((m) => m.slug === tenant)?.memberId;
   const online = useOnline();
   const now = useNow();
+  const [pop, closePop] = useScreenPops();
   const { current: programme } = useCurrentProgramme(tenant ?? '', !!tenant);
   const mine = useConversations('mine', 'OPEN', '');
   const unassigned = useConversations('unassigned', 'OPEN', '');
@@ -256,7 +259,9 @@ export function InboxPage() {
             <span><Kbd>/</Kbd> {t('hint.search')}</span>
           </div>
         </section>
-        {selected ? (
+        {pop ? (
+          <CallMode pop={pop} onEnded={closePop} />
+        ) : selected ? (
           <>
             <Thread id={selected} viewers={(presence[selected] ?? []).filter((v) => v.memberId !== myMemberId)} onClosed={afterClose} />
             <div className="hidden min-h-0 lg:flex lg:flex-col"><ContactPanel id={selected} /></div>

@@ -51,7 +51,14 @@
     "wrapup": "Time to finish up: {seconds} seconds",
     "notes": "Notes",
     "callbackAt": "Call back for",
-    "save": "Save outcome"
+    "save": "Save outcome",
+    "wrapLabel": "Wrap-up",
+    "over": "pass the target",
+    "leftOfTarget": "remain for the {target} target",
+    "required": "Must do",
+    "summary": "Summary",
+    "followUp": "Follow-up",
+    "done": "Done"
   },
   "recording": {
     "forbidden": "You no get permission to play recordings.",
@@ -130,5 +137,23 @@
     "campaign": "Campaign (if you want)",
     "createTree": "Create list",
     "pickTree": "Pick one list to edit"
+  },
+  "callMode": {
+    "title": "Call mode",
+    "unknownCaller": "Caller wey we no know",
+    "inbound": "Inbound",
+    "outbound": "Outbound",
+    "onCall": "Dey on call",
+    "mute": "Mute",
+    "hold": "Hold",
+    "transfer": "Transfer",
+    "recording": "Recording",
+    "endCall": "End call",
+    "inDialler": "Dialler dey control am",
+    "script": "Script · {name}",
+    "noScript": "No script for this call.",
+    "context": "Customer context",
+    "recent": "Recent interactions",
+    "openTickets": "Open tickets"
   }
 }
