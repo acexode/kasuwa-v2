@@ -10,6 +10,7 @@ import { DataModelModule } from './metadata-advanced/data-model.module';
 import { SecurityModule } from './security/security.module';
 import { UsageModule } from './usage/usage.module';
 import { ViewsModule } from './views/views.module';
+import { EmailModule } from './messaging/s6.module';
 import { WorkflowsModule } from './workflows/workflows.module';
 
 /**
@@ -25,6 +26,7 @@ export const FEATURE_MODULES: Type<unknown>[] = [
   DashboardsModule, // S2
   ImportExportModule, // S2
   S4Module, // S4: layouts, navigation, activities, files, timeline, notifications
+  EmailModule, // S6: email, calendar, campaigns
   WorkflowsModule, // S5
   AiModule, // S7
   McpModule, // S7

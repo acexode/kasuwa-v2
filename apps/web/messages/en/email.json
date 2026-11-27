@@ -1,0 +1,30 @@
+{
+  "compose": "Compose",
+  "cancel": "Cancel",
+  "direction": { "incoming": "Received", "outgoing": "Sent" },
+  "visibility": {
+    "metadata": "Only the date and participants are shared for this mailbox.",
+    "subject": "Only the subject is shared for this mailbox.",
+    "share_everything": "Everything is shared."
+  },
+  "widget": { "title": "Emails", "empty": "No emails linked to this record yet.", "hiddenSubject": "(subject hidden)", "attachments": "Has attachments" },
+  "composer": {
+    "from": "From",
+    "to": "To",
+    "cc": "Cc",
+    "subject": "Subject",
+    "body": "Message",
+    "template": "Template",
+    "pickTemplate": "Insert a template",
+    "mergeHint": "Merge fields are filled in when the email is sent. Tap one below to insert it.",
+    "mergeFields": "Merge fields",
+    "trackOpens": "Track opens",
+    "trackClicks": "Track link clicks",
+    "schedule": "Send later",
+    "scheduleSend": "Schedule",
+    "send": "Send",
+    "sent": "Email sent",
+    "scheduled": "Email scheduled",
+    "noAccount": "Connect an email account in Settings to send email."
+  }
+}

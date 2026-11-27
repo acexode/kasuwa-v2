@@ -28,6 +28,12 @@ export type IsolationCase = {
 const rec = (object: string, key: keyof IsolationFixture['victim']) => (fx: IsolationFixture) => `/records/${object}/${fx.victim[key]}`;
 
 export const ISOLATION_CASES: IsolationCase[] = [
+  // ---- S6: email, calendar, campaigns (list routes must never leak victim ids; id routes must not resolve)
+  ...['/connected-accounts', '/message-channels', '/email-drafts', '/email-templates', '/email-snippets', '/email-blocklist', '/sending-domains', '/campaigns', '/campaigns/lists', '/campaigns/topics',
+    '/campaigns/suppressions', '/booking-pages', '/calendar/events', '/calendar/channels'].map((p): IsolationCase => ({ name: `S6 list ${p}`, method: 'get', path: () => p, list: true })),
+  { name: 'S6 messages of a person', method: 'get', path: ((fx: IsolationFixture) => `/records/person/${fx.victim.personId}/messages`), list: true },
+  { name: 'S6 events of a person', method: 'get', path: (fx) => `/records/person/${fx.victim.personId}/events`, list: true },
+  { name: 'S6 delete unknown account', method: 'delete', path: () => '/connected-accounts/00000000-0000-4000-8000-000000000001' },
   // ---- records: standard objects
   { name: 'GET company by id', method: 'get', path: rec('company', 'companyId') },
   { name: 'PATCH company', method: 'patch', path: rec('company', 'companyId'), body: () => ({ name: 'hijacked' }) },
