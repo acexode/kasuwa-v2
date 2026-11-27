@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DbService } from '../../core/db/db.service';
 import { createTestTenant, dropTestTenant, makeDbService, TestTenant } from '../common/test-fixtures';
@@ -71,7 +72,7 @@ describe('TimelineService (integration)', () => {
     const ctx = t.ctx();
     const id2 = crypto.randomUUID();
     await svc.setFieldAudit(ctx, (await dbs.withTenantTx(ctx, async (tx) => (await tx.execute(
-      (await import('drizzle-orm')).sql`select id from field_metadata where api_name = 'secretNote'`)).rows[0]!.id as string)), false);
+      sql`select id from field_metadata where api_name = 'secretNote'`)).rows[0]!.id as string)), false);
     await svc.handleRecordEvent(ctx, { ...ev('record.updated', { before: { secretNote: 'a' }, after: { secretNote: 'b' } }), recordId: id2 });
     expect(await svc.list(ctx, { object: 'company', id: id2 })).toHaveLength(0);
     await svc.handleRecordEvent(ctx, { ...ev('record.updated', { before: { name: 'a', phone: '1' }, after: { name: 'b', phone: '2' } }), recordId: id2 });

@@ -53,7 +53,7 @@ export async function createTestTenant(dbs: DbService, opts: { memberCount?: num
       memberId: members[i]!.id,
       programmeIds: '*',
       roleIds: [],
-      permissionFlags: new Set(ALL_PERMISSION_FLAGS),
+      permissionFlags: new Set<string>([...ALL_PERMISSION_FLAGS, 'UPLOAD_FILE', 'DOWNLOAD_FILE']),
       locale: 'en',
       timeZone: 'UTC',
       actor: { type: 'user', id: members[i]!.userId },
