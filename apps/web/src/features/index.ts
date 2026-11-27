@@ -19,3 +19,5 @@ import './calendar/register';
 import './campaigns/register';
 import './email/register';
 import './settings-accounts/register';
+import './documents/register';
+import './offline/register';

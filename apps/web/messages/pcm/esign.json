@@ -1,0 +1,38 @@
+{
+  "sign": {
+    "invalid": "This signing link no correct.",
+    "network": "We no fit reach the server. Check your network and try again.",
+    "declineReason": "Wetin make you no gree sign? (you fit skip)",
+    "progress": "{signed} don sign from {total}",
+    "thanks": "Thank you, you don sign.",
+    "thanksBody": "Everybody go get copy for email as soon as all signatures complete.",
+    "declined": "You no gree sign.",
+    "blocked": {
+      "waiting_for_others": "Other people must sign before you.",
+      "voided": "The person wey send am don cancel this document.",
+      "expired": "This signing link don expire.",
+      "declined": "Dem no gree sign this document.",
+      "already_signed": "You don sign this document before.",
+      "completed": "Everybody don sign this document.",
+      "draft": "Dem never send this document.",
+      "unknown": "You no fit sign this document now."
+    },
+    "document": "Document wey you go sign",
+    "otpIntro": "For your safety, we go email six-digit code to {email}.",
+    "otpCode": "Six-digit code",
+    "otpSend": "Email me code",
+    "otpResend": "Send another code",
+    "otpVerify": "Confirm",
+    "mode": {
+      "typed": "Type am",
+      "drawn": "Draw am"
+    },
+    "typedLabel": "Type your full name",
+    "drawLabel": "Draw your signature here",
+    "clear": "Clear am",
+    "textField": "Text",
+    "consent": "I gree to sign this document for phone or computer.",
+    "sign": "Sign document",
+    "decline": "I no gree"
+  }
+}

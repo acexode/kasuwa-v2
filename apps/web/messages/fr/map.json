@@ -1,0 +1,12 @@
+{
+  "noField": "Rien à afficher sur la carte",
+  "noFieldHint": "Cet objet n'a pas de champ d'adresse ou de position.",
+  "lowBandwidth": "Le mode faible débit est activé : les tuiles de la carte sont désactivées. Utilisez la liste pour ouvrir les visites.",
+  "mapLabel": "Carte des fiches",
+  "stops": "{count, plural, one {# étape} other {# étapes}}",
+  "planRoute": "Planifier l'itinéraire",
+  "unlocated": "{count, plural, one {# fiche n'a pas de coordonnées et n'est pas affichée.} other {# fiches n'ont pas de coordonnées et ne sont pas affichées.}}",
+  "routeFailed": "Impossible de planifier l'itinéraire.",
+  "routeTotal": "Environ {km} km à vol d'oiseau.",
+  "directions": "Ouvrir l'itinéraire routier"
+}

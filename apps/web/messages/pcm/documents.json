@@ -1,0 +1,34 @@
+{
+  "title": "Documents",
+  "template": "Template",
+  "format": "Format",
+  "generate": "Make am",
+  "generated": "Document don ready",
+  "noTemplates": "No template dey for this object yet. Create one for Document templates.",
+  "download": "Download",
+  "sendForSignature": "Send make dem sign",
+  "sendTitle": "Send make dem sign",
+  "send": "Send",
+  "sent": "We don send am make dem sign",
+  "signerName": "Name of person wey go sign",
+  "signerEmail": "Email of person wey go sign",
+  "close": "Close",
+  "empty": "No document dey yet",
+  "signatures": "Signatures",
+  "views": "{count, plural, one {# view} other {# views}}",
+  "failed": "Something go wrong",
+  "kind": {
+    "UPLOAD": "Uploaded",
+    "GENERATED": "Made by system",
+    "SIGNED": "Don sign"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "SENT": "Don send",
+    "IN_PROGRESS": "E dey go on",
+    "COMPLETED": "E don finish",
+    "DECLINED": "Dem no gree",
+    "VOIDED": "Dem cancel am",
+    "EXPIRED": "E don expire"
+  }
+}

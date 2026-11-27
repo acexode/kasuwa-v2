@@ -1,0 +1,36 @@
+{
+  "nav": "Sandboxes",
+  "title": "Sandboxes and setup deploy",
+  "intro": "Export how this workspace dey set up, import another workspace setup as sandbox, check exactly wetin go change, then deploy. Deploy dey add and update, e no dey delete anything.",
+  "noChanges": "Nothing to change. This workspace don match already.",
+  "changes": "Changes",
+  "op": {
+    "create": "Add",
+    "update": "Update",
+    "delete": "Na here only"
+  },
+  "notApplied": "we no do am",
+  "exportTitle": "Export this workspace",
+  "withSample": "Put sample records wey dem hide (dem go change names, emails and phone numbers)",
+  "export": "Download setup",
+  "importTitle": "Import setup",
+  "name": "Sandbox name",
+  "chooseFile": "Choose setup file",
+  "import": "Import file",
+  "imported": "E don enter. Check the changes for under.",
+  "notJson": "That file no be correct JSON.",
+  "failed": "Something go wrong",
+  "deployTitle": "Deploy {name}?",
+  "deployBody": "We go add or update objects, fields, views, workflows and roles from the file for here. We no go delete anything.",
+  "deploy": "Deploy",
+  "deployed": "{count, plural, one {# change don apply} other {# changes don apply}}",
+  "sampleCopied": "{count, plural, one {# sample record don enter} other {# sample records don enter}}",
+  "skipped": "{count, plural, one {# item we skip} other {# items we skip}}",
+  "empty": "No sandbox dey yet",
+  "masked": "Sample wey dem hide",
+  "status": {
+    "DRAFT": "Draft",
+    "DEPLOYED": "Don deploy"
+  },
+  "refreshPreview": "Refresh preview"
+}

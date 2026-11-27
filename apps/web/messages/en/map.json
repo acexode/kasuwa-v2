@@ -1,0 +1,12 @@
+{
+  "noField": "Nothing to map",
+  "noFieldHint": "This object has no address or location field.",
+  "lowBandwidth": "Low-bandwidth mode is on, so map tiles are off. Use the list to open visits.",
+  "mapLabel": "Map of records",
+  "stops": "{count, plural, one {# stop} other {# stops}}",
+  "planRoute": "Plan route",
+  "unlocated": "{count, plural, one {# record has no coordinates and is not shown.} other {# records have no coordinates and are not shown.}}",
+  "routeFailed": "Could not plan the route.",
+  "routeTotal": "About {km} km in a straight line.",
+  "directions": "Open driving directions"
+}

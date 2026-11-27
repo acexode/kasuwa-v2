@@ -1,0 +1,34 @@
+{
+  "title": "Documents",
+  "template": "Template",
+  "format": "Format",
+  "generate": "Generate",
+  "generated": "Document generated",
+  "noTemplates": "No templates for this object yet. Create one in the Document templates object.",
+  "download": "Download",
+  "sendForSignature": "Send for signature",
+  "sendTitle": "Send for signature",
+  "send": "Send",
+  "sent": "Sent for signature",
+  "signerName": "Signer name",
+  "signerEmail": "Signer email",
+  "close": "Close",
+  "empty": "No documents yet",
+  "signatures": "Signatures",
+  "views": "{count, plural, one {# view} other {# views}}",
+  "failed": "Something went wrong",
+  "kind": {
+    "UPLOAD": "Upload",
+    "GENERATED": "Generated",
+    "SIGNED": "Signed"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "SENT": "Sent",
+    "IN_PROGRESS": "In progress",
+    "COMPLETED": "Completed",
+    "DECLINED": "Declined",
+    "VOIDED": "Voided",
+    "EXPIRED": "Expired"
+  }
+}

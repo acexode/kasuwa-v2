@@ -1,0 +1,20 @@
+{
+  "title": "Pointage de visite",
+  "checkedIn": "Arrivée enregistrée",
+  "checkedOut": "Départ enregistré",
+  "failed": "Le pointage a échoué",
+  "gps": {
+    "denied": "L'accès à la position est bloqué. Autorisez-le dans les paramètres du navigateur pour pointer.",
+    "unsupported": "Cet appareil ne peut pas partager sa position.",
+    "unavailable": "Impossible d'obtenir votre position. Placez-vous à découvert et réessayez."
+  },
+  "elsewhere": "Vous êtes déjà pointé ailleurs. Terminez cette visite d'abord.",
+  "since": "Arrivée à {time}.",
+  "distance": "({m} m de l'adresse enregistrée)",
+  "checkOut": "Pointer le départ",
+  "note": "Note",
+  "photo": "Ajouter une photo",
+  "checkIn": "Pointer l'arrivée",
+  "duration": "{min} min",
+  "open": "En cours"
+}
