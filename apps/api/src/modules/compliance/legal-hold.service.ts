@@ -4,6 +4,7 @@ import { DbService, row, rows, toIso, type Tx } from '../../core/db/db.service';
 import { OutboxService } from '../../core/events/outbox.service';
 import { badRequest, conflict, notFound } from '../../core/http/problem';
 import { RecordsService, actorValue } from '../../core/records/records.service';
+import { MaintenanceService } from '../../core/maintenance/maintenance.service';
 import { RecordWriteHookRegistry } from '../../core/records/write-hooks';
 import type { RequestContext } from '../../core/request-context/request-context';
 
@@ -34,9 +35,12 @@ export class LegalHoldService implements OnModuleInit {
     private readonly records: RecordsService,
     private readonly outbox: OutboxService,
     private readonly hooks: RecordWriteHookRegistry,
+    private readonly maintenance: MaintenanceService,
   ) {}
 
   onModuleInit(): void {
+    // The trash purge is a retention mechanism too: held records stay in the trash.
+    this.maintenance.addPurgeGuard((tx, object, id, programmeId) => this.isHeld(tx, object, id, programmeId));
     this.hooks.register({
       id: 'w49-legal-hold', objects: '*', ops: ['delete'], order: 5,
       run: async ({ ctx, object, id, before, tx }) => {
@@ -46,7 +50,8 @@ export class LegalHoldService implements OnModuleInit {
         if (!id) return;
         const held = await this.heldBy(tx, object, id, (before?.programmeId as string | null | undefined) ?? null);
         if (held.length) {
-          await this.log(tx, ctx, held[0]!.id, 'delete_blocked', { object, recordId: id });
+          // Own transaction: the write is about to roll back, the attempt must stay on the trail.
+          await this.dbs.withTenantTx(ctx, (own) => this.log(own, ctx, held[0]!.id, 'delete_blocked', { object, recordId: id }));
           throw new UnprocessableEntityException({
             message: `Record is under legal hold "${held[0]!.name}"`,
             errors: [{ field: '', message: `Blocked by legal hold ${held[0]!.id}` }],
@@ -66,6 +71,12 @@ export class LegalHoldService implements OnModuleInit {
     }
     if (input.scopeType === 'RECORD' && !input.targetObject) throw badRequest('targetObject is required for a record hold');
     return this.dbs.withTenantTx(ctx, async (tx) => {
+      // The target must exist and be visible to the caller (RLS and permissions apply through the records service).
+      if (input.scopeType === 'PROGRAMME') {
+        if (!(await row(tx, sql`select 1 from programme where id = ${input.programmeId}`))) throw notFound('Programme not found');
+      } else {
+        await this.records.get(tx, ctx, input.scopeType === 'PERSON' ? 'person' : input.targetObject!, input.targetId!);
+      }
       const rec = await this.records.create(tx, ctx, 'legalHold', {
         name: input.name, scopeType: input.scopeType, targetObject: input.scopeType === 'PERSON' ? 'person' : input.targetObject ?? null,
         targetId: input.targetId ?? null, scopeProgrammeId: input.programmeId ?? null, reason: input.reason ?? null, status: 'ACTIVE', placedAt: new Date().toISOString(),

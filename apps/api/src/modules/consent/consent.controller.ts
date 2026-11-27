@@ -4,11 +4,12 @@ import type { Request } from 'express';
 import { z } from 'zod';
 import { PermissionFlag } from '@kasuwa/shared';
 import { Ctx, TenantRoute } from '../../core/auth/guards';
-import { DbService } from '../../core/db/db.service';
-import { parse } from '../../core/http/problem';
+import { sql } from 'drizzle-orm';
+import { DbService, row, type Tx } from '../../core/db/db.service';
+import { notFound, parse } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
-import { CONSENT_CHANNELS, CONSENT_PURPOSES } from './consent.port';
+import { CONSENT_CHANNELS, CONSENT_PURPOSES, type ConsentChannel } from './consent.port';
 import { ConsentService } from './consent.service';
 import { DndService } from './dnd.service';
 
@@ -49,6 +50,10 @@ export class ConsentController {
     this.permissions.assertFlag(ctx, PermissionFlag.COMPLIANCE_ADMIN);
   }
 
+  private async assertPerson(tx: Tx, personId: string): Promise<void> {
+    if (!(await row(tx, sql`select 1 from person where id = ${personId} and deleted_at is null`))) throw notFound('Person not found');
+  }
+
   @Get('settings')
   @ApiOperation({ summary: 'Consent and quiet-hours settings of the tenant' })
   async settings(@Ctx() ctx: RequestContext) {
@@ -69,6 +74,7 @@ export class ConsentController {
       data: await this.dbs.withTenantTx(ctx, async (tx) => {
         await this.permissions.assertObject(ctx, 'person', 'read', tx);
         await this.permissions.assertObject(ctx, 'consentRecord', 'read', tx);
+        await this.assertPerson(tx, personId);
         return { standing: await this.consent.standing(tx, personId), ledger: await this.consent.ledger(tx, personId), preferences: await this.consent.preferences(tx, personId) };
       }),
     };
@@ -78,20 +84,20 @@ export class ConsentController {
   @ApiOperation({ summary: 'Record a consent grant with evidence (source, IP, text version)' })
   async grant(@Ctx() ctx: RequestContext, @Param('personId', ParseUUIDPipe) personId: string, @Body() body: unknown, @Req() req: Request) {
     const b = parse(GrantBody, body);
-    return { data: await this.dbs.withTenantTx(ctx, (tx) => this.consent.grant(ctx, tx, { personId, ...b, ipAddress: req.ip })) };
+    return { data: await this.dbs.withTenantTx(ctx, async (tx) => { await this.assertPerson(tx, personId); return this.consent.grant(ctx, tx, { personId, ...b, ipAddress: req.ip }); }) };
   }
 
   @Post('people/:personId/withdraw')
   @ApiOperation({ summary: 'Record a withdrawal of consent (new ledger row)' })
   async withdraw(@Ctx() ctx: RequestContext, @Param('personId', ParseUUIDPipe) personId: string, @Body() body: unknown, @Req() req: Request) {
     const b = parse(WithdrawBody, body);
-    return { data: await this.dbs.withTenantTx(ctx, (tx) => this.consent.withdraw(ctx, tx, { personId, ...b, ipAddress: req.ip })) };
+    return { data: await this.dbs.withTenantTx(ctx, async (tx) => { await this.assertPerson(tx, personId); return this.consent.withdraw(ctx, tx, { personId, ...b, ipAddress: req.ip }); }) };
   }
 
   @Put('people/:personId/preferences')
   @ApiOperation({ summary: 'Per-channel communication preferences of a contact' })
   async preferences(@Ctx() ctx: RequestContext, @Param('personId', ParseUUIDPipe) personId: string, @Body() body: unknown) {
-    const prefs = parse(z.record(Channel, z.boolean()), body);
+    const prefs = parse(z.record(z.string(), z.boolean()), body) as Partial<Record<ConsentChannel, boolean>>;
     return {
       data: await this.dbs.withTenantTx(ctx, async (tx) => {
         await this.permissions.assertObject(ctx, 'person', 'update', tx);
@@ -106,7 +112,9 @@ export class ConsentController {
   async check(@Ctx() ctx: RequestContext, @Body() body: unknown) {
     const b = parse(CheckBody, body);
     await this.dbs.withTenantTx(ctx, (tx) => this.permissions.assertObject(ctx, 'person', 'read', tx));
-    return { data: await this.consent.canContact(b.personId, b.channel, b.purpose, { ctx, address: b.address }) };
+    const decision = await this.consent.canContact(b.personId, b.channel, b.purpose, { ctx, address: b.address });
+    if (decision.reason === 'person_not_found') throw notFound('Person not found');
+    return { data: decision };
   }
 
   @Get('quiet-hours')
