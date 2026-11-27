@@ -1,5 +1,5 @@
 import { LayoutDashboard, LayoutList } from 'lucide-react';
-import { BarChartIcon, DownloadIcon, ReportsIcon, UploadIcon } from '@kasuwa/ui';
+import { DashboardsIcon, DownloadIcon, ReportsIcon, UploadIcon } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import type { ListResponse, ObjectMetadata } from '@/lib/contracts';
 import { registerCommand, type Command, type CommandContext } from '@/shell/registry/commands';
@@ -39,5 +39,5 @@ registerCommand({
   run: ({ push, tenant, close }) => (close(), push(`/${tenant}/reports`)),
 });
 
-registerNavItem({ id: 'dashboards', label: 'Dashboards', labelKey: 'dashboards.navLabel', icon: BarChartIcon, href: (t) => `/${t}/dashboards`, section: 'main', order: 30 });
+registerNavItem({ id: 'dashboards', label: 'Dashboards', labelKey: 'dashboards.navLabel', icon: DashboardsIcon, href: (t) => `/${t}/dashboards`, section: 'main', order: 30 });
 registerNavItem({ id: 'reports', label: 'Reports', labelKey: 'reports.navLabel', icon: ReportsIcon, href: (t) => `/${t}/reports`, section: 'main', order: 31 });
