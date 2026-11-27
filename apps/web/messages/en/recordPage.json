@@ -47,6 +47,18 @@
     "resizeHandle": "Resize {name}",
     "customNeedsComponent": "Set the installation and component in the widget settings.",
     "customEditing": "App component {name} runs here.",
+    "assign": {
+      "title": "Who sees this layout",
+      "name": "Layout name",
+      "roles": "Roles",
+      "rolesPlaceholder": "Choose roles",
+      "everyone": "Empty: shown to every role",
+      "programmes": "Programmes",
+      "programmesPlaceholder": "Choose programmes",
+      "allProgrammes": "Empty: shown in every programme",
+      "recordType": "Record type",
+      "allTypes": "All record types"
+    },
     "widgetGone": "This widget no longer exists in the layout.",
     "widgetTitle": "Title",
     "conditionalDisplay": "Show only when",

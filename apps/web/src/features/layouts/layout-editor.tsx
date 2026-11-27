@@ -12,6 +12,7 @@ import {
 import { GRID_COLUMNS, WIDGET_TYPES, WIDTH_STEPS, type LayoutWidget, type WidgetType } from './types';
 import { getWidgetMeta } from './widget-registry';
 import { WidgetBody, type WidgetContext } from './widget-grid';
+import { LayoutAssignment } from './layout-assignment';
 
 /**
  * Layout customisation mode. Widgets are reordered with HTML drag and drop (or the move buttons for keyboard users),
@@ -35,6 +36,8 @@ export function LayoutEditor({ ctx, onSave, onCancel, saving }: { ctx: WidgetCon
         <Button size="sm" variant="ghost" onClick={onCancel}>{t('cancel')}</Button>
         <Button size="sm" onClick={onSave} disabled={saving}>{t('save')}</Button>
       </div>
+
+      <LayoutAssignment layout={draft} />
 
       <div role="tablist" aria-label={t('tabs')} className="flex flex-wrap items-center gap-1">
         {draft.tabs.map((x) => (

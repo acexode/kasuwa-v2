@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { Avatar, Banner, Breadcrumb, Button, getIcon, IconButton, Skeleton, Tabs } from '@kasuwa/ui';
 import { LayoutEditor } from '@/features/layouts/layout-editor';
 import { startEditing, stopEditing } from '@/features/layouts/editor-state';
-import { useResolvedLayout, useSaveLayout } from '@/features/layouts/use-layouts';
+import { useRecordTypes, useResolvedLayout, useSaveLayout } from '@/features/layouts/use-layouts';
 import { editorStore } from '@/features/layouts/editor-state';
 import { WidgetGrid } from '@/features/layouts/widget-grid';
 import { useFavourites } from '@/features/navigation/use-favourites';
@@ -29,7 +29,11 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
   const router = useRouter();
   const meta = useObjectMeta(object);
   const rec = useRecord(object, id);
-  const layout = useResolvedLayout(meta.data?.id);
+  // A record that carries a record type is shown with the layout assigned to that type.
+  const typeName = typeof rec.data?.recordType === 'string' ? rec.data.recordType : null;
+  const types = useRecordTypes(meta.data?.id, !!typeName);
+  const typeId = typeName ? types.data?.find((x) => x.apiName === typeName)?.id : undefined;
+  const layout = useResolvedLayout(meta.data?.id, typeId, !typeName || !types.isPending);
   const save = useSaveLayout();
   const nb = useRecordNeighbours(object, id);
   const fav = useFavourites();

@@ -238,3 +238,23 @@ describe('RecordPage header integrations', () => {
     await waitFor(() => expect(screen.queryByTestId('blueprint-bars')).not.toBeInTheDocument());
   });
 });
+
+describe('RecordPage layout resolution by record type', () => {
+  it('asks for the layout assigned to the record type', async () => {
+    let asked: string | null = 'unset';
+    server.use(
+      noRefresh,
+      http.get('/api/v1/metadata/objects', () => page([objectMeta])),
+      http.get('/api/v1/records/company/rec-2', () => HttpResponse.json({ data: { id: 'rec-2', name: 'Acme Ltd', recordType: 'enterprise', updatedAt: 'u' } })),
+      http.get('/api/v1/metadata/objects/obj-company/record-types', () => HttpResponse.json({ data: [{ id: 'rt-1', apiName: 'enterprise', label: 'Enterprise' }] })),
+      http.get('/api/v1/layouts/resolve', ({ request }) => { asked = new URL(request.url).searchParams.get('recordTypeId'); return HttpResponse.json({ data: defaultLayout }); }),
+      http.get('/api/v1/blueprint/transitions', () => page([])),
+      http.get('/api/v1/navigation', () => HttpResponse.json({ data: { tenant: [], personal: [] } })),
+      http.get('/api/v1/notes', () => page([])),
+      http.get('/api/v1/members', () => page([])),
+    );
+    renderS4(<PageChromeProvider><RecordPage object="company" id="rec-2" /></PageChromeProvider>);
+    await screen.findByRole('heading', { name: 'Acme Ltd' });
+    expect(asked).toBe('rt-1');
+  });
+});
