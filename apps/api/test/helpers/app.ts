@@ -52,7 +52,7 @@ export function api(app: NestExpressApplication, token: string, slug: string) {
     post: (path: string, body?: object) => h(request(s()).post(`/api/v1${path}`)).send(body ?? {}),
     patch: (path: string, body?: object) => h(request(s()).patch(`/api/v1${path}`)).send(body ?? {}),
     delete: (path: string) => h(request(s()).delete(`/api/v1${path}`)),
-    raw: (method: 'get' | 'post' | 'patch' | 'delete', path: string) => h(request(s())[method](`/api/v1${path}`)),
+    raw: (method: 'get' | 'post' | 'put' | 'patch' | 'delete', path: string) => h(request(s())[method](`/api/v1${path}`)),
   };
 }
 

@@ -51,6 +51,8 @@ export function wouldCycle(parentOf: Map<string, string | null>, role: string, p
   return false;
 }
 
+export type RoleTreeNode = { id: string; label: string; memberCount: number; children: RoleTreeNode[] };
+
 @Injectable()
 export class RolesService {
   constructor(private readonly db: DbService) {}
@@ -166,12 +168,11 @@ export class RolesService {
   }
 
   /** Role tree for the hierarchy editor. */
-  async hierarchy(ctx: RequestContext) {
+  async hierarchy(ctx: RequestContext): Promise<RoleTreeNode[]> {
     const rs = await this.db.withTenantTx(ctx, (tx) => rows<{ id: string; label: string; parent_role_id: string | null; members: number }>(
       tx, sql`select r.id, r.label, r.parent_role_id, (select count(*)::int from role_assignment ra where ra.role_id = r.id and ra.target_type = 'member') as members from role r order by r.label`));
-    type Node = { id: string; label: string; memberCount: number; children: Node[] };
-    const byId = new Map<string, Node>(rs.map((r) => [r.id, { id: r.id, label: r.label, memberCount: r.members, children: [] }]));
-    const roots: Node[] = [];
+    const byId = new Map<string, RoleTreeNode>(rs.map((r) => [r.id, { id: r.id, label: r.label, memberCount: r.members, children: [] }]));
+    const roots: RoleTreeNode[] = [];
     for (const r of rs) {
       const n = byId.get(r.id)!;
       const parent = r.parent_role_id ? byId.get(r.parent_role_id) : undefined;

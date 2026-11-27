@@ -12,11 +12,11 @@ export type ManifestChange = {
 export type ManifestDiff = { changes: ManifestChange[]; hasDestructive: boolean; isEmpty: boolean };
 
 /** Stable JSON: object keys sorted so equal content compares equal. */
-export function stableStringify(v: unknown): string {
+export function stableManifestStringify(v: unknown): string {
   if (v === null || typeof v !== 'object') return JSON.stringify(v) ?? 'null';
-  if (Array.isArray(v)) return `[${v.map(stableStringify).join(',')}]`;
+  if (Array.isArray(v)) return `[${v.map(stableManifestStringify).join(',')}]`;
   const o = v as Record<string, unknown>;
-  return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${stableStringify(o[k])}`).join(',')}}`;
+  return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${stableManifestStringify(o[k])}`).join(',')}}`;
 }
 
 type Item = { universalId: string; name?: string; apiName?: string; label?: string; key?: string };
@@ -50,7 +50,7 @@ export function diffManifests(prev: AppManifest | null, next: AppManifest | null
     for (const [id, item] of after) {
       const old = before.get(id);
       if (!old) changes.push({ collection: col, universalId: id, label: labelOf(item), op: 'create', destructive: false });
-      else if (stableStringify(old) !== stableStringify(item)) {
+      else if (stableManifestStringify(old) !== stableManifestStringify(item)) {
         const typeChanged = col === 'objects.fields' && (old as { type?: string }).type !== (item as { type?: string }).type;
         changes.push({ collection: col, universalId: id, label: labelOf(item), op: 'update', destructive: typeChanged });
       }

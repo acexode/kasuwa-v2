@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
-import { parseAppManifest, stableStringify, type AppManifest } from '@kasuwa/shared';
+import { parseAppManifest, stableManifestStringify, type AppManifest } from '@kasuwa/shared';
 import { DbService, row, rows } from '../../core/db/db.service';
 import { AppsError } from './errors';
 
@@ -21,7 +21,7 @@ const toReg = (r: RegRow): Registration => ({
   latestVersion: r.latest_version, ownerTenantId: r.owner_tenant_id, isPublic: r.is_public, isFeatured: r.is_featured,
 });
 
-export const manifestHash = (m: AppManifest): string => createHash('sha256').update(stableStringify(m)).digest('hex');
+export const manifestHash = (m: AppManifest): string => createHash('sha256').update(stableManifestStringify(m)).digest('hex');
 
 const cmpSemver = (a: string, b: string): number => {
   const pa = a.split(/[-+]/)[0]!.split('.').map(Number);

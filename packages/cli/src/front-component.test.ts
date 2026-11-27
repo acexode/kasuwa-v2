@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { validateUiTree as sharedValidate } from '@kasuwa/shared';
 import { buildApp } from './build';
 import { buildFrameHtml, buildWorkerSource, FRAME_CSP, IFRAME_SANDBOX } from '../../../apps/web/src/features/front-components/sandbox';
-import { handleRpc, safeInternalPath } from '../../../apps/web/src/features/front-components/rpc';
+import { handleRpc, safeInternalPath, type RpcDeps } from '../../../apps/web/src/features/front-components/rpc';
 import { validateUiTree as webValidate } from '../../../apps/web/src/features/front-components/ui-tree';
 
 process.env.KASUWA_SDK_SRC = join(__dirname, '../../sdk/src/index.ts');
@@ -45,7 +45,7 @@ describe('front component sandbox', () => {
     const tree = sharedValidate(treeMsg.tree);
     expect(webValidate(treeMsg.tree)).toEqual(tree);
     expect(JSON.stringify(tree)).toContain('2 greeting(s) so far');
-    const button = tree.children.find((c) => typeof c === 'object' && c.tag === 'button') as { props: { onClick: { $fn: string } } };
+    const button = tree.children.find((c) => typeof c === 'object' && c.tag === 'button') as unknown as { props: { onClick: { $fn: string } } };
     expect(button.props.onClick.$fn).toMatch(/^h\d+$/);
 
     // Clicking runs the handler inside the worker, which calls back through rpc.
@@ -100,7 +100,7 @@ describe('host rpc allow-list', () => {
     },
     navigate: (h: string) => calls.push(`NAV ${h}`),
     toast: (m: string) => calls.push(`TOAST ${m}`),
-  };
+  } as unknown as RpcDeps;
 
   it('maps allowed methods to the records API as the viewing user', async () => {
     await handleRpc('records.find', ['person', { limit: 9999, filter: { a: 1 } }], deps);

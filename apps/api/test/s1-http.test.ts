@@ -57,7 +57,7 @@ describe('2FA login challenge', () => {
     const asM = api(app, m.token, t.slug);
     const setup = await asM.post('/me/security/2fa/setup');
     expect(setup.status).toBe(201);
-    const { totp } = await import('../src/modules/security/lib/totp');
+    const { totp } = await import('../src/modules/security/lib/totp.js');
     const confirm = await asM.post('/me/security/2fa/confirm', { code: totp(setup.body.data.secret) });
     expect(confirm.status).toBe(201);
     const codes = confirm.body.data.backupCodes as string[];

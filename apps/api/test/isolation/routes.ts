@@ -84,7 +84,7 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'S4 notifications', method: 'get', path: () => '/notifications', list: true, skip: ['otherProgramme'] },
   // ---- S3: search, dedup, validation, formulas, graphql
   { name: 'search for victim', method: 'get', path: () => '/search?q=Victim', list: true },
-  { name: 'duplicates of victim company', method: 'post', path: (fx) => `/records/company/duplicates`, body: (fx) => ({ id: fx.victim.companyId }), list: true },
+  { name: 'duplicates of victim company', method: 'post', path: () => `/records/company/duplicates`, body: (fx) => ({ id: fx.victim.companyId }), list: true },
   { name: 'merge victim company', method: 'post', path: () => '/records/company/merge', body: (fx) => ({ survivorId: fx.victim.companyId, mergeIds: ['00000000-0000-4000-8000-000000000001'] }) },
   { name: 'list validation rules of victim object', method: 'get', path: (fx) => `/metadata/objects/${fx.victim.objectId}/validation-rules`, skip: ['otherProgramme'] },
   { name: 'create validation rule on victim object', method: 'post', path: (fx) => `/metadata/objects/${fx.victim.objectId}/validation-rules`, body: () => ({ name: 'x', expression: 'true', errorMessage: 'm' }), skip: ['otherProgramme'] },
