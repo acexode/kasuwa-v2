@@ -1,3 +1,5 @@
+'use client';
+
 import * as RAvatar from '@radix-ui/react-avatar';
 import * as RScroll from '@radix-ui/react-scroll-area';
 import * as RSeparator from '@radix-ui/react-separator';
