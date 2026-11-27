@@ -122,5 +122,51 @@ Follow `014_*` (shell interaction specs). Wire the programme switcher and agent 
    - the full `/ai` page.
    The panel docks at 420px. The gaps W9-B left belong to you: the context meter, collapsible tool steps and the docked panel. Keep the existing AI API calls.
 
+## W10-D2: Record page to the design (follow-up)
+W10-D shipped:
+- the Ask AI restyle;
+- collapsible tool steps;
+- the context meter;
+- the 420px docked `ai.chat` panel;
+- a light restyle of the record page.
+
+It did not rebuild the record page itself. W10-D2 does that.
+
+**Owns:** the same areas as W10-D:
+- `features/record-page/**`
+- `features/activities/**`
+- `features/ai/**`
+- `shell/side-panel-host.tsx`
+- the `[id]` route files
+
+**Approach: keep the layout engine.** Record pages are layout-driven: admins can customise the tabs and widgets. Build the design as the **default layout**, out of layout widgets, so customisation keeps working:
+- a "Facts" widget for the left column, about 320px wide, with named collapsible sections (About, Contact, Commercial, System) whose order the admin sets;
+- the activity area on the right, with its tabs.
+
+Existing customised layouts must still render.
+
+1. **Facts column.** Match `record-page` exactly:
+   - label-above-value rows, or label-left rows at compact density;
+   - an "Add …" prompt for empty fields, shown on hover;
+   - system fields hidden, and created/updated humanised (for example "Created by Musa Bello via import · 3 Nov");
+   - relations shown as record chips, edited with the relation picker;
+   - read-only and restricted-field tooltips.
+2. **Activity tabs:** Timeline, Tasks, Notes, Files (including the drag-over state), Emails and Calendar, matching the designs. Include their empty states.
+3. **Composer modes bar:** Note, WhatsApp, Email, SMS, Log call and Task. Each mode posts through the endpoint that already exists. If a channel has no send endpoint from the record page, show it disabled with a reason, and report it.
+4. **Many-to-many chips:** a note or task linked to several records shows "Linked to" chips. On another record it shows "Also on …". The data comes from the existing `note_target` and `task_target` links.
+5. **Variants and states:**
+   - Contact, Opportunity (in light and dark), and Ticket with its conversation;
+   - the record states page (deleted, merged, restricted);
+   - loading skeleton;
+   - mobile.
+   The deleted banner from W10-D assumes `GET /records/:object/:id?withDeleted=true` returns `deletedAt`. Verify this, and fix it if it doesn't.
+6. **Side panel:** restyle the record preview's overlay and docked modes to the side-panel pages. Docking follows the `ai.chat` pattern in `side-panel-host.tsx`.
+7. **Ask AI leftovers:**
+   - the "Looking at" chip style;
+   - the create-task "Nothing is saved yet" confirmation card;
+   - the "Ask your admin" button for non-admins and the credits usage bar with its reset date, if the `/ai/status` data allows it;
+   - the new-chat button in the panel header;
+   - Esc stops generation.
+
 ## W10-E and W10-F
 W10-E covers Conversations and Service desk. W10-F covers Sales and Marketing. Each starts after W10-C and W10-D merge, and the orchestrator will add its scope then.
