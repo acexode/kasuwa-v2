@@ -1,0 +1,22 @@
+# Shared dev services. Started by the orchestrator only; agents must not run compose.
+name: kasuwa
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports: ["5440:5432"]
+    volumes: [kasuwa_pg:/var/lib/postgresql/data]
+    command: ["postgres", "-c", "max_connections=400", "-c", "shared_buffers=256MB"]
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    ports: ["6390:6379"]
+    mem_limit: 256m
+volumes:
+  kasuwa_pg: {}
