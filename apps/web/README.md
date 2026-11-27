@@ -98,3 +98,30 @@ Catalogs: `messages/<locale>/<namespace>.json` (locales `en` source, `fr`, `pcm`
 - `DataGrid`: virtualised rows+columns, sticky first column, resizable columns, keyboard cell nav; plug CRM logic through `columns[].cell`, `onCellActivate`, `onEndReached`, `activeCell`. See the doc comment in `data-grid.tsx`.
 - Tags: `<Tag color="green">` with `TAG_COLORS` (map option colours from metadata). Icons by name: `getIcon('users')`.
 - Overlays need `TooltipProvider` (the app mounts it). Toasts: `toast()` from the kit, `<Toaster/>` is mounted by the app.
+
+## Settings navigation (W5-C)
+
+Every `/[tenant]/settings/*` page shows a grouped drawer (**User / Workspace / Other**) built from a registry in
+`src/features/settings/nav/registry.ts`. The main sidebar keeps a single "Settings" entry.
+
+```ts
+import { registerSettingsPage } from '@/features/settings/nav/registry';
+
+registerSettingsPage({
+  group: 'workspace',                      // 'user' | 'workspace' | 'other'
+  id: 'domains',                           // unique; re-registering replaces
+  labelKey: 'settingsNav.pages.domains',   // absolute next-intl key (or `label` as a literal fallback)
+  icon: Globe,                             // lucide component, or an ICON_MAP name
+  href: (tenant) => `/${tenant}/settings/domains`,
+  order: 30,                               // lower first inside the group (user ~10-99, workspace ~100-499, other 500+)
+  flag: 'WORKSPACE',                       // optional permission flag; the entry is hidden without it
+  match: 'prefix',                         // optional: 'exact' to highlight only on the exact path
+});
+```
+
+- Call it from your feature's `register.ts` (imported by `features/index.ts`). Pages already shipped are listed in
+  `features/settings/nav/pages.ts`; add rows there or register from your own module.
+- Add the label to `messages/{en,fr,pcm}/settingsNav.json` under `pages.<id>`.
+- A legacy `registerNavItem({ section: 'settings' | 'workspace', href: .../settings/x })` is bridged into the
+  "Workspace" group automatically (deduplicated by href), and is hidden from the main sidebar.
+- The layout is `app/(app)/[tenant]/settings/layout.tsx`; pages need no chrome of their own beyond `BreadcrumbSlot`.

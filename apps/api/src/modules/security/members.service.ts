@@ -43,14 +43,6 @@ export class MembersService {
     return r.map(presentMember);
   }
 
-  /** Id, name and email of active members: enough to pick an owner, readable by every member (no admin flag). */
-  async directory(ctx: RequestContext) {
-    const r = await this.db.withTenantTx(ctx, (tx) =>
-      rows<{ id: string; email: string; name: string | null }>(tx, sql`select m.id, u.email, u.name from tenant_member m join "user" u on u.id = m.user_id where m.status = 'active' order by u.name, u.email`),
-    );
-    return r.map((m) => ({ id: m.id, name: m.name ?? m.email, email: m.email }));
-  }
-
   async setRole(ctx: RequestContext, memberId: string, roleId: string): Promise<void> {
     await this.db.withTenantTx(ctx, async (tx) => {
       await this.requireMember(tx, memberId);

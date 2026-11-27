@@ -101,5 +101,6 @@
   "createShortcutHelp": "Create a record in the current list",
   "trashTitle": "Deleted records",
   "trashBody": "You are looking at the trash. Restore records to bring them back, or delete them permanently.",
-  "trashEmpty": "No deleted records"
+  "trashEmpty": "No deleted records",
+  "addRecord": "+ Add record"
 }

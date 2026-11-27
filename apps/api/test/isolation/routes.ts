@@ -30,7 +30,8 @@ const rec = (object: string, key: keyof IsolationFixture['victim']) => (fx: Isol
 export const ISOLATION_CASES: IsolationCase[] = [
   // ---- W5-B: effective object access of the caller (own tenant only)
   { name: 'W5-B GET object-access', method: 'get', path: () => '/tenant/object-access', list: true, skip: ['otherProgramme'] },
-  { name: 'W5-B GET members directory', method: 'get', path: () => '/members/directory', list: true, skip: ['otherProgramme'] },
+  // ---- W5-C: the caller's own profile; it is keyed on the principal, so it must never mention victim data
+  { name: 'W5-C GET my profile', method: 'get', path: () => '/me/profile', list: true },
   // ---- W4-6: contact centre (telephony, dispositions, scripting, QA, wallboards)
   ...['/telephony/connections', '/telephony/agents', '/telephony/recording-policies', '/dispositions/trees', '/scripts', '/qa/scorecards', '/qa/evaluations', '/qa/sampling-rules', '/qa/disputes', '/wallboards']
     .map((p): IsolationCase => ({ name: `W4-6 list ${p}`, method: 'get', path: () => p, list: true })),

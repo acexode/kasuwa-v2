@@ -1,0 +1,166 @@
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import { ChevronDown, ChevronRight, Plus, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { Button, IconButton, Skeleton } from '@kasuwa/ui';
+import { RecordChip } from '@/features/fields/chips';
+import { fieldIcon } from '@/features/fields/field-icons';
+import { InlineField } from '@/features/fields/inline-field';
+import { RefPicker } from '@/features/fields/pickers';
+import { detailFields } from '@/features/fields/targets';
+import { flattenPages, usePatchRecord, useRecordList } from '@/features/views/data';
+import { api, getTenant } from '@/lib/api';
+import type { FieldMetadata, ItemResponse, ListResponse, ObjectMetadata, RecordRow } from '@/lib/contracts';
+import { qk } from '@/lib/query-client';
+import { notify } from '@/shell/notify';
+import { useRecordUpdate } from './use-record-update';
+
+/** True when the workspace has more than one programme, the only case where programmeId is worth showing. */
+export function useMultiProgramme(): boolean {
+  const q = useQuery({
+    queryKey: qk(getTenant(), 'programmes'),
+    staleTime: 5 * 60_000,
+    queryFn: async () => (await api.get<ItemResponse<{ id: string; name: string }[]>>('/programmes')).data,
+  });
+  return (q.data?.length ?? 0) > 1;
+}
+
+/** One icon + label + inline-editable value. */
+export function FieldLine({ object, recordId, field, value }: { object: string; recordId: string; field: FieldMetadata; value: unknown }) {
+  const t = useTranslations('fields');
+  const update = useRecordUpdate(object, recordId);
+  const Icon = fieldIcon(field.type);
+  return (
+    <div className="contents" data-field={field.apiName}>
+      <dt className="flex items-center gap-1.5 py-1 text-fg-muted">
+        <Icon size={14} aria-hidden className="shrink-0" />
+        <span className="truncate">{field.label}</span>
+      </dt>
+      <dd className="min-w-0 break-words py-0.5">
+        <InlineField
+          field={field}
+          value={value}
+          pending={update.isPending}
+          onSave={(v) => update.mutate({ [field.apiName]: v }, { onError: (e) => notify.error(e, t('saveFailed')) })}
+        />
+      </dd>
+    </div>
+  );
+}
+
+export type FieldsCardProps = {
+  object: string;
+  objectMeta: ObjectMetadata & { fields: FieldMetadata[] };
+  recordId: string;
+  record: RecordRow;
+  /** Explicit field api names (layout widget config); otherwise every field worth showing. */
+  only?: string[] | null;
+};
+
+/** The "fields" card: system plumbing hidden, empty fields shown as an editable placeholder. */
+export function RecordFieldsCard({ object, objectMeta, recordId, record, only }: FieldsCardProps) {
+  const t = useTranslations('fields');
+  const multi = useMultiProgramme();
+  const fields = only
+    ? only.map((n) => objectMeta.fields.find((f) => f.apiName === n)).filter((f): f is FieldMetadata => !!f)
+    : detailFields(objectMeta.fields, { multiProgramme: multi, labelField: objectMeta.labelIdentifierField });
+  return (
+    <dl className="grid grid-cols-[minmax(7rem,1fr)_2fr] items-start gap-x-4 text-base" aria-label={t('title')}>
+      {fields.map((f) => (
+        <FieldLine key={f.id} object={object} recordId={recordId} field={f} value={record[f.apiName]} />
+      ))}
+    </dl>
+  );
+}
+
+// ---- relation sections ----
+
+type Inbound = { object: ObjectMetadata & { fields: FieldMetadata[] }; field: FieldMetadata };
+
+/** Every other object that points at this one through a relation field. */
+export function inboundRelations(all: (ObjectMetadata & { fields?: FieldMetadata[] })[], object: string): Inbound[] {
+  const out: Inbound[] = [];
+  for (const o of all) {
+    if (!o.isActive) continue;
+    for (const f of o.fields ?? []) {
+      const target = (f.relation as { targetObject?: string } | null | undefined)?.targetObject;
+      if (f.isActive && f.type === 'RELATION' && target === object) out.push({ object: o as Inbound['object'], field: f });
+    }
+  }
+  return out;
+}
+
+function useAllObjects() {
+  return useQuery({
+    queryKey: qk(getTenant(), 'metadata', 'objects', 'all'),
+    staleTime: 5 * 60_000,
+    queryFn: async () => (await api.get<ListResponse<ObjectMetadata & { fields?: FieldMetadata[] }>>('/metadata/objects')).data,
+  });
+}
+
+function RelationSection({ inbound, recordId }: { inbound: Inbound; recordId: string }) {
+  const t = useTranslations('fields');
+  const child = inbound.object.apiName;
+  const [open, setOpen] = useState(true);
+  const [adding, setAdding] = useState(false);
+  const list = useRecordList(child, { filter: { [inbound.field.apiName]: { eq: recordId } }, limit: 10 });
+  const patch = usePatchRecord(child);
+  const rows = flattenPages(list.data);
+  const total = list.data?.pages[0]?.totalCount ?? rows.length;
+  const set = (row: { id: string; updatedAt?: string }, v: string | null) =>
+    patch.mutate({ id: row.id, patch: { [inbound.field.apiName]: v }, updatedAt: row.updatedAt }, { onSuccess: () => void list.refetch(), onError: (e) => notify.error(e) });
+  const Chevron = open ? ChevronDown : ChevronRight;
+  return (
+    <section aria-label={inbound.object.labelPlural} className="flex flex-col gap-1">
+      <div className="flex items-center justify-between">
+        <button type="button" aria-expanded={open} className="flex items-center gap-1 text-sm font-medium" onClick={() => setOpen((o) => !o)}>
+          <Chevron size={14} aria-hidden />
+          {inbound.object.labelPlural}
+          <span className="text-fg-muted">{total}</span>
+        </button>
+        <Button size="sm" variant="ghost" leftIcon={<Plus size={12} />} onClick={() => setAdding((a) => !a)} aria-label={t('addRelated', { object: inbound.object.labelSingular })}>
+          {t('add')}
+        </Button>
+      </div>
+      {adding && (
+        <RefPicker
+          target={{ kind: 'record', object: child }}
+          label={t('addRelated', { object: inbound.object.labelSingular })}
+          value={null}
+          onCancel={() => setAdding(false)}
+          onChange={(id) => {
+            setAdding(false);
+            if (id) patch.mutate({ id, patch: { [inbound.field.apiName]: recordId } }, { onSuccess: () => void list.refetch(), onError: (e) => notify.error(e) });
+          }}
+        />
+      )}
+      {open && (list.isPending ? <Skeleton className="h-6 w-1/2" /> : rows.length === 0 ? (
+        <p className="px-1 text-sm text-fg-subtle">{t('noRelated')}</p>
+      ) : (
+        <ul className="flex flex-col gap-1 pl-5">
+          {rows.map((r) => (
+            <li key={r.id} className="flex min-w-0 items-center gap-1">
+              <RecordChip object={child} id={r.id} />
+              <IconButton size="sm" variant="ghost" label={t('detach', { object: inbound.object.labelSingular })} icon={<X size={12} />} onClick={() => set(r, null)} />
+            </li>
+          ))}
+          {total > rows.length && <li className="text-xs text-fg-muted">{t('more', { count: total - rows.length })}</li>}
+        </ul>
+      ))}
+    </section>
+  );
+}
+
+/** Related records grouped by the object that links to this record, each with "add" and "detach". */
+export function RelationSections({ object, recordId }: { object: string; recordId: string }) {
+  const all = useAllObjects();
+  const inbound = inboundRelations(all.data ?? [], object);
+  if (!inbound.length) return null;
+  return (
+    <div className="flex flex-col gap-3 border-t border-border pt-3" data-testid="relation-sections">
+      {inbound.map((i) => <RelationSection key={`${i.object.apiName}.${i.field.apiName}`} inbound={i} recordId={recordId} />)}
+    </div>
+  );
+}

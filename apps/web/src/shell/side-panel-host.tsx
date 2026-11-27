@@ -5,7 +5,12 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from 'react';
 import { IconButton, Sheet, Skeleton } from '@kasuwa/ui';
-import { getTenant } from '@/lib/api';
+import { useQuery } from '@tanstack/react-query';
+import { objectMetaOptions } from '@/features/objects/use-object';
+import { recordLabel } from '@/features/record-page/record-label';
+import { api, getTenant } from '@/lib/api';
+import type { ItemResponse, RecordRow } from '@/lib/contracts';
+import { qk } from '@/lib/query-client';
 import { closeSidePanel, getSidePanelPage, sidePanelBack, useSidePanelStack } from './registry/side-panels';
 
 type AnyProps = Record<string, unknown>;
@@ -22,6 +27,23 @@ function pageComponent(id: string) {
   return c;
 }
 
+/** Record pages show the record's title, the create form "New {object}"; anything else keeps its registered title. */
+function usePanelTitle(pageId: string | undefined, props: unknown, fallback: string): string {
+  const t = useTranslations('actions');
+  const p = (props ?? {}) as { object?: string; id?: string };
+  const isRecord = pageId === 'record' || pageId === 'record.preview';
+  const wantsMeta = isRecord || pageId === 'actions.create';
+  const meta = useQuery({ ...objectMetaOptions(p.object ?? ''), enabled: wantsMeta && !!p.object });
+  const rec = useQuery({
+    queryKey: qk(getTenant(), 'records', p.object, p.id),
+    enabled: isRecord && !!p.object && !!p.id,
+    queryFn: async () => (await api.get<ItemResponse<RecordRow>>(`/records/${p.object}/${p.id}`)).data,
+  });
+  if (pageId === 'actions.create' && meta.data) return t('formTitle', { object: meta.data.labelSingular });
+  if (isRecord && meta.data && rec.data) return recordLabel(meta.data, rec.data, fallback);
+  return fallback;
+}
+
 /** Mounted once by the shell. Registry API lives in ./registry/side-panels. */
 export function SidePanelHost() {
   const t = useTranslations('common');
@@ -30,7 +52,8 @@ export function SidePanelHost() {
   const top = stack[stack.length - 1];
   const reg = top ? getSidePanelPage(top.pageId) : undefined;
   const Page = top ? pageComponent(top.pageId) : null;
-  const title = reg ? (typeof reg.title === 'function' ? reg.title(top!.props) : reg.title) : '';
+  const regTitle = reg ? (typeof reg.title === 'function' ? reg.title(top!.props) : reg.title) : '';
+  const title = usePanelTitle(top?.pageId, top?.props, regTitle);
   const fullHref = reg?.fullPage && getTenant() ? reg.fullPage(top!.props, getTenant()!) : null;
 
   return (

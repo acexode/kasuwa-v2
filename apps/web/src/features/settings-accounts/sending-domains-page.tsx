@@ -10,7 +10,8 @@ import { BreadcrumbSlot } from '@/shell/page-chrome';
 type Rec = { type: string; host: string; value: string; priority?: number; purpose: string; verified?: boolean };
 type Domain = { id: string; domain: string; status: 'pending' | 'verified' | 'failed'; records: Rec[] };
 
-export function SendingDomainsPage() {
+/** The domains list and add form without page chrome; reused by the Communication settings tabs. */
+export function SendingDomainsPanel() {
   const t = useTranslations('accounts.domains');
   const { data } = useList<Domain>('/sending-domains');
   const [domain, setDomain] = useState('');
@@ -18,9 +19,7 @@ export function SendingDomainsPage() {
   const verify = useAction((id: string) => api.post(`/sending-domains/${id}/verify`));
   const remove = useAction((id: string) => api.delete(`/sending-domains/${id}`));
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-6">
-      <BreadcrumbSlot><span className="font-medium">{t('title')}</span></BreadcrumbSlot>
-      <h1 className="text-xl font-semibold">{t('title')}</h1>
+    <div className="flex flex-col gap-4">
       <Card>
         <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (domain) create.mutate(undefined); }}>
           <Field label={t('domain')} className="flex-1">{(id) => <Input id={id} placeholder="mail.example.com" value={domain} onChange={(e) => setDomain(e.target.value)} />}</Field>
@@ -51,6 +50,17 @@ export function SendingDomainsPage() {
           </table>
         </Card>
       ))}
+    </div>
+  );
+}
+
+export function SendingDomainsPage() {
+  const t = useTranslations('accounts.domains');
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-6">
+      <BreadcrumbSlot><span className="font-medium">{t('title')}</span></BreadcrumbSlot>
+      <h1 className="text-xl font-semibold">{t('title')}</h1>
+      <SendingDomainsPanel />
     </div>
   );
 }

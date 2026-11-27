@@ -101,5 +101,6 @@
   "createShortcutHelp": "Create record for dis list",
   "trashTitle": "Records wey dem delete",
   "trashBody": "You dey look di trash. Restore records make dem come back, or delete dem for good.",
-  "trashEmpty": "No deleted record dey"
+  "trashEmpty": "No deleted record dey",
+  "addRecord": "+ Add record"
 }

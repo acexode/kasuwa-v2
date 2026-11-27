@@ -34,7 +34,15 @@ export class MentionsService {
   }
 
   /** Active members of the tenant, for @mention and assignee pickers. */
-  async listMembers(ctx: RequestContext, q = '', limit = 20): Promise<{ id: string; name: string; email: string }[]> {
+  /** Mentionable / assignable members. `ids` is an exact lookup (any status) used to resolve member references to names in bulk. */
+  async listMembers(ctx: RequestContext, q = '', limit = 20, ids?: string[]): Promise<{ id: string; name: string; email: string }[]> {
+    if (ids) {
+      const uuids = ids.filter((i) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(i)).slice(0, 200);
+      if (!uuids.length) return [];
+      return this.dbs.withTenantTx(ctx, (tx) => rows<{ id: string; name: string; email: string }>(tx, sql`
+        select m.id, u.name, u.email from tenant_member m join "user" u on u.id = m.user_id
+        where m.id in (${sql.join(uuids.map((i) => sql`${i}::uuid`), sql`, `)}) order by u.name`));
+    }
     const like = `%${q.replace(/[\\%_]/g, (c) => '\\' + c)}%`;
     return this.dbs.withTenantTx(ctx, (tx) => rows<{ id: string; name: string; email: string }>(tx, sql`
       select m.id, u.name, u.email from tenant_member m join "user" u on u.id = m.user_id

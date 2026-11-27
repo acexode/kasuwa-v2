@@ -288,8 +288,8 @@ export function ObjectIndexPage({ object }: { object: string }) {
             >
             <TableView
               ariaLabel={title} fields={fields} state={state} setState={setState} rows={rows} loading={records.isFetchingNextPage} onEndReached={onEnd}
-              selection={selection} onSelectionChange={(s) => { setSelection(s); setAllMatching(false); }} onOpenRecord={open} onPatch={trash ? noPatch : editPatch}
-              empty={trash ? <EmptyState title={t('trashEmpty')} /> : <EmptyState title={isEmptyFilter(queryFilter) ? t('empty') : t('noMatches')} description={isEmptyFilter(queryFilter) ? t('emptyHint') : t('noMatchesHint')} />}
+              selection={selection} onSelectionChange={(s) => { setSelection(s); setAllMatching(false); }} onOpenRecord={open} onPatch={trash ? noPatch : editPatch} onCreate={canCreate ? () => setCreating(true) : undefined}
+              empty={trash ? <EmptyState title={t('trashEmpty')} /> : <EmptyState title={isEmptyFilter(queryFilter) ? t('empty') : t('noMatches')} description={isEmptyFilter(queryFilter) ? t('emptyHint') : t('noMatchesHint')} action={canCreate && isEmptyFilter(queryFilter) ? <Button size="sm" onClick={() => setCreating(true)}>{t('addRecord')}</Button> : undefined} />}
               renderFooter={(f, op) => <FooterAggregate object={object} filter={queryFilter} field={f} op={op} />}
             />
             </RowContextMenu>

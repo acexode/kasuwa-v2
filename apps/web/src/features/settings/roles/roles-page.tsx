@@ -6,7 +6,9 @@ import { Button, Card, Checkbox, Field, Input, Select, Tabs } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { notify } from '@/shell/notify';
+import { useConfirm } from '@/shell/confirm';
 import { useAction, useData, type Role } from '../security/use-s1';
+import { AssignmentTab } from './assignment-tab';
 import { FieldPermissionsEditor, type FieldPerm } from './field-permissions';
 import { RuleBuilder, type RuleObject } from './rule-builder';
 
@@ -16,8 +18,9 @@ type RoleDetail = Role & { objectPermissions: ObjPerm[]; fieldPermissions?: Fiel
 type Node = { id: string; label: string; memberCount: number; children: Node[] };
 const ACTIONS = ['canRead', 'canCreate', 'canUpdate', 'canSoftDelete', 'canDestroy'] as const;
 
-function RoleEditor({ id, roles, objects, flagNames }: { id: string; roles: Role[]; objects: ObjectMeta[]; flagNames: string[] }) {
+function RoleEditor({ id, roles, objects, flagNames, onDeleted }: { id: string; roles: Role[]; objects: ObjectMeta[]; flagNames: string[]; onDeleted: () => void }) {
   const t = useTranslations('access');
+  const tw = useTranslations('wsettings.roles');
   const detail = useData<RoleDetail>(`/roles/${id}`);
   const [draft, setDraft] = useState<RoleDetail | null>(null);
   useEffect(() => { if (detail.data) setDraft(detail.data); }, [detail.data]);
@@ -29,6 +32,8 @@ function RoleEditor({ id, roles, objects, flagNames }: { id: string; roles: Role
     await api.put(`/roles/${id}/object-permissions`, draft.objectPermissions);
     await api.put(`/roles/${id}/field-permissions`, draft.fieldPermissions ?? []);
   }, () => notify.success(t('saved')));
+  const confirm = useConfirm();
+  const remove = useAction(() => api.delete(`/roles/${id}`), onDeleted);
   if (!draft) return null;
   const editable = draft.isEditable;
   const patch = (p: Partial<RoleDetail>) => setDraft({ ...draft, ...p });
@@ -86,6 +91,12 @@ function RoleEditor({ id, roles, objects, flagNames }: { id: string; roles: Role
           </div>) },
         { value: 'fields', label: t('roles.fields'), content: <FieldPermissionsEditor objects={objects} value={draft.fieldPermissions ?? []} disabled={!editable} onChange={(fieldPermissions) => patch({ fieldPermissions })} /> },
         { value: 'rules', label: t('roles.rules'), content: <div className="pt-3"><RuleBuilder role={draft} objects={objects} /></div> },
+        { value: 'assignment', label: tw('assignment'), content: <AssignmentTab roleId={id} /> },
+        { value: 'settings', label: tw('settings'), content: (
+          <div className="flex flex-col gap-2 pt-3">
+            <p className="text-sm text-fg-muted">{tw('deleteHelp')}</p>
+            <div><Button variant="danger" disabled={!editable || draft.isDefault} onClick={async () => { if (await confirm({ title: tw('deleteConfirm', { name: draft.label }), danger: true })) remove.mutate(); }}>{tw('delete')}</Button></div>
+          </div>) },
       ]} />
       {editable && <div><Button variant="primary" loading={save.isPending} onClick={() => save.mutate()}>{t('save')}</Button></div>}
     </Card>
@@ -108,13 +119,13 @@ function Tree({ nodes, selected, onSelect, depth = 0 }: { nodes: Node[]; selecte
   );
 }
 
-export function RolesPage() {
+export function RolesPage({ initialId = null }: { initialId?: string | null }) {
   const t = useTranslations('access');
   const roles = useData<Role[]>('/roles');
   const tree = useData<Node[]>('/roles/hierarchy');
   const flags = useData<string[]>('/roles/flags');
   const objects = useData<ObjectMeta[]>('/metadata/objects');
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(initialId);
   const [name, setName] = useState('');
   const create = useAction(async () => { const r = await api.post<{ data: Role }>('/roles', { label: name }); setSelected(r.data.id); }, () => setName(''));
   return (
@@ -131,7 +142,7 @@ export function RolesPage() {
           </div>
         </Card>
         {selected && roles.data && objects.data && flags.data
-          ? <RoleEditor key={selected} id={selected} roles={roles.data} objects={objects.data} flagNames={flags.data} />
+          ? <RoleEditor key={selected} id={selected} roles={roles.data} objects={objects.data} flagNames={flags.data} onDeleted={() => setSelected(null)} />
           : <Card className="text-fg-muted">{t('roles.pick')}</Card>}
       </div>
     </div>

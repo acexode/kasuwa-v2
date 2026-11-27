@@ -32,25 +32,6 @@ describe('GET /tenant/object-access', () => {
   });
 });
 
-describe('GET /members/directory', () => {
-  it('lists active members for a plain member, who cannot use /members', async () => {
-    const m = await addMember(app, t, { role: 'Member' });
-    const asMember = api(app, m.token, t.slug);
-    expect((await asMember.get('/members')).status).toBe(403);
-    const res = await asMember.get('/members/directory');
-    expect(res.status).toBe(200);
-    const ids = (res.body.data as { id: string; email: string }[]).map((x) => x.id);
-    expect(ids).toContain(t.memberId);
-    expect(ids).toContain(m.memberId);
-  });
-
-  it('never lists another tenant\'s members', async () => {
-    const other = await signup(app, 'W5B Other');
-    const res = await api(app, t.token, t.slug).get('/members/directory');
-    expect((res.body.data as { id: string }[]).map((x) => x.id)).not.toContain(other.memberId);
-  });
-});
-
 describe('trash and merge queries the web client sends', () => {
   it('lists only trashed records with withDeleted + deletedAt isNotEmpty, restores and finds by id list', async () => {
     const c = api(app, t.token, t.slug);

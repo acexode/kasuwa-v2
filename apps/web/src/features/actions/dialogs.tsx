@@ -98,7 +98,7 @@ export function AssignOwnerDialog({ open, onOpenChange, object, ids, onDone }: C
   const members = useQuery({
     queryKey: qk(getTenant(), 'members', 'directory'),
     enabled: open,
-    queryFn: async () => (await api.get<ItemResponse<Member[]>>('/members/directory')).data,
+    queryFn: async () => (await api.get<ItemResponse<Member[]>>('/members/directory', { query: { limit: 100 } })).data,
   });
   const assign = useMutation({
     mutationFn: async () => (await api.post<ItemResponse<{ succeeded: number }>>(`/bulk/${object}/update`, { ids, set: { ownerId: owner } })).data,
