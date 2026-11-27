@@ -21,7 +21,7 @@ export type GqlBackend = {
   formulaValues(ctx: unknown, object: string, ids: string[]): Promise<Record<string, Record<string, unknown>>>;
 };
 
-export type GqlContext = { ctx: unknown };
+export type GqlContext = { ctx: never };
 type Row = Record<string, unknown>;
 type Resolver = (src: unknown, args: Record<string, unknown>, c: GqlContext) => unknown;
 
@@ -182,6 +182,6 @@ export function buildTenantSchema(snapshot: MetadataSnapshot, backend: GqlBacken
 
   return createSchema<GqlContext>({
     typeDefs: sdl.join('\n'),
-    resolvers: { JSON: JSON_SCALAR as never, Query: Query as never, Mutation: Mutation as never, ...(typeResolvers as never) },
+    resolvers: { JSON: JSON_SCALAR as never, Query: Query as never, Mutation: Mutation as never, ...(typeResolvers as Record<string, never>) },
   });
 }

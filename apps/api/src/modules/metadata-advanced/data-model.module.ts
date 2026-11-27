@@ -15,6 +15,13 @@ import { SEARCH_PERMISSIONS, SearchService, type SearchPermissions } from '../se
 import { SearchController } from '../search/search.controller';
 import { ValidationController } from '../validation/validation.controller';
 import { ValidationService } from '../validation/validation.service';
+import { AdvancedController } from './advanced.controller';
+import { AutoNumberService } from './auto-number.service';
+import { ExportService } from './export.service';
+import { ManyToManyService } from './many-to-many.service';
+import { OptionsService } from './options.service';
+import { RecordTypesService } from './record-types.service';
+import { TranslationsService } from './translations.service';
 import { DataModelSubscribers } from './data-model.subscribers';
 import { DefsService } from './defs.service';
 
@@ -32,10 +39,11 @@ const searchPermissions = {
 
 /** S3: data model extensions (formulas, validation, dedup, search, FX). */
 @Module({
-  controllers: [ValidationController, FxController, FormulaController, RollupController, SearchController, DedupController, GraphqlController],
+  controllers: [ValidationController, FxController, FormulaController, RollupController, SearchController, DedupController, GraphqlController, AdvancedController],
   providers: [
     DefsService, FxService, FormulaService, RecomputeScheduler, ValidationService, DedupService, SearchService,
-    searchPermissions, DataModelSubscribers, GraphqlService,
+    searchPermissions, DataModelSubscribers, GraphqlService, OptionsService, RecordTypesService,
+    TranslationsService, ManyToManyService, ExportService, AutoNumberService,
   ],
   exports: [DefsService, FxService, FormulaService, ValidationService, DedupService, SearchService],
 })
@@ -43,9 +51,11 @@ export class DataModelModule implements OnModuleInit {
   constructor(
     private readonly hooks: RecordWriteHookRegistry,
     private readonly validation: ValidationService,
+    private readonly recordTypes: RecordTypesService,
   ) {}
 
   onModuleInit(): void {
     this.hooks.register(this.validation.asWriteHook());
+    this.hooks.register(this.recordTypes.asWriteHook());
   }
 }
