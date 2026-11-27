@@ -148,6 +148,7 @@ export class FormsService {
     const ev = await row<{ capacity: number | null; status: string }>(tx, sql`select capacity, status from marketing_event where id = ${eventId} and deleted_at is null for update`);
     if (!ev || !['planned', 'open'].includes(ev.status)) return;
     const email = lead.email ?? `person-${personId}@unknown.invalid`;
+    if (await row(tx, sql`select 1 from event_registration where event_id = ${eventId} and email = ${email} and deleted_at is null`)) return; // already registered: no extra seat
     if (ev.capacity !== null) {
       const n = await row<{ n: number }>(tx, sql`select count(*)::int n from event_registration where event_id = ${eventId} and deleted_at is null and status <> 'cancelled'`);
       if (n!.n >= ev.capacity) throw new ProblemException(409, 'Conflict', 'This event is full', undefined, 'conflict');

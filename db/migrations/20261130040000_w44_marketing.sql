@@ -329,7 +329,8 @@ create table marketing_site (
   site_key text not null unique,
   created_at timestamptz not null default now()
 );
-select kasuwa_enable_tenant_rls('marketing_site');
+-- Not forced: the public tracking beacon resolves the tenant from the site key on the owner pool (same pattern as short_link).
+select kasuwa_enable_tenant_rls('marketing_site', false, 'programme_id', false);
 
 create table web_visitor (
   tenant_id uuid not null references tenant(id) on delete cascade,

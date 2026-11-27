@@ -99,7 +99,8 @@ export class VisitorsService {
       const pv = await row<{ id: string }>(tx, sql`insert into page_view (tenant_id, visitor_id, person_id, url, path, title, referrer, utm) values (${tenantId}, ${b.visitorId}, ${personId}, ${b.url}, ${url.pathname}, ${b.title ?? null}, ${b.referrer ?? null}, ${JSON.stringify(utm)}::jsonb) returning id`);
       let isNewActivity = false;
       if (personId) {
-        const recent = await row(tx, sql`select 1 from page_view where tenant_id = ${tenantId} and person_id = ${personId} and path = ${url.pathname} and id <> ${pv!.id} and occurred_at > now() - make_interval(mins => ${TIMELINE_COALESCE_MINUTES})`);
+        // Coalesce on what the timeline already shows (not on page_view, which back-fills when a visitor is first identified).
+        const recent = await row(tx, sql`select 1 from timeline_activity where tenant_id = ${tenantId} and target_object = 'person' and target_id = ${personId} and name = 'marketing.page-visited' and properties->>'path' = ${url.pathname} and created_at > now() - make_interval(mins => ${TIMELINE_COALESCE_MINUTES})`);
         if (!recent) {
           await writeTimeline(tx, ctx, { name: 'marketing.page-visited', targetObject: 'person', targetId: personId, properties: { url: b.url, path: url.pathname, title: b.title ?? null, referrer: b.referrer ?? null } });
           isNewActivity = await this.activity.record(tx, tenantId, personId, 'page_visited', { refType: 'page_view', refId: pv!.id, detail: { path: url.pathname } });

@@ -24,7 +24,8 @@ export function isOptOut(text: string, keywords: string[]): { matched: boolean; 
   const n = normaliseKeywordText(text);
   if (!n) return { matched: false };
   const words = n.split(' ');
-  for (const k of keywords.map(normaliseKeywordText)) {
+  // Longest first, so "comot am" is reported as that and not as "comot".
+  for (const k of keywords.map(normaliseKeywordText).sort((a, b) => b.length - a.length)) {
     if (n === k) return { matched: true, keyword: k };
     if (words.length <= 3 && (n.startsWith(`${k} `))) return { matched: true, keyword: k };
   }
