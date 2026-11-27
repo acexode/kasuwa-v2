@@ -318,7 +318,7 @@ describe('S1 services against Postgres', () => {
       const sessions = new SessionsService(db, settings);
       const user = u.bob!.user;
       const mk = async (agoMin = 0, createdHoursAgo = 0) =>
-        (await row<{ id: string }>(db.ownerDb, sql`insert into session (user_id, refresh_token_hash, expires_at, tenant_id, last_active_at, created_at)
+        (await row<{ id: string }>(db.ownerDb, sql`insert into session (user_id, refresh_token_hash, expires_at, scope_tenant_id, last_active_at, created_at)
           values (${user}, ${id()}, now() + interval '1 day', ${tenantId}, now() - make_interval(mins => ${agoMin}), now() - make_interval(hours => ${createdHoursAgo})) returning id`))!.id;
       const a = await mk();
       const b = await mk();
@@ -403,7 +403,7 @@ describe('S1 services against Postgres', () => {
 
   describe('impersonation', () => {
     it('is off by default, needs the flag, is time-boxed and audited via the outbox', async () => {
-      const imp = new ImpersonationService(db, settings);
+      const imp = new ImpersonationService(db, settings, {} as never);
       await expect(imp.start(adminCtx, { targetMemberId: u.bob!.member, reason: 'support ticket 1' })).rejects.toThrow(/turned off/);
       await settings.update(adminCtx, { impersonationEnabled: true });
       await expect(imp.start(memberCtx, { targetMemberId: u.carol!.member, reason: 'support ticket 1' })).rejects.toThrow(/IMPERSONATE/);
@@ -420,7 +420,7 @@ describe('S1 services against Postgres', () => {
       await settings.update(adminCtx, { impersonationEnabled: false });
     });
     it('refuses to impersonate security admins', async () => {
-      const imp = new ImpersonationService(db, settings);
+      const imp = new ImpersonationService(db, settings, {} as never);
       await settings.update(adminCtx, { impersonationEnabled: true });
       await owner((q) => q(sql`insert into role_permission_flag (tenant_id, role_id, flag) values (${tenantId}, ${roles.admin}, 'SECURITY') on conflict do nothing`));
       const second = await addUser('admin2', roles.admin);
@@ -468,7 +468,7 @@ describe('S1 services against Postgres', () => {
       expect(d.dns[0]!.name).toBe('_kasuwa-verify.crm.acme-test.com');
       await expect(workspace.verifyDomain(adminCtx, async () => [['wrong']])).rejects.toThrow(/TXT record/);
       const token = d.dns[0]!.value;
-      expect((await workspace.verifyDomain(adminCtx, async () => [[token]])).verified).toBe(true);
+      expect((await workspace.verifyDomain(adminCtx, async () => [[token]]))?.verified).toBe(true);
       await workspace.removeDomain(adminCtx);
       expect(await workspace.getDomain(adminCtx)).toBeNull();
     });

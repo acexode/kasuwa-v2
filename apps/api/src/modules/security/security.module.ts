@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 import { AccessController, PermissionSetsController, RolesController } from '../permissions/permissions.controller';
 import { AccessService } from '../permissions/access.service';
 import { PermissionSetsService } from '../permissions/permission-sets.service';
@@ -9,6 +10,8 @@ import { WorkspaceService } from '../workspace/workspace.service';
 import { ApiKeysService } from './api-keys.service';
 import { ApprovedDomainsService } from './approved-domains.service';
 import { FlagGuard } from './http';
+import { ApiKeyAuthStrategy, LoginThrottleInterceptor, TenantPolicyInterceptor, TwoFactorLoginHook } from './integration';
+import { LoginFlowsController } from './login-flows.controller';
 import { ImpersonationService } from './impersonation.service';
 import { InvitationsService } from './invitations.service';
 import { LoginGuardService } from './login-guard.service';
@@ -26,10 +29,13 @@ import { TwoFactorService } from './two-factor.service';
  * (S6 provides the real Mailer) when importing this module.
  */
 @Module({
-  controllers: [SecuritySettingsController, InvitationsController, MembersController, ProfileSecurityController, LoginSecurityController, ApiKeysController, ImpersonationController, SsoAdminController, RolesController, PermissionSetsController, AccessController, WorkspaceController],
+  controllers: [LoginFlowsController, SecuritySettingsController, InvitationsController, MembersController, ProfileSecurityController, LoginSecurityController, ApiKeysController, ImpersonationController, SsoAdminController, RolesController, PermissionSetsController, AccessController, WorkspaceController],
   providers: [
     FlagGuard, SettingsService, InvitationsService, ApprovedDomainsService, MembersService, TwoFactorService, PasskeysService, SessionsService, LoginGuardService,
     ApiKeysService, ImpersonationService, SsoService, RolesService, PermissionSetsService, AccessService, RlsSyncService, WorkspaceService,
+    ApiKeyAuthStrategy, TwoFactorLoginHook,
+    { provide: APP_INTERCEPTOR, useClass: LoginThrottleInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: TenantPolicyInterceptor },
     { provide: Mailer, useClass: LogMailer },
     { provide: SmsSender, useClass: LogSmsSender },
   ],

@@ -69,7 +69,7 @@ export class MembersService {
       await this.assertNotLastAdmin(tx, ctx, memberId, null);
       await tx.execute(sql`update tenant_member set status = 'suspended', deactivated_at = now(), updated_at = now() where id = ${memberId}`);
       // Sign them out of this workspace everywhere.
-      await tx.execute(sql`update session set revoked_at = now(), revoke_reason = 'member_deactivated' where user_id = ${m.user_id} and tenant_id = ${ctx.tenantId} and revoked_at is null`);
+      await tx.execute(sql`update session set revoked_at = now(), revoke_reason = 'member_deactivated' where user_id = ${m.user_id} and scope_tenant_id = ${ctx.tenantId} and revoked_at is null`);
       await emitEvent(tx, ctx, 'member.deactivated', {}, memberId);
     });
   }
@@ -92,7 +92,7 @@ export class MembersService {
       await tx.execute(sql`delete from team_member where user_id = ${m.user_id}`);
       await tx.execute(sql`delete from permission_set_assignment where member_id = ${memberId}`);
       await tx.execute(sql`delete from tenant_member where id = ${memberId}`);
-      await tx.execute(sql`update session set revoked_at = now(), revoke_reason = 'member_removed' where user_id = ${m.user_id} and tenant_id = ${ctx.tenantId} and revoked_at is null`);
+      await tx.execute(sql`update session set revoked_at = now(), revoke_reason = 'member_removed' where user_id = ${m.user_id} and scope_tenant_id = ${ctx.tenantId} and revoked_at is null`);
       await emitEvent(tx, ctx, 'member.removed', { userId: m.user_id }, memberId);
     });
   }

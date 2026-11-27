@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, Query, Req } from '@nestjs/common';
-import type { AuthenticationResponseJSON, RegistrationResponseJSON } from '@simplewebauthn/server';
+import type { RegistrationResponseJSON } from '@simplewebauthn/server';
+import { AuthenticatedRoute } from '../../core/auth/guards';
 import { PermissionFlag } from '@kasuwa/shared';
 import { ApiKeysService } from './api-keys.service';
 import { ApprovedDomainsService } from './approved-domains.service';
@@ -17,8 +18,8 @@ import { TwoFactorService } from './two-factor.service';
 
 const F = PermissionFlag;
 const uuid = () => new ParseUUIDPipe();
-/** Set by the core auth guard on routes that need a signed-in user but no tenant (accepting an invite). */
-type AuthedReq = { ip?: string; authUserId?: string; sessionId?: string; headers: Record<string, string | string[] | undefined> };
+/** `principal` is set by the core JwtAuthGuard. */
+type AuthedReq = { ip?: string; principal?: { userId: string; sessionId?: string }; headers: Record<string, string | string[] | undefined> };
 const data = <T>(d: T) => ({ data: d });
 
 @Controller('security')
@@ -57,16 +58,14 @@ export class InvitationsController {
   @Put('invitations/public-link') @RequireFlags(F.WORKSPACE_MEMBERS)
   async publicLink(@Body() b: { enabled: boolean; roleId?: string }) { return data(await this.inv.setPublicLink(currentCtx(), !!b.enabled, b.roleId)); }
 
-  @Post('invitations/accept')
+  @Post('invitations/accept') @AuthenticatedRoute() @HttpCode(200)
   async accept(@Body() b: { token: string }, @Req() req: AuthedReq) {
-    if (!req.authUserId) throw badRequest('Sign in first');
-    return data(await this.inv.accept(b.token, req.authUserId));
+    return data(await this.inv.accept(b.token, req.principal!.userId));
   }
 
-  @Post('invitations/accept-public')
+  @Post('invitations/accept-public') @AuthenticatedRoute() @HttpCode(200)
   async acceptPublic(@Body() b: { token: string }, @Req() req: AuthedReq) {
-    if (!req.authUserId) throw badRequest('Sign in first');
-    return data(await this.inv.acceptPublic(b.token, req.authUserId));
+    return data(await this.inv.acceptPublic(b.token, req.principal!.userId));
   }
 
   @Get('approved-domains') @RequireFlags(F.SECURITY)
@@ -181,39 +180,26 @@ export class ProfileSecurityController {
   async removePasskey(@Param('id', uuid()) id: string) { await this.passkeys.remove(currentCtx().userId, id); }
 
   @Get('sessions') @RequireFlags()
-  async listSessions(@Req() req: AuthedReq) { return data(await this.sessions.listMine(currentCtx().userId, req.sessionId)); }
+  async listSessions(@Req() req: AuthedReq) { return data(await this.sessions.listMine(currentCtx().userId, req.principal?.sessionId)); }
 
   @Delete('sessions/:id') @RequireFlags() @HttpCode(204)
   async revokeSession(@Param('id', uuid()) id: string) { await this.sessions.revoke(currentCtx().userId, id); }
 
   @Post('sessions/revoke-others') @RequireFlags()
   async revokeOthers(@Req() req: AuthedReq) {
-    if (!req.sessionId) throw badRequest('No current session');
-    return data({ revoked: await this.sessions.revokeOthers(currentCtx().userId, req.sessionId) });
+    const sid = req.principal?.sessionId;
+    if (!sid) throw badRequest('No current session');
+    return data({ revoked: await this.sessions.revokeOthers(currentCtx().userId, sid) });
   }
 }
 
-/** Pre-login endpoints (public): second factor challenges, passkey login, SSO discovery. The core auth flow owns session minting. */
+/** Public: which identity provider handles an email's domain (login page). */
 @Controller('auth')
 export class LoginSecurityController {
-  constructor(
-    private readonly twoFactor: TwoFactorService,
-    private readonly passkeys: PasskeysService,
-    private readonly sso: SsoService,
-  ) {}
+  constructor(private readonly sso: SsoService) {}
 
   @Get('sso/discover')
   async discover(@Query('email') email = '') { return data(await this.sso.discover(email)); }
-
-  @Post('passkeys/options')
-  async options(@Body() b: { userId?: string }) { return data(await this.passkeys.authenticationOptions(b.userId)); }
-
-  @Post('passkeys/verify')
-  async verify(@Body() b: { challengeId: string; response: AuthenticationResponseJSON }) { return data(await this.passkeys.authenticate(b.challengeId, b.response)); }
-
-  @Post('sms/send')
-  @HttpCode(204)
-  async sendSms(@Body() b: { userId: string }) { await this.twoFactor.sendSmsCode(b.userId); }
 }
 
 @Controller('api-keys')
@@ -241,7 +227,9 @@ export class ImpersonationController {
   async list() { return data(await this.imp.list(currentCtx())); }
 
   @Post() @RequireFlags(F.IMPERSONATE)
-  async start(@Body() b: { targetMemberId: string; reason: string; minutes?: number }) { return data(await this.imp.start(currentCtx(), b)); }
+  async start(@Body() b: { targetMemberId: string; reason: string; minutes?: number }, @Req() req: AuthedReq & { header(n: string): string | undefined }) {
+    return data(await this.imp.startSession(currentCtx(), b, { ip: req.ip, userAgent: req.header('user-agent') }));
+  }
 
   @Delete(':id') @RequireFlags() @HttpCode(204)
   async end(@Param('id', uuid()) id: string) { await this.imp.end(currentCtx(), id); }

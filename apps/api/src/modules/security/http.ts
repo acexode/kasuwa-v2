@@ -1,14 +1,13 @@
-import { CanActivate, ExecutionContext, Injectable, SetMetadata, UseGuards, applyDecorators } from '@nestjs/common';
+import { applyDecorators, CanActivate, ExecutionContext, Injectable, SetMetadata, UseGuards } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { ApiBearerAuth, ApiHeader } from '@nestjs/swagger';
+import { JwtAuthGuard, TenantGuard } from '../../core/auth/guards';
 import { tryGetRequestContext, RequestContext } from '../../core/request-context/request-context';
 import { forbidden, unauthorized } from './errors';
 
 const FLAG_KEY = 'kasuwa:required-flags';
 
-/**
- * Requires every listed permission flag. Relies on the core TenantGuard having populated the RequestContext;
- * with no context the request is rejected, so a route can never be reachable unauthenticated by mistake.
- */
+/** Checks every flag listed by `@RequireFlags`. Runs after TenantGuard, which builds the RequestContext. */
 @Injectable()
 export class FlagGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
@@ -21,8 +20,17 @@ export class FlagGuard implements CanActivate {
   }
 }
 
-/** `@RequireFlags()` with no arguments means "any signed-in member". */
-export const RequireFlags = (...flags: string[]): MethodDecorator & ClassDecorator => applyDecorators(SetMetadata(FLAG_KEY, flags), UseGuards(FlagGuard));
+/**
+ * Auth + tenant resolution + required permission flags. `@RequireFlags()` with no arguments means "any signed-in
+ * member of the tenant".
+ */
+export const RequireFlags = (...flags: string[]): MethodDecorator & ClassDecorator =>
+  applyDecorators(
+    SetMetadata(FLAG_KEY, flags),
+    UseGuards(JwtAuthGuard, TenantGuard, FlagGuard),
+    ApiBearerAuth(),
+    ApiHeader({ name: 'X-Kasuwa-Tenant', description: 'Tenant slug', required: true }),
+  );
 
 export function currentCtx(): RequestContext {
   const ctx = tryGetRequestContext();
@@ -30,7 +38,6 @@ export function currentCtx(): RequestContext {
   return ctx;
 }
 
-/** Client IP as resolved by the platform (trust-proxy aware). */
 export function clientIp(req: { ip?: string }): string | undefined {
   return req.ip;
 }

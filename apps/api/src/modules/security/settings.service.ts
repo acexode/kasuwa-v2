@@ -6,6 +6,7 @@ import { DbService, row, Tx } from '../../core/db/db.service';
 import { RequestContext } from '../../core/request-context/request-context';
 import { badRequest } from './errors';
 import { InvalidCidrError, isIpAllowed, normaliseAllowlist } from './lib/ip-allowlist';
+import { invalidateTenantPolicy } from './lib/policy-cache';
 import { PasswordPolicy } from './lib/password-policy';
 import { randomToken } from './lib/tokens';
 
@@ -157,7 +158,9 @@ export class SettingsService {
         await tx.execute(sql`update tenant_security_settings set ${sql.join(sets, sql`, `)}, updated_at = now() where tenant_id = ${ctx.tenantId}`);
       }
       await emitEvent(tx, ctx, 'security.settings.updated', { changed: Object.keys(patch) });
-      return this.load(tx, ctx.tenantId);
+      const next = await this.load(tx, ctx.tenantId);
+      invalidateTenantPolicy(ctx.tenantId);
+      return next;
     });
   }
 

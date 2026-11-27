@@ -56,4 +56,10 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'DELETE field metadata', method: 'delete', path: (fx) => `/metadata/fields/${fx.victim.fieldId}`, skip: ['otherProgramme'] },
   // ---- tenancy
   { name: 'list programmes', method: 'get', path: () => '/programmes', list: true, skip: [] },
+  // ---- S1: sharing and access configuration
+  { name: 'S1 share a victim record', method: 'post', path: () => '/access/shares', body: (fx) => ({ objectId: fx.victim.objectId, recordId: fx.victim.customId, granteeType: 'member', granteeId: fx.t2.memberId, access: 'full' }) },
+  { name: 'S1 list row-level rules', method: 'get', path: () => '/access/rules', list: true },
+  { name: 'S1 list members', method: 'get', path: () => '/members', list: true },
+  { name: 'S1 list api keys', method: 'get', path: () => '/api-keys', list: true },
+  { name: 'S1 security settings', method: 'get', path: () => '/security/settings', list: true },
 ];

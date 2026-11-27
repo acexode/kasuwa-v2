@@ -5,7 +5,7 @@ alter table "user"
   add column phone text;
 
 alter table session
-  add column tenant_id uuid references tenant(id) on delete cascade,
+  add column scope_tenant_id uuid references tenant(id) on delete cascade,
   add column mfa_verified_at timestamptz,
   add column auth_method text not null default 'password',
   add column impersonator_user_id uuid references "user"(id),
@@ -53,7 +53,7 @@ create index user_passkey_user_idx on user_passkey (user_id);
 create table auth_challenge (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references "user"(id) on delete cascade,
-  kind text not null check (kind in ('webauthn_register', 'webauthn_login', 'sms_otp')),
+  kind text not null check (kind in ('webauthn_register', 'webauthn_login', 'sms_otp', 'login_2fa')),
   challenge text not null,
   attempts integer not null default 0,
   expires_at timestamptz not null,
@@ -81,7 +81,7 @@ create table login_lockout (
 create table login_attempt (
   id uuid primary key default gen_random_uuid(),
   email_key text not null,
-  tenant_id uuid,
+  scope_tenant_id uuid,
   ip text,
   user_agent text,
   success boolean not null,

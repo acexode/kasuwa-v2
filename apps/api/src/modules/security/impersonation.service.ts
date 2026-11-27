@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { PermissionFlag } from '@kasuwa/shared';
+import { AuthService, type ClientMeta } from '../../core/auth/auth.service';
 import { DbService, row, rows } from '../../core/db/db.service';
 import { RequestContext } from '../../core/request-context/request-context';
 import { badRequest, forbidden, notFound } from './errors';
@@ -17,7 +18,24 @@ export class ImpersonationService {
   constructor(
     private readonly db: DbService,
     private readonly settings: SettingsService,
+    private readonly auth: AuthService,
   ) {}
+
+  /**
+   * Starts the impersonation record and issues a real session for the target, marked with the impersonator and an
+   * expiry. TenantPolicyInterceptor rejects it once `impersonation_expires_at` passes and tags responses with
+   * `X-Kasuwa-Impersonating`. The tokens belong to the target user: the client swaps them in for the duration.
+   */
+  async startSession(ctx: RequestContext, input: { targetMemberId: string; reason: string; minutes?: number }, meta: ClientMeta) {
+    const started = await this.start(ctx, input);
+    const targetUserId = started.claims.sub;
+    const tokens = await this.auth.createSession(targetUserId, meta);
+    await this.db.withTenantTx(ctx, (tx) =>
+      tx.execute(sql`update session set scope_tenant_id = ${ctx.tenantId}, impersonator_user_id = ${ctx.userId}, impersonation_expires_at = ${started.expiresAt}, auth_method = 'impersonation'
+        where user_id = ${targetUserId} and refresh_token_hash = (select refresh_token_hash from session where user_id = ${targetUserId} order by created_at desc limit 1)`),
+    );
+    return { id: started.id, expiresAt: started.expiresAt, accessToken: tokens.accessToken, refreshToken: tokens.refreshToken, expiresIn: tokens.expiresIn };
+  }
 
   /**
    * Starts a time-boxed session acting as another member. Requirements: the workspace has switched the feature on,

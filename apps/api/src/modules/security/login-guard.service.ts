@@ -38,7 +38,7 @@ export class LoginGuardService {
       const cur = await row<LockRow>(tx, sql`select failures, last_failed_at, locked_until from login_lockout where email_key = ${key} for update`);
       const next = recordFailure(toState(cur), now);
       await tx.execute(sql`update login_lockout set failures = ${next.failures}, last_failed_at = ${next.lastFailedAt}, locked_until = ${next.lockedUntil} where email_key = ${key}`);
-      await tx.execute(sql`insert into login_attempt (email_key, tenant_id, ip, user_agent, success, reason) values (${key}, ${meta.tenantId ?? null}, ${meta.ip ?? null}, ${meta.userAgent ?? null}, false, ${meta.reason ?? 'bad_credentials'})`);
+      await tx.execute(sql`insert into login_attempt (email_key, scope_tenant_id, ip, user_agent, success, reason) values (${key}, ${meta.tenantId ?? null}, ${meta.ip ?? null}, ${meta.userAgent ?? null}, false, ${meta.reason ?? 'bad_credentials'})`);
       return next;
     });
   }
@@ -47,7 +47,7 @@ export class LoginGuardService {
     const key = email.trim().toLowerCase();
     await this.db.withGlobalTx(async (tx) => {
       await tx.execute(sql`delete from login_lockout where email_key = ${key}`);
-      await tx.execute(sql`insert into login_attempt (email_key, tenant_id, ip, user_agent, success) values (${key}, ${meta.tenantId ?? null}, ${meta.ip ?? null}, ${meta.userAgent ?? null}, true)`);
+      await tx.execute(sql`insert into login_attempt (email_key, scope_tenant_id, ip, user_agent, success) values (${key}, ${meta.tenantId ?? null}, ${meta.ip ?? null}, ${meta.userAgent ?? null}, true)`);
     });
   }
 
