@@ -227,9 +227,10 @@ export class CampaignsService {
       }
       const mergeCtx = await this.mergeContext(ctx, d);
       const token = signUnsubscribe(this.secret, { t: ctx.tenantId, e: d.email, d: d.id, topic: c.topic_id });
-      const unsubUrl = this.unsubscribeUrl(token);
-      let html = renderMergeFields(c.body_html, { ...mergeCtx, unsubscribeUrl: unsubUrl }, { html: true });
-      if (!html.includes(unsubUrl)) html += `<p style="font-size:12px;color:#666"><a href="${unsubUrl}">Unsubscribe</a></p>`;
+      const unsubUrl = this.unsubscribeUrl(token); // API URL: List-Unsubscribe header and one-click POST
+      const pageUrl = `${process.env.WEB_URL ?? 'http://localhost:3100'}/unsubscribe/${token}`; // human preference page
+      let html = renderMergeFields(c.body_html, { ...mergeCtx, unsubscribeUrl: pageUrl }, { html: true });
+      if (!html.includes(pageUrl)) html += `<p style="font-size:12px;color:#666"><a href="${pageUrl}">Unsubscribe</a></p>`;
       const out = await this.db.withTenantTx(ctx, (tx) => this.tracking.instrument(tx, { tenantId: ctx.tenantId, deliveryId: d.id }, html, { opens: true, clicks: true }));
       const res = await this.mailer.send({
         from: c.from_name ? { email: c.from_email, name: c.from_name } : c.from_email, to: d.email, replyTo: c.reply_to ?? undefined,
