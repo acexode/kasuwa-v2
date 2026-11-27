@@ -9,7 +9,7 @@ import { systemContext, type RequestContext } from '../../core/request-context/r
 import { CommerceDocsService } from '../billing-docs/commerce-docs.service';
 import { checkConfiguration, type ConfigRule } from '../catalog/bundles';
 import { CommerceSettingsService } from '../catalog/commerce-settings.service';
-import { PricingService, type PricedDocument, type PricedLineInput } from '../catalog/pricing.service';
+import { convertMinor, PricingService, type PricedDocument, type PricedLineInput } from '../catalog/pricing.service';
 import { FxService } from '../formula/fx';
 import { ApprovalsService } from '../approvals/approvals.service';
 import { writeTimeline } from '../workflows/timeline';
@@ -103,7 +103,7 @@ export class QuotesService {
     return this.t(ctx, async (tx) => {
       const opp = await this.records.get(tx, ctx, 'opportunity', opportunityId);
       const s = await this.settings.get(tx);
-      const lineRows = await rows<{ product_id: string | null; description: string | null; quantity: string; unit_price: { amountMinor: string } | null; discount_pct: string }>(
+      const lineRows = await rows<{ product_id: string | null; description: string | null; quantity: string; unit_price: { amountMinor: string; currencyCode?: string } | null; discount_pct: string }>(
         tx, sql`select product_id, description, quantity::text, unit_price, discount_pct::text from opportunity_product where opportunity_id = ${opportunityId} and deleted_at is null order by position, created_at`);
       const oppCurrency = (opp.amount as { currencyCode?: string } | null)?.currencyCode;
       const currency = o.currency ?? oppCurrency ?? s.defaultCurrency;
@@ -115,7 +115,7 @@ export class QuotesService {
       if (lineRows.length) {
         const priced = await this.pricing.priceDocument(tx, {
           currency, priceBookId: o.priceBookId, taxInclusive: o.taxInclusive ?? s.taxInclusive, applyWht: o.applyWht ?? false,
-          lines: lineRows.map((l): PricedLineInput => ({ productId: l.product_id, description: l.description ?? undefined, quantity: l.quantity, unitPriceMinor: l.unit_price?.amountMinor ?? null, discountPct: l.discount_pct })),
+          lines: await Promise.all(lineRows.map(async (l): Promise<PricedLineInput> => ({ productId: l.product_id, description: l.description ?? undefined, quantity: l.quantity, unitPriceMinor: await this.carryPrice(tx, l, currency), discountPct: l.discount_pct }))),
         });
         await this.docs.replaceLines(tx, ctx, 'quote', quote.id, priced);
         await tx.execute(sql`update quote set max_discount_pct = ${priced.maxDiscountPct.toFixed(2)}::numeric where id = ${quote.id}`);
@@ -124,6 +124,17 @@ export class QuotesService {
       await writeTimeline(tx, ctx, { name: 'quote.created', targetObject: 'opportunity', targetId: opportunityId, properties: { quoteId: quote.id } });
       return this.records.get(tx, ctx, 'quote', quote.id);
     });
+  }
+
+  /** A price typed on the opportunity line is kept only when it is already in the quote currency; otherwise the product is re-priced (or the manual price converted). */
+  private async carryPrice(tx: Tx, l: { product_id: string | null; unit_price: { amountMinor: string; currencyCode?: string } | null }, currency: string): Promise<string | null> {
+    const p = l.unit_price;
+    if (!p) return null;
+    if (!p.currencyCode || p.currencyCode === currency) return p.amountMinor;
+    if (l.product_id) return null;
+    const rate = await this.fx.convert(tx, 1, p.currencyCode, currency, today());
+    if (rate === null) throw unprocessable(`No exchange rate from ${p.currencyCode} to ${currency}`);
+    return convertMinor(BigInt(p.amountMinor), rate).toString();
   }
 
   private async tx_setRoot(tx: Tx, id: string): Promise<void> {
@@ -164,8 +175,8 @@ export class QuotesService {
       sent_at = case when ${!!extra.sentAt} then now() else sent_at end, responded_at = case when ${!!extra.respondedAt} then now() else responded_at end,
       response_note = coalesce(${extra.note ?? null}, response_note), updated_at = now() where id = ${q.id} and status = ${q.status} returning id`);
     if (!res) throw conflict('The quote changed while you were working on it. Reload and retry.');
-    await writeTimeline(tx, ctx, { name: `quote.${to.toLowerCase()}`, targetObject: 'quote', targetId: q.id, properties: { from: q.status, to, number: q.quote_number } });
-    if (q.opportunity_id) await writeTimeline(tx, ctx, { name: `quote.${to.toLowerCase()}`, targetObject: 'opportunity', targetId: q.opportunity_id, properties: { quoteId: q.id, number: q.quote_number } });
+    await writeTimeline(tx, ctx, { name: `quote.${to.toLowerCase().replace(/_/g, '-')}`, targetObject: 'quote', targetId: q.id, properties: { from: q.status, to, number: q.quote_number } });
+    if (q.opportunity_id) await writeTimeline(tx, ctx, { name: `quote.${to.toLowerCase().replace(/_/g, '-')}`, targetObject: 'opportunity', targetId: q.opportunity_id, properties: { quoteId: q.id, number: q.quote_number } });
     await this.outbox.emitFor(tx, ctx.tenantId, ctx.actor, { type: `quote.${to.toLowerCase()}`, object: 'quote', recordId: q.id, payload: { from: q.status, to, number: q.quote_number, total: q.total, opportunityId: q.opportunity_id } });
   }
 

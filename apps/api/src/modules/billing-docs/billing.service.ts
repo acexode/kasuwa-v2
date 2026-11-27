@@ -78,7 +78,7 @@ export class BillingService {
 
   private async moveStatus(ctx: RequestContext, table: string, object: string, id: string, from: string[], to: string, label: string) {
     return this.t(ctx, async (tx) => {
-      const r = await row<{ id: string }>(tx, sql`update ${sql.identifier(table)} set status = ${to}, updated_at = now() where id = ${id} and status = any(${from}::text[]) and deleted_at is null returning id`);
+      const r = await row<{ id: string }>(tx, sql`update ${sql.identifier(table)} set status = ${to}, updated_at = now() where id = ${id} and status in (${sql.join(from.map((f) => sql`${f}`), sql`, `)}) and deleted_at is null returning id`);
       if (!r) {
         const exists = await row(tx, sql`select 1 from ${sql.identifier(table)} where id = ${id} and deleted_at is null`);
         if (!exists) throw notFound(`${label} not found`);
@@ -190,7 +190,7 @@ export class BillingService {
       } else {
         await this.docs.copyLines(tx, ctx, 'invoice', invoiceId, 'invoice', cn.id);
       }
-      await writeTimeline(tx, ctx, { name: 'invoice.credit_note_created', targetObject: 'invoice', targetId: invoiceId, properties: { creditNoteId: cn.id } });
+      await writeTimeline(tx, ctx, { name: 'invoice.credit-note-created', targetObject: 'invoice', targetId: invoiceId, properties: { creditNoteId: cn.id } });
       return this.records.get(tx, ctx, 'invoice', cn.id);
     });
   }

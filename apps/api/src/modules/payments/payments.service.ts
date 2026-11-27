@@ -109,7 +109,7 @@ export class PaymentsService {
       await tx.execute(sql`insert into payment_link (id, tenant_id, programme_id, created_by, updated_by, invoice_id, quote_id, amount, provider, reference, url, status, expires_at)
         values (${id}, ${ctx.tenantId}, ${programmeId}, ${actor}::jsonb, ${actor}::jsonb, ${input.invoiceId ?? null}, ${input.quoteId ?? null}, ${JSON.stringify(money(amount, currency))}::jsonb, ${providerName}, ${reference}, ${init.url}, 'ACTIVE', ${expires}::timestamptz)`);
       const target = input.invoiceId ? { object: 'invoice', id: input.invoiceId } : { object: 'quote', id: input.quoteId! };
-      await writeTimeline(tx, ctx, { name: 'payment_link.created', targetObject: target.object, targetId: target.id, properties: { linkId: id, provider: providerName, amountMinor: amount.toString(), currency } });
+      await writeTimeline(tx, ctx, { name: 'payment-link.created', targetObject: target.object, targetId: target.id, properties: { linkId: id, provider: providerName, amountMinor: amount.toString(), currency } });
       await this.outbox.emit(tx, ctx, { type: 'payment_link.created', object: 'paymentLink', recordId: id, payload: { ...(input.invoiceId ? { invoiceId: input.invoiceId } : { quoteId: input.quoteId }), url: init.url } });
       return { id, url: init.url, reference, provider: providerName, amount: money(amount, currency), status: 'ACTIVE' };
     });

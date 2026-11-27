@@ -33,11 +33,10 @@ export class OpportunityLinesService {
       await this.records.get(tx, ctx, 'opportunity', opportunityId);
       await tx.execute(sql`delete from opportunity_product where opportunity_id = ${opportunityId}`);
       for (const [i, l] of lines.entries()) {
-        await this.records.create(tx, ctx, 'opportunityProduct', {
-          opportunityId, productId: l.productId ?? null, description: l.description ?? null, quantity: String(l.quantity),
-          unitPrice: l.unitPriceMinor != null ? { amountMinor: l.unitPriceMinor, currencyCode: (await this.settings.get(tx)).defaultCurrency } : undefined,
-          discountPct: String(l.discountPct ?? 0), position: i,
-        });
+        const body: Record<string, unknown> = { opportunityId, productId: l.productId ?? null, description: l.description ?? null, quantity: String(l.quantity), discountPct: String(l.discountPct ?? 0), position: i };
+        // Without a manual price the write hook looks one up from the price book.
+        if (l.unitPriceMinor != null) body.unitPrice = { amountMinor: l.unitPriceMinor, currencyCode: (await this.settings.get(tx)).defaultCurrency };
+        await this.records.create(tx, ctx, 'opportunityProduct', body);
       }
       if (amountOverride !== undefined) await this.setOverride(tx, ctx.tenantId, opportunityId, amountOverride);
       await this.rollup(tx, ctx, opportunityId);

@@ -5,7 +5,7 @@ export const formatMoney = (minor: bigint | string | number, currency: string): 
   const neg = n < 0n;
   const a = neg ? -n : n;
   const whole = (a / 100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return `${neg ? '-' : ''}${currency} ${whole}.${(a % 100n).toString().padStart(2, '0')}`;
+  return `${currency} ${neg ? '-' : ''}${whole}.${(a % 100n).toString().padStart(2, '0')}`;
 };
 
 type M = { amountMinor?: string } | null | undefined;

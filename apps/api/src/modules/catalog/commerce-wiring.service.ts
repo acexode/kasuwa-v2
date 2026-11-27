@@ -63,11 +63,11 @@ export class CommerceWiringService implements OnModuleInit, OnApplicationShutdow
       },
     });
     for (const [name, label, icon] of [
-      ['quote.created', 'Quote created', 'file-text'], ['quote.in_review', 'Quote in review', 'stamp'], ['quote.approved', 'Quote approved', 'check'], ['quote.sent', 'Quote sent', 'send'],
+      ['quote.created', 'Quote created', 'file-text'], ['quote.in-review', 'Quote in review', 'stamp'], ['quote.approved', 'Quote approved', 'check'], ['quote.sent', 'Quote sent', 'send'],
       ['quote.accepted', 'Quote accepted', 'check-circle'], ['quote.rejected', 'Quote rejected', 'x-circle'], ['quote.expired', 'Quote expired', 'clock'], ['quote.draft', 'Quote returned to draft', 'undo'],
       ['order.created', 'Order created', 'clipboard-list'], ['invoice.created', 'Invoice created', 'file-spreadsheet'], ['invoice.issued', 'Invoice issued', 'file-spreadsheet'],
-      ['invoice.void', 'Invoice voided', 'ban'], ['invoice.einvoice', 'E-invoice submitted', 'shield-check'], ['invoice.credit_note_created', 'Credit note created', 'file-minus'],
-      ['payment.received', 'Payment received', 'banknote'], ['payment_link.created', 'Payment link created', 'link'],
+      ['invoice.void', 'Invoice voided', 'ban'], ['invoice.einvoice', 'E-invoice submitted', 'shield-check'], ['invoice.credit-note-created', 'Credit note created', 'file-minus'],
+      ['payment.received', 'Payment received', 'banknote'], ['payment-link.created', 'Payment link created', 'link'],
     ] as const) registerTimelineActivityType({ name, label, icon });
     this.workers.register({ name: 'w42-commerce', start: () => this.start(), stop: () => this.stop() });
   }
