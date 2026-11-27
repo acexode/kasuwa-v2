@@ -5,6 +5,8 @@ import { DedupController } from '../dedup/dedup.controller';
 import { DedupService } from '../dedup/dedup.service';
 import { FormulaController } from '../formula/formula.controller';
 import { FormulaService } from '../formula/formula.service';
+import { GraphqlController } from '../graphql/graphql.controller';
+import { GraphqlService } from '../graphql/graphql.service';
 import { RollupController } from '../formula/rollup.controller';
 import { FxController } from '../formula/fx.controller';
 import { FxService } from '../formula/fx';
@@ -30,10 +32,10 @@ const searchPermissions = {
 
 /** S3: data model extensions (formulas, validation, dedup, search, FX). */
 @Module({
-  controllers: [ValidationController, FxController, FormulaController, RollupController, SearchController, DedupController],
+  controllers: [ValidationController, FxController, FormulaController, RollupController, SearchController, DedupController, GraphqlController],
   providers: [
     DefsService, FxService, FormulaService, RecomputeScheduler, ValidationService, DedupService, SearchService,
-    searchPermissions, DataModelSubscribers,
+    searchPermissions, DataModelSubscribers, GraphqlService,
   ],
   exports: [DefsService, FxService, FormulaService, ValidationService, DedupService, SearchService],
 })
