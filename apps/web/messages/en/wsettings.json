@@ -75,7 +75,8 @@
       "domains": "Sending domains",
       "topics": "Unsubscribe topics",
       "unsubscribers": "Unsubscribers",
-      "email": "Email settings"
+      "email": "Email settings",
+      "channels": "Channels"
     },
     "topicsHelp": "Topics let recipients opt out of one kind of email without leaving everything.",
     "newTopic": "New topic",
@@ -104,7 +105,30 @@
     },
     "emailHelp": "Mail accounts and channels are managed in their own pages.",
     "connectedAccounts": "Connected accounts",
-    "channels": "Channels"
+    "channels": "Channels",
+    "overview": {
+      "help": "Every way you reach customers, with its current status.",
+      "manage": "Manage",
+      "setUp": "Set up",
+      "nothing": "Nothing configured yet.",
+      "names": {
+        "EMAIL": "Email",
+        "WHATSAPP": "WhatsApp",
+        "SMS": "SMS",
+        "WEBCHAT": "Web chat",
+        "USSD": "USSD",
+        "MESSENGER": "Messenger",
+        "INSTAGRAM": "Instagram",
+        "TELEGRAM": "Telegram"
+      },
+      "status": {
+        "active": "Active",
+        "pending": "Pending",
+        "disabled": "Disabled",
+        "failed": "Failed",
+        "not_configured": "Not set up"
+      }
+    }
   },
   "layout": {
     "title": "Layout",
@@ -187,7 +211,9 @@
       "health": "Health",
       "queues": "Queues",
       "config": "Configuration",
-      "flags": "Feature flags"
+      "flags": "Feature flags",
+      "workers": "Workers",
+      "apps": "Applications"
     },
     "status": "Status",
     "uptime": "Uptime",
@@ -207,6 +233,39 @@
     "configReadOnly": "Read only. Change these in the server environment. Secrets are masked.",
     "empty": "(empty)",
     "masked": "Masked",
-    "workspace": "Workspace"
+    "workspace": "Workspace",
+    "workers": {
+      "none": "No workers have run yet.",
+      "never": "never",
+      "noReason": "No reason recorded",
+      "status": {
+        "idle": "Idle",
+        "busy": "Busy",
+        "failing": "Failing"
+      },
+      "counts": {
+        "waiting": "Waiting",
+        "active": "Active",
+        "failed": "Failed"
+      },
+      "lastCompleted": "Last completed: {when}",
+      "lastFailed": "Last failure: {when}"
+    },
+    "apps": {
+      "none": "No applications are installed.",
+      "never": "never",
+      "noMessage": "No message recorded",
+      "noFailures": "No recent failures.",
+      "recent": "Recent failures",
+      "status": {
+        "healthy": "Healthy",
+        "attention": "Needs attention"
+      },
+      "installs": "{n, plural, one {# installation} other {# installations}}",
+      "lastRun": "Last function run: {when}",
+      "lastJob": "Last job: {when}",
+      "functionErrors": "{errors} errors in {runs} runs (24 h)",
+      "failedJobs": "{n} failed jobs (7 days)"
+    }
   }
 }

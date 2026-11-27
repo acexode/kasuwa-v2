@@ -10,6 +10,7 @@ import { useAction, useList } from '@/features/email/hooks';
 import { useConfirm } from '@/shell/confirm';
 import { SettingsPage } from '../chrome';
 import { SendingDomainsPanel } from '@/features/settings-accounts/sending-domains-page';
+import { ChannelsOverviewPanel } from './channels-overview';
 
 export type Topic = { id: string; name: string; description: string | null };
 export type Suppression = { email: string; reason: string; created_at: string };
@@ -93,13 +94,14 @@ export function UnsubscribersPanel() {
   );
 }
 
-/** Sending domains, unsubscribe topics and unsubscribers, plus pointers to the other email settings. */
+/** Channel overview, sending domains, unsubscribe topics and unsubscribers, plus pointers to the other email settings. */
 export function CommunicationPage() {
   const t = useTranslations('wsettings.communication');
   const { tenant } = useParams<{ tenant: string }>();
   return (
     <SettingsPage title={t('title')} description={t('description')}>
-      <Tabs defaultValue="domains" items={[
+      <Tabs defaultValue="channels" items={[
+        { value: 'channels', label: t('tabs.channels'), content: <ChannelsOverviewPanel /> },
         { value: 'domains', label: t('tabs.domains'), content: <SendingDomainsPanel /> },
         { value: 'topics', label: t('tabs.topics'), content: <TopicsPanel /> },
         { value: 'unsubscribers', label: t('tabs.unsubscribers'), content: <UnsubscribersPanel /> },

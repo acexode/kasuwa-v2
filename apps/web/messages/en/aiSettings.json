@@ -1,10 +1,20 @@
 {
   "title": "AI",
-  "tabs": { "models": "Models and data policy", "agents": "Agents", "skills": "Skills", "mcp": "MCP" },
+  "tabs": {
+    "models": "Models and data policy",
+    "agents": "Agents",
+    "skills": "Skills",
+    "mcp": "MCP",
+    "prompts": "Prompts",
+    "tools": "Tools"
+  },
   "models": {
     "heading": "Models",
     "hint": "Choose which models this workspace may use. Calls only go to enabled models.",
-    "tier": { "fast": "Fast", "smart": "Smart" },
+    "tier": {
+      "fast": "Fast",
+      "smart": "Smart"
+    },
     "unavailable": "No API key configured (mock provider is used for development)",
     "policy": "Data policy",
     "regions": "Allowed regions (comma separated: us, eu, global, local). Empty means any.",
@@ -34,7 +44,17 @@
     "invalidTriggers": "Triggers must be valid JSON",
     "empty": "No agents yet"
   },
-  "skills": { "heading": "Skills", "new": "New skill", "name": "Name (lowercase, dashes)", "label": "Label", "description": "Description", "body": "Playbook (markdown)", "save": "Save skill", "system": "Built in", "delete": "Delete" },
+  "skills": {
+    "heading": "Skills",
+    "new": "New skill",
+    "name": "Name (lowercase, dashes)",
+    "label": "Label",
+    "description": "Description",
+    "body": "Playbook (markdown)",
+    "save": "Save skill",
+    "system": "Built in",
+    "delete": "Delete"
+  },
   "mcp": {
     "heading": "MCP servers",
     "hint": "Connect external MCP servers and their tools become available in chat, after approval. Turn the feature on below.",
@@ -51,5 +71,47 @@
     "createKey": "Create key",
     "keyOnce": "Copy this key now. It will not be shown again.",
     "revoke": "Revoke"
+  },
+  "prompts": {
+    "heading": "System and agent prompts",
+    "hint": "These prompts apply to the whole workspace. Every save creates a new version, and you can restore any earlier one.",
+    "prompt": "Prompt",
+    "locale": "Language",
+    "body": "Prompt text",
+    "names": {
+      "chat": "Assistant system prompt",
+      "agent": "Agent preamble"
+    },
+    "locales": {
+      "en": "English",
+      "fr": "French",
+      "pcm": "Nigerian Pidgin"
+    },
+    "fallback": "No {locale} version exists for this prompt, so this one is used.",
+    "variables": "Available variables: {list}",
+    "save": "Save as new version",
+    "saved": "Prompt saved",
+    "restored": "Version restored",
+    "builtin": "Built-in",
+    "live": "Live",
+    "version": "Version {n}",
+    "restore": "Restore version {n}",
+    "history": "Version history"
+  },
+  "tools": {
+    "heading": "Tools available to AI",
+    "hint": "Switch off any tool you do not want the assistant or agents to use in this workspace. Core tools stay on.",
+    "search": "Search tools",
+    "summary": "{on} of {total} tools enabled",
+    "none": "No tools match.",
+    "kind": {
+      "read": "Read",
+      "write": "Write",
+      "pause": "Asks a person",
+      "meta": "Helper"
+    },
+    "external": "External",
+    "approval": "Needs approval",
+    "core": "Core"
   }
 }

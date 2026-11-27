@@ -10,6 +10,7 @@ import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { errText, type AdminObject } from './admin-model';
 import { DuplicatesTab } from './duplicates-tab';
 import { FieldsTab } from './fields-tab';
+import { IndexesTab } from './indexes-tab';
 import { useAdminObjects } from './objects-admin-page';
 import { RelationshipsTab } from './relationships-tab';
 import { ObjectSettingsTab } from './settings-tab';
@@ -133,6 +134,7 @@ export function ObjectAdminPage({ objectId }: { objectId: string }) {
           { value: 'rules', label: t('rules'), content: <RulesTab object={object} /> },
           { value: 'duplicates', label: t('duplicates'), content: <DuplicatesTab object={object} /> },
           { value: 'search', label: t('searchFields'), content: <SearchTab object={object} /> },
+          { value: 'indexes', label: t('indexes.tab'), content: <IndexesTab object={object} /> },
           { value: 'translations', label: t('translations'), content: <TranslationsTab object={object} /> },
           { value: 'types', label: t('recordTypes'), content: <RecordTypesTab object={object} /> },
           { value: 'settings', label: t('objectSettings.tab'), content: <ObjectSettingsTab object={object} /> },
