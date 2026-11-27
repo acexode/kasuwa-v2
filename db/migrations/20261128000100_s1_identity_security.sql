@@ -178,6 +178,14 @@ $$ select i.id, i.tenant_id, i.email, i.role_id, i.status, i.expires_at from inv
 revoke all on function kasuwa_invitation_lookup(text) from public;
 grant execute on function kasuwa_invitation_lookup(text) to kasuwa_app;
 
+create function kasuwa_public_invite_lookup(p_token text)
+returns table (tenant_id uuid, role_id uuid)
+language sql stable security definer set search_path = public as
+$$ select s.tenant_id, s.public_invite_role_id from tenant_security_settings s
+   where s.public_invite_enabled and s.public_invite_token = p_token and s.public_invite_role_id is not null $$;
+revoke all on function kasuwa_public_invite_lookup(text) from public;
+grant execute on function kasuwa_public_invite_lookup(text) to kasuwa_app;
+
 create function kasuwa_approved_domain_lookup(p_domain text)
 returns table (tenant_id uuid, default_role_id uuid)
 language sql stable security definer set search_path = public as
@@ -210,6 +218,13 @@ $$ select p.id, p.tenant_id, t.slug, p.kind, p.name from sso_provider p join ten
    where p.enabled and lower(p_domain) = any (p.domains) $$;
 revoke all on function kasuwa_sso_discover(text) from public;
 grant execute on function kasuwa_sso_discover(text) to kasuwa_app;
+
+create function kasuwa_sso_provider_tenant(p_id uuid)
+returns table (tenant_id uuid)
+language sql stable security definer set search_path = public as
+$$ select p.tenant_id from sso_provider p where p.id = p_id and p.enabled $$;
+revoke all on function kasuwa_sso_provider_tenant(uuid) from public;
+grant execute on function kasuwa_sso_provider_tenant(uuid) to kasuwa_app;
 
 -- Impersonation audit trail (events also go through the outbox).
 create table impersonation_session (

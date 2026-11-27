@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { sql } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { loadEnvFile, AppConfig } from '../../src/core/config/config';
 import { DbService } from '../../src/core/db/db.service';
@@ -31,9 +32,11 @@ describe('row-level access compiled into RLS', () => {
     try {
       await client.query('begin');
       await client.query(`select set_config('app.tenant_id', $1, true), set_config('app.user_id', $2, true), set_config('app.programme_ids', '*', true)`, [t.id, t.members[who]!.user]);
-      const { drizzle } = await import('drizzle-orm/node-postgres');
-      const d = drizzle(client);
-      const out = await fn(async (s) => (await d.execute(s)).rows as Record<string, unknown>[]);
+      const dialect = new PgDialect();
+      const out = await fn(async (s) => {
+        const q = dialect.sqlToQuery(s);
+        return (await client.query(q.sql, q.params as unknown[])).rows as Record<string, unknown>[];
+      });
       await client.query('rollback');
       return out;
     } catch (e) {
