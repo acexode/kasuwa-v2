@@ -22,21 +22,22 @@ import { PasskeysService } from './passkeys.service';
 import { LogSmsSender, Mailer, SmsSender } from './ports';
 import { LogMailer } from './ports';
 import { MAILER as S6_MAILER, type Mailer as S6Mailer } from '../messaging/mailer/mailer';
-import { ApiKeysController, ImpersonationController, InvitationsController, LoginSecurityController, MembersController, ProfileSecurityController, SecuritySettingsController, SsoAdminController } from './security.controller';
+import { ApiKeysController, ImpersonationController, InvitationsController, LoginSecurityController, MembersController, MyProfileController, ProfileSecurityController, SecuritySettingsController, SsoAdminController } from './security.controller';
 import { SessionsService } from './sessions.service';
 import { SettingsService } from './settings.service';
 import { SsoService } from './sso/sso.service';
 import { TwoFactorService } from './two-factor.service';
+import { UserProfileService } from './user-profile.service';
 
 /**
  * Stream S1. Requires DbService (core). `Mailer` and `SmsSender` default to log drivers; override the providers
  * (S6 provides the real Mailer) when importing this module.
  */
 @Module({
-  controllers: [LoginFlowsController, SecuritySettingsController, InvitationsController, MembersController, ProfileSecurityController, LoginSecurityController, ApiKeysController, ImpersonationController, SsoAdminController, RolesController, PermissionSetsController, AccessController, WorkspaceController],
+  controllers: [LoginFlowsController, SecuritySettingsController, InvitationsController, MembersController, MyProfileController, ProfileSecurityController, LoginSecurityController, ApiKeysController, ImpersonationController, SsoAdminController, RolesController, PermissionSetsController, AccessController, WorkspaceController],
   providers: [
     FlagGuard, SettingsService, InvitationsService, ApprovedDomainsService, MembersService, TwoFactorService, PasskeysService, SessionsService, LoginGuardService,
-    ApiKeysService, ImpersonationService, SsoService, RolesService, PermissionSetsService, AccessService, RlsSyncService, WorkspaceService,
+    ApiKeysService, ImpersonationService, SsoService, RolesService, PermissionSetsService, AccessService, RlsSyncService, WorkspaceService, UserProfileService,
     ApiKeyAuthStrategy, TwoFactorLoginHook, AuthEventsService, SecurityAuthHooks,
     { provide: APP_INTERCEPTOR, useClass: LoginThrottleInterceptor },
     { provide: APP_INTERCEPTOR, useClass: TenantPolicyInterceptor },

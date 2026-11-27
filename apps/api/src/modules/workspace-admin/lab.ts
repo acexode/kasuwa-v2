@@ -1,0 +1,25 @@
+/** Workspace-level feature toggles shown on the Lab settings page. Stored under `tenant.settings.lab`. */
+export const LAB_FLAGS = [
+  { key: 'ai-record-summaries', label: 'AI record summaries', description: 'Show an AI generated summary on record pages.' },
+  { key: 'kanban-wip-limits', label: 'Kanban WIP limits', description: 'Let board columns carry a work-in-progress limit.' },
+  { key: 'command-menu-ask-ai', label: 'Ask AI in the command menu', description: 'Offer "Ask AI" from the command menu.' },
+  { key: 'workflow-versions-diff', label: 'Workflow version diff', description: 'Compare two workflow versions side by side.' },
+  { key: 'timeline-grouping', label: 'Group timeline by day', description: 'Group timeline events under day headings.' },
+] as const;
+
+export const LAB_KEYS: string[] = LAB_FLAGS.map((f) => f.key);
+
+export function presentLab(settings: Record<string, unknown>) {
+  const on = (settings.lab as Record<string, boolean> | undefined) ?? {};
+  return LAB_FLAGS.map((f) => ({ ...f, enabled: on[f.key] === true }));
+}
+
+export const SECRET_NAME = /(key|secret|password|token|pass|private|credential)/i;
+
+/** Masks secrets and URL credentials so the read-only config page is safe to show. */
+export function redactConfig(name: string, value: unknown): string {
+  const s = value === undefined || value === null ? '' : String(value);
+  if (!s) return '';
+  if (SECRET_NAME.test(name)) return '********';
+  return s.replace(/(\w+:\/\/[^:/@\s]+):[^@/\s]+@/g, '$1:********@');
+}

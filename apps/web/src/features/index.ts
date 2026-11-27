@@ -15,6 +15,7 @@ import './navigation/register';
 import './record-page/register';
 import './sales/register';
 import './settings/register';
+import './settings/nav/pages';
 import './views/register';
 import './calendar/register';
 import './campaigns/register';

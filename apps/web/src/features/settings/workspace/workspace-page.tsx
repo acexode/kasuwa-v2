@@ -11,7 +11,7 @@ import { useAction, useData } from '../security/use-s1';
 type Workspace = { name: string; slug: string; logoUrl: string | null; defaultLocale: string; defaultCurrency: string; defaultTimeZone: string; trashRetentionDays: number; embedAllowlist: string[] };
 type Domain = { domain: string; verified: boolean; tlsStatus: string; dns: { type: string; name: string; value: string; purpose: string }[] } | null;
 
-function DomainCard() {
+export function DomainCard() {
   const t = useTranslations('access');
   const q = useData<Domain>('/workspace/domain');
   const [domain, setDomain] = useState('');

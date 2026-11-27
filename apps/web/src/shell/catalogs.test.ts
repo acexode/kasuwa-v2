@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const DIR = join(__dirname, '../../messages');
-const OWNED = ['access', 'accounts', 'aiSettings', 'apps', 'audit', 'auth', 'common', 'developers', 'home', 'mcpConsent', 'nav', 'preferences', 'shell', 'usage'];
+const OWNED = ['access', 'accounts', 'aiSettings', 'apps', 'audit', 'auth', 'common', 'developers', 'home', 'mcpConsent', 'nav', 'preferences', 'settingsNav', 'shell', 'usage'];
 
 type Json = { [k: string]: string | Json };
 const load = (loc: string, ns: string): Json => JSON.parse(readFileSync(join(DIR, loc, `${ns}.json`), 'utf8')) as Json;

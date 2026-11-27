@@ -12,6 +12,7 @@ import { DuplicatesTab } from './duplicates-tab';
 import { FieldsTab } from './fields-tab';
 import { useAdminObjects } from './objects-admin-page';
 import { RelationshipsTab } from './relationships-tab';
+import { ObjectSettingsTab } from './settings-tab';
 import { TranslationsTab } from './translations-tab';
 
 type Rule = { id: string; name: string; expression: string; errorMessage: string; errorField: string | null; isActive: boolean };
@@ -134,6 +135,7 @@ export function ObjectAdminPage({ objectId }: { objectId: string }) {
           { value: 'search', label: t('searchFields'), content: <SearchTab object={object} /> },
           { value: 'translations', label: t('translations'), content: <TranslationsTab object={object} /> },
           { value: 'types', label: t('recordTypes'), content: <RecordTypesTab object={object} /> },
+          { value: 'settings', label: t('objectSettings.tab'), content: <ObjectSettingsTab object={object} /> },
         ]}
       />
     </div>
