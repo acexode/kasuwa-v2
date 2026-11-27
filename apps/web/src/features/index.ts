@@ -5,3 +5,4 @@
  */
 import './_example/register';
 import './objects/register';
+import './settings/register';
