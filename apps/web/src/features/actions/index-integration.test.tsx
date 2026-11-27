@@ -142,7 +142,8 @@ describe('ObjectIndexPage creation and options', () => {
     const queries: Record<string, unknown>[] = [];
     mock({ onQuery: (b) => queries.push(b) });
     renderPage();
-    expect(await screen.findByText('Deleted records')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Deleted Companies/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Back to Companies' })).toBeInTheDocument();
     await waitFor(() => expect(queries.length).toBeGreaterThan(0));
     expect(queries[0]).toMatchObject({ withDeleted: true });
     expect(JSON.stringify(queries[0]!.filter)).toContain('deletedAt');

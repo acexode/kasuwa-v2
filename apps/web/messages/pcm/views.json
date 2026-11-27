@@ -105,5 +105,15 @@
   "trashTitle": "Records wey dem delete",
   "trashBody": "You dey look di trash. Restore records make dem come back, or delete dem for good.",
   "trashEmpty": "No deleted record dey",
-  "addRecord": "+ Add record"
+  "addRecord": "+ Add record",
+  "trashHeading": "{object} wey dem delete",
+  "trashSub": "Restore dem inside 30 days. After dat, dem don go for good.",
+  "backTo": "Go back to {object}",
+  "unsaved": "No save yet",
+  "unsavedDot": "Changes wey no save",
+  "emptyObject": "No {object} yet",
+  "emptyObjectHint": "Add one, or bring dem come from spreadsheet.",
+  "noMatchesObject": "No {object} match dis filters",
+  "clearFilters": "Clear filters",
+  "importCsv": "Import from CSV"
 }

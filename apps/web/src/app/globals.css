@@ -5,3 +5,6 @@
 @source '../../../../packages/ui/src';
 
 /* Experience > density sets data-density on <html>; the density tokens (row height, cell padding, chip size) live in tokens.css. Type never shrinks. */
+
+/* Today: the done-strike draws left to right (reduced motion skips it in code). */
+@keyframes today-strike { from { transform: scaleX(0) } to { transform: scaleX(1) } }

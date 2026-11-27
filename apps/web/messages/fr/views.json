@@ -105,5 +105,15 @@
   "trashTitle": "Enregistrements supprimés",
   "trashBody": "Vous consultez la corbeille. Restaurez des enregistrements pour les récupérer, ou supprimez-les définitivement.",
   "trashEmpty": "Aucun enregistrement supprimé",
-  "addRecord": "+ Ajouter un enregistrement"
+  "addRecord": "+ Ajouter un enregistrement",
+  "trashHeading": "{object} supprimé(e)s",
+  "trashSub": "Restaurez-les sous 30 jours. Passé ce délai, elles disparaissent définitivement.",
+  "backTo": "Retour à {object}",
+  "unsaved": "Non enregistré",
+  "unsavedDot": "Modifications non enregistrées",
+  "emptyObject": "Aucun élément dans {object}",
+  "emptyObjectHint": "Ajoutez-en un, ou importez-les depuis un tableur.",
+  "noMatchesObject": "Aucun résultat dans {object} avec ces filtres",
+  "clearFilters": "Effacer les filtres",
+  "importCsv": "Importer un CSV"
 }

@@ -21,7 +21,7 @@ export type ListViewProps = {
 export function ListView({ rows, titleField, subFields, selection, onToggle, onOpenRecord, onEndReached }: ListViewProps) {
   const t = useTranslations('views');
   const ref = useRef<HTMLDivElement>(null);
-  const v = useVirtualizer({ count: rows.length, getScrollElement: () => ref.current, estimateSize: () => 56, overscan: 8 });
+  const v = useVirtualizer({ count: rows.length, getScrollElement: () => ref.current, estimateSize: () => 64, overscan: 8 });
   if (!rows.length) return <EmptyState title={t('empty')} description={t('emptyHint')} />;
   return (
     <div
@@ -36,12 +36,12 @@ export function ListView({ rows, titleField, subFields, selection, onToggle, onO
         {v.getVirtualItems().map((vi) => {
           const r = rows[vi.index]!;
           return (
-            <li key={r.id} className="absolute inset-x-0 flex items-center gap-3 border-b border-border px-3" style={{ top: 0, height: vi.size, transform: `translateY(${vi.start}px)` }}>
+            <li key={r.id} className="absolute inset-x-0 flex items-center gap-3 border-b border-divider px-4" style={{ top: 0, height: vi.size, transform: `translateY(${vi.start}px)` }}>
               <Checkbox aria-label={t('selectRow')} checked={selection.has(r.id)} onCheckedChange={(c) => onToggle(r.id, c === true)} />
               <button type="button" className="min-w-0 flex-1 text-left" onClick={() => onOpenRecord(r)}>
-                <div className="truncate font-medium">{titleField ? renderValue(titleField, r[titleField.apiName]) : r.id}</div>
-                <div className="flex gap-3 truncate text-sm text-fg-muted">
-                  {subFields.slice(0, 3).map((f) => <span key={f.id} className="truncate">{renderValue(f, r[f.apiName])}</span>)}
+                <div className="truncate text-md font-semibold">{titleField ? renderValue(titleField, r[titleField.apiName]) : r.id}</div>
+                <div className="flex items-center gap-1.5 truncate text-sm text-fg-muted">
+                  {subFields.slice(0, 3).map((f, i) => <span key={f.id} className="flex min-w-0 items-center gap-1.5">{i > 0 && <span aria-hidden>·</span>}<span className="truncate">{renderValue(f, r[f.apiName])}</span></span>)}
                 </div>
               </button>
             </li>

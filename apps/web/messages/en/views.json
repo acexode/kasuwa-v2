@@ -105,5 +105,15 @@
   "trashTitle": "Deleted records",
   "trashBody": "You are looking at the trash. Restore records to bring them back, or delete them permanently.",
   "trashEmpty": "No deleted records",
-  "addRecord": "+ Add record"
+  "addRecord": "+ Add record",
+  "trashHeading": "Deleted {object}",
+  "trashSub": "Restore within 30 days. After that they’re gone for good.",
+  "backTo": "Back to {object}",
+  "unsaved": "Unsaved",
+  "unsavedDot": "Unsaved changes",
+  "emptyObject": "No {object} yet",
+  "emptyObjectHint": "Add one, or bring them in from a spreadsheet.",
+  "noMatchesObject": "No {object} match these filters",
+  "clearFilters": "Clear filters",
+  "importCsv": "Import from CSV"
 }
