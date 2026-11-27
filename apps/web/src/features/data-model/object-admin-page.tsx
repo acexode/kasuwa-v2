@@ -3,71 +3,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Breadcrumb, Button, Card, Field, Input, Select, Skeleton, Switch, Tabs, Tag, Textarea, toast } from '@kasuwa/ui';
-import { ApiError, api, getTenant } from '@/lib/api';
+import { Banner, Breadcrumb, Button, Card, Field, Input, Select, Skeleton, Switch, Tabs, Textarea, toast } from '@kasuwa/ui';
+import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
-import { useAdminObjects, type AdminObject } from './objects-admin-page';
+import { errText, type AdminObject } from './admin-model';
+import { DuplicatesTab } from './duplicates-tab';
+import { FieldsTab } from './fields-tab';
+import { useAdminObjects } from './objects-admin-page';
+import { RelationshipsTab } from './relationships-tab';
+import { TranslationsTab } from './translations-tab';
 
 type Rule = { id: string; name: string; expression: string; errorMessage: string; errorField: string | null; isActive: boolean };
-
-const FIELD_TYPES = ['TEXT', 'NUMBER', 'NUMERIC', 'BOOLEAN', 'DATE', 'DATE_TIME', 'SELECT', 'MULTI_SELECT', 'RATING', 'CURRENCY', 'FORMULA'];
-
-const useInvalidate = () => {
-  const qc = useQueryClient();
-  return (...parts: string[]) => qc.invalidateQueries({ queryKey: qk(getTenant(), ...parts) });
-};
-const errText = (e: unknown) => (e instanceof ApiError ? (e.detail ?? e.title) : undefined);
-
-function FieldsTab({ object }: { object: AdminObject }) {
-  const t = useTranslations('dataModel');
-  const invalidate = useInvalidate();
-  const [f, setF] = useState({ apiName: '', label: '', type: 'TEXT', expression: '', resultType: 'number' });
-  const [check, setCheck] = useState<string | null>(null);
-  const body = () => ({
-    apiName: f.apiName, label: f.label, type: f.type,
-    ...(f.type === 'FORMULA' ? { settings: { expression: f.expression, resultType: f.resultType } } : {}),
-    ...(f.type === 'SELECT' || f.type === 'MULTI_SELECT' ? { options: [{ value: 'OPTION_1', label: 'Option 1' }] } : {}),
-  });
-  const add = useMutation({
-    mutationFn: () => api.post(`/metadata/objects/${object.id}/fields`, body()),
-    onSuccess: () => { void invalidate('metadata'); toast({ title: t('saved'), variant: 'success' }); },
-  });
-  // Live validation of the formula against this object.
-  const validate = useMutation({
-    mutationFn: () => api.post<{ data: { ok: boolean; type?: string; error?: { message: string } } }>(`/metadata/objects/${object.id}/formula/validate`, { expression: f.expression }),
-    onSuccess: (r) => setCheck(r.data.ok ? `OK: ${r.data.type}` : (r.data.error?.message ?? 'Invalid')),
-  });
-  return (
-    <div className="flex flex-col gap-4">
-      <Card className="divide-y divide-border p-0">
-        {object.fields.filter((x) => x.isActive).map((x) => (
-          <div key={x.id} className="flex items-center justify-between px-4 py-2">
-            <span>{x.label} <span className="text-fg-muted">({x.apiName})</span></span>
-            <Tag color={x.type === 'FORMULA' ? 'teal' : 'gray'}>{x.type}</Tag>
-          </div>
-        ))}
-      </Card>
-      <Card className="flex flex-col gap-3">
-        <h3 className="font-medium">{t('addField')}</h3>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <Field label={t('apiName')}>{(id) => <Input id={id} value={f.apiName} onChange={(e) => setF({ ...f, apiName: e.target.value })} />}</Field>
-          <Field label={t('label')}>{(id) => <Input id={id} value={f.label} onChange={(e) => setF({ ...f, label: e.target.value })} />}</Field>
-          <Field label={t('fieldType')}>{(id) => <Select id={id} value={f.type} onValueChange={(v) => setF({ ...f, type: v })} options={FIELD_TYPES.map((x) => ({ value: x, label: x }))} />}</Field>
-        </div>
-        {f.type === 'FORMULA' ? (
-          <div className="flex flex-col gap-2">
-            <Field label={t('formula')} hint={check ?? undefined}>{(id) => <Textarea id={id} value={f.expression} onChange={(e) => setF({ ...f, expression: e.target.value })} onBlur={() => f.expression && validate.mutate()} />}</Field>
-            <Select value={f.resultType} onValueChange={(v) => setF({ ...f, resultType: v })} options={['number', 'text', 'boolean', 'date', 'datetime'].map((x) => ({ value: x, label: x }))} />
-            <div><Button variant="secondary" onClick={() => validate.mutate()}>{t('formulaCheck')}</Button></div>
-          </div>
-        ) : null}
-        {add.error ? <Banner tone="danger">{errText(add.error)}</Banner> : null}
-        <div><Button variant="primary" disabled={!f.apiName || !f.label || add.isPending} onClick={() => add.mutate()}>{t('addField')}</Button></div>
-      </Card>
-    </div>
-  );
-}
 
 function RulesTab({ object }: { object: AdminObject }) {
   const t = useTranslations('dataModel');
@@ -144,36 +91,6 @@ function SearchTab({ object }: { object: AdminObject }) {
   );
 }
 
-function TranslationsTab({ object }: { object: AdminObject }) {
-  const t = useTranslations('dataModel');
-  const [locale, setLocale] = useState('fr');
-  const [singular, setSingular] = useState('');
-  const [plural, setPlural] = useState('');
-  const save = useMutation({
-    mutationFn: () =>
-      api.put('/metadata/translations', {
-        locale,
-        entries: [
-          ...(singular ? [{ entityType: 'object', entityId: object.id, key: 'labelSingular', value: singular }] : []),
-          ...(plural ? [{ entityType: 'object', entityId: object.id, key: 'labelPlural', value: plural }] : []),
-        ],
-      }),
-    onSuccess: () => toast({ title: t('saved'), variant: 'success' }),
-  });
-  return (
-    <Card className="flex flex-col gap-3">
-      <p className="text-fg-muted">{t('translationHint')}</p>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Field label={t('locale')}>{(id) => <Input id={id} value={locale} onChange={(e) => setLocale(e.target.value)} />}</Field>
-        <Field label={t('labelSingular')}>{(id) => <Input id={id} value={singular} onChange={(e) => setSingular(e.target.value)} />}</Field>
-        <Field label={t('labelPlural')}>{(id) => <Input id={id} value={plural} onChange={(e) => setPlural(e.target.value)} />}</Field>
-      </div>
-      {save.error ? <Banner tone="danger">{errText(save.error)}</Banner> : null}
-      <div><Button variant="primary" disabled={!singular && !plural} onClick={() => save.mutate()}>{t('save')}</Button></div>
-    </Card>
-  );
-}
-
 function RecordTypesTab({ object }: { object: AdminObject }) {
   const t = useTranslations('dataModel');
   const key = qk(getTenant(), 'metadata', 'record-types', object.id);
@@ -210,8 +127,10 @@ export function ObjectAdminPage({ objectId }: { objectId: string }) {
       <Tabs
         defaultValue="fields"
         items={[
-          { value: 'fields', label: t('fields'), content: <FieldsTab object={object} /> },
+          { value: 'fields', label: t('fields'), content: <FieldsTab object={object} allObjects={objects.data ?? []} /> },
+          { value: 'relationships', label: t('relationships'), content: <RelationshipsTab object={object} allObjects={objects.data ?? []} /> },
           { value: 'rules', label: t('rules'), content: <RulesTab object={object} /> },
+          { value: 'duplicates', label: t('duplicates'), content: <DuplicatesTab object={object} /> },
           { value: 'search', label: t('searchFields'), content: <SearchTab object={object} /> },
           { value: 'translations', label: t('translations'), content: <TranslationsTab object={object} /> },
           { value: 'types', label: t('recordTypes'), content: <RecordTypesTab object={object} /> },
