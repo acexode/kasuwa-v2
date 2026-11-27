@@ -100,7 +100,11 @@
       "CUSTOM": "Personnalisé"
     }
   },
-  "relation": { "search": "Rechercher : {object}…", "none": "Aucune fiche trouvée", "clear": "Effacer" },
+  "relation": {
+    "search": "Rechercher : {object}…",
+    "none": "Aucune fiche trouvée",
+    "clear": "Effacer"
+  },
   "related": {
     "configure": "Indiquez l'objet et le champ de relation dans les paramètres du widget.",
     "editing": "Les fiches liées ({object}) apparaissent ici.",
@@ -147,7 +151,12 @@
     "assignee": "Responsable",
     "me": "Moi",
     "reminder": "Me rappeler",
-    "reminders": { "none": "Aucun rappel", "10": "10 minutes avant", "60": "1 heure avant", "1440": "1 jour avant" },
+    "reminders": {
+      "10": "10 minutes avant",
+      "60": "1 heure avant",
+      "1440": "1 jour avant",
+      "none": "Aucun rappel"
+    },
     "add": "Ajouter la tâche",
     "empty": "Aucune tâche pour le moment",
     "markDone": "Marquer {title} comme terminée",
@@ -158,7 +167,13 @@
     "noneMine": "Rien ne vous est attribué",
     "noneMineHint": "Les tâches qui vous sont attribuées apparaissent ici.",
     "openRecord": "Ouvrir : {object}",
-    "groups": { "overdue": "En retard", "today": "Aujourd'hui", "upcoming": "À venir", "noDate": "Sans échéance", "done": "Terminées" }
+    "groups": {
+      "overdue": "En retard",
+      "today": "Aujourd'hui",
+      "upcoming": "À venir",
+      "noDate": "Sans échéance",
+      "done": "Terminées"
+    }
   },
   "comments": {
     "title": "Commentaires",
@@ -177,7 +192,10 @@
     "title": "Chronologie",
     "empty": "Il ne s'est encore rien passé",
     "system": "Système",
-    "views": { "activity": "Activité", "comments": "Commentaires" },
+    "views": {
+      "activity": "Activité",
+      "comments": "Commentaires"
+    },
     "kinds": {
       "created": "a créé cette fiche ({noun})",
       "updated": "a modifié cette fiche ({noun})",
@@ -185,7 +203,9 @@
       "restored": "a restauré cette fiche ({noun})",
       "linked": "a lié une fiche ({noun})",
       "comment": "a commenté"
-    }
+    },
+    "today": "Aujourd'hui",
+    "yesterday": "Hier"
   },
   "files": {
     "title": "Fichiers",
@@ -217,8 +237,22 @@
     "moveUp": "Monter {label}",
     "moveDown": "Descendre {label}",
     "delete": "Supprimer {label}",
-    "types": { "OBJECT": "Objet", "VIEW": "Vue", "RECORD": "Fiche", "DASHBOARD": "Tableau de bord", "LINK": "Lien", "FOLDER": "Dossier", "SECTION": "Section" },
-    "target": { "objectApiName": "Nom de l'objet", "viewId": "Identifiant de la vue", "recordId": "Identifiant de la fiche", "dashboardId": "Identifiant du tableau de bord", "url": "Adresse" }
+    "types": {
+      "OBJECT": "Objet",
+      "VIEW": "Vue",
+      "RECORD": "Fiche",
+      "DASHBOARD": "Tableau de bord",
+      "LINK": "Lien",
+      "FOLDER": "Dossier",
+      "SECTION": "Section"
+    },
+    "target": {
+      "objectApiName": "Nom de l'objet",
+      "viewId": "Identifiant de la vue",
+      "recordId": "Identifiant de la fiche",
+      "dashboardId": "Identifiant du tableau de bord",
+      "url": "Adresse"
+    }
   },
   "notifications": {
     "title": "Notifications",
@@ -231,8 +265,16 @@
     "preferencesTitle": "Paramètres de notification",
     "type": "Notification",
     "toggle": "{type} par {channel}",
-    "channels": { "in_app": "Dans l'application", "web_push": "Notification du navigateur", "email": "E-mail" },
-    "types": { "mention": "Quelqu'un me mentionne", "task_assigned": "Une tâche m'est attribuée", "task_reminder": "Le rappel d'une tâche arrive à échéance" },
+    "channels": {
+      "in_app": "Dans l'application",
+      "web_push": "Notification du navigateur",
+      "email": "E-mail"
+    },
+    "types": {
+      "mention": "Quelqu'un me mentionne",
+      "task_assigned": "Une tâche m'est attribuée",
+      "task_reminder": "Le rappel d'une tâche arrive à échéance"
+    },
     "browserPush": "Notifications du navigateur",
     "pushUnsupported": "Ce navigateur ne prend pas en charge les notifications push.",
     "pushDenied": "Les notifications sont bloquées pour ce site dans les paramètres de votre navigateur.",
@@ -240,5 +282,10 @@
     "disablePush": "Désactiver les notifications du navigateur",
     "pushOn": "Les notifications du navigateur sont activées sur cet appareil.",
     "pushOff": "Les notifications du navigateur sont désactivées sur cet appareil."
+  },
+  "deleted": {
+    "title": "Cet enregistrement a été supprimé",
+    "hint": "Il est en lecture seule. Restaurez-le pour le modifier.",
+    "restore": "Restaurer"
   }
 }

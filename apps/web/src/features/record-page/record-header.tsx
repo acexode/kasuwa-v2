@@ -49,13 +49,13 @@ export function RecordHeader({ object, objectMeta, recordId, record, variant = '
     <header className="flex items-start gap-3">
       {PERSON_OBJECTS.has(object) || !objectMeta.icon
         ? <Avatar name={label} size="lg" />
-        : <span className="grid size-10 shrink-0 place-items-center rounded-md bg-surface-active"><Icon size={20} aria-hidden /></span>}
+        : <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-jade-tint text-jade-text"><Icon size={20} aria-hidden /></span>}
       <div className="min-w-0 flex-1">
         {editing && labelField ? (
           <FieldInput field={labelField} value={record[labelField.apiName]} onCommit={save} onCancel={() => setEditing(false)} />
         ) : (
           <div className="group flex items-center gap-1">
-            <Heading className={variant === 'page' ? 'truncate text-xl font-semibold' : 'truncate text-lg font-semibold'}>{label}</Heading>
+            <Heading className={variant === 'page' ? 'truncate text-2xl font-semibold tracking-tight text-ink' : 'truncate text-lg font-semibold text-ink'}>{label}</Heading>
             {canEdit && (
               <button type="button" aria-label={t('edit', { field: labelField!.label })} onClick={() => setEditing(true)} className="shrink-0 rounded p-1 text-fg-subtle opacity-0 hover:bg-surface-active hover:text-fg focus-visible:opacity-100 group-hover:opacity-100">
                 <Pencil size={12} aria-hidden />
@@ -63,8 +63,8 @@ export function RecordHeader({ object, objectMeta, recordId, record, variant = '
             )}
           </div>
         )}
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted">
-          <span>{objectMeta.labelSingular}</span>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate">
+          <span className="text-xs font-medium uppercase tracking-widest">{objectMeta.labelSingular}</span>
           {creator && <span className="inline-flex items-center gap-1">{t('createdBy')} <ActorChip actor={creator} sourceLabel={(s) => t(`source.${s}`)} /></span>}
           {created && <time dateTime={created} title={fmt.dateTime(created)}>{t('createdAt', { when: fmt.relative(created) })}</time>}
         </p>
