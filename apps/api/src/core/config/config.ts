@@ -32,7 +32,7 @@ const EnvSchema = z.object({
   DATABASE_OWNER_URL: z.string().min(1),
   DATABASE_APP_URL: z.string().min(1),
   DATABASE_ADMIN_URL: z.string().optional(),
-  REDIS_URL: z.string().default('redis://localhost:6390'),
+  REDIS_URL: z.string().default('redis://127.0.0.1:6390'),
   /** 32 bytes, base64. Encrypts secrets at rest (JWT signing key, later connected-account tokens). */
   ENCRYPTION_KEY: z.string().min(1),
   SEED_DEMO: bool.default(false),

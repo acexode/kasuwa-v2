@@ -2,7 +2,7 @@ import Redis from 'ioredis';
 
 export const S7_REDIS = Symbol('S7_REDIS');
 
-export function createRedis(url: string = process.env.REDIS_URL ?? 'redis://localhost:6390'): Redis {
+export function createRedis(url: string = process.env.REDIS_URL ?? 'redis://127.0.0.1:6390'): Redis {
   const r = new Redis(url, { maxRetriesPerRequest: 2, lazyConnect: false });
   r.on('error', () => undefined);
   return r;

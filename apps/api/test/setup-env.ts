@@ -20,4 +20,4 @@ process.env.DATABASE_APP_URL = withDb(process.env.DATABASE_APP_URL);
 process.env.AUTH_THROTTLE_DISABLED ??= 'true';
 process.env.SEED_DEMO = 'false';
 // Separate redis logical db so test cache keys never collide with dev.
-process.env.REDIS_URL = `${(process.env.REDIS_URL ?? 'redis://localhost:6390').replace(/\/\d+$/, '')}/5`;
+process.env.REDIS_URL = `${(process.env.REDIS_URL ?? 'redis://127.0.0.1:6390').replace(/\/\d+$/, '')}/5`;
