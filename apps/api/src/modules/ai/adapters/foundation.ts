@@ -77,12 +77,12 @@ export class FoundationRecordGateway implements RecordGateway {
   async timeline(ctx: RequestContext, object: string, id: string) {
     await this.dbs.withTenantTx(ctx, (tx) => this.records.get(tx, ctx, object, id)); // read permission and visibility
     const r = await this.dbs.withTenantTx(ctx, (tx) =>
-      rows<{ name: string; properties: unknown; happened_at: string; linked_name: string | null }>(
+      rows<{ name: string; properties: unknown; happened_at: string; linked_cached_name: string | null }>(
         tx,
-        sql`select name, properties, happened_at, linked_name from timeline_activity where target_object = ${object} and target_id = ${id} and deleted_at is null order by happened_at desc limit 50`,
+        sql`select name, properties, happened_at, linked_cached_name from timeline_activity where target_object = ${object} and target_id = ${id} and deleted_at is null order by happened_at desc limit 50`,
       ),
     );
-    return r.map((x) => ({ kind: x.name, at: toIso(x.happened_at), text: [x.linked_name, x.properties ? JSON.stringify(x.properties) : ''].filter(Boolean).join(' ').slice(0, 400) }));
+    return r.map((x) => ({ kind: x.name, at: toIso(x.happened_at), text: [x.linked_cached_name, x.properties ? JSON.stringify(x.properties) : ''].filter(Boolean).join(' ').slice(0, 400) }));
   }
 }
 

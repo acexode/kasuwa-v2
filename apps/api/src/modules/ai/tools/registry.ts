@@ -22,6 +22,12 @@ export type ToolDef<S extends z.ZodType = z.ZodType> = {
   kind: ToolKind;
   /** Permission flag the actor needs, on top of the AI flag. */
   flag?: string;
+  /** Tools synced from a tenant's external MCP servers are only visible to that tenant. */
+  tenantId?: string;
+  /** Use instead of deriving JSON schema from `schema` (external tools bring their own). */
+  jsonSchema?: Record<string, unknown>;
+  /** Hints for MCP clients. */
+  annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean };
   /** Write tools pause for a human decision unless this returns false. */
   needsApproval?: boolean | ((args: z.infer<S>) => boolean);
   /** Short text for the approval card, e.g. "Update person 123". */
@@ -68,6 +74,7 @@ export class ToolRegistry {
   /** Tools this actor is allowed to see. `allow` narrows to an agent's allowlist. */
   visible(ctx: RequestContext, allow?: string[] | null): ToolDef[] {
     return this.all().filter((t) => {
+      if (t.tenantId && t.tenantId !== ctx.tenantId) return false;
       if (allow && !allow.includes(t.name)) return false;
       if (t.flag && !ctx.permissionFlags.has(t.flag)) return false;
       return true;
@@ -75,7 +82,7 @@ export class ToolRegistry {
   }
 
   spec(t: ToolDef): LlmToolSpec {
-    return { name: t.name, description: t.description, parameters: z.toJSONSchema(t.schema) as Record<string, unknown> };
+    return { name: t.name, description: t.description, parameters: t.jsonSchema ?? (z.toJSONSchema(t.schema) as Record<string, unknown>) };
   }
 
   /** Lazy catalogue: lightweight listing for tool discovery. */
@@ -97,7 +104,7 @@ export class ToolRegistry {
    */
   async run(name: string, rawArgs: unknown, env: ToolEnv, opts: { skipApproval?: boolean } = {}): Promise<ToolOutcome> {
     const t = this.tools.get(name);
-    if (!t) return { status: 'error', error: `Unknown tool ${name}` };
+    if (!t || (t.tenantId && t.tenantId !== env.ctx.tenantId)) return { status: 'error', error: `Unknown tool ${name}` };
     if (t.flag && !env.ctx.permissionFlags.has(t.flag)) return { status: 'error', error: `Permission ${t.flag} is required for ${name}` };
     const parsed = t.schema.safeParse(rawArgs ?? {});
     if (!parsed.success) return { status: 'error', error: `Invalid arguments: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}` };

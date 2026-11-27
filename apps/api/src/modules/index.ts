@@ -1,7 +1,16 @@
 import type { Type } from '@nestjs/common';
+import { AiModule } from './ai/ai.module';
+import { AuditModule } from './audit/audit.module';
+import { McpModule } from './mcp/mcp.module';
+import { UsageModule } from './usage/usage.module';
 
 /**
  * Feature modules. Each stream adds its module here (one line each) and keeps its code in `modules/<name>/`.
  * Modules can inject any core provider (`DbService`, `RecordsService`, `PermissionService`, ...) without imports.
  */
-export const FEATURE_MODULES: Type<unknown>[] = [];
+export const FEATURE_MODULES: Type<unknown>[] = [
+  UsageModule, // S7 (global: UsageService)
+  AuditModule, // S7 (global: AuditService)
+  AiModule, // S7
+  McpModule, // S7
+];
