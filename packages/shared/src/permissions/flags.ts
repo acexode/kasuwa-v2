@@ -40,6 +40,9 @@ export const PermissionFlag = {
   QA_DISPUTE_REVIEW: 'QA_DISPUTE_REVIEW',
   PAYMENT_LINK_CREATE: 'PAYMENT_LINK_CREATE',
   EINVOICE_ISSUE: 'EINVOICE_ISSUE',
+  // W4-10: e-signature and configuration sandboxes
+  ESIGN_SEND: 'ESIGN_SEND',
+  SANDBOX_MANAGE: 'SANDBOX_MANAGE',
 } as const;
 
 export type PermissionFlagName = (typeof PermissionFlag)[keyof typeof PermissionFlag];

@@ -3,6 +3,7 @@ import { AiModule } from './ai/ai.module';
 import { AppsModule } from './apps';
 import { AuditModule } from './audit/audit.module';
 import { S4Module } from './common/s4.module';
+import { DocumentsModule } from './documents/documents.module';
 import { DashboardsModule } from './dashboards/dashboards.module';
 import { ImportExportModule } from './import-export/import-export.module';
 import { McpModule } from './mcp/mcp.module';
@@ -31,4 +32,5 @@ export const FEATURE_MODULES: Type<unknown>[] = [
   AiModule, // S7
   McpModule, // S7
   AppsModule, // S8
+  DocumentsModule, // W4-10: documents, e-signature, buttons, check-ins, sandboxes
 ];

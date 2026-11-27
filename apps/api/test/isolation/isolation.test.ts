@@ -76,6 +76,10 @@ describe('isolation: 2 tenants x 2 programmes', () => {
       '/api/v1/apps/marketplace', '/api/v1/apps/marketplace/featured', '/api/v1/apps/marketplace/{slug}',
       // S4: signed-token download (the HMAC token is the authorisation; <a href> cannot send headers)
       '/api/v1/files/download/{token}',
+      // W4-10: e-signature signer routes. No session by design: the HMAC signing token in the path is the credential and
+      // every handler re-validates it (tenant and signer come from the token). Covered by esign.int.test.ts.
+      '/api/v1/public/sign/{token}', '/api/v1/public/sign/{token}/document', '/api/v1/public/sign/{token}/otp', '/api/v1/public/sign/{token}/otp/verify',
+      '/api/v1/public/sign/{token}/track', '/api/v1/public/sign/{token}/sign', '/api/v1/public/sign/{token}/decline',
       // S1: pre-session login flows (second factor, passkeys, SSO)
       '/api/v1/auth/2fa/verify', '/api/v1/auth/2fa/sms', '/api/v1/auth/passkeys/options', '/api/v1/auth/passkeys/login', '/api/v1/auth/sso/discover', '/api/v1/auth/sso/{id}/start', '/api/v1/auth/sso/{id}/callback'];
     const doc = (await request(app.getHttpServer()).get('/api/v1/openapi.json')).body as { paths: Record<string, Record<string, unknown>> };

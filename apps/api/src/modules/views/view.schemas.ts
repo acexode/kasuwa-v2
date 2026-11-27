@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const VIEW_TYPES = ['TABLE', 'KANBAN', 'CALENDAR', 'LIST'] as const;
+export const VIEW_TYPES = ['TABLE', 'KANBAN', 'CALENDAR', 'LIST', 'MAP'] as const;
 export const VISIBILITIES = ['PRIVATE', 'SHARED'] as const;
 export type ViewType = (typeof VIEW_TYPES)[number];
 
