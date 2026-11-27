@@ -102,6 +102,7 @@ export class LegalHoldService implements OnModuleInit {
 
   async events(ctx: RequestContext, holdId: string) {
     return this.dbs.withTenantTx(ctx, async (tx) => {
+      if (!(await row(tx, sql`select 1 from legal_hold where id = ${holdId}`))) throw notFound('Legal hold not found');
       const r = await rows<{ id: string; action: string; actor: unknown; detail: unknown; created_at: string }>(
         tx, sql`select id, action, actor, detail, created_at from legal_hold_event where hold_id = ${holdId} order by created_at, id`);
       return r.map((e) => ({ id: e.id, action: e.action, actor: e.actor, detail: e.detail, createdAt: toIso(e.created_at) }));

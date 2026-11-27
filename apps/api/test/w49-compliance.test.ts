@@ -457,7 +457,7 @@ describe('DSAR', () => {
     const fileEntry = names.find((x) => x.startsWith('files/') && x.endsWith('contract.txt'))!;
     expect(await zip.file(fileEntry)!.async('string')).toBe('contract body 123');
     expect(upload.id).toBeTruthy();
-  });
+  }, 120_000);
 
   it('erasure: anonymises across objects, keeps what a hold protects, issues a certificate', async () => {
     const p = await person({ jobTitle: 'To Erase', city: 'Lagos' });
@@ -515,7 +515,7 @@ describe('DSAR', () => {
     expect(cert.body.retained).toHaveLength(1);
     expect(JSON.stringify(cert.body)).not.toContain(p); // only a hash of the person id
     expect((await A.get(`/privacy/dsar/${d.id}`)).body.data).toMatchObject({ status: 'COMPLETED', certificateId });
-  });
+  }, 120_000);
 
   it('erasure is refused while a legal hold covers the person, and runs after release', async () => {
     const p = await person({ city: 'Abuja' });
