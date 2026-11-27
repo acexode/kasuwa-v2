@@ -7,10 +7,10 @@ import { EditorContent, Extension, useEditor, type Editor, type JSONContent } fr
 import StarterKit from '@tiptap/starter-kit';
 import Suggestion, { type SuggestionProps } from '@tiptap/suggestion';
 import { PluginKey } from '@tiptap/pm/state';
-import { Bold, Code, Heading2, ImagePlus, Italic, List, ListOrdered } from 'lucide-react';
+import { ImagePlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { cn, IconButton } from '@kasuwa/ui';
+import { cn, IconButton, ApiIcon, BoldIcon, HeadingIcon, ItalicIcon, ListIcon, NumberedListIcon } from '@kasuwa/ui';
 import { notify } from '@/shell/notify';
 import { fileDownloadUrl, searchMembers, type Member, type RichDoc } from './api';
 import { uploadFile } from './upload';
@@ -211,12 +211,12 @@ export function RichEditor({ value, onChange, editable = true, placeholder, aria
     <div className={cn('rounded border border-border bg-bg', className)}>
       {editable && editor && (
         <div className="flex items-center gap-1 border-b border-border p-1" role="toolbar" aria-label={t('toolbar')}>
-          <IconButton size="sm" variant="ghost" label={t('bold')} aria-pressed={editor.isActive('bold')} icon={<Bold size={14} />} onClick={() => editor.chain().focus().toggleBold().run()} />
-          <IconButton size="sm" variant="ghost" label={t('italic')} aria-pressed={editor.isActive('italic')} icon={<Italic size={14} />} onClick={() => editor.chain().focus().toggleItalic().run()} />
-          <IconButton size="sm" variant="ghost" label={t('h2')} aria-pressed={editor.isActive('heading')} icon={<Heading2 size={14} />} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} />
-          <IconButton size="sm" variant="ghost" label={t('bulletList')} aria-pressed={editor.isActive('bulletList')} icon={<List size={14} />} onClick={() => editor.chain().focus().toggleBulletList().run()} />
-          <IconButton size="sm" variant="ghost" label={t('orderedList')} aria-pressed={editor.isActive('orderedList')} icon={<ListOrdered size={14} />} onClick={() => editor.chain().focus().toggleOrderedList().run()} />
-          <IconButton size="sm" variant="ghost" label={t('codeBlock')} aria-pressed={editor.isActive('codeBlock')} icon={<Code size={14} />} onClick={() => editor.chain().focus().toggleCodeBlock().run()} />
+          <IconButton size="sm" variant="ghost" label={t('bold')} aria-pressed={editor.isActive('bold')} icon={<BoldIcon size={14} />} onClick={() => editor.chain().focus().toggleBold().run()} />
+          <IconButton size="sm" variant="ghost" label={t('italic')} aria-pressed={editor.isActive('italic')} icon={<ItalicIcon size={14} />} onClick={() => editor.chain().focus().toggleItalic().run()} />
+          <IconButton size="sm" variant="ghost" label={t('h2')} aria-pressed={editor.isActive('heading')} icon={<HeadingIcon size={14} />} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} />
+          <IconButton size="sm" variant="ghost" label={t('bulletList')} aria-pressed={editor.isActive('bulletList')} icon={<ListIcon size={14} />} onClick={() => editor.chain().focus().toggleBulletList().run()} />
+          <IconButton size="sm" variant="ghost" label={t('orderedList')} aria-pressed={editor.isActive('orderedList')} icon={<NumberedListIcon size={14} />} onClick={() => editor.chain().focus().toggleOrderedList().run()} />
+          <IconButton size="sm" variant="ghost" label={t('codeBlock')} aria-pressed={editor.isActive('codeBlock')} icon={<ApiIcon size={14} />} onClick={() => editor.chain().focus().toggleCodeBlock().run()} />
           {allowImages && <IconButton size="sm" variant="ghost" label={t('image')} icon={<ImagePlus size={14} />} onClick={() => fileInput.current?.click()} />}
         </div>
       )}

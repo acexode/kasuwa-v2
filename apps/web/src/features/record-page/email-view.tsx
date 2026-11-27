@@ -1,9 +1,8 @@
 'use client';
 
-import { Mail, Paperclip } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Avatar, Banner, Skeleton } from '@kasuwa/ui';
+import { Avatar, Banner, Skeleton, AttachIcon, EmailIcon } from '@kasuwa/ui';
 import { ActivityEmpty } from '@/features/activities/activity-empty';
 import { useAction, useList } from '@/features/email/hooks';
 import type { MessageView } from '@/features/email/email-widget';
@@ -42,7 +41,7 @@ export function EmailView({ object, recordId, readOnly }: { object: string; reco
   if (msgs.data.length === 0) {
     return (
       <ActivityEmpty
-        icon={Mail}
+        icon={EmailIcon}
         title={t('empty.emails.title')}
         hint={t('empty.emails.hint')}
         action={readOnly ? undefined : t('empty.emails.action')}
@@ -70,7 +69,7 @@ export function EmailView({ object, recordId, readOnly }: { object: string; reco
               </span>
               <span className="flex flex-col items-end gap-0.5 text-xs text-slate">
                 <time dateTime={th.latest.sentAt}>{f.relative(th.latest.sentAt)}</time>
-                <span className="inline-flex items-center gap-1 tabular-nums">{th.latest.hasAttachments && <Paperclip size={11} aria-hidden />}{th.messages.length}</span>
+                <span className="inline-flex items-center gap-1 tabular-nums">{th.latest.hasAttachments && <AttachIcon size={11} aria-hidden />}{th.messages.length}</span>
               </span>
             </button>
             {open === th.id && (

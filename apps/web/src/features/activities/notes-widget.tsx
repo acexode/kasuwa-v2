@@ -1,9 +1,9 @@
 'use client';
 
-import { NotebookText, Pencil, Plus, Trash2 } from 'lucide-react';
+import { NotebookText } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Avatar, Banner, Button, IconButton, Input, Skeleton } from '@kasuwa/ui';
+import { Avatar, Banner, Button, IconButton, Input, Skeleton, EditIcon, PlusIcon, TrashIcon } from '@kasuwa/ui';
 import type { WidgetProps } from '@/features/layouts/types';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
@@ -53,7 +53,7 @@ export function NotesWidget({ object, recordId, editing }: WidgetProps) {
     <div className="flex flex-col gap-3">
       {notes.data.length > 0 && !composing && (
         <div className="flex justify-end">
-          <Button size="sm" variant="secondary" leftIcon={<Plus size={14} />} onClick={() => setComposing(true)}>{t('new')}</Button>
+          <Button size="sm" variant="secondary" leftIcon={<PlusIcon size={14} />} onClick={() => setComposing(true)}>{t('new')}</Button>
         </div>
       )}
       {composing && <NoteForm target={target} onDone={() => setComposing(false)} />}
@@ -75,8 +75,8 @@ export function NotesWidget({ object, recordId, editing }: WidgetProps) {
                       {n.createdBy?.name ? `${n.createdBy.name} · ` : ''}<time dateTime={n.updatedAt}>{fmt.relative(n.updatedAt)}</time>
                     </span>
                   </div>
-                  <IconButton size="sm" variant="ghost" className="opacity-0 focus-visible:opacity-100 group-hover/note:opacity-100" label={t('edit', { title: n.title || t('untitled') })} icon={<Pencil size={12} />} onClick={() => setEditId(n.id)} />
-                  <IconButton size="sm" variant="ghost" className="opacity-0 focus-visible:opacity-100 group-hover/note:opacity-100" label={t('delete', { title: n.title || t('untitled') })} icon={<Trash2 size={12} />} onClick={() => del.mutate(n.id, { onError: (e) => notify.error(e) })} />
+                  <IconButton size="sm" variant="ghost" className="opacity-0 focus-visible:opacity-100 group-hover/note:opacity-100" label={t('edit', { title: n.title || t('untitled') })} icon={<EditIcon size={12} />} onClick={() => setEditId(n.id)} />
+                  <IconButton size="sm" variant="ghost" className="opacity-0 focus-visible:opacity-100 group-hover/note:opacity-100" label={t('delete', { title: n.title || t('untitled') })} icon={<TrashIcon size={12} />} onClick={() => del.mutate(n.id, { onError: (e) => notify.error(e) })} />
                 </div>
                 <RichEditor value={n.body} editable={false} ariaLabel={n.title || t('untitled')} className="border-0" allowImages={false} />
                 <AlsoOn targets={n.targets} here={target} />

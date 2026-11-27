@@ -1,6 +1,7 @@
 'use client';
 
-import { CircleAlert, Ellipsis, FilePenLine, GitMerge, Lock, MessageCircle, Phone } from 'lucide-react';
+import { CircleAlert, FilePenLine, GitMerge, MessageCircle } from 'lucide-react';
+import { CallIcon, LockIcon, MoreIcon } from '@kasuwa/ui';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -41,7 +42,7 @@ export function RestrictedState({ singular, listHref }: { singular: string; list
   const t = useTranslations('recordPage.ws');
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-2 px-6 py-24 text-center" role="alert">
-      <span className="grid size-12 place-items-center rounded-card bg-surface-sunken text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)]"><Lock size={20} aria-hidden /></span>
+      <span className="grid size-12 place-items-center rounded-card bg-surface-sunken text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)]"><LockIcon size={20} aria-hidden /></span>
       <p className="text-base font-semibold text-ink">{t('restrictedTitle', { object: singular.toLowerCase() })}</p>
       <p className="text-sm text-slate">{t('restrictedHint')}</p>
       <Link href={listHref} className="mt-2 inline-flex h-8 items-center rounded-[10px] border border-ring-control px-3 text-[13.5px] font-medium text-ink hover:bg-seg-track">{t('backToList', { objects: singular })}</Link>
@@ -91,10 +92,10 @@ export function MobileActionBar({ canCall, canWhatsApp, onCall, onMore }: { canC
   const cell = 'flex h-[52px] flex-1 flex-col items-center justify-center gap-[3px] rounded-xl text-xs font-semibold shadow-[inset_0_0_0_1px_var(--k-ring-control)] bg-surface text-ink disabled:opacity-40';
   return (
     <div className="fixed inset-x-0 bottom-0 z-sticky flex gap-2 border-t border-ring bg-surface px-3 pb-6 pt-2.5 md:hidden">
-      <button type="button" className={cell} disabled={!canCall} onClick={onCall}><Phone size={16} aria-hidden />{t('actions.call')}</button>
+      <button type="button" className={cell} disabled={!canCall} onClick={onCall}><CallIcon size={16} aria-hidden />{t('actions.call')}</button>
       <button type="button" className="flex h-[52px] flex-1 flex-col items-center justify-center gap-[3px] rounded-xl bg-jade text-xs font-semibold text-fg-on-primary disabled:opacity-40" disabled={!canWhatsApp} onClick={() => focusComposer('whatsapp')}><MessageCircle size={16} aria-hidden />{t('modes.whatsapp')}</button>
       <button type="button" className={cell} onClick={() => focusComposer('note')}><FilePenLine size={16} aria-hidden />{t('actions.logShort')}</button>
-      <button type="button" className={cell} onClick={onMore}><Ellipsis size={16} aria-hidden />{t('actions.more')}</button>
+      <button type="button" className={cell} onClick={onMore}><MoreIcon size={16} aria-hidden />{t('actions.more')}</button>
     </div>
   );
 }

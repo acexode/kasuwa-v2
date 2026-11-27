@@ -2,10 +2,10 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { Maximize2, PanelRight, X } from 'lucide-react';
+import { PanelRight } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Banner, Button, Field, Skeleton } from '@kasuwa/ui';
+import { Banner, Button, Field, Skeleton, CloseIcon, ExpandIcon } from '@kasuwa/ui';
 import { FieldInput } from '@/features/fields/field-input';
 import { createFields } from '@/features/fields/targets';
 import { useObjectMeta, useRecord } from '@/features/objects/use-object';
@@ -50,8 +50,8 @@ export function RecordPreviewPanel({ object, id }: RecordPreviewProps) {
       )}
       <span className="flex-1" />
       <button type="button" aria-label={t('panel.dock')} title={t('panel.dock')} aria-pressed={docked} onClick={() => recordDock.set((d) => !d)} className={docked ? 'grid size-8 place-items-center rounded-lg bg-jade-tint text-jade-text' : iconBtn}><PanelRight size={16} aria-hidden /></button>
-      <button type="button" aria-label={`${t('panel.openFull')} · ⇧↵`} title={`${t('panel.openFull')} · ⇧↵`} onClick={openFull} className={iconBtn}><Maximize2 size={16} aria-hidden /></button>
-      <button type="button" aria-label={`${tc('close')} · esc`} title={`${tc('close')} · esc`} onClick={closeSidePanel} className={iconBtn}><X size={16} aria-hidden /></button>
+      <button type="button" aria-label={`${t('panel.openFull')} · ⇧↵`} title={`${t('panel.openFull')} · ⇧↵`} onClick={openFull} className={iconBtn}><ExpandIcon size={16} aria-hidden /></button>
+      <button type="button" aria-label={`${tc('close')} · esc`} title={`${tc('close')} · esc`} onClick={closeSidePanel} className={iconBtn}><CloseIcon size={16} aria-hidden /></button>
     </div>
   );
 

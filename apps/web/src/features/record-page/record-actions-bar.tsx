@@ -1,9 +1,9 @@
 'use client';
 
-import { CircleCheck, FilePenLine, LayoutPanelLeft, Mail, Phone, WandSparkles } from 'lucide-react';
+import { CircleCheck, FilePenLine, LayoutPanelLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { IconButton, type MenuItem } from '@kasuwa/ui';
+import { IconButton, type MenuItem, CallIcon, EmailIcon, SparklesIcon } from '@kasuwa/ui';
 import { AskAiButton } from '@/features/ai/ask-ai-button';
 import { emailsToList, phonesToList } from '@/features/fields/codec';
 import { post, useAct } from '@/features/telephony/hooks';
@@ -56,7 +56,7 @@ export function RecordActionsBar({ object, id, label, record, fields, deleted, o
   useShortcut('t', () => focusComposer('task'), { description: t('actions.addTask'), scope: 'global', enabled });
 
   const extra: MenuItem[] = [
-    { label: ta('summarise'), icon: <WandSparkles size={14} aria-hidden />, onSelect: () => openSidePanel('ai.summary', { object, id }) },
+    { label: ta('summarise'), icon: <SparklesIcon size={14} aria-hidden />, onSelect: () => openSidePanel('ai.summary', { object, id }) },
     ...(onCustomise && !deleted ? [{ label: tl('customise'), icon: <LayoutPanelLeft size={14} aria-hidden />, onSelect: onCustomise } satisfies MenuItem] : []),
   ];
   const btn = (title: string, icon: ReactNode, onClick: () => void, key?: string) => (
@@ -71,8 +71,8 @@ export function RecordActionsBar({ object, id, label, record, fields, deleted, o
         </button>
       )}
       <AskAiButton record={{ object, id, label }} />
-      {enabled && phone && btn(t('actions.call'), <Phone size={16} />, () => call.mutate(undefined))}
-      {enabled && email && btn(t('actions.email'), <Mail size={16} />, () => openSidePanel('email.composer', { links: [{ object, recordId: id }], to: [email] }))}
+      {enabled && phone && btn(t('actions.call'), <CallIcon size={16} />, () => call.mutate(undefined))}
+      {enabled && email && btn(t('actions.email'), <EmailIcon size={16} />, () => openSidePanel('email.composer', { links: [{ object, recordId: id }], to: [email] }))}
       {enabled && btn(`${t('actions.log')} · L`, <FilePenLine size={16} />, () => focusComposer('note'))}
       {enabled && btn(`${t('actions.addTask')} · T`, <CircleCheck size={16} />, () => focusComposer('task'))}
       {enabled && <RecordHeaderActions object={object} id={id} label={label} extraItems={extra} />}

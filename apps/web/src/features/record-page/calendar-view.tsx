@@ -1,8 +1,7 @@
 'use client';
 
-import { CalendarDays, MapPin, Video } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Banner, Skeleton } from '@kasuwa/ui';
+import { Banner, Skeleton, CalendarIcon, MeetIcon, TerritoriesIcon } from '@kasuwa/ui';
 import { ActivityEmpty } from '@/features/activities/activity-empty';
 import { useList } from '@/features/email/hooks';
 import type { EventView } from '@/features/calendar/calendar-page';
@@ -28,8 +27,8 @@ function Row({ e }: { e: EventView }) {
       </div>
       <div className="flex min-w-0 flex-col gap-1">
         <span className="truncate text-base font-medium text-ink">{e.title || t('untitledEvent')}</span>
-        {e.location && <span className="inline-flex items-center gap-1 text-sm text-slate"><MapPin size={12} aria-hidden />{e.location}</span>}
-        {e.conference_url && <a href={e.conference_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-primary-fg hover:underline"><Video size={12} aria-hidden />{t('joinLink')}</a>}
+        {e.location && <span className="inline-flex items-center gap-1 text-sm text-slate"><TerritoriesIcon size={12} aria-hidden />{e.location}</span>}
+        {e.conference_url && <a href={e.conference_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-primary-fg hover:underline"><MeetIcon size={12} aria-hidden />{t('joinLink')}</a>}
         {e.participants.length > 0 && <span className="truncate text-xs text-slate">{e.participants.map((p) => p.displayName ?? p.email).join(', ')}</span>}
       </div>
     </li>
@@ -45,7 +44,7 @@ export function CalendarView({ object, recordId, readOnly }: { object: string; r
   if (events.data.length === 0) {
     return (
       <ActivityEmpty
-        icon={CalendarDays}
+        icon={CalendarIcon}
         title={t('empty.calendar.title')}
         hint={t('empty.calendar.hint')}
         action={readOnly ? undefined : t('empty.calendar.action')}

@@ -1,8 +1,7 @@
 'use client';
 
-import { WandSparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Button } from '@kasuwa/ui';
+import { Button, SparklesIcon } from '@kasuwa/ui';
 import { openSidePanel } from '@/shell/registry/side-panels';
 import { AskAiButton } from './ask-ai-button';
 
@@ -11,7 +10,7 @@ export function AiRecordActions({ object, id, label }: { object: string; id: str
   const t = useTranslations('ai');
   return (
     <>
-      <Button size="sm" variant="secondary" leftIcon={<WandSparkles size={14} />} onClick={() => openSidePanel('ai.summary', { object, id })}>
+      <Button size="sm" variant="secondary" leftIcon={<SparklesIcon size={14} />} onClick={() => openSidePanel('ai.summary', { object, id })}>
         {t('summarise')}
       </Button>
       <AskAiButton record={{ object, id, label }} />

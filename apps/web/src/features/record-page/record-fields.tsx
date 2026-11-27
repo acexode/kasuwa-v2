@@ -1,10 +1,9 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { ChevronDown, ChevronRight, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { IconButton, Skeleton } from '@kasuwa/ui';
+import { IconButton, Skeleton, ChevronDownIcon, ChevronRightIcon, CloseIcon } from '@kasuwa/ui';
 import { RelChip } from '@/features/activities/linked-chips';
 import { fieldIcon } from '@/features/fields/field-icons';
 import { InlineField } from '@/features/fields/inline-field';
@@ -111,7 +110,7 @@ function RelationSection({ inbound, recordId }: { inbound: Inbound; recordId: st
   const total = list.data?.pages[0]?.totalCount ?? rows.length;
   const set = (row: { id: string; updatedAt?: string }, v: string | null) =>
     patch.mutate({ id: row.id, patch: { [inbound.field.apiName]: v }, updatedAt: row.updatedAt }, { onSuccess: () => void list.refetch(), onError: (e) => notify.error(e) });
-  const Chevron = open ? ChevronDown : ChevronRight;
+  const Chevron = open ? ChevronDownIcon : ChevronRightIcon;
   return (
     <section aria-label={inbound.object.labelPlural} className="flex flex-col border-b border-divider py-3.5 last:border-b-0">
       <div className="flex items-center gap-1.5 pb-2">
@@ -143,7 +142,7 @@ function RelationSection({ inbound, recordId }: { inbound: Inbound; recordId: st
           {rows.map((r) => (
             <li key={r.id} className="group/rel flex min-w-0 items-center gap-2 py-[5px]">
               <RelChip object={child} id={r.id} size="md" />
-              <IconButton size="sm" variant="ghost" className="ml-auto opacity-0 focus-visible:opacity-100 group-hover/rel:opacity-100" label={t('detach', { object: inbound.object.labelSingular })} icon={<X size={12} />} onClick={() => set(r, null)} />
+              <IconButton size="sm" variant="ghost" className="ml-auto opacity-0 focus-visible:opacity-100 group-hover/rel:opacity-100" label={t('detach', { object: inbound.object.labelSingular })} icon={<CloseIcon size={12} />} onClick={() => set(r, null)} />
             </li>
           ))}
           {total > rows.length && <li className="text-xs text-slate">{t('more', { count: total - rows.length })}</li>}

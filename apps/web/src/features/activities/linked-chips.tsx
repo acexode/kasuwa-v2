@@ -1,10 +1,9 @@
 'use client';
 
-import { Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { cn, getIcon, Popover, Select } from '@kasuwa/ui';
+import { cn, getIcon, Popover, Select, CloseIcon, PlusIcon } from '@kasuwa/ui';
 import { useParams } from 'next/navigation';
 import { RefPicker } from '@/features/fields/pickers';
 import { useTitle } from '@/features/fields/titles';
@@ -95,7 +94,7 @@ export function LinkedTo({ targets, locked, onChange }: { targets: Target[]; loc
           <RelChip object={x.object} id={x.id} />
           {!(locked && same(locked, x)) && (
             <button type="button" aria-label={t('unlink')} className="grid size-5 place-items-center rounded-full text-fg-subtle hover:bg-seg-track hover:text-ink" onClick={() => onChange(targets.filter((y) => !same(x, y)))}>
-              <X size={11} aria-hidden />
+              <CloseIcon size={11} aria-hidden />
             </button>
           )}
         </span>
@@ -103,7 +102,7 @@ export function LinkedTo({ targets, locked, onChange }: { targets: Target[]; loc
       <Popover
         open={open}
         onOpenChange={setOpen}
-        trigger={<button type="button" className="inline-flex h-[22px] items-center gap-1 rounded-md border border-dashed border-ring-control px-1.5 text-xs text-slate-strong hover:bg-seg-track"><Plus size={12} aria-hidden />{t('link')}</button>}
+        trigger={<button type="button" className="inline-flex h-[22px] items-center gap-1 rounded-md border border-dashed border-ring-control px-1.5 text-xs text-slate-strong hover:bg-seg-track"><PlusIcon size={12} aria-hidden />{t('link')}</button>}
       >
         <LinkPicker onClose={() => setOpen(false)} onPick={(x) => !targets.some((y) => same(x, y)) && onChange([...targets, x])} />
       </Popover>

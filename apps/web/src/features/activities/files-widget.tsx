@@ -1,10 +1,10 @@
 'use client';
 
-import { Download, Eye, FileText, LayoutGrid, List, Paperclip, Trash2, Upload } from 'lucide-react';
+import { LayoutGrid } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { Banner, Button, cn, Dialog, IconButton, ProgressBar, Skeleton } from '@kasuwa/ui';
+import { Banner, Button, cn, Dialog, IconButton, ProgressBar, Skeleton, AttachIcon, DownloadIcon, FileTextIcon, ListIcon, TrashIcon, UploadIcon, ViewedIcon } from '@kasuwa/ui';
 import type { WidgetProps } from '@/features/layouts/types';
 import { getTenant } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
@@ -101,9 +101,9 @@ export function FilesWidget({ object, recordId, editing }: WidgetProps) {
   const download = (f: StoredFile) => void fileDownloadUrl(f.id).then((u) => window.open(u, '_blank', 'noopener'), (e) => notify.error(e));
   const actions = (f: StoredFile) => (
     <span className="flex shrink-0 gap-0.5 opacity-0 focus-within:opacity-100 group-hover/file:opacity-100">
-      <IconButton size="sm" variant="ghost" label={t('preview', { name: f.name })} icon={<Eye size={12} />} onClick={() => setPreview(f)} />
-      <IconButton size="sm" variant="ghost" label={t('downloadFile', { name: f.name })} icon={<Download size={12} />} onClick={() => download(f)} />
-      <IconButton size="sm" variant="ghost" label={t('delete', { name: f.name })} icon={<Trash2 size={12} />} onClick={() => del.mutate(f.id, { onError: (e) => notify.error(e) })} />
+      <IconButton size="sm" variant="ghost" label={t('preview', { name: f.name })} icon={<ViewedIcon size={12} />} onClick={() => setPreview(f)} />
+      <IconButton size="sm" variant="ghost" label={t('downloadFile', { name: f.name })} icon={<DownloadIcon size={12} />} onClick={() => download(f)} />
+      <IconButton size="sm" variant="ghost" label={t('delete', { name: f.name })} icon={<TrashIcon size={12} />} onClick={() => del.mutate(f.id, { onError: (e) => notify.error(e) })} />
     </span>
   );
   return (
@@ -118,11 +118,11 @@ export function FilesWidget({ object, recordId, editing }: WidgetProps) {
         <div role="group" aria-label={tw('filesLayout')} className="flex gap-0.5 rounded-chip bg-seg-track p-0.5">
           {(['list', 'grid'] as const).map((l) => (
             <button key={l} type="button" aria-pressed={layout === l} aria-label={tw(`layout.${l}`)} onClick={() => setLayout(l)} className={cn('grid size-6 place-items-center rounded-chip', layout === l ? 'bg-surface text-ink shadow-sm' : 'text-slate hover:text-ink')}>
-              {l === 'list' ? <List size={13} aria-hidden /> : <LayoutGrid size={13} aria-hidden />}
+              {l === 'list' ? <ListIcon size={13} aria-hidden /> : <LayoutGrid size={13} aria-hidden />}
             </button>
           ))}
         </div>
-        <Button size="sm" variant="secondary" leftIcon={<Upload size={14} />} onClick={() => input.current?.click()}>{t('upload')}</Button>
+        <Button size="sm" variant="secondary" leftIcon={<UploadIcon size={14} />} onClick={() => input.current?.click()}>{t('upload')}</Button>
         <input ref={input} type="file" multiple className="hidden" aria-label={t('chooseFiles')} onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
       </div>
 
@@ -139,12 +139,12 @@ export function FilesWidget({ object, recordId, editing }: WidgetProps) {
       {files.error && <Banner tone="danger">{files.error.message}</Banner>}
       {!files.data && !files.error && <Skeleton className="h-16 w-full" />}
       {files.data && files.data.length === 0 && pending.length === 0 && (
-        <ActivityEmpty icon={Paperclip} title={t('empty')} hint={tw('empty.files.hint')} action={tw('empty.files.action')} onAction={() => input.current?.click()} />
+        <ActivityEmpty icon={AttachIcon} title={t('empty')} hint={tw('empty.files.hint')} action={tw('empty.files.action')} onAction={() => input.current?.click()} />
       )}
       <ul className={layout === 'grid' ? 'grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3' : 'flex flex-col'}>
         {files.data?.map((f) => layout === 'grid' ? (
           <li key={f.id} className="group/file flex flex-col gap-2 rounded-card bg-surface p-3 shadow-[inset_0_0_0_1px_var(--k-ring)]">
-            <span className="grid h-16 place-items-center rounded-chip bg-surface-sunken text-slate"><FileText size={20} aria-hidden /><span className="sr-only">{fileTag(f.name, f.mimeType)}</span></span>
+            <span className="grid h-16 place-items-center rounded-chip bg-surface-sunken text-slate"><FileTextIcon size={20} aria-hidden /><span className="sr-only">{fileTag(f.name, f.mimeType)}</span></span>
             <span className="truncate text-sm font-medium text-ink">{f.name}</span>
             <span className="flex items-center text-xs text-slate"><span className="flex-1">{formatBytes(f.size)}</span>{actions(f)}</span>
           </li>
@@ -160,7 +160,7 @@ export function FilesWidget({ object, recordId, editing }: WidgetProps) {
       </ul>
       {dragOver && (
         <div role="region" aria-label={tw('dropRegion')} className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1 rounded-card border-2 border-dashed border-jade bg-jade-tint/90 text-center">
-          <Upload size={22} aria-hidden className="text-jade-text" />
+          <UploadIcon size={22} aria-hidden className="text-jade-text" />
           <span className="text-base font-semibold text-ink">{tw('dropTitle')}</span>
           <span className="text-sm text-slate">{tw('dropHint')}</span>
         </div>

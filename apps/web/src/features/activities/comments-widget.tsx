@@ -1,9 +1,8 @@
 'use client';
 
-import { Reply, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Avatar, Banner, Button, EmptyState, IconButton, Skeleton } from '@kasuwa/ui';
+import { Avatar, Banner, Button, EmptyState, IconButton, Skeleton, ReplyIcon, TrashIcon } from '@kasuwa/ui';
 import type { WidgetProps } from '@/features/layouts/types';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
@@ -51,8 +50,8 @@ function CommentView({ c, target, names, depth }: { c: Comment; target: Target; 
             <strong>{author}</strong>
             <span className="text-xs text-fg-subtle">{fmt.relative(c.createdAt)}</span>
             <span className="flex-1" />
-            {depth === 0 && <IconButton size="sm" variant="ghost" label={t('replyTo', { author })} icon={<Reply size={12} />} onClick={() => setReplying(true)} />}
-            <IconButton size="sm" variant="ghost" label={t('delete')} icon={<Trash2 size={12} />} onClick={() => del.mutate(c.id, { onError: (e) => notify.error(e) })} />
+            {depth === 0 && <IconButton size="sm" variant="ghost" label={t('replyTo', { author })} icon={<ReplyIcon size={12} />} onClick={() => setReplying(true)} />}
+            <IconButton size="sm" variant="ghost" label={t('delete')} icon={<TrashIcon size={12} />} onClick={() => del.mutate(c.id, { onError: (e) => notify.error(e) })} />
           </div>
           <RichEditor value={c.body} editable={false} ariaLabel={t('commentBy', { author })} className="border-0" allowImages={false} />
         </div>

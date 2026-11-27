@@ -1,9 +1,8 @@
 'use client';
 
-import { ChevronDown, ChevronRight, Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
-import { Tooltip } from '@kasuwa/ui';
+import { Tooltip, ChevronDownIcon, ChevronRightIcon, LockIcon } from '@kasuwa/ui';
 import { ActorChip, type ActorLike } from '@/features/fields/chips';
 import { isFieldEditable } from '@/features/fields/codec';
 import { InlineField } from '@/features/fields/inline-field';
@@ -70,7 +69,7 @@ export function FactRow({ object, recordId, field, value, readOnly }: { object: 
         {reason && (
           <Tooltip content={t(reason === 'calculated' ? 'readOnlyCalculated' : 'readOnlySystem')}>
             <button type="button" aria-label={t('readOnlyLabel', { field: field.label })} className="inline-flex text-fg-subtle opacity-0 focus-visible:opacity-100 group-hover/fact:opacity-100">
-              <Lock size={11} aria-hidden />
+              <LockIcon size={11} aria-hidden />
             </button>
           </Tooltip>
         )}
@@ -91,7 +90,7 @@ export function FactRow({ object, recordId, field, value, readOnly }: { object: 
 
 function Section({ title, children, defaultOpen = true }: { title: string | null; children: ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
-  const Chevron = open ? ChevronDown : ChevronRight;
+  const Chevron = open ? ChevronDownIcon : ChevronRightIcon;
   return (
     <section className="flex flex-col border-b border-divider pb-1.5 pt-3.5 last:border-b-0">
       {title && (

@@ -1,9 +1,9 @@
 'use client';
 
-import { ArrowRightLeft, History, Link2, type LucideIcon, Mail, MessageCircle, MessageSquareText, Paperclip, Phone, Plus, RotateCcw, SquareCheck, StickyNote, Trash2 } from 'lucide-react';
+import { ArrowRightLeft, MessageCircle, MessageSquareText, SquareCheck, StickyNote } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Skeleton } from '@kasuwa/ui';
+import { Banner, Skeleton, AttachIcon, CallHistoryIcon, CallIcon, EmailIcon, IconComponent, LinkIcon, PlusIcon, RotateCcwIcon, TrashIcon } from '@kasuwa/ui';
 import type { WidgetProps } from '@/features/layouts/types';
 import { useFormat } from '@/lib/preferences';
 import { ActivityEmpty } from './activity-empty';
@@ -72,20 +72,20 @@ export function diffSummary(entry: Pick<TimelineEntry, 'properties'>, max = 3): 
 /** Activity records have no record page of their own, so they stay plain text. */
 const ACTIVITY_OBJECTS = new Set(['note', 'task', 'attachment', 'comment', 'file']);
 
-function iconFor(name: string): LucideIcon {
+function iconFor(name: string): IconComponent {
   const n = name.toLowerCase();
   if (n === 'comment.added') return MessageSquareText;
-  if (n.startsWith('email') || n.startsWith('linked-email')) return Mail;
+  if (n.startsWith('email') || n.startsWith('linked-email')) return EmailIcon;
   if (/^(message|chat|conversation|whatsapp|sms)/.test(n)) return MessageCircle;
-  if (n.startsWith('call')) return Phone;
+  if (n.startsWith('call')) return CallIcon;
   if (n.includes('note')) return StickyNote;
   if (n.includes('task')) return SquareCheck;
-  if (n.includes('attachment') || n.includes('file')) return Paperclip;
-  if (n.startsWith('linked-')) return Link2;
+  if (n.includes('attachment') || n.includes('file')) return AttachIcon;
+  if (n.startsWith('linked-')) return LinkIcon;
   const kind = entryKind(name);
-  if (kind === 'created') return Plus;
-  if (kind === 'deleted') return Trash2;
-  if (kind === 'restored') return RotateCcw;
+  if (kind === 'created') return PlusIcon;
+  if (kind === 'deleted') return TrashIcon;
+  if (kind === 'restored') return RotateCcwIcon;
   return ArrowRightLeft;
 }
 
@@ -132,7 +132,7 @@ export function TimelineWidget({ object, recordId, editing }: WidgetProps) {
         ))}
         <span className="ml-auto text-slate">{tw('newestFirst')}</span>
       </div>
-      {filter === 'comments' ? <CommentsThread target={target} /> : timeline.error ? <Banner tone="danger">{timeline.error.message}</Banner> : !timeline.data ? <Skeleton className="h-24 w-full" /> : entries.length === 0 ? <ActivityEmpty icon={History} title={t('empty')} /> : (
+      {filter === 'comments' ? <CommentsThread target={target} /> : timeline.error ? <Banner tone="danger">{timeline.error.message}</Banner> : !timeline.data ? <Skeleton className="h-24 w-full" /> : entries.length === 0 ? <ActivityEmpty icon={CallHistoryIcon} title={t('empty')} /> : (
         <div className="flex flex-col" aria-label={t('title')}>
           {groupByDay(entries).map((g) => {
             const label = dayLabel(g.at, locale, { today: t('today'), yesterday: t('yesterday') });

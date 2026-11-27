@@ -1,10 +1,9 @@
 'use client';
 
-import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useParams, useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { Button, Skeleton } from '@kasuwa/ui';
+import { Button, Skeleton, PlusIcon } from '@kasuwa/ui';
 import type { WidgetProps } from '@/features/layouts/types';
 import { useObjectMeta } from '@/features/objects/use-object';
 import { flattenPages, usePatchRecord, useRecordList } from '@/features/views/data';
@@ -48,7 +47,7 @@ function RelatedTable({ object, relationField, recordId, fields, columns }: { ob
     <div className="flex flex-col gap-2" data-testid="related-table">
       <div className="flex items-center justify-between">
         <span className="text-sm text-fg-muted">{t('count', { count: total })}</span>
-        <Button size="sm" variant="secondary" leftIcon={<Plus size={14} />} onClick={() => openSidePanel('record.create', { object, defaults: { [relationField]: recordId } })}>{t('new')}</Button>
+        <Button size="sm" variant="secondary" leftIcon={<PlusIcon size={14} />} onClick={() => openSidePanel('record.create', { object, defaults: { [relationField]: recordId } })}>{t('new')}</Button>
       </div>
       {list.isPending ? (
         <Skeleton className="h-24 w-full" />

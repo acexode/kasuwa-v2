@@ -1,10 +1,10 @@
 'use client';
 
-import { ArrowLeft, Maximize2, Sparkles, X } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { lazy, Suspense, useEffect, useState, type ComponentType, type LazyExoticComponent } from 'react';
-import { IconButton, Sheet, Skeleton } from '@kasuwa/ui';
+import { IconButton, Sheet, Skeleton, CloseIcon, ExpandIcon, SparklesIcon } from '@kasuwa/ui';
 import { useQuery } from '@tanstack/react-query';
 import { objectMetaOptions } from '@/features/objects/use-object';
 import { recordLabel } from '@/features/record-page/record-label';
@@ -124,10 +124,10 @@ export function SidePanelHost() {
     return (
       <aside role="complementary" aria-label={title} data-testid="docked-panel" style={{ width: DOCK_WIDTH }} className="fixed bottom-0 right-0 top-11 z-dialog flex max-w-full flex-col border-l border-divider bg-surface max-md:hidden">
         <div className="flex h-12 shrink-0 items-center gap-1 border-b border-divider px-4">
-          <Sparkles size={16} aria-hidden className="text-jade-text" />
+          <SparklesIcon size={16} aria-hidden className="text-jade-text" />
           <h2 className="flex-1 truncate text-lg font-semibold text-ink">{title}</h2>
-          {fullHref && <IconButton size="sm" label={t('expand')} icon={<Maximize2 size={14} />} onClick={() => { closeSidePanel(); router.push(fullHref); }} />}
-          <IconButton size="sm" label={t('close')} icon={<X size={14} />} onClick={closeSidePanel} />
+          {fullHref && <IconButton size="sm" label={t('expand')} icon={<ExpandIcon size={14} />} onClick={() => { closeSidePanel(); router.push(fullHref); }} />}
+          <IconButton size="sm" label={t('close')} icon={<CloseIcon size={14} />} onClick={closeSidePanel} />
         </div>
         <div className="min-h-0 flex-1 overflow-hidden">
           <Suspense fallback={panelFallback}>
@@ -153,7 +153,7 @@ export function SidePanelHost() {
             <IconButton
               size="sm"
               label={t('expand')}
-              icon={<Maximize2 size={14} />}
+              icon={<ExpandIcon size={14} />}
               onClick={() => {
                 closeSidePanel();
                 router.push(fullHref);

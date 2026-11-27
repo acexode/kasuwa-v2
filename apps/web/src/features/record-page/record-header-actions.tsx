@@ -1,10 +1,9 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Link2, MoreHorizontal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useParams, useRouter } from 'next/navigation';
-import { DropdownMenu, IconButton, type MenuItem } from '@kasuwa/ui';
+import { DropdownMenu, IconButton, type MenuItem, LinkIcon, MoreIcon } from '@kasuwa/ui';
 import { useActionCommands } from '@/features/actions/use-action-commands';
 import { useRecordActions } from '@/features/actions/use-record-actions';
 import { useObjectMeta } from '@/features/objects/use-object';
@@ -43,7 +42,7 @@ export function RecordHeaderActions({ object, id, label, extraItems = [], readOn
     { type: 'separator' },
     {
       label: t('copyLink'),
-      icon: <Link2 size={14} aria-hidden />,
+      icon: <LinkIcon size={14} aria-hidden />,
       onSelect: () => {
         if (navigator.clipboard?.writeText) navigator.clipboard.writeText(window.location.href).then(() => notify.success(t('linkCopied')), () => notify.error(new Error(t('linkCopyFailed'))));
         else notify.error(new Error(t('linkCopyFailed')));
@@ -52,7 +51,7 @@ export function RecordHeaderActions({ object, id, label, extraItems = [], readOn
   ];
   return (
     <div className="flex items-center gap-1">
-      <DropdownMenu align="end" items={items} trigger={<IconButton label={t('recordMenu')} variant="secondary" data-record-more className="!size-9 !rounded-[10px]" icon={<MoreHorizontal size={16} />} />} />
+      <DropdownMenu align="end" items={items} trigger={<IconButton label={t('recordMenu')} variant="secondary" data-record-more className="!size-9 !rounded-[10px]" icon={<MoreIcon size={16} />} />} />
       {rec.dialogs}
     </div>
   );

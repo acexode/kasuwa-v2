@@ -1,9 +1,8 @@
 'use client';
 
-import { Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
-import { Avatar, getIcon } from '@kasuwa/ui';
+import { Avatar, getIcon, EditIcon } from '@kasuwa/ui';
 import { RelChip } from '@/features/activities/linked-chips';
 import { isFieldEditable, sameValue } from '@/features/fields/codec';
 import { FieldDisplay, isEmptyValue } from '@/features/fields/field-display';
@@ -87,7 +86,7 @@ export function RecordHeader({ object, objectMeta, recordId, record, variant = '
               <Heading className={variant === 'page' ? 'm-0 truncate rounded-md text-[32px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink' : 'm-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.015em] text-ink'}>{label}</Heading>
               {canEdit && (
                 <button type="button" aria-label={t('edit', { field: labelField!.label })} onClick={() => setEditing(true)} className="shrink-0 rounded p-1 text-fg-subtle opacity-0 hover:bg-surface-active hover:text-fg focus-visible:opacity-100 group-hover:opacity-100">
-                  <Pencil size={12} aria-hidden />
+                  <EditIcon size={12} aria-hidden />
                 </button>
               )}
             </div>

@@ -1,10 +1,10 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, ChevronDown, FilePlus2, Filter as FilterIcon, ListChecks, Mic, Pencil, Plus, RotateCw, Search, Send, Share2, Sparkles, SquarePen, Trash2, Users, X } from 'lucide-react';
+import { FilePlus2, ListChecks, RotateCw, Share2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Badge, Banner, Button, Card, Chip, DropdownMenu, IconButton, Input, Textarea, toast } from '@kasuwa/ui';
+import { Badge, Banner, Button, Card, Chip, DropdownMenu, IconButton, Input, Textarea, toast, CheckIcon, ChevronDownIcon, CloseIcon, ContactsIcon, EditIcon, FilterIcon, PaperPlaneIcon, PlusIcon, SearchIcon, SparklesIcon, TrashIcon, VoiceInputIcon } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import type { Filter } from '@/lib/contracts';
 import type { ItemResponse, ListResponse } from '@/lib/contracts';
@@ -72,9 +72,9 @@ export type ChatViewProps = {
   selection?: AiSelectionContext;
 };
 
-const SUGGESTION_ICON: Record<SuggestionKey, typeof Sparkles> = {
-  summariseView: ListChecks, filterView: FilterIcon, createRecord: FilePlus2, findDuplicates: Users, summariseRecord: ListChecks,
-  draftWhatsapp: Send, whatChanged: RotateCw, createTask: FilePlus2, summariseSelected: ListChecks, updateBulk: Pencil,
+const SUGGESTION_ICON: Record<SuggestionKey, typeof SparklesIcon> = {
+  summariseView: ListChecks, filterView: FilterIcon, createRecord: FilePlus2, findDuplicates: ContactsIcon, summariseRecord: ListChecks,
+  draftWhatsapp: PaperPlaneIcon, whatChanged: RotateCw, createTask: FilePlus2, summariseSelected: ListChecks, updateBulk: EditIcon,
 };
 
 export function ChatView({ threadId: initialThread = null, record, showThreads = false, initialPrompt, view: viewProp, selection: selectionProp }: ChatViewProps) {
@@ -220,7 +220,7 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
     <div className="flex h-full min-h-0">
       {showThreads ? (
         <aside className="hidden w-64 shrink-0 flex-col gap-1 overflow-y-auto border-r border-border p-2 md:flex" aria-label={t('threads')}>
-          <Button size="sm" variant="secondary" leftIcon={<SquarePen size={14} />} onClick={newChat}>
+          <Button size="sm" variant="secondary" leftIcon={<EditIcon size={14} />} onClick={newChat}>
             {t('newChat')}
           </Button>
           <Input aria-label={t('searchThreads')} placeholder={t('searchThreads')} value={threadQuery} onChange={(e) => setThreadQuery(e.target.value)} />
@@ -236,7 +236,7 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
               {!th.shared ? (
                 <>
                   <IconButton label={t('share')} icon={<Share2 size={14} />} size="sm" variant="ghost" onClick={() => void share(th.id)} />
-                  <IconButton label={t('delete')} icon={<Trash2 size={14} />} size="sm" variant="ghost" onClick={() => void removeThread(th.id)} />
+                  <IconButton label={t('delete')} icon={<TrashIcon size={14} />} size="sm" variant="ghost" onClick={() => void removeThread(th.id)} />
                 </>
               ) : null}
             </div>
@@ -250,7 +250,7 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
       <section className="flex min-w-0 flex-1 flex-col">
         {!showThreads ? (
           <div className="flex items-center justify-end border-b border-border px-2 py-1">
-            <IconButton size="sm" label={t('newChat')} icon={<SquarePen size={14} />} onClick={newChat} />
+            <IconButton size="sm" label={t('newChat')} icon={<EditIcon size={14} />} onClick={newChat} />
           </div>
         ) : null}
         <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
@@ -263,7 +263,7 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
           {items.length === 0 ? (
             <div className="flex flex-col gap-3 pt-4" data-testid="ai-empty">
               <div className="flex flex-col items-start gap-2">
-                <span aria-hidden className="flex size-8 items-center justify-center rounded-lg bg-jade-tint text-jade-text"><Sparkles size={16} /></span>
+                <span aria-hidden className="flex size-8 items-center justify-center rounded-lg bg-jade-tint text-jade-text"><SparklesIcon size={16} /></span>
                 <h2 className="text-lg font-semibold text-ink">{t('helpTitle')}</h2>
                 <p className="text-base text-slate">{t('emptyHint')}</p>
               </div>
@@ -360,18 +360,18 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
           <div className="flex items-center gap-1 px-2 pb-2">
             <DropdownMenu
               align="start"
-              trigger={<IconButton label={t('attach')} size="sm" icon={<Plus size={14} />} />}
-              items={[{ label: t('attachRecord'), icon: <Search size={14} aria-hidden />, onSelect: () => setAttaching(true) }]}
+              trigger={<IconButton label={t('attach')} size="sm" icon={<PlusIcon size={14} />} />}
+              items={[{ label: t('attachRecord'), icon: <SearchIcon size={14} aria-hidden />, onSelect: () => setAttaching(true) }]}
             />
-            {voice.supported ? <IconButton label={voice.listening ? t('voiceStop') : t('voice')} size="sm" aria-pressed={voice.listening} icon={<Mic size={14} />} onClick={voice.toggle} /> : null}
+            {voice.supported ? <IconButton label={voice.listening ? t('voiceStop') : t('voice')} size="sm" aria-pressed={voice.listening} icon={<VoiceInputIcon size={14} />} onClick={voice.toggle} /> : null}
             <span className="flex-1" />
             <ContextMeter percent={contextPercent(items, CONTEXT_WINDOW_TOKENS)} label={t('contextUsed', { percent: contextPercent(items, CONTEXT_WINDOW_TOKENS) })} />
             {busy ? (
-              <Button variant="secondary" leftIcon={<X size={14} />} onClick={() => abort.current?.abort()}>
+              <Button variant="secondary" leftIcon={<CloseIcon size={14} />} onClick={() => abort.current?.abort()}>
                 {t('stop')}
               </Button>
             ) : (
-              <Button variant="primary" leftIcon={<Send size={14} />} onClick={() => void send()} disabled={!text.trim() || status.data?.configured === false}>
+              <Button variant="primary" leftIcon={<PaperPlaneIcon size={14} />} onClick={() => void send()} disabled={!text.trim() || status.data?.configured === false}>
                 {t('send')}
               </Button>
             )}
@@ -388,10 +388,10 @@ function LookingChip({ value, onRemove, removeLabel, testId }: { value: string; 
   const t = useTranslations('ai');
   return (
     <span data-testid={testId} className="inline-flex h-[26px] max-w-full items-center gap-1.5 whitespace-nowrap rounded-[7px] bg-surface-sunken pl-1 pr-[3px] text-[12.5px] shadow-[inset_0_0_0_1px_var(--k-ring-control)]">
-      <span aria-hidden className="grid size-[18px] shrink-0 place-items-center rounded-[5px] bg-surface-sunken text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)]"><Search size={11} /></span>
+      <span aria-hidden className="grid size-[18px] shrink-0 place-items-center rounded-[5px] bg-surface-sunken text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)]"><SearchIcon size={11} /></span>
       <span className="text-slate">{t('lookingLabel')}{' '}</span>
       <span className="truncate font-medium text-ink">{value}</span>
-      <button type="button" aria-label={removeLabel} title={removeLabel} onClick={onRemove} className="ml-0.5 grid size-5 place-items-center rounded-[5px] text-slate hover:bg-seg-track"><X size={12} aria-hidden /></button>
+      <button type="button" aria-label={removeLabel} title={removeLabel} onClick={onRemove} className="ml-0.5 grid size-5 place-items-center rounded-[5px] text-slate hover:bg-seg-track"><CloseIcon size={12} aria-hidden /></button>
     </span>
   );
 }
@@ -438,7 +438,7 @@ function FilterCard({ proposal }: { proposal: { object: string; filter: Filter; 
       {proposal.summary ? <p className="text-base">{proposal.summary}</p> : null}
       <pre className="max-h-40 overflow-auto rounded bg-bg-subtle p-2 text-sm">{JSON.stringify(proposal.filter, null, 2)}</pre>
       <div className="flex items-center gap-2">
-        <Button size="sm" variant="primary" leftIcon={<Check size={14} />} disabled={!canApply || applied} onClick={apply}>{applied ? t('filterDone') : t('applyFilter')}</Button>
+        <Button size="sm" variant="primary" leftIcon={<CheckIcon size={14} />} disabled={!canApply || applied} onClick={apply}>{applied ? t('filterDone') : t('applyFilter')}</Button>
         {!canApply ? <span className="text-sm text-fg-muted">{t('filterNeedsView')}</span> : null}
       </div>
     </Card>
@@ -554,7 +554,7 @@ function ToolSteps({ block, busy }: { block: Extract<RenderBlockT, { kind: 'step
   return (
     <div data-testid="tool-steps">
       <button type="button" aria-expanded={expanded} onClick={() => setOpen(!expanded)} className="flex max-w-full items-center gap-1.5 rounded-md px-1 py-0.5 text-sm text-slate hover:bg-surface-hover">
-        <ChevronDown size={14} aria-hidden className={expanded ? '' : '-rotate-90'} />
+        <ChevronDownIcon size={14} aria-hidden className={expanded ? '' : '-rotate-90'} />
         <span className="font-medium text-ink">{running && busy ? t('working') : t('steps', { count: block.tools.length })}</span>
         <span aria-hidden>·</span>
         <span className="truncate">{stepsSummary(block.tools)}</span>

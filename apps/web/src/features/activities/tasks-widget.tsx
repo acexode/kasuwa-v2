@@ -1,9 +1,9 @@
 'use client';
 
-import { ChevronDown, ChevronRight, CircleCheck, Plus, Trash2 } from 'lucide-react';
+import { CircleCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Avatar, Banner, Button, Checkbox, Field, IconButton, Input, Select, Skeleton, Tag } from '@kasuwa/ui';
+import { Avatar, Banner, Button, Checkbox, Field, IconButton, Input, Select, Skeleton, Tag, ChevronDownIcon, ChevronRightIcon, PlusIcon, TrashIcon } from '@kasuwa/ui';
 import type { WidgetProps } from '@/features/layouts/types';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
@@ -39,7 +39,7 @@ export function TaskRow({ task, members, here }: { task: Task; members: Map<stri
       </div>
       {assignee && <span title={assignee}><Avatar name={assignee} size="xs" /></span>}
       {task.dueAt && <Tag color={isOverdue(task) ? 'red' : 'gray'}>{fmt.date(task.dueAt)}</Tag>}
-      <IconButton size="sm" variant="ghost" className="opacity-0 focus-visible:opacity-100 group-hover/task:opacity-100" label={t('delete', { title: task.title })} icon={<Trash2 size={12} />} onClick={() => del.mutate(task.id, { onError: (e) => notify.error(e) })} />
+      <IconButton size="sm" variant="ghost" className="opacity-0 focus-visible:opacity-100 group-hover/task:opacity-100" label={t('delete', { title: task.title })} icon={<TrashIcon size={12} />} onClick={() => del.mutate(task.id, { onError: (e) => notify.error(e) })} />
     </li>
   );
 }
@@ -76,7 +76,7 @@ export function NewTaskForm({ target, onDone }: { target?: Target; onDone?: () =
           {(id) => <Select id={id} value={reminder} onValueChange={setReminder} options={REMINDERS.map((r) => ({ value: r.v, label: t(`reminders.${r.v}`) }))} />}
         </Field>
       )}
-      <Button type="submit" size="sm" leftIcon={<Plus size={14} />} disabled={create.isPending || !title.trim()}>{t('add')}</Button>
+      <Button type="submit" size="sm" leftIcon={<PlusIcon size={14} />} disabled={create.isPending || !title.trim()}>{t('add')}</Button>
     </form>
   );
 }
@@ -97,7 +97,7 @@ export function TasksWidget({ object, recordId, editing }: WidgetProps) {
   const groups = groupTasks(tasks.data);
   const open = groups.filter((g) => g.key !== 'done');
   const done = groups.find((g) => g.key === 'done');
-  const Chevron = showDone ? ChevronDown : ChevronRight;
+  const Chevron = showDone ? ChevronDownIcon : ChevronRightIcon;
   return (
     <div className="flex flex-col gap-3">
       {tasks.data.length === 0 && !adding ? (

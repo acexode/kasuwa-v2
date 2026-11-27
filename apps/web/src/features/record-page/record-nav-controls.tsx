@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDownIcon, ChevronUpIcon } from '@kasuwa/ui';
 import { useTranslations } from 'next-intl';
 import { useShortcut } from '@/shell/shortcuts';
 import { useRecordNeighbours } from './record-nav';
@@ -22,8 +22,8 @@ export function RecordNavControls({ object, id, go }: { object: string; id: stri
     <span className="inline-flex items-center gap-2 text-[12.5px] text-slate" role="group" aria-label={t('position', { index: nb.index + 1, total: nb.total })}>
       <span className="tabular-nums" data-testid="record-position">{t('positionShort', { index: nb.index + 1, total: nb.total })}</span>
       <span className="inline-flex gap-0.5">
-        <button type="button" className={btn} aria-label={t('previous')} title={`${t('previous')} · K`} disabled={!nb.prev} onClick={prev}><ChevronUp size={13} aria-hidden /></button>
-        <button type="button" className={btn} aria-label={t('next')} title={`${t('next')} · J`} disabled={!nb.next} onClick={next}><ChevronDown size={13} aria-hidden /></button>
+        <button type="button" className={btn} aria-label={t('previous')} title={`${t('previous')} · K`} disabled={!nb.prev} onClick={prev}><ChevronUpIcon size={13} aria-hidden /></button>
+        <button type="button" className={btn} aria-label={t('next')} title={`${t('next')} · J`} disabled={!nb.next} onClick={next}><ChevronDownIcon size={13} aria-hidden /></button>
       </span>
     </span>
   );
