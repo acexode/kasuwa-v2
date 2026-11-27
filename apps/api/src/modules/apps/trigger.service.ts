@@ -56,7 +56,7 @@ export class TriggerService {
     const ctx = systemContext(tenantId);
     let fired = 0;
     for (const inst of await this.installed(ctx)) {
-      for (const fn of (inst.manifest as AppManifest).logicFunctions) {
+      for (const fn of ((inst.manifest as AppManifest | null)?.logicFunctions ?? [])) {
         for (const t of fn.triggers) {
           if (t.type !== 'recordEvent' || !eventMatches(t.event, event.type) || (t.object && t.object !== event.object)) continue;
           if (t.fields?.length && event.payload?.changedFields && !t.fields.some((f) => event.payload!.changedFields!.includes(f))) continue;
@@ -76,7 +76,7 @@ export class TriggerService {
     const ctx = systemContext(tenantId);
     let fired = 0;
     for (const inst of await this.installed(ctx)) {
-      for (const fn of (inst.manifest as AppManifest).logicFunctions) {
+      for (const fn of ((inst.manifest as AppManifest | null)?.logicFunctions ?? [])) {
         for (const t of fn.triggers) {
           if (t.type !== 'cron' || !cronMatches(t.schedule, at)) continue;
           fired++;
