@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { ALL_PERMISSION_FLAGS } from '@kasuwa/shared';
 
-export type ActorType = 'user' | 'api_key' | 'agent' | 'system' | 'workflow' | 'app';
+export type ActorType = 'user' | 'api_key' | 'agent' | 'system' | 'workflow' | 'app' | 'portal';
 export type Actor = { type: ActorType; id: string };
 
 /**

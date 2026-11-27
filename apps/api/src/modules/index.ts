@@ -21,6 +21,10 @@ import { ForecastingModule } from './forecasting/forecasting.module';
 import { GamificationModule } from './gamification/gamification.module';
 import { InsightsModule } from './insights/insights.module';
 import { TerritoriesModule } from './territories/territories.module';
+import { PortalModule } from './portal/portal.module';
+import { PartnersModule } from './partners/partners.module';
+import { CommunityModule } from './community/community.module';
+import { ChatOpsModule } from './chatops/chatops.module';
 
 /**
  * Feature modules. Each stream adds its module here (one line each) and keeps its code in `modules/<name>/`.
@@ -49,4 +53,8 @@ export const FEATURE_MODULES: Type<unknown>[] = [
   LeadsModule, // W4-1: leads, assignment, conversion, capture
   DocumentsModule, // W4-10: documents, e-signature, buttons, check-ins, sandboxes
   ComplianceModule, // W4-9: consent, DND, DSAR, retention, legal hold, field encryption
+  PortalModule, // W4-8: portal framework, customer and BPO portals
+  PartnersModule, // W4-8: partner programme and portal
+  CommunityModule, // W4-8: community forums
+  ChatOpsModule, // W4-8: Slack and Teams
 ];

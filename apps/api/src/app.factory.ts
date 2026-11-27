@@ -12,7 +12,7 @@ export const API_PREFIX = 'api/v1';
 
 /** Builds the configured HTTP app (used by main.ts and by integration tests). */
 export async function createApp(opts: { logger?: LogLevel[] | false } = {}): Promise<NestExpressApplication> {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger: opts.logger ?? ['log', 'warn', 'error'] });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger: opts.logger ?? ['log', 'warn', 'error'], rawBody: true });
   app.set('trust proxy', 1);
   app.setGlobalPrefix(API_PREFIX);
   app.use(cookieParser());

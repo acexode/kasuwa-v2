@@ -1,0 +1,46 @@
+{
+  "admin": {
+    "nav": "Intégrations de messagerie",
+    "title": "Intégrations de messagerie",
+    "connect": "Connecter un espace de travail",
+    "slackHint": "Installez l'application Kasuwa dans votre espace Slack.",
+    "addSlack": "Ajouter à Slack",
+    "teamsId": "Identifiant du tenant Teams",
+    "teamsName": "Nom",
+    "webhook": "Lien du webhook du canal",
+    "webhookHint": "Créez un webhook entrant ou un workflow dans le canal Teams et collez son lien https.",
+    "securityToken": "Jeton de sécurité du webhook sortant",
+    "securityHint": "Nécessaire uniquement pour les commandes /kasuwa.",
+    "addTeams": "Ajouter le canal Teams",
+    "teamsAdded": "Canal Teams ajouté",
+    "installed": "Espaces connectés",
+    "none": "Rien n'est encore connecté.",
+    "test": "Envoyer un test",
+    "testSent": "Message de test envoyé",
+    "remove": "Déconnecter",
+    "myAccount": "Votre compte de messagerie",
+    "linkHint": "Tapez /kasuwa link dans la messagerie pour obtenir un code, puis saisissez-le ici pour prouver que ce compte est le vôtre.",
+    "code": "Code",
+    "link": "Lier le compte",
+    "linked": "Compte de messagerie lié",
+    "unlink": "Dissocier",
+    "log": "Messages récents"
+  },
+  "routes": {
+    "saved": "Routes enregistrées",
+    "remove": "Retirer",
+    "event": "Événement",
+    "slackChannel": "Identifiant du canal",
+    "channel": "Nom du canal",
+    "add": "Ajouter la route",
+    "events": {
+      "assignment": "Attributions",
+      "mention": "Mentions",
+      "approval": "Approbations",
+      "sla": {
+        "warning": "Alertes SLA",
+        "breached": "SLA dépassés"
+      }
+    }
+  }
+}

@@ -84,7 +84,8 @@ describe('isolation: 2 tenants x 2 programmes', () => {
       '/api/v1/auth/2fa/verify', '/api/v1/auth/2fa/sms', '/api/v1/auth/passkeys/options', '/api/v1/auth/passkeys/login', '/api/v1/auth/sso/discover', '/api/v1/auth/sso/{id}/start', '/api/v1/auth/sso/{id}/callback'];
     const doc = (await request(app.getHttpServer()).get('/api/v1/openapi.json')).body as { paths: Record<string, Record<string, unknown>> };
     for (const [path, methods] of Object.entries(doc.paths)) {
-      if (PUBLIC.includes(path)) continue;
+      // W4-8: portal sign-in, public KB and public forum reads are anonymous by design; every other portal route needs a portal token
+      if (PUBLIC.includes(path) || path.startsWith('/api/v1/portal/public/')) continue;
       for (const method of Object.keys(methods)) {
         const url = path.replace(/\{[^}]+\}/g, '00000000-0000-0000-0000-000000000000');
         const res = await (request(app.getHttpServer()) as unknown as Record<string, (u: string) => request.Test>)[method]!(url);

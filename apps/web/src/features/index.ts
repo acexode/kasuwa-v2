@@ -32,3 +32,7 @@ import './documents/register';
 import './offline/register';
 import './compliance/register';
 import './privacy/register';
+import './chatops/register';
+import './community/register';
+import './partners/register';
+import './portal/register';

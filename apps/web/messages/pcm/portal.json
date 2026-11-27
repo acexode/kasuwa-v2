@@ -1,0 +1,205 @@
+{
+  "notFound": "Dis portal no dey or dem don off am.",
+  "nav": {
+    "tickets": "My tickets",
+    "help": "Help centre",
+    "community": "Community",
+    "deals": "Deal registration",
+    "leads": "Leads",
+    "mdf": "MDF",
+    "assets": "Materials",
+    "client": "Programmes"
+  },
+  "signIn": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "forgot": "I forget my password",
+    "emailMeCode": "Send me sign-in code for email",
+    "code": "Six-digit code",
+    "verify": "Confirm",
+    "failed": "Sign-in no work. Check wetin you put and try again.",
+    "codeSent": "If dis email get access, code dey come.",
+    "resetSent": "If dis email get access, reset link dey come."
+  },
+  "accept": {
+    "title": "Set your password",
+    "name": "Your name",
+    "password": "Password",
+    "passwordHint": "At least 10 characters.",
+    "save": "Save and continue",
+    "failed": "Dis link don expire or person don use am before. Ask for new invitation."
+  },
+  "shell": {
+    "navigation": "Portal",
+    "signOut": "Sign out"
+  },
+  "common": {
+    "notAvailable": "Dis one never dey available. Abeg come back later."
+  },
+  "home": {
+    "welcome": "Welcome, {name}",
+    "myTickets": "My tickets",
+    "myTicketsHint": "Follow your requests or open new one.",
+    "help": "Help centre",
+    "helpHint": "Search articles or ask question.",
+    "community": "Community",
+    "communityHint": "Ask question and share answers."
+  },
+  "tickets": {
+    "title": "My tickets",
+    "allStatuses": "All status",
+    "new": "New ticket",
+    "subject": "Subject",
+    "description": "Wetin you need help with?",
+    "attachments": "Attachments",
+    "attachmentsHint": "Up to 10 files, 10 MB each.",
+    "submit": "Send request",
+    "failed": "Something go wrong. Abeg try again.",
+    "empty": "You never get any ticket.",
+    "notFound": "We no see dat ticket.",
+    "back": "Go back to tickets",
+    "conversation": "Conversation",
+    "yourReply": "Your reply",
+    "send": "Send reply",
+    "rate": "How we do?",
+    "sendRating": "Send rating",
+    "thanksRating": "Thank you for your feedback.",
+    "status": {
+      "new": "New",
+      "open": "Open",
+      "pending": "We dey wait for you",
+      "on_hold": "On hold",
+      "solved": "Solved",
+      "closed": "Closed"
+    }
+  },
+  "help": {
+    "title": "Help centre",
+    "search": "Search for help",
+    "searchButton": "Search",
+    "noResults": "No article match. Try another word or ask for below.",
+    "askTitle": "Ask question",
+    "ask": "Get answer",
+    "botUnavailable": "Di assistant never dey available. You fit open ticket instead.",
+    "botFailed": "Di assistant no fit answer. Abeg try again.",
+    "sources": "Sources",
+    "stillStuck": "You still dey stuck? Open ticket",
+    "back": "Go back to help",
+    "articleMissing": "We no see dat article."
+  },
+  "bpo": {
+    "title": "Programmes",
+    "failed": "We no fit load dis section.",
+    "notAvailable": "Dis section never dey available.",
+    "nothing": "Nothing to show.",
+    "noValue": "n/a",
+    "target": "Target {value} {unit}",
+    "version": "Version {v}",
+    "comment": "Comment",
+    "approve": "Approve",
+    "reject": "Reject",
+    "period": "Month",
+    "total": "Total",
+    "open": "Open",
+    "minutes": "min",
+    "noProgrammes": "Dem never share any programme with you.",
+    "tabs": {
+      "dashboard": "Live SLA",
+      "tickets": "Tickets",
+      "reports": "Reports",
+      "usage": "Usage",
+      "scripts": "Scripts",
+      "recordings": "Recordings",
+      "qa": "Quality"
+    }
+  },
+  "admin": {
+    "nav": "Portals",
+    "title": "Portals",
+    "created": "Portal don create",
+    "kind": "Type",
+    "name": "Name",
+    "slug": "Address",
+    "slugHint": "Small letters, numbers and dash only.",
+    "create": "Create portal",
+    "empty": "No portal yet.",
+    "address": "Portal address",
+    "kinds": {
+      "customer": "Customer",
+      "partner": "Partner",
+      "bpo": "Client (BPO)"
+    },
+    "tabs": {
+      "users": "Users",
+      "branding": "Branding and sign-in",
+      "roles": "Roles"
+    },
+    "users": {
+      "email": "Email",
+      "name": "Name",
+      "role": "Role",
+      "choose": "Choose",
+      "defaultRole": "Default role",
+      "invite": "Send invitation",
+      "invited": "Invitation don go",
+      "resent": "Invitation don go again",
+      "empty": "No user yet.",
+      "resend": "Send again",
+      "disable": "Disable",
+      "enable": "Enable",
+      "link": {
+        "customer": "Contact",
+        "partner": "Partner",
+        "bpo": "Programme"
+      },
+      "status": {
+        "invited": "Invited",
+        "active": "Active",
+        "disabled": "Disabled"
+      }
+    },
+    "branding": {
+      "saved": "E don save",
+      "verified": "Domain don verify",
+      "title": "Portal title",
+      "welcome": "Welcome text",
+      "logo": "Logo link",
+      "logoHint": "Https link to one image.",
+      "accent": "Accent colour",
+      "defaultAccent": "Default",
+      "accents": {
+        "blue": "Blue",
+        "green": "Green",
+        "purple": "Purple",
+        "orange": "Orange",
+        "red": "Red",
+        "teal": "Teal",
+        "pink": "Pink",
+        "gray": "Gray"
+      },
+      "save": "Save",
+      "signIn": "How person fit sign in",
+      "password": "Password",
+      "emailOtp": "Email code (no password)",
+      "otpAfterPassword": "Ask for email code after password",
+      "domain": "Your own domain",
+      "host": "Domain",
+      "hostHint": "Like support.yourcompany.com",
+      "setDomain": "Save domain",
+      "verifyDomain": "Check DNS record",
+      "addTxt": "Add TXT record wey dem call {name} with dis value {value}, then check am.",
+      "domainStatus": {
+        "none": "None",
+        "pending": "We dey wait for DNS",
+        "verified": "Verified"
+      },
+      "disablePortal": "Off di portal",
+      "enablePortal": "On di portal"
+    },
+    "roles": {
+      "builtIn": "Built in"
+    }
+  }
+}

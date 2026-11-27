@@ -55,6 +55,11 @@ export const PermissionFlag = {
   COMPLIANCE_ADMIN: 'COMPLIANCE_ADMIN',
   DSAR_MANAGE: 'DSAR_MANAGE',
   LEGAL_HOLD_MANAGE: 'LEGAL_HOLD_MANAGE',
+  // W4-8: portals, partners, community, chat integrations
+  PORTALS_MANAGE: 'PORTALS_MANAGE',
+  PARTNERS_MANAGE: 'PARTNERS_MANAGE',
+  COMMUNITY_MODERATE: 'COMMUNITY_MODERATE',
+  CHATOPS_MANAGE: 'CHATOPS_MANAGE',
 } as const;
 
 export type PermissionFlagName = (typeof PermissionFlag)[keyof typeof PermissionFlag];
