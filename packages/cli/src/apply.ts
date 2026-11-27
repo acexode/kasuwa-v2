@@ -71,7 +71,7 @@ export async function applyManifest(api: ApiClient, manifest: AppManifest, opts:
     if (job.status === 'failed') throw new Error(`Apply failed: ${job.error}`);
     return { action: 'updated', diff: job.diff ?? diff, installationId: installed.id };
   } catch (e) {
-    if (e instanceof ApiError && e.status === 409) throw new Error(`The server refused the change: ${e.detail}`);
+    if (e instanceof ApiError && e.status === 409) throw new Error(`The server refused the change: ${e.detail}`, { cause: e });
     throw e;
   }
 }

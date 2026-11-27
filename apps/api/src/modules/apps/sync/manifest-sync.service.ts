@@ -112,7 +112,7 @@ export class ManifestSyncService {
         await this.insertPlainField(tx, t, res.id, { apiName: f.apiName, label: f.label, type: f.type, isNullable: f.isNullable ?? true, isSystem: true }, uuidv5(`app-base:${change.universalId}:${f.apiName}`), ++position);
       }
       if (!o.labelIdentifierField) {
-        await this.insertPlainField(tx, t, res.id, { apiName: 'name', label: 'Name', type: 'TEXT', isNullable: false, isSystem: false, defaultValue: '' }, uuidv5(`app-name:${change.universalId}`), ++position);
+        await this.insertPlainField(tx, t, res.id, { apiName: 'name', label: 'Name', type: 'TEXT', isNullable: false, isSystem: false, defaultValue: '' }, uuidv5(`app-name:${change.universalId}`), position + 1);
       }
     }
     void next;
