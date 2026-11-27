@@ -28,6 +28,8 @@ export type IsolationCase = {
 const rec = (object: string, key: keyof IsolationFixture['victim']) => (fx: IsolationFixture) => `/records/${object}/${fx.victim[key]}`;
 
 export const ISOLATION_CASES: IsolationCase[] = [
+  // ---- W5-C: the caller's own profile; it is keyed on the principal, so it must never mention victim data
+  { name: 'W5-C GET my profile', method: 'get', path: () => '/me/profile', list: true },
   // ---- W4-6: contact centre (telephony, dispositions, scripting, QA, wallboards)
   ...['/telephony/connections', '/telephony/agents', '/telephony/recording-policies', '/dispositions/trees', '/scripts', '/qa/scorecards', '/qa/evaluations', '/qa/sampling-rules', '/qa/disputes', '/wallboards']
     .map((p): IsolationCase => ({ name: `W4-6 list ${p}`, method: 'get', path: () => p, list: true })),

@@ -15,6 +15,7 @@ import { SessionsService } from './sessions.service';
 import { SettingsService } from './settings.service';
 import { SsoService } from './sso/sso.service';
 import { TwoFactorService } from './two-factor.service';
+import { UserProfileService } from './user-profile.service';
 
 const F = PermissionFlag;
 const uuid = () => new ParseUUIDPipe();
@@ -135,6 +136,21 @@ export class MembersController {
 
   @Delete('teams/:id/members/:userId') @RequireFlags(F.WORKSPACE_MEMBERS) @HttpCode(204)
   async removeTeamMember(@Param('id', uuid()) id: string, @Param('userId', uuid()) userId: string) { await this.members.removeTeamMember(currentCtx(), id, userId); }
+}
+
+/** The signed-in user's own profile, experience preferences and password (W5-C). */
+@Controller('me')
+export class MyProfileController {
+  constructor(private readonly profile: UserProfileService) {}
+
+  @Get('profile') @RequireFlags()
+  async get() { return data(await this.profile.get(currentCtx())); }
+
+  @Patch('profile') @RequireFlags()
+  async update(@Body() b: unknown) { return data(await this.profile.update(currentCtx(), b)); }
+
+  @Post('password') @RequireFlags()
+  async password(@Body() b: unknown, @Req() req: AuthedReq) { return data(await this.profile.changePassword(currentCtx(), req.principal?.sessionId, b)); }
 }
 
 /** The signed-in user's own security: 2FA, passkeys, SMS, sessions. */

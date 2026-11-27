@@ -1,5 +1,6 @@
-import { PreferencesPage } from '@/features/preferences/preferences-page';
+import { redirect } from 'next/navigation';
 
-export default function Page() {
-  return <PreferencesPage />;
+export default async function Page({ params }: { params: Promise<{ tenant: string }> }) {
+  const { tenant } = await params;
+  redirect(`/${tenant}/settings/profile`);
 }

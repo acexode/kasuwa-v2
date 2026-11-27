@@ -190,7 +190,7 @@ export class AuthService {
   }
 
   async me(userId: string) {
-    const user = await row<UserRow & { email_verified_at: Date | null }>(this.dbs.db, sql`select * from "user" where id = ${userId}`);
+    const user = await row<UserRow & { email_verified_at: Date | null; avatar_url?: string | null; preferences?: Record<string, unknown> }>(this.dbs.db, sql`select * from "user" where id = ${userId}`);
     if (!user) throw new ProblemException(404, 'Not Found', 'User not found');
     const memberships = await this.dbs.withUserTx(userId, (tx) =>
       rows<{ member_id: string; status: string; tenant_id: string; slug: string; name: string; region: string; default_locale: string; default_currency: string; default_time_zone: string; tstatus: string }>(
@@ -200,7 +200,7 @@ export class AuthService {
       ),
     );
     return {
-      user: { id: user.id, email: user.email, name: user.name, locale: user.locale, timeZone: user.time_zone, emailVerifiedAt: user.email_verified_at },
+      user: { id: user.id, email: user.email, name: user.name, locale: user.locale, timeZone: user.time_zone, emailVerifiedAt: user.email_verified_at, avatarUrl: user.avatar_url ?? null, preferences: user.preferences ?? {} },
       memberships: memberships.map((m) => ({
         memberId: m.member_id,
         status: m.status,
