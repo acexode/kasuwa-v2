@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { createStore } from './store';
 
@@ -61,7 +61,10 @@ export function registerCommand(cmd: Command): () => void {
 }
 
 export const getCommands = () => [...commands.get().values()];
-export const useCommandList = () => [...commands.use().values()];
+export const useCommandList = () => {
+  const m = commands.use();
+  return useMemo(() => [...m.values()], [m]);
+};
 export const subscribeCommands = commands.subscribe;
 export const getActiveScopes = () => scopes.get();
 export const useActiveScopes = () => scopes.use();
@@ -114,4 +117,7 @@ export function registerSearchProvider(p: SearchProvider): () => void {
     return n;
   });
 }
-export const useSearchProviders = () => [...providers.use().values()];
+export const useSearchProviders = () => {
+  const m = providers.use();
+  return useMemo(() => [...m.values()], [m]);
+};
