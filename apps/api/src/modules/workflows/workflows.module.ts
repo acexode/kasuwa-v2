@@ -18,6 +18,6 @@ import { WorkflowsService } from './workflows.service';
 @Module({
   controllers: [WorkflowsController, ApprovalsController, BlueprintController, WebhooksController, LogicFunctionsController, PublicController],
   providers: [WorkflowQueues, RunEngineService, WorkflowsService, WorkflowEventsService, ApprovalsService, BlueprintService, WebhooksService, LogicFunctionsService, WorkflowsRuntime],
-  exports: [RunEngineService, WorkflowEventsService, ApprovalsService, LogicFunctionsService, WorkflowQueues],
+  exports: [RunEngineService, WorkflowEventsService, WorkflowsService, ApprovalsService, LogicFunctionsService, WorkflowQueues],
 })
 export class WorkflowsModule {}

@@ -1,8 +1,8 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
-import { Inject, Injectable } from '@nestjs/common';
-import { APP_CONFIG, AppConfig } from '../../core/config/config';
+import { Injectable } from '@nestjs/common';
+import { EncryptionService } from '../../core/crypto/encryption.service';
 
-/** AES-256-GCM. Format: `v1.<iv>.<tag>.<ciphertext>` (base64url). Used for app variables and server variables. */
+/** Standalone AES-256-GCM box (same envelope as core's `EncryptionService`); kept for unit tests and tooling without a container. */
 export class AppSecrets {
   private readonly key: Buffer;
 
@@ -27,9 +27,21 @@ export class AppSecrets {
   }
 }
 
+/**
+ * App variables and server variables are encrypted by core's `EncryptionService` (one key, one envelope, one place to rotate).
+ * The envelope `v1.<iv>.<tag>.<ciphertext>` is byte-compatible with what `AppSecrets` wrote, so existing rows still decrypt.
+ */
 @Injectable()
-export class AppSecretsService extends AppSecrets {
-  constructor(@Inject(APP_CONFIG) config: AppConfig) {
-    super(config.ENCRYPTION_KEY);
+export class AppSecretsService {
+  constructor(private readonly crypto: EncryptionService) {}
+
+  encrypt(plain: string): string {
+    return this.crypto.encrypt(plain);
+  }
+
+  decrypt(blob: string): string {
+    // An empty secret encrypts to an empty ciphertext segment, which the core envelope parser rejects.
+    if (/^v1.[^.]+.[^.]+.$/.test(blob)) return '';
+    return this.crypto.decrypt(blob);
   }
 }

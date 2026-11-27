@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { EncryptionService } from '../../core/crypto/encryption.service';
 import { AccountsService, OAUTH_SERVICE } from '../connected-accounts/accounts.service';
 import { ConnectedAccountsController } from '../connected-accounts/connected-accounts.controller';
@@ -35,6 +35,7 @@ import { TransactionalMail } from './transactional/transactional';
  * come from the global CoreModule. Exports `MAILER` (the platform `Mailer`), `TransactionalMail`,
  * `ComposerService` and `CampaignsService` for other streams (S2 report delivery, S5 send-email action).
  */
+@Global()
 @Module({
   controllers: [ConnectedAccountsController, MessagingController, CalendarController, CampaignsController, PublicController],
   providers: [
@@ -54,6 +55,6 @@ import { TransactionalMail } from './transactional/transactional';
     TemplatesService, SharedInboxService, SendingDomainsService, PushService, TransactionalMail, CalendarDriverFactory, CalendarService, BookingService,
     CampaignsService, UnsubscribeService, S6Workers,
   ],
-  exports: [MAILER, TransactionalMail, ComposerService, CampaignsService, MessagesService, CalendarService, BookingService],
+  exports: [MAILER, TransactionalMail, ComposerService, CampaignsService, MessagesService, CalendarService, BookingService, ImportService],
 })
 export class EmailModule {}

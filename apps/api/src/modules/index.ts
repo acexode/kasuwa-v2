@@ -11,6 +11,7 @@ import { SecurityModule } from './security/security.module';
 import { UsageModule } from './usage/usage.module';
 import { ViewsModule } from './views/views.module';
 import { EmailModule } from './messaging/s6.module';
+import { WiringModule } from './wiring/wiring.module';
 import { WorkflowsModule } from './workflows/workflows.module';
 
 /**
@@ -31,4 +32,5 @@ export const FEATURE_MODULES: Type<unknown>[] = [
   AiModule, // S7
   McpModule, // S7
   AppsModule, // S8
+  WiringModule, // W3: binds every cross-module port to its implementation (global)
 ];

@@ -94,7 +94,9 @@ export const messagingActions: ActionHandler[] = [
   {
     type: 'create_task',
     async run(s, { ports }) {
-      const rec = await ports.records.create('task', { title: str(s.title, 'title'), body: s.body, dueAt: s.dueAt, assigneeId: s.assigneeId, ...obj(s.extra) });
+      // Unset optional fields must be left out (an explicit undefined fails record validation).
+      const data = Object.fromEntries(Object.entries({ title: str(s.title, 'title'), body: s.body, dueAt: s.dueAt, assigneeId: s.assigneeId, ...obj(s.extra) }).filter(([, v]) => v !== undefined));
+      const rec = await ports.records.create('task', data);
       return { kind: 'ok', output: { record: rec, id: idOf(rec) } };
     },
   },

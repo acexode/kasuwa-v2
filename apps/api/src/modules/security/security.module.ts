@@ -9,6 +9,7 @@ import { WorkspaceController } from '../workspace/workspace.controller';
 import { WorkspaceService } from '../workspace/workspace.service';
 import { ApiKeysService } from './api-keys.service';
 import { ApprovedDomainsService } from './approved-domains.service';
+import { AuthEventsService } from './auth-events.service';
 import { FlagGuard } from './http';
 import { ApiKeyAuthStrategy, LoginThrottleInterceptor, TenantPolicyInterceptor, TwoFactorLoginHook } from './integration';
 import { LoginFlowsController } from './login-flows.controller';
@@ -17,7 +18,9 @@ import { InvitationsService } from './invitations.service';
 import { LoginGuardService } from './login-guard.service';
 import { MembersService } from './members.service';
 import { PasskeysService } from './passkeys.service';
-import { LogMailer, LogSmsSender, Mailer, SmsSender } from './ports';
+import { LogSmsSender, Mailer, SmsSender } from './ports';
+import { LogMailer } from './ports';
+import { MAILER as S6_MAILER, type Mailer as S6Mailer } from '../messaging/mailer/mailer';
 import { ApiKeysController, ImpersonationController, InvitationsController, LoginSecurityController, MembersController, ProfileSecurityController, SecuritySettingsController, SsoAdminController } from './security.controller';
 import { SessionsService } from './sessions.service';
 import { SettingsService } from './settings.service';
@@ -33,10 +36,15 @@ import { TwoFactorService } from './two-factor.service';
   providers: [
     FlagGuard, SettingsService, InvitationsService, ApprovedDomainsService, MembersService, TwoFactorService, PasskeysService, SessionsService, LoginGuardService,
     ApiKeysService, ImpersonationService, SsoService, RolesService, PermissionSetsService, AccessService, RlsSyncService, WorkspaceService,
-    ApiKeyAuthStrategy, TwoFactorLoginHook,
+    ApiKeyAuthStrategy, TwoFactorLoginHook, AuthEventsService,
     { provide: APP_INTERCEPTOR, useClass: LoginThrottleInterceptor },
     { provide: APP_INTERCEPTOR, useClass: TenantPolicyInterceptor },
-    { provide: Mailer, useClass: LogMailer },
+    // S1's transactional email goes out through S6 (SMTP or log driver per MAIL_DRIVER).
+    {
+      provide: Mailer,
+      inject: [{ token: S6_MAILER, optional: true }],
+      useFactory: (s6?: S6Mailer): Mailer => (s6 ? { send: async (m) => { await s6.send({ to: m.to, subject: m.subject, text: m.text }); } } : new LogMailer()),
+    },
     { provide: SmsSender, useClass: LogSmsSender },
   ],
   exports: [SettingsService, LoginGuardService, TwoFactorService, PasskeysService, SessionsService, ApiKeysService, ImpersonationService, SsoService, ApprovedDomainsService, InvitationsService, PermissionSetsService, RlsSyncService, MembersService],

@@ -7,8 +7,10 @@ import { AuthStrategy, AuthStrategyRegistry, AuthPrincipal, LoginHook } from '..
 import type { KasuwaRequest } from '../../core/auth/guards';
 import { DbService, row } from '../../core/db/db.service';
 import { ProblemException, unauthorized } from '../../core/http/problem';
+import { REFRESH_COOKIE } from '../../core/auth/auth.controller';
 import { NIL_UUID } from '../../core/request-context/request-context';
 import { ApiKeysService } from './api-keys.service';
+import { AuthEventsService } from './auth-events.service';
 import { isIpAllowed } from './lib/ip-allowlist';
 import { LoginGuardService } from './login-guard.service';
 import { checkSessionPolicy } from './sessions.service';
@@ -74,10 +76,16 @@ export class TwoFactorLoginHook implements LoginHook, OnModuleInit {
  */
 @Injectable()
 export class LoginThrottleInterceptor implements NestInterceptor {
-  constructor(private readonly guard: LoginGuardService) {}
+  constructor(private readonly guard: LoginGuardService, private readonly events: AuthEventsService) {}
 
   async intercept(context: ExecutionContext, next: CallHandler) {
     const req = context.switchToHttp().getRequest<Request>();
+    if (req.method === 'POST' && /\/auth\/logout$/.test(req.path)) {
+      // Resolve the user before the handler revokes the session; emit once the logout went through.
+      const token = (req.cookies as Record<string, string> | undefined)?.[REFRESH_COOKIE];
+      const userId = token ? await this.events.userIdByRefreshToken(token).catch(() => null) : null;
+      return next.handle().pipe(tap({ complete: () => void this.events.tryEmit(userId, 'auth.logout', { ip: req.ip, userAgent: req.header('user-agent') }) }));
+    }
     if (req.method !== 'POST' || !/\/auth\/login$/.test(req.path)) return next.handle();
     const email = typeof (req.body as { email?: unknown } | undefined)?.email === 'string' ? (req.body as { email: string }).email : '';
     if (!email) return next.handle();
@@ -87,12 +95,21 @@ export class LoginThrottleInterceptor implements NestInterceptor {
     if (delay > 0) await new Promise((r) => setTimeout(r, Math.min(delay, 5000)));
     const meta = { ip: req.ip, userAgent: req.header('user-agent') };
     return next.handle().pipe(
-      tap({ next: () => void this.guard.onSuccess(email, meta).catch(() => undefined) }),
+      tap({
+        next: (body: unknown) => {
+          void this.guard.onSuccess(email, meta).catch(() => undefined);
+          // A 202 `{ challenge }` is not a login yet: the second factor completes it elsewhere.
+          if (!(body && typeof body === 'object' && 'challenge' in body)) void this.events.userIdByEmail(email).then((id) => this.events.tryEmit(id, 'auth.login', { ...meta, method: 'password' }));
+        },
+      }),
       // Awaited, so the next attempt always sees this failure (no race around the 10th one).
       catchError((e: unknown) => {
         const status = (e as { getStatus?: () => number }).getStatus?.();
         if (status !== 401) return throwError(() => e);
-        return from(this.guard.onFailure(email, meta).catch(() => undefined)).pipe(mergeMap(() => throwError(() => e)));
+        return from(this.guard.onFailure(email, meta).catch(() => undefined)).pipe(
+          mergeMap(() => from(this.events.userIdByEmail(email).then((id) => this.events.tryEmit(id, 'auth.login_failed', { ...meta, reason: 'bad_credentials' })).catch(() => undefined))),
+          mergeMap(() => throwError(() => e)),
+        );
       }),
     );
   }

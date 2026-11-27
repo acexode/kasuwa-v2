@@ -5,8 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from 'drizzle-orm';
 import { DbService } from '../src/core/db/db.service';
 import { systemContext } from '../src/core/request-context/request-context';
-import { MAILER } from '../src/modules/common/mailer';
-import type { LogMailer } from '../src/modules/common/mailer';
+import { MAILER, type LogMailer } from '../src/modules/messaging/mailer/mailer';
 import { parseCsv } from '../src/modules/import-export/csv';
 import { addMember, api, signup, startApp, type TestTenant } from './helpers/app';
 

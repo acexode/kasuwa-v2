@@ -13,7 +13,9 @@ import { MarketplaceService } from './marketplace/marketplace.service';
 import { FUNCTION_RUNTIME } from './runtime/function-runtime';
 import { IsolatedVmRuntime } from './runtime/isolated-vm-runtime';
 import { CoreRecordsPort, AppEventSubscriber } from './core-ports';
-import { SqlBillingPort, SqlTimelinePort, UnwiredAiPort, UnwiredMessagingPort } from './defaults';
+import { SqlBillingPort, SqlTimelinePort } from './defaults';
+import { UsageBillingPort } from './billing-port';
+import { GatewayAppAiPort, S6MessagingIngestPort } from '../wiring/ports';
 import { APPS_AI_PORT, APPS_COLLECTION_HANDLERS, APPS_BILLING_PORT, APPS_MESSAGING_PORT, APPS_RECORDS_PORT, APPS_TIMELINE_PORT } from './ports';
 
 /** Background loops: per-minute cron triggers and the hourly marketplace sync. Off unless APPS_SCHEDULER=true. */
@@ -51,10 +53,11 @@ export class AppsScheduler implements OnModuleInit, OnApplicationShutdown {
     { provide: FUNCTION_RUNTIME, useClass: IsolatedVmRuntime },
     { provide: APPS_RECORDS_PORT, useClass: CoreRecordsPort },
     AppEventSubscriber,
-    { provide: APPS_AI_PORT, useClass: UnwiredAiPort },
-    { provide: APPS_MESSAGING_PORT, useClass: UnwiredMessagingPort },
+    { provide: APPS_AI_PORT, useClass: GatewayAppAiPort },
+    { provide: APPS_MESSAGING_PORT, useClass: S6MessagingIngestPort },
     { provide: APPS_TIMELINE_PORT, useClass: SqlTimelinePort },
-    { provide: APPS_BILLING_PORT, useClass: SqlBillingPort },
+    SqlBillingPort,
+    { provide: APPS_BILLING_PORT, useClass: UsageBillingPort },
   ],
   exports: [HooksService, RegistryService, LifecycleService, FunctionService, TriggerService, MarketplaceService, VariablesService],
 })
