@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Inject, Optional, Param, Patch, Post, Query, Redirect, UseFilters } from '@nestjs/common';
 import { WEB_URL } from '../mail-common/tokens';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiExcludeEndpoint, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { PermissionFlag } from '@kasuwa/shared';
 import { Ctx, TenantRoute } from '../../core/auth/guards';
@@ -76,6 +76,7 @@ export class ConnectedAccountsController {
 
   /** Provider redirect target. Public: the signed `state` carries tenant and member. */
   @Get('connected-accounts/oauth/:provider/callback')
+  @ApiExcludeEndpoint()
   @Redirect()
   async callback(@Param('provider') _provider: string, @Query('code') code?: string, @Query('state') state?: string, @Query('error') error?: string) {
     const fail = (msg: string) => ({ url: `${this.webBase}/settings/accounts?error=${encodeURIComponent(msg)}`, statusCode: 302 });
