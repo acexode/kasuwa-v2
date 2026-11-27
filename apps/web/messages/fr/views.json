@@ -97,5 +97,6 @@
   "deleted": "{count} fiches supprimées",
   "updated": "{count} fiches mises à jour",
   "someFailed": "{count} fiches n'ont pas pu être mises à jour",
-  "rowCount": "{loaded} sur {total} chargées"
+  "rowCount": "{loaded} sur {total} chargées",
+  "addRecord": "+ Ajouter un enregistrement"
 }

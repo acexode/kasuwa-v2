@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 // Catalog parity for the namespaces owned by the record, views, data-model, workflow, email, calendar, campaign and AI features.
 const DIR = join(__dirname, '../../messages');
-const OWNED = ['ai', 'approvals', 'blueprint', 'calendar', 'campaigns', 'dashboards', 'dataModel', 'email', 'filter', 'import', 'marketplace', 'recordPage', 'reports', 'views', 'workflows'];
+const OWNED = ['fields', 'ai', 'approvals', 'blueprint', 'calendar', 'campaigns', 'dashboards', 'dataModel', 'email', 'filter', 'import', 'marketplace', 'recordPage', 'reports', 'views', 'workflows'];
 
 type Json = { [k: string]: string | Json };
 const load = (loc: string, ns: string): Json => JSON.parse(readFileSync(join(DIR, loc, `${ns}.json`), 'utf8')) as Json;

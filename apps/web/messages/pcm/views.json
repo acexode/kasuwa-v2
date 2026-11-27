@@ -97,5 +97,6 @@
   "deleted": "{count} records don delete",
   "updated": "{count} records don update",
   "someFailed": "We no fit update {count} records",
-  "rowCount": "{loaded} of {total} don load"
+  "rowCount": "{loaded} of {total} don load",
+  "addRecord": "+ Add record"
 }

@@ -5,12 +5,11 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Avatar, Banner, Breadcrumb, Button, getIcon, IconButton, Skeleton, Tabs } from '@kasuwa/ui';
+import { Banner, Breadcrumb, Button, IconButton, Skeleton } from '@kasuwa/ui';
 import { LayoutEditor } from '@/features/layouts/layout-editor';
 import { startEditing, stopEditing } from '@/features/layouts/editor-state';
-import { useRecordTypes, useResolvedLayout, useSaveLayout } from '@/features/layouts/use-layouts';
+import { useSaveLayout } from '@/features/layouts/use-layouts';
 import { editorStore } from '@/features/layouts/editor-state';
-import { WidgetGrid } from '@/features/layouts/widget-grid';
 import { useFavourites } from '@/features/navigation/use-favourites';
 import { useObjectMeta, useRecord } from '@/features/objects/use-object';
 import { notify } from '@/shell/notify';
@@ -18,6 +17,8 @@ import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
 import { useCommandScope } from '@/shell/registry/commands';
 import { useRecordNeighbours } from './record-nav';
 import { recordLabel } from './record-label';
+import { RecordHeader } from './record-header';
+import { RecordTabs, useRecordLayout } from './record-tabs';
 import { RecordBlueprintBars, RecordHeaderActions } from './record-header-actions';
 import type { FieldMetadata } from '@/lib/contracts';
 
@@ -29,11 +30,7 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
   const router = useRouter();
   const meta = useObjectMeta(object);
   const rec = useRecord(object, id);
-  // A record that carries a record type is shown with the layout assigned to that type.
-  const typeName = typeof rec.data?.recordType === 'string' ? rec.data.recordType : null;
-  const types = useRecordTypes(meta.data?.id, !!typeName);
-  const typeId = typeName ? types.data?.find((x) => x.apiName === typeName)?.id : undefined;
-  const layout = useResolvedLayout(meta.data?.id, typeId, !typeName || !types.isPending);
+  const layout = useRecordLayout(meta.data, rec.data);
   const save = useSaveLayout();
   const nb = useRecordNeighbours(object, id);
   const fav = useFavourites();
@@ -48,7 +45,6 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
 
   const objectMeta = { ...meta.data, fields: meta.data.fields as FieldMetadata[] };
   const label = recordLabel(meta.data, rec.data, id.slice(0, 8));
-  const Icon = getIcon(meta.data.icon ?? undefined);
   const ctx = { object, objectMeta, recordId: id, record: rec.data };
   const loaded = layout.data;
   const go = (to: string | null) => to && router.push(`/${tenant}/objects/${object}/${to}`);
@@ -73,26 +69,29 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
         )}
       </PageActions>
 
-      <header className="flex items-center gap-3">
-        {meta.data.icon ? <span className="grid size-10 place-items-center rounded bg-surface-active"><Icon size={20} aria-hidden /></span> : <Avatar name={label} size="lg" />}
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-semibold">{label}</h1>
-          <p className="text-sm text-fg-muted">{meta.data.labelSingular}</p>
-        </div>
-        <IconButton
-          label={isFav ? t('record.unfavourite') : t('record.favourite')}
-          aria-pressed={isFav}
-          variant="ghost"
-          icon={<Star size={16} className={isFav ? 'fill-current text-warning' : ''} />}
-          onClick={() => fav.toggle({ object, recordId: id, label })}
-        />
-        <RecordHeaderActions object={object} id={id} label={label} />
-        {loaded && !draft && (
-          <Button size="sm" variant="secondary" leftIcon={<LayoutPanelLeft size={14} />} onClick={() => startEditing(loaded, tabValue ?? undefined)}>
-            {t('layout.customise')}
-          </Button>
+      <RecordHeader
+        object={object}
+        objectMeta={objectMeta}
+        recordId={id}
+        record={rec.data}
+        actions={(
+          <div className="flex items-center gap-1">
+            <IconButton
+              label={isFav ? t('record.unfavourite') : t('record.favourite')}
+              aria-pressed={isFav}
+              variant="ghost"
+              icon={<Star size={16} className={isFav ? 'fill-current text-warning' : ''} />}
+              onClick={() => fav.toggle({ object, recordId: id, label })}
+            />
+            <RecordHeaderActions object={object} id={id} label={label} />
+            {loaded && !draft && (
+              <Button size="sm" variant="secondary" leftIcon={<LayoutPanelLeft size={14} />} onClick={() => startEditing(loaded, tabValue ?? undefined)}>
+                {t('layout.customise')}
+              </Button>
+            )}
+          </div>
         )}
-      </header>
+      />
       <RecordBlueprintBars object={object} id={id} fields={objectMeta.fields} onChanged={() => void rec.refetch()} />
 
       {draft && loaded ? (
@@ -102,14 +101,8 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
           onCancel={stopEditing}
           onSave={() => save.mutate(draft, { onSuccess: () => { stopEditing(); notify.success(t('layout.saved')); }, onError: (e) => notify.error(e) })}
         />
-      ) : loaded && loaded.tabs.length ? (
-        <Tabs
-          value={tabValue && loaded.tabs.some((x) => x.id === tabValue) ? tabValue : loaded.tabs[0]!.id}
-          onValueChange={setTabValue}
-          items={loaded.tabs.map((tab) => ({ value: tab.id, label: tab.title, content: <WidgetGrid tab={tab} ctx={ctx} /> }))}
-        />
       ) : (
-        <Banner tone="info">{t('layout.none')}</Banner>
+        <RecordTabs object={object} objectMeta={objectMeta} recordId={id} record={rec.data} layout={loaded} value={tabValue} onValueChange={setTabValue} />
       )}
     </div>
   );
