@@ -1,0 +1,39 @@
+{
+  "nav": "Tickets",
+  "title": "Tickets",
+  "new": "New ticket",
+  "empty": "No tickets here.",
+  "breached": "SLA breached",
+  "overdue": "overdue {time}",
+  "filters": { "open": "Open", "mine": "Mine", "unassigned": "Unassigned", "breached": "Breached", "solved": "Solved", "all": "All" },
+  "columns": { "subject": "Subject", "status": "Status", "priority": "Priority", "due": "Resolution due" },
+  "status": { "new": "New", "open": "Open", "pending": "Pending", "on_hold": "On hold", "solved": "Solved", "closed": "Closed" },
+  "priority": { "low": "Low", "normal": "Normal", "high": "High", "urgent": "Urgent" },
+  "create": {
+    "title": "New ticket", "subject": "Subject", "requesterEmail": "Customer email", "priority": "Priority", "description": "Description",
+    "submit": "Create ticket", "created": "Ticket created"
+  },
+  "workspace": {
+    "notFound": "Ticket not found.", "thread": "Conversation", "customer": "Customer", "agent": "Agent", "internal": "Internal note", "deliveryFailed": "Email not delivered",
+    "publicReply": "Public reply", "internalNote": "Internal note", "compose": "Write a reply", "send": "Send reply", "addNote": "Add note",
+    "slaTitle": "SLA", "slaNone": "No SLA applies to this ticket.", "overdue": "overdue {time}",
+    "sla": { "first_response": "First response", "next_response": "Next response", "resolution": "Resolution" },
+    "slaState": { "running": "Running", "paused": "Paused", "met": "Met", "breached": "Breached", "cancelled": "Cancelled" },
+    "macros": "Macros", "applyMacro": "Apply a macro", "noMacros": "No macros yet.", "macroApplied": "Macro applied",
+    "suggested": "Suggested articles", "noSuggested": "No matching articles.",
+    "merge": "Merge", "mergeHint": "Move this ticket's messages into another ticket and close this one.", "mergeInto": "Target ticket id", "mergeAction": "Merge into target", "merged": "Tickets merged"
+  },
+  "admin": {
+    "title": "Service settings",
+    "tabs": { "queues": "Queues", "sla": "SLA policies", "hours": "Business hours", "macros": "Macros" },
+    "remove": "Remove", "default": "Default", "disable": "Disable", "enable": "Enable",
+    "modes": { "manual": "Manual", "round_robin": "Round robin", "load_based": "Load based" },
+    "memberId": "Member id", "skills": "Skills (comma separated)", "addMember": "Add member", "queueName": "Queue name", "assignment": "Assignment", "addQueue": "Add queue",
+    "milestones": { "first_response": "First response", "next_response": "Next response", "resolution": "Resolution" },
+    "newPolicy": "New SLA policy", "policyName": "Policy name", "firstResponseMinutes": "First response (business minutes)", "resolutionMinutes": "Resolution (business minutes)",
+    "appliesToPriority": "Applies to", "anyPriority": "Any priority", "calendar": "Business hours", "defaultCalendar": "Default calendar", "addPolicy": "Add policy",
+    "days": { "mon": "Mon", "tue": "Tue", "wed": "Wed", "thu": "Thu", "fri": "Fri", "sat": "Sat", "sun": "Sun" }, "closed": "Closed",
+    "holidays": "Holidays {year}", "movableHint": "Eid and other moon-dependent holidays move each year: add them here once announced.", "holidayName": "Holiday name", "holidayDate": "Date", "addHoliday": "Add holiday",
+    "macroName": "Macro name", "setStatus": "Set status", "noChange": "No change", "replyTemplate": "Reply template", "mergeHint": "Merge fields: ticket.number, contact.firstName, agent.name (in double curly braces).", "addMacro": "Add macro"
+  }
+}

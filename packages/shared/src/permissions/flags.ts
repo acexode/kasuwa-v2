@@ -60,6 +60,9 @@ export const PermissionFlag = {
   PARTNERS_MANAGE: 'PARTNERS_MANAGE',
   COMMUNITY_MODERATE: 'COMMUNITY_MODERATE',
   CHATOPS_MANAGE: 'CHATOPS_MANAGE',
+  // W4-3 customer service
+  SERVICE_ADMIN: 'SERVICE_ADMIN',
+  KB_PUBLISH: 'KB_PUBLISH',
 } as const;
 
 export type PermissionFlagName = (typeof PermissionFlag)[keyof typeof PermissionFlag];

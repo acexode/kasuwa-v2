@@ -1,0 +1,29 @@
+{
+  "nav": "Surveys",
+  "title": "Customer surveys",
+  "name": "Name",
+  "kindLabel": "Type",
+  "channelLabel": "Send by",
+  "kind": { "csat": "CSAT", "nps": "NPS" },
+  "channel": { "email": "Email", "whatsapp": "WhatsApp", "sms": "SMS" },
+  "nps": "NPS",
+  "csat": "Satisfied",
+  "responses": "Responses",
+  "responseRate": "Response rate",
+  "average": "Average score",
+  "promoters": "Promoters",
+  "detractors": "Detractors",
+  "disable": "Pause",
+  "enable": "Resume",
+  "newSurvey": "New survey",
+  "create": "Create survey",
+  "public": {
+    "invalid": "This survey link is not valid.",
+    "already": "Thank you, you have already answered this survey.",
+    "expired": "This survey has expired.",
+    "npsScale": "0 means not at all likely, 10 means extremely likely.",
+    "csatScale": "1 means very unhappy, 5 means very happy.",
+    "comment": "Anything you would like to add? (optional)",
+    "submit": "Send my answer"
+  }
+}

@@ -36,3 +36,6 @@ import './chatops/register';
 import './community/register';
 import './partners/register';
 import './portal/register';
+import './knowledge/register';
+import './service/register';
+import './surveys/register';

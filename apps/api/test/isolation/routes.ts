@@ -55,6 +55,12 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'W4-6 GET victim wallboard', method: 'get', path: (fx) => `/wallboards/${fx.victim.wallboardId}` },
   { name: 'W4-6 snapshot of victim wallboard', method: 'get', path: (fx) => `/wallboards/${fx.victim.wallboardId}/snapshot` },
   { name: 'W4-6 DELETE victim wallboard', method: 'delete', path: (fx) => `/wallboards/${fx.victim.wallboardId}` },
+  // ---- W4-3: service desk (deeper victim-data cases live in test/w43/isolation.test.ts)
+  ...['/business-hours/calendars', '/business-hours/holiday-sets', '/sla-policies', '/escalation-rules', '/entitlements', '/macros', '/surveys', '/ticket-routing-rules', '/knowledge/categories',
+    '/records/ticket', '/records/ticketQueue', '/records/knowledgeArticle', '/records/surveyResponse'].map((p): IsolationCase => ({ name: `W4-3 list ${p}`, method: 'get', path: () => p, list: true })),
+  { name: 'W4-3 thread of unknown ticket', method: 'get', path: () => '/tickets/00000000-0000-4000-8000-000000000001/thread' },
+  { name: 'W4-3 reply to unknown ticket', method: 'post', path: () => '/tickets/00000000-0000-4000-8000-000000000001/reply', body: () => ({ body: 'x' }) },
+  { name: 'W4-3 survey results of unknown survey', method: 'get', path: () => '/surveys/00000000-0000-4000-8000-000000000001/results' },
   // ---- S6: email, calendar, campaigns (list routes must never leak victim ids; id routes must not resolve)
   ...['/connected-accounts', '/message-channels', '/email-drafts', '/email-templates', '/email-snippets', '/email-blocklist', '/sending-domains', '/campaigns', '/campaigns/lists', '/campaigns/topics',
     '/campaigns/suppressions', '/booking-pages', '/calendar/events', '/calendar/channels'].map((p): IsolationCase => ({ name: `S6 list ${p}`, method: 'get', path: () => p, list: true })),

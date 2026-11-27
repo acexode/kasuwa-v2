@@ -8,6 +8,7 @@ import { DocumentsModule } from './documents/documents.module';
 import { DashboardsModule } from './dashboards/dashboards.module';
 import { LeadsModule } from './leads/leads.module';
 import { ImportExportModule } from './import-export/import-export.module';
+import { ServiceDeskModule } from './service/service.module';
 import { McpModule } from './mcp/mcp.module';
 import { DataModelModule } from './metadata-advanced/data-model.module';
 import { SalesModule } from './sales/sales.module';
@@ -57,4 +58,5 @@ export const FEATURE_MODULES: Type<unknown>[] = [
   PartnersModule, // W4-8: partner programme and portal
   CommunityModule, // W4-8: community forums
   ChatOpsModule, // W4-8: Slack and Teams
+  ServiceDeskModule, // W4-3: tickets, SLAs, business hours, knowledge base, surveys
 ];

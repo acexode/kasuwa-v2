@@ -1,0 +1,39 @@
+{
+  "nav": "Tickets",
+  "title": "Tickets",
+  "new": "New ticket",
+  "empty": "No ticket dey here.",
+  "breached": "SLA don pass",
+  "overdue": "don late by {time}",
+  "filters": { "open": "Wey dey open", "mine": "Na my own", "unassigned": "No dey anybody hand", "breached": "Wey don late", "solved": "Wey don solve", "all": "All of dem" },
+  "columns": { "subject": "Wetin e be", "status": "Status", "priority": "How e important reach", "due": "Make we solve am before" },
+  "status": { "new": "New", "open": "Open", "pending": "We dey wait", "on_hold": "We hold am", "solved": "E don solve", "closed": "E don close" },
+  "priority": { "low": "Small", "normal": "Normal", "high": "High", "urgent": "Urgent sharp sharp" },
+  "create": {
+    "title": "New ticket", "subject": "Wetin e be", "requesterEmail": "Customer email", "priority": "How e important reach", "description": "Tell us wetin happen",
+    "submit": "Create ticket", "created": "Ticket don create"
+  },
+  "workspace": {
+    "notFound": "We no see this ticket.", "thread": "Wetin una don talk", "customer": "Customer", "agent": "Agent", "internal": "Note for inside", "deliveryFailed": "Email no reach",
+    "publicReply": "Reply customer", "internalNote": "Note for inside", "compose": "Write your reply", "send": "Send reply", "addNote": "Add note",
+    "slaTitle": "SLA", "slaNone": "No SLA dey for this ticket.", "overdue": "don late by {time}",
+    "sla": { "first_response": "First reply", "next_response": "Next reply", "resolution": "Make e solve" },
+    "slaState": { "running": "E dey run", "paused": "We pause am", "met": "We reach am", "breached": "E don pass", "cancelled": "We cancel am" },
+    "macros": "Macros", "applyMacro": "Use macro", "noMacros": "No macro dey yet.", "macroApplied": "Macro don work",
+    "suggested": "Articles wey fit help", "noSuggested": "No article match.",
+    "merge": "Join ticket", "mergeHint": "Carry all the messages for this ticket go another ticket, then close this one.", "mergeInto": "Id of the ticket wey you wan join am to", "mergeAction": "Join am", "merged": "Tickets don join"
+  },
+  "admin": {
+    "title": "Customer service settings",
+    "tabs": { "queues": "Queues", "sla": "SLA rules", "hours": "Work hours", "macros": "Macros" },
+    "remove": "Comot am", "default": "Default", "disable": "Off am", "enable": "On am",
+    "modes": { "manual": "By hand", "round_robin": "Turn by turn", "load_based": "By how much work dey" },
+    "memberId": "Member id", "skills": "Skills (put comma between dem)", "addMember": "Add member", "queueName": "Queue name", "assignment": "How to share work", "addQueue": "Add queue",
+    "milestones": { "first_response": "First reply", "next_response": "Next reply", "resolution": "Make e solve" },
+    "newPolicy": "New SLA rule", "policyName": "Name of the rule", "firstResponseMinutes": "First reply (work minutes)", "resolutionMinutes": "Solve am (work minutes)",
+    "appliesToPriority": "E dey work for", "anyPriority": "Any priority", "calendar": "Work hours", "defaultCalendar": "Default calendar", "addPolicy": "Add rule",
+    "days": { "mon": "Mon", "tue": "Tue", "wed": "Wed", "thu": "Thu", "fri": "Fri", "sat": "Sat", "sun": "Sun" }, "closed": "We no dey work",
+    "holidays": "Public holidays {year}", "movableHint": "Sallah and the other holidays wey dey follow moon dey change every year: add dem here as soon as dem announce.", "holidayName": "Name of the holiday", "holidayDate": "Date", "addHoliday": "Add holiday",
+    "macroName": "Name of the macro", "setStatus": "Change the status to", "noChange": "No change", "replyTemplate": "Reply wey dey ready", "mergeHint": "You fit use: ticket.number, contact.firstName, agent.name (inside double curly braces).", "addMacro": "Add macro"
+  }
+}

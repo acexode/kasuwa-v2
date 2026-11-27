@@ -38,6 +38,7 @@ const PROBES: Record<string, string> = {
   PartnersModule: '/partners/deals',
   CommunityModule: '/community/moderation-queue',
   ChatOpsModule: '/chatops/installs',
+  ServiceDeskModule: '/business-hours/calendars',
 };
 
 let app: NestExpressApplication;

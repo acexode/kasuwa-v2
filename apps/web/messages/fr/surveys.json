@@ -1,0 +1,29 @@
+{
+  "nav": "Enquêtes",
+  "title": "Enquêtes clients",
+  "name": "Nom",
+  "kindLabel": "Type",
+  "channelLabel": "Envoyer par",
+  "kind": { "csat": "CSAT", "nps": "NPS" },
+  "channel": { "email": "E-mail", "whatsapp": "WhatsApp", "sms": "SMS" },
+  "nps": "NPS",
+  "csat": "Satisfaits",
+  "responses": "Réponses",
+  "responseRate": "Taux de réponse",
+  "average": "Note moyenne",
+  "promoters": "Promoteurs",
+  "detractors": "Détracteurs",
+  "disable": "Suspendre",
+  "enable": "Reprendre",
+  "newSurvey": "Nouvelle enquête",
+  "create": "Créer l'enquête",
+  "public": {
+    "invalid": "Ce lien d'enquête n'est pas valide.",
+    "already": "Merci, vous avez déjà répondu à cette enquête.",
+    "expired": "Cette enquête a expiré.",
+    "npsScale": "0 signifie pas du tout probable, 10 signifie extrêmement probable.",
+    "csatScale": "1 signifie très mécontent, 5 signifie très content.",
+    "comment": "Souhaitez-vous ajouter quelque chose ? (facultatif)",
+    "submit": "Envoyer ma réponse"
+  }
+}
