@@ -1,0 +1,70 @@
+import { evaluateFilter, type MissingRequirement, type TransitionDef, type TransitionOption } from '../shared';
+
+export type GatingFacts = {
+  /** Merged record as it will look after the write (or as it is now, when listing transitions). */
+  record: Record<string, unknown>;
+  attachmentCount: number;
+  /** Checklist item ids ticked for this record and transition. */
+  checklistDone: Set<string>;
+  /** Approval process ids already approved for this record + transition. */
+  approvedProcessIds: Set<string>;
+  /** When the record entered its current stage; used for the SLA flag. */
+  enteredStageAt?: Date;
+  now: Date;
+};
+
+const isEmpty = (v: unknown): boolean =>
+  v == null || v === '' || (Array.isArray(v) && v.length === 0) ||
+  (typeof v === 'object' && !Array.isArray(v) && Object.values(v as object).every(isEmpty));
+
+export function missingRequirements(t: TransitionDef, f: GatingFacts): MissingRequirement[] {
+  const r = t.requirements;
+  const out: MissingRequirement[] = [];
+  for (const field of r.requiredFields) {
+    const v = field.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined), f.record);
+    if (isEmpty(v)) out.push({ kind: 'field', field });
+  }
+  if (r.requiredAttachments > f.attachmentCount) out.push({ kind: 'attachments', needed: r.requiredAttachments, have: f.attachmentCount });
+  for (const item of r.checklist) if (!f.checklistDone.has(item.id)) out.push({ kind: 'checklist', itemId: item.id, label: item.label });
+  if (r.approvalProcessId && !f.approvedProcessIds.has(r.approvalProcessId)) out.push({ kind: 'approval', approvalProcessId: r.approvalProcessId });
+  if (r.condition && !evaluateFilter(r.condition, f.record, f.now)) out.push({ kind: 'condition' });
+  return out;
+}
+
+/** Valid next transitions from the record's current stage, with whatever is still missing. */
+export function listTransitions(defs: TransitionDef[], object: string, field: string, current: string | null, facts: GatingFacts): (TransitionOption & { overdue: boolean })[] {
+  return defs
+    .filter((d) => d.object === object && d.field === field && (d.fromOption === null || d.fromOption === current) && d.toOption !== current)
+    .map((transition) => {
+      const missing = missingRequirements(transition, facts);
+      const max = transition.requirements.maxDurationHours;
+      const overdue = !!(max && facts.enteredStageAt && (facts.now.getTime() - facts.enteredStageAt.getTime()) / 3_600_000 > max);
+      return { transition, missing, allowed: missing.length === 0, overdue };
+    });
+}
+
+export type GateViolation = { field: string; message: string; missing?: MissingRequirement[] };
+
+/**
+ * Synchronous write check. Returns violations (HTTP 422) when `patch` moves a gated field without
+ * a defined, fully satisfied transition. Fields with no transition defs are not gated.
+ */
+export function checkGatedWrite(defs: TransitionDef[], object: string, before: Record<string, unknown> | null, patch: Record<string, unknown>, factsFor: (merged: Record<string, unknown>) => GatingFacts): GateViolation[] {
+  const violations: GateViolation[] = [];
+  const gatedFields = [...new Set(defs.filter((d) => d.object === object).map((d) => d.field))];
+  for (const field of gatedFields) {
+    if (!(field in patch)) continue;
+    const from = before ? ((before[field] as string | null | undefined) ?? null) : null;
+    const to = (patch[field] as string | null | undefined) ?? null;
+    if (from === to) continue;
+    if (!before) continue; // initial value on create is allowed; the first transition is entered later
+    const candidate = defs.find((d) => d.object === object && d.field === field && d.toOption === to && (d.fromOption === null || d.fromOption === from));
+    if (!candidate) {
+      violations.push({ field, message: `Transition ${from ?? '(none)'} -> ${to ?? '(none)'} is not allowed` });
+      continue;
+    }
+    const missing = missingRequirements(candidate, factsFor({ ...before, ...patch }));
+    if (missing.length) violations.push({ field, message: `Requirements not met for ${from} -> ${to}`, missing });
+  }
+  return violations;
+}
