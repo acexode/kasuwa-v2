@@ -171,10 +171,10 @@ describe('fiscal calendars and forecasting', () => {
         await tx.execute(sql`insert into role_assignment (tenant_id, role_id, target_type, target_id) values (${t.tenantId}, ${r}, 'member', ${m})`);
       }
     });
-    await create('opportunity', { name: 'Won A', stage: 'WON', amount: money(400_000), closeDate: closeIn, ownerId: rep.memberId });
+    await create('opportunity', { name: 'Won A', stage: 'WON', winLossReason: 'OTHER', amount: money(400_000), closeDate: closeIn, ownerId: rep.memberId });
     await create('opportunity', { name: 'Commit B', stage: 'NEGOTIATION', amount: money(300_000), closeDate: closeIn, ownerId: rep.memberId });
-    await create('opportunity', { name: 'Mgr deal', stage: 'WON', amount: money(100_000), closeDate: closeIn, ownerId: mgr.memberId });
-    await create('opportunity', { name: 'Lost', stage: 'LOST', amount: money(9_999_999), closeDate: closeIn, ownerId: rep.memberId });
+    await create('opportunity', { name: 'Mgr deal', stage: 'WON', winLossReason: 'OTHER', amount: money(100_000), closeDate: closeIn, ownerId: mgr.memberId });
+    await create('opportunity', { name: 'Lost', stage: 'LOST', winLossReason: 'OTHER', amount: money(9_999_999), closeDate: closeIn, ownerId: rep.memberId });
     await create('quota', { name: 'Rep quota', ownerType: 'USER', ownerId: rep.memberId, periodId: q4, amountMinor: 1_000_000 });
 
     const f = await A.get(`/forecast?periodId=${q4}`);

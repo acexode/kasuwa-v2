@@ -80,7 +80,7 @@ describe('dynamic segments', () => {
     const fwd = await A.post('/segments/preview', { object: 'person', rules: { related: [{ object: 'company', direction: 'forward', via: 'companyId', filter: { name: { contains: 'Acme' } } }] } });
     expect(fwd.body.data.count).toBe(2); // Ada and Chi work at Acme
 
-    const opp = await A.post('/records/opportunity', { name: 'Big deal', stage: 'WON', pointOfContactId: ceo1 });
+    const opp = await A.post('/records/opportunity', { name: 'Big deal', stage: 'WON', winLossReason: 'OTHER', pointOfContactId: ceo1 });
     expect(opp.status).toBe(201);
     const rev = await A.post('/segments/preview', { object: 'person', rules: { related: [{ object: 'opportunity', direction: 'reverse', via: 'pointOfContactId', filter: { stage: { eq: 'WON' } } }] } });
     expect(rev.body.data.count).toBe(1);

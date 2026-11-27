@@ -232,7 +232,7 @@ describe('attribution and campaign influence', () => {
     expect(s.last.campaign).toBe('newsletter');
     expect(s.count).toBe(3);
 
-    const opp = await A.post('/records/opportunity', { name: 'Attributed deal', stage: 'WON', pointOfContactId: p, amount: { amountMinor: '3000000', currencyCode: 'NGN' }, closeDate: new Date().toISOString().slice(0, 10) });
+    const opp = await A.post('/records/opportunity', { name: 'Attributed deal', stage: 'WON', winLossReason: 'OTHER', pointOfContactId: p, amount: { amountMinor: '3000000', currencyCode: 'NGN' }, closeDate: new Date().toISOString().slice(0, 10) });
     expect(opp.status, JSON.stringify(opp.body)).toBe(201);
     expect((await A.get(`/marketing/attribution/opportunity/${opp.body.data.id}`)).body.data.first.campaign).toBe('webinar');
 
