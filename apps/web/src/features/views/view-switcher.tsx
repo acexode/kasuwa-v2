@@ -1,9 +1,9 @@
 'use client';
 
-import { Calendar, ChevronDown, Kanban, List, Plus, Table2, Map as MapIcon } from 'lucide-react';
+import { Map as MapIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Button, Dialog, DropdownMenu, Field, IconButton, Input, Select } from '@kasuwa/ui';
+import { Button, Dialog, DropdownMenu, Field, IconButton, Input, Select, BoardIcon, CalendarIcon, ChevronDownIcon, ListIcon, PlusIcon, TableIcon } from '@kasuwa/ui';
 import type { FieldMetadata } from '@/lib/contracts';
 import { notify } from '@/shell/notify';
 import { useConfirm } from '@/shell/confirm';
@@ -11,7 +11,7 @@ import { useViewMutations } from './data';
 import type { ViewDto, ViewType } from './model';
 import { ViewSharingDialog } from '@/features/settings/sharing-picker';
 
-const ICONS = { TABLE: Table2, KANBAN: Kanban, CALENDAR: Calendar, LIST: List, MAP: MapIcon } as const;
+const ICONS = { TABLE: TableIcon, KANBAN: BoardIcon, CALENDAR: CalendarIcon, LIST: ListIcon, MAP: MapIcon } as const;
 
 export function defaultSettingsFor(type: ViewType, fields: FieldMetadata[]): Record<string, unknown> {
   if (type === 'KANBAN') {
@@ -91,7 +91,7 @@ export function ViewSwitcher({ object, objectId, views, currentId, fields, canSh
             </button>
             {active && (
               <DropdownMenu
-                trigger={<button type="button" className="px-1" aria-label={t('viewMenu', { name: v.name })}><ChevronDown size={14} /></button>}
+                trigger={<button type="button" className="px-1" aria-label={t('viewMenu', { name: v.name })}><ChevronDownIcon size={14} /></button>}
                 items={[
                   { label: t('rename'), disabled: !owns, onSelect: () => { setName(v.name); setRenaming(v); } },
                   { label: t('duplicate'), onSelect: async () => { try { const d = await m.duplicate.mutateAsync(v.id); onSelect(d.id); } catch (e) { notify.error(e); } } },
@@ -112,7 +112,7 @@ export function ViewSwitcher({ object, objectId, views, currentId, fields, canSh
           </div>
         );
       })}
-      <IconButton label={t('newView')} title={t('newView')} size="sm" variant="ghost" className="mb-1.5" icon={<Plus size={14} />} onClick={() => { setName(''); setCreating(true); }} />
+      <IconButton label={t('newView')} title={t('newView')} size="sm" variant="ghost" className="mb-1.5" icon={<PlusIcon size={14} />} onClick={() => { setName(''); setCreating(true); }} />
       <span className="sr-only"><CurIcon /></span>
 
       {sharing && (

@@ -1,10 +1,10 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { Download, GitMerge, Heart, PenLine, Play, RotateCcw, Trash2, UserCog, XCircle, type LucideIcon } from 'lucide-react';
+import { GitMerge, Heart, UserCog, XCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
-import type { MenuItem } from '@kasuwa/ui';
+import { DownloadIcon, EditIcon, PlayIcon, RotateCcwIcon, TrashIcon, type IconComponent, type MenuItem } from '@kasuwa/ui';
 import { useFavourites } from '@/features/navigation/use-favourites';
 import { useBulk } from '@/features/views/data';
 import { api, getTenant } from '@/lib/api';
@@ -21,7 +21,7 @@ const MergeDialog = dynamic(() => import('./dialogs').then((m) => m.MergeDialog)
 const WorkflowDialog = dynamic(() => import('./dialogs').then((m) => m.WorkflowDialog), { ssr: false });
 const AssignOwnerDialog = dynamic(() => import('./dialogs').then((m) => m.AssignOwnerDialog), { ssr: false });
 
-export type ActionDef = { id: ActionId; label: string; icon: LucideIcon; danger?: boolean; run: () => void | Promise<void> };
+export type ActionDef = { id: ActionId; label: string; icon: IconComponent; danger?: boolean; run: () => void | Promise<void> };
 
 export type RecordActionsOptions = {
   object: string;
@@ -100,15 +100,15 @@ export function useRecordActions(o: RecordActionsOptions): { actions: ActionDef[
     },
   };
 
-  const meta: Record<ActionId, { label: string; icon: LucideIcon; danger?: boolean }> = {
-    update: { label: t('update'), icon: PenLine },
+  const meta: Record<ActionId, { label: string; icon: IconComponent; danger?: boolean }> = {
+    update: { label: t('update'), icon: EditIcon },
     assignOwner: { label: t('assignOwner'), icon: UserCog },
     favourite: { label: t('addToFavourites'), icon: Heart },
     merge: { label: t('merge'), icon: GitMerge },
-    runWorkflow: { label: t('runWorkflow'), icon: Play },
-    export: { label: t('export'), icon: Download },
-    delete: { label: t('delete'), icon: Trash2, danger: true },
-    restore: { label: t('restore'), icon: RotateCcw },
+    runWorkflow: { label: t('runWorkflow'), icon: PlayIcon },
+    export: { label: t('export'), icon: DownloadIcon },
+    delete: { label: t('delete'), icon: TrashIcon, danger: true },
+    restore: { label: t('restore'), icon: RotateCcwIcon },
     destroy: { label: t('destroy'), icon: XCircle, danger: true },
   };
 

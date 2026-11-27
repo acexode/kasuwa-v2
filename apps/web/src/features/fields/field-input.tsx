@@ -1,9 +1,8 @@
 'use client';
 
-import { Plus, Star, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState, type ReactNode } from 'react';
-import { Checkbox, CurrencyInput, DatePicker, DateTimePicker, IconButton, Input, MultiSelect, Select, Textarea, type MoneyValue } from '@kasuwa/ui';
+import { Checkbox, CurrencyInput, DatePicker, DateTimePicker, IconButton, Input, MultiSelect, Select, Textarea, type MoneyValue, CloseIcon, PlusIcon, StarIcon } from '@kasuwa/ui';
 import type { FieldMetadata } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import {
@@ -113,7 +112,7 @@ function RatingEditor({ field, value, onCommit }: FieldInputProps) {
     <span className="inline-flex items-center gap-0.5" role="group" aria-label={field.label}>
       {Array.from({ length: max }, (_, i) => (
         <button key={i} type="button" aria-label={t('rateStars', { count: i + 1 })} aria-pressed={i < n} onClick={() => onCommit(i + 1 === n ? null : i + 1)} className="rounded p-0.5 hover:bg-surface-active">
-          <Star size={16} aria-hidden className={i < n ? 'fill-current text-ink' : 'text-ring-control'} />
+          <StarIcon size={16} aria-hidden className={i < n ? 'fill-current text-ink' : 'text-ring-control'} />
         </button>
       ))}
     </span>
@@ -147,11 +146,11 @@ function ListEditor({ field, value, onCommit, onCancel, autoFocus = true }: Fiel
             value={x}
             onChange={(e) => set(i, e.target.value)}
           />
-          {items.length > 1 && <IconButton size="sm" variant="ghost" label={t('removeEntry')} icon={<X size={12} />} onClick={() => setItems((s) => s.filter((_, j) => j !== i))} />}
+          {items.length > 1 && <IconButton size="sm" variant="ghost" label={t('removeEntry')} icon={<CloseIcon size={12} />} onClick={() => setItems((s) => s.filter((_, j) => j !== i))} />}
         </div>
       ))}
       <button type="button" className="inline-flex w-fit items-center gap-1 text-xs text-fg-muted hover:text-fg" onClick={() => setItems((s) => [...s, ''])}>
-        <Plus size={12} aria-hidden />{t('addEntry')}
+        <PlusIcon size={12} aria-hidden />{t('addEntry')}
       </button>
       {error && <span role="alert" className="text-xs text-danger">{error}</span>}
     </Group>

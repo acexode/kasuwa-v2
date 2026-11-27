@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { Trash2 } from 'lucide-react';
+import { TrashIcon } from '@kasuwa/ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import actions from '../../../messages/en/actions.json';
 import recordPage from '../../../messages/en/recordPage.json';
@@ -119,7 +119,7 @@ describe('SelectionBar', () => {
   it('shows the count and runs actions', async () => {
     const run = vi.fn();
     const onClear = vi.fn();
-    render(<SelectionBar count={3} actions={[{ id: 'delete', label: 'Delete', icon: Trash2, danger: true, run }]} onClear={onClear} selectAllCount={40} onSelectAll={vi.fn()} />);
+    render(<SelectionBar count={3} actions={[{ id: 'delete', label: 'Delete', icon: TrashIcon, danger: true, run }]} onClear={onClear} selectAllCount={40} onSelectAll={vi.fn()} />);
     expect(screen.getByRole('toolbar', { name: 'Actions for selected records' })).toHaveTextContent('3 selected');
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
     expect(run).toHaveBeenCalled();

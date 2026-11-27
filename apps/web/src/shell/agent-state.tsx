@@ -1,9 +1,9 @@
 'use client';
 
-import { ChevronDown, Coffee, LogOut, PhoneOff, Timer, UserCheck } from 'lucide-react';
+import { Coffee, Timer, UserCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode } from 'react';
-import { cn, Popover } from '@kasuwa/ui';
+import { cn, Popover, ChevronDownIcon, EndCallIcon, ExitIcon } from '@kasuwa/ui';
 import { setAgentState, useAgentState, type AgentState } from '@/navigation/shell-prefs';
 import { useCurrentProgramme } from './programme-switcher';
 
@@ -82,7 +82,7 @@ export function AgentStateMenu({ tenant, compact = false }: { tenant: string; co
           <span aria-hidden className={cn('size-[7px] rounded-full', c.dot, rec.state === 'available' && 'shadow-[0_0_0_3px_color-mix(in_oklab,var(--k-status-available)_20%,transparent)]')} />
           {!compact && <span>{label}</span>}
           {!compact && <span className="font-mono text-sm font-medium tabular-nums">{elapsed}</span>}
-          <ChevronDown size={14} aria-hidden />
+          <ChevronDownIcon size={14} aria-hidden />
         </button>
       }
     >
@@ -105,8 +105,8 @@ export function AgentStateMenu({ tenant, compact = false }: { tenant: string; co
             {option('wrap', <Timer size={14} />, t('state.wrap'), t('hint.wrap'), () => set('wrap'))}
             {option('break', <Coffee size={14} />, `${t('state.break')}…`, t('hint.break'), () => setPicking(true))}
             <div className="my-1 border-t border-divider" />
-            {option('offline', <LogOut size={14} />, t('signOutQueues'), t('hint.offline'), () => set('offline'))}
-            <p className="flex items-start gap-1.5 px-2.5 pt-1.5 pb-1 text-xs text-slate"><PhoneOff size={12} className="mt-px shrink-0" aria-hidden />{t('localNote')}</p>
+            {option('offline', <ExitIcon size={14} />, t('signOutQueues'), t('hint.offline'), () => set('offline'))}
+            <p className="flex items-start gap-1.5 px-2.5 pt-1.5 pb-1 text-xs text-slate"><EndCallIcon size={12} className="mt-px shrink-0" aria-hidden />{t('localNote')}</p>
           </>
         )}
       </div>

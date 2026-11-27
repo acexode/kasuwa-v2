@@ -1,9 +1,9 @@
 'use client';
 
-import { Columns3, Download, Group, Heart, Link2, MoreHorizontal, Rows3, Trash2, Undo2, Upload } from 'lucide-react';
+import { Group, Heart, Rows3, Undo2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { Dialog, DropdownMenu, IconButton, type MenuItem } from '@kasuwa/ui';
+import { Dialog, DropdownMenu, IconButton, type MenuItem, DownloadIcon, LinkIcon, MoreIcon, TableIcon, TrashIcon, UploadIcon } from '@kasuwa/ui';
 import { useCreateNavItem, useDeleteNavItem, useNavigationTree } from '@/features/navigation/use-navigation';
 import type { ViewDto } from '@/features/views/model';
 import { FieldsList } from '@/features/views/toolbar';
@@ -44,13 +44,13 @@ export function buildOptionsItems(o: {
 }): MenuItem[] {
   const { t, on } = o;
   const items: MenuItem[] = [];
-  if (o.can.import) items.push({ label: t('import'), icon: <Upload size={14} aria-hidden />, onSelect: on.import });
-  if (o.can.export) items.push({ label: o.selected ? t('exportSelection', { count: o.selected }) : t('exportView'), icon: <Download size={14} aria-hidden />, onSelect: on.export });
+  if (o.can.import) items.push({ label: t('import'), icon: <UploadIcon size={14} aria-hidden />, onSelect: on.import });
+  if (o.can.export) items.push({ label: o.selected ? t('exportSelection', { count: o.selected }) : t('exportView'), icon: <DownloadIcon size={14} aria-hidden />, onSelect: on.export });
   items.push({ type: 'separator' });
-  items.push({ label: o.trash ? t('hideDeleted') : t('seeDeleted'), icon: o.trash ? <Undo2 size={14} aria-hidden /> : <Trash2 size={14} aria-hidden />, onSelect: on.trash });
+  items.push({ label: o.trash ? t('hideDeleted') : t('seeDeleted'), icon: o.trash ? <Undo2 size={14} aria-hidden /> : <TrashIcon size={14} aria-hidden />, onSelect: on.trash });
   if (!o.trash) {
     items.push({ type: 'separator' }, { type: 'label', label: t('viewOptions') });
-    if (o.type === 'TABLE') items.push({ label: t('editFields'), icon: <Columns3 size={14} aria-hidden />, onSelect: on.fields });
+    if (o.type === 'TABLE') items.push({ label: t('editFields'), icon: <TableIcon size={14} aria-hidden />, onSelect: on.fields });
     if (o.type === 'TABLE' || o.type === 'LIST') {
       items.push({
         label: t('groupBy'),
@@ -63,7 +63,7 @@ export function buildOptionsItems(o: {
     }
     if (o.type === 'TABLE') items.push({ label: o.compact ? t('compactOn') : t('compactOff'), icon: <Rows3 size={14} aria-hidden />, onSelect: on.compact });
     items.push({ type: 'separator' });
-    items.push({ label: t('copyLink'), icon: <Link2 size={14} aria-hidden />, onSelect: on.copy });
+    items.push({ label: t('copyLink'), icon: <LinkIcon size={14} aria-hidden />, onSelect: on.copy });
     items.push({ label: o.isFavourite ? t('removeViewFavourite') : t('addViewFavourite'), icon: <Heart size={14} aria-hidden />, onSelect: on.favourite });
   }
   return items;
@@ -113,7 +113,7 @@ export function ObjectOptionsMenu(p: OptionsMenuProps) {
 
   return (
     <>
-      <DropdownMenu align="end" items={items} trigger={<IconButton label={t('options')} size="sm" variant="ghost" icon={<MoreHorizontal size={16} />} />} />
+      <DropdownMenu align="end" items={items} trigger={<IconButton label={t('options')} size="sm" variant="ghost" icon={<MoreIcon size={16} />} />} />
       <Dialog open={fieldsOpen} onOpenChange={setFieldsOpen} title={t('editFields')} description={t('editFieldsHint')}>
         <FieldsList fields={p.fields} state={p.state} setState={p.setState} />
       </Dialog>

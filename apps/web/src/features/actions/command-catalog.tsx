@@ -1,7 +1,8 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, Download, FolderOpen, History, LayoutList, Moon, Play, Plus, Settings as SettingsIcon, Trash2, Undo2, Upload } from 'lucide-react';
+import { FolderOpen, LayoutList, Moon, Undo2 } from 'lucide-react';
+import { BarChartIcon, CallHistoryIcon, DownloadIcon, PlayIcon, PlusIcon, SettingsIcon, TrashIcon, UploadIcon } from '@kasuwa/ui';
 import { useTranslations } from 'next-intl';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
@@ -54,7 +55,7 @@ export function buildCatalog(i: CatalogInput): Command[] {
       id: `actions.create.${o.apiName}`,
       label: t('createObject', { object: o.labelSingular }),
       keywords: ['new', 'add', o.labelPlural],
-      icon: Plus,
+      icon: PlusIcon,
       scope: 'global',
       group: createGroup,
       run: ({ close }) => {
@@ -67,16 +68,16 @@ export function buildCatalog(i: CatalogInput): Command[] {
   const cur = i.route.object ? i.objects.find((o) => o.apiName === i.route.object) : undefined;
   if (cur && !i.route.id) {
     const ctxGroup = t('groupObject', { object: cur.labelPlural });
-    if (i.has('IMPORT_CSV') && i.can(cur.apiName, 'create')) out.push({ id: 'actions.ctx.import', label: t('importInto', { object: cur.labelPlural }), icon: Upload, keywords: ['csv', 'upload'], scope: 'global', group: ctxGroup, run: go(`objects/${cur.apiName}/import`) });
-    if (i.has('EXPORT_CSV')) out.push({ id: 'actions.ctx.export', label: t('exportFrom', { object: cur.labelPlural }), icon: Download, keywords: ['csv', 'download'], scope: 'global', group: ctxGroup, run: go(`objects/${cur.apiName}?export=1`) });
+    if (i.has('IMPORT_CSV') && i.can(cur.apiName, 'create')) out.push({ id: 'actions.ctx.import', label: t('importInto', { object: cur.labelPlural }), icon: UploadIcon, keywords: ['csv', 'upload'], scope: 'global', group: ctxGroup, run: go(`objects/${cur.apiName}/import`) });
+    if (i.has('EXPORT_CSV')) out.push({ id: 'actions.ctx.export', label: t('exportFrom', { object: cur.labelPlural }), icon: DownloadIcon, keywords: ['csv', 'download'], scope: 'global', group: ctxGroup, run: go(`objects/${cur.apiName}?export=1`) });
     out.push(
       i.trashView
         ? { id: 'actions.ctx.hideDeleted', label: t('hideDeleted'), icon: Undo2, scope: 'global', group: ctxGroup, run: go(`objects/${cur.apiName}`) }
-        : { id: 'actions.ctx.seeDeleted', label: t('seeDeleted'), icon: Trash2, keywords: ['trash', 'restore', 'bin'], scope: 'global', group: ctxGroup, run: go(`objects/${cur.apiName}?deleted=1`) },
+        : { id: 'actions.ctx.seeDeleted', label: t('seeDeleted'), icon: TrashIcon, keywords: ['trash', 'restore', 'bin'], scope: 'global', group: ctxGroup, run: go(`objects/${cur.apiName}?deleted=1`) },
     );
   }
 
-  for (const d of i.dashboards) out.push({ id: `actions.nav.dashboard.${d.id}`, label: t('goToDashboard', { name: d.name }), icon: BarChart3, keywords: ['dashboard'], scope: 'global', group: navGroup, run: go(`dashboards/${d.id}`) });
+  for (const d of i.dashboards) out.push({ id: `actions.nav.dashboard.${d.id}`, label: t('goToDashboard', { name: d.name }), icon: BarChartIcon, keywords: ['dashboard'], scope: 'global', group: navGroup, run: go(`dashboards/${d.id}`) });
   for (const v of i.views) out.push({ id: `actions.nav.view.${v.id}`, label: t('goToView', { object: v.object, name: v.name }), icon: LayoutList, keywords: ['view'], scope: 'global', group: navGroup, run: go(`objects/${v.object}?view=${v.id}`) });
 
   for (const s of i.settingsPages) {
@@ -89,7 +90,7 @@ export function buildCatalog(i: CatalogInput): Command[] {
       id: `actions.recent.${r.object}.${r.id}`,
       label: r.label,
       keywords: [r.objectLabel ?? r.object, 'recent'],
-      icon: History,
+      icon: CallHistoryIcon,
       scope: 'global',
       group: t('groupRecent'),
       run: ({ close, tenant, push }) => {
@@ -116,7 +117,7 @@ export function buildCatalog(i: CatalogInput): Command[] {
     out.push({
       id: 'actions.runWorkflow',
       label: t('runWorkflow'),
-      icon: Play,
+      icon: PlayIcon,
       keywords: ['automation', 'trigger', 'manual'],
       scope: 'global',
       group: t('groupAutomation'),

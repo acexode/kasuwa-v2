@@ -1,9 +1,8 @@
 'use client';
 
-import { Bot, Calendar, Code2, Cog, Mail, Upload, User, Workflow, type LucideIcon } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { Avatar, cn, getIcon } from '@kasuwa/ui';
+import { Avatar, cn, getIcon, ApiIcon, CalendarIcon, ChatbotsIcon, EmailIcon, IconComponent, PersonIcon, SettingsIcon, UploadIcon, WorkflowsIcon } from '@kasuwa/ui';
 import { getTenant } from '@/lib/api';
 import { openSidePanel } from '@/shell/registry/side-panels';
 import type { RefTarget } from './targets';
@@ -85,14 +84,14 @@ export function RefChip({ target, id }: { target: RefTarget; id: string }) {
   }
 }
 
-const SOURCE_ICON: Record<string, LucideIcon> = { MANUAL: User, API: Code2, IMPORT: Upload, WORKFLOW: Workflow, AGENT: Bot, SYSTEM: Cog, EMAIL: Mail, CALENDAR: Calendar };
+const SOURCE_ICON: Record<string, IconComponent> = { MANUAL: PersonIcon, API: ApiIcon, IMPORT: UploadIcon, WORKFLOW: WorkflowsIcon, AGENT: ChatbotsIcon, SYSTEM: SettingsIcon, EMAIL: EmailIcon, CALENDAR: CalendarIcon };
 
 export type ActorLike = { source?: string; id?: string | null; name?: string };
 
 /** Who did it: an avatar for people, a source icon for machines. Never raw JSON. */
 export function ActorChip({ actor, sourceLabel }: { actor: ActorLike; sourceLabel?: (source: string) => string }) {
   const source = actor.source ?? 'SYSTEM';
-  const Icon = SOURCE_ICON[source] ?? Cog;
+  const Icon = SOURCE_ICON[source] ?? SettingsIcon;
   const name = actor.name?.trim() || sourceLabel?.(source) || source;
   const person = source === 'MANUAL' && !!actor.name;
   return (

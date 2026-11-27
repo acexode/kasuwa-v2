@@ -1,11 +1,11 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeftRight, Coffee, Globe, Inbox, Keyboard, LogOut, Moon, Rows3, UserCheck, Timer } from 'lucide-react';
+import { Coffee, Keyboard, Moon, Rows3, UserCheck, Timer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Skeleton } from '@kasuwa/ui';
+import { Skeleton, ExitIcon, MyWorkIcon, TransferIcon, WebchatIcon } from '@kasuwa/ui';
 import { api, setTenant } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import type { ListResponse, ObjectMetadata } from '@/lib/contracts';
@@ -38,8 +38,8 @@ let defaultsRegistered = false;
 function registerDefaults() {
   if (defaultsRegistered) return;
   defaultsRegistered = true;
-  registerNavItem({ id: 'home', labelKey: 'nav.home', icon: 'home', href: (t) => `/${t}`, section: 'main', order: 0, match: 'exact', mobile: true });
-  registerNavItem({ id: 'my-work', labelKey: 'nav.myWork', icon: Inbox, href: (t) => `/${t}/tasks`, section: 'main', order: 10, mobile: true });
+  registerNavItem({ id: 'home', labelKey: 'nav.home', icon: 'today', href: (t) => `/${t}`, section: 'main', order: 0, match: 'exact', mobile: true });
+  registerNavItem({ id: 'my-work', labelKey: 'nav.myWork', icon: MyWorkIcon, href: (t) => `/${t}/tasks`, section: 'main', order: 10, mobile: true });
   registerNavItem({ id: 'settings', labelKey: 'nav.settings', icon: 'settings', href: (t) => `/${t}/settings`, section: 'workspace', order: 100 });
 }
 
@@ -47,7 +47,7 @@ function registerDefaults() {
 const FALLBACK_OBJECTS: Pick<ObjectMetadata, 'apiName' | 'labelPlural' | 'icon'>[] = [
   { apiName: 'person', labelPlural: 'People', icon: 'users' },
   { apiName: 'company', labelPlural: 'Companies', icon: 'building' },
-  { apiName: 'opportunity', labelPlural: 'Opportunities', icon: 'handshake' },
+  { apiName: 'opportunity', labelPlural: 'Opportunities', icon: 'opportunities' },
   { apiName: 'task', labelPlural: 'Tasks', icon: 'check-square' },
   { apiName: 'note', labelPlural: 'Notes', icon: 'note' },
 ];
@@ -98,14 +98,14 @@ function useShellCommands(tenant: string) {
       { id: 'shell.theme.light', label: t('themeLight'), group: t('groupGeneral'), scope: 'global', keywords: ['theme', 'appearance'], run: () => setTheme('light') },
       { id: 'shell.theme.dark', label: t('themeDark'), group: t('groupGeneral'), scope: 'global', icon: Moon, keywords: ['theme', 'appearance'], run: () => setTheme('dark') },
       { id: 'shell.theme.system', label: t('themeSystem'), group: t('groupGeneral'), scope: 'global', keywords: ['theme', 'appearance'], run: () => setTheme('system') },
-      { id: 'shell.programme', label: t('switchProgramme'), group: t('groupPreferences'), scope: 'global', icon: ArrowLeftRight, shortcut: 'mod+o', keywords: ['workspace', 'room'], run: ({ close }) => { close(); openProgrammeSwitcher(); } },
+      { id: 'shell.programme', label: t('switchProgramme'), group: t('groupPreferences'), scope: 'global', icon: TransferIcon, shortcut: 'mod+o', keywords: ['workspace', 'room'], run: ({ close }) => { close(); openProgrammeSwitcher(); } },
       ...(['compact', 'default', 'comfortable'] as Density[]).map<Command>((d) => ({ id: `shell.density.${d}`, label: t('density', { name: t(`densities.${d}`) }), group: t('groupPreferences'), scope: 'global', icon: Rows3, keywords: ['density', 'rows', 'spacing'], run: () => void save({ density: d }) })),
-      ...LOCALES.filter((l) => l !== locale).map<Command>((l) => ({ id: `shell.locale.${l}`, label: t('language', { name: LOCALE_NAMES[l] }), group: t('groupPreferences'), scope: 'global', icon: Globe, keywords: ['language', 'locale'], run: () => void setLocale(l) })),
+      ...LOCALES.filter((l) => l !== locale).map<Command>((l) => ({ id: `shell.locale.${l}`, label: t('language', { name: LOCALE_NAMES[l] }), group: t('groupPreferences'), scope: 'global', icon: WebchatIcon, keywords: ['language', 'locale'], run: () => void setLocale(l) })),
       { id: 'agent.available', label: t('stateAvailable'), group: t('groupAgent'), scope: 'global', icon: UserCheck, keywords: ['agent', 'status', 'ready'], run: () => setAgentState(tenant, 'available') },
       { id: 'agent.wrap', label: t('stateWrap'), group: t('groupAgent'), scope: 'global', icon: Timer, keywords: ['agent', 'status', 'after call'], run: () => setAgentState(tenant, 'wrap') },
       { id: 'agent.break', label: t('stateBreak'), group: t('groupAgent'), scope: 'global', icon: Coffee, keywords: ['agent', 'status', 'lunch', 'prayer'], run: () => ({ id: 'agent.break', title: t('stateBreakTitle'), commands: BREAK_REASONS.map<Command>((r) => ({ id: `agent.break.${r}`, label: t(`reason.${r}`), scope: 'global', icon: Coffee, run: ({ close }) => { setAgentState(tenant, 'break', r); close(); } })) }) },
       { id: 'shell.shortcuts', label: t('shortcuts'), group: t('groupGeneral'), scope: 'global', icon: Keyboard, keywords: ['help', 'keys'], run: () => setHelpOpen(true) },
-      { id: 'shell.signout', label: t('signOut'), group: t('groupGeneral'), scope: 'global', icon: LogOut, run: () => void signOut() },
+      { id: 'shell.signout', label: t('signOut'), group: t('groupGeneral'), scope: 'global', icon: ExitIcon, run: () => void signOut() },
     ];
   }, [nav, t, tn, tenant, setTheme, signOut, save, setLocale, locale]);
   useCommands(list);

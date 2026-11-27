@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import type { LucideIcon } from 'lucide-react';
+import { IconComponent } from '@kasuwa/ui';
 import { createStore } from './store';
 
 /**
@@ -29,7 +29,7 @@ export type Command = {
   label: string;
   /** Extra fuzzy-search terms. */
   keywords?: string[];
-  icon?: LucideIcon;
+  icon?: IconComponent;
   scope: CommandScope;
   /** e.g. 'mod+shift+p' or a sequence 'g p'. Also registered as a global shortcut. */
   shortcut?: string;
@@ -97,7 +97,7 @@ export type SearchResult = {
   id: string;
   label: string;
   description?: string;
-  icon?: LucideIcon;
+  icon?: IconComponent;
   /** Either navigate... */
   href?: string;
   /** ...or run something. */

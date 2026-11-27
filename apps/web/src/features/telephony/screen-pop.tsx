@@ -1,9 +1,8 @@
 'use client';
 
-import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Card, IconButton } from '@kasuwa/ui';
+import { Card, IconButton, CloseIcon } from '@kasuwa/ui';
 import { ScriptRunner } from '@/features/scripting/script-runner';
 import { getAccessToken, getTenant } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
@@ -38,7 +37,7 @@ export function ScreenPopCard({ pop, onClose }: { pop: ScreenPop; onClose: () =>
           <h2 className="truncate text-md font-semibold">{pop.contact?.name || t('unknownCaller')}</h2>
           {pop.contact && <div className="text-sm text-fg-muted">{[pop.contact.jobTitle, pop.contact.companyName].filter(Boolean).join(' · ')}</div>}
         </div>
-        <IconButton label={t('dismiss')} icon={<X size={16} />} onClick={onClose} />
+        <IconButton label={t('dismiss')} icon={<CloseIcon size={16} />} onClick={onClose} />
       </div>
       {pop.recentInteractions.length > 0 && (
         <section><h3 className="mb-1 text-sm font-medium">{t('recent')}</h3>

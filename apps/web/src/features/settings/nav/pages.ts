@@ -1,8 +1,5 @@
-import {
-  AtSign, Bell, BookOpen, Bot, Building2, CalendarDays, ChartNoAxesColumn, CheckCheck, Code2, Database, FileLock2, FlaskConical, GitBranch, Globe, Handshake,
-  KeyRound, Layers, Link2, LockKeyhole, Mail, MessageSquare, MessagesSquare, Palette, Phone, Puzzle, ScrollText, Shield, ShieldCheck, Shuffle, SlidersHorizontal,
-  Split, Star, UserRound, Users, UsersRound, Waypoints, Workflow,
-} from 'lucide-react';
+import { AtSign, Database, FileLock2, Handshake, KeyRound, Layers, MessagesSquare, Palette, Puzzle, ScrollText, Shield, Shuffle, Split, Waypoints } from 'lucide-react';
+import { AbTestsIcon, AccountsIcon, AdminIcon, ApiIcon, AutomationIcon, BarChartIcon, CalendarIcon, CallIcon, ChatbotsIcon, ContactsIcon, EmailIcon, KnowledgeBaseIcon, LinkIcon, LockIcon, NotificationsIcon, PeopleIcon, PersonIcon, ReadIcon, ShieldCheckIcon, SmsIcon, StarIcon, WebchatIcon, WorkflowsIcon } from '@kasuwa/ui';
 import { registerSettingsPage, type SettingsGroup, type SettingsPage } from './registry';
 
 /**
@@ -12,42 +9,42 @@ import { registerSettingsPage, type SettingsGroup, type SettingsPage } from './r
 type Row = [group: SettingsGroup, id: string, path: string, icon: SettingsPage['icon'], flag?: string, match?: 'exact' | 'prefix'];
 
 const ROWS: Row[] = [
-  ['user', 'profile', 'profile', UserRound],
+  ['user', 'profile', 'profile', PersonIcon],
   ['user', 'experience', 'experience', Palette],
-  ['user', 'notifications', 'notifications', Bell],
+  ['user', 'notifications', 'notifications', NotificationsIcon],
   ['user', 'accounts', 'accounts', AtSign, undefined],
-  ['user', 'preferences', 'preferences', SlidersHorizontal],
+  ['user', 'preferences', 'preferences', AdminIcon],
 
-  ['workspace', 'workspace', 'workspace', Building2, 'WORKSPACE'],
-  ['workspace', 'members', 'members', Users, 'WORKSPACE_MEMBERS'],
-  ['workspace', 'teams', 'teams', UsersRound],
+  ['workspace', 'workspace', 'workspace', AccountsIcon, 'WORKSPACE'],
+  ['workspace', 'members', 'members', ContactsIcon, 'WORKSPACE_MEMBERS'],
+  ['workspace', 'teams', 'teams', PeopleIcon],
   ['workspace', 'roles', 'roles', Shield, 'ROLES'],
-  ['workspace', 'security', 'security', LockKeyhole, 'SECURITY'],
+  ['workspace', 'security', 'security', LockIcon, 'SECURITY'],
   ['workspace', 'data-model', 'data-model', Database, 'DATA_MODEL'],
   ['workspace', 'navigation', 'navigation', Layers, 'LAYOUTS'],
-  ['workspace', 'ai', 'ai', Bot, 'AI_SETTINGS'],
+  ['workspace', 'ai', 'ai', ChatbotsIcon, 'AI_SETTINGS'],
   ['workspace', 'apps', 'apps', Puzzle, 'APPLICATIONS'],
   ['workspace', 'api-keys', 'api-keys', KeyRound, 'API_KEYS_AND_WEBHOOKS'],
-  ['workspace', 'webhooks', 'developers/webhooks', Link2, 'API_KEYS_AND_WEBHOOKS'],
-  ['workspace', 'functions', 'developers/functions', Code2, 'API_KEYS_AND_WEBHOOKS'],
-  ['workspace', 'usage', 'usage', ChartNoAxesColumn],
+  ['workspace', 'webhooks', 'developers/webhooks', LinkIcon, 'API_KEYS_AND_WEBHOOKS'],
+  ['workspace', 'functions', 'developers/functions', ApiIcon, 'API_KEYS_AND_WEBHOOKS'],
+  ['workspace', 'usage', 'usage', BarChartIcon],
   ['workspace', 'audit', 'audit', ScrollText, 'SECURITY'],
-  ['workspace', 'approvals', 'approvals', CheckCheck],
-  ['workspace', 'pipelines', 'pipelines', GitBranch],
+  ['workspace', 'approvals', 'approvals', ReadIcon],
+  ['workspace', 'pipelines', 'pipelines', AutomationIcon],
   ['workspace', 'lead-assignment', 'lead-assignment', Shuffle],
   ['workspace', 'dispositions', 'dispositions', Split],
-  ['workspace', 'blueprint', 'blueprint', Workflow],
-  ['workspace', 'booking-pages', 'booking-pages', CalendarDays],
+  ['workspace', 'blueprint', 'blueprint', WorkflowsIcon],
+  ['workspace', 'booking-pages', 'booking-pages', CalendarIcon],
   ['workspace', 'channels', 'channels', Waypoints],
   ['workspace', 'routing', 'routing', Shuffle],
-  ['workspace', 'sending-domains', 'sending-domains', Mail, 'WORKSPACE'],
-  ['workspace', 'telephony', 'telephony', Phone],
-  ['workspace', 'scripts', 'scripts', BookOpen],
-  ['workspace', 'portals', 'portals', Globe],
+  ['workspace', 'sending-domains', 'sending-domains', EmailIcon, 'WORKSPACE'],
+  ['workspace', 'telephony', 'telephony', CallIcon],
+  ['workspace', 'scripts', 'scripts', KnowledgeBaseIcon],
+  ['workspace', 'portals', 'portals', WebchatIcon],
   ['workspace', 'partners', 'partners', Handshake],
-  ['workspace', 'chat', 'chat', MessageSquare],
-  ['workspace', 'sandboxes', 'sandboxes', FlaskConical],
-  ['workspace', 'compliance', 'compliance', ShieldCheck],
+  ['workspace', 'chat', 'chat', SmsIcon],
+  ['workspace', 'sandboxes', 'sandboxes', AbTestsIcon],
+  ['workspace', 'compliance', 'compliance', ShieldCheckIcon],
   ['workspace', 'privacy', 'privacy', FileLock2],
 
   ['other', 'community', 'community', MessagesSquare],
@@ -55,7 +52,7 @@ const ROWS: Row[] = [
 
 ROWS.forEach(([group, id, path, icon, flag, match], i) =>
   registerSettingsPage({
-    group, id, labelKey: `settingsNav.pages.${id}`, icon: icon ?? Star, flag, match,
+    group, id, labelKey: `settingsNav.pages.${id}`, icon: icon ?? StarIcon, flag, match,
     href: (t) => `/${t}/settings/${path}`,
     order: (group === 'user' ? 10 : group === 'workspace' ? 100 : 500) + i,
   }),

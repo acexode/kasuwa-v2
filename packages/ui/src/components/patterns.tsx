@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, ChevronLeft, ChevronRight, WifiOff } from 'lucide-react';
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, OfflineIcon } from '../icons';
 import { type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { Button, focusRing, type ButtonProps } from './actions';
@@ -86,7 +86,7 @@ export function Pagination({ page, pageCount, onPageChange, labels }: { page: nu
   return (
     <nav aria-label={l.nav} className="inline-flex items-center gap-1">
       <Button variant="ghost" size="sm" aria-label={l.prev} disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
-        <ChevronLeft size={14} aria-hidden />
+        <ChevronLeftIcon size={14} aria-hidden />
       </Button>
       {pages.map((n, i) => (
         <span key={n} className="inline-flex items-center gap-1">
@@ -102,7 +102,7 @@ export function Pagination({ page, pageCount, onPageChange, labels }: { page: nu
         </span>
       ))}
       <Button variant="ghost" size="sm" aria-label={l.next} disabled={page >= pageCount} onClick={() => onPageChange(page + 1)}>
-        <ChevronRight size={14} aria-hidden />
+        <ChevronRightIcon size={14} aria-hidden />
       </Button>
     </nav>
   );
@@ -127,7 +127,7 @@ export function Stepper({ steps, current, label = 'Progress' }: { steps: string[
 export function SplitButton({ children, menu, menuLabel = 'More options', ...rest }: Omit<ButtonProps, 'variant'> & { menu?: (trigger: ReactNode) => ReactNode; menuLabel?: string }) {
   const caret = (
     <Button variant="primary" aria-label={menuLabel} className="rounded-l-none border-l border-fg-on-primary/25 !px-2">
-      <ChevronDown size={14} aria-hidden />
+      <ChevronDownIcon size={14} aria-hidden />
     </Button>
   );
   return (
@@ -142,7 +142,7 @@ export function SplitButton({ children, menu, menuLabel = 'More options', ...res
 export function OfflineBar({ children }: { children: ReactNode }) {
   return (
     <div role="status" aria-live="polite" className="flex items-center gap-2 bg-rail px-4 py-2 text-base font-medium text-rail-text-strong">
-      <WifiOff size={14} aria-hidden />
+      <OfflineIcon size={14} aria-hidden />
       {children}
     </div>
   );

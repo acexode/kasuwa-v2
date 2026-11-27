@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { LucideIcon } from 'lucide-react';
+import { IconComponent } from '@kasuwa/ui';
 import { createStore } from '@/shell/registry/store';
 import { getNavState, useNavState, type NavItem } from '@/shell/registry/nav';
 
@@ -21,7 +21,7 @@ export type SettingsPage = {
   id: string;
   label?: string;
   labelKey?: string;
-  icon?: string | LucideIcon;
+  icon?: string | IconComponent;
   href: (tenant: string) => string;
   /** Lower first within the group. */
   order?: number;

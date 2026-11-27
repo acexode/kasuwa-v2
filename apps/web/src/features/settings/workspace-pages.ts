@@ -1,13 +1,14 @@
-import { Database, FlaskConical, Globe, Layers, Mail, ShieldCheck } from 'lucide-react';
+import { Database, Layers } from 'lucide-react';
+import { AbTestsIcon, EmailIcon, ShieldCheckIcon, WebchatIcon } from '@kasuwa/ui';
 import { registerSettingsPage } from './nav/registry';
 
 /** Workspace pages added by W5-D (W5-C's table already lists the older ones). Orders 300+ so they follow those. */
-const PAGES: [id: string, path: string, icon: typeof Mail, flag?: string][] = [
+const PAGES: [id: string, path: string, icon: typeof EmailIcon, flag?: string][] = [
   ['layout', 'layout', Layers, 'LAYOUTS'],
-  ['communication', 'communication', Mail, 'MARKETING_MANAGE'],
-  ['translations', 'translations', Globe, 'DATA_MODEL'],
-  ['legal', 'legal', ShieldCheck, 'WORKSPACE'],
-  ['lab', 'lab', FlaskConical, 'WORKSPACE'],
+  ['communication', 'communication', EmailIcon, 'MARKETING_MANAGE'],
+  ['translations', 'translations', WebchatIcon, 'DATA_MODEL'],
+  ['legal', 'legal', ShieldCheckIcon, 'WORKSPACE'],
+  ['lab', 'lab', AbTestsIcon, 'WORKSPACE'],
 ];
 PAGES.forEach(([id, path, icon, flag], i) =>
   registerSettingsPage({ group: 'workspace', id, labelKey: `wsettings.nav.${id}`, icon, flag, href: (t) => `/${t}/settings/${path}`, order: 300 + i }),

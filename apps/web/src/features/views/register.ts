@@ -1,4 +1,5 @@
-import { BarChart3, Download, FileBarChart, LayoutDashboard, LayoutList, Upload } from 'lucide-react';
+import { LayoutDashboard, LayoutList } from 'lucide-react';
+import { BarChartIcon, DownloadIcon, ReportsIcon, UploadIcon } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import type { ListResponse, ObjectMetadata } from '@/lib/contracts';
 import { registerCommand, type Command, type CommandContext } from '@/shell/registry/commands';
@@ -18,11 +19,11 @@ const pickObject = (id: string, title: string, go: (o: ObjectMetadata, ctx: Comm
 });
 
 registerCommand({
-  id: 'views.import', label: 'Import records…', group: 'Data', scope: 'global', icon: Upload, keywords: ['csv', 'xlsx', 'upload'],
+  id: 'views.import', label: 'Import records…', group: 'Data', scope: 'global', icon: UploadIcon, keywords: ['csv', 'xlsx', 'upload'],
   run: (ctx) => pickObject('views.import.pick', 'Import into…', (o, c) => c.push(`/${c.tenant}/objects/${o.apiName}/import`))(ctx),
 });
 registerCommand({
-  id: 'views.export', label: 'Export records…', group: 'Data', scope: 'global', icon: Download, keywords: ['csv', 'xlsx', 'download'],
+  id: 'views.export', label: 'Export records…', group: 'Data', scope: 'global', icon: DownloadIcon, keywords: ['csv', 'xlsx', 'download'],
   run: (ctx) => pickObject('views.export.pick', 'Export from…', (o, c) => c.push(`/${c.tenant}/objects/${o.apiName}?export=1`))(ctx),
 });
 registerCommand({
@@ -34,9 +35,9 @@ registerCommand({
   run: ({ push, tenant, close }) => (close(), push(`/${tenant}/dashboards`)),
 });
 registerCommand({
-  id: 'reports.open', label: 'Go to reports', group: 'Navigate', scope: 'global', icon: FileBarChart,
+  id: 'reports.open', label: 'Go to reports', group: 'Navigate', scope: 'global', icon: ReportsIcon,
   run: ({ push, tenant, close }) => (close(), push(`/${tenant}/reports`)),
 });
 
-registerNavItem({ id: 'dashboards', label: 'Dashboards', labelKey: 'dashboards.navLabel', icon: BarChart3, href: (t) => `/${t}/dashboards`, section: 'main', order: 30 });
-registerNavItem({ id: 'reports', label: 'Reports', labelKey: 'reports.navLabel', icon: FileBarChart, href: (t) => `/${t}/reports`, section: 'main', order: 31 });
+registerNavItem({ id: 'dashboards', label: 'Dashboards', labelKey: 'dashboards.navLabel', icon: BarChartIcon, href: (t) => `/${t}/dashboards`, section: 'main', order: 30 });
+registerNavItem({ id: 'reports', label: 'Reports', labelKey: 'reports.navLabel', icon: ReportsIcon, href: (t) => `/${t}/reports`, section: 'main', order: 31 });

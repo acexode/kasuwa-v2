@@ -1,10 +1,10 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, Rocket, Upload } from 'lucide-react';
+import { Rocket } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
-import { Banner, Button, Card, Checkbox, EmptyState, Field, Input, Skeleton, Tag } from '@kasuwa/ui';
+import { Banner, Button, Card, Checkbox, EmptyState, Field, Input, Skeleton, Tag, DownloadIcon, UploadIcon } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { useConfirm } from '@/shell/confirm';
@@ -84,13 +84,13 @@ export function SandboxesPage() {
       <Card className="flex flex-col gap-3">
         <h2 className="text-md font-semibold">{t('exportTitle')}</h2>
         <Checkbox checked={sample} onCheckedChange={(v) => setSample(v === true)} label={t('withSample')} />
-        <Button variant="primary" leftIcon={<Download size={14} />} loading={exportIt.isPending} onClick={() => exportIt.mutate()}>{t('export')}</Button>
+        <Button variant="primary" leftIcon={<DownloadIcon size={14} />} loading={exportIt.isPending} onClick={() => exportIt.mutate()}>{t('export')}</Button>
       </Card>
       <Card className="flex flex-col gap-3">
         <h2 className="text-md font-semibold">{t('importTitle')}</h2>
         <Field label={t('name')}>{(id) => <Input id={id} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
         <input ref={file} type="file" accept="application/json,.json" className="sr-only" aria-label={t('chooseFile')} onChange={(e) => { const f = e.target.files?.[0]; if (f) importIt.mutate(f); e.target.value = ''; }} />
-        <Button leftIcon={<Upload size={14} />} loading={importIt.isPending} onClick={() => file.current?.click()}>{t('import')}</Button>
+        <Button leftIcon={<UploadIcon size={14} />} loading={importIt.isPending} onClick={() => file.current?.click()}>{t('import')}</Button>
       </Card>
       {result && (
         <Banner tone="success" title={t('deployed', { count: result.applied.length })}>

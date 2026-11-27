@@ -1,10 +1,9 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Badge, Banner, Button, Card, IconButton, MultiSelect, Skeleton, Switch } from '@kasuwa/ui';
+import { Badge, Banner, Button, Card, IconButton, MultiSelect, Skeleton, Switch, TrashIcon } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { useConfirm } from '@/shell/confirm';
@@ -69,7 +68,7 @@ export function IndexesTab({ object }: { object: AdminObject }) {
             </div>
             {i.unique ? <Badge tone="primary">{t('uniqueBadge')}</Badge> : null}
             <Badge tone={i.status === 'failed' ? 'danger' : 'neutral'}>{t(`status.${i.status}`)}</Badge>
-            <IconButton variant="ghost" label={t('delete', { fields: i.fields.map(label).join(', ') })} icon={<Trash2 size={14} />}
+            <IconButton variant="ghost" label={t('delete', { fields: i.fields.map(label).join(', ') })} icon={<TrashIcon size={14} />}
               onClick={async () => { if (i.id && (await confirm({ title: t('deleteTitle'), danger: true }))) remove.mutate(i.id); }} />
           </div>
         ))}

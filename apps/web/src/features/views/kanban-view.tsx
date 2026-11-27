@@ -1,10 +1,9 @@
 'use client';
 
-import { MoreHorizontal, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RottingBadge } from '@/features/sales/rotting-badge';
-import { Badge, Button, DropdownMenu, EmptyState, IconButton, Input, Tag, TAG_COLORS, type TagColor } from '@kasuwa/ui';
+import { Badge, Button, DropdownMenu, EmptyState, IconButton, Input, Tag, TAG_COLORS, type TagColor, MoreIcon, PlusIcon } from '@kasuwa/ui';
 import type { FieldMetadata, RecordRow } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { renderValue } from '@/features/objects/render-value';
@@ -170,7 +169,7 @@ export function KanbanView({ fields, settings, rows, cardFields, titleField, hid
                     {r.isRotting === true && <RottingBadge since={typeof r.rottingSince === 'string' ? r.rottingSince : null} />}
                     <DropdownMenu
                       align="end"
-                      trigger={<IconButton label={t('moveCard')} variant="ghost" size="sm" className="opacity-0 focus:opacity-100 group-hover:opacity-100" icon={<MoreHorizontal size={14} />} />}
+                      trigger={<IconButton label={t('moveCard')} variant="ghost" size="sm" className="opacity-0 focus:opacity-100 group-hover:opacity-100" icon={<MoreIcon size={14} />} />}
                       items={[
                         ...(g.rows.length > 1 && g.rows.some((x) => typeof x.position === 'number')
                           ? [
@@ -196,7 +195,7 @@ export function KanbanView({ fields, settings, rows, cardFields, titleField, hid
               )}
             </ul>
             {canCreate && onCreateCard && composer !== g.key && (
-              <Button size="sm" variant="ghost" className="m-2 mt-0 justify-start" leftIcon={<Plus size={14} />} onClick={() => setComposer(g.key)}>
+              <Button size="sm" variant="ghost" className="m-2 mt-0 justify-start" leftIcon={<PlusIcon size={14} />} onClick={() => setComposer(g.key)}>
                 {t('kanbanAddCard')}
               </Button>
             )}

@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, Calendar as CalIcon } from 'lucide-react';
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from '../icons';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { cn } from '../lib/cn';
 import { fieldControl, IconButton, Input } from './actions';
@@ -57,11 +57,11 @@ export function Calendar({ value, onSelect, weekStartsOn = 1, locale = 'en', pre
   return (
     <div className="w-56">
       <div className="mb-1 flex items-center justify-between">
-        <IconButton size="sm" label={prevLabel} icon={<ChevronLeft size={14} />} onClick={() => setFocus(new Date(focus.getFullYear(), focus.getMonth() - 1, 1))} />
+        <IconButton size="sm" label={prevLabel} icon={<ChevronLeftIcon size={14} />} onClick={() => setFocus(new Date(focus.getFullYear(), focus.getMonth() - 1, 1))} />
         <div aria-live="polite" className="text-base font-medium">
           {monthFmt.format(focus)}
         </div>
-        <IconButton size="sm" label={nextLabel} icon={<ChevronRight size={14} />} onClick={() => setFocus(new Date(focus.getFullYear(), focus.getMonth() + 1, 1))} />
+        <IconButton size="sm" label={nextLabel} icon={<ChevronRightIcon size={14} />} onClick={() => setFocus(new Date(focus.getFullYear(), focus.getMonth() + 1, 1))} />
       </div>
       <div ref={gridRef} role="grid" onKeyDown={onKey} className="grid grid-cols-7 gap-px text-center text-sm">
         {weekdays.map((w) => (
@@ -119,7 +119,7 @@ export function DatePicker({ value, onValueChange, placeholder = 'Pick a date', 
       onOpenChange={setOpen}
       trigger={
         <button id={id} type="button" disabled={disabled} className={cn(fieldControl, 'flex h-[var(--k-ctl-h)] w-full items-center gap-2 text-left', !text && 'text-fg-subtle')}>
-          <CalIcon size={14} className="shrink-0 text-fg-subtle" aria-hidden />
+          <CalendarIcon size={14} className="shrink-0 text-fg-subtle" aria-hidden />
           <span className="flex-1 truncate">{text || placeholder}</span>
         </button>
       }
@@ -167,7 +167,7 @@ export function DateTimePicker({ value, onValueChange, placeholder = 'Pick date 
       onOpenChange={setOpen}
       trigger={
         <button id={id} type="button" disabled={disabled} className={cn(fieldControl, 'flex h-[var(--k-ctl-h)] w-full items-center gap-2 text-left', !text && 'text-fg-subtle')}>
-          <CalIcon size={14} className="shrink-0 text-fg-subtle" aria-hidden />
+          <CalendarIcon size={14} className="shrink-0 text-fg-subtle" aria-hidden />
           <span className="flex-1 truncate">{text || placeholder}</span>
         </button>
       }

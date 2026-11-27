@@ -1,4 +1,5 @@
-import { Gavel, ShieldCheck } from 'lucide-react';
+import { Gavel } from 'lucide-react';
+import { ShieldCheckIcon } from '@kasuwa/ui';
 import { getTenant } from '@/lib/api';
 import { registerCustomWidget } from '@/features/layouts/widget-registry';
 import { registerCommand } from '@/shell/registry/commands';
@@ -14,5 +15,5 @@ const go = (path: string) => ({ push, close }: { push: (h: string) => void; clos
   close();
   push(`/${getTenant()}${path}`);
 };
-registerCommand({ id: 'settings.compliance', label: 'Settings: Compliance and data protection', keywords: ['consent', 'dnd', 'retention', 'legal hold', 'encryption', 'dpa'], group: 'Settings', scope: 'global', icon: ShieldCheck, run: go('/settings/compliance') });
+registerCommand({ id: 'settings.compliance', label: 'Settings: Compliance and data protection', keywords: ['consent', 'dnd', 'retention', 'legal hold', 'encryption', 'dpa'], group: 'Settings', scope: 'global', icon: ShieldCheckIcon, run: go('/settings/compliance') });
 registerCommand({ id: 'settings.legal-holds', label: 'Settings: Legal holds', keywords: ['litigation', 'hold'], group: 'Settings', scope: 'global', icon: Gavel, run: go('/settings/compliance') });

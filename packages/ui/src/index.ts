@@ -11,3 +11,4 @@ export * from './components/panels';
 export * from './components/patterns';
 export * from './components/data-grid';
 export { ICON_MAP, getIcon } from './components/icon-map';
+export * from './icons';

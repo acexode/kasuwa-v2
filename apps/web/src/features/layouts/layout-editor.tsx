@@ -1,9 +1,9 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, GripVertical, Plus, Settings2, Trash2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
-import { Button, cn, DropdownMenu, IconButton, Input, Select } from '@kasuwa/ui';
+import { Button, cn, DropdownMenu, IconButton, Input, Select, AdminIcon, ArrowRightIcon, DragHandleIcon, PlusIcon, TrashIcon } from '@kasuwa/ui';
 import { openSidePanel } from '@/shell/registry/side-panels';
 import {
   addTab, addWidget, moveTab, moveWidget, removeTab, removeWidget, renameTab, resizeWidget, selectWidget, setActiveTab,
@@ -44,8 +44,8 @@ export function LayoutEditor({ ctx, onSave, onCancel, saving }: { ctx: WidgetCon
           <span key={x.id} className={cn('flex items-center gap-1 rounded border px-1', x.id === tab?.id ? 'border-primary bg-primary-subtle' : 'border-border')}>
             <button role="tab" aria-selected={x.id === tab?.id} className="px-1 text-sm" onClick={() => setActiveTab(x.id)}>{x.title}</button>
             <IconButton size="sm" variant="ghost" label={t('moveTabLeft', { name: x.title })} icon={<ArrowLeft size={12} />} onClick={() => moveTab(x.id, -1)} />
-            <IconButton size="sm" variant="ghost" label={t('moveTabRight', { name: x.title })} icon={<ArrowRight size={12} />} onClick={() => moveTab(x.id, 1)} />
-            <IconButton size="sm" variant="ghost" label={t('removeTab', { name: x.title })} icon={<Trash2 size={12} />} onClick={() => removeTab(x.id)} />
+            <IconButton size="sm" variant="ghost" label={t('moveTabRight', { name: x.title })} icon={<ArrowRightIcon size={12} />} onClick={() => moveTab(x.id, 1)} />
+            <IconButton size="sm" variant="ghost" label={t('removeTab', { name: x.title })} icon={<TrashIcon size={12} />} onClick={() => removeTab(x.id)} />
           </span>
         ))}
         <form
@@ -57,7 +57,7 @@ export function LayoutEditor({ ctx, onSave, onCancel, saving }: { ctx: WidgetCon
           }}
         >
           <Input aria-label={t('newTabName')} placeholder={t('newTabName')} value={newTab} onChange={(e) => setNewTab(e.target.value)} className="h-7 w-32" />
-          <Button size="sm" variant="secondary" type="submit" leftIcon={<Plus size={12} />}>{t('addTab')}</Button>
+          <Button size="sm" variant="secondary" type="submit" leftIcon={<PlusIcon size={12} />}>{t('addTab')}</Button>
         </form>
       </div>
 
@@ -66,7 +66,7 @@ export function LayoutEditor({ ctx, onSave, onCancel, saving }: { ctx: WidgetCon
           <div className="flex items-center gap-2">
             <Input aria-label={t('tabTitle')} value={tab.title} onChange={(e) => renameTab(tab.id, e.target.value)} className="h-7 w-48" />
             <DropdownMenu
-              trigger={<Button size="sm" variant="secondary" leftIcon={<Plus size={12} />}>{t('addWidget')}</Button>}
+              trigger={<Button size="sm" variant="secondary" leftIcon={<PlusIcon size={12} />}>{t('addWidget')}</Button>}
               items={WIDGET_TYPES.map((type) => ({ type: 'item' as const, label: widgetLabel(type), onSelect: () => addWidget(tab.id, type, widgetLabel(type)) }))}
             />
           </div>
@@ -138,7 +138,7 @@ function EditableWidget({
       className={cn('relative min-w-0 rounded border bg-surface', selected ? 'border-primary' : 'border-border')}
     >
       <div className="flex items-center gap-1 border-b border-border px-2 py-1">
-        <GripVertical size={14} aria-hidden className="cursor-grab text-fg-subtle" />
+        <DragHandleIcon size={14} aria-hidden className="cursor-grab text-fg-subtle" />
         <span className="flex-1 truncate text-sm font-medium">{widget.title || label}</span>
         <Select
           aria-label={t('widthOf', { name: widget.title || label })}
@@ -148,9 +148,9 @@ function EditableWidget({
           className="h-6 w-24"
         />
         <IconButton size="sm" variant="ghost" label={t('moveUp', { name: widget.title || label })} icon={<ArrowLeft size={12} />} onClick={() => onMove(-1)} />
-        <IconButton size="sm" variant="ghost" label={t('moveDown', { name: widget.title || label })} icon={<ArrowRight size={12} />} onClick={() => onMove(1)} />
-        <IconButton size="sm" variant="ghost" label={t('configure', { name: widget.title || label })} icon={<Settings2 size={12} />} onClick={onConfigure} />
-        <IconButton size="sm" variant="ghost" label={t('removeWidget', { name: widget.title || label })} icon={<Trash2 size={12} />} onClick={onRemove} />
+        <IconButton size="sm" variant="ghost" label={t('moveDown', { name: widget.title || label })} icon={<ArrowRightIcon size={12} />} onClick={() => onMove(1)} />
+        <IconButton size="sm" variant="ghost" label={t('configure', { name: widget.title || label })} icon={<AdminIcon size={12} />} onClick={onConfigure} />
+        <IconButton size="sm" variant="ghost" label={t('removeWidget', { name: widget.title || label })} icon={<TrashIcon size={12} />} onClick={onRemove} />
       </div>
       <div className="pointer-events-none max-h-48 overflow-hidden p-3 opacity-80">
         <WidgetBody widget={widget} ctx={ctx} editing />

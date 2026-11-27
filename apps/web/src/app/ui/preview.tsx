@@ -1,12 +1,11 @@
 'use client';
 
-import { Bell, Inbox, Plus, Search, Settings, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import {
   AlertDialog, Avatar, AvatarGroup, Badge, Banner, Breadcrumb, Button, Calendar, Card, Checkbox, Chip, ColorPicker, Combobox, CurrencyInput,
   DataGrid, DatePicker, DateTimePicker, Dialog, DropdownMenu, EmptyState, Field, IconButton, IconPicker, Input, KbdShortcut, MultiSelect,
   NumberInput, PhoneInput, Popover, ProgressBar, RadioGroup, ResizablePanels, ScrollArea, Select, Separator, Sheet, Skeleton, Spinner, Switch,
-  TAG_COLORS, Tabs, Tag, Textarea, toast, Tooltip, getIcon, type GridColumn, type MoneyValue, type TagColor,
+  TAG_COLORS, Tabs, Tag, Textarea, toast, Tooltip, getIcon, type GridColumn, type MoneyValue, type TagColor, MyWorkIcon, NotificationsIcon, PlusIcon, SearchIcon, SettingsIcon, TrashIcon,
 } from '@kasuwa/ui';
 
 const cities = ['Lagos', 'Abuja', 'Kano', 'Port Harcourt', 'Ibadan', 'Enugu'].map((c) => ({ value: c.toLowerCase(), label: c }));
@@ -51,11 +50,11 @@ function Showcase() {
         <Button variant="accent">Accent</Button>
         <Button>Secondary</Button>
         <Button variant="ghost">Ghost</Button>
-        <Button variant="danger" leftIcon={<Trash2 size={14} />}>Danger</Button>
+        <Button variant="danger" leftIcon={<TrashIcon size={14} />}>Danger</Button>
         <Button variant="primary" loading>Loading</Button>
         <Button size="sm">Small</Button>
         <Button size="lg">Large</Button>
-        <IconButton label="Notifications" icon={<Bell size={16} />} />
+        <IconButton label="Notifications" icon={<NotificationsIcon size={16} />} />
       </Section>
 
       <Section title="Text input">
@@ -102,10 +101,10 @@ function Showcase() {
         <DropdownMenu
           trigger={<Button>Menu</Button>}
           items={[
-            { label: 'Edit', icon: <Settings size={14} />, shortcut: 'E' },
+            { label: 'Edit', icon: <SettingsIcon size={14} />, shortcut: 'E' },
             { label: 'More', children: [{ label: 'Nested one' }, { label: 'Nested two', children: [{ label: 'Deeper' }] }] },
             { type: 'separator' },
-            { label: 'Delete', danger: true, icon: <Trash2 size={14} /> },
+            { label: 'Delete', danger: true, icon: <TrashIcon size={14} /> },
           ]}
         />
         <Button onClick={() => setDialog(true)}>Dialog</Button>
@@ -130,13 +129,13 @@ function Showcase() {
         <ProgressBar value={60} label="Progress" className="w-48" />
         <Banner tone="info" title="Heads up" className="w-full">Banner message with detail.</Banner>
         <Banner tone="warning" className="w-full">Warning banner.</Banner>
-        <Card className="w-full"><EmptyState icon={<Inbox size={20} />} title="Nothing here yet" description="Create your first record." action={<Button variant="primary" leftIcon={<Plus size={14} />}>Create</Button>} /></Card>
+        <Card className="w-full"><EmptyState icon={<MyWorkIcon size={20} />} title="Nothing here yet" description="Create your first record." action={<Button variant="primary" leftIcon={<PlusIcon size={14} />}>Create</Button>} /></Card>
       </Section>
 
       <Section title="Layout and utilities">
         <div className="h-24 w-full overflow-hidden rounded-lg border border-border"><ResizablePanels panels={[<div key="a" className="p-2">Left</div>, <div key="b" className="p-2">Right</div>]} /></div>
         <ScrollArea className="h-16 w-48 rounded border border-border p-2"><p>Scrollable. {'Lorem ipsum '.repeat(30)}</p></ScrollArea>
-        <Separator /><KbdShortcut combo="mod+k" /><KbdShortcut combo="mod+shift+p" /><Search size={16} aria-hidden />
+        <Separator /><KbdShortcut combo="mod+k" /><KbdShortcut combo="mod+shift+p" /><SearchIcon size={16} aria-hidden />
       </Section>
 
       <Section title="DataGrid (2,000 rows, virtualised)">

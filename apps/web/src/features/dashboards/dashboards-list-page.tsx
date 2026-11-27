@@ -1,12 +1,11 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Breadcrumb, Button, Card, Dialog, DropdownMenu, EmptyState, Input, Skeleton } from '@kasuwa/ui';
+import { Breadcrumb, Button, Card, Dialog, DropdownMenu, EmptyState, Input, Skeleton, PlusIcon } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import type { ItemResponse, ListResponse } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
@@ -37,7 +36,7 @@ export function DashboardsListPage() {
   return (
     <div className="p-4">
       <BreadcrumbSlot><Breadcrumb navLabel={t('breadcrumb')} items={[{ label: t('title') }]} /></BreadcrumbSlot>
-      <PageActions><Button size="sm" variant="primary" leftIcon={<Plus size={14} />} onClick={() => setCreating(true)}>{t('newDashboard')}</Button></PageActions>
+      <PageActions><Button size="sm" variant="primary" leftIcon={<PlusIcon size={14} />} onClick={() => setCreating(true)}>{t('newDashboard')}</Button></PageActions>
       {list.isPending ? <Skeleton className="h-24 w-full" /> : !list.data?.length ? (
         <EmptyState title={t('emptyList')} description={t('emptyListHint')} action={<Button variant="primary" onClick={() => setCreating(true)}>{t('newDashboard')}</Button>} />
       ) : (

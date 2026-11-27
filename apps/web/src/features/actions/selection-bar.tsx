@@ -1,6 +1,6 @@
 'use client';
 
-import { X } from 'lucide-react';
+import { CloseIcon } from '@kasuwa/ui';
 import { useTranslations } from 'next-intl';
 import type { ActionDef } from './use-record-actions';
 
@@ -40,7 +40,7 @@ export function SelectionBar({ count, actions, onClear, selectAllCount, onSelect
         );
       })}
       <button type="button" aria-label={t('clearSelection')} title={t('clearSelection')} className="flex size-8 items-center justify-center rounded-control text-rail-text hover:bg-rail-active-bg" onClick={onClear}>
-        <X size={14} aria-hidden />
+        <CloseIcon size={14} aria-hidden />
       </button>
     </div>
   );

@@ -1,9 +1,8 @@
 'use client';
 
-import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { KbdShortcut, Modal } from '@kasuwa/ui';
+import { KbdShortcut, Modal, SearchIcon } from '@kasuwa/ui';
 import { setHelpOpen, useHelpOpen } from './command-menu-state';
 import { useCommandList, type CommandScope } from './registry/commands';
 import { listShortcuts, useShortcutEntries } from './shortcuts';
@@ -25,7 +24,7 @@ export function HelpOverlay() {
         <div className="flex flex-wrap items-center gap-3 px-6 pt-[18px] pb-2">
           <h2 className="text-lg font-semibold text-ink">{t('title')}</h2>
           <label className="ml-auto flex h-[30px] items-center gap-2 rounded-menu px-2.5 text-base text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)]">
-            <Search size={14} aria-hidden />
+            <SearchIcon size={14} aria-hidden />
             <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={t('filter')} aria-label={t('filter')} className="w-40 bg-transparent text-ink outline-none placeholder:text-slate" />
           </label>
         </div>

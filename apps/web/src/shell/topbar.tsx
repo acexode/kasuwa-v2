@@ -1,8 +1,7 @@
 'use client';
 
-import { Sparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Avatar, DropdownMenu, IconButton, OfflineBar } from '@kasuwa/ui';
+import { Avatar, DropdownMenu, IconButton, OfflineBar, SparklesIcon } from '@kasuwa/ui';
 import { NotificationBell } from '@/features/notifications/notification-bell';
 import { OfflineIndicator } from '@/features/offline/indicator';
 import { useOnline } from '@/features/offline/offline-api';
@@ -55,7 +54,7 @@ export function Topbar({ tenant }: { tenant: string }) {
         <IconButton
           label={t('assistant')}
           aria-pressed={aiOpen}
-          icon={<Sparkles size={16} />}
+          icon={<SparklesIcon size={16} />}
           onClick={() => toggleAssistant(aiOpen)}
           className={aiOpen ? 'bg-jade-tint text-jade-text' : undefined}
         />

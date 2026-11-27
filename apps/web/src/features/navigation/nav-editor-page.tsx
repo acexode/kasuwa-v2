@@ -1,9 +1,8 @@
 'use client';
 
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Button, Field, IconButton, Input, Select, Skeleton } from '@kasuwa/ui';
+import { Banner, Button, Field, IconButton, Input, Select, Skeleton, ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '@kasuwa/ui';
 import { notify } from '@/shell/notify';
 import type { ApiNavNode } from './nav-model';
 import { useCreateNavItem, useDeleteNavItem, useNavigationTree, useReorderNav, useUpdateNavItem } from './use-navigation';
@@ -61,9 +60,9 @@ export function NavEditorPage() {
               className="h-7 flex-1"
               onBlur={(e) => e.target.value !== n.label && update.mutate({ id: n.id, patch: { label: e.target.value } })}
             />
-            <IconButton size="sm" variant="ghost" label={t('moveUp', { label: n.label })} icon={<ArrowUp size={12} />} disabled={i === 0} onClick={() => move(nodes, i, -1)} />
-            <IconButton size="sm" variant="ghost" label={t('moveDown', { label: n.label })} icon={<ArrowDown size={12} />} disabled={i === nodes.length - 1} onClick={() => move(nodes, i, 1)} />
-            <IconButton size="sm" variant="ghost" label={t('delete', { label: n.label })} icon={<Trash2 size={12} />} onClick={() => del.mutate(n.id, { onError: (err) => notify.error(err) })} />
+            <IconButton size="sm" variant="ghost" label={t('moveUp', { label: n.label })} icon={<ArrowUpIcon size={12} />} disabled={i === 0} onClick={() => move(nodes, i, -1)} />
+            <IconButton size="sm" variant="ghost" label={t('moveDown', { label: n.label })} icon={<ArrowDownIcon size={12} />} disabled={i === nodes.length - 1} onClick={() => move(nodes, i, 1)} />
+            <IconButton size="sm" variant="ghost" label={t('delete', { label: n.label })} icon={<TrashIcon size={12} />} onClick={() => del.mutate(n.id, { onError: (err) => notify.error(err) })} />
           </div>
           {n.children.length > 0 && renderLevel(n.children, depth + 1)}
         </li>
@@ -87,7 +86,7 @@ export function NavEditorPage() {
             {(id) => <Select id={id} value={parentId || '_none'} onValueChange={(v) => setParentId(v === '_none' ? '' : v)} options={[{ value: '_none', label: t('topLevel') }, ...containers.map((c) => ({ value: c.id, label: c.label }))]} />}
           </Field>
         )}
-        <Button type="submit" leftIcon={<Plus size={14} />} disabled={create.isPending}>{t('add')}</Button>
+        <Button type="submit" leftIcon={<PlusIcon size={14} />} disabled={create.isPending}>{t('add')}</Button>
       </form>
     </div>
   );

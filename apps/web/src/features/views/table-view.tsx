@@ -1,9 +1,9 @@
 'use client';
 
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, EyeOff, MoreHorizontal } from 'lucide-react';
+import { EyeOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
-import { Avatar, Button, Checkbox, DataGrid, DropdownMenu, EmptyState, IconButton, type GridColumn } from '@kasuwa/ui';
+import { Avatar, Button, Checkbox, DataGrid, DropdownMenu, EmptyState, IconButton, type GridColumn, ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronRightIcon, MoreIcon } from '@kasuwa/ui';
 import type { FieldMetadata, RecordRow } from '@/lib/contracts';
 import { isFieldEditable } from '@/features/fields/codec';
 import { FieldDisplay } from '@/features/fields/field-display';
@@ -65,11 +65,11 @@ function ColumnHeader({ field, state, setState, ariaSort }: { field: FieldMetada
       <button type="button" className="flex min-w-0 flex-1 items-center gap-1 truncate text-left font-medium" onClick={(e) => setState((s) => ({ ...s, sorts: cycleSort(s.sorts, field.apiName, e.shiftKey) }))} title={t('sortHint')}>
         <TypeIcon size={13} aria-hidden className="shrink-0 text-fg-subtle" />
         <span className="truncate">{field.label}</span>
-        {sort && (sort.dir === 'asc' ? <ArrowUp size={12} aria-label={t('ascending')} /> : <ArrowDown size={12} aria-label={t('descending')} />)}
+        {sort && (sort.dir === 'asc' ? <ArrowUpIcon size={12} aria-label={t('ascending')} /> : <ArrowDownIcon size={12} aria-label={t('descending')} />)}
       </button>
       <DropdownMenu
         align="end"
-        trigger={<IconButton label={t('columnMenu', { field: field.label })} variant="ghost" size="sm" icon={<MoreHorizontal size={14} />} />}
+        trigger={<IconButton label={t('columnMenu', { field: field.label })} variant="ghost" size="sm" icon={<MoreIcon size={14} />} />}
         items={[
           { label: t('sortAsc'), onSelect: () => setState((s) => ({ ...s, sorts: [{ field: field.apiName, dir: 'asc' }] })) },
           { label: t('sortDesc'), onSelect: () => setState((s) => ({ ...s, sorts: [{ field: field.apiName, dir: 'desc' }] })) },
@@ -134,7 +134,7 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
           if (idx !== 0) return null;
           return (
             <button type="button" className="flex items-center gap-1 font-medium" aria-expanded={!row.collapsed} onClick={() => setCollapsed((c) => { const n = new Set(c); if (n.has(row.key)) n.delete(row.key); else n.add(row.key); return n; })}>
-              {row.collapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
+              {row.collapsed ? <ChevronRightIcon size={14} /> : <ChevronDownIcon size={14} />}
               {row.label} <span className="text-fg-muted">({row.count})</span>
             </button>
           );

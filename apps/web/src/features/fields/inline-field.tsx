@@ -1,9 +1,8 @@
 'use client';
 
-import { Pencil, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { cn } from '@kasuwa/ui';
+import { cn, EditIcon, PlusIcon } from '@kasuwa/ui';
 import type { FieldMetadata } from '@/lib/contracts';
 import { isFieldEditable, sameValue } from './codec';
 import { FieldDisplay } from './field-display';
@@ -39,7 +38,7 @@ export function InlineField({ field, value, onSave, pending, mode = 'full', read
 
   const display = (
     <FieldDisplay field={field} value={value} mode={mode} empty={editable ? (emptyLabel
-      ? <span className="inline-flex items-center gap-1 text-fg-subtle opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"><Plus size={12} aria-hidden />{emptyLabel}</span>
+      ? <span className="inline-flex items-center gap-1 text-fg-subtle opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"><PlusIcon size={12} aria-hidden />{emptyLabel}</span>
       : <span className="text-fg-subtle">{t('empty')}</span>) : undefined} />
   );
   if (!editable) return <span className="block min-w-0 px-1">{display}</span>;
@@ -57,7 +56,7 @@ export function InlineField({ field, value, onSave, pending, mode = 'full', read
         onClick={(e) => { e.stopPropagation(); start(); }}
         className="shrink-0 rounded p-0.5 text-fg-subtle opacity-0 hover:text-fg focus-visible:opacity-100 group-hover:opacity-100"
       >
-        <Pencil size={12} aria-hidden />
+        <EditIcon size={12} aria-hidden />
       </button>
     </div>
   );

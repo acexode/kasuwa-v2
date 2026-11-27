@@ -1,9 +1,8 @@
 'use client';
 
-import { Plus, Trash2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { Button, Chip, DatePicker, Dialog, IconButton, Input, MultiSelect, NumberInput, Popover, Select } from '@kasuwa/ui';
+import { Button, Chip, DatePicker, Dialog, IconButton, Input, MultiSelect, NumberInput, Popover, Select, CloseIcon, PlusIcon, TrashIcon } from '@kasuwa/ui';
 import type { FieldMetadata, FieldType, FilterOp } from '@/lib/contracts';
 import type { Filter } from '@/lib/contracts';
 import {
@@ -136,7 +135,7 @@ function GroupEditor({ fields, group, onChange, onRemove, depth }: { fields: Fil
     <div className={depth ? 'rounded-md border border-border bg-surface-muted/40 p-2' : ''} role="group" aria-label={t(group.op === 'and' ? 'matchAll' : 'matchAny')}>
       <div className="mb-2 flex items-center gap-2">
         <Select aria-label={t('combinator')} value={group.op} onValueChange={(op) => onChange({ ...group, op: op as 'and' | 'or' })} options={[{ value: 'and', label: t('matchAll') }, { value: 'or', label: t('matchAny') }]} />
-        {onRemove && <IconButton label={t('removeGroup')} variant="ghost" size="sm" onClick={onRemove} icon={<Trash2 size={14} />} />}
+        {onRemove && <IconButton label={t('removeGroup')} variant="ghost" size="sm" onClick={onRemove} icon={<TrashIcon size={14} />} />}
       </div>
       <ul className="flex flex-col gap-2">
         {group.children.map((c, i) => (
@@ -148,13 +147,13 @@ function GroupEditor({ fields, group, onChange, onRemove, depth }: { fields: Fil
                 <GroupEditor fields={fields} group={c} depth={depth + 1} onChange={(n) => setChild(i, n)} onRemove={() => setChild(i, null)} />
               )}
             </div>
-            {c.kind === 'cond' && <IconButton label={t('removeRule')} variant="ghost" size="sm" onClick={() => setChild(i, null)} icon={<X size={14} />} />}
+            {c.kind === 'cond' && <IconButton label={t('removeRule')} variant="ghost" size="sm" onClick={() => setChild(i, null)} icon={<CloseIcon size={14} />} />}
           </li>
         ))}
       </ul>
       <div className="mt-2 flex gap-2">
-        <Button size="sm" variant="ghost" leftIcon={<Plus size={14} />} onClick={addCond}>{t('addRule')}</Button>
-        {depth < 3 && <Button size="sm" variant="ghost" leftIcon={<Plus size={14} />} onClick={addGroup}>{t('addGroup')}</Button>}
+        <Button size="sm" variant="ghost" leftIcon={<PlusIcon size={14} />} onClick={addCond}>{t('addRule')}</Button>
+        {depth < 3 && <Button size="sm" variant="ghost" leftIcon={<PlusIcon size={14} />} onClick={addGroup}>{t('addGroup')}</Button>}
       </div>
     </div>
   );
@@ -208,7 +207,7 @@ export function FilterBar({ fields, value, onChange }: { fields: FieldMetadata[]
       {flat === null ? (
         <Chip selected onClick={() => { setDraft(fromFilter(value)); setAdvanced(true); }}>
           {t('advancedActive', { count: countConditions(fromFilter(value)) })}
-          <span role="button" tabIndex={0} aria-label={t('clear')} className="ml-1" onClick={(e) => { e.stopPropagation(); onChange({}); }} onKeyDown={(e) => e.key === 'Enter' && onChange({})}><X size={12} /></span>
+          <span role="button" tabIndex={0} aria-label={t('clear')} className="ml-1" onClick={(e) => { e.stopPropagation(); onChange({}); }} onKeyDown={(e) => e.key === 'Enter' && onChange({})}><CloseIcon size={12} /></span>
         </Chip>
       ) : (
         all.map((c) => (
@@ -219,7 +218,7 @@ export function FilterBar({ fields, value, onChange }: { fields: FieldMetadata[]
             trigger={
               <Chip selected={isComplete(c)}>
                 {describe(c, ff, t)}
-                <span role="button" tabIndex={0} aria-label={t('removeRule')} className="ml-1" onClick={(e) => { e.stopPropagation(); remove(c.id); }} onKeyDown={(e) => e.key === 'Enter' && remove(c.id)}><X size={12} /></span>
+                <span role="button" tabIndex={0} aria-label={t('removeRule')} className="ml-1" onClick={(e) => { e.stopPropagation(); remove(c.id); }} onKeyDown={(e) => e.key === 'Enter' && remove(c.id)}><CloseIcon size={12} /></span>
               </Chip>
             }
           >
@@ -228,7 +227,7 @@ export function FilterBar({ fields, value, onChange }: { fields: FieldMetadata[]
         ))
       )}
       {flat !== null && (
-        <Popover open={pick} onOpenChange={setPick} trigger={<Button size="sm" variant="ghost" leftIcon={<Plus size={14} />}>{t('addFilter')}</Button>}>
+        <Popover open={pick} onOpenChange={setPick} trigger={<Button size="sm" variant="ghost" leftIcon={<PlusIcon size={14} />}>{t('addFilter')}</Button>}>
           <ul className="max-h-72 w-56 overflow-auto" aria-label={t('field')}>
             {ff.map((f) => (
               <li key={f.path}><button type="button" className="w-full rounded px-2 py-1 text-left text-base hover:bg-surface-hover" onClick={() => addField(f)}>{f.label}</button></li>

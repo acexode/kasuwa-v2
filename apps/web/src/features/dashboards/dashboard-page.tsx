@@ -1,10 +1,9 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Settings2, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Banner, Breadcrumb, Button, Field, IconButton, Input, Select, Sheet, Skeleton, Spinner } from '@kasuwa/ui';
+import { Banner, Breadcrumb, Button, Field, IconButton, Input, Select, Sheet, Skeleton, Spinner, AdminIcon, PlusIcon, TrashIcon } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import type { Filter, ItemResponse } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
@@ -173,7 +172,7 @@ export function DashboardPage({ id }: { id: string }) {
     <div className="flex h-full flex-col overflow-auto">
       <BreadcrumbSlot><Breadcrumb navLabel={t('breadcrumb')} items={[{ label: t('title'), href: `/${getTenant()}/dashboards` }, { label: d.title }]} /></BreadcrumbSlot>
       <PageActions>
-        {editing && <Button size="sm" variant="ghost" leftIcon={<Plus size={14} />} onClick={() => addWidget.mutate('BAR')}>{t('addWidget')}</Button>}
+        {editing && <Button size="sm" variant="ghost" leftIcon={<PlusIcon size={14} />} onClick={() => addWidget.mutate('BAR')}>{t('addWidget')}</Button>}
         <Button size="sm" variant={editing ? 'primary' : 'secondary'} onClick={() => setEditing((v) => !v)}>{editing ? t('done') : t('edit')}</Button>
       </PageActions>
       {filterObjects.map((o) => <DashFilterRow key={o} object={o} filters={activeFilters} onChange={setFilters} />)}
@@ -192,8 +191,8 @@ export function DashboardPage({ id }: { id: string }) {
               <h3 className="truncate font-medium">{w.title}</h3>
               {editing && (
                 <span className="flex">
-                  <IconButton label={t('configureWidget')} size="sm" variant="ghost" icon={<Settings2 size={14} />} onClick={() => setConfig(w.id)} />
-                  <IconButton label={t('removeWidget')} size="sm" variant="ghost" icon={<Trash2 size={14} />} onClick={() => removeWidget.mutate(w.id)} />
+                  <IconButton label={t('configureWidget')} size="sm" variant="ghost" icon={<AdminIcon size={14} />} onClick={() => setConfig(w.id)} />
+                  <IconButton label={t('removeWidget')} size="sm" variant="ghost" icon={<TrashIcon size={14} />} onClick={() => removeWidget.mutate(w.id)} />
                 </span>
               )}
             </header>

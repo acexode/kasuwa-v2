@@ -5,7 +5,7 @@ import * as RDialog from '@radix-ui/react-dialog';
 import * as RMenu from '@radix-ui/react-dropdown-menu';
 import * as RPopover from '@radix-ui/react-popover';
 import * as RTooltip from '@radix-ui/react-tooltip';
-import { ChevronRight, X } from 'lucide-react';
+import { ChevronRightIcon, CloseIcon } from '../icons';
 import { type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { Button, IconButton, type ButtonVariant } from './actions';
@@ -97,7 +97,7 @@ function renderItems(items: MenuItem[]): ReactNode {
           <RMenu.SubTrigger className={cn(itemCls, 'data-[state=open]:bg-seg-track')} disabled={it.disabled}>
             {it.icon}
             <span className="flex-1 truncate">{it.label}</span>
-            <ChevronRight size={14} className="text-slate" />
+            <ChevronRightIcon size={14} className="text-slate" />
           </RMenu.SubTrigger>
           <RMenu.Portal>
             <RMenu.SubContent sideOffset={4} className={cn('z-popover min-w-40 p-1', panel)}>
@@ -162,7 +162,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
               ) : null}
             </div>
             <RDialog.Close asChild>
-              <IconButton label={closeLabel} size="sm" icon={<X size={14} />} />
+              <IconButton label={closeLabel} size="sm" icon={<CloseIcon size={14} />} />
             </RDialog.Close>
           </div>
           {children}
@@ -277,7 +277,7 @@ export function Sheet({ open, onOpenChange, title, children, side = 'right', hea
             <RDialog.Title className="flex-1 truncate text-lg font-semibold text-ink">{title}</RDialog.Title>
             {headerActions}
             <RDialog.Close asChild>
-              <IconButton label={closeLabel} size="sm" icon={<X size={14} />} />
+              <IconButton label={closeLabel} size="sm" icon={<CloseIcon size={14} />} />
             </RDialog.Close>
           </div>
           <div className="min-h-0 flex-1 overflow-auto">{children}</div>
