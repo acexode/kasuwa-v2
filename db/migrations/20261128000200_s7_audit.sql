@@ -59,17 +59,23 @@ create table audit_settings (
 );
 select kasuwa_enable_tenant_rls('audit_settings');
 
--- Cleanup runs as owner, across tenants.
+-- Cleanup runs as owner, one tenant at a time (the table is FORCE RLS, so the tenant must be set).
 create function kasuwa_audit_cleanup() returns bigint language plpgsql as
 $$
-declare n bigint;
+declare
+  total bigint := 0;
+  n bigint;
+  r record;
+  d integer;
 begin
-  with d as (
-    delete from audit_event e
-    using (select t.id as tid, coalesce(s.retention_days, 365) as days from tenant t left join audit_settings s on s.tenant_id = t.id) r
-    where e.tenant_id = r.tid and e.created_at < now() - make_interval(days => r.days)
-    returning 1)
-  select count(*) into n from d;
-  return n;
+  for r in select id as tid from tenant loop
+    perform set_config('app.tenant_id', r.tid::text, true);
+    select coalesce((select retention_days from audit_settings where tenant_id = r.tid), 365) into d;
+    delete from audit_event where tenant_id = r.tid and created_at < now() - make_interval(days => d);
+    get diagnostics n = row_count;
+    total := total + n;
+  end loop;
+  perform set_config('app.tenant_id', '', true);
+  return total;
 end
 $$;
