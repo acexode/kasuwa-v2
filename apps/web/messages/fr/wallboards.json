@@ -1,0 +1,31 @@
+{
+  "nav": "Tableaux d'affichage",
+  "title": "Tableaux d'affichage",
+  "name": "Nom du tableau",
+  "sourceLabel": "Source de données",
+  "sourceComputed": "Appels enregistrés dans Kasuwa",
+  "sourceDialler": "Numéroteur (direct)",
+  "campaign": "Campagne (facultatif)",
+  "slaSeconds": "Délai SLA (s)",
+  "create": "Créer le tableau",
+  "delete": "Supprimer",
+  "empty": "Aucun tableau pour le moment.",
+  "waiting": "Appels en attente",
+  "asa": "Délai moyen de réponse",
+  "aht": "Durée moyenne de traitement",
+  "sla": "Niveau de service",
+  "abandon": "Abandonnés",
+  "agents": "Agents",
+  "state": {
+    "AVAILABLE": "Disponible",
+    "ON_CALL": "En appel",
+    "WRAP_UP": "Finalisation",
+    "DIALING": "Numérotation",
+    "OFFLINE": "Hors ligne"
+  },
+  "offline": "Problème de connexion : les chiffres peuvent être périmés.",
+  "source": "Source : {source}",
+  "live": "en direct",
+  "polling": "actualisation toutes les quelques secondes",
+  "partial": "certains chiffres en direct indisponibles"
+}

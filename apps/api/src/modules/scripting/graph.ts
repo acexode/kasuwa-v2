@@ -1,0 +1,96 @@
+import { createHash } from 'node:crypto';
+import { z } from 'zod';
+
+/** Agent call-script graph: pure types, validation, template rendering and branching. No I/O. */
+
+export const FORM_TARGETS = ['person', 'company', 'opportunity', 'lead', 'ticket'] as const;
+const id = z.string().min(1).max(40).regex(/^[A-Za-z0-9_-]+$/);
+const next = id.optional();
+
+const Say = z.object({ id, type: z.literal('say'), text: z.string().min(1), next });
+const Question = z.object({
+  id, type: z.literal('question'), text: z.string().min(1), variable: z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/), answerType: z.enum(['text', 'choice', 'yesno']).default('text'),
+  options: z.array(z.string().min(1)).max(20).optional(), required: z.boolean().default(true), next,
+});
+const Compare = z.object({ equals: z.string().optional(), in: z.array(z.string()).optional(), gt: z.number().optional(), lt: z.number().optional(), contains: z.string().optional(), next: id });
+const Branch = z.object({ id, type: z.literal('branch'), variable: z.string().min(1), cases: z.array(Compare).min(1).max(20), default: next });
+const Form = z.object({
+  id, type: z.literal('form'), title: z.string().min(1),
+  fields: z.array(z.object({ object: z.enum(FORM_TARGETS), field: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/), label: z.string().min(1), required: z.boolean().default(false) })).min(1).max(30), next,
+});
+const Compliance = z.object({ id, type: z.literal('compliance'), text: z.string().min(1), next });
+const End = z.object({ id, type: z.literal('end'), text: z.string().optional() });
+
+export const ScriptNode = z.discriminatedUnion('type', [Say, Question, Branch, Form, Compliance, End]);
+export type ScriptNodeT = z.infer<typeof ScriptNode>;
+export const ScriptGraph = z.object({ start: id, nodes: z.array(ScriptNode).min(1).max(300) });
+export type ScriptGraphT = z.infer<typeof ScriptGraph>;
+
+export type GraphIssue = { node?: string; message: string };
+
+/** Structural checks the schema cannot express. Empty list means the graph can be published. */
+export function validateGraph(g: ScriptGraphT): GraphIssue[] {
+  const issues: GraphIssue[] = [];
+  const byId = new Map<string, ScriptNodeT>();
+  for (const n of g.nodes) {
+    if (byId.has(n.id)) issues.push({ node: n.id, message: 'Duplicate node id' });
+    byId.set(n.id, n);
+  }
+  if (!byId.has(g.start)) issues.push({ message: `Start node "${g.start}" does not exist` });
+  const targets = (n: ScriptNodeT): (string | undefined)[] => (n.type === 'branch' ? [...n.cases.map((c) => c.next), n.default] : n.type === 'end' ? [] : [n.next]);
+  for (const n of g.nodes) {
+    for (const t of targets(n)) if (t && !byId.has(t)) issues.push({ node: n.id, message: `Points to missing node "${t}"` });
+    if (n.type !== 'end' && n.type !== 'branch' && !n.next) issues.push({ node: n.id, message: 'Has no next step (add one or end the script here)' });
+    if (n.type === 'question' && n.answerType === 'choice' && !(n.options?.length)) issues.push({ node: n.id, message: 'A choice question needs options' });
+  }
+  // Every node must be reachable from the start, and an end must be reachable from it.
+  const seen = new Set<string>();
+  const stack = byId.has(g.start) ? [g.start] : [];
+  while (stack.length) {
+    const cur = stack.pop()!;
+    if (seen.has(cur)) continue;
+    seen.add(cur);
+    const n = byId.get(cur);
+    if (n) for (const t of targets(n)) if (t && byId.has(t)) stack.push(t);
+  }
+  for (const n of g.nodes) if (!seen.has(n.id)) issues.push({ node: n.id, message: 'Unreachable from the start' });
+  if (![...seen].some((s) => byId.get(s)?.type === 'end')) issues.push({ message: 'No end node is reachable' });
+  return issues;
+}
+
+/** Replaces `{{a.b}}` with values from `vars`; unknown names render empty so a gap never shows raw braces to a customer. */
+export function renderTemplate(text: string, vars: Record<string, unknown>): string {
+  return text.replace(/\{\{\s*([A-Za-z0-9_.]+)\s*\}\}/g, (_m, path: string) => {
+    let cur: unknown = vars;
+    for (const k of path.split('.')) cur = cur && typeof cur === 'object' ? (cur as Record<string, unknown>)[k] : undefined;
+    return cur === undefined || cur === null ? '' : String(cur);
+  });
+}
+
+/** First matching case wins, else the default. `variable` reads from answers first, then record variables. */
+export function chooseBranch(n: Extract<ScriptNodeT, { type: 'branch' }>, vars: Record<string, unknown>): string | undefined {
+  let v: unknown = vars;
+  for (const k of n.variable.split('.')) v = v && typeof v === 'object' ? (v as Record<string, unknown>)[k] : undefined;
+  const s = v === undefined || v === null ? '' : String(v);
+  for (const c of n.cases) {
+    if (c.equals !== undefined && s.toLowerCase() === c.equals.toLowerCase()) return c.next;
+    if (c.in && c.in.some((x) => x.toLowerCase() === s.toLowerCase())) return c.next;
+    if (c.contains !== undefined && s.toLowerCase().includes(c.contains.toLowerCase())) return c.next;
+    const num = Number(s);
+    if (s !== '' && Number.isFinite(num) && ((c.gt !== undefined && num > c.gt) || (c.lt !== undefined && num < c.lt))) return c.next;
+  }
+  return n.default;
+}
+
+/** Deterministic weighted pick: the same seed (a call id) always gets the same variant. */
+export function pickVariant<T extends { weight: number }>(versions: T[], seed: string): T | undefined {
+  const live = versions.filter((v) => v.weight > 0);
+  if (!live.length) return versions[0];
+  const total = live.reduce((a, v) => a + v.weight, 0);
+  let roll = createHash('sha256').update(seed).digest().readUInt32BE(0) % total;
+  for (const v of live) {
+    if (roll < v.weight) return v;
+    roll -= v.weight;
+  }
+  return live[live.length - 1];
+}

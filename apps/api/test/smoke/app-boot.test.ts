@@ -29,6 +29,7 @@ const PROBES: Record<string, string> = {
   ForecastingModule: '/fiscal/calendar',
   GamificationModule: '/gamification/leaderboard',
   InsightsModule: '/scoring/config/opportunity',
+  ContactCentreModule: '/telephony/connections',
 };
 
 let app: NestExpressApplication;

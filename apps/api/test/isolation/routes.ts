@@ -28,6 +28,33 @@ export type IsolationCase = {
 const rec = (object: string, key: keyof IsolationFixture['victim']) => (fx: IsolationFixture) => `/records/${object}/${fx.victim[key]}`;
 
 export const ISOLATION_CASES: IsolationCase[] = [
+  // ---- W4-6: contact centre (telephony, dispositions, scripting, QA, wallboards)
+  ...['/telephony/connections', '/telephony/agents', '/telephony/recording-policies', '/dispositions/trees', '/scripts', '/qa/scorecards', '/qa/evaluations', '/qa/sampling-rules', '/qa/disputes', '/wallboards']
+    .map((p): IsolationCase => ({ name: `W4-6 list ${p}`, method: 'get', path: () => p, list: true })),
+  { name: 'W4-6 call history of victim person', method: 'get', path: (fx) => `/telephony/history/person/${fx.victim.personId}`, list: true },
+  { name: 'W4-6 GET victim call', method: 'get', path: rec('call', 'callId') },
+  { name: 'W4-6 PATCH victim call', method: 'patch', path: rec('call', 'callId'), body: () => ({ notes: 'hijacked' }) },
+  { name: 'W4-6 screen-pop of victim call', method: 'get', path: (fx) => `/telephony/calls/${fx.victim.callId}/screen-pop` },
+  { name: 'W4-6 transcript of victim call', method: 'get', path: (fx) => `/telephony/calls/${fx.victim.callId}/transcript` },
+  { name: 'W4-6 hangup victim call', method: 'post', path: (fx) => `/telephony/calls/${fx.victim.callId}/hangup` },
+  { name: 'W4-6 play victim recording', method: 'get', path: (fx) => `/telephony/calls/${fx.victim.callId}/recording` },
+  { name: 'W4-6 legal hold on victim call', method: 'post', path: (fx) => `/telephony/calls/${fx.victim.callId}/legal-hold`, body: () => ({ hold: true }) },
+  { name: 'W4-6 GET victim disposition tree', method: 'get', path: (fx) => `/dispositions/trees/${fx.victim.treeId}` },
+  { name: 'W4-6 dispositions for victim call', method: 'get', path: (fx) => `/dispositions/calls/${fx.victim.callId}` },
+  { name: 'W4-6 record disposition on victim call', method: 'post', path: (fx) => `/dispositions/calls/${fx.victim.callId}/record`, body: () => ({ code: 'x' }) },
+  { name: 'W4-6 DELETE victim tree', method: 'delete', path: (fx) => `/dispositions/trees/${fx.victim.treeId}` },
+  { name: 'W4-6 GET victim script', method: 'get', path: (fx) => `/scripts/${fx.victim.scriptId}` },
+  { name: 'W4-6 script for victim call', method: 'get', path: (fx) => `/scripts/for-call/${fx.victim.callId}` },
+  { name: 'W4-6 start script run on victim call', method: 'post', path: () => '/scripts/runs', body: (fx) => ({ callId: fx.victim.callId }) },
+  { name: 'W4-6 DELETE victim script', method: 'delete', path: (fx) => `/scripts/${fx.victim.scriptId}` },
+  { name: 'W4-6 GET victim evaluation', method: 'get', path: (fx) => `/qa/evaluations/${fx.victim.evaluationId}` },
+  { name: 'W4-6 PATCH victim evaluation', method: 'patch', path: (fx) => `/qa/evaluations/${fx.victim.evaluationId}`, body: () => ({ feedback: 'hijacked' }) },
+  { name: 'W4-6 submit victim evaluation', method: 'post', path: (fx) => `/qa/evaluations/${fx.victim.evaluationId}/submit` },
+  { name: 'W4-6 dispute victim evaluation', method: 'post', path: (fx) => `/qa/evaluations/${fx.victim.evaluationId}/dispute`, body: () => ({ reason: 'not mine' }) },
+  { name: 'W4-6 PATCH victim scorecard', method: 'patch', path: (fx) => `/qa/scorecards/${fx.victim.scorecardId}`, body: () => ({ name: 'hijacked' }) },
+  { name: 'W4-6 GET victim wallboard', method: 'get', path: (fx) => `/wallboards/${fx.victim.wallboardId}` },
+  { name: 'W4-6 snapshot of victim wallboard', method: 'get', path: (fx) => `/wallboards/${fx.victim.wallboardId}/snapshot` },
+  { name: 'W4-6 DELETE victim wallboard', method: 'delete', path: (fx) => `/wallboards/${fx.victim.wallboardId}` },
   // ---- S6: email, calendar, campaigns (list routes must never leak victim ids; id routes must not resolve)
   ...['/connected-accounts', '/message-channels', '/email-drafts', '/email-templates', '/email-snippets', '/email-blocklist', '/sending-domains', '/campaigns', '/campaigns/lists', '/campaigns/topics',
     '/campaigns/suppressions', '/booking-pages', '/calendar/events', '/calendar/channels'].map((p): IsolationCase => ({ name: `S6 list ${p}`, method: 'get', path: () => p, list: true })),

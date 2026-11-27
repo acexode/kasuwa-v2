@@ -43,6 +43,9 @@ export const PermissionFlag = {
   // W4-7: revenue intelligence
   REVENUE_ADMIN: 'REVENUE_ADMIN',
   FORECAST_ADJUST: 'FORECAST_ADJUST',
+  // W4-6 contact centre
+  TELEPHONY_ADMIN: 'TELEPHONY_ADMIN',
+  QA_MANAGE: 'QA_MANAGE',
 } as const;
 
 export type PermissionFlagName = (typeof PermissionFlag)[keyof typeof PermissionFlag];

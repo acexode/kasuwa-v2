@@ -1,0 +1,31 @@
+{
+  "nav": "Wallboards",
+  "title": "Wallboards",
+  "name": "Wallboard name",
+  "sourceLabel": "Where data dey come from",
+  "sourceComputed": "Kasuwa call records",
+  "sourceDialler": "Dialler (live)",
+  "campaign": "Campaign (if you want)",
+  "slaSeconds": "SLA answer time (s)",
+  "create": "Create wallboard",
+  "delete": "Delete",
+  "empty": "No wallboard dey yet.",
+  "waiting": "Calls wey dey wait",
+  "asa": "Average time to pick",
+  "aht": "Average time for each call",
+  "sla": "Service level",
+  "abandon": "Calls wey drop",
+  "agents": "Agents",
+  "state": {
+    "AVAILABLE": "Dey free",
+    "ON_CALL": "Dey for call",
+    "WRAP_UP": "Dey finish up",
+    "DIALING": "Dey dial",
+    "OFFLINE": "No dey online"
+  },
+  "offline": "Connection get problem: di figures fit old.",
+  "source": "Source: {source}",
+  "live": "live",
+  "polling": "e dey refresh every few seconds",
+  "partial": "some live figures no dey available"
+}

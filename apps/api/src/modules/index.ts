@@ -10,6 +10,7 @@ import { DataModelModule } from './metadata-advanced/data-model.module';
 import { SecurityModule } from './security/security.module';
 import { UsageModule } from './usage/usage.module';
 import { ViewsModule } from './views/views.module';
+import { ContactCentreModule } from './telephony/contact-centre.module';
 import { EmailModule } from './messaging/s6.module';
 import { WorkflowsModule } from './workflows/workflows.module';
 import { ForecastingModule } from './forecasting/forecasting.module';
@@ -39,4 +40,5 @@ export const FEATURE_MODULES: Type<unknown>[] = [
   ForecastingModule, // W4-7
   GamificationModule, // W4-7
   InsightsModule, // W4-7
+  ContactCentreModule, // W4-6: telephony, dispositions, scripting, QA, wallboards
 ];

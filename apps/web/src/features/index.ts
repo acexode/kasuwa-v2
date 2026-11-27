@@ -23,3 +23,7 @@ import './forecasting/register';
 import './gamification/register';
 import './insights/register';
 import './territories/register';
+import './qa/register';
+import './scripting/register';
+import './telephony/register';
+import './wallboards/register';
