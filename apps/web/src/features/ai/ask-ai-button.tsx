@@ -1,6 +1,6 @@
 'use client';
 
-import { MessageSquareMore } from 'lucide-react';
+import { AskAiIcon } from '@kasuwa/ui';
 import { useTranslations } from 'next-intl';
 import { IconButton } from '@kasuwa/ui';
 import { closeSidePanel, openSidePanel, sidePanelBack, useSidePanelStack } from '@/shell/registry/side-panels';
@@ -20,5 +20,5 @@ export function AskAiButton({ record }: { record?: { object: string; id: string;
     }
     openSidePanel('ai.chat', record ? { record } : { view: live.view, selection: live.selection });
   };
-  return <IconButton label={t('askTooltip')} variant="secondary" aria-pressed={open} data-pressed={open || undefined} className={open ? '!bg-surface-active' : undefined} icon={<MessageSquareMore size={16} />} onClick={toggle} />;
+  return <IconButton label={t('askTooltip')} variant="secondary" aria-pressed={open} data-pressed={open || undefined} className={open ? '!bg-surface-active' : undefined} icon={<AskAiIcon size={16} />} onClick={toggle} />;
 }

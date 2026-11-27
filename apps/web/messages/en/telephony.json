@@ -51,7 +51,14 @@
     "wrapup": "Wrap-up time: {seconds} seconds",
     "notes": "Notes",
     "callbackAt": "Call back at",
-    "save": "Save outcome"
+    "save": "Save outcome",
+    "wrapLabel": "Wrap-up",
+    "over": "over the target",
+    "leftOfTarget": "left of the {target} target",
+    "required": "Required",
+    "summary": "Summary",
+    "followUp": "Follow-up",
+    "done": "Done"
   },
   "recording": {
     "forbidden": "You are not allowed to play recordings.",
@@ -130,5 +137,29 @@
     "campaign": "Campaign (optional)",
     "createTree": "Create list",
     "pickTree": "Pick a list to edit"
+  },
+  "callMode": {
+    "title": "Call mode",
+    "unknownCaller": "Unknown caller",
+    "inbound": "Inbound",
+    "outbound": "Outbound",
+    "onCall": "On call",
+    "mute": "Mute",
+    "hold": "Hold",
+    "transfer": "Transfer",
+    "recording": "Recording",
+    "endCall": "End call",
+    "inDialler": "Controlled in the dialler",
+    "script": "Script · {name}",
+    "noScript": "No script for this call.",
+    "context": "Customer context",
+    "recent": "Recent interactions",
+    "openTickets": "Open tickets",
+    "noteTitle": "Call with {name}",
+    "liveNotes": "Live notes",
+    "autosaved": "Autosaved {time}",
+    "noOpen": "No open tickets",
+    "wrapUp": "Wrap-up",
+    "callEnded": "Call ended {time} · talk time {talk}"
   }
 }

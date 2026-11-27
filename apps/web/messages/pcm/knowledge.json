@@ -9,7 +9,12 @@
   "all": "All of dem",
   "filterStatus": "Pick by status",
   "empty": "No article dey yet.",
-  "status": { "draft": "Draft", "in_review": "Dem dey check am", "published": "E don go public", "archived": "We don keep am" },
+  "status": {
+    "draft": "Draft",
+    "in_review": "Dem dey check am",
+    "published": "E don go public",
+    "archived": "We don keep am"
+  },
   "internal": "For inside only",
   "public": "Everybody fit see",
   "articleTitle": "Title",
@@ -21,5 +26,36 @@
   "rejectNote": "Why you dey send am back?",
   "versions": "{count, plural, one {# version} other {# versions}}",
   "stats": "{views} people don see am, {yes} talk say e help, {no} talk say e no help",
-  "actions": { "submit": "Send am make dem check", "approve": "Approve am and publish", "reject": "Send am back", "archive": "Keep am for one side", "restore": "Return am to draft" }
+  "actions": {
+    "submit": "Send am make dem check",
+    "approve": "Approve am and publish",
+    "reject": "Send am back",
+    "archive": "Keep am for one side",
+    "restore": "Return am to draft"
+  },
+  "tabs": {
+    "articles": "Articles",
+    "drafts": "Drafts",
+    "inReview": "Dem dey review"
+  },
+  "search": "Search articles by title or text",
+  "sort": "Sort",
+  "mostViewed": "Wey pass see",
+  "updated": "Updated {date}",
+  "views": "views",
+  "helpful": "helpful",
+  "foundHelpful": "{pct}% talk say e help",
+  "service": "Service",
+  "eyebrow": "SERVICE · KNOWLEDGE BASE",
+  "articleCount": "{count, plural, one {# article} other {# articles}}",
+  "audience": "Audience",
+  "language": "Language",
+  "is": "na",
+  "clearFilter": "Remove filter",
+  "portal": "Portal",
+  "aud": {
+    "any": "any",
+    "public": "Portal",
+    "internal": "Internal"
+  }
 }

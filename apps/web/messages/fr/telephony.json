@@ -51,7 +51,14 @@
     "wrapup": "Temps de finalisation : {seconds} secondes",
     "notes": "Notes",
     "callbackAt": "Rappeler le",
-    "save": "Enregistrer le résultat"
+    "save": "Enregistrer le résultat",
+    "wrapLabel": "Post-appel",
+    "over": "objectif dépassé",
+    "leftOfTarget": "restant sur l’objectif de {target}",
+    "required": "Obligatoire",
+    "summary": "Résumé",
+    "followUp": "Suivi",
+    "done": "Terminé"
   },
   "recording": {
     "forbidden": "Vous n'avez pas le droit d'écouter les enregistrements.",
@@ -130,5 +137,29 @@
     "campaign": "Campagne (facultatif)",
     "createTree": "Créer la liste",
     "pickTree": "Choisir une liste à modifier"
+  },
+  "callMode": {
+    "title": "Mode appel",
+    "unknownCaller": "Appelant inconnu",
+    "inbound": "Entrant",
+    "outbound": "Sortant",
+    "onCall": "En appel",
+    "mute": "Muet",
+    "hold": "Attente",
+    "transfer": "Transférer",
+    "recording": "Enregistrement",
+    "endCall": "Raccrocher",
+    "inDialler": "Contrôlé dans le composeur",
+    "script": "Script · {name}",
+    "noScript": "Aucun script pour cet appel.",
+    "context": "Contexte client",
+    "recent": "Interactions récentes",
+    "openTickets": "Tickets ouverts",
+    "noteTitle": "Appel avec {name}",
+    "liveNotes": "Notes en direct",
+    "autosaved": "Enregistré à {time}",
+    "noOpen": "Aucun ticket ouvert",
+    "wrapUp": "Post-appel",
+    "callEnded": "Appel terminé à {time} · durée {talk}"
   }
 }

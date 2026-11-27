@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Card, IconButton, CloseIcon } from '@kasuwa/ui';
 import { ScriptRunner } from '@/features/scripting/script-runner';
@@ -56,5 +57,7 @@ export function ScreenPopCard({ pop, onClose }: { pop: ScreenPop; onClose: () =>
 
 export function ScreenPopHost() {
   const [pop, close] = useScreenPops();
-  return pop ? <ScreenPopCard pop={pop} onClose={close} /> : null;
+  // The inbox shows the call in its own call-mode layout.
+  const onInbox = /\/inbox(\/|$)/.test(usePathname() ?? '');
+  return pop && !onInbox ? <ScreenPopCard pop={pop} onClose={close} /> : null;
 }
