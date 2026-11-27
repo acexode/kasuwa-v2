@@ -1,0 +1,55 @@
+'use client';
+
+import { useVirtualizer } from '@tanstack/react-virtual';
+import { useTranslations } from 'next-intl';
+import { useRef } from 'react';
+import { Checkbox, EmptyState } from '@kasuwa/ui';
+import type { FieldMetadata, RecordRow } from '@/lib/contracts';
+import { useFormat } from '@/lib/preferences';
+import { renderValue } from '@/features/objects/render-value';
+
+export type ListViewProps = {
+  rows: RecordRow[];
+  titleField?: FieldMetadata;
+  subFields: FieldMetadata[];
+  selection: ReadonlySet<string>;
+  onToggle: (id: string, on: boolean) => void;
+  onOpenRecord: (row: RecordRow) => void;
+  onEndReached?: () => void;
+};
+
+/** Compact, touch-friendly rows (title + up to three secondary values). Virtualised for long lists. */
+export function ListView({ rows, titleField, subFields, selection, onToggle, onOpenRecord, onEndReached }: ListViewProps) {
+  const t = useTranslations('views');
+  const fmt = useFormat();
+  const ref = useRef<HTMLDivElement>(null);
+  const v = useVirtualizer({ count: rows.length, getScrollElement: () => ref.current, estimateSize: () => 56, overscan: 8 });
+  if (!rows.length) return <EmptyState title={t('empty')} description={t('emptyHint')} />;
+  return (
+    <div
+      ref={ref}
+      className="min-h-0 flex-1 overflow-auto"
+      onScroll={(e) => {
+        const el = e.currentTarget;
+        if (el.scrollHeight - el.scrollTop - el.clientHeight < 400) onEndReached?.();
+      }}
+    >
+      <ul role="list" aria-label={t('records')} style={{ height: v.getTotalSize(), position: 'relative' }}>
+        {v.getVirtualItems().map((vi) => {
+          const r = rows[vi.index]!;
+          return (
+            <li key={r.id} className="absolute inset-x-0 flex items-center gap-3 border-b border-border px-3" style={{ top: 0, height: vi.size, transform: `translateY(${vi.start}px)` }}>
+              <Checkbox aria-label={t('selectRow')} checked={selection.has(r.id)} onCheckedChange={(c) => onToggle(r.id, c === true)} />
+              <button type="button" className="min-w-0 flex-1 text-left" onClick={() => onOpenRecord(r)}>
+                <div className="truncate font-medium">{titleField ? renderValue(titleField, r[titleField.apiName], fmt) : r.id}</div>
+                <div className="flex gap-3 truncate text-sm text-fg-muted">
+                  {subFields.slice(0, 3).map((f) => <span key={f.id} className="truncate">{renderValue(f, r[f.apiName], fmt)}</span>)}
+                </div>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
