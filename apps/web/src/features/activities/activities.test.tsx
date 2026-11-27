@@ -210,7 +210,7 @@ describe('TasksWidget', () => {
     server.use(
       http.post('/api/v1/auth/refresh', () => new HttpResponse(null, { status: 401 })),
       http.get('/api/v1/tasks', () => HttpResponse.json({ data: tasks })),
-      http.get('/api/v1/members', () => HttpResponse.json({ data: [{ id: 'm1', name: 'Ada', email: 'a@x' }] })),
+      http.get('/api/v1/members/directory', () => HttpResponse.json({ data: [{ id: 'm1', name: 'Ada', email: 'a@x' }] })),
       http.post('/api/v1/tasks', async ({ request }) => { created.push(await request.json()); return HttpResponse.json({ data: tasks[0] }, { status: 201 }); }),
       http.patch('/api/v1/tasks/t1', async ({ request }) => { patched.push(await request.json()); tasks = [{ ...tasks[0]!, status: 'DONE' }]; return HttpResponse.json({ data: tasks[0] }); }),
     );

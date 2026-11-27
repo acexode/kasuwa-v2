@@ -27,8 +27,8 @@ const k = (...p: unknown[]) => qk(getTenant(), 'activities', ...p);
 const list = <T,>(path: string, query: Record<string, string | number | boolean | undefined>) => api.get<ItemResponse<T[]>>(path, { query }).then((r) => r.data);
 
 // ---- members ----
-export const useMembers = () => useQuery({ queryKey: k('members'), staleTime: 5 * 60_000, queryFn: () => list<Member>('/members', { limit: 100 }) });
-export const searchMembers = (q: string) => list<Member>('/members', { q, limit: 8 });
+export const useMembers = () => useQuery({ queryKey: k('members'), staleTime: 5 * 60_000, queryFn: () => list<Member>('/members/directory', { limit: 100 }) });
+export const searchMembers = (q: string) => list<Member>('/members/directory', { q, limit: 8 });
 
 // ---- notes ----
 export const useNotes = (t: Target) => useQuery({ queryKey: k('notes', t.object, t.id), queryFn: () => list<Note>('/notes', { object: t.object, id: t.id }) });

@@ -5,7 +5,7 @@ import { DbService, row, rows } from '../../core/db/db.service';
 import { OutboxService } from '../../core/events/outbox.service';
 import { systemContext } from '../../core/request-context/request-context';
 
-export type AuthEventType = 'auth.login' | 'auth.logout' | 'auth.login_failed';
+export type AuthEventType = 'auth.login' | 'auth.logout' | 'auth.login_failed' | 'auth.email_changed';
 
 /**
  * Sign-in, sign-out and failed-login events for the audit log (S7 consumes them from the outbox).

@@ -39,6 +39,7 @@ beforeEach(() => {
     http.post('/api/v1/auth/refresh', () => HttpResponse.json({ accessToken: 'jwt' })),
     http.get('/api/v1/auth/me', () => HttpResponse.json({ data: { user: { id: 'u1', email: 'ada@acme.test', name: 'Ada Lovelace' }, memberships: [{ memberId: 'm1', status: 'active', tenant: { id: 't1', slug: 'acme', name: 'Acme' } }] } })),
     http.get('/api/v1/me/profile', () => HttpResponse.json({ data: PROFILE })),
+    http.get('/api/v1/me/email-change', () => HttpResponse.json({ data: null })),
   );
 });
 

@@ -22,11 +22,11 @@ const srv = () => app.getHttpServer();
 
 describe('permission flags guard the S1 routes', () => {
   it('rejects anonymous callers and members without the flag', async () => {
-    expect((await request(srv()).get('/api/v1/members')).status).toBe(401);
+    expect((await request(srv()).get('/api/v1/members/admin')).status).toBe(401);
     const m = await addMember(app, t);
     const asMember = api(app, m.token, t.slug);
     expect((await asMember.get('/security/settings')).status).toBe(403);
-    expect((await asMember.get('/members')).status).toBe(403);
+    expect((await asMember.get('/members/admin')).status).toBe(403);
     expect((await asMember.get('/roles')).status).toBe(200); // role names are visible to any member
     expect((await admin.get('/security/settings')).status).toBe(200);
   });
@@ -48,7 +48,7 @@ describe('invitations over HTTP', () => {
     expect(ok.status).toBe(200);
     const asNew = api(app, other.token, t.slug);
     expect((await asNew.get('/records/company')).status).toBe(200);
-    expect((await admin.get('/members')).body.data.some((m: { email: string }) => m.email === other.email)).toBe(true);
+    expect((await admin.get('/members/admin')).body.data.some((m: { email: string }) => m.email === other.email)).toBe(true);
   });
 });
 

@@ -24,7 +24,7 @@ describe('members page', () => {
   it('lists members and sends an invitation with the chosen role', async () => {
     let invited: unknown;
     server.use(
-      http.get('/api/v1/members', () => HttpResponse.json({ data: [{ id: 'm1', userId: 'u1', email: 'ada@acme.test', name: 'Ada', status: 'active', roleIds: ['r1'], attributes: {} }] })),
+      http.get('/api/v1/members/admin', () => HttpResponse.json({ data: [{ id: 'm1', userId: 'u1', email: 'ada@acme.test', name: 'Ada', status: 'active', roleIds: ['r1'], attributes: {} }] })),
       http.get('/api/v1/roles', () => HttpResponse.json({ data: [{ id: 'r1', label: 'Admin' }, { id: 'r2', label: 'Member' }] })),
       http.get('/api/v1/invitations', () => HttpResponse.json({ data: [] })),
       http.post('/api/v1/invitations', async ({ request }) => { invited = await request.json(); return HttpResponse.json({ data: {} }, { status: 201 }); }),

@@ -143,7 +143,7 @@ describe('impersonation', () => {
     let started: unknown;
     server.use(
       http.get('/api/v1/auth/me', () => HttpResponse.json(meBody)),
-      http.get('/api/v1/members', () => HttpResponse.json({ data: [{ id: 'm9', userId: 'u9', email: 'bola@acme.test', name: 'Bola', status: 'active', roleIds: ['r1'], attributes: {} }] })),
+      http.get('/api/v1/members/admin', () => HttpResponse.json({ data: [{ id: 'm9', userId: 'u9', email: 'bola@acme.test', name: 'Bola', status: 'active', roleIds: ['r1'], attributes: {} }] })),
       http.get('/api/v1/roles', () => HttpResponse.json({ data: [{ id: 'r1', label: 'Member' }] })),
       http.get('/api/v1/invitations', () => HttpResponse.json({ data: [] })),
       http.post('/api/v1/impersonation', async ({ request }) => {

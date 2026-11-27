@@ -43,7 +43,7 @@ function TeamRow({ team, members }: { team: Team; members: Member[] }) {
 export function TeamsPage() {
   const t = useTranslations('access');
   const teams = useData<Team[]>('/teams');
-  const members = useData<Member[]>('/members');
+  const members = useData<Member[]>('/members/admin');
   const [name, setName] = useState('');
   const create = useAction(() => api.post('/teams', { name }), () => setName(''));
   return (

@@ -23,7 +23,17 @@
     "title": "Email",
     "verified": "Verified",
     "unverified": "Not verified",
-    "hint": "Your email is your sign-in. To change it, ask a workspace admin."
+    "hint": "Your email is your sign-in. Changing it needs a confirmation link sent to the new address.",
+    "change": "Change email",
+    "newEmail": "New email address",
+    "password": "Your password, to confirm",
+    "send": "Send confirmation link",
+    "cancel": "Cancel",
+    "sent": "Check {email} for a confirmation link. It works once and expires in 24 hours.",
+    "pending": "Waiting for you to confirm {email}. The link expires {when}.",
+    "cancelPending": "Cancel change",
+    "cancelled": "Email change cancelled.",
+    "tooMany": "Too many requests. Try again in an hour."
   },
   "password": {
     "title": "Change password",

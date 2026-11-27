@@ -35,3 +35,31 @@ export function useUpdateProfile() {
     },
   });
 }
+
+export type PendingEmailChange = { newEmail: string; expiresAt: string; requestedAt: string } | null;
+const emailChangeKey = () => qk(getTenant(), 'me', 'email-change');
+
+export function useEmailChange() {
+  const { state } = useAuth();
+  return useQuery({
+    queryKey: emailChangeKey(),
+    enabled: state.status === 'authenticated',
+    queryFn: async () => (await api.get<{ data: PendingEmailChange }>('/me/email-change')).data,
+  });
+}
+
+export function useRequestEmailChange() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (b: { newEmail: string; currentPassword: string }) => (await api.post<{ data: { newEmail: string; expiresAt: string } }>('/me/email-change', b)).data,
+    onSuccess: () => qc.invalidateQueries({ queryKey: emailChangeKey() }),
+  });
+}
+
+export function useCancelEmailChange() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => { await api.delete('/me/email-change'); },
+    onSuccess: () => qc.invalidateQueries({ queryKey: emailChangeKey() }),
+  });
+}

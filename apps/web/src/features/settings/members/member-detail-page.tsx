@@ -35,7 +35,7 @@ export function MemberDetailPage({ memberId }: { memberId: string }) {
   const t = useTranslations('wsettings.members');
   const confirm = useConfirm();
   const router = useRouter();
-  const members = useData<Member[]>('/members');
+  const members = useData<Member[]>('/members/admin');
   const roles = useData<Role[]>('/roles');
   const member = members.data?.find((m) => m.id === memberId);
   const act = useAction(async (op: 'deactivate' | 'reactivate' | 'remove' | 'reset-2fa') => {
