@@ -70,7 +70,7 @@ export class ForecastService {
       const roles = await rows<RoleRow>(tx, sql`select id, label, parent_role_id as "parentId" from role`);
       const members = await rows<{ id: string; name: string; roleId: string | null }>(tx, sql`
         select tm.id, coalesce(nullif(u.name, ''), u.email) as name,
-          (select ra.role_id from role_assignment ra where ra.target_type = 'member' and ra.target_id = tm.id limit 1) as "roleId"
+          (select ra.role_id from role_assignment ra where ra.target_type = 'member' and ra.target_id = tm.id order by ra.role_id limit 1) as "roleId"
         from tenant_member tm join "user" u on u.id = tm.user_id where tm.status = 'active'`);
       return { roles, members };
     });
