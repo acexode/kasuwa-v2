@@ -2,7 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DbService } from '../../core/db/db.service';
 import { createTestTenant, dropTestTenant, makeDbService, TestTenant } from '../common/test-fixtures';
 import { NotificationService } from '../notifications/notifications.service';
-import { TimelineService } from '../timeline/timeline.service';
+import { OutboxService } from '../../core/events/outbox.service';
+import { TimelineActivityService } from '../timeline/timeline.service';
 import { CommentsService, threadComments, type Comment } from './comments.service';
 import { MentionsService } from './mentions.service';
 import { NotesService } from './notes.service';
@@ -54,7 +55,7 @@ describe('notes, tasks, comments (integration)', () => {
   let dbs: DbService;
   let t: TestTenant;
   let notifications: NotificationService;
-  let timeline: TimelineService;
+  let timeline: TimelineActivityService;
   let notes: NotesService;
   let tasks: TasksService;
   let comments: CommentsService;
@@ -70,10 +71,11 @@ describe('notes, tasks, comments (integration)', () => {
   beforeAll(async () => {
     dbs = makeDbService();
     notifications = new NotificationService(dbs);
-    timeline = new TimelineService(dbs);
+    timeline = new TimelineActivityService(dbs);
     const mentions = new MentionsService(notifications);
-    notes = new NotesService(dbs, timeline, mentions);
-    tasks = new TasksService(dbs, timeline, mentions, notifications, scheduler);
+    const outbox = new OutboxService();
+    notes = new NotesService(dbs, outbox, mentions);
+    tasks = new TasksService(dbs, outbox, mentions, notifications, scheduler);
     comments = new CommentsService(dbs, timeline, mentions);
     t = await createTestTenant(dbs, { memberCount: 3 });
   });
@@ -94,8 +96,10 @@ describe('notes, tasks, comments (integration)', () => {
     expect((await notes.listForTarget(t.ctx(0), { object: 'person', id: person })).map((x) => x.id)).toEqual([n.id]);
     expect((await notes.search(t.ctx(0), 'bold')).length).toBe(1);
 
-    const tl = await timeline.list(t.ctx(0), { object: 'company', id: company });
-    expect(tl.map((e) => e.name)).toEqual(['note.linked']);
+    // Links go through the outbox so the foundation timeline subscriber writes `linked-note.created`.
+    const ev = await dbs.ownerPool.query("select type, object, payload from outbox_event where tenant_id = $1 and object = 'noteTarget' order by id", [t.tenantId]);
+    expect(ev.rows.map((r) => r.type)).toEqual(['record.created', 'record.created']);
+    expect(ev.rows[0].payload.record).toMatchObject({ noteId: n.id, targetObject: 'company', targetId: company });
 
     expect(await notifications.unreadCount(t.ctx(1))).toBe(1);
     expect(await notifications.unreadCount(t.ctx(0))).toBe(0);
@@ -109,6 +113,8 @@ describe('notes, tasks, comments (integration)', () => {
     expect(await notifications.unreadCount(t.ctx(0))).toBe(0);
     await notes.removeTarget(t.ctx(0), n.id, { object: 'person', id: person });
     expect((await notes.get(t.ctx(0), n.id)).targets).toHaveLength(1);
+    const del = await dbs.ownerPool.query("select 1 from outbox_event where tenant_id = $1 and type = 'record.deleted' and object = 'noteTarget'", [t.tenantId]);
+    expect(del.rowCount).toBe(1);
   });
 
   it('tasks: assignment notifies, reminders are scheduled and fire once, done cancels', async () => {

@@ -13,7 +13,7 @@ import { NavigationService } from '../navigation/navigation.service';
 import { NotificationsController } from '../notifications/notifications.controller';
 import { NotificationService } from '../notifications/notifications.service';
 import { TimelineController } from '../timeline/timeline.controller';
-import { TimelineService } from '../timeline/timeline.service';
+import { TimelineActivityService } from '../timeline/timeline.service';
 
 export const ActivitiesModuleControllers = [
   LayoutsController, NavigationController, CommandsController, NotesController, TasksController, CommentsController,
@@ -22,5 +22,5 @@ export const ActivitiesModuleControllers = [
 
 export const ActivitiesProviders = [
   LayoutsService, NavigationService, CommandsService, NotesService, TasksService, CommentsService, MentionsService,
-  FilesService, NotificationService, TimelineService,
+  FilesService, NotificationService, TimelineActivityService,
 ];

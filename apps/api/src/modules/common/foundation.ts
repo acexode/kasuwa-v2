@@ -1,11 +1,7 @@
-import { applyDecorators, ForbiddenException } from '@nestjs/common';
+import { ForbiddenException } from '@nestjs/common';
 import type { RequestContext } from '../../core/request-context/request-context';
 
-/**
- * Seam to the foundation's route guard. S0 provides `@TenantRoute()`; until `dev` is merged this is a no-op
- * so controllers compile. After the merge, re-export the real decorator here (one line).
- */
-export const TenantRoute = (): MethodDecorator & ClassDecorator => applyDecorators() as MethodDecorator & ClassDecorator;
+export { TenantRoute } from '../../core/auth/guards';
 
 export function requireFlag(ctx: RequestContext, flag: string): void {
   if (!ctx.permissionFlags.has(flag)) throw new ForbiddenException(`Missing permission ${flag}`);

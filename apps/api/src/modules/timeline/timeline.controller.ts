@@ -2,12 +2,12 @@ import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Patch, Query } f
 import { PermissionFlag } from '@kasuwa/shared';
 import { getRequestContext } from '../../core/request-context/request-context';
 import { requireFlag, TenantRoute } from '../common/foundation';
-import { TimelineService } from './timeline.service';
+import { TimelineActivityService } from './timeline.service';
 
 @Controller()
 @TenantRoute()
 export class TimelineController {
-  constructor(private readonly timeline: TimelineService) {}
+  constructor(private readonly timeline: TimelineActivityService) {}
 
   @Get('timeline/types')
   async types() {

@@ -1,9 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { DbService, row, rows } from '../../core/db/db.service';
+import { DbService, row, rows, Tx } from '../../core/db/db.service';
 import type { RequestContext } from '../../core/request-context/request-context';
-import { TimelineService } from '../timeline/timeline.service';
+import { OutboxService } from '../../core/events/outbox.service';
 import { MentionsService } from './mentions.service';
 import { toMarkdown, toPlainText } from './rich-text';
 
@@ -27,7 +27,7 @@ const actorJson = (ctx: RequestContext) => JSON.stringify({ source: ctx.actor.ty
 
 @Injectable()
 export class NotesService {
-  constructor(private readonly dbs: DbService, private readonly timeline: TimelineService, private readonly mentions: MentionsService) {}
+  constructor(private readonly dbs: DbService, private readonly outbox: OutboxService, private readonly mentions: MentionsService) {}
 
   private async hydrate(ctx: RequestContext, rs: Row[]): Promise<Note[]> {
     if (!rs.length) return [];
@@ -49,10 +49,8 @@ export class NotesService {
         values (${ctx.tenantId}, ${input.title}, ${JSON.stringify(input.body)}::jsonb, ${actorJson(ctx)}::jsonb, ${actorJson(ctx)}::jsonb) returning id`);
       await tx.execute(sql`insert into note_content (note_id, tenant_id, body_json, body_markdown, body_text)
         values (${n!.id}, ${ctx.tenantId}, ${JSON.stringify(input.body)}::jsonb, ${toMarkdown(input.body)}, ${toPlainText(input.body)})`);
-      for (const t of input.targets) {
-        await tx.execute(sql`insert into note_target (tenant_id, note_id, target_object, target_id) values (${ctx.tenantId}, ${n!.id}, ${t.object}, ${t.id})`);
-        await this.timeline.recordInTx(tx, ctx, { name: 'note.linked', target: t, linked: { object: 'note', id: n!.id, name: input.title || toPlainText(input.body).slice(0, 80) } });
-      }
+      await this.outbox.emit(tx, ctx, { type: 'record.created', object: 'note', recordId: n!.id, payload: { record: { id: n!.id, title: input.title, body: input.body }, programmeId: null } });
+      for (const t of input.targets) await this.linkTarget(tx, ctx, n!.id, t);
       const added = await this.mentions.sync(tx, ctx, { type: 'note', id: n!.id, title: input.title || toPlainText(input.body).slice(0, 80), link: this.link(input.targets[0]) }, input.body);
       return { id: n!.id, newMentions: added };
     });
@@ -102,13 +100,25 @@ export class NotesService {
       if (!n) throw new NotFoundException('Note not found');
       const dup = await row(tx, sql`select 1 from note_target where note_id = ${id} and target_object = ${t.object} and target_id = ${t.id} and deleted_at is null`);
       if (dup) return;
-      await tx.execute(sql`insert into note_target (tenant_id, note_id, target_object, target_id) values (${ctx.tenantId}, ${id}, ${t.object}, ${t.id})`);
-      await this.timeline.recordInTx(tx, ctx, { name: 'note.linked', target: t, linked: { object: 'note', id, name: n.title } });
+      await this.linkTarget(tx, ctx, id, t);
     });
   }
 
   async removeTarget(ctx: RequestContext, id: string, t: Target): Promise<void> {
-    await this.dbs.withTenantTx(ctx, (tx) => tx.execute(sql`delete from note_target where note_id = ${id} and target_object = ${t.object} and target_id = ${t.id}`));
+    await this.dbs.withTenantTx(ctx, async (tx) => {
+      const gone = await rows<{ id: string }>(tx, sql`delete from note_target where note_id = ${id} and target_object = ${t.object} and target_id = ${t.id} returning id`);
+      for (const g of gone) {
+        await this.outbox.emit(tx, ctx, { type: 'record.deleted', object: 'noteTarget', recordId: g.id,
+          payload: { record: { id: g.id, noteId: id, targetObject: t.object, targetId: t.id }, programmeId: null } });
+      }
+    });
+  }
+
+  /** Inserts the link and emits the event the foundation timeline subscriber turns into `linked-note.created`. */
+  private async linkTarget(tx: Tx, ctx: RequestContext, noteId: string, t: Target): Promise<void> {
+    const r = await row<{ id: string }>(tx, sql`insert into note_target (tenant_id, note_id, target_object, target_id) values (${ctx.tenantId}, ${noteId}, ${t.object}, ${t.id}) returning id`);
+    await this.outbox.emit(tx, ctx, { type: 'record.created', object: 'noteTarget', recordId: r!.id,
+      payload: { record: { id: r!.id, noteId, targetObject: t.object, targetId: t.id }, programmeId: null } });
   }
 
   async remove(ctx: RequestContext, id: string): Promise<void> {

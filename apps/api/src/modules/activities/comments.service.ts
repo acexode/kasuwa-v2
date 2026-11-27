@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { DbService, row, rows } from '../../core/db/db.service';
 import type { RequestContext } from '../../core/request-context/request-context';
-import { TimelineService } from '../timeline/timeline.service';
+import { TimelineActivityService } from '../timeline/timeline.service';
 import { MentionsService } from './mentions.service';
 import { TargetSchema, type Target } from './notes.service';
 import { toPlainText } from './rich-text';
@@ -38,7 +38,7 @@ export function threadComments(flat: Comment[]): Comment[] {
 
 @Injectable()
 export class CommentsService {
-  constructor(private readonly dbs: DbService, private readonly timeline: TimelineService, private readonly mentions: MentionsService) {}
+  constructor(private readonly dbs: DbService, private readonly timeline: TimelineActivityService, private readonly mentions: MentionsService) {}
 
   async create(ctx: RequestContext, raw: CommentInput): Promise<Comment> {
     const input = CommentInputSchema.parse(raw);

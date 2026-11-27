@@ -3,12 +3,15 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DbService } from '../../core/db/db.service';
 import { createTestTenant, dropTestTenant, makeDbService, TestTenant } from '../common/test-fixtures';
 import { isKnownTimelineType, listRegisteredTimelineTypes, registerTimelineActivityType } from './timeline.registry';
-import { buildDiff, redactEntry, TimelineService, type RecordEvent, type TimelineEntry } from './timeline.service';
+import { redactEntry, stripAuditDisabled, TimelineActivityService, type TimelineEntry } from './timeline.service';
 
 describe('timeline pure helpers', () => {
-  it('builds diffs without noise or opted-out fields', () => {
-    const d = buildDiff({ name: 'a', salary: 1, updatedAt: 'x' }, { name: 'b', salary: 2, updatedAt: 'y' }, undefined, new Set(['salary']));
-    expect(d).toEqual({ name: { before: 'a', after: 'b' } });
+  it('strips audit-disabled fields and drops emptied entries', () => {
+    const e: TimelineEntry = { id: '1', name: 'person.updated', happenedAt: '', linkedObject: null, linkedId: null, linkedName: null, actor: null,
+      properties: { diff: { name: { before: 1, after: 2 }, salary: { before: 1, after: 2 } } } };
+    expect(stripAuditDisabled(e, new Set(['salary']))!.properties).toEqual({ diff: { name: { before: 1, after: 2 } } });
+    expect(stripAuditDisabled(e, new Set(['salary', 'name']))).toBeNull();
+    expect(stripAuditDisabled(e, new Set())).toBe(e);
   });
   it('redacts unreadable fields and drops fully hidden entries', () => {
     const e: TimelineEntry = { id: '1', name: 'person.updated', happenedAt: '', linkedObject: null, linkedId: null, linkedName: null, actor: null,
@@ -27,15 +30,15 @@ describe('timeline pure helpers', () => {
   });
 });
 
-describe('TimelineService (integration)', () => {
+describe('TimelineActivityService (integration)', () => {
   let dbs: DbService;
   let t: TestTenant;
-  let svc: TimelineService;
+  let svc: TimelineActivityService;
   const recordId = crypto.randomUUID();
 
   beforeAll(async () => {
     dbs = makeDbService();
-    svc = new TimelineService(dbs, { readableFields: async (_c, o) => (o === 'company' ? new Set(['name']) : '*') });
+    svc = new TimelineActivityService(dbs, { readableFields: async (_c, o) => (o === 'company' ? new Set(['name']) : '*') });
     t = await createTestTenant(dbs);
     await dbs.ownerPool.query(
       `insert into field_metadata (tenant_id, object_id, universal_id, api_name, label, type) values ($1,$2,gen_random_uuid(),'secretNote','Secret','TEXT')`,
@@ -52,39 +55,36 @@ describe('TimelineService (integration)', () => {
     await dbs.onApplicationShutdown();
   });
 
-  const ev = (type: RecordEvent['type'], payload: RecordEvent['payload'] = {}): RecordEvent => ({
-    type, tenantId: t.tenantId, object: 'company', recordId, payload, actor: { type: 'user', id: 'u' },
-  });
+  const diffEvent = (id: string, diff: Record<string, { before: unknown; after: unknown }>) =>
+    svc.record(t.ctx(), { name: 'company.updated', target: { object: 'company', id }, properties: { diff } });
 
-  it('records created/updated/deleted/restored and orders newest first', async () => {
+  it('records custom activities and lists newest first with the actor', async () => {
     const ctx = t.ctx();
-    await svc.handleRecordEvent(ctx, ev('record.created'));
-    await svc.handleRecordEvent(ctx, ev('record.updated', { before: { name: 'A' }, after: { name: 'B' }, changedFields: ['name'] }));
-    await svc.handleRecordEvent(ctx, ev('record.deleted'));
-    await svc.handleRecordEvent(ctx, ev('record.restored'));
+    await svc.record(ctx, { name: 'company.created', target: { object: 'company', id: recordId }, happenedAt: '2030-01-01T00:00:00Z' });
+    await svc.record(ctx, { name: 'email.received', target: { object: 'company', id: recordId }, happenedAt: '2030-01-02T00:00:00Z', linked: { object: 'email', id: crypto.randomUUID(), name: 'Hi' } });
     const list = await svc.list(ctx, { object: 'company', id: recordId });
-    expect(list.map((e) => e.name).sort()).toEqual(['company.created', 'company.deleted', 'company.restored', 'company.updated']);
-    const upd = list.find((e) => e.name === 'company.updated')!;
-    expect(upd.properties!.diff).toEqual({ name: { before: 'A', after: 'B' } });
+    expect(list.map((e) => e.name)).toEqual(['email.received', 'company.created']);
+    expect(list[0]!.linkedName).toBe('Hi');
+    expect(list[0]!.actor).toEqual(ctx.actor);
   });
 
-  it('skips updates with only opted-out fields and hides unreadable fields from the viewer', async () => {
+  it('hides audit-disabled and unreadable fields from the viewer', async () => {
     const ctx = t.ctx();
     const id2 = crypto.randomUUID();
-    await svc.setFieldAudit(ctx, (await dbs.withTenantTx(ctx, async (tx) => (await tx.execute(
-      sql`select id from field_metadata where api_name = 'secretNote'`)).rows[0]!.id as string)), false);
-    await svc.handleRecordEvent(ctx, { ...ev('record.updated', { before: { secretNote: 'a' }, after: { secretNote: 'b' } }), recordId: id2 });
+    const fieldId = await dbs.withTenantTx(ctx, async (tx) => (await tx.execute(sql`select id from field_metadata where api_name = 'secretNote'`)).rows[0]!.id as string);
+    await svc.setFieldAudit(ctx, fieldId, false);
+    await diffEvent(id2, { secretNote: { before: 'a', after: 'b' } });
     expect(await svc.list(ctx, { object: 'company', id: id2 })).toHaveLength(0);
-    await svc.handleRecordEvent(ctx, { ...ev('record.updated', { before: { name: 'a', phone: '1' }, after: { name: 'b', phone: '2' } }), recordId: id2 });
+    await diffEvent(id2, { name: { before: 'a', after: 'b' }, phone: { before: '1', after: '2' }, secretNote: { before: 'a', after: 'b' } });
     const [e] = await svc.list(ctx, { object: 'company', id: id2 });
-    expect(Object.keys(e!.properties!.diff as object)).toEqual(['name']); // phone is unreadable under the test policy
+    expect(Object.keys(e!.properties!.diff as object)).toEqual(['name']); // phone unreadable under the test policy
   });
 
   it('lists registered and tenant types', async () => {
     await svc.registerTenantType(t.ctx(), { name: 'custom.thing', label: 'Thing' });
     const names = (await svc.listTypes(t.ctx())).map((x) => x.name);
     expect(names).toContain('custom.thing');
-    expect(names).toContain('note.linked');
+    expect(names).toContain('linked-note.created');
     expect(names).toContain('company.created');
   });
 });

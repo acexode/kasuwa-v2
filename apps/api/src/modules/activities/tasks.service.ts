@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { DbService, row, rows } from '../../core/db/db.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { NotificationService } from '../notifications/notifications.service';
-import { TimelineService } from '../timeline/timeline.service';
+import { OutboxService } from '../../core/events/outbox.service';
 import { MentionsService } from './mentions.service';
 import { TargetSchema, type Target } from './notes.service';
 
@@ -50,7 +50,7 @@ export function computeReminderTimes(input: Pick<TaskInput, 'dueAt' | 'reminders
 export class TasksService {
   constructor(
     private readonly dbs: DbService,
-    private readonly timeline: TimelineService,
+    private readonly outbox: OutboxService,
     private readonly mentions: MentionsService,
     private readonly notifications: NotificationService,
     @Optional() @Inject(REMINDER_SCHEDULER) private readonly scheduler?: ReminderScheduler,
@@ -78,9 +78,11 @@ export class TasksService {
         insert into task (tenant_id, title, body, due_at, status, assignee_id, created_by, updated_by)
         values (${ctx.tenantId}, ${input.title}, ${input.body ? JSON.stringify(input.body) : null}::jsonb, ${input.dueAt ?? null}, ${input.status},
                 ${input.assigneeId ?? null}, ${actorJson(ctx)}::jsonb, ${actorJson(ctx)}::jsonb) returning id`);
+      await this.outbox.emit(tx, ctx, { type: 'record.created', object: 'task', recordId: t!.id, payload: { record: { id: t!.id, title: input.title, status: input.status }, programmeId: null } });
       for (const tg of input.targets) {
-        await tx.execute(sql`insert into task_target (tenant_id, task_id, target_object, target_id) values (${ctx.tenantId}, ${t!.id}, ${tg.object}, ${tg.id})`);
-        await this.timeline.recordInTx(tx, ctx, { name: 'task.linked', target: tg, linked: { object: 'task', id: t!.id, name: input.title } });
+        const link = await row<{ id: string }>(tx, sql`insert into task_target (tenant_id, task_id, target_object, target_id) values (${ctx.tenantId}, ${t!.id}, ${tg.object}, ${tg.id}) returning id`);
+        await this.outbox.emit(tx, ctx, { type: 'record.created', object: 'taskTarget', recordId: link!.id,
+          payload: { record: { id: link!.id, taskId: t!.id, targetObject: tg.object, targetId: tg.id }, programmeId: null } });
       }
       const reminderIds: { id: string; at: Date }[] = [];
       const remindMember = input.assigneeId ?? ctx.memberId;
@@ -119,6 +121,12 @@ export class TasksService {
       };
       await tx.execute(sql`update task set title = ${next.title}, status = ${next.status}, due_at = ${next.dueAt}, assignee_id = ${next.assigneeId},
         body = ${next.body ? JSON.stringify(next.body) : null}::jsonb, updated_at = now(), updated_by = ${actorJson(ctx)}::jsonb where id = ${id}`);
+      const changed = (['title', 'status', 'dueAt', 'assigneeId'] as const).filter((k) => next[k] !== ({ title: cur.title, status: cur.status, dueAt: cur.due_at, assigneeId: cur.assignee_id })[k]);
+      if (changed.length) {
+        await this.outbox.emit(tx, ctx, { type: 'record.updated', object: 'task', recordId: id, payload: {
+          before: { title: cur.title, status: cur.status, dueAt: cur.due_at, assigneeId: cur.assignee_id },
+          after: { title: next.title, status: next.status, dueAt: next.dueAt, assigneeId: next.assigneeId }, changedFields: changed, programmeId: null } });
+      }
       // A finished task should not nag.
       let cancelled: string[] = [];
       if (next.status === 'DONE' && cur.status !== 'DONE') {

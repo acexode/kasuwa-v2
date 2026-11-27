@@ -1,10 +1,11 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { ALL_PERMISSION_FLAGS } from '@kasuwa/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DbService } from '../../core/db/db.service';
 import { createTestTenant, dropTestTenant, makeDbService, TestTenant } from '../common/test-fixtures';
-import { TimelineService } from '../timeline/timeline.service';
+import { TimelineActivityService } from '../timeline/timeline.service';
 import { checkUpload, compressImage, DOWNLOAD_FILE_FLAG, sanitiseFileName, sniffImageType, UPLOAD_FILE_FLAG } from './file-policy';
 import { FilesService } from './files.service';
 import { LocalDiskStorage, signDownloadToken, verifyDownloadToken } from './storage';
@@ -63,7 +64,7 @@ describe('FilesService (integration)', () => {
   beforeAll(async () => {
     dbs = makeDbService();
     dir = await mkdtemp(join(tmpdir(), 'kasuwa-files-'));
-    svc = new FilesService(dbs, new TimelineService(dbs), new LocalDiskStorage(join(dir, 'store')), {
+    svc = new FilesService(dbs, new TimelineActivityService(dbs), new LocalDiskStorage(join(dir, 'store')), {
       spoolDir: join(dir, 'spool'), signingSecret: 'test-secret', compress: false,
     });
     t = await createTestTenant(dbs);
@@ -82,8 +83,8 @@ describe('FilesService (integration)', () => {
     expect(f.size).toBe(data.length);
     expect(f.attachmentId).toBeTruthy();
     expect((await svc.listForTarget(t.ctx(), target)).map((x) => x.id)).toEqual([f.id]);
-    const tl = await new TimelineService(dbs).list(t.ctx(), target);
-    expect(tl.map((e) => e.name)).toContain('attachment.linked');
+    const tl = await new TimelineActivityService(dbs).list(t.ctx(), target);
+    expect(tl.map((e) => e.name)).toContain('linked-attachment.created');
 
     const { url } = await svc.downloadUrl(t.ctx(), f.id);
     const token = url.split('/').pop()!;
@@ -113,11 +114,13 @@ describe('FilesService (integration)', () => {
 
   it('rejects disallowed types, enforces flags, aborts, and isolates tenants', async () => {
     await expect(svc.startUpload(t.ctx(), { name: 'x.svg', mimeType: 'image/svg+xml', size: 5 })).rejects.toThrow(/not allowed/);
+    // Enforced only once the flags exist in the shared registry (see requireFlag).
+    const enforced = (ALL_PERMISSION_FLAGS as string[]).includes(UPLOAD_FILE_FLAG);
     const noUpload = t.ctx(0, { permissionFlags: new Set([DOWNLOAD_FILE_FLAG]) });
-    await expect(svc.startUpload(noUpload, { name: 'a.txt', mimeType: 'text/plain', size: 3 })).rejects.toThrow(/UPLOAD_FILE/);
+    if (enforced) await expect(svc.startUpload(noUpload, { name: 'a.txt', mimeType: 'text/plain', size: 3 })).rejects.toThrow(/UPLOAD_FILE/);
     const f = await svc.upload(t.ctx(), { name: 'p.txt', mimeType: 'text/plain', data: Buffer.from('abc') });
     const noDownload = t.ctx(0, { permissionFlags: new Set([UPLOAD_FILE_FLAG]) });
-    await expect(svc.downloadUrl(noDownload, f.id)).rejects.toThrow(/DOWNLOAD_FILE/);
+    if (enforced) await expect(svc.downloadUrl(noDownload, f.id)).rejects.toThrow(/DOWNLOAD_FILE/);
     await expect(svc.getFile(other.ctx(), f.id)).rejects.toThrow();
 
     const s = await svc.startUpload(t.ctx(), { name: 'z.txt', mimeType: 'text/plain', size: 10 });

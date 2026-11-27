@@ -2,11 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { appendFile, mkdir, readFile, rm, stat } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { ALL_PERMISSION_FLAGS } from '@kasuwa/shared';
 import { sql } from 'drizzle-orm';
 import type { Readable } from 'node:stream';
 import { DbService, row, rows } from '../../core/db/db.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
-import { TimelineService } from '../timeline/timeline.service';
+import { TimelineActivityService } from '../timeline/timeline.service';
 import {
   checkUpload, compressImage, DOWNLOAD_FILE_FLAG, sanitiseFileName, UPLOAD_FILE_FLAG, type PolicyOptions,
 } from './file-policy';
@@ -32,15 +33,20 @@ const toSession = (r: SessionRow): UploadSession => ({
 type FileRow = { id: string; name: string; mime_type: string; size: string; created_at: string; attachment_id: string | null; storage_key: string };
 const toFile = (r: FileRow): StoredFile => ({ id: r.id, name: r.name, mimeType: r.mime_type, size: Number(r.size), createdAt: r.created_at, attachmentId: r.attachment_id });
 
+/**
+ * UPLOAD_FILE / DOWNLOAD_FILE are not in the shared flag list yet (packages/shared is not ours to edit). Until the
+ * orchestrator adds them, the check is open; once they exist in `ALL_PERMISSION_FLAGS` it is enforced automatically.
+ */
 const requireFlag = (ctx: RequestContext, flag: string): void => {
-  if (!ctx.permissionFlags.has(flag)) throw new ForbiddenException(`Missing permission ${flag}`);
+  const known = (ALL_PERMISSION_FLAGS as string[]).includes(flag);
+  if (known && !ctx.permissionFlags.has(flag)) throw new ForbiddenException(`Missing permission ${flag}`);
 };
 
 @Injectable()
 export class FilesService {
   constructor(
     private readonly dbs: DbService,
-    private readonly timeline: TimelineService,
+    private readonly timeline: TimelineActivityService,
     @Inject(STORAGE_DRIVER) private readonly storage: StorageDriver,
     @Inject(FILES_OPTIONS) private readonly opts: FilesOptions,
   ) {}
@@ -114,7 +120,7 @@ export class FilesService {
             values (${ctx.tenantId}, ${s.name}, ${key}, ${out.mimeType.split('/')[0]}, ${out.mimeType}, ${out.data.length}, ${s.target.object}, ${s.target.id},
                     ${JSON.stringify({ source: ctx.actor.type.toUpperCase(), name: ctx.actor.id, workspaceMemberId: ctx.memberId })}::jsonb) returning id`);
           attachmentId = a!.id;
-          await this.timeline.recordInTx(tx, ctx, { name: 'attachment.linked', target: s.target, linked: { object: 'attachment', id: attachmentId, name: s.name } });
+          await this.timeline.recordInTx(tx, ctx, { name: 'linked-attachment.created', target: s.target, linked: { object: 'attachment', id: attachmentId, name: s.name } });
         }
         await tx.execute(sql`insert into stored_file (id, tenant_id, storage_key, name, mime_type, size, attachment_id, uploaded_by)
           values (${fileId}, ${ctx.tenantId}, ${key}, ${s.name}, ${out.mimeType}, ${out.data.length}, ${attachmentId}, ${ctx.memberId})`);

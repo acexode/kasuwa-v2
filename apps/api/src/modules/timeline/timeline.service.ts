@@ -8,16 +8,6 @@ import { listRegisteredTimelineTypes, type TimelineActivityType } from './timeli
 export const FIELD_READ_POLICY = Symbol('FIELD_READ_POLICY');
 export type FieldReadPolicy = { readableFields(ctx: RequestContext, objectApiName: string): Promise<Set<string> | '*'> };
 
-export type RecordEvent = {
-  type: 'record.created' | 'record.updated' | 'record.deleted' | 'record.restored' | 'record.destroyed';
-  tenantId: string;
-  object: string;
-  recordId: string;
-  payload: { before?: Record<string, unknown>; after?: Record<string, unknown>; changedFields?: string[] };
-  actor: { type: string; id: string; name?: string };
-  programmeId?: string | null;
-};
-
 export type RecordActivityInput = {
   name: string;
   target: { object: string; id: string };
@@ -32,26 +22,16 @@ export type TimelineEntry = {
   linkedObject: string | null; linkedId: string | null; linkedName: string | null; actor: unknown;
 };
 
-/** Never part of a timeline diff, whatever the audit flag says. */
-const NOISE_FIELDS = new Set(['updatedAt', 'updated_at', 'updatedBy', 'updated_by', 'position', 'id']);
-const EVENT_SUFFIX: Record<string, string> = {
-  'record.created': 'created', 'record.updated': 'updated', 'record.deleted': 'deleted', 'record.restored': 'restored',
-};
-
-/** Pure: builds the `diff` property from an updated event, minus opted-out fields. */
-export function buildDiff(
-  before: Record<string, unknown> = {},
-  after: Record<string, unknown> = {},
-  changedFields: string[] | undefined,
-  auditDisabled: Set<string>,
-): Record<string, { before: unknown; after: unknown }> {
-  const fields = changedFields ?? [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((f) => JSON.stringify(before[f]) !== JSON.stringify(after[f]));
-  const diff: Record<string, { before: unknown; after: unknown }> = {};
-  for (const f of fields) {
-    if (NOISE_FIELDS.has(f) || auditDisabled.has(f)) continue;
-    diff[f] = { before: before[f] ?? null, after: after[f] ?? null };
-  }
-  return diff;
+/**
+ * Pure: removes fields opted out of audit from a diff. The foundation subscriber writes every changed field, so the
+ * opt-out is also applied at read time; entries left with an empty diff are dropped.
+ */
+export function stripAuditDisabled(entry: TimelineEntry, off: Set<string>): TimelineEntry | null {
+  const diff = entry.properties?.diff as Record<string, unknown> | undefined;
+  if (!diff || !off.size) return entry;
+  const kept = Object.fromEntries(Object.entries(diff).filter(([f]) => !off.has(f.split('.')[0]!)));
+  if (!Object.keys(kept).length && Object.keys(diff).length) return null;
+  return { ...entry, properties: { ...entry.properties, diff: kept } };
 }
 
 /** Pure: removes diff entries (and the whole entry if nothing remains visible) the viewer cannot read. */
@@ -64,7 +44,7 @@ export function redactEntry(entry: TimelineEntry, readable: Set<string> | '*'): 
 }
 
 @Injectable()
-export class TimelineService {
+export class TimelineActivityService {
   constructor(private readonly dbs: DbService, @Optional() @Inject(FIELD_READ_POLICY) private readonly policy?: FieldReadPolicy) {}
 
   /** Writes one activity inside an existing transaction (use from services that already hold one). */
@@ -80,22 +60,6 @@ export class TimelineService {
 
   async record(ctx: RequestContext, input: RecordActivityInput): Promise<void> {
     await this.dbs.withTenantTx(ctx, (tx) => this.recordInTx(tx, ctx, input));
-  }
-
-  /** Subscriber entry point: the foundation's event dispatcher calls this for every record.* event. */
-  async handleRecordEvent(ctx: RequestContext, ev: RecordEvent): Promise<void> {
-    // Do not record activity about the timeline itself or the notification plumbing.
-    if (ev.object === 'timeline_activity') return;
-    const suffix = EVENT_SUFFIX[ev.type];
-    if (!suffix) return;
-    let properties: Record<string, unknown> = {};
-    if (ev.type === 'record.updated') {
-      const off = await this.auditDisabledFields(ctx, ev.object);
-      const diff = buildDiff(ev.payload.before, ev.payload.after, ev.payload.changedFields, off);
-      if (!Object.keys(diff).length) return;
-      properties = { diff };
-    }
-    await this.record(ctx, { name: `${ev.object}.${suffix}`, target: { object: ev.object, id: ev.recordId }, properties, programmeId: ev.programmeId });
   }
 
   async auditDisabledFields(ctx: RequestContext, objectApiName: string): Promise<Set<string>> {
@@ -121,6 +85,7 @@ export class TimelineService {
         and (${opts.before ?? null}::timestamptz is null or happened_at < ${opts.before ?? null}::timestamptz)
       order by happened_at desc, id desc limit ${limit}`));
     const readable = this.policy ? await this.policy.readableFields(ctx, target.object) : '*';
+    const off = await this.auditDisabledFields(ctx, target.object);
     const out: TimelineEntry[] = [];
     for (const d of data) {
       const entry: TimelineEntry = {
@@ -128,7 +93,8 @@ export class TimelineService {
         linkedId: d.linked_id, linkedName: d.linked_cached_name, actor: d.properties?.actor ?? null,
       };
       const e = redactEntry(entry, readable);
-      if (e) out.push(e);
+      const kept = e && stripAuditDisabled(e, off);
+      if (kept) out.push(kept);
     }
     return out;
   }
