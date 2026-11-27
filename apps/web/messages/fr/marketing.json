@@ -73,8 +73,19 @@
     "checkedIn": "Arrivée enregistrée",
     "closeOut": "Clôturer l'événement",
     "closedOut": "Événement clôturé. Toute personne non enregistrée est marquée absente.",
-    "status": { "planned": "Prévu", "open": "Inscriptions ouvertes", "closed": "Fermé", "completed": "Terminé", "cancelled": "Annulé" },
-    "regStatus": { "registered": "Inscrit", "attended": "Présent", "no_show": "Absent", "cancelled": "Annulé" }
+    "status": {
+      "planned": "Prévu",
+      "open": "Inscriptions ouvertes",
+      "closed": "Fermé",
+      "completed": "Terminé",
+      "cancelled": "Annulé"
+    },
+    "regStatus": {
+      "registered": "Inscrit",
+      "attended": "Présent",
+      "no_show": "Absent",
+      "cancelled": "Annulé"
+    }
   },
   "journeys": {
     "title": "Parcours",
@@ -83,7 +94,12 @@
     "edit": "Modifier le parcours",
     "name": "Nom du parcours",
     "entry": "Les contacts entrent quand",
-    "entryKind": { "manual": "Je les inscris", "segment": "Ils rejoignent un segment", "form": "Ils envoient un formulaire", "event": "Ils font une action" },
+    "entryKind": {
+      "manual": "Je les inscris",
+      "segment": "Ils rejoignent un segment",
+      "form": "Ils envoient un formulaire",
+      "event": "Ils font une action"
+    },
     "segment": "Segment",
     "form": "Formulaire",
     "event": "Événement",
@@ -91,7 +107,12 @@
     "pickEvent": "Choisir un événement",
     "canvas": "Schéma du parcours",
     "canvasEmpty": "Ajoutez des étapes pour voir le schéma.",
-    "edge": { "yes": "oui", "no": "non", "timeout": "délai dépassé", "event": "événement" },
+    "edge": {
+      "yes": "oui",
+      "no": "non",
+      "timeout": "délai dépassé",
+      "event": "événement"
+    },
     "type": {
       "send_email": "Envoyer un e-mail",
       "send_whatsapp": "Envoyer un WhatsApp",
@@ -143,9 +164,25 @@
     "enrolments": "Inscriptions",
     "exit": "Retirer",
     "atStep": "à l'étape {step}",
-    "status": { "draft": "Brouillon", "active": "Actif", "paused": "En pause", "archived": "Archivé" },
-    "enrolStatus": { "active": "En cours", "completed": "Terminé", "goal_reached": "Objectif atteint", "exited": "Sorti" },
-    "stats": { "enrolled": "Inscrits", "active": "En cours", "completed": "Terminés", "goalReached": "Objectif atteint", "exited": "Sortis" }
+    "status": {
+      "draft": "Brouillon",
+      "active": "Actif",
+      "paused": "En pause",
+      "archived": "Archivé"
+    },
+    "enrolStatus": {
+      "active": "En cours",
+      "completed": "Terminé",
+      "goal_reached": "Objectif atteint",
+      "exited": "Sorti"
+    },
+    "stats": {
+      "enrolled": "Inscrits",
+      "active": "En cours",
+      "completed": "Terminés",
+      "goalReached": "Objectif atteint",
+      "exited": "Sortis"
+    }
   },
   "scoring": {
     "title": "Scoring des prospects",
@@ -175,7 +212,10 @@
   "broadcasts": {
     "title": "Diffusions WhatsApp et SMS",
     "intro": "Envoyez un message à un segment de contacts. Les contacts sans consentement, sur liste de non-sollicitation ou ayant répondu STOP sont exclus, et les heures de silence sont respectées.",
-    "channelsOff": { "title": "Les canaux de messagerie ne sont pas connectés", "body": "Vous pouvez préparer et estimer une diffusion, mais elle ne pourra pas partir tant que les canaux WhatsApp et SMS ne sont pas configurés." },
+    "channelsOff": {
+      "title": "Les canaux de messagerie ne sont pas connectés",
+      "body": "Vous pouvez préparer et estimer une diffusion, mais elle ne pourra pas partir tant que les canaux WhatsApp et SMS ne sont pas configurés."
+    },
     "new": "Nouvelle diffusion",
     "name": "Nom",
     "channel": "Canal",
@@ -208,7 +248,13 @@
     "schedule": "Programmer",
     "discard": "Abandonner",
     "started": "Diffusion lancée",
-    "status": { "draft": "Brouillon", "scheduled": "Programmée", "sending": "En cours d'envoi", "sent": "Envoyée", "cancelled": "Annulée" },
+    "status": {
+      "draft": "Brouillon",
+      "scheduled": "Programmée",
+      "sending": "En cours d'envoi",
+      "sent": "Envoyée",
+      "cancelled": "Annulée"
+    },
     "progress": "{sent} sur {total} envoyés, {skipped} ignorés, {failed} en échec",
     "cancel": "Annuler",
     "keywords": "Mots-clés de désinscription",
@@ -234,13 +280,20 @@
     "testPercent": "Groupe de test (%)",
     "testPercentHint": "Le reste de l'audience attend le gagnant.",
     "winnerMetric": "Le gagnant est le meilleur",
-    "metric": { "open": "taux d'ouverture", "click": "taux de clic" },
+    "metric": {
+      "open": "taux d'ouverture",
+      "click": "taux de clic"
+    },
     "afterHours": "Décider après (heures)",
     "save": "Enregistrer le test",
     "saved": "Test enregistré",
     "start": "Lancer le test",
     "started": "Test lancé",
-    "status": { "draft": "Prêt", "testing": "En test", "decided": "Gagnant choisi" },
+    "status": {
+      "draft": "Prêt",
+      "testing": "En test",
+      "decided": "Gagnant choisi"
+    },
     "summary": "Groupe de test de {percent} %, gagnant au {metric} après {hours} heures",
     "sent": "Envoyés",
     "opens": "Ouvertures",
@@ -253,7 +306,11 @@
     "title": "Influence des campagnes",
     "intro": "Les affaires gagnées répartissent leur valeur entre les campagnes qui ont touché le contact avant la clôture.",
     "model": "Modèle",
-    "models": { "first": "Premier contact", "last": "Dernier contact", "linear": "Linéaire (parts égales)" },
+    "models": {
+      "first": "Premier contact",
+      "last": "Dernier contact",
+      "linear": "Linéaire (parts égales)"
+    },
     "from": "Du",
     "to": "Au",
     "campaign": "Campagne",
@@ -263,5 +320,15 @@
     "touches": "Points de contact",
     "empty": "Aucune affaire gagnée avec des points de contact de campagne pour le moment.",
     "unattributed": "{count, plural, one {# affaire gagnée n'a} other {# affaires gagnées n'ont}} aucun point de contact de campagne."
+  },
+  "widget": {
+    "placeholder": "Résumé marketing : score, points de contact de campagne et visites web.",
+    "score": "Score",
+    "aiScore": "Score IA",
+    "noScore": "aucun pour le moment",
+    "firstTouch": "Premier contact :",
+    "lastTouch": "Dernier contact :",
+    "visits": "Visites web récentes",
+    "noVisits": "Aucune visite web enregistrée."
   }
 }

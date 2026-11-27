@@ -73,8 +73,19 @@
     "checkedIn": "Don check in",
     "closeOut": "Close the event",
     "closedOut": "Event don close. Anybody wey no check in go be no-show.",
-    "status": { "planned": "Dem plan am", "open": "Registration open", "closed": "E don close", "completed": "E don finish", "cancelled": "Dem cancel am" },
-    "regStatus": { "registered": "E register", "attended": "E show", "no_show": "No show", "cancelled": "Dem cancel am" }
+    "status": {
+      "planned": "Dem plan am",
+      "open": "Registration open",
+      "closed": "E don close",
+      "completed": "E don finish",
+      "cancelled": "Dem cancel am"
+    },
+    "regStatus": {
+      "registered": "E register",
+      "attended": "E show",
+      "no_show": "No show",
+      "cancelled": "Dem cancel am"
+    }
   },
   "journeys": {
     "title": "Journeys",
@@ -83,7 +94,12 @@
     "edit": "Edit journey",
     "name": "Journey name",
     "entry": "Contacts go enter when",
-    "entryKind": { "manual": "I enrol dem myself", "segment": "Dem join one segment", "form": "Dem submit one form", "event": "Dem do something" },
+    "entryKind": {
+      "manual": "I enrol dem myself",
+      "segment": "Dem join one segment",
+      "form": "Dem submit one form",
+      "event": "Dem do something"
+    },
     "segment": "Segment",
     "form": "Form",
     "event": "Event",
@@ -91,7 +107,12 @@
     "pickEvent": "Pick event",
     "canvas": "Journey flow",
     "canvasEmpty": "Add steps to see the flow.",
-    "edge": { "yes": "yes", "no": "no", "timeout": "time don pass", "event": "event" },
+    "edge": {
+      "yes": "yes",
+      "no": "no",
+      "timeout": "time don pass",
+      "event": "event"
+    },
     "type": {
       "send_email": "Send email",
       "send_whatsapp": "Send WhatsApp",
@@ -143,9 +164,25 @@
     "enrolments": "Who enrol",
     "exit": "Comot am",
     "atStep": "dey step {step}",
-    "status": { "draft": "Draft", "active": "E dey run", "paused": "E don pause", "archived": "Dem don archive am" },
-    "enrolStatus": { "active": "E dey go on", "completed": "E don finish", "goal_reached": "Goal don reach", "exited": "E don comot" },
-    "stats": { "enrolled": "Enrol", "active": "Dey go on", "completed": "Finish", "goalReached": "Goal reach", "exited": "Comot" }
+    "status": {
+      "draft": "Draft",
+      "active": "E dey run",
+      "paused": "E don pause",
+      "archived": "Dem don archive am"
+    },
+    "enrolStatus": {
+      "active": "E dey go on",
+      "completed": "E don finish",
+      "goal_reached": "Goal don reach",
+      "exited": "E don comot"
+    },
+    "stats": {
+      "enrolled": "Enrol",
+      "active": "Dey go on",
+      "completed": "Finish",
+      "goalReached": "Goal reach",
+      "exited": "Comot"
+    }
   },
   "scoring": {
     "title": "Lead score",
@@ -175,7 +212,10 @@
   "broadcasts": {
     "title": "WhatsApp and SMS broadcasts",
     "intro": "Send message to one segment of contacts. Person wey no give consent, wey dey do-not-disturb or wey reply STOP no go get am, and we go respect quiet hours.",
-    "channelsOff": { "title": "Messaging channels never connect", "body": "You fit prepare broadcast and see the cost, but e no go fit send until dem set up WhatsApp and SMS channels." },
+    "channelsOff": {
+      "title": "Messaging channels never connect",
+      "body": "You fit prepare broadcast and see the cost, but e no go fit send until dem set up WhatsApp and SMS channels."
+    },
     "new": "New broadcast",
     "name": "Name",
     "channel": "Channel",
@@ -208,7 +248,13 @@
     "schedule": "Schedule am",
     "discard": "Drop am",
     "started": "Broadcast don start",
-    "status": { "draft": "Draft", "scheduled": "Dem schedule am", "sending": "E dey send", "sent": "E don send", "cancelled": "Dem cancel am" },
+    "status": {
+      "draft": "Draft",
+      "scheduled": "Dem schedule am",
+      "sending": "E dey send",
+      "sent": "E don send",
+      "cancelled": "Dem cancel am"
+    },
     "progress": "{sent} out of {total} don send, {skipped} skip, {failed} fail",
     "cancel": "Cancel",
     "keywords": "Opt-out words",
@@ -234,13 +280,20 @@
     "testPercent": "Test group (%)",
     "testPercentHint": "The rest of the audience go wait for the winner.",
     "winnerMetric": "Winner na the one with best",
-    "metric": { "open": "open rate", "click": "click rate" },
+    "metric": {
+      "open": "open rate",
+      "click": "click rate"
+    },
     "afterHours": "Decide after (hours)",
     "save": "Save test",
     "saved": "Test don save",
     "start": "Start the test",
     "started": "Test don start",
-    "status": { "draft": "E ready", "testing": "E dey test", "decided": "Winner don show" },
+    "status": {
+      "draft": "E ready",
+      "testing": "E dey test",
+      "decided": "Winner don show"
+    },
     "summary": "{percent}% test group, winner by {metric} after {hours} hours",
     "sent": "Send",
     "opens": "Opens",
@@ -253,7 +306,11 @@
     "title": "Campaign influence",
     "intro": "Deals wey dem win go share their value among the campaigns wey reach the contact before the deal close.",
     "model": "Model",
-    "models": { "first": "First touch", "last": "Last touch", "linear": "Linear (equal share)" },
+    "models": {
+      "first": "First touch",
+      "last": "Last touch",
+      "linear": "Linear (equal share)"
+    },
     "from": "From",
     "to": "To",
     "campaign": "Campaign",
@@ -263,5 +320,15 @@
     "touches": "Touches",
     "empty": "No won deal with campaign touch yet.",
     "unattributed": "{count, plural, one {# won deal no get} other {# won deals no get}} campaign touch."
+  },
+  "widget": {
+    "placeholder": "Marketing summary: score, campaign touches and web visits.",
+    "score": "Score",
+    "aiScore": "AI score",
+    "noScore": "nothing yet",
+    "firstTouch": "First touch:",
+    "lastTouch": "Last touch:",
+    "visits": "Recent web visits",
+    "noVisits": "No web visit dey record."
   }
 }

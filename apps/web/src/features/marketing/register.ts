@@ -1,7 +1,9 @@
 import { Megaphone } from 'lucide-react';
 import { getTenant } from '@/lib/api';
 import { registerCommand } from '@/shell/registry/commands';
+import { registerCustomWidget } from '@/features/layouts/widget-registry';
 import { registerNavItem } from '@/shell/registry/nav';
+import { MarketingSummaryWidget } from './summary-widget';
 
 registerNavItem({ id: 'marketing', labelKey: 'marketing.nav', icon: 'megaphone', href: (t) => `/${t}/marketing`, section: 'main', order: 45 });
 
@@ -24,3 +26,6 @@ const COMMANDS: [string, string, string, string[]][] = [
   ['attribution', 'Marketing: Attribution report', '/marketing/attribution', ['influence', 'utm', 'campaign']],
 ];
 for (const [id, label, path, keywords] of COMMANDS) registerCommand({ id: `marketing.${id}`, label, keywords, group: 'Marketing', scope: 'global', icon: Megaphone, run: go(path) });
+
+// Usable in any record layout as a CUSTOM widget with config { component: 'marketing-summary' }.
+registerCustomWidget('marketing-summary', MarketingSummaryWidget);

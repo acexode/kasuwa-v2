@@ -73,8 +73,19 @@
     "checkedIn": "Checked in",
     "closeOut": "Close out event",
     "closedOut": "Event closed out. Anyone not checked in is marked as a no-show.",
-    "status": { "planned": "Planned", "open": "Registration open", "closed": "Closed", "completed": "Completed", "cancelled": "Cancelled" },
-    "regStatus": { "registered": "Registered", "attended": "Attended", "no_show": "No-show", "cancelled": "Cancelled" }
+    "status": {
+      "planned": "Planned",
+      "open": "Registration open",
+      "closed": "Closed",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "regStatus": {
+      "registered": "Registered",
+      "attended": "Attended",
+      "no_show": "No-show",
+      "cancelled": "Cancelled"
+    }
   },
   "journeys": {
     "title": "Journeys",
@@ -83,7 +94,12 @@
     "edit": "Edit journey",
     "name": "Journey name",
     "entry": "Contacts enter when",
-    "entryKind": { "manual": "I enrol them", "segment": "They join a segment", "form": "They submit a form", "event": "They do something" },
+    "entryKind": {
+      "manual": "I enrol them",
+      "segment": "They join a segment",
+      "form": "They submit a form",
+      "event": "They do something"
+    },
     "segment": "Segment",
     "form": "Form",
     "event": "Event",
@@ -91,7 +107,12 @@
     "pickEvent": "Pick an event",
     "canvas": "Journey flow",
     "canvasEmpty": "Add steps to see the flow.",
-    "edge": { "yes": "yes", "no": "no", "timeout": "timeout", "event": "event" },
+    "edge": {
+      "yes": "yes",
+      "no": "no",
+      "timeout": "timeout",
+      "event": "event"
+    },
     "type": {
       "send_email": "Send email",
       "send_whatsapp": "Send WhatsApp",
@@ -143,9 +164,25 @@
     "enrolments": "Enrolments",
     "exit": "Take out",
     "atStep": "at step {step}",
-    "status": { "draft": "Draft", "active": "Active", "paused": "Paused", "archived": "Archived" },
-    "enrolStatus": { "active": "In progress", "completed": "Completed", "goal_reached": "Goal reached", "exited": "Exited" },
-    "stats": { "enrolled": "Enrolled", "active": "In progress", "completed": "Completed", "goalReached": "Goal reached", "exited": "Exited" }
+    "status": {
+      "draft": "Draft",
+      "active": "Active",
+      "paused": "Paused",
+      "archived": "Archived"
+    },
+    "enrolStatus": {
+      "active": "In progress",
+      "completed": "Completed",
+      "goal_reached": "Goal reached",
+      "exited": "Exited"
+    },
+    "stats": {
+      "enrolled": "Enrolled",
+      "active": "In progress",
+      "completed": "Completed",
+      "goalReached": "Goal reached",
+      "exited": "Exited"
+    }
   },
   "scoring": {
     "title": "Lead scoring",
@@ -175,7 +212,10 @@
   "broadcasts": {
     "title": "WhatsApp and SMS broadcasts",
     "intro": "Send a message to a contact segment. Contacts without consent, on do-not-disturb, or who replied STOP are left out, and quiet hours are respected.",
-    "channelsOff": { "title": "Messaging channels are not connected", "body": "You can prepare and estimate a broadcast, but it cannot be sent until the WhatsApp and SMS channels are set up." },
+    "channelsOff": {
+      "title": "Messaging channels are not connected",
+      "body": "You can prepare and estimate a broadcast, but it cannot be sent until the WhatsApp and SMS channels are set up."
+    },
     "new": "New broadcast",
     "name": "Name",
     "channel": "Channel",
@@ -208,7 +248,13 @@
     "schedule": "Schedule",
     "discard": "Discard",
     "started": "Broadcast started",
-    "status": { "draft": "Draft", "scheduled": "Scheduled", "sending": "Sending", "sent": "Sent", "cancelled": "Cancelled" },
+    "status": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "sending": "Sending",
+      "sent": "Sent",
+      "cancelled": "Cancelled"
+    },
     "progress": "{sent} of {total} sent, {skipped} skipped, {failed} failed",
     "cancel": "Cancel",
     "keywords": "Opt-out keywords",
@@ -234,13 +280,20 @@
     "testPercent": "Test group (%)",
     "testPercentHint": "The rest of the audience waits for the winner.",
     "winnerMetric": "Winner is the best",
-    "metric": { "open": "open rate", "click": "click rate" },
+    "metric": {
+      "open": "open rate",
+      "click": "click rate"
+    },
     "afterHours": "Decide after (hours)",
     "save": "Save test",
     "saved": "Test saved",
     "start": "Start the test",
     "started": "Test started",
-    "status": { "draft": "Ready", "testing": "Testing", "decided": "Winner chosen" },
+    "status": {
+      "draft": "Ready",
+      "testing": "Testing",
+      "decided": "Winner chosen"
+    },
     "summary": "{percent}% test group, winner by {metric} after {hours} hours",
     "sent": "Sent",
     "opens": "Opens",
@@ -253,7 +306,11 @@
     "title": "Campaign influence",
     "intro": "Won deals share their value between the campaigns that touched the contact before the deal closed.",
     "model": "Model",
-    "models": { "first": "First touch", "last": "Last touch", "linear": "Linear (equal share)" },
+    "models": {
+      "first": "First touch",
+      "last": "Last touch",
+      "linear": "Linear (equal share)"
+    },
     "from": "From",
     "to": "To",
     "campaign": "Campaign",
@@ -263,5 +320,15 @@
     "touches": "Touches",
     "empty": "No won deals with campaign touches yet.",
     "unattributed": "{count, plural, one {# won deal has} other {# won deals have}} no campaign touches."
+  },
+  "widget": {
+    "placeholder": "Marketing summary: score, campaign touches and web visits.",
+    "score": "Score",
+    "aiScore": "AI score",
+    "noScore": "none yet",
+    "firstTouch": "First touch:",
+    "lastTouch": "Last touch:",
+    "visits": "Recent web visits",
+    "noVisits": "No web visits recorded."
   }
 }

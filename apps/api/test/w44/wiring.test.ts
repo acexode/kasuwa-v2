@@ -1,5 +1,6 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
+import { ALL_PERMISSION_FLAGS, MEMBER_DEFAULT_FLAGS } from '@kasuwa/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FormsService } from '../../src/modules/forms/forms.service';
 import { MarketingWorkers, MARKETING_JOBS } from '../../src/modules/marketing/marketing.workers';
@@ -35,10 +36,10 @@ describe('standard objects', () => {
     expect((await A.delete(`/records/segment/${seg.body.data.id}`)).status).toBe(200);
   });
 
-  it('exposes the new permission flags to admins and not to plain members', async () => {
-    const me = (await A.get('/members')).body;
-    void me;
-    expect((await A.get('/marketing/status')).status).toBe(200);
+  it('adds the marketing permission flags: admins get them, the default member role does not', () => {
+    expect(ALL_PERMISSION_FLAGS).toEqual(expect.arrayContaining(['MARKETING_MANAGE', 'MARKETING_SEND']));
+    expect(MEMBER_DEFAULT_FLAGS).not.toContain('MARKETING_MANAGE');
+    expect(MEMBER_DEFAULT_FLAGS).not.toContain('MARKETING_SEND');
   });
 });
 
