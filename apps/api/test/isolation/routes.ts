@@ -45,7 +45,7 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'W4-6 DELETE victim tree', method: 'delete', path: (fx) => `/dispositions/trees/${fx.victim.treeId}` },
   { name: 'W4-6 GET victim script', method: 'get', path: (fx) => `/scripts/${fx.victim.scriptId}` },
   { name: 'W4-6 script for victim call', method: 'get', path: (fx) => `/scripts/for-call/${fx.victim.callId}` },
-  { name: 'W4-6 start script run on victim call', method: 'post', path: (fx) => '/scripts/runs', body: (fx) => ({ callId: fx.victim.callId }) },
+  { name: 'W4-6 start script run on victim call', method: 'post', path: () => '/scripts/runs', body: (fx) => ({ callId: fx.victim.callId }) },
   { name: 'W4-6 DELETE victim script', method: 'delete', path: (fx) => `/scripts/${fx.victim.scriptId}` },
   { name: 'W4-6 GET victim evaluation', method: 'get', path: (fx) => `/qa/evaluations/${fx.victim.evaluationId}` },
   { name: 'W4-6 PATCH victim evaluation', method: 'patch', path: (fx) => `/qa/evaluations/${fx.victim.evaluationId}`, body: () => ({ feedback: 'hijacked' }) },
