@@ -53,6 +53,9 @@ export class SalesHooks implements OnModuleInit {
     if (op === 'create' && !stageGiven) key = stages.find((s) => s.type === 'OPEN')?.key ?? stages[0]!.key;
     const stage: Stage | undefined = stages.find((s) => s.key === key);
     if (!stage) {
+      // A key no pipeline knows is plain invalid input: let the records validator answer with its per-field 400.
+      const known = key ? await row(tx, sql`select 1 as x from pipeline_stage where stage_key = ${key} and deleted_at is null limit 1`) : null;
+      if (!known) return;
       throw unprocessable(`Stage ${key ?? ''} is not part of the pipeline`, [{ field: 'stage', message: `Choose one of: ${stages.map((s) => s.key).join(', ')}` }]);
     }
     if (op === 'create' && !stageGiven) patch.stage = stage.key;
