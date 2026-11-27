@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { DbService, rows, type Tx } from '../db/db.service';
 import { OutboxService } from '../events/outbox.service';
+import { RecordLinksService } from '../records/record-links.service';
 import { MetadataService } from '../metadata/metadata.service';
 import { systemContext } from '../request-context/request-context';
 
@@ -19,6 +20,7 @@ export class MaintenanceService {
     private readonly dbs: DbService,
     private readonly metadata: MetadataService,
     private readonly outbox: OutboxService,
+    private readonly links: RecordLinksService,
   ) {}
 
   addPurgeGuard(guard: PurgeGuard): void {
@@ -66,6 +68,7 @@ export class MaintenanceService {
               gone.push(d);
             }
           }
+          await this.links.cleanupDestroyed(tx, ctx, obj.apiName, gone.map((g) => g.id));
           for (const g of gone) {
             await this.outbox.emit(tx, ctx, { type: 'record.destroyed', object: obj.apiName, recordId: g.id, payload: { record: { id: g.id }, programmeId: g.programme_id, purged: true } });
           }
