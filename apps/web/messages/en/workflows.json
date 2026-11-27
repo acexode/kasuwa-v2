@@ -16,5 +16,6 @@
     "http_request": "HTTP request", "code": "Code", "call_logic_function": "Call logic function",
     "filter": "Filter", "if_else": "If / else", "iterator": "Loop", "delay": "Delay", "wait_for_event": "Wait for event", "form": "Form (human input)", "approval": "Approval",
     "ai_agent": "AI agent", "ai_classify": "AI classify"
-  }
+  },
+  "recordRuns": { "title": "Workflow runs", "empty": "No automations have run on this record", "emptyHint": "Runs triggered by changes to this record appear here." }
 }

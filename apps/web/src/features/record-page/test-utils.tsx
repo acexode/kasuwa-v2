@@ -1,10 +1,16 @@
 import type { ReactElement } from 'react';
 import { messages, renderApp } from '@/test/render';
+import ai from '../../../messages/en/ai.json';
+import blueprint from '../../../messages/en/blueprint.json';
+import dashboards from '../../../messages/en/dashboards.json';
+import filter from '../../../messages/en/filter.json';
 import recordPage from '../../../messages/en/recordPage.json';
+import views from '../../../messages/en/views.json';
+import workflows from '../../../messages/en/workflows.json';
 
 /** `renderApp` plus the S4 message catalog (the shared helper only knows the shell namespaces). */
 export function renderS4(ui: ReactElement) {
-  return renderApp(ui, { msgs: { ...messages, recordPage } });
+  return renderApp(ui, { msgs: { ...messages, recordPage, ai, blueprint, dashboards, filter, views, workflows } });
 }
 
 export const objectMeta = {

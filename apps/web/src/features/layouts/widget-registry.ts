@@ -11,6 +11,9 @@ import type { WidgetProps, WidgetType } from './types';
  */
 export type WidgetMeta = { label: string; icon?: string; /** Config keys the editor shows as text inputs. */ configKeys?: string[] };
 
+/** Custom-widget name used when a CUSTOM widget points at an app front component instead of a named built-in. */
+export const FRONT_COMPONENT_WIDGET = 'front-component';
+
 const widgets = new Map<string, { component: ComponentType<WidgetProps>; meta: WidgetMeta }>();
 const custom = new Map<string, ComponentType<WidgetProps>>();
 
@@ -25,7 +28,11 @@ export function registerCustomWidget(name: string, component: ComponentType<Widg
 }
 
 export function getWidget(type: string, config?: Record<string, unknown>): ComponentType<WidgetProps> | undefined {
-  if (type === 'CUSTOM') return custom.get(String(config?.component ?? ''));
+  if (type === 'CUSTOM') {
+    const named = custom.get(String(config?.component ?? ''));
+    if (named) return named;
+    return config?.installationId ? custom.get(FRONT_COMPONENT_WIDGET) : undefined;
+  }
   return widgets.get(type)?.component;
 }
 
