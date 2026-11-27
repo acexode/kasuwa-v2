@@ -25,7 +25,7 @@ const NAV_PATHS: Record<string, string[]> = {
   "surveys": ["M9 11l3 3 8-8M20 12v7H4V5h11"], // surveys
   "wallboards": ["M3 4h18v13H3zM8 21h8M12 17v4"], // wallboard
   "service": ["M4 5h16v11H8l-4 4z","M9 10h6"], // tickets
-  "campaigns": ["M3 11v2a1 1 0 0 0 1 1h3l9 5V5L7 10H4a1 1 0 0 0-1 1z","M19 9a3 3 0 0 1 0 6"], // campaigns
+  "campaigns": ["M4 6h16M4 12h16M4 18h10"], // queues (the sitemap calls this page Queues)
   "marketing": ["M3 11v2a1 1 0 0 0 1 1h3l9 5V5L7 10H4a1 1 0 0 0-1 1zM19 9a3 3 0 0 1 0 6"], // broadcasts
   "calendar": ["M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"], // calendar
   "reports": ["M3 20h18","M6 16v-5","M11 16V6","M16 16v-8","M21 16v-3"], // reports
