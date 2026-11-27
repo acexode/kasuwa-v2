@@ -46,3 +46,16 @@ export async function defsOf(f: S3Fixture): Promise<ObjectDefs> {
 export async function q<T = Record<string, unknown>>(f: S3Fixture, query: ReturnType<typeof sql>): Promise<T[]> {
   return f.db.withTenantTx(f.ctx, (tx) => rows<T>(tx, query));
 }
+
+/** Creates a business unit and one programme per name; returns programme ids in order. */
+export async function addProgrammes(tx: Tx, tenantId: string, names: string[]): Promise<string[]> {
+  const bu = randomUUID();
+  await tx.execute(sql`insert into business_unit (id, tenant_id, name) values (${bu}, ${tenantId}, 'bu')`);
+  const ids: string[] = [];
+  for (const [i, name] of names.entries()) {
+    const id = randomUUID();
+    await tx.execute(sql`insert into programme (id, tenant_id, business_unit_id, name, slug, is_default) values (${id}, ${tenantId}, ${bu}, ${name}, ${`p${i}`}, ${i === 0})`);
+    ids.push(id);
+  }
+  return ids;
+}
