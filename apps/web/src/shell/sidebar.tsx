@@ -147,7 +147,7 @@ export function Sidebar({ tenant, collapsed, onToggle }: { tenant: string; colla
   const t = useTranslations('shell');
   return (
     <aside
-      className={cn('z-sidebar hidden shrink-0 flex-col gap-2 border-r border-border bg-bg-subtle p-2 transition-[width] md:flex', collapsed ? 'w-12' : 'w-60')}
+      className={cn('k-rail-scope z-sidebar hidden shrink-0 flex-col gap-2 border-r border-border bg-bg-subtle p-2 transition-[width] md:flex', collapsed ? 'w-12' : 'w-60')}
     >
       <TenantSwitcher tenant={tenant} collapsed={collapsed} />
       {collapsed ? (
