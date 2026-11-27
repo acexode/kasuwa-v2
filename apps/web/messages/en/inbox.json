@@ -1,6 +1,6 @@
 {
   "nav": "Inbox",
-  "title": "Inbox",
+  "title": "Conversations",
   "list": "Conversations",
   "thread": "Conversation",
   "search": "Search conversations",
@@ -71,7 +71,8 @@
     "title": "Bulk actions",
     "selected": "{count, plural, one {# selected} other {# selected}}",
     "high": "High priority",
-    "done": "Updated"
+    "done": "Updated",
+    "clear": "Clear selection"
   },
   "keys": {
     "next": "Next conversation",
@@ -155,5 +156,8 @@
     "body": "Replies are queued and send in order when you reconnect.",
     "cached": "Showing the cached queue",
     "estimates": "Waiting times are estimates until you reconnect."
-  }
+  },
+  "closeSearch": "Close search",
+  "moreFilters": "More filters",
+  "selectRow": "Select {name}"
 }

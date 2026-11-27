@@ -42,5 +42,16 @@
   "withComments": "With comments",
   "leftComment": "{pct}% left a comment",
   "whatCustomersSaid": "What customers said",
-  "noComments": "No comments yet."
+  "noComments": "No comments yet.",
+  "service": "Service",
+  "eyebrow": "SERVICE · SURVEYS",
+  "switchSurvey": "Switch survey",
+  "tabResults": "Results",
+  "tabResponses": "Responses",
+  "pill": {
+    "all": "All",
+    "detractors": "Detractors",
+    "passives": "Passives",
+    "promoters": "Promoters"
+  }
 }

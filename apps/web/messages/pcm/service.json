@@ -93,7 +93,8 @@
     "tabs": {
       "conversation": "Conversation",
       "overview": "Overview",
-      "linked": "Linked"
+      "linked": "Linked",
+      "activity": "Activity"
     },
     "facts": "Facts",
     "about": "About",
@@ -112,7 +113,17 @@
     "child": "Child",
     "noLinked": "No linked tickets.",
     "context": "Ticket context",
-    "linked": "Linked tickets"
+    "linked": "Linked tickets",
+    "linkTicket": "Link ticket",
+    "childSubject": "Subject for the linked ticket",
+    "addChild": "Add",
+    "noActivity": "No activity yet.",
+    "pastTickets": "Past tickets",
+    "lastSurvey": "Last survey",
+    "today": "TODAY",
+    "pausedFor": "Dem pause am: {why}",
+    "awaitingCustomer": "dey wait customer",
+    "onHold": "on hold"
   },
   "admin": {
     "title": "Customer service settings",
@@ -176,12 +187,31 @@
       "eyebrow": "SETTINGS · SERVICE · SLA POLICY",
       "targets": "Targets",
       "targetsHint": "Business-hour targets no count night, weekend and holiday.",
-      "businessHours": "Business hours: {name}"
+      "businessHours": "Business hours: {name}",
+      "meta": "{count, plural, one {# target} other {# targets}} · change any value to edit am",
+      "save": "Save policy"
     },
     "hours": {
       "eyebrow": "SETTINGS · SERVICE · BUSINESS HOURS",
       "weekly": "Weekly hours",
-      "summary": "{hours} hours every week · {zone}"
+      "summary": "{hours} hours every week · {zone}",
+      "save": "Save calendar",
+      "calendars": "Calendars",
+      "opens": "opens",
+      "closes": "closes",
+      "open": "Set hours",
+      "closeDay": "Close {day}",
+      "holidaysTitle": "Holidays and closures",
+      "upcoming": "Wey dey come",
+      "importNg": "Import Nigerian holidays for {year}"
+    },
+    "unsaved": "Never save",
+    "discard": "Throw away",
+    "priorityName": {
+      "urgent": "Urgent",
+      "high": "High",
+      "normal": "Normal",
+      "low": "Low"
     }
   },
   "openCount": "{count} open",
@@ -214,5 +244,25 @@
     "pending": "Dey wait customer",
     "solved": "Solved",
     "closed": "Closed"
+  },
+  "service": "Service",
+  "sort": "Sort",
+  "group": "Group",
+  "fields": "Fields",
+  "none": "None",
+  "unassigned": "No owner",
+  "healthLegend": "dey wait · fit break · don break · live",
+  "sortBy": {
+    "sla": "SLA due ↑",
+    "updated": "Updated ↓",
+    "priority": "Priority ↓",
+    "number": "Newest ↓"
+  },
+  "groupBy": {
+    "none": "None",
+    "status": "Status",
+    "priority": "Priority",
+    "queue": "Queue",
+    "assignee": "Assignee"
   }
 }

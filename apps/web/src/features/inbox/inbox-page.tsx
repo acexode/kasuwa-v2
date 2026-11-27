@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronDownIcon, OfflineIcon, OpportunitiesIcon, SearchIcon, Skeleton, cn } from '@kasuwa/ui';
+import { Breadcrumb, CheckIcon, ChevronDownIcon, LockIcon, MoreIcon, OfflineIcon, OpportunitiesIcon, SearchIcon, Skeleton, cn } from '@kasuwa/ui';
 import { getTenant } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat } from '@/lib/preferences';
@@ -14,10 +14,12 @@ import {
   inboxApi, useConversations, useInboxAction, useInboxStream, usePanel,
   type Conversation, type Viewer,
 } from './api';
-import { CallMode } from '@/features/telephony/call-mode';
+import { CallMode, WrapUp } from '@/features/telephony/call-mode';
+import type { ScreenPop } from '@/features/telephony/types';
 import { useScreenPops } from '@/features/telephony/screen-pop';
 import { Thread } from './thread';
 import { CHANNEL_ICON, Eyebrow, Kbd, clock, initials, useNow } from './parts';
+import type { StatusTab } from './api';
 import { minutesUntil, moveSelection, selectionAfterRemoval } from './keyboard';
 
 type Tab = 'mine' | 'unassigned' | 'team' | 'all';
@@ -30,7 +32,7 @@ const riskOf = (c: Conversation): Risk => {
   return due !== null && due < 5 ? 'risk' : 'ok';
 };
 
-function Row({ c, selected, now, onSelect }: { c: Conversation; selected: boolean; now: number; onSelect: () => void }) {
+function Row({ c, selected, checked, now, onSelect, onCheck }: { c: Conversation; selected: boolean; checked: boolean; now: number; onSelect: () => void; onCheck: (v: boolean) => void }) {
   const t = useTranslations('inbox');
   const Chan = CHANNEL_ICON[c.channel] ?? CHANNEL_ICON.WEBCHAT!;
   const name = c.personName ?? c.contactAddress ?? c.subject;
@@ -38,18 +40,21 @@ function Row({ c, selected, now, onSelect }: { c: Conversation; selected: boolea
   const risk = riskOf(c);
   const unread = c.unreadCount > 0;
   return (
+    <div role="listitem" className="group relative">
+    <label className={cn('absolute left-4 top-[13px] z-[1] flex size-4 items-center justify-center', checked ? 'opacity-100' : 'opacity-0 focus-within:opacity-100 group-hover:opacity-100')}>
+      <input type="checkbox" aria-label={t('selectRow', { name })} checked={checked} onChange={(e) => onCheck(e.target.checked)} className="size-4 accent-[var(--k-jade)]" />
+    </label>
     <button
       type="button"
-      role="listitem"
       aria-current={selected ? 'true' : undefined}
       aria-label={t('select', { name })}
       onClick={onSelect}
       className={cn(
-        'grid h-16 grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 border-b border-divider pl-4 pr-3.5 text-left text-ink',
+        'grid h-16 w-full grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 border-b border-divider pl-4 pr-3.5 text-left text-ink',
         selected ? 'bg-jade-tint shadow-[inset_2px_0_0_var(--k-jade)]' : 'hover:bg-surface-sunken',
       )}
     >
-      <span title={t(`channel.${c.channel}`)} className="row-span-2 mt-[13px] inline-flex self-start text-slate-strong"><Chan size={16} aria-hidden /></span>
+      <span title={t(`channel.${c.channel}`)} className={cn('row-span-2 mt-[13px] inline-flex self-start text-slate-strong', checked ? 'opacity-0' : 'group-hover:opacity-0')}><Chan size={16} aria-hidden /></span>
       <span className="mt-2 flex min-w-0 items-center gap-1.5">
         <span className={cn('truncate text-[14px]', unread || selected ? 'font-semibold' : 'font-medium')}>{name}</span>
       </span>
@@ -70,6 +75,7 @@ function Row({ c, selected, now, onSelect }: { c: Conversation; selected: boolea
       <span className="mb-2 truncate text-[13px] text-slate">{c.lastMessagePreview}</span>
       <span className="mb-2 flex items-center justify-end gap-1.5">{unread ? <span aria-label={t('unread')} className="size-[7px] rounded-full bg-jade" /> : <span className="w-[7px]" />}</span>
     </button>
+    </div>
   );
 }
 
@@ -141,26 +147,35 @@ export function InboxPage() {
   const t = useTranslations('inbox');
   const [tab, setTab] = useState<Tab>('mine');
   const [off, setOff] = useState<Set<string>>(new Set());
+  const [status, setStatus] = useState<StatusTab>('OPEN');
+  const [mentions, setMentions] = useState(false);
+  const [q, setQ] = useState('');
+  const [searching, setSearching] = useState(false);
+  const [more, setMore] = useState(false);
+  const [checked, setChecked] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<string | null>(null);
   const [presence, setPresence] = useState<Record<string, Viewer[]>>({});
   const { state } = useAuth();
   const tenant = getTenant();
   const myMemberId = state.me?.memberships.find((m) => m.slug === tenant)?.memberId;
   const online = useOnline();
+  const workspaceName = state.me?.memberships.find((m) => m.slug === tenant)?.name;
   const now = useNow();
   const [pop, closePop] = useScreenPops();
+  const [wrap, setWrap] = useState<{ pop: ScreenPop; talk: number; at: Date } | null>(null);
   const { current: programme } = useCurrentProgramme(tenant ?? '', !!tenant);
-  const mine = useConversations('mine', 'OPEN', '');
-  const unassigned = useConversations('unassigned', 'OPEN', '');
-  const all = useConversations('all', 'OPEN', '');
-  const source = tab === 'mine' ? mine : tab === 'unassigned' ? unassigned : all;
+  const mine = useConversations('mine', status, q);
+  const unassigned = useConversations('unassigned', status, q);
+  const all = useConversations('all', status, q);
+  const mentioned = useConversations('mentions', status, q);
+  const source = mentions ? mentioned : tab === 'mine' ? mine : tab === 'unassigned' ? unassigned : all;
   const team = useMemo(() => (all.data ?? []).filter((c) => c.assigneeId && c.assigneeId !== myMemberId), [all.data, myMemberId]);
   const rows = useMemo(() => {
-    const list = tab === 'team' ? team : (source.data ?? []);
+    const list = tab === 'team' && !mentions ? team : (source.data ?? []);
     return list
       .filter((c) => !off.has(c.channel))
       .sort((a, b) => new Date(a.lastMessageAt ?? 0).getTime() - new Date(b.lastMessageAt ?? 0).getTime());
-  }, [tab, team, source.data, off]);
+  }, [tab, team, source.data, off, mentions]);
   const ids = useMemo(() => rows.map((c) => c.id), [rows]);
   const onPresence = useCallback((cid: string, v: Viewer[]) => setPresence((p) => ({ ...p, [cid]: v })), []);
   useInboxStream(onPresence);
@@ -176,6 +191,8 @@ export function InboxPage() {
 
   const afterClose = useCallback((id: string) => setSelected(selectionAfterRemoval(ids, id)), [ids]);
   const done = useInboxAction((id: string) => inboxApi.status(id, 'DONE'));
+  const bulk = useInboxAction((v: { action: 'status' | 'priority'; extra: Record<string, unknown> }) => inboxApi.bulk([...checked], v.action, v.extra), { success: t('bulk.done'), onDone: () => setChecked(new Set()) });
+  useShortcut('/', () => setSearching(true), { description: t('hint.search'), scope: 'global' });
   useShortcut('j', () => setSelected((s) => moveSelection(ids, s, 1)), { description: t('keys.next'), scope: 'global' });
   useShortcut('k', () => setSelected((s) => moveSelection(ids, s, -1)), { description: t('keys.prev'), scope: 'global' });
   useShortcut('e', () => { if (selected) { const id = selected; done.mutate(id, { onSuccess: () => afterClose(id) }); } }, { description: t('keys.done'), scope: 'global' });
@@ -190,21 +207,24 @@ export function InboxPage() {
 
   return (
     <div className="flex h-[calc(100vh-3rem)] min-h-0 flex-col bg-surface">
-      <BreadcrumbSlot><span className="font-medium">{t('title')}</span></BreadcrumbSlot>
-      {!online && (
-        <div role="status" className="flex items-center gap-2 border-b border-divider bg-champagne-tint px-4 py-2 text-[12.5px]">
-          <OfflineIcon size={14} aria-hidden className="text-champagne-text" />
-          <span className="font-semibold text-champagne-text">{t('offline.title')}</span>
-          <span className="text-slate-strong">{t('offline.body')}</span>
-        </div>
-      )}
+      <BreadcrumbSlot><Breadcrumb navLabel={t('title')} items={[...(workspaceName ? [{ label: workspaceName }] : []), { label: t('title') }, { label: wrap || pop ? ((wrap?.pop ?? pop)?.contact?.name ?? '') : (tabs.find((x) => x.id === tab)?.label ?? '') }]} /></BreadcrumbSlot>
       <div className="grid min-h-0 flex-1 grid-cols-[340px_minmax(0,1fr)] lg:grid-cols-[340px_minmax(0,1fr)_320px]">
         <section aria-label={t('list')} className="flex min-h-0 flex-col overflow-hidden border-r border-ring">
           <div className="flex h-9 items-center gap-2 border-b border-divider pl-4 pr-3.5 text-[12.5px] text-slate-strong">
-            <SearchIcon size={14} aria-hidden className="text-slate" />
-            <span>{t('programme')}</span>
-            {programme && <strong className="font-semibold text-ink">{programme.name}</strong>}
-            <button type="button" onClick={openProgrammeSwitcher} className="ml-auto" aria-label={t('switchProgramme')}><Kbd>⌘O</Kbd></button>
+            {searching ? (
+              <>
+                <SearchIcon size={14} aria-hidden className="text-slate" />
+                <input autoFocus aria-label={t('search')} placeholder={t('search')} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { setQ(''); setSearching(false); } }} className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-slate" />
+                <button type="button" aria-label={t('closeSearch')} onClick={() => { setQ(''); setSearching(false); }}><Kbd>Esc</Kbd></button>
+              </>
+            ) : (
+              <>
+                <LockIcon size={14} aria-hidden className="text-slate" />
+                <span>{t('programme')}</span>
+                {programme && <strong className="font-semibold text-ink">{programme.name}</strong>}
+                <button type="button" onClick={openProgrammeSwitcher} className="ml-auto" aria-label={t('switchProgramme')}><Kbd>⌘O</Kbd></button>
+              </>
+            )}
           </div>
           <div className="flex flex-col gap-2.5 border-b border-divider py-3 pl-4 pr-3.5">
             <div role="tablist" className="flex gap-0.5 rounded-[9px] bg-seg-track p-0.5">
@@ -242,25 +262,55 @@ export function InboxPage() {
             </div>
             <div className="flex items-center justify-between text-[12.5px] text-slate-strong">
               <span>{t('waitingCount', { count: rows.length })}{atRisk > 0 && <> · <span className="font-semibold text-champagne-text">{t('atRiskCount', { count: atRisk })}</span></>}</span>
-              <span className="inline-flex h-6 items-center gap-1 px-1">{t('sort')}<ChevronDownIcon size={12} aria-hidden /></span>
+              <span className="relative inline-flex items-center">
+                <span className="inline-flex h-6 items-center gap-1 px-1">{t('sort')}<ChevronDownIcon size={12} aria-hidden /></span>
+                <button type="button" aria-label={t('moreFilters')} aria-expanded={more} onClick={() => setMore((v) => !v)} className="ml-1 flex size-6 items-center justify-center rounded-[6px] text-slate-strong hover:bg-surface-sunken"><MoreIcon size={14} aria-hidden /></button>
+                {more && (
+                  <div role="menu" className="absolute right-0 top-7 z-10 flex w-44 flex-col rounded-[8px] bg-surface p-1 shadow-[0_0_0_1px_var(--k-ring),var(--k-shadow-overlay)]">
+                    {(['OPEN', 'SNOOZED', 'DONE'] as const).map((s) => (
+                      <button key={s} role="menuitemradio" aria-checked={status === s} type="button" onClick={() => { setStatus(s); setMore(false); }} className="flex h-8 items-center gap-2 rounded-[6px] px-2 text-left text-[13px] hover:bg-surface-sunken">
+                        <span className="w-3.5">{status === s && <CheckIcon size={14} aria-hidden />}</span>{t(`status.${s}`)}
+                      </button>
+                    ))}
+                    <span className="my-1 h-px bg-divider" />
+                    <button role="menuitemcheckbox" aria-checked={mentions} type="button" onClick={() => { setMentions((v) => !v); setMore(false); }} className="flex h-8 items-center gap-2 rounded-[6px] px-2 text-left text-[13px] hover:bg-surface-sunken">
+                      <span className="w-3.5">{mentions && <CheckIcon size={14} aria-hidden />}</span>{t('filters.mentions')}
+                    </button>
+                  </div>
+                )}
+              </span>
             </div>
           </div>
+          {checked.size > 0 && (
+            <div role="toolbar" aria-label={t('bulk.title')} className="flex items-center gap-2 border-b border-divider bg-jade-tint px-4 py-1.5 text-[12.5px] text-jade-text">
+              <span className="font-semibold tabular-nums">{t('bulk.selected', { count: checked.size })}</span>
+              <span className="flex-1" />
+              <button type="button" onClick={() => bulk.mutate({ action: 'status', extra: { status: 'DONE' } })} className="h-6 rounded-[6px] bg-surface px-2 font-medium text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)]">{t('done')}</button>
+              <button type="button" onClick={() => bulk.mutate({ action: 'priority', extra: { priority: 'HIGH' } })} className="h-6 rounded-[6px] bg-surface px-2 font-medium text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)]">{t('bulk.high')}</button>
+              <button type="button" aria-label={t('bulk.clear')} onClick={() => setChecked(new Set())} className="h-6 px-1.5 text-slate-strong">✕</button>
+            </div>
+          )}
           {!online && (
-            <div className="border-b border-divider px-4 py-2 text-[12.5px]"><strong className="font-semibold">{t('offline.cached')}</strong> <span className="text-slate">{t('offline.estimates')}</span></div>
+            <div className="flex items-start gap-2 border-b border-divider px-4 py-2 text-[12.5px]">
+              <OfflineIcon size={14} aria-hidden className="mt-0.5 text-slate" />
+              <span className="flex flex-col"><strong className="font-semibold">{t('offline.cached')}</strong><span className="text-slate">{t('offline.estimates')}</span></span>
+            </div>
           )}
           <div role="list" className="flex min-h-0 flex-col overflow-auto">
             {source.isLoading ? <Skeleton className="m-3 h-20" /> : rows.length === 0 ? <p className="p-6 text-center text-[13px] text-slate">{t('empty')}</p>
-              : rows.map((c) => <Row key={c.id} c={c} now={now} selected={selected === c.id} onSelect={() => setSelected(c.id)} />)}
+              : rows.map((c) => <Row key={c.id} c={c} now={now} selected={selected === c.id} checked={checked.has(c.id)} onSelect={() => setSelected(c.id)} onCheck={(v) => setChecked((s) => { const n = new Set(s); if (v) n.add(c.id); else n.delete(c.id); return n; })} />)}
           </div>
           <div className="mt-auto flex gap-3 whitespace-nowrap border-t border-divider px-4 py-2.5 text-[12px] text-slate">
             <span><Kbd>J</Kbd> <Kbd>K</Kbd> {t('hint.move')}</span>
             <span><Kbd>↵</Kbd> {t('hint.open')}</span>
             <span><Kbd>E</Kbd> {t('hint.resolve')}</span>
-            <span><Kbd>/</Kbd> {t('hint.search')}</span>
+            <button type="button" onClick={() => setSearching(true)}><Kbd>/</Kbd> {t('hint.search')}</button>
           </div>
         </section>
-        {pop ? (
-          <CallMode pop={pop} onEnded={closePop} />
+        {wrap ? (
+          <WrapUp pop={wrap.pop} talkSecs={wrap.talk} endedAt={wrap.at} onDone={() => setWrap(null)} />
+        ) : pop ? (
+          <CallMode pop={pop} onEnded={(talk) => { setWrap({ pop, talk, at: new Date() }); closePop(); }} />
         ) : selected ? (
           <>
             <Thread id={selected} viewers={(presence[selected] ?? []).filter((v) => v.memberId !== myMemberId)} onClosed={afterClose} />

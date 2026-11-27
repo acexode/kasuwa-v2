@@ -1,6 +1,6 @@
 {
   "nav": "Inbox",
-  "title": "Inbox",
+  "title": "Conversations",
   "list": "Conversations",
   "thread": "Conversation",
   "search": "Search conversations",
@@ -71,7 +71,8 @@
     "title": "Do many at once",
     "selected": "{count, plural, one {# don select} other {# don select}}",
     "high": "High priority",
-    "done": "E don update"
+    "done": "E don update",
+    "clear": "Clear selection"
   },
   "keys": {
     "next": "Next conversation",
@@ -155,5 +156,8 @@
     "body": "Replies dey queue and go send in order when network return.",
     "cached": "Dey show the cached queue",
     "estimates": "Waiting time na estimate until network return."
-  }
+  },
+  "closeSearch": "Close search",
+  "moreFilters": "More filters",
+  "selectRow": "Select {name}"
 }

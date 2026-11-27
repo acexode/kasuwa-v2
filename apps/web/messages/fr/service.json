@@ -93,7 +93,8 @@
     "tabs": {
       "conversation": "Conversation",
       "overview": "Aperçu",
-      "linked": "Liés"
+      "linked": "Liés",
+      "activity": "Activité"
     },
     "facts": "Informations",
     "about": "À propos",
@@ -112,7 +113,17 @@
     "child": "Enfant",
     "noLinked": "Aucun ticket lié.",
     "context": "Contexte du ticket",
-    "linked": "Tickets liés"
+    "linked": "Tickets liés",
+    "linkTicket": "Lier un ticket",
+    "childSubject": "Objet du ticket lié",
+    "addChild": "Ajouter",
+    "noActivity": "Aucune activité.",
+    "pastTickets": "Tickets passés",
+    "lastSurvey": "Dernière enquête",
+    "today": "AUJOURD’HUI",
+    "pausedFor": "En pause : {why}",
+    "awaitingCustomer": "en attente du client",
+    "onHold": "en suspens"
   },
   "admin": {
     "title": "Paramètres du service client",
@@ -176,12 +187,31 @@
       "eyebrow": "PARAMÈTRES · SERVICE · POLITIQUE SLA",
       "targets": "Objectifs",
       "targetsHint": "Les objectifs en heures ouvrées ignorent les nuits, week-ends et jours fériés.",
-      "businessHours": "Heures ouvrées : {name}"
+      "businessHours": "Heures ouvrées : {name}",
+      "meta": "{count, plural, one {# objectif} other {# objectifs}} · modifiez une valeur pour la changer",
+      "save": "Enregistrer la politique"
     },
     "hours": {
       "eyebrow": "PARAMÈTRES · SERVICE · HEURES OUVRÉES",
       "weekly": "Horaires hebdomadaires",
-      "summary": "{hours} heures par semaine · {zone}"
+      "summary": "{hours} heures par semaine · {zone}",
+      "save": "Enregistrer le calendrier",
+      "calendars": "Calendriers",
+      "opens": "ouverture",
+      "closes": "fermeture",
+      "open": "Définir les heures",
+      "closeDay": "Fermer {day}",
+      "holidaysTitle": "Jours fériés et fermetures",
+      "upcoming": "À venir",
+      "importNg": "Importer les jours fériés nigérians {year}"
+    },
+    "unsaved": "Non enregistré",
+    "discard": "Annuler",
+    "priorityName": {
+      "urgent": "Urgente",
+      "high": "Haute",
+      "normal": "Normale",
+      "low": "Basse"
     }
   },
   "openCount": "{count} ouverts",
@@ -214,5 +244,25 @@
     "pending": "En attente du client",
     "solved": "Résolu",
     "closed": "Fermé"
+  },
+  "service": "Service",
+  "sort": "Trier",
+  "group": "Grouper",
+  "fields": "Champs",
+  "none": "Aucune",
+  "unassigned": "Non assigné",
+  "healthLegend": "en attente · à risque · dépassés · en direct",
+  "sortBy": {
+    "sla": "Échéance SLA ↑",
+    "updated": "Mis à jour ↓",
+    "priority": "Priorité ↓",
+    "number": "Plus récent ↓"
+  },
+  "groupBy": {
+    "none": "Aucun",
+    "status": "Statut",
+    "priority": "Priorité",
+    "queue": "File",
+    "assignee": "Assigné"
   }
 }

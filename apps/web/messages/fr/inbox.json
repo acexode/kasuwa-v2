@@ -1,6 +1,6 @@
 {
   "nav": "Boîte de réception",
-  "title": "Boîte de réception",
+  "title": "Conversations",
   "list": "Conversations",
   "thread": "Conversation",
   "search": "Rechercher des conversations",
@@ -71,7 +71,8 @@
     "title": "Actions groupées",
     "selected": "{count, plural, one {# sélectionnée} other {# sélectionnées}}",
     "high": "Priorité haute",
-    "done": "Mis à jour"
+    "done": "Mis à jour",
+    "clear": "Effacer la sélection"
   },
   "keys": {
     "next": "Conversation suivante",
@@ -155,5 +156,8 @@
     "body": "Les réponses sont mises en file et partent dans l’ordre à la reconnexion.",
     "cached": "File en cache affichée",
     "estimates": "Les temps d’attente sont estimés jusqu’à la reconnexion."
-  }
+  },
+  "closeSearch": "Fermer la recherche",
+  "moreFilters": "Plus de filtres",
+  "selectRow": "Sélectionner {name}"
 }

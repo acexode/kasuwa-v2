@@ -93,7 +93,8 @@
     "tabs": {
       "conversation": "Conversation",
       "overview": "Overview",
-      "linked": "Linked"
+      "linked": "Linked",
+      "activity": "Activity"
     },
     "facts": "Facts",
     "about": "About",
@@ -112,7 +113,17 @@
     "child": "Child",
     "noLinked": "No linked tickets.",
     "context": "Ticket context",
-    "linked": "Linked tickets"
+    "linked": "Linked tickets",
+    "linkTicket": "Link ticket",
+    "childSubject": "Subject of the linked ticket",
+    "addChild": "Add",
+    "noActivity": "No activity yet.",
+    "pastTickets": "Past tickets",
+    "lastSurvey": "Last survey",
+    "today": "TODAY",
+    "pausedFor": "Paused: {why}",
+    "awaitingCustomer": "awaiting customer",
+    "onHold": "on hold"
   },
   "admin": {
     "title": "Service settings",
@@ -176,12 +187,31 @@
       "eyebrow": "SETTINGS · SERVICE · SLA POLICY",
       "targets": "Targets",
       "targetsHint": "Business-hour targets skip nights, weekends and holidays.",
-      "businessHours": "Business hours: {name}"
+      "businessHours": "Business hours: {name}",
+      "meta": "{count, plural, one {# target} other {# targets}} · edit a value to change it",
+      "save": "Save policy"
     },
     "hours": {
       "eyebrow": "SETTINGS · SERVICE · BUSINESS HOURS",
       "weekly": "Weekly hours",
-      "summary": "{hours} hours a week · {zone}"
+      "summary": "{hours} hours a week · {zone}",
+      "save": "Save calendar",
+      "calendars": "Calendars",
+      "opens": "opens",
+      "closes": "closes",
+      "open": "Set hours",
+      "closeDay": "Close {day}",
+      "holidaysTitle": "Holidays and closures",
+      "upcoming": "Upcoming",
+      "importNg": "Import Nigerian holidays for {year}"
+    },
+    "unsaved": "Unsaved",
+    "discard": "Discard",
+    "priorityName": {
+      "urgent": "Urgent",
+      "high": "High",
+      "normal": "Normal",
+      "low": "Low"
     }
   },
   "openCount": "{count} open",
@@ -214,5 +244,25 @@
     "pending": "Awaiting customer",
     "solved": "Solved",
     "closed": "Closed"
+  },
+  "service": "Service",
+  "sort": "Sort",
+  "group": "Group",
+  "fields": "Fields",
+  "none": "None",
+  "unassigned": "Unassigned",
+  "healthLegend": "waiting · at risk · breached · live",
+  "sortBy": {
+    "sla": "SLA due ↑",
+    "updated": "Updated ↓",
+    "priority": "Priority ↓",
+    "number": "Newest ↓"
+  },
+  "groupBy": {
+    "none": "None",
+    "status": "Status",
+    "priority": "Priority",
+    "queue": "Queue",
+    "assignee": "Assignee"
   }
 }

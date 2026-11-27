@@ -2,12 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { ChevronLeftIcon, PlusIcon, SearchIcon, Select, Skeleton, cn } from '@kasuwa/ui';
+import { Breadcrumb, ChevronLeftIcon, CloseIcon, DropdownMenu, LockIcon, PlusIcon, SearchIcon, Select, Skeleton, SortIcon, WebchatIcon, cn } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { AskAiButton } from '@/features/ai/ask-ai-button';
 import { useServiceAction, useServiceQuery } from '@/features/service/hooks';
-import { PageHead, ViewTabs } from '@/features/service/ui';
+import { Eyebrow, PageHead, ViewTabs } from '@/features/service/ui';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 
 type Article = { id: string; title: string; summary: string | null; body: string; status: string; visibility: string; locale: string; version: number; reviewNote: string | null; viewCount: number; helpfulYes: number; helpfulNo: number; updatedAt?: string };
@@ -86,11 +86,13 @@ export function KnowledgePage() {
   const f = useFormat();
   const [tab, setTab] = useState<'published' | 'draft' | 'in_review'>('published');
   const [q, setQ] = useState('');
+  const [audience, setAudience] = useState<'any' | 'public' | 'internal'>('any');
+  const [lang, setLang] = useState('any');
   const [editing, setEditing] = useState<Article | 'new' | null>(null);
   const list = (s: string) => `/records/knowledgeArticle?filter=${encodeURIComponent(JSON.stringify({ status: { eq: s } }))}&sort=viewCount:desc&limit=100`;
   const lists = { published: useServiceQuery<Article[]>(list('published'), 'published'), draft: useServiceQuery<Article[]>(list('draft'), 'draft'), in_review: useServiceQuery<Article[]>(list('in_review'), 'in_review') };
   const active = lists[tab];
-  const rows = useMemo(() => (active.data ?? []).filter((a) => !q || a.title.toLowerCase().includes(q.toLowerCase()) || (a.summary ?? '').toLowerCase().includes(q.toLowerCase())), [active.data, q]);
+  const rows = useMemo(() => (active.data ?? []).filter((a) => (audience === 'any' || a.visibility === audience) && (lang === 'any' || a.locale === lang)).filter((a) => !q || a.title.toLowerCase().includes(q.toLowerCase()) || (a.summary ?? '').toLowerCase().includes(q.toLowerCase())), [active.data, q, audience, lang]);
   if (editing) {
     return (
       <div className="flex h-full min-h-0 flex-col">
@@ -101,10 +103,11 @@ export function KnowledgePage() {
   }
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <BreadcrumbSlot><span className="font-medium">{t('title')}</span></BreadcrumbSlot>
+      <BreadcrumbSlot><Breadcrumb navLabel={t('title')} items={[{ label: t('service') }, { label: t('title') }, { label: t(`tabs.${tab === 'published' ? 'articles' : tab === 'draft' ? 'drafts' : 'inReview'}`) }]} /></BreadcrumbSlot>
       <header className="flex flex-col px-6 pt-5">
-        <PageHead title={t('title')}>
-          <button type="button" onClick={() => setEditing('new')} className={cn(btn, 'h-10 rounded-[12px] bg-jade pl-3.5 pr-3 text-fg-on-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.18)]')}><PlusIcon size={16} aria-hidden />{t('new')}</button>
+        <Eyebrow>{t('eyebrow')}</Eyebrow>
+        <PageHead title={t('title')} count={t('articleCount', { count: lists.published.data?.length ?? 0 })}>
+          <button type="button" onClick={() => setEditing('new')} className={cn(btn, 'h-10 rounded-[12px] bg-jade pl-3.5 pr-3 text-fg-on-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.18)]')}><PlusIcon size={16} aria-hidden />{t('new')}<span className="font-mono text-[11px] font-medium opacity-70">C</span></button>
           <AskAiButton />
         </PageHead>
       </header>
@@ -126,8 +129,18 @@ export function KnowledgePage() {
           <input aria-label={t('search')} placeholder={t('search')} value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-slate" />
           <span className="font-mono text-[11px]">/</span>
         </label>
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5 px-6 pb-2.5">
+        <DropdownMenu
+          trigger={<button type="button" className="inline-flex h-[30px] items-center gap-1.5 rounded-[8px] border border-ring-control bg-surface px-2.5 text-[13.5px]"><span className="text-slate-strong">{t('audience')}</span><span className="text-slate">{t('is')}</span><span className="font-semibold">{t(`aud.${audience}`)}</span>{audience !== 'any' && <span role="button" aria-label={t('clearFilter')} onClick={(e) => { e.stopPropagation(); setAudience('any'); }}><CloseIcon size={12} aria-hidden /></span>}</button>}
+          items={(['any', 'public', 'internal'] as const).map((a) => ({ label: t(`aud.${a}`), onSelect: () => setAudience(a) }))}
+        />
+        <DropdownMenu
+          trigger={<button type="button" className="inline-flex h-[30px] items-center gap-1.5 rounded-[8px] border border-ring-control bg-surface px-2.5 text-[13.5px]"><span className="text-slate-strong">{t('language')}</span><span className="text-slate">{t('is')}</span><span className="font-semibold">{lang === 'any' ? t('aud.any') : lang}</span>{lang !== 'any' && <span role="button" aria-label={t('clearFilter')} onClick={(e) => { e.stopPropagation(); setLang('any'); }}><CloseIcon size={12} aria-hidden /></span>}</button>}
+          items={['any', ...new Set((active.data ?? []).map((a) => a.locale))].map((l) => ({ label: l === 'any' ? t('aud.any') : l, onSelect: () => setLang(l) }))}
+        />
         <span className="flex-1" />
-        <span className="inline-flex h-[30px] items-center gap-1.5 px-2 text-[13.5px] text-slate-strong">{t('sort')}<span className="font-medium text-ink">{t('mostViewed')}</span></span>
+        <span className="inline-flex h-[30px] items-center gap-1.5 px-2 text-[13.5px] text-slate-strong"><SortIcon size={14} aria-hidden />{t('sort')}<span className="font-medium text-ink">{t('mostViewed')}</span></span>
       </div>
       <div className="min-h-0 flex-1 overflow-auto px-6">
         <div className="max-w-[880px]">
@@ -139,7 +152,7 @@ export function KnowledgePage() {
                   <button type="button" onClick={() => setEditing(a)} className="text-left text-[16.5px] font-semibold tracking-[-0.01em] text-ink">{a.title}</button>
                   {a.summary && <p className="m-0 truncate text-[14px] leading-[1.5] text-slate-strong">{a.summary}</p>}
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px] text-slate">
-                    <span>{a.visibility === 'public' ? t('public') : t('internal')}</span>
+                    <span className="inline-flex items-center gap-1">{a.visibility === 'public' ? <WebchatIcon size={12} aria-hidden /> : <LockIcon size={12} aria-hidden />}{a.visibility === 'public' ? t('portal') : t('internal')}</span>
                     <span className="inline-flex h-[18px] items-center rounded-[3px] bg-divider px-[5px] font-mono text-[11px] font-medium text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)]">{a.locale}</span>
                     {a.updatedAt && <span>{t('updated', { date: f.relative(a.updatedAt) })}</span>}
                   </div>

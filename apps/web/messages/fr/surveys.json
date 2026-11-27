@@ -42,5 +42,16 @@
   "withComments": "Avec commentaire",
   "leftComment": "{pct} % ont laissé un commentaire",
   "whatCustomersSaid": "Ce que disent les clients",
-  "noComments": "Aucun commentaire pour l’instant."
+  "noComments": "Aucun commentaire pour l’instant.",
+  "service": "Service",
+  "eyebrow": "SERVICE · ENQUÊTES",
+  "switchSurvey": "Changer d’enquête",
+  "tabResults": "Résultats",
+  "tabResponses": "Réponses",
+  "pill": {
+    "all": "Toutes",
+    "detractors": "Détracteurs",
+    "passives": "Passifs",
+    "promoters": "Promoteurs"
+  }
 }

@@ -44,5 +44,18 @@
   "updated": "Mis à jour {date}",
   "views": "vues",
   "helpful": "utile",
-  "foundHelpful": "{pct} % ont trouvé cela utile"
+  "foundHelpful": "{pct} % ont trouvé cela utile",
+  "service": "Service",
+  "eyebrow": "SERVICE · BASE DE CONNAISSANCES",
+  "articleCount": "{count, plural, one {# article} other {# articles}}",
+  "audience": "Public",
+  "language": "Langue",
+  "is": "est",
+  "clearFilter": "Retirer le filtre",
+  "portal": "Portail",
+  "aud": {
+    "any": "tous",
+    "public": "Portail",
+    "internal": "Interne"
+  }
 }

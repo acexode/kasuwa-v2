@@ -3,8 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AssignIcon, AttachIcon, ChatbotsIcon, ChevronDownIcon, ClockIcon, EmojiIcon, FileIcon, ImageIcon, LockIcon, ReadIcon,
-  ResolveIcon, RetryIcon, SearchIcon, SentIcon, Skeleton, TemplatesIcon, UssdIcon, cn,
+  AssignIcon, AttachIcon, ChatbotsIcon, CheckIcon, ChevronDownIcon, ClockIcon, EmojiIcon, FileIcon, ImageIcon, LockIcon, ReadIcon,
+  ResolveIcon, WarningIcon, SearchIcon, SentIcon, Skeleton, TemplatesIcon, UssdIcon, cn,
 } from '@kasuwa/ui';
 import { useAuth } from '@/lib/auth';
 import { useOnline } from '@/features/offline/offline-api';
@@ -56,7 +56,7 @@ function Bubble({ m, c, meId, meName }: { m: Message; c: Conversation; meId: str
         {out && read && <ReadIcon size={14} aria-label={t('msgStatus.READ')} className="text-jade-text" />}
         {out && sent && <SentIcon size={14} aria-label={t(`msgStatus.${m.status}`)} className="text-slate" />}
         {out && failed && (
-          <span className="inline-flex items-center gap-1 font-medium text-status-critical-text"><RetryIcon size={12} aria-hidden />{t('notSent')}</span>
+          <span className="inline-flex items-center gap-1 font-medium text-status-critical-text"><WarningIcon size={12} aria-hidden />{t('notSent')}</span>
         )}
       </span>
       <div className={cn('whitespace-pre-wrap py-0.5 pl-3 text-[14px] leading-[1.55] text-ink', out ? 'shadow-[inset_2px_0_0_var(--k-jade)]' : 'shadow-[inset_2px_0_0_var(--k-ring-control)]')}>
@@ -145,7 +145,7 @@ function TemplatePicker({ conv, onClose, onSent }: { conv: Conversation; onClose
       <div className="flex flex-col gap-2 px-3.5 py-3">
         {tpl ? (
           <>
-            <span className="flex items-center gap-2 text-[12.5px] font-semibold text-jade-text"><ResolveIcon size={14} aria-hidden />{t('tpl.approved', { category: tpl.category.charAt(0) + tpl.category.slice(1).toLowerCase() })}</span>
+            <span className="flex items-center gap-2 text-[12.5px] font-semibold text-jade-text"><CheckIcon size={14} aria-hidden />{t('tpl.approved', { category: tpl.category.charAt(0) + tpl.category.slice(1).toLowerCase() })}</span>
             {slots.map((n) => (
               <div key={n} className="grid grid-cols-[34px_minmax(0,1fr)] items-center gap-2">
                 <span className="font-mono text-[12px] text-slate">{`{{${n}}}`}</span>
@@ -204,14 +204,14 @@ export function Composer({ conv, viewers, closed }: { conv: Conversation; viewer
           {matches.map((c) => <li key={c.id}><button type="button" className="w-full p-2 text-left hover:bg-surface-sunken" onClick={() => void pick(c.id)}><span className="font-medium">/{c.shortcut ?? c.name}</span> <span className="text-slate">{c.body.slice(0, 60)}</span></button></li>)}
         </ul>
       )}
-      <div className={cn('mx-4 mb-3.5 flex flex-col rounded-[12px] bg-surface', textOff ? 'shadow-[inset_0_0_0_1px_var(--k-ring-control)]' : 'shadow-[inset_0_0_0_1.5px_var(--k-jade)]')}>
+      <div className={cn('mx-4 mb-3.5 flex flex-col rounded-[12px]', internal ? 'bg-champagne-tint shadow-[inset_0_0_0_1.5px_var(--k-champagne)]' : cn('bg-surface', textOff ? 'shadow-[inset_0_0_0_1px_var(--k-ring-control)]' : 'shadow-[inset_0_0_0_1.5px_var(--k-jade)]'))}>
         <div className="flex items-center gap-1.5 border-b border-divider px-2 py-1.5">
           <button type="button" aria-haspopup="listbox" title={`${t('switchChannel')} · ⌘⇧C`} className="inline-flex h-7 items-center gap-1.5 rounded-[7px] border border-ring-control bg-surface px-2 text-[13px] font-medium text-ink">
             <Chan size={14} aria-hidden />{channelName}<ChevronDownIcon size={12} aria-hidden />
           </button>
           <span className="mx-0.5 h-[18px] w-px bg-divider" />
           <button type="button" aria-pressed={!internal} onClick={() => setInternal(false)} className={cn('h-7 rounded-[7px] px-2.5 text-[13px]', internal ? 'font-medium text-slate-strong' : 'bg-divider font-semibold text-ink')}>{t('composer')}</button>
-          <button type="button" aria-pressed={internal} onClick={() => setInternal(true)} className={cn('h-7 rounded-[7px] px-2.5 text-[13px]', internal ? 'bg-divider font-semibold text-ink' : 'font-medium text-slate-strong')}>{t('internalNote')}</button>
+          <button type="button" aria-pressed={internal} onClick={() => setInternal(true)} className={cn('h-7 rounded-[7px] px-2.5 text-[13px]', internal ? 'font-semibold text-champagne-text' : 'font-medium text-slate-strong')}>{t('internalNote')}</button>
           <span className="flex-1" />
           {textOff && <span className="text-[12px] font-medium text-champagne-text">{t('templatesOnly')}</span>}
         </div>
@@ -236,7 +236,7 @@ export function Composer({ conv, viewers, closed }: { conv: Conversation; viewer
             <button key={label} type="button" aria-label={`${label} · ${key}`} title={`${label} · ${key}`} className="flex size-[30px] items-center justify-center rounded-[7px] text-slate-strong hover:bg-surface-sunken"><Ic size={16} aria-hidden /></button>
           ))}
           <button type="button" aria-label={`${t('templates')} · ⌘⇧T`} title={`${t('templates')} · ⌘⇧T`} aria-expanded={picker} onClick={() => setPicker((v) => !v)} className="flex size-[30px] items-center justify-center rounded-[7px] text-slate-strong hover:bg-surface-sunken"><TemplatesIcon size={16} aria-hidden /></button>
-          {!textOff && <span className="ml-1 text-[12px] text-slate"><Kbd>/</Kbd> {t('canned')}</span>}
+          <span className="ml-1 text-[12px] text-slate"><Kbd>/</Kbd> {t('canned')}</span>
           {!online && <span className="ml-3 text-[12px] text-slate">{t('queuedHint')}</span>}
           <span className="flex-1" />
           {sms && !internal && <span className="mr-2.5 font-mono text-[12px] text-slate">{chars}/{chars <= 160 ? 160 : Math.ceil(chars / 153) * 153} · {t('smsCount', { count: Math.max(1, chars <= 160 ? 1 : Math.ceil(chars / 153)) })}</span>}
@@ -244,7 +244,7 @@ export function Composer({ conv, viewers, closed }: { conv: Conversation; viewer
             type="button"
             disabled={textOff ? !picker : !draft.trim() || send.isPending}
             onClick={() => (textOff ? setPicker(true) : send.mutate(draft.trim()))}
-            className="inline-flex h-8 items-center gap-2 rounded-[10px] bg-jade px-3 text-[13.5px] font-semibold text-fg-on-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] disabled:opacity-60"
+            className={cn('inline-flex h-8 items-center gap-2 rounded-[10px] px-3 text-[13.5px] font-semibold text-fg-on-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] disabled:opacity-60', internal ? 'bg-ink' : 'bg-jade')}
           >
             {sendLabel}<span className="font-mono text-[11px] font-medium opacity-70">⌘↵</span>
           </button>
@@ -314,7 +314,7 @@ export function Thread({ id, viewers, onClosed }: { id: string; viewers: Viewer[
             title={t('windowHint')}
             className={cn('inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[12.5px]', closed ? 'bg-champagne-tint font-semibold text-champagne-text' : 'bg-divider font-medium text-slate-strong')}
           >
-            <LockIcon size={14} aria-hidden />
+            {closed ? <LockIcon size={14} aria-hidden /> : <ClockIcon size={14} aria-hidden />}
             {closed ? t('windowClosedPill') : win.leftMs === null ? t('windowOpenPill') : t(online ? 'windowLeft' : 'windowLeftApprox', { time: remaining(win.leftMs) })}
           </span>
         )}

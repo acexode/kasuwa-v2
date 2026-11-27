@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Button, Card, Field, Input, Select, Skeleton, Stat, cn } from '@kasuwa/ui';
+import { ArrowDownIcon, ArrowUpIcon, Breadcrumb, Button, Card, ChevronDownIcon, DropdownMenu, Field, Input, NeutralIcon, Select, Skeleton, cn } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { useServiceAction, useServiceQuery } from '@/features/service/hooks';
@@ -40,33 +40,75 @@ function NpsSplit({ r }: { r: Results }) {
   );
 }
 
-function ResultsView({ survey }: { survey: Survey }) {
+function Tile({ label, value, sub, suffix }: { label: string; value: string; sub?: string; suffix?: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1 border-l border-divider px-5 py-4 first:border-l-0">
+      <Eyebrow>{label}</Eyebrow>
+      <span className="flex items-baseline gap-1.5 text-[34px] font-semibold leading-none tracking-[-0.03em] tabular-nums">{value}{suffix && <span className="text-[16px] font-normal tracking-normal text-slate">{suffix}</span>}</span>
+      {sub && <span className="text-[13px] text-slate-strong">{sub}</span>}
+    </div>
+  );
+}
+
+const bucket = (score: number, nps: boolean) => (nps ? (score >= 9 ? 'promoters' : score >= 7 ? 'passives' : 'detractors') : score >= 4 ? 'promoters' : score === 3 ? 'passives' : 'detractors') as 'promoters' | 'passives' | 'detractors';
+
+function Comments({ r, nps }: { r: Results; nps: boolean }) {
   const t = useTranslations('surveys');
   const f = useFormat();
+  const [pill, setPill] = useState<'all' | 'detractors' | 'passives' | 'promoters'>('all');
+  const count = (k: typeof pill) => (k === 'all' ? r.comments.length : r.comments.filter((c) => bucket(c.score, nps) === k).length);
+  const rows = r.comments.filter((c) => pill === 'all' || bucket(c.score, nps) === pill);
+  return (
+    <section className="flex flex-col gap-1 rounded-[16px] p-5 shadow-[inset_0_0_0_1px_var(--k-ring)]">
+      <div className="flex items-center gap-3 pb-2">
+        <Eyebrow>{t('whatCustomersSaid')}</Eyebrow>
+        <span className="flex-1" />
+        <div role="tablist" aria-label={t('whatCustomersSaid')} className="inline-flex gap-0.5 rounded-[9px] bg-seg-track p-0.5">
+          {(['all', 'detractors', 'passives', 'promoters'] as const).map((k) => (
+            <button key={k} role="tab" aria-selected={pill === k} type="button" onClick={() => setPill(k)} className={cn('inline-flex h-7 items-center gap-1.5 rounded-[7px] px-3 text-[13px]', pill === k ? 'bg-surface font-semibold text-ink shadow-[0_1px_2px_rgb(16_24_40/0.08),0_0_0_1px_rgb(16_24_40/0.04)]' : 'font-medium text-slate-strong')}>
+              {t(`pill.${k}`)}<span className="font-normal tabular-nums text-slate">{count(k)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {rows.length === 0 ? <p className="m-0 py-3 text-[13px] text-slate">{t('noComments')}</p> : rows.slice(0, 50).map((c, i) => {
+        const k = bucket(c.score, nps);
+        const Ic = k === 'promoters' ? ArrowUpIcon : k === 'detractors' ? ArrowDownIcon : NeutralIcon;
+        return (
+          <article key={i} className="flex items-start gap-3 border-b border-divider py-3 last:border-b-0">
+            <span className={cn('mt-0.5 flex size-[22px] flex-none items-center justify-center rounded-full shadow-[inset_0_0_0_1.5px_currentColor]', k === 'promoters' ? 'text-jade-text' : k === 'detractors' ? 'text-status-critical-text' : 'text-slate')}><Ic size={12} aria-hidden /></span>
+            <span className="inline-flex h-[22px] min-w-6 flex-none items-center justify-center rounded-[4px] bg-surface px-1 font-mono text-[12px] tabular-nums shadow-[inset_0_0_0_1px_var(--k-ring-control)]">{c.score}</span>
+            <div className="flex min-w-0 flex-col gap-1"><p className="m-0 text-[14px] leading-[1.5]">{c.comment}</p><span className="text-[12.5px] text-slate">{f.relative(c.createdAt)}</span></div>
+          </article>
+        );
+      })}
+    </section>
+  );
+}
+
+function ResultsView({ survey, tab }: { survey: Survey; tab: 'results' | 'responses' }) {
+  const t = useTranslations('surveys');
   const q = useServiceQuery<Results>(`/surveys/${survey.id}/results`);
   const r = q.data;
   if (!r) return <Skeleton className="h-40" />;
   const s = r.summary;
   const nps = survey.kind === 'nps';
-  const headline: [string, string] = nps ? [t('nps'), s.nps === null || s.nps === undefined ? '–' : signed(s.nps)] : [t('csat'), s.average === null || s.average === undefined ? '–' : String(s.average)];
-  const sub = nps ? undefined : s.satisfiedPct === null || s.satisfiedPct === undefined ? undefined : t('satisfied', { pct: s.satisfiedPct });
+  const headline: [string, string, string | undefined, string | undefined] = nps
+    ? [t('nps'), s.nps === null || s.nps === undefined ? '–' : signed(s.nps), undefined, undefined]
+    : [t('csat'), s.average === null || s.average === undefined ? '–' : String(s.average), s.satisfiedPct === null || s.satisfiedPct === undefined ? undefined : t('satisfied', { pct: s.satisfiedPct }), '/ 5'];
   return (
     <div className="flex flex-col gap-4 px-6 py-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label={headline[0]} value={headline[1]} delta={sub} />
-        <Stat label={t('responses')} value={s.responses.toLocaleString()} delta={r.responseRate === null ? undefined : t('rateOfSolved', { pct: r.responseRate })} />
-        <Stat label={t('withComments')} value={r.comments.length.toLocaleString()} delta={s.responses ? t('leftComment', { pct: pct(r.comments.length, s.responses) }) : undefined} />
-      </div>
-      {nps && <NpsSplit r={r} />}
-      <section className="flex flex-col gap-1">
-        <Eyebrow>{t('whatCustomersSaid')}</Eyebrow>
-        {r.comments.length === 0 ? <p className="m-0 text-[13px] text-slate">{t('noComments')}</p> : r.comments.slice(0, 20).map((c, i) => (
-          <article key={i} className="flex gap-3 border-b border-divider py-3">
-            <span className={cn('flex size-8 flex-none items-center justify-center rounded-full text-[13px] font-semibold tabular-nums', c.score >= (nps ? 9 : 4) ? 'bg-jade-tint text-jade-text' : c.score <= (nps ? 6 : 2) ? 'bg-status-critical-tint text-status-critical-text' : 'bg-divider text-slate-strong')}>{c.score}</span>
-            <div className="flex min-w-0 flex-col gap-1"><p className="m-0 text-[14px] leading-[1.5]">{c.comment}</p><span className="text-[12px] text-slate">{f.relative(c.createdAt)}</span></div>
-          </article>
-        ))}
-      </section>
+      {tab === 'results' && (
+        <>
+          <div className="grid grid-cols-3 overflow-hidden rounded-[16px] shadow-[inset_0_0_0_1px_var(--k-ring)]">
+            <Tile label={headline[0]} value={headline[1]} sub={headline[2]} suffix={headline[3]} />
+            <Tile label={t('responses')} value={s.responses.toLocaleString()} sub={r.responseRate === null ? undefined : t('rateOfSolved', { pct: r.responseRate })} />
+            <Tile label={t('withComments')} value={r.comments.length.toLocaleString()} sub={s.responses ? t('leftComment', { pct: pct(r.comments.length, s.responses) }) : undefined} />
+          </div>
+          {nps && <NpsSplit r={r} />}
+        </>
+      )}
+      <Comments r={r} nps={nps} />
     </div>
   );
 }
@@ -83,17 +125,27 @@ export function SurveysPage() {
   const toggle = useServiceAction((s: Survey) => api.patch(`/surveys/${s.id}`, { isActive: !s.isActive }));
   const surveys = q.data ?? [];
   const current = surveys.find((s) => s.id === sel) ?? surveys[0];
+  const [tab, setTab] = useState<'results' | 'responses'>('results');
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <BreadcrumbSlot><span className="font-medium">{t('title')}</span></BreadcrumbSlot>
+      <BreadcrumbSlot><Breadcrumb navLabel={t('title')} items={[{ label: t('service') }, { label: t('title') }, { label: current?.name ?? '' }]} /></BreadcrumbSlot>
       <header className="flex flex-col px-6 pt-5">
-        <PageHead title={current?.name ?? t('title')}>
-          {current && <Button variant="secondary" onClick={() => toggle.mutate(current)}>{current.isActive ? t('disable') : t('enable')}</Button>}
-          <Button variant="primary" onClick={() => setAdding((v) => !v)}>{t('newSurvey')}</Button>
-        </PageHead>
+        <div className="flex flex-col gap-1">
+          <Eyebrow>{t('eyebrow')}</Eyebrow>
+          <PageHead title={current?.name ?? t('title')}>
+            {surveys.length > 1 && (
+              <DropdownMenu
+                trigger={<Button variant="secondary">{t("switchSurvey")}<ChevronDownIcon size={14} aria-hidden /></Button>}
+                items={surveys.map((x) => ({ label: x.name, onSelect: () => setSel(x.id) }))}
+              />
+            )}
+            {current && <Button variant="secondary" onClick={() => toggle.mutate(current)}>{current.isActive ? t('disable') : t('enable')}</Button>}
+            <Button variant="primary" onClick={() => setAdding((v) => !v)}>{t('newSurvey')}</Button>
+          </PageHead>
+        </div>
       </header>
       <div className="flex items-end gap-4 border-b border-divider px-6">
-        {q.isLoading ? <Skeleton className="my-2 h-6 w-64" /> : <ViewTabs label={t('title')} value={current?.id ?? ''} onChange={setSel} tabs={surveys.map((s) => ({ id: s.id, label: s.name }))} />}
+        {q.isLoading ? <Skeleton className="my-2 h-6 w-64" /> : <ViewTabs label={t('title')} value={tab} onChange={(v) => setTab(v as typeof tab)} tabs={[{ id: 'results', label: t('tabResults') }, { id: 'responses', label: t('tabResponses') }]} />}
       </div>
       {adding && (
         <Card className="mx-6 mt-3 flex flex-col gap-2">
@@ -105,7 +157,7 @@ export function SurveysPage() {
           <div><Button variant="primary" disabled={!name.trim()} onClick={() => create.mutate(undefined)}>{t('create')}</Button></div>
         </Card>
       )}
-      <div className="min-h-0 flex-1 overflow-auto">{current && <ResultsView key={current.id} survey={current} />}</div>
+      <div className="min-h-0 flex-1 overflow-auto">{current && <ResultsView key={current.id} survey={current} tab={tab} />}</div>
     </div>
   );
 }

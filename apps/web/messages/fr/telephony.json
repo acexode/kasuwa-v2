@@ -154,6 +154,12 @@
     "noScript": "Aucun script pour cet appel.",
     "context": "Contexte client",
     "recent": "Interactions récentes",
-    "openTickets": "Tickets ouverts"
+    "openTickets": "Tickets ouverts",
+    "noteTitle": "Appel avec {name}",
+    "liveNotes": "Notes en direct",
+    "autosaved": "Enregistré à {time}",
+    "noOpen": "Aucun ticket ouvert",
+    "wrapUp": "Post-appel",
+    "callEnded": "Appel terminé à {time} · durée {talk}"
   }
 }

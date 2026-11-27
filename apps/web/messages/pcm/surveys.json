@@ -42,5 +42,16 @@
   "withComments": "Wey get comment",
   "leftComment": "{pct}% leave comment",
   "whatCustomersSaid": "Wetin customers talk",
-  "noComments": "No comment yet."
+  "noComments": "No comment yet.",
+  "service": "Service",
+  "eyebrow": "SERVICE · SURVEYS",
+  "switchSurvey": "Change survey",
+  "tabResults": "Results",
+  "tabResponses": "Responses",
+  "pill": {
+    "all": "All",
+    "detractors": "Detractors",
+    "passives": "Passives",
+    "promoters": "Promoters"
+  }
 }
