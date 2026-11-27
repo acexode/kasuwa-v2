@@ -1,6 +1,6 @@
 # Wave 10: build the Relay-family redesign
 
-Claude Design has finished Prompts 1–11 and 7b. The exports are unpacked as readable markup at `C:\dev\ideas\kasuwa-design-src\<family>\<page>\`. Each page folder has:
+Claude Design has finished all prompts (1–18 and 7b). The exports are unpacked as readable markup at `C:\dev\ideas\kasuwa-design-src\<family>\<page>\`. Each page folder has:
 - `_title.txt`: the page name;
 - `_template_markup.html`: the page markup and CSS. **This is the design. Read it.**
 - `_tplpage*.js`: the page logic or data, when there is any.
@@ -224,5 +224,41 @@ The rule from the user: **every sidebar item has its own icon, and no two items 
    - The hidden objects never appear.
    - The hub items match the sitemap's order.
 
-## W10-E and W10-F
-W10-E covers Conversations and Service desk. W10-F covers Sales and Marketing. Each starts after W10-C and W10-D merge, and the orchestrator will add its scope then.
+## Remaining families (Prompts 12–18 arrived 27 Nov)
+New folders in `kasuwa-design-src`:
+- `automation-ai` (12)
+- `analytics-qa` (13, including the light and dark chart colour tokens)
+- `settings` (14)
+- `onboarding` (15)
+- `customer-facing` (16)
+- `mobile` (17)
+- `patterns` (18: loading, empty, error, offline, undo, inline edit, drag, selection, notifications, real-time, permissions, a11y and the motion catalogue)
+
+`patterns` applies to every stream. Read it before you build any state.
+
+| Stream | Families | Owns (web features) |
+|---|---|---|
+| W10-E | `conversations`, `service-desk` | `inbox`, `channels`, `telephony` (call mode and wrap-up UI only), `service`, `knowledge`, `surveys`, plus the SLA policy and business-hours settings pages |
+| W10-F | `sales`, `marketing` | `sales`, `quotes`, `invoices`, `payments`, `forecasting`, `esign` (internal side), `marketing`, `segments`, `sequences`, `forms`, `campaigns` (marketing parts) |
+| W10-G | `automation-ai`, `analytics-qa` | `workflows`, `chatbots`, `ai` (assistant-over-record only), `dashboards`, `insights`, `wallboards`, `qa`, `gamification`. Chart colours come from the chart token page: add them to the token spec for both themes. |
+| W10-H | `settings`, `onboarding` | `settings/**` (except the SLA and business-hours pages), `settings-accounts`, `data-model`, sign-in, workspace creation and invite routes, `import` (CSV mapping) |
+| W10-J | `customer-facing`, `mobile` | `portal`, `partners` (portal), booking, e-sign signer, surveys (public), unsubscribe, the webchat widget app, and the mobile/PWA layouts |
+| W10-K | `patterns` audit | Runs last. It checks every screen against `patterns` and the motion catalogue, and fixes the gaps. |
+
+### W10-E: Conversations and Service desk
+Match every page in `conversations` and `service-desk`:
+- **Conversations:** WhatsApp open; outside the 24-hour window; internal note with AI suggestions; USSD trail with the SMS counter; offline; the supervisor Team tab; call mode mid-script (light and dark); and call wrap-up.
+- **Service desk:**
+  - tickets breaching soon;
+  - My open tickets (dark, compact);
+  - the ticket record with its SLA band, macros and linking;
+  - the knowledge base list and article editor;
+  - survey results;
+  - the SLA policy editor and the business-hours calendar.
+
+Rename the pinned rail item's label to "Conversations" (W10-N has already done this through a rail override, so check before you change it).
+
+Call mode is UI only. Telephony events come through the existing telephony module, and the dialler itself is out of scope.
+
+### W10-F to W10-K
+The orchestrator will add any extra detail when each one starts. Until then, the table above sets their scope.
