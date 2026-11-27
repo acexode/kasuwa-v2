@@ -24,5 +24,6 @@
     "secret": "Secret key",
     "publicKey": "Public key",
     "save": "Save provider"
-  }
+  },
+  "ui": {"eyebrow": "SALES · PAYMENTS", "receivedToday": "Wetin enter today", "matched": "matched", "unmatchedSummary": "{count} neva match, {amount}", "tab": {"unmatched": "Neva match", "today": "Today", "month": "This month", "refunds": "Refunds"}, "unmatched": "Neva match", "count": "{count, plural, one {# payment} other {# payments}}", "time": "Time", "matchedTo": "Matched to"}
 }

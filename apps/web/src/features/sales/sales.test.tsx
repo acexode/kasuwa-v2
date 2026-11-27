@@ -143,10 +143,11 @@ describe('PipelineBoardPage', () => {
   it('shows stage totals, weighted totals, the deal and its rotting badge', async () => {
     mount();
     expect(await screen.findByText('Big deal')).toBeInTheDocument();
-    expect(screen.getByTestId('total-QUALIFICATION')).toHaveTextContent('₦1,000.00');
-    expect(screen.getByTestId('weighted-QUALIFICATION')).toHaveTextContent('Weighted ₦100.00 at 10%');
-    expect(screen.getByTestId('rot-count-QUALIFICATION')).toHaveTextContent('1 rotting');
-    expect(within(screen.getByTestId('deal-o1')).getByText('Rotting')).toBeInTheDocument();
+    expect(screen.getByTestId('total-QUALIFICATION')).toHaveTextContent('₦1.0k');
+    expect(screen.getByTestId('total-QUALIFICATION')).toHaveAttribute('title', '₦1,000.00');
+    expect(screen.getByTestId('weighted-QUALIFICATION')).toHaveTextContent('₦100 weighted');
+    expect(screen.getByTestId('board-summary')).toHaveTextContent('₦1.0k open · ₦100 weighted · 1 deals');
+    expect(within(screen.getByTestId('deal-o1')).getByText('Quiet for 7+ days')).toBeInTheDocument();
   });
 
   it('asks for a reason before closing a deal, then sends stage and reason together', async () => {

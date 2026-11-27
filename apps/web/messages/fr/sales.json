@@ -43,5 +43,6 @@
   "mapping": {
     "title": "Correspondance de conversion des prospects", "intro": "Choisissez quels champs du prospect alimentent quels champs lors de la conversion. Les champs de base (nom, e-mail, téléphone, société) sont copiés automatiquement.",
     "remove": "Retirer", "source": "Champ du prospect", "targetObject": "Copier vers", "targetField": "Champ", "contact": "Contact", "account": "Compte", "opportunity": "Opportunité", "add": "Ajouter la correspondance"
-  }
+  },
+  "boardUi": {"open": "ouvert", "weightedShort": "pondéré", "deals": "affaires", "new": "Nouvelle opportunité", "more": "+ {count} de plus", "closedMonth": "Clôturées ce mois-ci", "closedWon": "Gagnées", "monthLost": "{month} · {count} perdues ({amount})", "closedNote": "Les affaires clôturées quittent le tableau à la fin du mois.", "closePassed": "Date de clôture dépassée", "quiet": "Aucune activité depuis 7 jours ou plus", "weighted": "{amount} pondéré"}
 }

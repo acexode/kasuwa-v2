@@ -15,10 +15,11 @@ type Preview = { count: number; sample: { id: string; name?: { firstName?: strin
 const FIELD_HINTS = ['jobTitle', 'city', 'name.firstName', 'name.lastName', 'emails.primaryEmail', 'phones.primaryPhoneNumber', 'companyId', 'createdAt'];
 const EVENTS = ['email_opened', 'email_clicked', 'form_submitted', 'page_visited', 'event_registered'] as const;
 
-function CondRow({ c, onChange, onRemove }: { c: Cond; onChange: (c: Cond) => void; onRemove: () => void }) {
+function CondRow({ c, onChange, onRemove, lead }: { c: Cond; onChange: (c: Cond) => void; onRemove: () => void; lead?: string }) {
   const t = useTranslations('segments');
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2.5">
+      {lead && <span className="min-w-[132px] text-[26px] leading-tight text-slate">{lead}</span>}
       <Input list="seg-fields" aria-label={t('field')} placeholder={t('field')} value={c.field} onChange={(e) => onChange({ ...c, field: e.target.value })} className="w-48" />
       <Select aria-label={t('operator')} value={c.op} onValueChange={(op) => onChange({ ...c, op: op as Cond['op'] })} options={OPS.map((o) => ({ value: o, label: t(`op.${o}`) }))} />
       {!NO_VALUE_OPS.includes(c.op) && <Input aria-label={t('value')} placeholder={t('value')} value={c.value} onChange={(e) => onChange({ ...c, value: e.target.value })} className="w-48" />}
@@ -54,7 +55,7 @@ export function SegmentBuilder({ onSaved }: { onSaved: () => void }) {
       </div>
 
       <h3 className="text-sm font-medium">{t('conditions')}</h3>
-      {s.conds.map((c, i) => <CondRow key={i} c={c} onChange={(x) => setCond(i, x)} onRemove={() => setS({ ...s, conds: s.conds.filter((_, j) => j !== i) })} />)}
+      {s.conds.map((c, i) => <CondRow key={i} lead={i === 0 ? t('sentence.first', { object: t(object === 'lead' ? 'leads' : 'contacts') }) : t('sentence.and')} c={c} onChange={(x) => setCond(i, x)} onRemove={() => setS({ ...s, conds: s.conds.filter((_, j) => j !== i) })} />)}
       <div><Button size="sm" onClick={() => setS({ ...s, conds: [...s.conds, { field: '', op: 'eq', value: '' }] })}>{t('addCondition')}</Button></div>
 
       <h3 className="text-sm font-medium">{t('related')}</h3>

@@ -62,5 +62,6 @@
   "refreshed": "Segment actualisé",
   "historyToggle": "Historique",
   "noHistory": "Aucune entrée ni sortie enregistrée pour le moment.",
-  "history": { "join": "Entré", "leave": "Sorti" }
+  "history": { "join": "Entré", "leave": "Sorti" },
+  "sentence": {"first": "{object} dont", "and": "et"}
 }

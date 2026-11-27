@@ -62,5 +62,6 @@
   "refreshed": "Segment refreshed",
   "historyToggle": "History",
   "noHistory": "No joins or leaves recorded yet.",
-  "history": { "join": "Joined", "leave": "Left" }
+  "history": { "join": "Joined", "leave": "Left" },
+  "sentence": {"first": "{object} whose", "and": "and"}
 }

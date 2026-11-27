@@ -43,5 +43,6 @@
   "mapping": {
     "title": "Lead conversion mapping", "intro": "Choose which lead fields fill which fields when a lead is converted. Unmapped basics (name, email, phone, company) are copied automatically.",
     "remove": "Remove", "source": "Lead field", "targetObject": "Copy to", "targetField": "Field", "contact": "Contact", "account": "Account", "opportunity": "Opportunity", "add": "Add mapping"
-  }
+  },
+  "boardUi": {"open": "open", "weightedShort": "weighted", "deals": "deals", "new": "New opportunity", "more": "+ {count} more", "closedMonth": "Closed this month", "closedWon": "Closed won", "monthLost": "{month} · {count} lost ({amount})", "closedNote": "Closed deals leave the board after the month ends.", "closePassed": "Close date passed", "quiet": "Quiet for 7+ days", "weighted": "{amount} weighted"}
 }
