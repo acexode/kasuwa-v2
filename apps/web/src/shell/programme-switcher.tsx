@@ -117,6 +117,8 @@ export function ProgrammeBlock({ tenant, collapsed = false }: { tenant: string; 
   const isOpen = useProgrammeSwitcherOpen();
   const { list, current } = useCurrentProgramme(tenant);
   const ws = state.me?.memberships.find((m) => m.slug === tenant)?.name ?? tenant;
+  // One programme: it is the workspace's subtitle. Several: the scope block names the room you are in.
+  const multi = list.length > 1;
   return (
     <Popover open={isOpen} onOpenChange={open.set} className="border-0 bg-transparent p-0 shadow-none" trigger={collapsed ? (
       <button type="button" aria-haspopup="dialog" aria-expanded={isOpen} aria-label={t('switch')} className="mx-auto outline-none focus-visible:ring-2 focus-visible:ring-jade-glow">
@@ -128,17 +130,20 @@ export function ProgrammeBlock({ tenant, collapsed = false }: { tenant: string; 
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-label={t('switch')}
-        className="flex w-full flex-col rounded-[10px] bg-rail-card p-2 text-left shadow-[inset_0_0_0_1px_var(--k-rail-card-ring)] outline-none focus-visible:ring-2 focus-visible:ring-jade-glow"
+        className="flex w-full flex-col rounded-[10px] bg-rail-card p-2 text-left leading-[normal] shadow-[inset_0_0_0_1px_var(--k-rail-card-ring)] outline-none focus-visible:ring-2 focus-visible:ring-jade-glow"
       >
         <span className="flex items-center gap-2.5">
           <Tile name={ws} className="size-7" />
-          <span className="min-w-0 flex-1 truncate text-md font-semibold text-fg">{ws}</span>
+          <span className="flex min-w-0 flex-1 flex-col gap-px">
+            <span className="truncate text-md leading-[normal] font-semibold text-fg">{ws}</span>
+            {!multi && current && <span className="truncate text-sm leading-[normal] text-rail-label">{current.name}</span>}
+          </span>
           <ChevronsUpDownIcon size={14} className="shrink-0 text-rail-label" aria-hidden />
         </span>
-        {current && (
-          <span className="mt-2 flex flex-col rounded-r-menu bg-rail-scope-bg py-1.5 pr-2 pl-2.5 shadow-[inset_2px_0_0_var(--k-jade-glow)]">
-            <span className="truncate text-base font-semibold text-fg">{current.name}</span>
-            {list.length > 1 && <span className="text-sm text-rail-label">{t('count', { count: list.length })}</span>}
+        {multi && current && (
+          <span className="mt-2 flex flex-col gap-px rounded-r-menu bg-rail-scope-bg py-1.5 pr-2 pl-2.5 shadow-[inset_2px_0_0_var(--k-jade-glow)]">
+            <span className="truncate text-base leading-[normal] font-semibold text-fg">{current.name}</span>
+            <span className="text-sm leading-[normal] text-rail-label">{t('count', { count: list.length })}</span>
           </span>
         )}
       </button>

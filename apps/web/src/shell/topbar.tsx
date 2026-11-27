@@ -1,10 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Avatar, DropdownMenu, IconButton, OfflineBar, SparklesIcon } from '@kasuwa/ui';
+import { Avatar, DropdownMenu, IconButton, AiAssistantIcon } from '@kasuwa/ui';
 import { NotificationBell } from '@/features/notifications/notification-bell';
 import { OfflineIndicator } from '@/features/offline/indicator';
-import { useOnline } from '@/features/offline/offline-api';
 import { useAuth } from '@/lib/auth';
 import { AgentStateMenu } from './agent-state';
 import { ActionsTarget, BreadcrumbTarget } from './page-chrome';
@@ -37,12 +36,10 @@ function AccountButton() {
 
 export function Topbar({ tenant }: { tenant: string }) {
   const t = useTranslations('shell');
-  const online = useOnline();
   const stack = useSidePanelStack();
   const aiOpen = stack[stack.length - 1]?.pageId === 'ai.chat';
   return (
-    <>
-      <header className="z-sticky flex h-11 shrink-0 items-center gap-3 border-b border-divider bg-surface pr-4 pl-3 md:pl-6">
+    <header className="z-sticky flex h-11 shrink-0 items-center gap-3 border-b border-divider bg-surface pr-4 pl-3 md:pl-6">
         <ProgrammeChip tenant={tenant} />
         <BreadcrumbTarget className="hidden min-w-0 flex-1 truncate text-md md:block" />
         <span className="flex-1 md:hidden" />
@@ -54,13 +51,11 @@ export function Topbar({ tenant }: { tenant: string }) {
         <IconButton
           label={t('assistant')}
           aria-pressed={aiOpen}
-          icon={<SparklesIcon size={16} />}
+          icon={<AiAssistantIcon size={17} />}
           onClick={() => toggleAssistant(aiOpen)}
-          className={aiOpen ? 'bg-jade-tint text-jade-text' : undefined}
+          className={aiOpen ? '!size-8 !rounded-[8px] bg-jade-tint text-jade-text' : '!size-8 !rounded-[8px] text-fg-muted'}
         />
         <AccountButton />
       </header>
-      {!online && <OfflineBar>{t('offlineBanner')}</OfflineBar>}
-    </>
   );
 }

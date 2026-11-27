@@ -37,20 +37,25 @@ export const setRailCollapsed = (v: boolean) => { rail.set(v); write(RAIL_KEY, v
 export const getRailChoice = () => rail.get();
 
 /** Rail starts collapsed under 1280px unless the person chose otherwise. */
-export const resolveRailCollapsed = (choice: boolean | null, viewportWidth: number) => choice ?? viewportWidth < 1280;
+export const resolveRailCollapsed = (choice: boolean | null, viewportWidth: number, threePane = false) => choice ?? (threePane || viewportWidth < 1280);
+
+/** Pages laid out in three panes (conversations) start with the icon rail so the panes get the room. */
+export const isThreePanePath = (pathname: string | null) => /^\/[^/]+\/inbox(\/|$)/.test(pathname ?? '');
 
 /* ---- folded hubs ---- */
 const HUBS_KEY = 'kasuwa.rail.folded';
-const folded = createStore<readonly string[]>([]);
+// null until the person folds something: the rail then folds every hub but the current one (ai-sitemap, 014).
+const folded = createStore<readonly string[] | null>(null);
 let hubsLoaded = false;
 export function loadFolded() {
   if (hubsLoaded) return;
   hubsLoaded = true;
-  folded.set(read<string[]>(HUBS_KEY, []));
+  folded.set(read<string[] | null>(HUBS_KEY, null));
 }
-export const useFoldedHubs = () => folded.use();
-export function toggleHubFolded(id: string) {
-  folded.set((cur) => {
+export const useFoldedHubs = (defaultFolded: readonly string[] = []): readonly string[] => folded.use() ?? defaultFolded;
+export function toggleHubFolded(id: string, defaultFolded: readonly string[] = []) {
+  folded.set((stored) => {
+    const cur = stored ?? defaultFolded;
     const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
     write(HUBS_KEY, next);
     return next;
@@ -100,8 +105,8 @@ export function pushRecent(tenant: string, e: RecentEntry) {
 
 /** "Reset to my role's layout": forget this person's folded hubs and rail width. */
 export function resetRailLayout() {
-  folded.set([]);
-  write(HUBS_KEY, []);
+  folded.set(null);
+  try { localStorage.removeItem(HUBS_KEY); } catch { /* storage blocked */ }
   rail.set(null);
   try { localStorage.removeItem(RAIL_KEY); } catch { /* storage blocked */ }
 }

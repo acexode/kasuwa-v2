@@ -1,5 +1,7 @@
 {
   "offline": "No network",
+  "pillOffline": "Offline: we go sync your changes",
+  "connectionMenu": "Connection and low-bandwidth",
   "online": "Network dey",
   "pending": "{count, plural, one {# change dey wait make e sync} other {# changes dey wait make dem sync}}",
   "lowBandwidth": "Low-data mode don on",

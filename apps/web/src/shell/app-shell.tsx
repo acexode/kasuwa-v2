@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Coffee, Keyboard, Moon, Rows3, UserCheck, Timer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Skeleton, ExitIcon, MyWorkIcon, TransferIcon, WebchatIcon } from '@kasuwa/ui';
 import { api, setTenant } from '@/lib/api';
@@ -15,7 +15,7 @@ import { useLocale } from 'next-intl';
 import { LOCALES, LOCALE_NAMES } from '@/i18n/config';
 import { usePreferences, type Density } from '@/lib/preferences';
 import { objectNavItems } from '@/navigation/records';
-import { loadFolded, loadRail, resolveRailCollapsed, setAgentState, setRailCollapsed, useRailChoice } from '@/navigation/shell-prefs';
+import { isThreePanePath, loadFolded, loadRail, resolveRailCollapsed, setAgentState, setRailCollapsed, useRailChoice } from '@/navigation/shell-prefs';
 import '@/features';
 import { useS4Shell } from '@/features/navigation/use-s4-shell';
 import { CommandMenu } from './command-menu';
@@ -107,7 +107,9 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
   const { state } = useAuth();
   const choice = useRailChoice();
   const [width, setWidth] = useState(1440);
-  const collapsed = resolveRailCollapsed(choice, width);
+  const pathname = usePathname();
+  // The three-pane conversations screens are drawn with the 56px rail; a manual choice still wins.
+  const collapsed = resolveRailCollapsed(choice, width, isThreePanePath(pathname));
   const toggleCollapsed = () => setRailCollapsed(!collapsed);
   registerShellNav();
   // Set during render so child queries (which fire in effects) always carry the right header.

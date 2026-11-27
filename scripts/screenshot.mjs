@@ -74,6 +74,10 @@ try {
     else if (m.method) for (let i = waiters.length - 1; i >= 0; i--) if (waiters[i].method === m.method) waiters.splice(i, 1)[0].res(m.params);
   };
   await send('Page.enable');
+  if (args.logs) {
+    const orig = ws.onmessage;
+    ws.onmessage = (e) => { orig(e); const m = JSON.parse(e.data); if (m.method === 'Runtime.exceptionThrown') console.log('EXC', m.params.exceptionDetails?.exception?.description ?? m.params.exceptionDetails?.text); if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') console.log('ERR', m.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 1500)); };
+  }
   await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 768 });
 
@@ -98,6 +102,12 @@ try {
     await go(`${base}${appPath.startsWith('/') ? '' : '/'}${appPath}`);
   }
   await sleep(wait);
+  // --eval '<js>' runs after the wait (e.g. open a menu, press a key) and prints its result; --settle ms waits after it.
+  if (args.eval) {
+    const r = await evaluate(args.eval);
+    if (r !== undefined) console.log(typeof r === 'string' ? r : JSON.stringify(r));
+    await sleep(Number(args.settle ?? 800));
+  }
   let clip;
   if (args.full === 'true') {
     const { contentSize } = await send('Page.getLayoutMetrics');

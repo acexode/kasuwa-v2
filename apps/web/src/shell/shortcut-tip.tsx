@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { KbdShortcut, HelpIcon } from '@kasuwa/ui';
+import { HelpIcon } from '@kasuwa/ui';
 import { dismissTip, tipDismissed } from '@/navigation/shell-prefs';
 
 /** First-time tip, shown once per device after the shell settles. "Don't show tips" is remembered separately. */
@@ -21,7 +21,7 @@ export function ShortcutTip({ delayMs = 2500 }: { delayMs?: number }) {
       <span className="flex items-start gap-2">
         <HelpIcon size={16} className="mt-0.5 shrink-0 text-slate-strong" aria-hidden />
         <span>
-          <strong className="font-semibold">{t('label')}</strong> {t('press')} <KbdShortcut combo="mod+k" className="align-middle" /> {t('body')}
+          <strong className="font-semibold">{t('label')}</strong> {t('press')} <span className="rounded-[5px] border border-divider px-[5px] align-middle font-mono text-[11px] leading-4 text-slate">⌘K</span> {t('body')}
         </span>
       </span>
       <span className="flex gap-3 pl-6 text-base">

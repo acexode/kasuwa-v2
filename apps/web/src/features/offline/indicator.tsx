@@ -1,9 +1,8 @@
 'use client';
 
-import { Wifi } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Badge, Button, IconButton, Popover, Switch, toast, OfflineIcon } from '@kasuwa/ui';
+import { Button, Popover, Switch, toast, OfflineIcon } from '@kasuwa/ui';
 import { applyLowBandwidth, setLowBandwidth, useLowBandwidth } from './low-bandwidth';
 import { discardQueued, overwriteQueued, syncNow, useOnline, useQueueStatus } from './offline-api';
 import { registerServiceWorker } from './register-sw';
@@ -12,12 +11,20 @@ import { registerServiceWorker } from './register-sw';
  * Topbar status: connection state, writes waiting to sync, conflicts to resolve, and the low-bandwidth switch.
  * It also registers the service worker and replays the queue whenever the connection returns.
  */
+export const OPEN_CONNECTION_EVENT = 'kasuwa:open-connection';
+
 export function OfflineIndicator() {
   const t = useTranslations('offline');
   const online = useOnline();
   const low = useLowBandwidth();
   const { pending, conflicts, jobs, refresh } = useQueueStatus();
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const h = () => setOpen(true);
+    window.addEventListener(OPEN_CONNECTION_EVENT, h);
+    return () => window.removeEventListener(OPEN_CONNECTION_EVENT, h);
+  }, []);
 
   useEffect(() => { applyLowBandwidth(); registerServiceWorker(); }, []);
 
@@ -37,15 +44,25 @@ export function OfflineIndicator() {
 
   const waiting = pending + conflicts;
   const label = !online ? t('offline') : waiting ? t('pending', { count: waiting }) : low ? t('lowBandwidth') : t('online');
+  // app-shell 009: the topbar shows a pill only when something needs attention; the connection panel is otherwise
+  // reached from the account menu.
+  const attention = !online || waiting > 0 || low;
+  const pillTone = !online || conflicts ? 'bg-status-critical-tint text-status-critical-text' : 'bg-surface-active text-fg-muted';
   return (
     <Popover
+      open={open}
+      onOpenChange={setOpen}
       align="end"
       className="w-80 max-w-[calc(100vw-1rem)] p-3"
       trigger={
-        <span className="relative inline-flex" data-testid="offline-indicator">
-          <IconButton size="sm" variant="ghost" label={label} icon={online ? <Wifi size={16} /> : <OfflineIcon size={16} />} />
-          {(!online || waiting > 0) && <Badge tone={conflicts ? 'danger' : 'accent'} className="pointer-events-none absolute -right-1 -top-1">{!online && !waiting ? '!' : waiting}</Badge>}
-        </span>
+        attention ? (
+          <button type="button" role="status" data-testid="offline-indicator" aria-label={label} className={`inline-flex h-[30px] items-center gap-[7px] rounded-full px-2.5 text-md font-semibold outline-none focus-visible:ring-2 focus-visible:ring-jade-glow ${pillTone}`}>
+            <OfflineIcon size={14} aria-hidden />
+            <span className="hidden whitespace-nowrap md:inline">{!online ? t('pillOffline') : label}</span>
+          </button>
+        ) : (
+          <span data-testid="offline-indicator" aria-hidden className="size-0" />
+        )
       }
     >
       <div className="flex flex-col gap-3">
