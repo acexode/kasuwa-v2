@@ -5,6 +5,7 @@ import { NotesService } from '../activities/notes.service';
 import { TasksService } from '../activities/tasks.service';
 import { FileDownloadController, FilesController } from '../files/files.controller';
 import { FilesService } from '../files/files.service';
+import { StorageSweepService } from '../files/storage-sweep.service';
 import { LayoutsController } from '../layouts/layouts.controller';
 import { LayoutsService } from '../layouts/layouts.service';
 import { CommandsController, NavigationController } from '../navigation/navigation.controller';
@@ -22,5 +23,5 @@ export const ActivitiesModuleControllers = [
 
 export const ActivitiesProviders = [
   LayoutsService, NavigationService, CommandsService, NotesService, TasksService, CommentsService, MentionsService,
-  FilesService, NotificationService, TimelineActivityService,
+  FilesService, StorageSweepService, NotificationService, TimelineActivityService,
 ];

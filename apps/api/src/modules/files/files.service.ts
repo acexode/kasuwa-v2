@@ -14,6 +14,7 @@ import {
   checkUpload, compressImage, DOWNLOAD_FILE_FLAG, sanitiseFileName, UPLOAD_FILE_FLAG, type PolicyOptions,
 } from './file-policy';
 import { signDownloadToken, STORAGE_DRIVER, verifyDownloadToken, type StorageDriver } from './storage';
+import { StorageSweepService } from './storage-sweep.service';
 
 export const FILES_OPTIONS = Symbol('FILES_OPTIONS');
 export type FilesOptions = { spoolDir: string; signingSecret: string; downloadTtlSeconds?: number; policy?: PolicyOptions; compress?: boolean };
@@ -53,6 +54,7 @@ export class FilesService {
     @Inject(FILES_OPTIONS) private readonly opts: FilesOptions,
     @Optional() private readonly permissions?: PermissionService,
     @Optional() private readonly outbox?: OutboxService,
+    @Optional() private readonly sweeper?: StorageSweepService,
   ) {}
 
   private spoolPath(ctx: RequestContext, sessionId: string): string {
@@ -195,14 +197,22 @@ export class FilesService {
     return { stream: await this.storage.get(r.storage_key), name: r.name, mimeType: r.mime_type, size: Number(r.size) };
   }
 
+  /**
+   * Removes a file now. The blob goes through the sweeper (legal hold and shared keys are honoured, failures are
+   * retried), and the row is flagged `purge_now` so a retry never waits for the grace period.
+   */
   async remove(ctx: RequestContext, id: string): Promise<void> {
     requireFlag(ctx, UPLOAD_FILE_FLAG);
     const r = await this.dbs.withTenantTx(ctx, async (tx) => {
-      const f = await row<FileRow>(tx, sql`update stored_file set deleted_at = now() where id = ${id} and deleted_at is null returning *`);
+      const f = await row<FileRow>(tx, sql`update stored_file set deleted_at = now(), purge_now = true,
+          origin_object = coalesce(origin_object, (select target_object from attachment where id = stored_file.attachment_id)),
+          origin_id = coalesce(origin_id, (select target_id from attachment where id = stored_file.attachment_id))
+        where id = ${id} and deleted_at is null returning *`);
       if (f?.attachment_id) await tx.execute(sql`update attachment set deleted_at = now() where id = ${f.attachment_id}`);
       return f;
     });
     if (!r) throw new NotFoundException('File not found');
-    await this.storage.delete(r.storage_key).catch(() => undefined);
+    if (this.sweeper) await this.sweeper.purgeNow(ctx.tenantId, id);
+    else await this.storage.delete(r.storage_key).catch(() => undefined);
   }
 }
