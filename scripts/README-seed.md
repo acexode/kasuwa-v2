@@ -1,0 +1,24 @@
+# Demo data seeder
+
+`scripts/seed-demo.mjs` fills the local demo workspace (Nigerian and West African B2B and BPO data) through the public HTTP API only. No SQL, so RLS and business rules apply. Plain Node 22+, no dependencies.
+
+```
+npm run seed:demo                         # create whatever is missing (safe to repeat)
+npm run seed:demo -- --reset              # delete what the seeder created
+npm run seed:demo -- --only tickets,kb    # run some steps (companies people catalogue opportunities leads tasks notes
+                                          #   quotes invoices deposits service-setup tickets survey kb marketing inbox
+                                          #   forecast wallboard)
+npm run seed:demo -- --verbose
+```
+
+The API must already be running. Defaults: `http://127.0.0.1:4100/api/v1`, tenant `demo-workspace`, user `demo@kasuwa.local` / `Kasuwa-Demo-2026!`. Override with `KASUWA_API`, `KASUWA_TENANT`, `KASUWA_EMAIL`, `KASUWA_PASSWORD`.
+
+**Idempotency.** Every item has a natural key (company name, person e-mail, opportunity name, ticket subject, note title, `[demo:key]` in invoice notes, a fixed external id on calls, a `(demo)` suffix on surveys and channels). Each run looks the key up first, so a second run creates nothing. Reset regenerates the same keys, so there is no manifest.
+
+**Limits worth knowing**
+- Only the demo user exists, so everything is owned by and assigned to that user (extra members need a separate signup per person).
+- Issued invoices and sent quotes are legal records: the API refuses to delete them, so `--reset` leaves them (and says so). Re-running after a reset reuses them.
+- Knowledge articles stay "in review": the author cannot approve their own article and there is no second member.
+- Broadcasts have no delete endpoint; reset only cancels the draft.
+- Conversations come from signed webhooks (WhatsApp, SMS log driver) and the public web chat API. Agent replies can be refused during quiet hours.
+- The fiscal calendar, payment provider key (`log`, demo secret) and forecast adjustment history are shared settings and are not removed by reset.
