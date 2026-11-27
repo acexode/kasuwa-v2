@@ -98,6 +98,7 @@ create table rls_compiled (
   primary key (tenant_id, object_id)
 );
 -- Owner-only bookkeeping: the compiler runs as the migration owner.
+select kasuwa_enable_tenant_rls('rls_compiled');
 revoke all on rls_compiled from kasuwa_app;
 
 -- ---------------------------------------------------------------------------

@@ -73,14 +73,15 @@ export class ApprovedDomainsService {
     const hit = await this.db.withGlobalTx((tx) => row<{ tenant_id: string; default_role_id: string | null }>(tx, sql`select * from kasuwa_approved_domain_lookup(${domain})`));
     if (!hit?.default_role_id) return null;
     const ctx = systemContext(hit.tenant_id);
-    await this.db.withTenantTx(ctx, async (tx) => {
+    const joined = await this.db.withTenantTx(ctx, async (tx) => {
       const verified = await row(tx, sql`select 1 as x from "user" where id = ${userId} and email_verified_at is not null`);
-      if (!verified) return;
+      if (!verified) return false;
       const exists = await row(tx, sql`select 1 as x from tenant_member where user_id = ${userId}`);
-      if (exists) return;
+      if (exists) return false;
       const memberId = await joinTenant(tx, hit.tenant_id, userId, hit.default_role_id!);
       await emitEvent(tx, { ...ctx, userId }, 'member.joined_via_domain', { memberId, domain }, memberId);
+      return true;
     });
-    return { tenantId: hit.tenant_id };
+    return joined ? { tenantId: hit.tenant_id } : null;
   }
 }

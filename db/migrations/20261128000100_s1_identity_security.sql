@@ -249,3 +249,11 @@ create table custom_domain (
   created_at timestamptz not null default now()
 );
 select kasuwa_enable_tenant_rls('custom_domain');
+
+-- The SECURITY DEFINER lookup functions above run as the table owner, which FORCE RLS would otherwise filter to nothing
+-- (no tenant is known yet). These policies apply to the owner role only; kasuwa_app is unaffected.
+create policy owner_lookup on api_key for select to kasuwa_owner using (true);
+create policy owner_lookup on invitation for select to kasuwa_owner using (true);
+create policy owner_lookup on approved_access_domain for select to kasuwa_owner using (true);
+create policy owner_lookup on sso_provider for select to kasuwa_owner using (true);
+create policy owner_lookup on tenant_security_settings for select to kasuwa_owner using (true);
