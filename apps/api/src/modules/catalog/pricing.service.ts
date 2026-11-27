@@ -79,7 +79,7 @@ export class PricingService {
 
   private async product(tx: Tx, id: string): Promise<ProductRow> {
     const p = await row<ProductRow>(tx, sql`select id, name, tax_category, list_price, parent_product_id, kind, bundle_type, bundle_components from product where id = ${id} and deleted_at is null`);
-    if (!p) throw notFound(`Product ${id} not found`);
+    if (!p) throw notFound("Product not found");
     return p;
   }
 

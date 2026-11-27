@@ -78,7 +78,13 @@ export class CommerceWiringService implements OnModuleInit, OnApplicationBootstr
    * Tenants created before this module existed have no commerce objects. Standard-object sync is an idempotent upsert, so
    * bring such tenants up to date at boot; failures are logged and never stop the app.
    */
-  async onApplicationBootstrap(): Promise<void> {
+  onApplicationBootstrap(): void {
+    // Background and skipped under tests: test databases hold many hand-made tenants, and syncing them all would stall every app boot.
+    if (process.env.VITEST) return;
+    void this.syncMissingTenants();
+  }
+
+  async syncMissingTenants(): Promise<void> {
     try {
       const missing = await rows<{ id: string }>(this.db.ownerDb, sql`select t.id from tenant t where t.status = 'active'
         and not exists (select 1 from object_metadata o where o.tenant_id = t.id and o.api_name = 'quote')`);
