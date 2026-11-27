@@ -4,6 +4,7 @@
     "previous": "Previous record",
     "next": "Next record",
     "position": "Record {index} of {total}",
+    "positionShort": "{index} of {total}",
     "favourite": "Add to favourites",
     "unfavourite": "Remove from favourites",
     "previewHint": "Click a value to edit it.",

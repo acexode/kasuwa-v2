@@ -4,6 +4,7 @@
     "previous": "Fiche précédente",
     "next": "Fiche suivante",
     "position": "Fiche {index} sur {total}",
+    "positionShort": "{index} sur {total}",
     "favourite": "Ajouter aux favoris",
     "unfavourite": "Retirer des favoris",
     "previewHint": "Cliquez sur une valeur pour la modifier.",

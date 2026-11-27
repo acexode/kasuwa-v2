@@ -1,10 +1,10 @@
 'use client';
 
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { RottingBadge } from '@/features/sales/rotting-badge';
-import { Badge, DropdownMenu, EmptyState, IconButton, Tag, TAG_COLORS, type TagColor } from '@kasuwa/ui';
+import { Badge, Button, DropdownMenu, EmptyState, IconButton, Input, Tag, TAG_COLORS, type TagColor } from '@kasuwa/ui';
 import type { FieldMetadata, RecordRow } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { renderValue } from '@/features/objects/render-value';
@@ -28,21 +28,64 @@ export type KanbanViewProps = {
   onOpenRecord: (row: RecordRow) => void;
   onEndReached?: () => void;
   loading?: boolean;
+  /** Shows a "+ New" card at the foot of each column. Resolves true when the card was created (or handed to the form). */
+  canCreate?: boolean;
+  onCreateCard?: (field: string, value: string | null, title: string) => Promise<boolean>;
+  /** Open the composer in the first column (the toolbar's "+ Create"); `onComposeClose` fires when it closes. */
+  autoCompose?: boolean;
+  onComposeClose?: () => void;
 };
+
+/** A new card with a focused title field. Enter saves into this column, Esc cancels. */
+function NewCard({ onSubmit, onCancel }: { onSubmit: (title: string) => Promise<boolean>; onCancel: () => void }) {
+  const t = useTranslations('views');
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => ref.current?.focus(), []);
+  const submit = async () => {
+    if (!text.trim() || busy) return;
+    setBusy(true);
+    const ok = await onSubmit(text);
+    setBusy(false);
+    if (ok) onCancel();
+  };
+  return (
+    <li className="rounded-md border border-primary bg-surface p-2 shadow-sm" data-testid="new-card">
+      <Input
+        ref={ref}
+        aria-label={t('kanbanNewCardTitle')}
+        placeholder={t('kanbanNewCardPlaceholder')}
+        value={text}
+        disabled={busy}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={() => { if (!text.trim() && !busy) onCancel(); }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') { e.preventDefault(); void submit(); }
+          else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onCancel(); }
+        }}
+      />
+    </li>
+  );
+}
 
 const asColor = (c?: string): TagColor => ((TAG_COLORS as string[]).includes(c ?? '') ? (c as TagColor) : 'gray');
 
-export function KanbanView({ fields, settings, rows, cardFields, titleField, hidden, onMove, onOpenRecord, onEndReached, totals }: KanbanViewProps) {
+export function KanbanView({ fields, settings, rows, cardFields, titleField, hidden, onMove, onOpenRecord, onEndReached, totals, canCreate, onCreateCard, autoCompose, onComposeClose }: KanbanViewProps) {
   const t = useTranslations('views');
   const fmt = useFormat();
   const groupField = fields.find((f) => f.apiName === settings.kanbanField);
   const [dragId, setDragId] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
+  const [composer, setComposer] = useState<string | null>(null);
 
   const groups = useMemo(
     () => groupRows(rows, groupField, { hideEmpty: settings.hideEmptyGroups, hidden }).map((g) => ({ ...g, rows: sortByPosition(g.rows) })),
     [rows, groupField, settings.hideEmptyGroups, hidden],
   );
+  const firstKey = groups[0]?.key;
+  useEffect(() => { if (autoCompose && firstKey !== undefined) setComposer((c) => c ?? firstKey); }, [autoCompose, firstKey]);
+  const closeComposer = () => { setComposer(null); onComposeClose?.(); };
   const aggField = settings.kanbanAggregate?.field ? fields.find((f) => f.apiName === settings.kanbanAggregate!.field) : undefined;
 
   if (!groupField) return <EmptyState title={t('kanbanNeedsField')} description={t('kanbanNeedsFieldHint')} />;
@@ -148,7 +191,15 @@ export function KanbanView({ fields, settings, rows, cardFields, titleField, hid
                   </dl>
                 </li>
               ))}
+              {composer === g.key && onCreateCard && (
+                <NewCard onSubmit={(title) => onCreateCard(groupField.apiName, groupValue(g.key), title)} onCancel={closeComposer} />
+              )}
             </ul>
+            {canCreate && onCreateCard && composer !== g.key && (
+              <Button size="sm" variant="ghost" className="m-2 mt-0 justify-start" leftIcon={<Plus size={14} />} onClick={() => setComposer(g.key)}>
+                {t('kanbanAddCard')}
+              </Button>
+            )}
           </section>
         );
       })}

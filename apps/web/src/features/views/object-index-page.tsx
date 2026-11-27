@@ -9,13 +9,16 @@ import { useFormat } from '@/lib/preferences';
 import { useObjectMeta } from '@/features/objects/use-object';
 import { notify } from '@/shell/notify';
 import { useAccess } from '@/features/actions/access';
-import { CreateButton, InlineNewRow } from '@/features/actions/create-record';
+import { titleValue } from '@/features/actions/action-model';
+import { ApiError } from '@/lib/api';
+import { CreateButton, InlineNewRow, useCreateRecord } from '@/features/actions/create-record';
 import { ObjectOptionsMenu } from '@/features/actions/options-menu';
 import { RowContextMenu } from '@/features/actions/row-context-menu';
 import { SelectionBar } from '@/features/actions/selection-bar';
 import { useActionCommands } from '@/features/actions/use-action-commands';
 import { useRecordActions } from '@/features/actions/use-record-actions';
 import { recordLabel } from '@/features/record-page/record-label';
+import { setRecordNavContext } from '@/features/record-page/record-nav';
 import { useShortcut } from '@/shell/shortcuts';
 import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
 import { openSidePanel } from '@/shell/registry/side-panels';
@@ -153,6 +156,12 @@ export function ObjectIndexPage({ object }: { object: string }) {
   const dirty = !!(state && view && isDirty(state, view, fields));
   const onEnd = useCallback(() => { if (records.hasNextPage && !records.isFetchingNextPage) void records.fetchNextPage(); }, [records]);
 
+  // Hand the record page / side panel the ids in the order this view shows them (its sort and filter).
+  const rowIdsKey = rows.map((r) => r.id).join(',');
+  useEffect(() => {
+    if (!trash && rows.length) setRecordNavContext(object, rows.map((r) => r.id), total);
+  }, [object, rowIdsKey, total, trash]);
+
   const open = useCallback((r: { id: string }) => openSidePanel('record', { object, id: r.id, tenant }), [object, tenant]);
   const editPatch = useCallback((r: { id: string; updatedAt?: string }, p: Record<string, unknown>) => {
     patch.mutate({ id: r.id, patch: p, updatedAt: r.updatedAt }, { onError: (e) => notify.error(e) });
@@ -201,6 +210,15 @@ export function ObjectIndexPage({ object }: { object: string }) {
   const singular = meta.data?.labelSingular ?? object;
   const canCreate = can(object, 'create') && !trash;
   const openForm = useCallback((defaults?: Record<string, unknown>) => { setCreating(false); openSidePanel('actions.create', { object, defaults }); }, [object]);
+  const createRecord = useCreateRecord(object);
+  const createCard = useCallback(async (field: string, value: string | null, text: string) => {
+    const values: Record<string, unknown> = { ...(titleField ? { [titleField.apiName]: titleValue(titleField.type, text) } : {}), ...(value !== null ? { [field]: value } : {}) };
+    try { await createRecord.mutateAsync(values); return true; } catch (e) {
+      if (e instanceof ApiError && e.isValidation) { openForm(values); return true; }
+      notify.error(e);
+      return false;
+    }
+  }, [createRecord, titleField, openForm]);
   useShortcut('mod+enter', () => setCreating(true), { description: t('createShortcutHelp'), scope: 'global', allowInInput: false });
 
   const title = meta.data?.labelPlural ?? object;
@@ -253,10 +271,9 @@ export function ObjectIndexPage({ object }: { object: string }) {
             count={selectedCount} actions={recordActions.actions} onClear={clearSelection}
             selectAllCount={!trash && !allMatching && total > selection.size && records.data ? total : undefined} onSelectAll={() => setAllMatching(true)}
           />
-          {creating && (
+          {creating && view.type !== 'KANBAN' && (
             <InlineNewRow
               object={object} singular={singular} titleField={titleField} onClose={() => setCreating(false)} onNeedsForm={openForm}
-              column={view.type === 'KANBAN' && state.settings.kanbanField ? { field: state.settings.kanbanField, options: (fields.find((f) => f.apiName === state.settings.kanbanField)?.options ?? []).map((o) => ({ value: o.value, label: o.label })) } : undefined}
             />
           )}
 
@@ -266,6 +283,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
             <KanbanView
               fields={fields} settings={state.settings} rows={rows} titleField={titleField} cardFields={cols.map((c) => c.field).filter((f) => f.id !== titleField?.id).slice(0, 3)}
               hidden={state.groupBy[0]?.hidden} onOpenRecord={open} onEndReached={onEnd} totals={columnTotals.data}
+              canCreate={canCreate} autoCompose={creating} onComposeClose={() => setCreating(false)} onCreateCard={createCard}
               onMove={(r, field, value, position) => editPatch(r, { [field]: value, ...(position !== undefined ? { position } : {}) })}
             />
           ) : !trash && view.type === 'CALENDAR' ? (

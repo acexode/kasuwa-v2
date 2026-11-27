@@ -9,10 +9,10 @@ import { createStore } from '@/shell/registry/store';
  * with the ordered ids it is showing; the record page then steps through exactly that list. Without a context the
  * page falls back to the object's default list order.
  */
-type Ctx = { object: string; ids: string[] } | null;
+type Ctx = { object: string; ids: string[]; total?: number } | null;
 const store = createStore<Ctx>(null);
 
-export const setRecordNavContext = (object: string, ids: string[]) => store.set({ object, ids });
+export const setRecordNavContext = (object: string, ids: string[], total?: number) => store.set({ object, ids, total });
 export const clearRecordNavContext = () => store.set(null);
 
 /** Pure: neighbours of `id` in `ids`. */
@@ -32,5 +32,7 @@ export function useRecordNeighbours(object: string, id: string) {
     queryFn: async () => (await api.get<ListResponse<RecordRow>>(`/records/${object}`, { query: { limit: 200 } })).data.map((r) => r.id),
   });
   const ids = fromView ?? fallback.data ?? [];
-  return neighbours(ids, id);
+  const n = neighbours(ids, id);
+  // The view may hold more records than are loaded; report its real size ("3 of 120").
+  return fromView && ctx?.total && ctx.total > n.total ? { ...n, total: ctx.total } : n;
 }

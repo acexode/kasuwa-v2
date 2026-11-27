@@ -128,6 +128,31 @@ describe('KanbanView', () => {
     expect(screen.getByTestId('total-WON')).toHaveTextContent('50');
   });
 
+  it('creates a card in a column: Enter saves with that column value, Esc cancels', async () => {
+    const onCreateCard = vi.fn().mockResolvedValue(true);
+    renderApp(<KanbanView {...base} canCreate onCreateCard={onCreateCard} onMove={vi.fn()} />, { msgs });
+    const won = screen.getByTestId('column-WON');
+    await userEvent.click(within(won).getByRole('button', { name: 'New card' }));
+    const input = within(won).getByRole('textbox', { name: 'Title of the new card' });
+    expect(input).toHaveFocus();
+    await userEvent.type(input, 'Hooli{Enter}');
+    expect(onCreateCard).toHaveBeenCalledWith('stage', 'WON', 'Hooli');
+    expect(within(won).queryByTestId('new-card')).not.toBeInTheDocument();
+
+    await userEvent.click(within(won).getByRole('button', { name: 'New card' }));
+    await userEvent.type(within(won).getByRole('textbox', { name: 'Title of the new card' }), 'x{Escape}');
+    expect(within(won).queryByTestId('new-card')).not.toBeInTheDocument();
+    expect(onCreateCard).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the card open when creating fails', async () => {
+    const onCreateCard = vi.fn().mockResolvedValue(false);
+    renderApp(<KanbanView {...base} canCreate onCreateCard={onCreateCard} onMove={vi.fn()} />, { msgs });
+    await userEvent.click(within(screen.getByTestId('column-NEW')).getByRole('button', { name: 'New card' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Title of the new card' }), 'Oops{Enter}');
+    expect(screen.getByTestId('new-card')).toBeInTheDocument();
+  });
+
   it('moves a card by drag and drop, updating the group field', () => {
     const onMove = vi.fn();
     renderApp(<KanbanView {...base} onMove={onMove} />, { msgs });
