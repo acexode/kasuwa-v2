@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Banner } from '@kasuwa/ui';
-import { RichEditor } from '@/features/activities/rich-editor';
+import { RichEditor } from '@/features/activities/rich-editor-lazy';
 import type { RichDoc } from '@/features/activities/api';
 import type { WidgetProps } from './types';
 

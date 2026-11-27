@@ -4,12 +4,30 @@
   "private": true,
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint -c ../../eslint.config.mjs .",
     "test": "vitest run --maxWorkers=2"
   },
-  "dependencies": { "zod": "^4.0.0" }
+  "dependencies": {
+    "zod": "^4.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./marketing-light": {
+      "types": "./dist/marketing/light.d.ts",
+      "default": "./dist/marketing/light.js"
+    },
+    "./filter-evaluate": {
+      "types": "./dist/filter/evaluate.d.ts",
+      "default": "./dist/filter/evaluate.js"
+    }
+  }
 }

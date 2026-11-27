@@ -8,7 +8,8 @@ import type { WidgetProps } from '@/features/layouts/types';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
 import { useComments, useCreateComment, useDeleteComment, useMembers, type Comment, type RichDoc, type Target } from './api';
-import { EMPTY_DOC, RichEditor } from './rich-editor';
+import { EMPTY_DOC } from './rich-doc';
+import { RichEditor } from './rich-editor-lazy';
 
 function Composer({ target, parentId, onDone, autoLabel }: { target: Target; parentId?: string; onDone?: () => void; autoLabel: string }) {
   const t = useTranslations('recordPage.comments');

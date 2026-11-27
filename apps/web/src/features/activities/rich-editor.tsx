@@ -15,7 +15,9 @@ import { notify } from '@/shell/notify';
 import { fileDownloadUrl, searchMembers, type Member, type RichDoc } from './api';
 import { uploadFile } from './upload';
 
-export const EMPTY_DOC: RichDoc = { type: 'doc', content: [{ type: 'paragraph' }] };
+import { EMPTY_DOC } from './rich-doc';
+
+export { EMPTY_DOC };
 
 /** Image node that remembers which stored file it points at, so expired signed URLs can be re-signed on load. */
 const FileImage = Image.extend({

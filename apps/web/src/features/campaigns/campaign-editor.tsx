@@ -4,7 +4,7 @@ import type { Editor } from '@tiptap/react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { Banner, Button, Card, Field, Input, Select } from '@kasuwa/ui';
-import { RichEditor } from '@/features/activities/rich-editor';
+import { RichEditor } from '@/features/activities/rich-editor-lazy';
 import { useAction, useList } from '@/features/email/hooks';
 import { useViews } from '@/features/views/data';
 import { api } from '@/lib/api';

@@ -14,7 +14,12 @@ import { useConfirm } from '@/shell/confirm';
 import { notify } from '@/shell/notify';
 import { useAccess } from './access';
 import { availableActions, type ActionId } from './action-model';
-import { AssignOwnerDialog, MergeDialog, WorkflowDialog } from './dialogs';
+import dynamic from 'next/dynamic';
+
+// Dialogs mount only once chosen, so their code (and what they pull in) stays out of the page's first load.
+const MergeDialog = dynamic(() => import('./dialogs').then((m) => m.MergeDialog), { ssr: false });
+const WorkflowDialog = dynamic(() => import('./dialogs').then((m) => m.WorkflowDialog), { ssr: false });
+const AssignOwnerDialog = dynamic(() => import('./dialogs').then((m) => m.AssignOwnerDialog), { ssr: false });
 
 export type ActionDef = { id: ActionId; label: string; icon: LucideIcon; danger?: boolean; run: () => void | Promise<void> };
 
@@ -121,9 +126,9 @@ export function useRecordActions(o: RecordActionsOptions): { actions: ActionDef[
   };
   const dialogs = (
     <>
-      <MergeDialog open={dialog === 'merge'} onOpenChange={close} object={o.object} ids={o.ids} onDone={done} />
-      <WorkflowDialog open={dialog === 'workflow'} onOpenChange={close} object={o.object} ids={o.ids} onDone={done} />
-      <AssignOwnerDialog open={dialog === 'owner'} onOpenChange={close} object={o.object} ids={o.ids} onDone={done} />
+      {dialog === 'merge' && <MergeDialog open onOpenChange={close} object={o.object} ids={o.ids} onDone={done} />}
+      {dialog === 'workflow' && <WorkflowDialog open onOpenChange={close} object={o.object} ids={o.ids} onDone={done} />}
+      {dialog === 'owner' && <AssignOwnerDialog open onOpenChange={close} object={o.object} ids={o.ids} onDone={done} />}
     </>
   );
   return { actions, dialogs, menuItems };

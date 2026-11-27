@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { Suspense, type ReactNode } from 'react';
 import { Banner, Card, Skeleton } from '@kasuwa/ui';
-import { evaluateFilter, type Filter } from '@kasuwa/shared';
+import type { Filter } from '@kasuwa/shared';
+import { evaluateFilter } from '@kasuwa/shared/filter-evaluate';
 import type { LayoutTab, WidgetProps } from './types';
 import { getWidget } from './widget-registry';
 
