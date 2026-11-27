@@ -44,7 +44,7 @@ export async function runMigrations(ownerUrl: string, dir: string = migrationsDi
         await client.query('commit');
       } catch (e) {
         await client.query('rollback');
-        throw new Error(`Migration ${file} failed: ${(e as Error).message}`);
+        throw new Error(`Migration ${file} failed: ${(e as Error).message}`, { cause: e });
       }
       applied.push(file);
       log(`applied ${file}`);

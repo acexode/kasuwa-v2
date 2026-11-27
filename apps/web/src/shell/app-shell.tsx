@@ -1,0 +1,162 @@
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import { Keyboard, LogOut, Moon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Skeleton } from '@kasuwa/ui';
+import { api, setTenant } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import type { ListResponse, ObjectMetadata } from '@/lib/contracts';
+import { qk } from '@/lib/query-client';
+import { useTheme } from '@/lib/theme';
+import '@/features';
+import { CommandMenu } from './command-menu';
+import { setHelpOpen, toggleCommandMenu } from './command-menu-state';
+import { HelpOverlay } from './help-overlay';
+import { MobileNav } from './mobile-nav';
+import { PageChromeProvider } from './page-chrome';
+import { useCommands, useCommandScope, type Command } from './registry/commands';
+import { groupNav, registerNavItem, setNavSource, useNavState } from './registry/nav';
+import { SidePanelHost } from './side-panel-host';
+import { ShortcutHost, useShortcut } from './shortcuts';
+import { Sidebar } from './sidebar';
+import { Topbar } from './topbar';
+
+// Built-in nav. Feature streams add theirs in features/<x>/register.ts.
+let defaultsRegistered = false;
+function registerDefaults() {
+  if (defaultsRegistered) return;
+  defaultsRegistered = true;
+  registerNavItem({ id: 'home', labelKey: 'nav.home', icon: 'home', href: (t) => `/${t}`, section: 'main', order: 0, match: 'exact', mobile: true });
+  registerNavItem({ id: 'settings', labelKey: 'nav.settings', icon: 'settings', href: (t) => `/${t}/settings`, section: 'workspace', order: 100 });
+}
+
+// Fallback so the sidebar is useful before/without the metadata API.
+const FALLBACK_OBJECTS: Pick<ObjectMetadata, 'apiName' | 'labelPlural' | 'icon'>[] = [
+  { apiName: 'person', labelPlural: 'People', icon: 'users' },
+  { apiName: 'company', labelPlural: 'Companies', icon: 'building' },
+  { apiName: 'opportunity', labelPlural: 'Opportunities', icon: 'handshake' },
+  { apiName: 'task', labelPlural: 'Tasks', icon: 'check-square' },
+  { apiName: 'note', labelPlural: 'Notes', icon: 'note' },
+];
+
+function useObjectNav(tenant: string, enabled: boolean) {
+  const q = useQuery({
+    queryKey: qk(tenant, 'metadata', 'objects'),
+    enabled,
+    queryFn: () => api.get<ListResponse<ObjectMetadata>>('/metadata/objects'),
+    staleTime: 5 * 60_000,
+  });
+  useEffect(() => {
+    const objs = q.data?.data.filter((o) => o.isActive) ?? FALLBACK_OBJECTS;
+    setNavSource(
+      'metadata',
+      objs.map((o, i) => ({
+        id: `object.${o.apiName}`,
+        label: o.labelPlural,
+        icon: o.icon ?? undefined,
+        href: (t) => `/${t}/objects/${o.apiName}`,
+        section: 'objects',
+        order: i,
+        mobile: i < 3,
+      })),
+    );
+  }, [q.data]);
+}
+
+function useShellCommands(tenant: string) {
+  const t = useTranslations('shell.commands');
+  const tn = useTranslations();
+  const { setTheme } = useTheme();
+  const { signOut } = useAuth();
+  const nav = useNavState();
+  const list = useMemo<Command[]>(() => {
+    const goto = groupNav(nav).flatMap((g) => g.items).map<Command>((i) => ({
+      id: `nav.${i.id}`,
+      label: t('goTo', { name: i.labelKey ? tn(i.labelKey) : (i.label ?? i.id) }),
+      group: t('groupNavigate'),
+      scope: 'global',
+      keywords: ['go', 'open', 'navigate'],
+      run: ({ push }) => push(i.href(tenant)),
+    }));
+    return [
+      ...goto,
+      { id: 'shell.theme.light', label: t('themeLight'), group: t('groupGeneral'), scope: 'global', keywords: ['theme', 'appearance'], run: () => setTheme('light') },
+      { id: 'shell.theme.dark', label: t('themeDark'), group: t('groupGeneral'), scope: 'global', icon: Moon, keywords: ['theme', 'appearance'], run: () => setTheme('dark') },
+      { id: 'shell.theme.system', label: t('themeSystem'), group: t('groupGeneral'), scope: 'global', keywords: ['theme', 'appearance'], run: () => setTheme('system') },
+      { id: 'shell.shortcuts', label: t('shortcuts'), group: t('groupGeneral'), scope: 'global', icon: Keyboard, keywords: ['help', 'keys'], run: () => setHelpOpen(true) },
+      { id: 'shell.signout', label: t('signOut'), group: t('groupGeneral'), scope: 'global', icon: LogOut, run: () => void signOut() },
+    ];
+  }, [nav, t, tn, tenant, setTheme, signOut]);
+  useCommands(list);
+}
+
+export function AppShell({ tenant, children }: { tenant: string; children: ReactNode }) {
+  const t = useTranslations('shell');
+  const router = useRouter();
+  const { state } = useAuth();
+  const [collapsed, setCollapsed] = useState(false);
+  registerDefaults();
+  // Set during render so child queries (which fire in effects) always carry the right header.
+  setTenant(tenant);
+
+  useEffect(() => {
+    try { setCollapsed(localStorage.getItem('kasuwa.sidebar') === 'collapsed'); } catch { /* storage blocked */ }
+  }, []);
+  const toggleCollapsed = () =>
+    setCollapsed((c) => {
+      try { localStorage.setItem('kasuwa.sidebar', c ? 'open' : 'collapsed'); } catch { /* storage blocked */ }
+      return !c;
+    });
+
+  const authed = state.status === 'authenticated';
+  const member = authed && state.me.memberships.some((m) => m.slug === tenant);
+
+  useEffect(() => {
+    if (state.status === 'anonymous') router.replace(`/sign-in?next=${encodeURIComponent(window.location.pathname)}`);
+    if (state.status === 'authenticated' && !member) {
+      const first = state.me.memberships[0];
+      router.replace(first ? `/${first.slug}` : '/create-workspace');
+    }
+  }, [state, member, router]);
+
+  useObjectNav(tenant, member);
+  useShellCommands(tenant);
+  useCommandScope('global');
+  useShortcut('mod+k', toggleCommandMenu, { description: t('shortcuts.openCommandMenu'), allowInInput: true });
+  useShortcut('?', () => setHelpOpen(true), { description: t('shortcuts.showHelp') });
+  useShortcut('mod+b', toggleCollapsed, { description: t('shortcuts.toggleSidebar') });
+
+  if (!member) {
+    return (
+      <div className="flex min-h-dvh" aria-busy>
+        <div className="hidden w-60 shrink-0 flex-col gap-3 border-r border-border bg-bg-subtle p-3 md:flex">
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-6 w-3/4" />
+          <Skeleton className="h-6 w-2/3" />
+          <Skeleton className="h-6 w-4/5" />
+        </div>
+        <div className="flex-1 p-6"><Skeleton className="h-6 w-48" /></div>
+      </div>
+    );
+  }
+
+  return (
+    <PageChromeProvider>
+      <div className="flex h-dvh overflow-hidden bg-bg">
+        <Sidebar tenant={tenant} collapsed={collapsed} onToggle={toggleCollapsed} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <Topbar />
+          <main id="main" className="min-h-0 flex-1 overflow-auto pb-14 md:pb-0">{children}</main>
+          <MobileNav tenant={tenant} />
+        </div>
+      </div>
+      <CommandMenu />
+      <HelpOverlay />
+      <SidePanelHost />
+      <ShortcutHost />
+    </PageChromeProvider>
+  );
+}

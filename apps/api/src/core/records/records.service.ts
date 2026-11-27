@@ -15,7 +15,7 @@ import { RecordWriteHookRegistry, type WriteOp } from './write-hooks';
 import { PermissionService } from '../permissions/permission.service';
 import type { RequestContext } from '../request-context/request-context';
 import {
-  buildSort, col, compileFilter, decodeCursor, encodeCursor, keysetAfter, normaliseSort, orderBy, param, resolveField,
+  buildSort, compileFilter, decodeCursor, encodeCursor, keysetAfter, normaliseSort, orderBy, param, resolveField,
   sortKeySelects, sortSignature, type SortInput,
 } from './query';
 

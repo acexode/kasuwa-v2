@@ -1,0 +1,18 @@
+{
+  "search": "Find",
+  "menu": "Menu",
+  "signOut": "Comot",
+  "language": "Language",
+  "commandMenu": {
+    "title": "Command menu",
+    "placeholder": "Type wetin you wan do or find...",
+    "empty": "Nothing match"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcut dem"
+  },
+  "commands": {
+    "goTo": "Go {name}",
+    "signOut": "Comot"
+  }
+}

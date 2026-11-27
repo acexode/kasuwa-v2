@@ -99,7 +99,7 @@ export class MetadataService {
    * `withTenantTx` so a cache miss does not need a second connection.
    */
   async index(tenantId: string, tx?: Tx): Promise<MetadataIndex> {
-    let version = 0;
+    let version: number;
     try {
       version = Number((await this.redis.client.get(this.versionKey(tenantId))) ?? 0);
       const hit = this.local.get(tenantId);
@@ -238,10 +238,11 @@ export class MetadataService {
           ${input.icon ?? null}, false, true, ${input.programmeScoped}, 'generic', 'custom_record', 'name')`);
       let position = 0;
       for (const f of BASE_FIELDS) {
-        await this.insertField(tx, ctx.tenantId, id, f, { universalId: uuidv7(), isCustom: false, position: ++position });
+        position += 1;
+        await this.insertField(tx, ctx.tenantId, id, f, { universalId: uuidv7(), isCustom: false, position });
       }
       await this.insertField(tx, ctx.tenantId, id, { apiName: 'name', label: 'Name', type: 'TEXT', isNullable: false, defaultValue: '' }, {
-        universalId: uuidv7(), isCustom: true, position: ++position,
+        universalId: uuidv7(), isCustom: true, position: position + 1,
       });
     });
     await this.invalidate(ctx.tenantId);

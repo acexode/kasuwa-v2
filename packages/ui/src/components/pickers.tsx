@@ -1,9 +1,11 @@
+'use client';
+
 import * as RPopover from '@radix-ui/react-popover';
 import { Check, ChevronDown } from 'lucide-react';
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { fuzzyScore } from '../lib/fuzzy';
-import { fieldControl, Input } from './actions';
+import { fieldControl, fullUnlessSized, Input } from './actions';
 import { TAG_COLORS, Tag, tagClass, type TagColor } from './display';
 import { ICON_MAP } from './icon-map';
 import { Popover } from './overlays';
@@ -86,7 +88,7 @@ function ComboboxBase({ options, placeholder, emptyText = 'No results', disabled
     <RPopover.Root open={open && !disabled} onOpenChange={setOpen}>
       <RPopover.Anchor asChild>
         <div
-          className={cn(fieldControl, 'flex min-h-7 flex-wrap items-center gap-1 py-0.5 focus-within:border-focus', disabled && 'opacity-50', className)}
+          className={cn(fieldControl, 'flex min-h-7 flex-wrap items-center gap-1 py-0.5 focus-within:border-focus', fullUnlessSized(className), disabled && 'opacity-50', className)}
           onClick={() => inputRef.current?.focus()}
         >
           {multiple &&

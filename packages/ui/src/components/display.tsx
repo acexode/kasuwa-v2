@@ -1,3 +1,5 @@
+'use client';
+
 import * as RAvatar from '@radix-ui/react-avatar';
 import * as RScroll from '@radix-ui/react-scroll-area';
 import * as RSeparator from '@radix-ui/react-separator';
@@ -69,7 +71,7 @@ export type BadgeProps = { tone?: 'neutral' | 'primary' | 'accent' | 'danger'; c
 const badgeTone = {
   neutral: 'bg-surface-active text-fg-muted',
   primary: 'bg-primary text-fg-on-primary',
-  accent: 'bg-accent text-accent-fg',
+  accent: 'bg-accent text-fg-on-accent',
   danger: 'bg-danger text-fg-on-primary',
 };
 /** Small count/status marker (unread counts, "new"). */
