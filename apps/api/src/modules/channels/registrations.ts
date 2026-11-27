@@ -39,7 +39,7 @@ export class OmnichannelRegistrations implements OnModuleInit {
   }
 
   private ctxOf(a: ActionContext) {
-    return { ...systemContext(a.tenantId, { type: 'workflow', id: a.workflowId }), causation: a.state.causation };
+    return { ...systemContext(a.tenantId, { type: 'system', id: a.workflowId }), causation: a.state.causation };
   }
 
   private sendAction(type: string, channel: 'WHATSAPP' | 'SMS'): ActionHandler {

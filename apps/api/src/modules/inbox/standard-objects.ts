@@ -1,5 +1,5 @@
 import type { SelectOption } from '@kasuwa/shared';
-import { registerStandardObject, type StdFieldDef } from '../../core/metadata/standard-objects';
+import { registerStandardObject } from '../../core/metadata/standard-objects';
 
 const opts = (...pairs: [string, string, string?][]): SelectOption[] => pairs.map(([value, label, color], position) => ({ value, label, color: color ?? 'gray', position }));
 

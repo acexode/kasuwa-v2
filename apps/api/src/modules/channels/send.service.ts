@@ -11,7 +11,7 @@ import {
   CONSENT_PORT, consentFallback, type ChannelEstimate, type ChannelEstimateRequest, type ChannelSendPort, type ChannelSendRequest, type ChannelSendResult, type ChannelTemplateInfo, type ConsentPort,
 } from './ports';
 import { countryOf, normalizePhone } from './phone';
-import { ChannelSendError, type ChannelDriver, type ChannelKind, type DriverAccount, type Money, type OutboundMessage } from './spi';
+import { ChannelSendError, type ChannelDriver, type ChannelKind, type Money, type OutboundMessage } from './spi';
 
 type AccRow = { id: string; kind: ChannelKind; provider: string; identifier: string | null; credentials_enc: string | null; config: Record<string, unknown>; programme_id: string | null; priority: number; status: string };
 

@@ -1,0 +1,48 @@
+{
+  "nav": "Chatbots",
+  "title": "Chatbots",
+  "name": "Name",
+  "channel": "Channel",
+  "allChannels": "All channels",
+  "create": "Create bot",
+  "saved": "E don save",
+  "turnOff": "Turn am off",
+  "goLive": "Make am live",
+  "addNode": "Add one step",
+  "flow": "Flow",
+  "flowHint": "Every step na node. Use the buttons above add one, then fix the next links.",
+  "save": "Save flow",
+  "badJson": "Dis flow no be correct JSON",
+  "test": "Try am",
+  "testInputs": "Wetin customer go reply",
+  "testHint": "One customer reply for each line",
+  "run": "Run test",
+  "transcript": "Test transcript",
+  "handoff": "give agent",
+  "status": {
+    "DRAFT": "Draft",
+    "LIVE": "E dey live",
+    "OFF": "E don off"
+  },
+  "node": {
+    "message": "Message",
+    "question": "Question",
+    "buttons": "Buttons",
+    "condition": "Condition",
+    "set_field": "Set field",
+    "handoff": "Give agent",
+    "ai_answer": "AI answer",
+    "end": "End"
+  },
+  "result": {
+    "ACTIVE": "E dey wait for customer",
+    "DONE": "E don finish",
+    "HANDED_OFF": "Dem don give agent"
+  },
+  "ussd": {
+    "title": "USSD menus",
+    "name": "Menu name",
+    "code": "Service code",
+    "add": "Add menu"
+  }
+}

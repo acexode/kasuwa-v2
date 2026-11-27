@@ -20,7 +20,8 @@ create table channel_account (
   deleted_at timestamptz
 );
 create index channel_account_tenant_idx on channel_account (tenant_id, kind);
-select kasuwa_enable_tenant_rls('channel_account', true);
+-- force_rls = false: the security-definer lookup functions below run as the owner and must see the row. The app role is still filtered.
+select kasuwa_enable_tenant_rls('channel_account', true, 'programme_id', false);
 
 create table channel_template (
   id uuid primary key default gen_random_uuid(),
@@ -201,7 +202,7 @@ create table ussd_menu (
   status text not null default 'DRAFT' check (status in ('DRAFT','LIVE','OFF')),
   created_at timestamptz not null default now()
 );
-select kasuwa_enable_tenant_rls('ussd_menu');
+select kasuwa_enable_tenant_rls('ussd_menu', false, 'programme_id', false);
 
 create table ussd_session (
   tenant_id uuid not null references tenant(id) on delete cascade,
@@ -227,7 +228,7 @@ create table webchat_session (
   created_at timestamptz not null default now(),
   last_seen_at timestamptz not null default now()
 );
-select kasuwa_enable_tenant_rls('webchat_session');
+select kasuwa_enable_tenant_rls('webchat_session', false, 'programme_id', false);
 
 -- Public webhooks arrive without a tenant. These resolve an opaque URL token to its owner (nothing else leaves).
 create function kasuwa_channel_by_token(tok text) returns table (id uuid, tenant_id uuid)

@@ -1,5 +1,6 @@
 import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
+import { S4Module } from '../common/s4.module';
 import { ChatbotsController } from '../chatbots/chatbots.controller';
 import { ChatbotsService } from '../chatbots/chatbots.service';
 import { ConversationsService } from '../inbox/conversations.service';
@@ -35,7 +36,7 @@ const bundle = createDriverRegistry({ fake: process.env.NODE_ENV === 'test' || p
  * wave-5 module binds them (see channels/README.md); each has a safe fallback.
  */
 @Module({
-  imports: [WorkflowsModule],
+  imports: [WorkflowsModule, S4Module],
   controllers: [ChannelsController, InboxController, RoutingController, ChatbotsController, UssdController, OmnichannelPublicController],
   providers: [
     { provide: DRIVER_REGISTRY, useValue: bundle.registry },

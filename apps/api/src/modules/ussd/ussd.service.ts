@@ -8,6 +8,7 @@ import { notFound, unprocessable } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import { RecordsService } from '../../core/records/records.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
+import { patchSchema } from '../channels/patch';
 import { publicApiBase } from '../channels/accounts.service';
 import { normalizePhone } from '../channels/phone';
 import { CHANNEL_SEND_PORT, LEAD_PORT, leadFallback, type ChannelSendPort, type LeadPort } from '../channels/ports';
@@ -56,7 +57,7 @@ export class UssdService {
 
   async update(ctx: RequestContext, id: string, raw: unknown) {
     this.perms.assertFlag(ctx, PermissionFlag.CHATBOTS_MANAGE);
-    const i = MenuInput.partial().extend({ status: z.enum(['DRAFT', 'LIVE', 'OFF']).optional() }).parse(raw);
+    const i = patchSchema(MenuInput).extend({ status: z.enum(['DRAFT', 'LIVE', 'OFF']).optional() }).parse(raw) as Partial<z.infer<typeof MenuInput>> & { status?: 'DRAFT' | 'LIVE' | 'OFF' };
     return this.db.withTenantTx(ctx, async (tx) => {
       const cur = await this.rowOf(tx, id);
       const tree = i.tree ?? cur.tree;
@@ -132,7 +133,7 @@ export class UssdService {
         await makePerson();
         break;
       case 'create_task':
-        await this.db.withTenantTx(ctx, (tx) => this.records.create(tx, ctx, 'task', { title: a.params.title ?? 'USSD request', body: a.params.body ? { markdown: a.params.body } : undefined }));
+        await this.db.withTenantTx(ctx, (tx) => this.records.create(tx, ctx, 'task', { title: a.params.title ?? 'USSD request' }));
         break;
       case 'send_sms':
         if (this.sender && a.params.text) await this.sender.send(ctx, { channel: 'SMS', purpose: 'transactional', to: phone, text: a.params.text, sender: { type: 'SYSTEM' } });

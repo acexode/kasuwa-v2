@@ -19,3 +19,6 @@ import './calendar/register';
 import './campaigns/register';
 import './email/register';
 import './settings-accounts/register';
+import './channels/register';
+import './chatbots/register';
+import './inbox/register';

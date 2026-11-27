@@ -1,0 +1,48 @@
+{
+  "nav": "Chatbots",
+  "title": "Chatbots",
+  "name": "Name",
+  "channel": "Channel",
+  "allChannels": "All channels",
+  "create": "Create bot",
+  "saved": "Saved",
+  "turnOff": "Turn off",
+  "goLive": "Go live",
+  "addNode": "Add a step",
+  "flow": "Flow",
+  "flowHint": "Each step is a node. Use the buttons above to add one, then edit the next links.",
+  "save": "Save flow",
+  "badJson": "The flow is not valid JSON",
+  "test": "Try it",
+  "testInputs": "Customer replies",
+  "testHint": "One customer reply per line",
+  "run": "Run test",
+  "transcript": "Test transcript",
+  "handoff": "hand off to an agent",
+  "status": {
+    "DRAFT": "Draft",
+    "LIVE": "Live",
+    "OFF": "Off"
+  },
+  "node": {
+    "message": "Message",
+    "question": "Question",
+    "buttons": "Buttons",
+    "condition": "Condition",
+    "set_field": "Set field",
+    "handoff": "Hand off",
+    "ai_answer": "AI answer",
+    "end": "End"
+  },
+  "result": {
+    "ACTIVE": "Waiting for the customer",
+    "DONE": "Finished",
+    "HANDED_OFF": "Handed off to an agent"
+  },
+  "ussd": {
+    "title": "USSD menus",
+    "name": "Menu name",
+    "code": "Service code",
+    "add": "Add menu"
+  }
+}

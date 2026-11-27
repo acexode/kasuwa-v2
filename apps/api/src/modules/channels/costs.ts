@@ -21,7 +21,7 @@ export const SMS_RATES: Record<string, Record<string, number>> = {
 };
 
 export const smsSegments = (text: string): number => {
-  const unicode = /[^\u0000-\u007f]/.test(text);
+  const unicode = [...text].some((ch) => ch.charCodeAt(0) > 127);
   const single = unicode ? 70 : 160;
   const multi = unicode ? 67 : 153;
   return text.length <= single ? 1 : Math.ceil(text.length / multi);

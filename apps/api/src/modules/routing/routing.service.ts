@@ -7,6 +7,7 @@ import { OutboxService } from '../../core/events/outbox.service';
 import { badRequest, notFound } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
+import { patchSchema } from '../channels/patch';
 import { CHANNEL_KINDS } from '../channels/spi';
 import { ConversationsService, type ConvRow } from '../inbox/conversations.service';
 import { NotificationService } from '../notifications/notifications.service';
@@ -90,7 +91,7 @@ export class RoutingService {
 
   async updateQueue(ctx: RequestContext, id: string, raw: unknown) {
     this.perms.assertFlag(ctx, PermissionFlag.ROUTING_MANAGE);
-    const i = QueueInput.partial().parse(raw);
+    const i = patchSchema(QueueInput).parse(raw) as Partial<z.infer<typeof QueueInput>>;
     return this.db.withTenantTx(ctx, async (tx) => {
       const cur = await row<QueueRow>(tx, sql`select * from routing_queue where id = ${id}`);
       if (!cur) throw notFound('Queue not found');

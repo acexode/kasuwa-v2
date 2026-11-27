@@ -8,6 +8,7 @@ import { DbService, row, rows, toIso, type Tx } from '../../core/db/db.service';
 import { PermissionService } from '../../core/permissions/permission.service';
 import { badRequest, notFound, unprocessable } from '../../core/http/problem';
 import type { RequestContext } from '../../core/request-context/request-context';
+import { patchSchema } from './patch';
 import { CHANNEL_KINDS, ChannelSendError, DriverRegistry, type ChannelKind, type DriverAccount } from './spi';
 
 export const DRIVER_REGISTRY = Symbol('CHANNEL_DRIVER_REGISTRY');
@@ -25,7 +26,7 @@ export const AccountInput = z.object({
   priority: z.number().int().min(0).max(1000).default(100),
   status: z.enum(['ACTIVE', 'DISABLED']).optional(),
 });
-export const AccountPatch = AccountInput.partial().omit({ kind: true });
+export const AccountPatch = patchSchema(AccountInput).omit({ kind: true });
 
 type AccountRow = {
   id: string; tenant_id: string; programme_id: string | null; kind: ChannelKind; provider: string; name: string; identifier: string | null; display_phone: string | null;

@@ -9,6 +9,7 @@ import { PermissionService } from '../../core/permissions/permission.service';
 import { RecordsService } from '../../core/records/records.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { FilesService } from '../files/files.service';
+import { patchSchema } from '../channels/patch';
 import { ChannelSendService } from '../channels/send.service';
 import { normalizePhone } from '../channels/phone';
 import type { ChannelSendResult } from '../channels/ports';
@@ -73,7 +74,7 @@ export class InboxService {
     await this.perms.assertObject(ctx, 'chatMessage', 'create');
     const out = await this.db.withTenantTx(ctx, async (tx) => {
       const conv = await this.convs.rowOf(tx, conversationId);
-      const valid = i.mentions.length ? (await rows<{ id: string }>(tx, sql`select id from tenant_member where id = any(${i.mentions}::uuid[])`)).map((r) => r.id) : [];
+      const valid = i.mentions.length ? (await rows<{ id: string }>(tx, sql`select id from tenant_member where id in (${sql.join(i.mentions.map((m) => sql`${m}::uuid`), sql`, `)})`)).map((r) => r.id) : [];
       const m = await this.convs.insertMessage(tx, ctx, conv, { direction: 'INTERNAL', senderType: 'AGENT', kind: 'NOTE', body: i.text, status: 'RECEIVED', senderMemberId: ctx.memberId, mentions: valid });
       return { conv, m, valid };
     });
@@ -210,7 +211,7 @@ export class InboxService {
   }
 
   async updateCanned(ctx: RequestContext, id: string, raw: unknown) {
-    const i = CannedInput.partial().parse(raw);
+    const i = patchSchema(CannedInput).parse(raw) as Partial<z.infer<typeof CannedInput>>;
     return this.db.withTenantTx(ctx, async (tx) => {
       const cur = await row<{ name: string; shortcut: string | null; body: string; owner_member_id: string | null }>(tx, sql`select * from canned_response where id = ${id} and (owner_member_id is null or owner_member_id = ${ctx.memberId})`);
       if (!cur) throw notFound('Canned response not found');

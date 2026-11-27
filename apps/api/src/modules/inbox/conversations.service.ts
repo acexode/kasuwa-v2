@@ -6,7 +6,7 @@ import { OutboxService } from '../../core/events/outbox.service';
 import { notFound } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import { RecordsService } from '../../core/records/records.service';
-import type { RequestContext } from '../../core/request-context/request-context';
+import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { TimelineActivityService } from '../timeline/timeline.service';
 import { BUSINESS_HOURS_PORT, businessHoursFallback, type BusinessHoursPort } from '../channels/ports';
 import { phoneKey } from '../channels/phone';
@@ -58,6 +58,11 @@ export class ConversationsService {
     @Optional() @Inject(BUSINESS_HOURS_PORT) private readonly hours: BusinessHoursPort = businessHoursFallback,
   ) {}
 
+  /** Conversation and message rows are written with full record access (the caller was already authorised by the inbox service); the acting id is kept for audit (full access is keyed on the system actor type). */
+  private elevated(ctx: RequestContext): RequestContext {
+    return { ...systemContext(ctx.tenantId, { type: 'system', id: ctx.actor.id }), userId: ctx.userId, memberId: ctx.memberId, causation: ctx.causation };
+  }
+
   private get businessHours(): BusinessHoursPort {
     return this.hours ?? businessHoursFallback;
   }
@@ -94,7 +99,7 @@ export class ConversationsService {
     if (existing) return { conv: existing, created: false };
     const personId = a.personId !== undefined ? a.personId : await this.matchPerson(tx, a.address);
     const subjectName = a.name || a.address;
-    const rec = await this.records.create(tx, ctx, 'conversation', {
+    const rec = await this.records.create(tx, this.elevated(ctx), 'conversation', {
       subject: a.subject ?? subjectName, channel: a.channel, channelAccountId: a.accountId, contactAddress: a.address, personId, status: 'OPEN',
       assigneeId: a.assigneeId ?? null, handledBy: a.assigneeId ? 'HUMAN' : 'UNASSIGNED', externalKey: a.key, programmeId: a.programmeId,
     });
@@ -107,7 +112,7 @@ export class ConversationsService {
     m: { direction: 'IN' | 'OUT' | 'INTERNAL'; senderType: 'CONTACT' | 'AGENT' | 'BOT' | 'SYSTEM'; kind?: string; body?: string | null; externalId?: string | null; status: string; media?: unknown; interactive?: unknown;
          templateName?: string | null; senderMemberId?: string | null; mentions?: string[] | null; sentAt?: string | null },
   ): Promise<MsgRow> {
-    const rec = await this.records.create(tx, ctx, 'chatMessage', {
+    const rec = await this.records.create(tx, this.elevated(ctx), 'chatMessage', {
       conversationId: conv.id, direction: m.direction, senderType: m.senderType, kind: m.kind ?? 'TEXT', body: m.body ?? null, channelAccountId: conv.channel_account_id, externalId: m.externalId ?? null,
       status: m.status, media: m.media ?? null, interactive: m.interactive ?? null, templateName: m.templateName ?? null, senderMemberId: m.senderMemberId ?? null, mentions: m.mentions ?? null,
       sentAt: m.sentAt ?? null, programmeId: conv.programme_id,

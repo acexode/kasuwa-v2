@@ -10,6 +10,7 @@ import { RecordsService } from '../../core/records/records.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { AiGateway } from '../ai/gateway/gateway.service';
 import { ANSWER_BOT_PORT, type AnswerBotPort } from '../channels/ports';
+import { patchSchema } from '../channels/patch';
 import { ChannelAccountsService } from '../channels/accounts.service';
 import { ChannelSendService } from '../channels/send.service';
 import { CHANNEL_KINDS, type ChannelKind } from '../channels/spi';
@@ -88,7 +89,7 @@ export class ChatbotsService {
 
   async update(ctx: RequestContext, id: string, raw: unknown) {
     this.perms.assertFlag(ctx, PermissionFlag.CHATBOTS_MANAGE);
-    const i = BotInput.partial().extend({ status: z.enum(['DRAFT', 'LIVE', 'OFF']).optional() }).parse(raw);
+    const i = patchSchema(BotInput).extend({ status: z.enum(['DRAFT', 'LIVE', 'OFF']).optional() }).parse(raw) as Partial<z.infer<typeof BotInput>> & { status?: 'DRAFT' | 'LIVE' | 'OFF' };
     return this.db.withTenantTx(ctx, async (tx) => {
       const cur = await this.rowOf(tx, id);
       const flow = i.flow ?? cur.flow;
