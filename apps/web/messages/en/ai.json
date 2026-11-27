@@ -90,5 +90,9 @@
   "filterProposal": "Proposed filter",
   "applyFilter": "Apply filter",
   "filterDone": "Applied",
-  "filterNeedsView": "Open a record list to apply this filter."
+  "filterNeedsView": "Open a record list to apply this filter.",
+  "contextUsed": "Context used: {percent}% of this chat's memory",
+  "thinking": "Thinking",
+  "working": "Working",
+  "steps": "{count, plural, one {# step} other {# steps}}"
 }

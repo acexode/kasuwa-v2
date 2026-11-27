@@ -90,5 +90,9 @@
   "filterProposal": "Filtre proposé",
   "applyFilter": "Appliquer le filtre",
   "filterDone": "Appliqué",
-  "filterNeedsView": "Ouvrez une liste d'enregistrements pour appliquer ce filtre."
+  "filterNeedsView": "Ouvrez une liste d'enregistrements pour appliquer ce filtre.",
+  "contextUsed": "Contexte utilisé : {percent} % de la mémoire de ce chat",
+  "thinking": "Réflexion",
+  "working": "En cours",
+  "steps": "{count, plural, one {# étape} other {# étapes}}"
 }
