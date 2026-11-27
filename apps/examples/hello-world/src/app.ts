@@ -1,4 +1,4 @@
-import { defineApp, defineCommandItem, defineField, defineLogicFunction, defineObject, defineVariable, defineView } from '@kasuwa/sdk';
+import { defineApp, defineCommandItem, defineField, defineFrontComponent, defineLogicFunction, defineObject, definePageLayout, defineVariable, defineView, ui } from '@kasuwa/sdk';
 
 const ids = {
   app: 'b6a1f3a0-0000-4000-8000-000000000001',
@@ -11,6 +11,10 @@ const ids = {
   sayHelloHttp: 'b6a1f3a0-0000-4000-8000-000000000008',
   health: 'b6a1f3a0-0000-4000-8000-000000000009',
   variable: 'b6a1f3a0-0000-4000-8000-00000000000a',
+  panel: 'b6a1f3a0-0000-4000-8000-00000000000b',
+  layout: 'b6a1f3a0-0000-4000-8000-00000000000c',
+  tab: 'b6a1f3a0-0000-4000-8000-00000000000d',
+  widget: 'b6a1f3a0-0000-4000-8000-00000000000e',
 };
 
 const sayHello = defineLogicFunction({
@@ -35,6 +39,23 @@ const healthCheck = defineLogicFunction({
   handler: async () => ({ ok: true, message: 'hello-world is healthy' }),
 });
 
+/** Runs in the sandboxed worker; its tree is drawn by the host with the design system. */
+const greetingPanel = defineFrontComponent({
+  universalId: ids.panel,
+  name: 'greetingPanel',
+  description: 'Shows how many greetings exist and lets you add one.',
+  slots: ['record_widget', 'settings_page'],
+  render: async (props, api) => {
+    const found = await api.records.find('greeting', { limit: 5 });
+    const who = typeof props.name === 'string' ? props.name : 'world';
+    return ui.card(
+      ui.heading({ level: 3 }, 'Greetings'),
+      ui.text({ tone: 'muted' }, `${found.data.length} greeting(s) so far`),
+      ui.button({ variant: 'primary', onClick: async () => { await api.records.create('greeting', { message: `Hello, ${who}!`, timesSent: 1 }); api.toast('Greeting added'); } }, 'Add a greeting'),
+    );
+  },
+});
+
 export default defineApp({
   universalId: ids.app,
   slug: 'hello-world',
@@ -54,6 +75,8 @@ export default defineApp({
   ],
   views: [defineView({ universalId: ids.view, name: 'All greetings', object: 'greeting', fields: [{ field: 'message', visible: true }, { field: 'timesSent', visible: true }] })],
   logicFunctions: [sayHello, healthCheck],
+  frontComponents: [greetingPanel],
+  pageLayouts: [definePageLayout({ universalId: ids.layout, name: 'Greeting layout', object: 'greeting', tabs: [{ universalId: ids.tab, title: 'Overview', widgets: [{ universalId: ids.widget, title: 'Greetings', type: 'CUSTOM', frontComponentUniversalId: ids.panel }] }] })],
   commandItems: [defineCommandItem({ universalId: ids.command, label: 'Say hello', icon: 'hand', action: { kind: 'function', logicFunctionUniversalId: ids.sayHello } })],
   variables: [defineVariable({ universalId: ids.variable, key: 'GREETING', description: 'Word used to greet people', defaultValue: 'Hello' })],
   hooks: { healthCheck: ids.health },
