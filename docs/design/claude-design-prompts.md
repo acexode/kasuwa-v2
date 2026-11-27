@@ -934,8 +934,11 @@ Kasuwa project. Using the design language (including the data-visualisation pale
 - Sampling rules: a rule editor.
 - The BPO client sees a read-only portal version.
 
+6. DARK CHART PALETTE (required)
+The Prompt 1 chart palette was tuned for porcelain. Produce a dark-theme version of every chart ramp (categorical, sequential, diverging, and the status colours used in charts) tuned for the dark sheet, not just the light hexes reused. Each series must hold at least 3:1 against the dark sheet and stay distinguishable from its neighbours, including for common colour-vision deficiencies. Show the light and dark ramps side by side as a token table (token name, light hex, dark hex), so the values can be copied into code.
+
 DELIVERABLES
-A sales dashboard (view and edit), the report builder (pivot), a wallboard in TV mode (light is not needed), the leaderboard TV, a QA evaluation, a calibration comparison, plus one dashboard in dark.
+A sales dashboard (view and edit), the report builder (pivot), a wallboard in TV mode (light is not needed), the leaderboard TV, a QA evaluation, a calibration comparison, one dashboard in dark, and the light/dark chart ramp token table.
 
 AVOID
 Gauges, 3D charts, donut overload, legends where direct labels fit, gradients in charts, the generic "4 KPI tiles + line chart" template, rainbow categorical misuse.
