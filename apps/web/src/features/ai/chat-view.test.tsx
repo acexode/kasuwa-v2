@@ -9,7 +9,7 @@ vi.mock('next/navigation', async () => {
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => '/', useParams: () => ({}) };
 });
 
-const streamSse = vi.fn(async (..._a: unknown[]) => undefined);
+const streamSse = vi.fn<(...args: unknown[]) => Promise<undefined>>(async () => undefined);
 vi.mock('./sse', () => ({ streamSse: (...a: unknown[]) => streamSse(...a) }));
 vi.mock('@/lib/api', async (orig) => {
   const real = await orig<typeof import('@/lib/api')>();
