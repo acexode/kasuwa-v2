@@ -1,0 +1,159 @@
+import { randomBytes } from 'node:crypto';
+import { Inject, Injectable } from '@nestjs/common';
+import { sql } from 'drizzle-orm';
+import { z } from 'zod';
+import { PermissionFlag, uuidv7 } from '@kasuwa/shared';
+import { EncryptionService } from '../../core/crypto/encryption.service';
+import { DbService, row, rows, toIso, type Tx } from '../../core/db/db.service';
+import { PermissionService } from '../../core/permissions/permission.service';
+import { badRequest, notFound, unprocessable } from '../../core/http/problem';
+import type { RequestContext } from '../../core/request-context/request-context';
+import { CHANNEL_KINDS, ChannelSendError, DriverRegistry, type ChannelKind, type DriverAccount } from './spi';
+
+export const DRIVER_REGISTRY = Symbol('CHANNEL_DRIVER_REGISTRY');
+
+export const AccountInput = z.object({
+  kind: z.enum(CHANNEL_KINDS as [ChannelKind, ...ChannelKind[]]),
+  provider: z.string().min(1).max(40),
+  name: z.string().min(1).max(120),
+  identifier: z.string().max(120).nullish(),
+  displayPhone: z.string().max(40).nullish(),
+  /** Provider secrets. Stored encrypted and never returned. */
+  credentials: z.record(z.string(), z.string()).default({}),
+  config: z.record(z.string(), z.unknown()).default({}),
+  programmeId: z.string().uuid().nullish(),
+  priority: z.number().int().min(0).max(1000).default(100),
+  status: z.enum(['ACTIVE', 'DISABLED']).optional(),
+});
+export const AccountPatch = AccountInput.partial().omit({ kind: true });
+
+type AccountRow = {
+  id: string; tenant_id: string; programme_id: string | null; kind: ChannelKind; provider: string; name: string; identifier: string | null; display_phone: string | null;
+  credentials_enc: string | null; config: Record<string, unknown>; webhook_token: string; status: string; quality_rating: string | null; priority: number; created_at: string;
+};
+
+export type ChannelAccount = {
+  id: string; kind: ChannelKind; provider: string; name: string; identifier: string | null; displayPhone: string | null; programmeId: string | null;
+  config: Record<string, unknown>; status: string; qualityRating: string | null; priority: number; webhookUrl: string; credentialKeys: string[]; createdAt: string;
+};
+
+export const publicApiBase = (): string => (process.env.API_URL ?? `http://localhost:${process.env.PORT ?? 4100}`).replace(/\/$/, '');
+
+@Injectable()
+export class ChannelAccountsService {
+  constructor(
+    private readonly db: DbService,
+    private readonly enc: EncryptionService,
+    private readonly perms: PermissionService,
+    @Inject(DRIVER_REGISTRY) readonly drivers: DriverRegistry,
+  ) {}
+
+  webhookUrl(token: string): string {
+    return `${publicApiBase()}/api/v1/public/channels/${token}`;
+  }
+
+  private present(r: AccountRow): ChannelAccount {
+    const keys = r.credentials_enc ? Object.keys(JSON.parse(this.enc.decrypt(r.credentials_enc)) as object) : [];
+    return {
+      id: r.id, kind: r.kind, provider: r.provider, name: r.name, identifier: r.identifier, displayPhone: r.display_phone, programmeId: r.programme_id, config: r.config,
+      status: r.status, qualityRating: r.quality_rating, priority: r.priority, webhookUrl: this.webhookUrl(r.webhook_token), credentialKeys: keys, createdAt: toIso(r.created_at),
+    };
+  }
+
+  /** Decrypted view for drivers. Internal only. */
+  toDriverAccount(r: { id: string; identifier: string | null; credentials_enc: string | null; config: Record<string, unknown> }): DriverAccount {
+    return { id: r.id, identifier: r.identifier, credentials: r.credentials_enc ? (JSON.parse(this.enc.decrypt(r.credentials_enc)) as Record<string, string>) : {}, config: r.config };
+  }
+
+  async create(ctx: RequestContext, raw: unknown): Promise<ChannelAccount> {
+    this.perms.assertFlag(ctx, PermissionFlag.CHANNELS_MANAGE);
+    const input = AccountInput.parse(raw);
+    if (!this.drivers.get(input.kind, input.provider)) throw unprocessable(`No ${input.kind} driver named "${input.provider}"`, [{ field: 'provider', message: 'Unknown provider' }]);
+    const token = randomBytes(24).toString('base64url');
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const r = await row<AccountRow>(tx, sql`insert into channel_account (id, tenant_id, programme_id, kind, provider, name, identifier, display_phone, credentials_enc, config, webhook_token, status, priority)
+        values (${uuidv7()}, ${ctx.tenantId}, ${input.programmeId ?? null}, ${input.kind}, ${input.provider}, ${input.name}, ${input.identifier ?? null}, ${input.displayPhone ?? null},
+                ${this.enc.encrypt(JSON.stringify(input.credentials))}, ${JSON.stringify(input.config)}::jsonb, ${token}, ${input.status ?? 'ACTIVE'}, ${input.priority}) returning *`);
+      return this.present(r!);
+    });
+  }
+
+  async list(ctx: RequestContext, q: { kind?: string } = {}): Promise<ChannelAccount[]> {
+    return this.db.withTenantTx(ctx, async (tx) => (await rows<AccountRow>(tx, sql`select * from channel_account where deleted_at is null ${q.kind ? sql`and kind = ${q.kind}` : sql``} order by created_at`)).map((r) => this.present(r)));
+  }
+
+  async get(ctx: RequestContext, id: string): Promise<ChannelAccount> {
+    return this.db.withTenantTx(ctx, async (tx) => this.present(await this.rowOf(tx, id)));
+  }
+
+  async rowOf(tx: Tx, id: string): Promise<AccountRow> {
+    if (!z.string().uuid().safeParse(id).success) throw notFound('Channel account not found');
+    const r = await row<AccountRow>(tx, sql`select * from channel_account where id = ${id} and deleted_at is null`);
+    if (!r) throw notFound('Channel account not found');
+    return r;
+  }
+
+  async update(ctx: RequestContext, id: string, raw: unknown): Promise<ChannelAccount> {
+    this.perms.assertFlag(ctx, PermissionFlag.CHANNELS_MANAGE);
+    const p = AccountPatch.parse(raw);
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const cur = await this.rowOf(tx, id);
+      // Credentials merge: send only the keys you want to change.
+      const creds = p.credentials ? { ...(cur.credentials_enc ? (JSON.parse(this.enc.decrypt(cur.credentials_enc)) as object) : {}), ...p.credentials } : undefined;
+      const r = await row<AccountRow>(tx, sql`update channel_account set
+          name = ${p.name ?? cur.name}, identifier = ${p.identifier === undefined ? cur.identifier : p.identifier}, display_phone = ${p.displayPhone === undefined ? cur.display_phone : p.displayPhone},
+          provider = ${p.provider ?? cur.provider}, config = ${JSON.stringify(p.config ?? cur.config)}::jsonb, priority = ${p.priority ?? cur.priority}, status = ${p.status ?? cur.status},
+          programme_id = ${p.programmeId === undefined ? cur.programme_id : p.programmeId},
+          credentials_enc = ${creds ? this.enc.encrypt(JSON.stringify(creds)) : cur.credentials_enc}, updated_at = now()
+        where id = ${id} returning *`);
+      return this.present(r!);
+    });
+  }
+
+  async remove(ctx: RequestContext, id: string): Promise<void> {
+    this.perms.assertFlag(ctx, PermissionFlag.CHANNELS_MANAGE);
+    await this.db.withTenantTx(ctx, async (tx) => {
+      await this.rowOf(tx, id);
+      await tx.execute(sql`update channel_account set deleted_at = now(), status = 'DISABLED' where id = ${id}`);
+    });
+  }
+
+  // ---- templates ---------------------------------------------------------------------------------------------------
+
+  async syncTemplates(ctx: RequestContext, id: string): Promise<{ synced: number }> {
+    this.perms.assertFlag(ctx, PermissionFlag.CHANNELS_MANAGE);
+    const r = await this.db.withTenantTx(ctx, (tx) => this.rowOf(tx, id));
+    const driver = this.drivers.require(r.kind, r.provider);
+    if (!driver.syncTemplates) throw badRequest(`${r.provider} has no templates`);
+    let remote;
+    try {
+      remote = await driver.syncTemplates(this.toDriverAccount(r));
+    } catch (e) {
+      if (e instanceof ChannelSendError) throw unprocessable(e.message);
+      throw e;
+    }
+    await this.db.withTenantTx(ctx, async (tx) => {
+      for (const t of remote) await this.upsertTemplate(tx, ctx.tenantId, id, t);
+    });
+    return { synced: remote.length };
+  }
+
+  async upsertTemplate(tx: Tx, tenantId: string, accountId: string, t: { name: string; language: string; category?: string; status?: string; components?: unknown; externalId?: string }): Promise<void> {
+    const category = ['MARKETING', 'UTILITY', 'AUTHENTICATION', 'SERVICE'].includes(String(t.category).toUpperCase()) ? String(t.category).toUpperCase() : 'UTILITY';
+    const status = ['PENDING', 'APPROVED', 'REJECTED', 'PAUSED', 'DISABLED'].includes(String(t.status).toUpperCase()) ? String(t.status).toUpperCase() : 'PENDING';
+    await tx.execute(sql`insert into channel_template (tenant_id, channel_account_id, name, language, category, status, components, external_id)
+      values (${tenantId}, ${accountId}, ${t.name}, ${t.language}, ${category}, ${status}, ${JSON.stringify(t.components ?? [])}::jsonb, ${t.externalId ?? null})
+      on conflict (channel_account_id, name, language) do update set category = excluded.category, status = excluded.status,
+        components = case when ${t.components === undefined} then channel_template.components else excluded.components end, external_id = coalesce(excluded.external_id, channel_template.external_id), updated_at = now()`);
+  }
+
+  async listTemplates(ctx: RequestContext, q: { channel?: string; status?: string; accountId?: string }) {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const rs = await rows<{ id: string; channel_account_id: string; name: string; language: string; category: string; status: string; components: unknown }>(tx, sql`
+        select t.* from channel_template t join channel_account a on a.id = t.channel_account_id
+        where a.deleted_at is null ${q.channel ? sql`and a.kind = ${q.channel}` : sql``} ${q.status ? sql`and t.status = ${q.status}` : sql``} ${q.accountId ? sql`and t.channel_account_id = ${q.accountId}` : sql``}
+        order by t.name, t.language`);
+      return rs.map((t) => ({ id: t.id, channelAccountId: t.channel_account_id, name: t.name, language: t.language, category: t.category, status: t.status, components: t.components }));
+    });
+  }
+}

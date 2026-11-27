@@ -77,7 +77,10 @@ describe('isolation: 2 tenants x 2 programmes', () => {
       // S4: signed-token download (the HMAC token is the authorisation; <a href> cannot send headers)
       '/api/v1/files/download/{token}',
       // S1: pre-session login flows (second factor, passkeys, SSO)
-      '/api/v1/auth/2fa/verify', '/api/v1/auth/2fa/sms', '/api/v1/auth/passkeys/options', '/api/v1/auth/passkeys/login', '/api/v1/auth/sso/discover', '/api/v1/auth/sso/{id}/start', '/api/v1/auth/sso/{id}/callback'];
+      '/api/v1/auth/2fa/verify', '/api/v1/auth/2fa/sms', '/api/v1/auth/passkeys/options', '/api/v1/auth/passkeys/login', '/api/v1/auth/sso/discover', '/api/v1/auth/sso/{id}/start', '/api/v1/auth/sso/{id}/callback',
+      // W4-5: public by design. Provider webhooks (URL token + signature), USSD callbacks, and the web chat widget API (per-visitor session token, rate limited).
+      '/api/v1/public/channels/{token}', '/api/v1/public/ussd/{token}', '/api/v1/public/webchat/{token}/config', '/api/v1/public/webchat/{token}/sessions',
+      '/api/v1/public/webchat/{token}/offline', '/api/v1/public/webchat/messages', '/api/v1/public/webchat/files'];
     const doc = (await request(app.getHttpServer()).get('/api/v1/openapi.json')).body as { paths: Record<string, Record<string, unknown>> };
     for (const [path, methods] of Object.entries(doc.paths)) {
       if (PUBLIC.includes(path)) continue;

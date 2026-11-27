@@ -40,6 +40,10 @@ export const PermissionFlag = {
   QA_DISPUTE_REVIEW: 'QA_DISPUTE_REVIEW',
   PAYMENT_LINK_CREATE: 'PAYMENT_LINK_CREATE',
   EINVOICE_ISSUE: 'EINVOICE_ISSUE',
+  // W4-5 omnichannel inbox
+  CHANNELS_MANAGE: 'CHANNELS_MANAGE',
+  ROUTING_MANAGE: 'ROUTING_MANAGE',
+  CHATBOTS_MANAGE: 'CHATBOTS_MANAGE',
 } as const;
 
 export type PermissionFlagName = (typeof PermissionFlag)[keyof typeof PermissionFlag];
