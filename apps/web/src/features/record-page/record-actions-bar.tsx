@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleCheck, FilePenLine, LayoutPanelLeft, Mail, Phone, Star, WandSparkles } from 'lucide-react';
+import { CircleCheck, FilePenLine, LayoutPanelLeft, Mail, Phone, WandSparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { IconButton, type MenuItem } from '@kasuwa/ui';
@@ -30,15 +30,12 @@ export type RecordActionsBarProps = {
   record: RecordRow;
   fields: FieldMetadata[];
   deleted?: boolean;
-  favourite: boolean;
-  onToggleFavourite: () => void;
   onCustomise?: () => void;
 };
 
 /** Header action cluster: one primary action, then Ask AI, Call, Email, Log, Task and the More menu. Deleted records keep only Ask AI. */
-export function RecordActionsBar({ object, id, label, record, fields, deleted, favourite, onToggleFavourite, onCustomise }: RecordActionsBarProps) {
+export function RecordActionsBar({ object, id, label, record, fields, deleted, onCustomise }: RecordActionsBarProps) {
   const t = useTranslations('recordPage.ws');
-  const tr = useTranslations('recordPage.record');
   const tl = useTranslations('recordPage.layout');
   const ta = useTranslations('ai');
   const phoneField = fields.find((f) => f.type === 'PHONES');
@@ -59,7 +56,6 @@ export function RecordActionsBar({ object, id, label, record, fields, deleted, f
   useShortcut('t', () => focusComposer('task'), { description: t('actions.addTask'), scope: 'global', enabled });
 
   const extra: MenuItem[] = [
-    { label: favourite ? tr('unfavourite') : tr('favourite'), icon: <Star size={14} aria-hidden />, onSelect: onToggleFavourite },
     { label: ta('summarise'), icon: <WandSparkles size={14} aria-hidden />, onSelect: () => openSidePanel('ai.summary', { object, id }) },
     ...(onCustomise && !deleted ? [{ label: tl('customise'), icon: <LayoutPanelLeft size={14} aria-hidden />, onSelect: onCustomise } satisfies MenuItem] : []),
   ];

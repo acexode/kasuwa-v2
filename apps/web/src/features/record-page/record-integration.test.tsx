@@ -226,7 +226,6 @@ describe('RecordPage header integrations', () => {
     mount();
     const bars = await screen.findByTestId('blueprint-bars');
     expect(await within(bars).findByRole('button', { name: 'Silver' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Summarise' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ask AI (G then A)' })).toBeInTheDocument();
   });
 

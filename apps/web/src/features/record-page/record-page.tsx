@@ -10,7 +10,6 @@ import { LayoutEditor } from '@/features/layouts/layout-editor';
 import { startEditing, stopEditing } from '@/features/layouts/editor-state';
 import { useSaveLayout } from '@/features/layouts/use-layouts';
 import { editorStore } from '@/features/layouts/editor-state';
-import { useFavourites } from '@/features/navigation/use-favourites';
 import { useObjectMeta, useRecord } from '@/features/objects/use-object';
 import { notify } from '@/shell/notify';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
@@ -36,7 +35,6 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
   const rec = useRecord(object, id);
   const layout = useRecordLayout(meta.data, rec.data);
   const save = useSaveLayout();
-  const fav = useFavourites();
   const [tabValue, setTabValue] = useState<string | null>(null);
   const draft = editorStore.use().draft;
   useCommandScope('record');
@@ -60,7 +58,6 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
   const label = recordLabel(meta.data, rec.data, id.slice(0, 8));
   const ctx = { object, objectMeta, recordId: id, record: rec.data };
   const loaded = layout.data;
-  const isFav = fav.isFavourite(id);
   const deleted = !!rec.data.deletedAt;
   const phoneField = objectMeta.fields.find((f) => f.type === 'PHONES');
   const phone = phoneField ? phonesToList(rec.data[phoneField.apiName])[0] : undefined;
@@ -96,8 +93,6 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
             record={rec.data}
             fields={objectMeta.fields}
             deleted={deleted}
-            favourite={isFav}
-            onToggleFavourite={() => fav.toggle({ object, recordId: id, label })}
             onCustomise={loaded && !draft ? () => startEditing(loaded, tabValue ?? undefined) : undefined}
           />
         )}

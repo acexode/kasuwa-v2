@@ -117,7 +117,7 @@ function SystemRows({ record }: { record: RecordRow }) {
   const via = (a: ActorLike) => (a.source && a.source !== 'MANUAL' ? t('via', { source: ts(`source.${a.source}`) }) : null);
   const row = (key: string, label: string, a: ActorLike | null, at: unknown, style: 'date' | 'relative') => {
     if (!a && !at) return null;
-    const iso = typeof at === 'string' ? at : null;
+    const iso = typeof at === 'string' && !Number.isNaN(Date.parse(at)) ? at : null;
     const when = iso ? (style === 'date' ? fmt.date(iso, 'medium') : fmt.relative(iso)) : null;
     return (
       <div key={key} className={rowCls}>
