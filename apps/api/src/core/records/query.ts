@@ -5,6 +5,7 @@ import {
 } from '@kasuwa/shared';
 import { badRequest } from '../http/problem';
 import { fieldColumn, jsonColumnOf, type FieldMeta, type ObjectMeta } from '../metadata/metadata.types';
+import type { FormulaSet } from './formula-port';
 
 /** The row alias used by every records query. */
 const R = sql.raw('r');
@@ -53,11 +54,16 @@ function castExpr(textExpr: SQL, kind: StorageKind): SQL {
 }
 
 /** Resolves `field` or `field.sub` against metadata into a typed SQL expression. Throws 400 on unknown paths. */
-export function resolveField(obj: ObjectMeta, path: string): ResolvedField {
+export function resolveField(obj: ObjectMeta, path: string, formulas?: FormulaSet): ResolvedField {
   const [name, sub, ...rest] = path.split('.');
   const field = obj.fields.find((f) => f.apiName === name && f.isActive);
   if (!field || rest.length) throw badRequest(`Unknown field "${path}" on ${obj.apiName}`, [{ field: path, message: 'Unknown field' }]);
-  if (field.type === 'FORMULA') throw badRequest(`Formula field "${name}" cannot be queried yet`, [{ field: path, message: 'Unsupported' }]);
+  if (field.type === 'FORMULA') {
+    const fx = formulas?.get(field.apiName);
+    if (!fx) throw badRequest(`Formula field "${name}" cannot be queried`, [{ field: path, message: 'Unsupported' }]);
+    if (sub) throw badRequest(`"${name}" has no sub-fields`, [{ field: path, message: 'No sub-fields' }]);
+    return { path, field, expr: fx.expr, kind: fx.kind, isArray: false };
+  }
 
   const composite = COMPOSITE_SUBFIELDS[field.type];
   if (composite) {
@@ -112,7 +118,7 @@ export function param(value: unknown, kind: StorageKind, path: string): SQL {
 
 const likeEscape = (s: string): string => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
-function emptyCheck(f: ResolvedField): SQL {
+export function emptyCheck(f: ResolvedField): SQL {
   if (f.kind === 'text') return sql`(${f.expr} is null or ${f.expr} = '')`;
   if (f.kind === 'json') return sql`(${f.expr} is null or ${f.expr} in ('null'::jsonb, '[]'::jsonb, '{}'::jsonb))`;
   return sql`${f.expr} is null`;
@@ -167,25 +173,25 @@ function compileOp(f: ResolvedField, op: FilterOp, value: unknown, now: Date): S
 }
 
 /** Compiles the filter DSL to a parameterised predicate. Field paths are validated against metadata. */
-export function compileFilter(obj: ObjectMeta, filter: Filter | undefined | null, now: Date = new Date()): SQL | null {
+export function compileFilter(obj: ObjectMeta, filter: Filter | undefined | null, now: Date = new Date(), formulas?: FormulaSet): SQL | null {
   if (!filter) return null;
   const errors = validateFilterShape(filter);
   if (errors.length) throw badRequest('Invalid filter', errors.map((e) => ({ field: e.path || 'filter', message: e.message })));
-  return compileNode(obj, filter, now);
+  return compileNode(obj, filter, now, formulas);
 }
 
-function compileNode(obj: ObjectMeta, node: Filter, now: Date): SQL | null {
+function compileNode(obj: ObjectMeta, node: Filter, now: Date, formulas?: FormulaSet): SQL | null {
   const parts: SQL[] = [];
   for (const [key, value] of Object.entries(node)) {
     if (value === undefined) continue;
     if (key === 'and' || key === 'or') {
-      const kids = (value as Filter[]).map((f) => compileNode(obj, f, now)).filter((x): x is SQL => x !== null);
+      const kids = (value as Filter[]).map((f) => compileNode(obj, f, now, formulas)).filter((x): x is SQL => x !== null);
       if (kids.length) parts.push(sql`(${sql.join(kids, key === 'and' ? sql` and ` : sql` or `)})`);
     } else if (key === 'not') {
-      const inner = compileNode(obj, value as Filter, now);
+      const inner = compileNode(obj, value as Filter, now, formulas);
       if (inner) parts.push(sql`not coalesce(${inner}, false)`);
     } else {
-      const f = resolveField(obj, key);
+      const f = resolveField(obj, key, formulas);
       for (const [op, v] of Object.entries(value as Record<string, unknown>)) {
         parts.push(compileOp(f, op as FilterOp, v, now));
       }
@@ -212,9 +218,9 @@ export function normaliseSort(input: unknown): SortInput[] {
   throw badRequest('Invalid sort', [{ field: 'sort', message: 'Expected "field:dir,field:dir" or an array' }]);
 }
 
-export function buildSort(obj: ObjectMeta, input: SortInput[]): SortSpec[] {
+export function buildSort(obj: ObjectMeta, input: SortInput[], formulas?: FormulaSet): SortSpec[] {
   const specs = (input.length ? input : [{ field: 'createdAt', direction: 'desc' as const }]).slice(0, 3).map((s) => {
-    const rf = resolveField(obj, s.field);
+    const rf = resolveField(obj, s.field, formulas);
     if (rf.kind === 'json') throw badRequest(`Cannot sort by ${s.field}`, [{ field: s.field, message: 'Not sortable' }]);
     return { rf, dir: s.direction === 'desc' ? ('desc' as const) : ('asc' as const) };
   });

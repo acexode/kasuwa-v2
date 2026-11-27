@@ -2,6 +2,7 @@ import { Injectable, OnModuleInit } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import type { Request } from 'express';
 import { DbService, row } from '../db/db.service';
+import { RedisService } from '../redis/redis.module';
 import { AuthPrincipal, AuthStrategy, AuthStrategyRegistry } from './auth-strategy';
 import { JwtKeysService } from './jwt-keys.service';
 
@@ -14,6 +15,7 @@ export class BearerJwtStrategy implements AuthStrategy, OnModuleInit {
     private readonly registry: AuthStrategyRegistry,
     private readonly keys: JwtKeysService,
     private readonly dbs: DbService,
+    private readonly redis: RedisService,
   ) {}
 
   onModuleInit(): void {
@@ -33,6 +35,25 @@ export class BearerJwtStrategy implements AuthStrategy, OnModuleInit {
       sql`select user_id from session where id = ${claims.sessionId} and revoked_at is null and expires_at > now()`,
     );
     if (!s || s.user_id !== claims.userId) return null;
+    this.touchAfterResponse(req, claims.sessionId);
     return { actor: { type: 'user', id: claims.userId }, userId: claims.userId, sessionId: claims.sessionId };
+  }
+
+  /**
+   * Bumps `session.last_active_at` at most once a minute per session (Redis lock). Runs after the response so the
+   * idle-timeout check of the same request still sees the previous activity time.
+   */
+  private touchAfterResponse(req: Request, sessionId: string): void {
+    req.res?.once('finish', () => {
+      void (async () => {
+        try {
+          const first = await this.redis.client.set(`kasuwa:session-active:${sessionId}`, '1', 'EX', 60, 'NX');
+          if (first !== 'OK') return;
+          await this.dbs.db.execute(sql`update session set last_active_at = now() where id = ${sessionId} and revoked_at is null`);
+        } catch {
+          // best effort: activity tracking must never fail a request
+        }
+      })();
+    });
   }
 }

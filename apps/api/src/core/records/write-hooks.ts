@@ -12,8 +12,17 @@ export type RecordWriteHookInput = {
   id?: string;
   /** Current stored record (null on create). */
   before: Record<string, unknown> | null;
-  /** Submitted field values (empty for delete/restore). */
+  /**
+   * Submitted field values (empty for delete/restore). A mutable copy of the request body: hooks may add or change
+   * entries and the records service validates the result afterwards (field permissions and types apply).
+   */
   patch: Record<string, unknown>;
+  /**
+   * Values the hook assigns on its own authority (auto-numbers, derived fields). Validated against the field type but
+   * not against the caller's field permissions. Ignored for delete/restore. Always present when run through the
+   * registry (optional only so existing callers that build inputs by hand keep compiling).
+   */
+  system?: Record<string, unknown>;
   /** The write transaction: hooks may read through it. */
   tx: Tx;
 };
@@ -46,7 +55,8 @@ export class RecordWriteHookRegistry {
     this.hooks = this.hooks.filter((h) => h.id !== id);
   }
 
-  async run(input: RecordWriteHookInput): Promise<void> {
+  async run(raw: RecordWriteHookInput): Promise<void> {
+    const input: RecordWriteHookInput = { ...raw, system: raw.system ?? {} };
     for (const h of this.hooks) {
       if (!h.ops.includes(input.op)) continue;
       if (h.objects && h.objects !== '*' && !h.objects.includes(input.object)) continue;
