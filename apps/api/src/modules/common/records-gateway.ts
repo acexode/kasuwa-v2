@@ -35,7 +35,7 @@ export type ObjectMeta = {
 export type RecordRow = Record<string, unknown> & { id: string };
 export type SortSpec = { field: string; dir: 'asc' | 'desc' };
 export type RecordQuery = { filter?: Filter; sort?: SortSpec[]; limit: number; cursor?: string | null };
-export type RecordPage = { rows: RecordRow[]; endCursor: string | null; hasNextPage: boolean };
+export type RecordPage = { rows: RecordRow[]; endCursor: string | null; hasNextPage: boolean; totalCount?: number };
 
 export type RecordsGateway = {
   getObject(ctx: RequestContext, objectKeyOrId: string): Promise<ObjectMeta>;

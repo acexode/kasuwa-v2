@@ -210,3 +210,15 @@ export function previewValidation(rows: SourceRow[], mapping: ColumnMapping[], o
     return { rowNumber: r.rowNumber, data, errors };
   });
 }
+
+/** Saved mapping templates are keyed by header name so they survive column reordering between files. */
+export type TemplateMapping = { header: string; target: string | null };
+
+export function toTemplate(headers: string[], mapping: ColumnMapping[]): TemplateMapping[] {
+  return mapping.filter((m) => m.target).map((m) => ({ header: headers[m.column] ?? '', target: m.target }));
+}
+
+export function applyTemplate(headers: string[], tpl: TemplateMapping[]): ColumnMapping[] {
+  const byHeader = new Map(tpl.map((t) => [norm(t.header), t.target]));
+  return headers.map((h, column) => ({ column, target: byHeader.get(norm(h)) ?? null }));
+}

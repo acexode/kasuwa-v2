@@ -63,7 +63,19 @@ export const CreateViewSchema = z.object({
 });
 export type CreateViewInput = z.infer<typeof CreateViewSchema>;
 
-export const UpdateViewSchema = CreateViewSchema.omit({ objectId: true }).partial();
+// No defaults here: an absent key must stay absent so a PATCH never resets other properties.
+export const UpdateViewSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  type: z.enum(VIEW_TYPES),
+  icon: z.string().max(60).nullish(),
+  visibility: z.enum(VISIBILITIES),
+  sharedWith: SharedWithSchema,
+  filter: FilterJson,
+  sorts: z.array(SortSchema),
+  groupBy: z.array(GroupBySchema).max(2),
+  settings: ViewSettingsSchema,
+  fields: z.array(ViewFieldInputSchema),
+}).partial();
 export type UpdateViewInput = z.infer<typeof UpdateViewSchema>;
 
 export const ReorderSchema = z.object({ ids: z.array(uuid).min(1) });

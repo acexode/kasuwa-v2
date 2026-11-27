@@ -36,7 +36,7 @@ export class MemoryGateway implements RecordsGateway {
     const start = q.cursor ? Number(Buffer.from(q.cursor, 'base64').toString()) : 0;
     const slice = rows.slice(start, start + q.limit);
     const next = start + slice.length;
-    return { rows: slice, hasNextPage: next < rows.length, endCursor: next < rows.length ? Buffer.from(String(next)).toString('base64') : null };
+    return { rows: slice, totalCount: rows.length, hasNextPage: next < rows.length, endCursor: next < rows.length ? Buffer.from(String(next)).toString('base64') : null };
   }
 
   async create(_ctx: unknown, object: string, data: Record<string, unknown>): Promise<RecordRow> {
