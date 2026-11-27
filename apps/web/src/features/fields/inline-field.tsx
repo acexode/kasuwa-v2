@@ -43,7 +43,7 @@ export function InlineField({ field, value, onSave, pending, mode = 'full', read
   const start = () => (field.type === 'BOOLEAN' ? commit(!value) : setEditing(true));
   return (
     <div
-      className={cn('group flex min-h-7 w-full min-w-0 cursor-pointer items-center gap-1 rounded px-1 hover:bg-surface-active', pending && 'opacity-60')}
+      className={cn('group flex min-h-7 w-full min-w-0 cursor-pointer items-center gap-1 rounded-chip px-1 hover:bg-seg-track', pending && 'opacity-60')}
       onClick={start}
     >
       <span className="min-w-0 flex-1">{display}</span>

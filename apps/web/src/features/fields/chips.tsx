@@ -9,7 +9,7 @@ import { openSidePanel } from '@/shell/registry/side-panels';
 import type { RefTarget } from './targets';
 import { useTitle } from './titles';
 
-const chipBase = 'inline-flex h-6 max-w-full min-w-0 items-center gap-1 rounded-md bg-surface-active px-1.5 text-sm text-fg align-middle';
+const chipBase = 'inline-flex h-[var(--k-chip-h)] max-w-full min-w-0 items-center gap-1.5 rounded-full bg-surface-sunken pr-2.5 pl-1.5 text-sm font-medium text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] align-middle';
 
 /** Shared chip frame. A link when `href` is given; `onOpen` lets the app open a side panel instead of navigating. */
 export function EntityChip({ icon, children, href, onOpen, className, title }: { icon?: ReactNode; children: ReactNode; href?: string; onOpen?: () => void; className?: string; title?: string }) {
@@ -24,7 +24,7 @@ export function EntityChip({ icon, children, href, onOpen, className, title }: {
     <a
       href={href}
       title={title}
-      className={cn(chipBase, 'hover:bg-surface-hover hover:underline', className)}
+      className={cn(chipBase, 'hover:bg-seg-track focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus', className)}
       onClick={(e) => {
         e.stopPropagation();
         if (!onOpen || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;

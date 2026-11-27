@@ -87,7 +87,7 @@ export function FieldDisplay({ field, value, mode = 'full', empty }: FieldDispla
   const t = useTranslations('fields');
   const fmt = useFormat();
   const compact = mode === 'compact';
-  if (isEmptyValue(value)) return <>{empty ?? <span className="text-fg-subtle">–</span>}</>;
+  if (isEmptyValue(value)) return <>{empty ?? <span className="text-slate">–</span>}</>;
 
   const target = refTarget(field);
   if (target && field.type !== 'ARRAY') return typeof value === 'string' ? <RefChip target={target} id={value} /> : <span className="text-fg-subtle">–</span>;
@@ -109,7 +109,7 @@ export function FieldDisplay({ field, value, mode = 'full', empty }: FieldDispla
       return <span className="tabular-nums">{formatDuration(Number(value)) || text(value)}</span>;
     case 'BOOLEAN':
       return value ? (
-        <span className="inline-flex items-center gap-1"><Check size={14} className="text-success" aria-hidden />{t('yes')}</span>
+        <span className="inline-flex items-center gap-1"><Check size={14} className="text-jade-text" aria-hidden />{t('yes')}</span>
       ) : (
         <span className="inline-flex items-center gap-1 text-fg-muted"><X size={14} aria-hidden />{t('no')}</span>
       );
@@ -138,7 +138,7 @@ export function FieldDisplay({ field, value, mode = 'full', empty }: FieldDispla
       const max = typeof (field.settings as { max?: unknown } | null)?.max === 'number' ? ((field.settings as { max: number }).max) : 5;
       return (
         <span className="inline-flex items-center gap-0.5" role="img" aria-label={t('ratingOf', { value: n, max })}>
-          {Array.from({ length: max }, (_, i) => <Star key={i} size={14} aria-hidden className={i < n ? 'fill-current text-warning' : 'text-fg-subtle'} />)}
+          {Array.from({ length: max }, (_, i) => <Star key={i} size={14} aria-hidden className={i < n ? 'fill-current text-ink' : 'text-ring-control'} />)}
         </span>
       );
     }
@@ -152,7 +152,7 @@ export function FieldDisplay({ field, value, mode = 'full', empty }: FieldDispla
     case 'EMAILS': {
       if (!isObj(value)) return <span>{text(value)}</span>;
       const all = [text(value.primaryEmail), ...(Array.isArray(value.additionalEmails) ? value.additionalEmails.map(text) : [])].filter(Boolean);
-      return <ChipRow compact={compact} items={all.map((e) => <EntityChip key={e} href={`mailto:${e}`} className="text-primary-fg">{e}</EntityChip>)} />;
+      return <ChipRow compact={compact} items={all.map((e) => <EntityChip key={e} href={`mailto:${e}`} className="text-jade-text">{e}</EntityChip>)} />;
     }
     case 'PHONES': {
       if (!isObj(value)) return <span>{text(value)}</span>;
@@ -167,7 +167,7 @@ export function FieldDisplay({ field, value, mode = 'full', empty }: FieldDispla
         <ChipRow
           compact={compact}
           items={links.map((l) => (
-            <a key={l.url} href={hrefOf(l.url)} target="_blank" rel="noreferrer noopener" onClick={(e) => e.stopPropagation()} className="inline-flex h-6 max-w-full items-center gap-1 rounded-md bg-surface-active px-1.5 text-sm text-primary-fg hover:underline">
+            <a key={l.url} href={hrefOf(l.url)} target="_blank" rel="noreferrer noopener" onClick={(e) => e.stopPropagation()} className="inline-flex h-[var(--k-chip-h)] max-w-full items-center gap-1 rounded-full bg-surface-sunken px-2.5 text-sm font-medium text-jade-text shadow-[inset_0_0_0_1px_var(--k-ring-control)] hover:underline">
               <span className="truncate">{l.label || domainOf(l.url)}</span>
               <ExternalLink size={12} aria-hidden className="shrink-0" />
             </a>

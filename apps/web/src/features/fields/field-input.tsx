@@ -113,7 +113,7 @@ function RatingEditor({ field, value, onCommit }: FieldInputProps) {
     <span className="inline-flex items-center gap-0.5" role="group" aria-label={field.label}>
       {Array.from({ length: max }, (_, i) => (
         <button key={i} type="button" aria-label={t('rateStars', { count: i + 1 })} aria-pressed={i < n} onClick={() => onCommit(i + 1 === n ? null : i + 1)} className="rounded p-0.5 hover:bg-surface-active">
-          <Star size={16} aria-hidden className={i < n ? 'fill-current text-warning' : 'text-fg-subtle'} />
+          <Star size={16} aria-hidden className={i < n ? 'fill-current text-ink' : 'text-ring-control'} />
         </button>
       ))}
     </span>
