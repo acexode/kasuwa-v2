@@ -1,0 +1,28 @@
+{
+  "nav": "Payments",
+  "title": "Payments",
+  "empty": "Nobody don pay yet.",
+  "col": {
+    "reference": "Reference",
+    "provider": "Provider",
+    "status": "Status",
+    "paidAt": "Time dem pay",
+    "amount": "Amount"
+  },
+  "status": {
+    "SUCCEEDED": "E don work",
+    "PENDING": "E dey wait",
+    "FAILED": "E no work",
+    "REFUNDED": "Dem don refund"
+  },
+  "providers": {
+    "title": "Payment providers",
+    "hint": "We dey keep the keys for inside lock and we no go show dem again. Make each gateway webhook point to /api/v1/payments/webhooks/[provider]/[workspace].",
+    "saved": "Provider don save",
+    "notConfigured": "dem neva set am",
+    "provider": "Provider",
+    "secret": "Secret key",
+    "publicKey": "Public key",
+    "save": "Save provider"
+  }
+}

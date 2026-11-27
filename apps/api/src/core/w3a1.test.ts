@@ -30,7 +30,7 @@ describe('shared contracts', () => {
     expect(MEMBER_DEFAULT_FLAGS).toEqual(expect.arrayContaining([PermissionFlag.UPLOAD_FILE, PermissionFlag.DOWNLOAD_FILE]));
   });
   it('formula settings accept rollups, text accepts autoNumber', () => {
-    const roll = { childObject: 'invoice', relationField: 'account', op: 'sum', field: 'amount' };
+    const roll = { childObject: 'billDoc', relationField: 'account', op: 'sum', field: 'amount' };
     expect(parseFieldSettings('FORMULA', { rollup: roll, resultType: 'number' }).success).toBe(true);
     expect(parseFieldSettings('FORMULA', {}).success).toBe(false);
     const ok = parseFieldSettings('TEXT', { autoNumber: { prefix: 'INV-', padding: 5, start: 1 } });
@@ -144,10 +144,10 @@ describe('auth: post-auth hooks, tenant-scoped sessions, activity tracking', () 
 
 describe('records: formula fields, new aggregates, hooks, count skipping', () => {
   let objectId: string;
-  const rec = (v: object) => A.post('/records/invoice', v);
+  const rec = (v: object) => A.post('/records/billDoc', v);
 
   beforeAll(async () => {
-    const o = await A.post('/metadata/objects', { apiName: 'invoice', labelSingular: 'Invoice', labelPlural: 'Invoices' });
+    const o = await A.post('/metadata/objects', { apiName: 'billDoc', labelSingular: 'Invoice', labelPlural: 'Invoices' });
     expect(o.status).toBe(201);
     objectId = o.body.data.id;
     const field = async (body: object) => {
@@ -169,13 +169,13 @@ describe('records: formula fields, new aggregates, hooks, count skipping', () =>
     expect((await rec({ title: 'a', qty: 2, price: 5 })).status).toBe(201);
     expect((await rec({ title: 'b', qty: 1, price: 50, paid: true })).status).toBe(201);
     expect((await rec({ title: 'c', qty: 3, price: 10, paid: false })).status).toBe(201);
-    const all = await A.get('/records/invoice?sort=total:desc');
+    const all = await A.get('/records/billDoc?sort=total:desc');
     expect(all.body.data.map((r: { total: number }) => r.total)).toEqual([50, 30, 10]);
-    const big = await A.post('/records/invoice/query', { filter: { total: { gte: 30 } }, sort: 'total:asc' });
+    const big = await A.post('/records/billDoc/query', { filter: { total: { gte: 30 } }, sort: 'total:asc' });
     expect(big.body.data.map((r: { title: string }) => r.title)).toEqual(['c', 'b']);
-    const one = await A.get(`/records/invoice/${all.body.data[0].id}`);
+    const one = await A.get(`/records/billDoc/${all.body.data[0].id}`);
     expect(one.body.data.total).toBe(50);
-    const agg = await A.post('/records/invoice/aggregate', { aggregates: [{ op: 'sum', field: 'total' }] });
+    const agg = await A.post('/records/billDoc/aggregate', { aggregates: [{ op: 'sum', field: 'total' }] });
     expect(agg.body.data[0].values.sum_total).toBe('90');
   });
 
@@ -191,12 +191,12 @@ describe('records: formula fields, new aggregates, hooks, count skipping', () =>
     expect(r.body.data.site).toEqual({ lat: 6.5, lng: 3.4, accuracy: 12 });
     expect((await rec({ title: 'bad', site: { lat: 99, lng: 0 } })).status).toBe(400);
     expect((await rec({ title: 'bad', effort: -1 })).status).toBe(400);
-    const f = await A.post('/records/invoice/query', { filter: { 'site.lat': { gt: 6 }, effort: { gte: 3600 } } });
+    const f = await A.post('/records/billDoc/query', { filter: { 'site.lat': { gt: 6 }, effort: { gte: 3600 } } });
     expect(f.body.data.map((x: { title: string }) => x.title)).toEqual(['geo']);
   });
 
   it('extended aggregate ops', async () => {
-    const agg = await A.post('/records/invoice/aggregate', {
+    const agg = await A.post('/records/billDoc/aggregate', {
       aggregates: [
         { op: 'countUnique', field: 'qty', alias: 'uq' }, { op: 'countEmpty', field: 'paid', alias: 'ce' }, { op: 'countNotEmpty', field: 'paid', alias: 'cn' },
         { op: 'percentEmpty', field: 'paid', alias: 'pe' }, { op: 'percentNotEmpty', field: 'paid', alias: 'pn' },
@@ -205,13 +205,13 @@ describe('records: formula fields, new aggregates, hooks, count skipping', () =>
     });
     expect(agg.status, JSON.stringify(agg.body)).toBe(200);
     const v = agg.body.data[0].values;
-    expect((await A.get('/records/invoice')).body.totalCount).toBe(4);
+    expect((await A.get('/records/billDoc')).body.totalCount).toBe(4);
     expect(v).toMatchObject({ uq: 3, ce: 2, cn: 2, pe: 50, pn: 50, ct: 1, cf: 1 });
-    expect((await A.post('/records/invoice/aggregate', { aggregates: [{ op: 'countTrue', field: 'qty' }] })).status).toBe(400);
+    expect((await A.post('/records/billDoc/aggregate', { aggregates: [{ op: 'countTrue', field: 'qty' }] })).status).toBe(400);
   });
 
   it('skipCount omits the total', async () => {
-    const r = await A.get('/records/invoice?skipCount=true&limit=1');
+    const r = await A.get('/records/billDoc?skipCount=true&limit=1');
     expect(r.body.totalCount).toBe(-1);
     expect(r.body.data).toHaveLength(1);
   });
@@ -220,7 +220,7 @@ describe('records: formula fields, new aggregates, hooks, count skipping', () =>
     const hooks = app.get(RecordWriteHookRegistry);
     let n = 0;
     hooks.register({
-      id: 'w3a1-autonumber', objects: ['invoice'], ops: ['create', 'update'], order: 1,
+      id: 'w3a1-autonumber', objects: ['billDoc'], ops: ['create', 'update'], order: 1,
       run(input) {
         if (input.op === 'create') input.system!.ref = `INV-${String(++n).padStart(4, '0')}`;
         if (input.patch.title === 'shout') input.patch.title = 'SHOUT';
@@ -231,7 +231,7 @@ describe('records: formula fields, new aggregates, hooks, count skipping', () =>
       expect(c.status, JSON.stringify(c.body)).toBe(201);
       expect(c.body.data.ref).toBe('INV-0001');
       expect(c.body.data.title).toBe('SHOUT');
-      const u = await A.patch(`/records/invoice/${c.body.data.id}`, { title: 'shout' });
+      const u = await A.patch(`/records/billDoc/${c.body.data.id}`, { title: 'shout' });
       expect(u.body.data.title).toBe('SHOUT');
       expect(u.body.data.ref).toBe('INV-0001');
     } finally {
@@ -248,12 +248,12 @@ describe('records: formula fields, new aggregates, hooks, count skipping', () =>
     const c = await rec({ title: 'tl', secret: 'one', quiet: 'one' });
     await drainEvents(app);
     const id = c.body.data.id as string;
-    await A.patch(`/records/invoice/${id}`, { title: 'tl2', secret: 'two', quiet: 'two' });
+    await A.patch(`/records/billDoc/${id}`, { title: 'tl2', secret: 'two', quiet: 'two' });
     await drainEvents(app);
     const act = await dbs.withTenantTx(systemContext(t.tenantId), (tx) =>
       row<{ properties: { diff: Record<string, unknown>; sensitiveFieldsChanged?: string[] } }>(
         tx,
-        sql`select properties from timeline_activity where target_id = ${id} and name = 'invoice.updated'`,
+        sql`select properties from timeline_activity where target_id = ${id} and name = 'billDoc.updated'`,
       ),
     );
     expect(Object.keys(act!.properties.diff)).toEqual(['title']);

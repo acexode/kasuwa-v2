@@ -3,6 +3,7 @@ import { AiModule } from './ai/ai.module';
 import { AppsModule } from './apps';
 import { AuditModule } from './audit/audit.module';
 import { ComplianceModule } from './compliance/compliance.module';
+import { CommerceModule } from './catalog/commerce.module';
 import { S4Module } from './common/s4.module';
 import { DocumentsModule } from './documents/documents.module';
 import { DashboardsModule } from './dashboards/dashboards.module';
@@ -63,4 +64,5 @@ export const FEATURE_MODULES: Type<unknown>[] = [
   ServiceDeskModule, // W4-3: tickets, SLAs, business hours, knowledge base, surveys
   MarketingModule, // W4-4: marketing automation
   OmnichannelModule, // W4-5: channels, inbox, routing, chatbots, USSD
+  CommerceModule, // W4-2: catalog, quotes, billing-docs, payments
 ];

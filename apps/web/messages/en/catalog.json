@@ -1,0 +1,81 @@
+{
+  "nav": "Catalogue",
+  "title": "Product catalogue",
+  "inactive": "Inactive",
+  "tabs": {
+    "products": "Products",
+    "books": "Price books",
+    "discounts": "Discounts",
+    "settings": "Tax and billing"
+  },
+  "products": {
+    "created": "Product added",
+    "name": "Name",
+    "sku": "SKU",
+    "price": "List price",
+    "taxCategory": "Tax category",
+    "add": "Add product",
+    "empty": "No products yet. Add your first one above.",
+    "kind": "Kind"
+  },
+  "taxCategory": {
+    "STANDARD": "Standard rated",
+    "ZERO_RATED": "Zero rated",
+    "EXEMPT": "Exempt"
+  },
+  "books": {
+    "entryAdded": "Price added",
+    "name": "Price book name",
+    "currency": "Currency",
+    "add": "Create price book",
+    "standard": "standard",
+    "entries": "Prices in {name}",
+    "product": "Product",
+    "pickProduct": "Pick a product",
+    "addEntry": "Add price"
+  },
+  "discounts": {
+    "created": "Discount schedule saved",
+    "name": "Schedule name",
+    "mode": "Type",
+    "modes": {
+      "VOLUME": "Volume",
+      "SLAB": "Slab",
+      "RANGE": "Range"
+    },
+    "anyProduct": "Pick a product",
+    "help": {
+      "VOLUME": "The tier that contains the whole quantity discounts every unit.",
+      "SLAB": "Each tier discounts only the units that fall inside it.",
+      "RANGE": "A fixed discount while the quantity stays between the two bounds."
+    },
+    "from": "From quantity",
+    "to": "To quantity",
+    "pct": "Discount %",
+    "removeTier": "Remove tier",
+    "addTier": "Add tier",
+    "save": "Save schedule"
+  },
+  "settings": {
+    "saved": "Settings saved",
+    "currency": "Default currency",
+    "taxInclusive": "Prices include tax by default",
+    "terms": "Payment terms (days)",
+    "validity": "Quote validity (days)",
+    "threshold": "Discount approval threshold (%)",
+    "thresholdHint": "Quotes with a bigger discount need approval before they can be sent. Leave empty for no limit.",
+    "save": "Save settings"
+  },
+  "lines": {
+    "saved": "Line items saved",
+    "title": "Products on this deal",
+    "product": "Product",
+    "pickProduct": "Pick a product",
+    "quantity": "Quantity",
+    "discount": "Discount %",
+    "remove": "Remove",
+    "add": "Add line",
+    "override": "Type the amount by hand",
+    "save": "Save line items"
+  }
+}

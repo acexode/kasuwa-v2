@@ -41,6 +41,7 @@ const PROBES: Record<string, string> = {
   ServiceDeskModule: '/business-hours/calendars',
   MarketingModule: '/segments/status',
   OmnichannelModule: '/channels/accounts',
+  CommerceModule: '/commerce/settings',
 };
 
 let app: NestExpressApplication;

@@ -1,0 +1,81 @@
+{
+  "nav": "Catalogue",
+  "title": "Catalogue produits",
+  "inactive": "Inactif",
+  "tabs": {
+    "products": "Produits",
+    "books": "Grilles de prix",
+    "discounts": "Remises",
+    "settings": "Taxes et facturation"
+  },
+  "products": {
+    "created": "Produit ajouté",
+    "name": "Nom",
+    "sku": "Référence",
+    "price": "Prix catalogue",
+    "taxCategory": "Catégorie de taxe",
+    "add": "Ajouter le produit",
+    "empty": "Aucun produit pour le moment. Ajoutez le premier ci-dessus.",
+    "kind": "Type"
+  },
+  "taxCategory": {
+    "STANDARD": "Taux normal",
+    "ZERO_RATED": "Taux zéro",
+    "EXEMPT": "Exonéré"
+  },
+  "books": {
+    "entryAdded": "Prix ajouté",
+    "name": "Nom de la grille",
+    "currency": "Devise",
+    "add": "Créer la grille",
+    "standard": "standard",
+    "entries": "Prix de {name}",
+    "product": "Produit",
+    "pickProduct": "Choisir un produit",
+    "addEntry": "Ajouter le prix"
+  },
+  "discounts": {
+    "created": "Barème de remise enregistré",
+    "name": "Nom du barème",
+    "mode": "Type",
+    "modes": {
+      "VOLUME": "Volume",
+      "SLAB": "Par tranche",
+      "RANGE": "Plage"
+    },
+    "anyProduct": "Choisir un produit",
+    "help": {
+      "VOLUME": "Le palier qui contient la quantité totale s’applique à toutes les unités.",
+      "SLAB": "Chaque palier ne remise que les unités comprises dans sa tranche.",
+      "RANGE": "Une remise fixe tant que la quantité reste entre les deux bornes."
+    },
+    "from": "Quantité de",
+    "to": "Quantité à",
+    "pct": "Remise %",
+    "removeTier": "Supprimer le palier",
+    "addTier": "Ajouter un palier",
+    "save": "Enregistrer le barème"
+  },
+  "settings": {
+    "saved": "Paramètres enregistrés",
+    "currency": "Devise par défaut",
+    "taxInclusive": "Prix TTC par défaut",
+    "terms": "Délai de paiement (jours)",
+    "validity": "Validité des devis (jours)",
+    "threshold": "Seuil d’approbation des remises (%)",
+    "thresholdHint": "Un devis dont la remise dépasse ce seuil doit être approuvé avant l’envoi. Laissez vide pour aucune limite.",
+    "save": "Enregistrer les paramètres"
+  },
+  "lines": {
+    "saved": "Lignes enregistrées",
+    "title": "Produits de cette affaire",
+    "product": "Produit",
+    "pickProduct": "Choisir un produit",
+    "quantity": "Quantité",
+    "discount": "Remise %",
+    "remove": "Retirer",
+    "add": "Ajouter une ligne",
+    "override": "Saisir le montant manuellement",
+    "save": "Enregistrer les lignes"
+  }
+}

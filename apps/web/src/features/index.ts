@@ -43,3 +43,7 @@ import './marketing/register';
 import './channels/register';
 import './chatbots/register';
 import './inbox/register';
+import './catalog/register';
+import './invoices/register';
+import './payments/register';
+import './quotes/register';

@@ -1,0 +1,63 @@
+{
+  "nav": "Devis",
+  "title": "Devis",
+  "empty": "Aucun devis pour le moment.",
+  "draft": "Devis brouillon",
+  "new": {
+    "name": "Nom du devis",
+    "opportunity": "Opportunité",
+    "opportunityHint": "Choisissez-en une pour copier ses produits et son client dans le devis.",
+    "none": "Aucune opportunité",
+    "create": "Créer le devis"
+  },
+  "col": {
+    "number": "Numéro",
+    "name": "Nom",
+    "status": "Statut",
+    "expiry": "Valable jusqu’au",
+    "total": "Total"
+  },
+  "status": {
+    "DRAFT": "Brouillon",
+    "IN_REVIEW": "En révision",
+    "APPROVED": "Approuvé",
+    "SENT": "Envoyé",
+    "ACCEPTED": "Accepté",
+    "REJECTED": "Refusé",
+    "EXPIRED": "Expiré"
+  },
+  "saved": "Devis enregistré",
+  "sent": "Devis envoyé. Partagez le lien ci-dessous avec votre client.",
+  "submitted": "Devis soumis",
+  "orderCreated": "Commande créée",
+  "validUntil": "Valable jusqu’au {date}",
+  "fxLocked": "Taux de change verrouillé : 1 {from} = {rate} {to} au {date}.",
+  "inReview": "Ce devis attend l’approbation de la remise et ne peut pas être modifié.",
+  "line": {
+    "product": "Produit",
+    "pickProduct": "Choisir un produit",
+    "quantity": "Quantité",
+    "discount": "Remise %",
+    "remove": "Retirer",
+    "add": "Ajouter une ligne"
+  },
+  "totals": {
+    "subtotal": "Sous-total",
+    "discounts": "Remises incluses",
+    "tax": "Taxe",
+    "wht": "Retenue à la source",
+    "total": "Total"
+  },
+  "discountNote": "Remise maximale : {pct} %. Au-delà du seuil d’approbation, une validation est requise avant l’envoi.",
+  "actions": {
+    "save": "Enregistrer les lignes",
+    "submit": "Soumettre",
+    "send": "Envoyer au client",
+    "revise": "Nouvelle version",
+    "link": "Lien client",
+    "toOrder": "Créer la commande"
+  },
+  "publicLink": "Lien client",
+  "downloadPdf": "Télécharger le PDF",
+  "taxInclusive": "Prix TTC"
+}

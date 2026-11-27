@@ -1,0 +1,63 @@
+{
+  "nav": "Quotes",
+  "title": "Quotes",
+  "empty": "You neva get any quote.",
+  "draft": "Draft quote",
+  "new": {
+    "name": "Quote name",
+    "opportunity": "Opportunity",
+    "opportunityHint": "Pick one make e carry im products and customer enter the quote.",
+    "none": "No opportunity",
+    "create": "Create quote"
+  },
+  "col": {
+    "number": "Number",
+    "name": "Name",
+    "status": "Status",
+    "expiry": "E go last till",
+    "total": "Total"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "IN_REVIEW": "Dem dey review am",
+    "APPROVED": "Dem don approve",
+    "SENT": "Dem don send",
+    "ACCEPTED": "Dem don accept",
+    "REJECTED": "Dem reject am",
+    "EXPIRED": "Time don pass"
+  },
+  "saved": "Quote don save",
+  "sent": "Quote don go. Share the link below give your customer.",
+  "submitted": "Quote don submit",
+  "orderCreated": "Order don create",
+  "validUntil": "E go last till {date}",
+  "fxLocked": "Dem don lock the exchange rate: 1 {from} = {rate} {to} for {date}.",
+  "inReview": "This quote dey wait for discount approval so you no fit change am.",
+  "line": {
+    "product": "Product",
+    "pickProduct": "Pick product",
+    "quantity": "Quantity",
+    "discount": "Discount %",
+    "remove": "Comot",
+    "add": "Add line"
+  },
+  "totals": {
+    "subtotal": "Subtotal",
+    "discounts": "Discount wey dey inside",
+    "tax": "Tax",
+    "wht": "Withholding tax",
+    "total": "Total"
+  },
+  "discountNote": "Biggest discount na {pct}%. If e pass the approval limit, person must approve before you send am.",
+  "actions": {
+    "save": "Save lines",
+    "submit": "Submit",
+    "send": "Send give customer",
+    "revise": "New version",
+    "link": "Customer link",
+    "toOrder": "Create order"
+  },
+  "publicLink": "Customer link",
+  "downloadPdf": "Download PDF",
+  "taxInclusive": "Price don include tax"
+}

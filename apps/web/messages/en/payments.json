@@ -1,0 +1,28 @@
+{
+  "nav": "Payments",
+  "title": "Payments",
+  "empty": "No payments yet.",
+  "col": {
+    "reference": "Reference",
+    "provider": "Provider",
+    "status": "Status",
+    "paidAt": "Paid at",
+    "amount": "Amount"
+  },
+  "status": {
+    "SUCCEEDED": "Succeeded",
+    "PENDING": "Pending",
+    "FAILED": "Failed",
+    "REFUNDED": "Refunded"
+  },
+  "providers": {
+    "title": "Payment providers",
+    "hint": "Keys are stored encrypted and are never shown again. Point each gateway webhook to /api/v1/payments/webhooks/[provider]/[workspace].",
+    "saved": "Provider saved",
+    "notConfigured": "not configured",
+    "provider": "Provider",
+    "secret": "Secret key",
+    "publicKey": "Public key",
+    "save": "Save provider"
+  }
+}

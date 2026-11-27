@@ -26,7 +26,7 @@ const person = (first: string, last: string, extra: object = {}) => ({ name: { f
 describe('S3 over HTTP: validation rules', () => {
   let objectId: string;
   it('creates a custom object with fields and a rule, then enforces it on create, update and batch', async () => {
-    const o = await A.post('/metadata/objects', { apiName: 'invoice', labelSingular: 'Invoice', labelPlural: 'Invoices' });
+    const o = await A.post('/metadata/objects', { apiName: 'billDoc', labelSingular: 'Invoice', labelPlural: 'Invoices' });
     expect(o.status).toBe(201);
     objectId = o.body.data.id;
     for (const f of [
@@ -44,23 +44,23 @@ describe('S3 over HTTP: validation rules', () => {
       name: 'paid_is_final', expression: 'PRIOR(status) != "PAID" || status = "PAID"', errorMessage: 'Paid invoices stay paid', errorField: 'status',
     });
 
-    const ok = await A.post('/records/invoice', { name: 'INV-1', amount: 100, status: 'OPEN' });
+    const ok = await A.post('/records/billDoc', { name: 'INV-1', amount: 100, status: 'OPEN' });
     expect(ok.status).toBe(201);
-    const rejected = await A.post('/records/invoice', { name: 'INV-2', amount: -1, status: 'OPEN' });
+    const rejected = await A.post('/records/billDoc', { name: 'INV-2', amount: -1, status: 'OPEN' });
     expect(rejected.status).toBe(422);
     expect(rejected.body.errors).toEqual([{ field: 'amount', message: 'Amount must be positive' }]);
 
-    const upd = await A.patch(`/records/invoice/${ok.body.data.id}`, { amount: 0 });
+    const upd = await A.patch(`/records/billDoc/${ok.body.data.id}`, { amount: 0 });
     expect(upd.status).toBe(422);
-    await A.patch(`/records/invoice/${ok.body.data.id}`, { status: 'PAID' });
-    const reopen = await A.patch(`/records/invoice/${ok.body.data.id}`, { status: 'OPEN' });
+    await A.patch(`/records/billDoc/${ok.body.data.id}`, { status: 'PAID' });
+    const reopen = await A.patch(`/records/billDoc/${ok.body.data.id}`, { status: 'OPEN' });
     expect(reopen.status).toBe(422);
     expect(reopen.body.errors[0].message).toBe('Paid invoices stay paid');
 
-    const batch = await A.post('/records/invoice/batch', { records: [{ name: 'a', amount: 5 }, { name: 'b', amount: -5 }] });
+    const batch = await A.post('/records/billDoc/batch', { records: [{ name: 'a', amount: 5 }, { name: 'b', amount: -5 }] });
     expect(batch.status).toBe(400); // foundation rejects the whole batch and indexes the item errors
     expect(batch.body.errors).toEqual([{ field: 'records[1].amount', message: 'Amount must be positive' }]);
-    expect((await A.get('/records/invoice')).body.data.length).toBe(1); // batch rolled back as a whole
+    expect((await A.get('/records/billDoc')).body.data.length).toBe(1); // batch rolled back as a whole
   });
 
   it('tests an unsaved rule and requires DATA_MODEL to change rules', async () => {

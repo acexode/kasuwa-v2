@@ -69,6 +69,8 @@ export const PermissionFlag = {
   CHANNELS_MANAGE: 'CHANNELS_MANAGE',
   ROUTING_MANAGE: 'ROUTING_MANAGE',
   CHATBOTS_MANAGE: 'CHATBOTS_MANAGE',
+  // W4-2: commerce settings, payment gateway credentials, tax rules and billing jobs.
+  COMMERCE_ADMIN: 'COMMERCE_ADMIN',
 } as const;
 
 export type PermissionFlagName = (typeof PermissionFlag)[keyof typeof PermissionFlag];
