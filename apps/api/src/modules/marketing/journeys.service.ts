@@ -6,7 +6,7 @@ import {
 } from '@kasuwa/shared';
 import { z } from 'zod';
 import { DbService, row, rows, type Tx } from '../../core/db/db.service';
-import { badRequest, conflict, notFound, parse } from '../../core/http/problem';
+import { badRequest, conflict, notFound } from '../../core/http/problem';
 import { RecordsService } from '../../core/records/records.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { CAMPAIGN_SECRET } from '../campaigns/campaigns.service';

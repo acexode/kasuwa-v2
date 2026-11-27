@@ -1,0 +1,26 @@
+import { Megaphone } from 'lucide-react';
+import { getTenant } from '@/lib/api';
+import { registerCommand } from '@/shell/registry/commands';
+import { registerNavItem } from '@/shell/registry/nav';
+
+registerNavItem({ id: 'marketing', labelKey: 'marketing.nav', icon: 'megaphone', href: (t) => `/${t}/marketing`, section: 'main', order: 45 });
+
+const go = (path: string) => ({ push, close }: { push: (h: string) => void; close: () => void }) => {
+  close();
+  push(`/${getTenant()}${path}`);
+};
+
+const COMMANDS: [string, string, string, string[]][] = [
+  ['segments', 'Marketing: Segments', '/marketing/segments', ['audience', 'list', 'filter']],
+  ['journeys', 'Marketing: Journeys', '/marketing/journeys', ['nurture', 'flow', 'automation']],
+  ['sequences', 'Marketing: Sequences', '/marketing/sequences', ['cadence', 'outreach', 'sales engagement']],
+  ['sequence-tasks', 'Marketing: My sequence tasks', '/marketing/sequences/tasks', ['call', 'task', 'cadence']],
+  ['scoring', 'Marketing: Lead scoring', '/marketing/scoring', ['grade', 'points']],
+  ['forms', 'Marketing: Forms', '/marketing/forms', ['embed', 'capture']],
+  ['pages', 'Marketing: Landing pages', '/marketing/pages', ['landing', 'page builder']],
+  ['broadcasts', 'Marketing: WhatsApp and SMS broadcasts', '/marketing/broadcasts', ['whatsapp', 'sms', 'opt-out']],
+  ['ab-tests', 'Marketing: A/B tests', '/marketing/ab-tests', ['split', 'subject line']],
+  ['events', 'Marketing: Events', '/marketing/events', ['webinar', 'registration', 'attendance']],
+  ['attribution', 'Marketing: Attribution report', '/marketing/attribution', ['influence', 'utm', 'campaign']],
+];
+for (const [id, label, path, keywords] of COMMANDS) registerCommand({ id: `marketing.${id}`, label, keywords, group: 'Marketing', scope: 'global', icon: Megaphone, run: go(path) });

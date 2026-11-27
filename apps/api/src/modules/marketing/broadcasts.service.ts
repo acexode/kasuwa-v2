@@ -37,9 +37,12 @@ const CALLING_CODES = ['234', '233', '254', '221', '225', '27', '44', '1'];
 /** The calling code a normalised number belongs to (longest known prefix); `default` otherwise. */
 export const callingCodeOf = (phone: string): string => CALLING_CODES.find((c) => phone.startsWith(c)) ?? 'default';
 
+/** Non-ASCII characters that are still in the GSM-7 alphabet (everything else forces unicode, which halves the room per part). */
+const GSM_EXTRA = new Set(['£', '¥', 'è', 'é', 'ù', 'ì', 'ò', 'Ç', 'Ø', 'ø', 'Å', 'å', 'Δ', 'Φ', 'Γ', 'Λ', 'Ω', 'Π', 'Ψ', 'Σ', 'Θ', 'Ξ', 'Æ', 'æ', 'ß', 'É', '€']);
+
 /** SMS segments: 160 chars (GSM) or 70 (unicode) for one part, 153 / 67 per part when concatenated. */
 export function smsSegments(body: string): number {
-  const unicode = /[^\u0000-\u007F£¥èéùìòÇØøÅåΔΦΓΛΩΠΨΣΘΞÆæßÉ€]/.test(body);
+  const unicode = [...body].some((c) => c.charCodeAt(0) > 127 && !GSM_EXTRA.has(c));
   const [single, multi] = unicode ? [70, 67] : [160, 153];
   return body.length <= single ? 1 : Math.ceil(body.length / multi);
 }
