@@ -6,6 +6,7 @@ import '@/features/layouts/register';
 import { server } from '@/test/msw';
 import { addTab, addWidget, editorStore, moveWidget, removeTab, removeWidget, resizeWidget, snapWidth, startEditing, stopEditing } from './editor-state';
 import { LayoutEditor } from './layout-editor';
+import { describeAssignment } from './layout-assignment';
 import { toInput, type Layout } from './types';
 import { useSaveLayout } from './use-layouts';
 import { getWidget, registerCustomWidget, registerWidget } from './widget-registry';
@@ -27,6 +28,15 @@ const layout = (): Layout => ({
     ] },
     { id: 'b', title: 'Notes', layoutMode: 'vertical', position: 1, widgets: [] },
   ],
+});
+
+beforeEach(() => {
+  server.use(
+    http.post('/api/v1/auth/refresh', () => new HttpResponse(null, { status: 401 })),
+    http.get('/api/v1/roles', () => HttpResponse.json({ data: [{ id: 'r-sales', label: 'Sales' }, { id: 'r-admin', label: 'Admin' }] })),
+    http.get('/api/v1/programmes', () => HttpResponse.json({ data: [{ id: 'p-lagos', name: 'Lagos' }] })),
+    http.get('/api/v1/metadata/objects/o/record-types', () => HttpResponse.json({ data: [{ id: 'rt-ent', apiName: 'enterprise', label: 'Enterprise' }] })),
+  );
 });
 
 const ids = () => editorStore.get().draft!.tabs[0]!.widgets.map((w) => w.id);
@@ -109,20 +119,21 @@ describe('LayoutEditor', () => {
   });
 
   it('shows a placeholder for widget types nobody registered', async () => {
-    startEditing({ ...layout(), tabs: [{ id: 'a', title: 'Home', layoutMode: 'vertical', position: 0, widgets: [{ id: 'x', type: 'CALENDAR', title: 'Cal', config: {}, grid: { x: 0, y: 0, w: 12, h: 4 }, position: 0 }] }] });
+    startEditing({ ...layout(), tabs: [{ id: 'a', title: 'Home', layoutMode: 'vertical', position: 0, widgets: [{ id: 'x', type: 'NOPE' as never, title: 'Cal', config: {}, grid: { x: 0, y: 0, w: 12, h: 4 }, position: 0 }] }] });
     renderS4(<LayoutEditor ctx={ctx} onSave={() => undefined} onCancel={() => undefined} />);
-    expect(screen.getByText('The CALENDAR widget is not available in this workspace.')).toBeInTheDocument();
+    expect(screen.getByText('The NOPE widget is not available in this workspace.')).toBeInTheDocument();
   });
 });
 
 describe('widget registry and saving', () => {
   it('lets other streams register widget types', () => {
     const C = () => null;
-    expect(getWidget('CALENDAR')).toBeUndefined();
-    const off = registerWidget('CALENDAR', C, { label: 'Calendar' });
-    expect(getWidget('CALENDAR')).toBe(C);
+    const type = 'NOPE' as never;
+    expect(getWidget(type)).toBeUndefined();
+    const off = registerWidget(type, C, { label: 'Nope' });
+    expect(getWidget(type)).toBe(C);
     off();
-    expect(getWidget('CALENDAR')).toBeUndefined();
+    expect(getWidget(type)).toBeUndefined();
     registerCustomWidget('mine', C);
     expect(getWidget('CUSTOM', { component: 'mine' })).toBe(C);
   });
@@ -142,5 +153,38 @@ describe('widget registry and saving', () => {
     expect(seen!.body.name).toBe('Company page (custom)');
     act(() => result.current.mutate(layout()));
     await waitFor(() => expect(seen?.method).toBe('PUT'));
+  });
+});
+
+describe('layout assignment', () => {
+  const ctx = { object: 'company', objectMeta: objectMeta as never, recordId: 'r', record: { id: 'r' } };
+  it('assigns the draft to roles, programmes and a record type', async () => {
+    startEditing(layout());
+    renderS4(<LayoutEditor ctx={ctx} onSave={() => undefined} onCancel={() => undefined} />);
+    const group = screen.getByRole('group', { name: 'Who sees this layout' });
+    expect(within(group).getByText('Empty: shown to every role')).toBeInTheDocument();
+
+    await userEvent.click(within(group).getByRole('combobox', { name: 'Roles' }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Sales' }));
+    expect(editorStore.get().draft!.roleIds).toEqual(['r-sales']);
+
+    await userEvent.click(within(group).getByRole('combobox', { name: 'Programmes' }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Lagos' }));
+    expect(editorStore.get().draft!.programmeIds).toEqual(['p-lagos']);
+
+    await userEvent.click(await within(group).findByRole('combobox', { name: 'Record type' }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Enterprise' }));
+    expect(editorStore.get().draft!.recordTypeId).toBe('rt-ent');
+
+    await userEvent.clear(within(group).getByLabelText('Layout name'));
+    await userEvent.type(within(group).getByLabelText('Layout name'), 'Enterprise page');
+    expect(editorStore.get().draft!.name).toBe('Enterprise page');
+    // The assignment travels with the saved body.
+    expect(toInput(editorStore.get().draft!)).toMatchObject({ name: 'Enterprise page', roleIds: ['r-sales'], programmeIds: ['p-lagos'], recordTypeId: 'rt-ent' });
+  });
+
+  it('describes a layout without targeting as for everyone', () => {
+    expect(describeAssignment({ roleIds: [], programmeIds: [], recordTypeId: null })).toBe('everyone');
+    expect(describeAssignment({ roleIds: ['x'], programmeIds: [], recordTypeId: null })).toBe('targeted');
   });
 });

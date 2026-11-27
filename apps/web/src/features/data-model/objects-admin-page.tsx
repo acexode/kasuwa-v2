@@ -9,11 +9,9 @@ import { Banner, Breadcrumb, Button, Card, Field, Input, Skeleton, Tag, toast } 
 import { ApiError, api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
+import type { AdminObject } from './admin-model';
 
-export type AdminObject = {
-  id: string; apiName: string; labelSingular: string; labelPlural: string; isCustom: boolean; isActive: boolean;
-  fields: { id: string; apiName: string; label: string; type: string; isActive: boolean; isCustom: boolean; settings: Record<string, unknown> }[];
-};
+export type { AdminObject } from './admin-model';
 
 export const useAdminObjects = () =>
   useQuery({

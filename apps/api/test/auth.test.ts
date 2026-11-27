@@ -125,8 +125,11 @@ describe('throttling', () => {
       }
       // each request used a different forwarded IP only if trust proxy honours it; both outcomes must never be 5xx
       expect(statuses.every((s) => s === 401 || s === 429)).toBe(true);
-      const same: number[] = [];
-      for (let i = 0; i < 14; i++) same.push((await request(app2.getHttpServer()).post('/api/v1/auth/login').set('X-Forwarded-For', '10.77.7.7').send({ email: 'x@x.dev', password: 'nope-nope' })).status);
+      // Fired concurrently: S1's progressive lockout delay would otherwise space sequential attempts out
+      // long enough for the token bucket (10/min) to refill under a loaded test run.
+      const same = (await Promise.all(Array.from({ length: 14 }, () =>
+        request(app2.getHttpServer()).post('/api/v1/auth/login').set('X-Forwarded-For', '10.77.7.7').send({ email: 'x@x.dev', password: 'nope-nope' }),
+      ))).map((r) => r.status);
       expect(same).toContain(429);
     } finally {
       process.env.AUTH_THROTTLE_DISABLED = 'true';

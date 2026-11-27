@@ -1,0 +1,11 @@
+{
+  "approve": "Approuver", "reject": "Rejeter", "approveTitle": "Approuver la demande", "rejectTitle": "Rejeter la demande", "comment": "Commentaire", "commentRequired": "Un motif est obligatoire pour rejeter.", "done": "Décision enregistrée",
+  "errors": { "load": "Impossible de charger les approbations" },
+  "inbox": { "title": "Mes approbations", "empty": "Rien ne vous attend", "from": "de {name}" },
+  "builder": {
+    "title": "Processus d'approbation", "new": "Nouveau processus", "empty": "Aucun processus d'approbation pour le moment", "name": "Nom", "object": "Objet", "entryCriteria": "Critères d'entrée (filtre JSON)", "entryHint": "Laissez vide pour accepter toutes les fiches.",
+    "invalidJson": "JSON invalide", "step": "Étape {n}", "approverType": "Approbateur", "approverId": "Identifiant d'utilisateur, de rôle ou de file", "addApprover": "Ajouter un approbateur", "mode": "Approbations nécessaires", "any": "N'importe lequel", "all": "Tous",
+    "order": "Ordre", "parallel": "En parallèle", "serial": "Un par un", "escalateAfter": "Escalader après (heures)", "removeStep": "Supprimer l'étape", "addStep": "Ajouter une étape", "save": "Enregistrer le processus", "saved": "Processus enregistré", "stepCount": "{n, plural, one {# étape} other {# étapes}}",
+    "types": { "user": "Utilisateur", "role": "Rôle", "manager": "Responsable de l'auteur de la demande", "queue": "File d'attente" }
+  }
+}

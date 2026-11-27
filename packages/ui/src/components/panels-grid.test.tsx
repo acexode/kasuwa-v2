@@ -69,3 +69,24 @@ describe('DataGrid', () => {
     expect(fn).toHaveBeenCalledWith('name', 160);
   });
 });
+
+describe('DataGrid footer slot', () => {
+  it('renders each column footer under its own column and counts the row', () => {
+    const cols: GridColumn<Row>[] = [
+      { id: 'name', header: 'Name', width: 150, cell: ({ row }) => row.name, footer: 'Total' },
+      { id: 'amount', header: 'Amount', width: 100, align: 'right', cell: ({ row }) => String(row.amount), footer: <b>999</b> },
+      { id: 'id', header: 'Id', width: 100, cell: ({ row }) => row.id },
+    ];
+    render(<DataGrid aria-label="t" columns={cols} rows={rows.slice(0, 3)} getRowId={(r) => r.id} showFooter />);
+    const footer = document.querySelector('[data-slot="footer"]')!;
+    expect(footer).toBeTruthy();
+    expect(footer.querySelector('[data-footer-for="amount"]')).toHaveTextContent('999');
+    expect(footer.querySelectorAll('[role="gridcell"]')).toHaveLength(3);
+    expect(screen.getByRole('grid')).toHaveAttribute('aria-rowcount', '5');
+  });
+
+  it('renders no footer by default', () => {
+    render(<DataGrid aria-label="t" columns={columns} rows={rows.slice(0, 3)} getRowId={(r) => r.id} />);
+    expect(document.querySelector('[data-slot="footer"]')).toBeNull();
+  });
+});

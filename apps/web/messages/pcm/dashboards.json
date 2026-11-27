@@ -1,0 +1,14 @@
+{
+  "navLabel": "Dashboards", "breadcrumb": "Breadcrumb", "title": "Dashboards", "newDashboard": "New dashboard", "name": "Name",
+  "create": "Create am", "duplicate": "Copy am", "delete": "Delete am", "cancel": "Cancel am", "save": "Save am", "reset": "Reset am",
+  "menuFor": "Options for {name}", "deleteTitle": "Delete dashboard \"{name}\"?", "emptyList": "No dashboard dey yet",
+  "emptyListHint": "Create dashboard make you dey see your pipeline and wetin your team dey do.", "loadError": "We no fit load the dashboard",
+  "addWidget": "Add widget", "edit": "Edit am", "done": "Done", "configure": "Set this widget make e show data", "configureWidget": "Set widget",
+  "removeWidget": "Remove widget", "resize": "Change size", "noData": "No data", "funnel": "Funnel", "embed": "Page wey dem embed",
+  "saveFilters": "Save filters", "filtersSaved": "Dashboard filters don save", "type": "Type", "text": "Text", "url": "URL", "object": "Object",
+  "aggregate": "Calculate", "aggregateField": "For which field", "groupBy": "Group by", "granularity": "How to group date", "secondaryGroupBy": "Then by",
+  "sort": "Arrange", "cumulative": "Add dem together", "omitNull": "Hide empty groups", "columns": "Columns", "columnsHint": "Field names wey comma separate", "none": "Nothing",
+  "widget": { "KPI": "Number", "BAR": "Bar chart", "LINE": "Line chart", "PIE": "Pie chart", "FUNNEL": "Funnel", "TABLE": "Table", "RICH_TEXT": "Text", "IFRAME": "Embed" },
+  "granularityOpt": { "day": "Day", "week": "Week", "month": "Month", "quarter": "Quarter", "year": "Year", "dayOfWeek": "Day of the week", "monthOfYear": "Month of the year" },
+  "sortOpt": { "keyAsc": "Label A-Z", "keyDesc": "Label Z-A", "valueAsc": "Value small to big", "valueDesc": "Value big to small", "position": "Option order" }
+}

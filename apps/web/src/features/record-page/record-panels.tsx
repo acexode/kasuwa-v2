@@ -13,7 +13,7 @@ import { notify } from '@/shell/notify';
 import { closeSidePanel } from '@/shell/registry/side-panels';
 import { FieldEditor, isEditable, toDraftText, toStoredValue } from './field-editors';
 import { FieldsWidget } from './field-widgets';
-import { recordLabel } from './record-page';
+import { recordLabel } from './record-label';
 
 const previewWidget: LayoutWidget = { id: 'preview', type: WIDGET_TYPES[0], title: '', config: {}, grid: { x: 0, y: 0, w: 12, h: 6 }, position: 0 };
 
@@ -72,7 +72,7 @@ export function QuickCreatePanel({ object, defaults }: QuickCreateProps) {
   );
 }
 
-const INSTANT_TYPES = new Set(['BOOLEAN', 'SELECT', 'MULTI_SELECT', 'CURRENCY']);
+const INSTANT_TYPES = new Set(['BOOLEAN', 'SELECT', 'MULTI_SELECT', 'CURRENCY', 'RELATION']);
 
 /** Form control for the quick-create panel: typed text goes through the same conversions as inline edits. */
 function QuickField({ field, value, onChange }: { field: FieldMetadata; value: unknown; onChange: (v: unknown) => void }) {

@@ -15,7 +15,7 @@ export default function WidgetConfigPanel({ widgetId }: { widgetId: string }) {
   const [condText, setCondText] = useState<string | null>(null);
   if (!widget) return <Banner tone="info" className="m-4">{t('widgetGone')}</Banner>;
   const meta = getWidgetMeta(widget.type);
-  const keys = [...(meta?.configKeys ?? []), ...(widget.type === 'IFRAME' ? ['url'] : []), ...(widget.type === 'FIELD' ? ['fieldApiName'] : []), ...(widget.type === 'CUSTOM' ? ['component'] : [])];
+  const keys = [...(meta?.configKeys ?? []), ...(widget.type === 'IFRAME' ? ['url'] : []), ...(widget.type === 'FIELD' ? ['fieldApiName'] : []), ...(widget.type === 'CUSTOM' ? ['component', 'installationId', 'componentId'] : [])];
 
   return (
     <div className="flex flex-col gap-4 p-4">

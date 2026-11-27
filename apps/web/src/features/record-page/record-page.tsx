@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { Avatar, Banner, Breadcrumb, Button, getIcon, IconButton, Skeleton, Tabs } from '@kasuwa/ui';
 import { LayoutEditor } from '@/features/layouts/layout-editor';
 import { startEditing, stopEditing } from '@/features/layouts/editor-state';
-import { useResolvedLayout, useSaveLayout } from '@/features/layouts/use-layouts';
+import { useRecordTypes, useResolvedLayout, useSaveLayout } from '@/features/layouts/use-layouts';
 import { editorStore } from '@/features/layouts/editor-state';
 import { WidgetGrid } from '@/features/layouts/widget-grid';
 import { useFavourites } from '@/features/navigation/use-favourites';
@@ -17,18 +17,11 @@ import { notify } from '@/shell/notify';
 import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
 import { useCommandScope } from '@/shell/registry/commands';
 import { useRecordNeighbours } from './record-nav';
-import type { FieldMetadata, ObjectMetadata, RecordRow } from '@/lib/contracts';
+import { recordLabel } from './record-label';
+import { RecordBlueprintBars, RecordHeaderActions } from './record-header-actions';
+import type { FieldMetadata } from '@/lib/contracts';
 
-/** Human label of a record from the object's label identifier field. */
-export function recordLabel(meta: Pick<ObjectMetadata, 'labelIdentifierField'> | null | undefined, rec: RecordRow | undefined, fallback: string): string {
-  const key = meta?.labelIdentifierField;
-  const v = key ? rec?.[key] : undefined;
-  if (v && typeof v === 'object') {
-    const n = v as { firstName?: string; lastName?: string };
-    return [n.firstName, n.lastName].filter(Boolean).join(' ') || fallback;
-  }
-  return typeof v === 'string' && v ? v : fallback;
-}
+export { recordLabel };
 
 export function RecordPage({ object, id }: { object: string; id: string }) {
   const t = useTranslations('recordPage');
@@ -36,7 +29,11 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
   const router = useRouter();
   const meta = useObjectMeta(object);
   const rec = useRecord(object, id);
-  const layout = useResolvedLayout(meta.data?.id);
+  // A record that carries a record type is shown with the layout assigned to that type.
+  const typeName = typeof rec.data?.recordType === 'string' ? rec.data.recordType : null;
+  const types = useRecordTypes(meta.data?.id, !!typeName);
+  const typeId = typeName ? types.data?.find((x) => x.apiName === typeName)?.id : undefined;
+  const layout = useResolvedLayout(meta.data?.id, typeId, !typeName || !types.isPending);
   const save = useSaveLayout();
   const nb = useRecordNeighbours(object, id);
   const fav = useFavourites();
@@ -89,12 +86,14 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
           icon={<Star size={16} className={isFav ? 'fill-current text-warning' : ''} />}
           onClick={() => fav.toggle({ object, recordId: id, label })}
         />
+        <RecordHeaderActions object={object} id={id} label={label} />
         {loaded && !draft && (
           <Button size="sm" variant="secondary" leftIcon={<LayoutPanelLeft size={14} />} onClick={() => startEditing(loaded, tabValue ?? undefined)}>
             {t('layout.customise')}
           </Button>
         )}
       </header>
+      <RecordBlueprintBars object={object} id={id} fields={objectMeta.fields} onChanged={() => void rec.refetch()} />
 
       {draft && loaded ? (
         <LayoutEditor

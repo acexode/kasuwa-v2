@@ -45,6 +45,20 @@
     "configure": "Configure {name}",
     "removeWidget": "Remove {name}",
     "resizeHandle": "Resize {name}",
+    "customNeedsComponent": "Set the installation and component in the widget settings.",
+    "customEditing": "App component {name} runs here.",
+    "assign": {
+      "title": "Who sees this layout",
+      "name": "Layout name",
+      "roles": "Roles",
+      "rolesPlaceholder": "Choose roles",
+      "everyone": "Empty: shown to every role",
+      "programmes": "Programmes",
+      "programmesPlaceholder": "Choose programmes",
+      "allProgrammes": "Empty: shown in every programme",
+      "recordType": "Record type",
+      "allTypes": "All record types"
+    },
     "widgetGone": "This widget no longer exists in the layout.",
     "widgetTitle": "Title",
     "conditionalDisplay": "Show only when",
@@ -56,7 +70,17 @@
     "configKeys": {
       "url": "Address (https)",
       "fieldApiName": "Field",
-      "component": "Component name"
+      "component": "Component name",
+      "object": "Object",
+      "relationField": "Relation field",
+      "columns": "Columns (comma separated)",
+      "groupBy": "Group by field",
+      "op": "Calculation",
+      "field": "Of field",
+      "kind": "Chart type (BAR, LINE, PIE, FUNNEL, KPI)",
+      "workflowId": "Workflow id (optional)",
+      "installationId": "App installation id",
+      "componentId": "Component id"
     },
     "widgetTypes": {
       "FIELDS": "Fields",
@@ -74,6 +98,16 @@
       "WORKFLOW_RUNS": "Workflow runs",
       "CUSTOM": "Custom"
     }
+  },
+  "relation": { "search": "Search {object}…", "none": "No records found", "clear": "Clear" },
+  "related": {
+    "configure": "Set the object and the relation field in the widget settings.",
+    "editing": "Related {object} appear here.",
+    "unknownObject": "There is no object called \"{object}\".",
+    "count": "{count, plural, one {# record} other {# records}}",
+    "new": "New",
+    "table": "Related {object}",
+    "empty": "Nothing linked yet."
   },
   "editor": {
     "placeholder": "Write something, or type / for commands",

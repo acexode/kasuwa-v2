@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { api, getAccessToken, getTenant } from '@/lib/api';
 import type { Filter, ItemResponse, ListResponse, RecordRow } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
+import { aggregateRecords } from './aggregate-data';
 import type { SortSpec, ViewDto } from './model';
 
 export const PAGE_SIZE = 100;
@@ -85,12 +86,27 @@ export function useBulk(object: string) {
 export type ChartPoint = { key: string; label: string; value: number | null; series?: Record<string, number | null> };
 export type ChartResult = { points: ChartPoint[]; seriesKeys: string[]; meta: { object: string; valueType: 'NUMBER' | 'CURRENCY' | 'PERCENT'; totalRows: number; truncated: boolean } };
 
-/** Server-computed aggregate (all ops, incl. countEmpty/percentEmpty...) for column footers and kanban column totals. */
+/** Server-computed aggregate (all ops, incl. countEmpty/percentEmpty...) for column footers. */
 export function useAggregate(object: string, filter: Filter | undefined, op: string | null | undefined, field: string) {
   return useQuery({
     queryKey: qk(getTenant(), 'records', object, 'agg', op, field, filter),
     enabled: !!op,
-    queryFn: async () => (await api.post<ItemResponse<ChartResult>>('/charts/data', { object, filter, aggregate: { op, field } })).data.points[0]?.value ?? null,
+    queryFn: async () => (await aggregateRecords(object, { filter, aggregates: [{ op: op!, field }] }))[0]?.values[0] ?? null,
+  });
+}
+
+export type ColumnTotals = Map<string | null, { count: number; total: number | null }>;
+
+/** Per-column record count and aggregate, computed on the server over ALL matching records (not just the loaded page). */
+export function useColumnAggregates(object: string, filter: Filter | undefined, groupField: string | undefined, agg: { op: string; field?: string } | undefined) {
+  return useQuery({
+    queryKey: qk(getTenant(), 'records', object, 'agg-columns', groupField, agg, filter),
+    enabled: !!groupField,
+    queryFn: async (): Promise<ColumnTotals> => {
+      const aggregates = [{ op: 'count' }, ...(agg?.field ? [{ op: agg.op, field: agg.field }] : [])];
+      const rows = await aggregateRecords(object, { filter, groupBy: { field: groupField! }, aggregates });
+      return new Map(rows.map((r) => [r.key, { count: r.values[0] ?? 0, total: r.values[1] ?? null }]));
+    },
   });
 }
 

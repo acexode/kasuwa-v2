@@ -4,13 +4,25 @@ import type { ItemResponse } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
 import { toInput, type Layout } from './types';
 
-/** The record page layout the current viewer should see for an object. */
-export function useResolvedLayout(objectId: string | undefined, record?: unknown) {
+export type RecordType = { id: string; apiName: string; label: string; isDefault?: boolean; isActive?: boolean };
+
+/** Record types of an object (empty for objects without any). */
+export function useRecordTypes(objectId: string | undefined, enabled = true) {
   return useQuery({
-    queryKey: qk(getTenant(), 'layouts', 'resolve', objectId, record === undefined ? 'static' : 'rec'),
-    enabled: !!objectId,
+    queryKey: qk(getTenant(), 'metadata', 'record-types', objectId),
+    enabled: !!objectId && enabled,
+    queryFn: async () => (await api.get<ItemResponse<RecordType[]>>(`/metadata/objects/${objectId}/record-types`)).data,
+    staleTime: 60_000,
+  });
+}
+
+/** The record page layout the current viewer should see for an object (and the record's type, when it has one). */
+export function useResolvedLayout(objectId: string | undefined, recordTypeId?: string | null, enabled = true) {
+  return useQuery({
+    queryKey: qk(getTenant(), 'layouts', 'resolve', objectId, recordTypeId ?? 'any'),
+    enabled: !!objectId && enabled,
     queryFn: async () => {
-      const res = await api.get<ItemResponse<Layout | null>>('/layouts/resolve', { query: { objectId, type: 'RECORD_PAGE' } });
+      const res = await api.get<ItemResponse<Layout | null>>('/layouts/resolve', { query: { objectId, type: 'RECORD_PAGE', recordTypeId: recordTypeId ?? undefined } });
       return res.data;
     },
     staleTime: 60_000,
