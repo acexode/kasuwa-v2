@@ -48,7 +48,7 @@ function mockApi() {
     http.get('/api/v1/records/person/p-1', () => HttpResponse.json({ data: person })),
     http.get('/api/v1/records/company/c-1', () => HttpResponse.json({ data: { id: 'c-1', name: 'Initech' } })),
     http.get('/api/v1/programmes', () => HttpResponse.json({ data: [{ id: 'prog-1', name: 'Lagos Sales' }] })),
-    http.get('/api/v1/members', () => HttpResponse.json({ data: [{ id: 'm-1', name: 'Bo Eze', email: 'bo@x.co' }] })),
+    http.get('/api/v1/members/directory', () => HttpResponse.json({ data: [{ id: 'm-1', name: 'Bo Eze', email: 'bo@x.co' }] })),
     http.post('/api/v1/records/company/query', () => page([{ id: 'c-1', name: 'Initech' }])),
     http.post('/api/v1/records/person/query', () => page([{ id: 'p-1', name: { firstName: 'Ada', lastName: 'Obi' }, companyId: 'c-1' }])),
     http.patch('/api/v1/records/:object/:id', async ({ request, params }) => {

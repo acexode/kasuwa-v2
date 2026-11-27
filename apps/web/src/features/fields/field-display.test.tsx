@@ -119,7 +119,7 @@ describe('reference titles', () => {
         companyQueries.push(body);
         return page(body.filter.id.in.map((id) => ({ id, name: id === 'c-1' ? 'Initech' : 'Globex' })));
       }),
-      http.get('/api/v1/members', ({ request }) => {
+      http.get('/api/v1/members/directory', ({ request }) => {
         memberCalls.push(new URL(request.url).searchParams.get('ids') ?? '');
         return HttpResponse.json({ data: [{ id: 'm-1', name: 'Ada Obi', email: 'ada@x.co' }] });
       }),

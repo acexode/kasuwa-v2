@@ -58,7 +58,7 @@ describe('TableView cells', () => {
       http.post('/api/v1/auth/refresh', () => new HttpResponse(null, { status: 401 })),
       http.get('/api/v1/metadata/objects', () => HttpResponse.json({ data: [{ id: 'o-c', apiName: 'company', labelSingular: 'Company', labelPlural: 'Companies', labelIdentifierField: 'name', isActive: true, isSystem: true, isCustom: false, fields: [] }] })),
       http.post('/api/v1/records/company/query', () => { companyCalls += 1; return HttpResponse.json({ data: [{ id: 'c-1', name: 'Initech' }], pageInfo: { endCursor: null, hasNextPage: false } }); }),
-      http.get('/api/v1/members', () => { memberCalls += 1; return HttpResponse.json({ data: [{ id: 'm-1', name: 'Ngozi Eze', email: 'n@x.co' }] }); }),
+      http.get('/api/v1/members/directory', () => { memberCalls += 1; return HttpResponse.json({ data: [{ id: 'm-1', name: 'Ngozi Eze', email: 'n@x.co' }] }); }),
     );
     setup();
     expect(await screen.findAllByText('Initech')).toHaveLength(2);

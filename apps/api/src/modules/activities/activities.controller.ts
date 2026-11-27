@@ -108,9 +108,12 @@ export class CommentsController {
 export class MembersController {
   constructor(private readonly mentions: MentionsService) {}
 
-  /** Mentionable / assignable members. */
-  @Get()
-  async list(@Query('q') q?: string, @Query('limit') limit?: string, @Query('ids') ids?: string) {
-    return { data: await this.mentions.listMembers(getRequestContext(), q ?? '', limit ? Number(limit) : 20, ids ? ids.split(',').filter(Boolean) : undefined) };
+  /**
+   * Mentionable / assignable members. Note `GET /members` itself is served by the admin members list in the security
+   * module (flag-gated), so the name-resolving lookup used by pickers and chips lives at `/members/directory`.
+   */
+  @Get('directory')
+  async directory(@Query('q') q?: string, @Query('limit') limit?: string, @Query('ids') ids?: string) {
+    return { data: await this.mentions.listMembers(getRequestContext(), q ?? '', limit ? Number(limit) : 20, ids !== undefined ? ids.split(',').filter(Boolean) : undefined) };
   }
 }

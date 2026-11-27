@@ -103,7 +103,7 @@ describe('relation picker', () => {
     const queries: string[] = [];
     server.use(
       noRefresh,
-      http.get('/api/v1/members', ({ request }) => {
+      http.get('/api/v1/members/directory', ({ request }) => {
         const url = new URL(request.url);
         queries.push(url.searchParams.get('q') ?? '');
         return HttpResponse.json({ data: [{ id: 'm-1', name: 'Ada Obi', email: 'ada@x.co' }, { id: 'm-2', name: 'Bo Eze', email: 'bo@x.co' }] });

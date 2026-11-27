@@ -71,7 +71,7 @@ async function fetchRecords(qc: QueryClient, object: string, ids: string[]): Pro
 async function fetchMembers(ids: string[]): Promise<Map<string, Title>> {
   const out = new Map<string, Title>();
   for (let i = 0; i < ids.length; i += 100) {
-    const res = await api.get<ItemResponse<{ id: string; name: string; email: string }[]>>('/members', { query: { ids: ids.slice(i, i + 100).join(',') } });
+    const res = await api.get<ItemResponse<{ id: string; name: string; email: string }[]>>('/members/directory', { query: { ids: ids.slice(i, i + 100).join(',') } });
     for (const m of res.data) out.set(m.id, { id: m.id, label: m.name || m.email });
   }
   return out;

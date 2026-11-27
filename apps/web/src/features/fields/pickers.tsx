@@ -41,7 +41,7 @@ function useHits(target: RefTarget, q: string) {
     staleTime: 15_000,
     queryFn: async (): Promise<Hit[]> => {
       if (target.kind === 'member') {
-        const r = await api.get<ItemResponse<{ id: string; name: string; email: string }[]>>('/members', { query: { q, limit: 20 } });
+        const r = await api.get<ItemResponse<{ id: string; name: string; email: string }[]>>('/members/directory', { query: { q, limit: 20 } });
         return r.data.map((m) => ({ id: m.id, label: m.name || m.email }));
       }
       if (target.kind === 'programme') {
