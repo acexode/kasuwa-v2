@@ -86,6 +86,14 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'add option on victim field', method: 'post', path: (fx) => `/metadata/fields/${fx.victim.fieldId}/options`, body: () => ({ value: 'X', label: 'X' }), skip: ['otherProgramme'] },
   { name: 'graphql list companies', method: 'post', path: () => '/graphql', body: () => ({ query: '{ companies { edges { node { id name } } } }' }), list: true },
   { name: 'tenant openapi', method: 'get', path: () => '/openapi/tenant.json', list: true, skip: ['otherProgramme'] },
+  // ---- S2: views, dashboards, reports, import/export (tenant-wide config; ids are random so lists must not leak)
+  { name: 'list company views', method: 'get', path: () => '/views?object=company', list: true, skip: ['otherProgramme'] },
+  { name: 'list dashboards', method: 'get', path: () => '/dashboards', list: true, skip: ['otherProgramme'] },
+  { name: 'list reports', method: 'get', path: () => '/reports', list: true, skip: ['otherProgramme'] },
+  { name: 'list report schedules', method: 'get', path: () => '/report-schedules', list: true, skip: ['otherProgramme'] },
+  { name: 'chart data on victim company', method: 'post', path: () => '/charts/data', body: () => ({ object: 'company', aggregate: { op: 'count' }, groupBy: { field: 'name' } }), list: true },
+  { name: 'bulk delete by filter on victim data', method: 'post', path: () => '/bulk/company/delete', body: () => ({ filter: { name: { contains: 'Victim' } } }), list: true },
+  { name: 'single-record export of victim company', method: 'get', path: (fx) => `/records-export/company/${fx.victim.companyId}?format=csv` },
   // ---- tenancy
   { name: 'list programmes', method: 'get', path: () => '/programmes', list: true, skip: [] },
   // ---- S7: AI, usage, audit, MCP (collections are tenant-scoped; the attacker must never see another tenant's rows)

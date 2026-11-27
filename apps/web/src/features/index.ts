@@ -14,3 +14,4 @@ import './layouts/register';
 import './navigation/register';
 import './record-page/register';
 import './settings/register';
+import './views/register';

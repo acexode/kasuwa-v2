@@ -8,6 +8,9 @@ import { AppsModule } from './apps';
 import { S4Module } from './common/s4.module';
 import { DataModelModule } from './metadata-advanced/data-model.module';
 import { SecurityModule } from './security/security.module';
+import { DashboardsModule } from './dashboards/dashboards.module';
+import { ImportExportModule } from './import-export/import-export.module';
+import { ViewsModule } from './views/views.module';
 
 /**
  * Feature modules. Each stream adds its module here (one line each) and keeps its code in `modules/<name>/`.
@@ -24,3 +27,5 @@ export const FEATURE_MODULES: Type<unknown>[] = [AppsModule];
 export const FEATURE_MODULES: Type<unknown>[] = [S4Module];
 export const FEATURE_MODULES: Type<unknown>[] = [DataModelModule];
 export const FEATURE_MODULES: Type<unknown>[] = [SecurityModule];
+  // S2: views, dashboards, import/export
+  ViewsModule, DashboardsModule, ImportExportModule,

@@ -1,0 +1,9 @@
+{
+  "navLabel": "Reports", "breadcrumb": "Breadcrumb", "title": "Reports", "newReport": "New report", "emptyList": "No reports yet",
+  "emptyListHint": "Build tabular, summary or matrix reports and schedule them by email.", "loadError": "Could not load the report",
+  "name": "Name", "typeLabel": "Report type", "object": "Object", "choose": "Choose…", "none": "None", "columns": "Columns", "columnsHint": "Field names, comma separated",
+  "rowGroup": "Group rows by ({n})", "columnGroup": "Group columns by", "granularity": "Date grouping", "aggregate": "Calculate", "aggregateField": "Of field",
+  "run": "Run report", "save": "Save", "saved": "Report saved", "exportAs": "Export {format}", "results": "Results", "rowsScanned": "{count} records scanned",
+  "truncated": "Results are based on the first records only", "truncatedHint": "Narrow the filter to include everything.", "group": "Group", "count": "Count", "total": "Total",
+  "type": { "TABULAR": "Tabular", "SUMMARY": "Summary", "MATRIX": "Matrix" }
+}
