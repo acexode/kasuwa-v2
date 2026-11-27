@@ -56,6 +56,9 @@ create table workflow_run (
   record_id uuid,
   -- Next time a WAITING run must be woken (delay or event timeout).
   wake_at timestamptz,
+  -- Event a WAITING run is waiting for (wait_for_event) and its match filter.
+  wait_event text,
+  wait_match jsonb,
   heartbeat_at timestamptz,
   started_at timestamptz,
   finished_at timestamptz,
@@ -64,6 +67,7 @@ create table workflow_run (
 );
 create index workflow_run_list_idx on workflow_run (tenant_id, workflow_id, created_at desc);
 create index workflow_run_wake_idx on workflow_run (wake_at) where status = 'WAITING';
+create index workflow_run_event_idx on workflow_run (tenant_id, wait_event) where status = 'WAITING' and wait_event is not null;
 create index workflow_run_stale_idx on workflow_run (heartbeat_at) where status = 'RUNNING';
 select kasuwa_enable_tenant_rls('workflow_run');
 
@@ -94,6 +98,8 @@ create table approval_request (
   run_step_id text,
   -- Transition this approval satisfies, when used for stage gating.
   transition_id uuid,
+  -- Set when an approved request was spent on a stage change.
+  consumed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

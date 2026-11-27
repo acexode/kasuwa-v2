@@ -25,7 +25,7 @@ export function missingRequirements(t: TransitionDef, f: GatingFacts): MissingRe
     if (isEmpty(v)) out.push({ kind: 'field', field });
   }
   if (r.requiredAttachments > f.attachmentCount) out.push({ kind: 'attachments', needed: r.requiredAttachments, have: f.attachmentCount });
-  for (const item of r.checklist) if (!f.checklistDone.has(item.id)) out.push({ kind: 'checklist', itemId: item.id, label: item.label });
+  for (const item of r.checklist) if (!f.checklistDone.has(item.id) && !f.checklistDone.has(`${t.id}:${item.id}`)) out.push({ kind: 'checklist', itemId: item.id, label: item.label });
   if (r.approvalProcessId && !f.approvedProcessIds.has(r.approvalProcessId)) out.push({ kind: 'approval', approvalProcessId: r.approvalProcessId });
   if (r.condition && !evaluateFilter(r.condition, f.record, f.now)) out.push({ kind: 'condition' });
   return out;
@@ -67,4 +67,31 @@ export function checkGatedWrite(defs: TransitionDef[], object: string, before: R
     if (missing.length) violations.push({ field, message: `Requirements not met for ${from} -> ${to}`, missing });
   }
   return violations;
+}
+
+/** Transitions a write actually performs (one per gated field whose value changes). */
+export function appliedTransitions(defs: TransitionDef[], object: string, before: Record<string, unknown> | null, patch: Record<string, unknown>): TransitionDef[] {
+  if (!before) return [];
+  const out: TransitionDef[] = [];
+  for (const field of new Set(defs.filter((d) => d.object === object).map((d) => d.field))) {
+    if (!(field in patch)) continue;
+    const from = (before[field] as string | null | undefined) ?? null;
+    const to = (patch[field] as string | null | undefined) ?? null;
+    if (from === to) continue;
+    const t = defs.find((d) => d.object === object && d.field === field && d.toOption === to && (d.fromOption === null || d.fromOption === from));
+    if (t) out.push(t);
+  }
+  return out;
+}
+
+/** Human-readable text for one missing requirement (used in 422 messages). */
+export function describeMissing(m: MissingRequirement): string {
+  switch (m.kind) {
+    case 'field': return `field "${m.field}" is required`;
+    case 'attachments': return `${m.needed} attachment(s) required (${m.have} attached)`;
+    case 'checklist': return `checklist item "${m.label}" is not done`;
+    case 'approval': return 'an approved request is required';
+    case 'condition': return 'the record does not meet the stage condition';
+    case 'duration': return `max ${m.maxHours}h in stage exceeded`;
+  }
 }

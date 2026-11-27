@@ -1,57 +1,42 @@
+import { UnprocessableEntityException } from '@nestjs/common';
+import type { RecordWriteHook, RecordWriteHookInput } from '../../../core/records/write-hooks';
 import type { TransitionDef } from '../shared';
-import { checkGatedWrite, type GateViolation, type GatingFacts } from './blueprint';
+import { appliedTransitions, checkGatedWrite, describeMissing, type GatingFacts } from './blueprint';
 
-/**
- * Proposed minimal pre-write hook contract for the records write path (S0 to adopt; S3 validation
- * rules register on the same registry). Hooks run inside the write transaction, before the UPDATE.
- */
-export type PreWriteInput = {
-  object: string;
-  op: 'create' | 'update' | 'delete';
-  id?: string;
-  before: Record<string, unknown> | null;
-  patch: Record<string, unknown>;
-  actor: { type: string; id: string };
-};
-
-export class UnprocessableError extends Error {
-  readonly status = 422;
-  constructor(readonly violations: GateViolation[]) {
-    super(violations.map((v) => `${v.field}: ${v.message}`).join('; '));
-  }
-}
-
-export type PreWriteHook = { name: string; order?: number; run(input: PreWriteInput): Promise<void> };
-
-export class PreWriteHookRegistry {
-  private readonly hooks: PreWriteHook[] = [];
-  register(h: PreWriteHook): void {
-    this.hooks.push(h);
-    this.hooks.sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
-  }
-  async run(input: PreWriteInput): Promise<void> {
-    for (const h of this.hooks) await h.run(input);
-  }
-}
+/** The write's transaction and context, so the port reads through the same transaction. */
+export type HookEnv = Pick<RecordWriteHookInput, 'tx' | 'ctx'>;
 
 export type BlueprintDataPort = {
-  transitions(object: string): Promise<TransitionDef[]>;
-  facts(object: string, id: string | undefined, merged: Record<string, unknown>): Promise<Omit<GatingFacts, 'record' | 'now'>>;
+  transitions(env: HookEnv, object: string): Promise<TransitionDef[]>;
+  facts(env: HookEnv, object: string, id: string | undefined, merged: Record<string, unknown>): Promise<Omit<GatingFacts, 'record' | 'now'>>;
+  /** Called inside the write transaction after a gated move passed: spend approvals and checklist ticks. */
+  onApplied?(env: HookEnv, object: string, id: string | undefined, applied: TransitionDef[]): Promise<void>;
 };
 
-/** Gating hook. Workflow/system actors do not bypass it: a gated move needs the same requirements. */
-export function createBlueprintHook(port: BlueprintDataPort, now: () => Date = () => new Date()): PreWriteHook {
+/**
+ * Stage-gating write hook (registered on core's RecordWriteHookRegistry). Workflow and system actors do not
+ * bypass it: a gated move needs the same requirements. Creating a record with an initial stage is allowed.
+ */
+export function createBlueprintHook(port: BlueprintDataPort, now: () => Date = () => new Date()): RecordWriteHook {
   return {
-    name: 'blueprint-gating',
+    id: 'blueprint-gating',
+    objects: '*',
+    ops: ['update'],
     order: 50,
     async run(input) {
-      if (input.op !== 'update') return;
-      const defs = await port.transitions(input.object);
+      const defs = await port.transitions(input, input.object);
       if (!defs.length) return;
       const merged = { ...(input.before ?? {}), ...input.patch };
-      const base = await port.facts(input.object, input.id, merged);
+      const base = await port.facts(input, input.object, input.id, merged);
       const violations = checkGatedWrite(defs, input.object, input.before, input.patch, (record) => ({ ...base, record, now: now() }));
-      if (violations.length) throw new UnprocessableError(violations);
+      if (violations.length) {
+        throw new UnprocessableEntityException({
+          message: violations.map((v) => v.message).join('; '),
+          errors: violations.map((v) => ({ field: v.field, message: v.missing?.length ? `${v.message}: ${v.missing.map(describeMissing).join(', ')}` : v.message })),
+        });
+      }
+      const applied = appliedTransitions(defs, input.object, input.before, input.patch);
+      if (applied.length) await port.onApplied?.(input, input.object, input.id, applied);
     },
   };
 }

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { transitionDefSchema, type TransitionDef } from '../shared';
 import { checkGatedWrite, listTransitions, type GatingFacts } from './blueprint';
-import { createBlueprintHook, PreWriteHookRegistry, UnprocessableError } from './pre-write-hooks';
+import { UnprocessableEntityException } from '@nestjs/common';
+import { createBlueprintHook } from './pre-write-hooks';
 
 const T = (o: { id: string; toOption: string; fromOption: string | null; requirements?: object }): TransitionDef =>
   transitionDefSchema.parse({ object: 'opportunity', field: 'stage', requirements: {}, ...o });
@@ -58,26 +59,27 @@ describe('checkGatedWrite', () => {
   });
 });
 
-describe('pre-write hook', () => {
+describe('blueprint write hook', () => {
+  const applied: string[] = [];
   const port = {
     transitions: async () => defs,
     facts: async () => ({ attachmentCount: 1, checklistDone: new Set(['c1']), approvedProcessIds: new Set<string>() }),
+    onApplied: async (_e: unknown, _o: string, _i: string | undefined, a: { id: string }[]) => { applied.push(...a.map((x) => x.id)); },
   };
-  it('throws a 422 with violations for gated writes only on update', async () => {
-    const reg = new PreWriteHookRegistry();
-    reg.register(createBlueprintHook(port, () => new Date('2026-03-02T00:00:00Z')));
-    const err = await reg.run({ object: 'opportunity', op: 'update', id: '1', before: { stage: 'new' }, patch: { stage: 'proposal' }, actor: { type: 'user', id: 'u' } }).catch((e) => e);
-    expect(err).toBeInstanceOf(UnprocessableError);
-    expect(err.status).toBe(422);
-    await reg.run({ object: 'opportunity', op: 'update', id: '1', before: { stage: 'qualified' }, patch: { stage: 'proposal' }, actor: { type: 'workflow', id: 'w' } });
-    await reg.run({ object: 'opportunity', op: 'create', before: null, patch: { stage: 'won' }, actor: { type: 'user', id: 'u' } });
+  const hook = createBlueprintHook(port, () => new Date('2026-03-02T00:00:00Z'));
+  const input = (op: 'create' | 'update', before: Record<string, unknown> | null, patch: Record<string, unknown>) => ({ ctx: {} as never, tx: {} as never, object: 'opportunity', op, id: '1', before, patch });
+
+  it('rejects a skipped or unmet transition with 422 and a readable message', async () => {
+    const skip = await Promise.resolve(hook.run(input('update', { stage: 'new' }, { stage: 'won' }))).catch((e) => e);
+    expect(skip).toBeInstanceOf(UnprocessableEntityException);
+    expect(skip.getStatus()).toBe(422);
+    const unmet = await Promise.resolve(hook.run(input('update', { stage: 'new' }, { stage: 'qualified' }))).catch((e) => e);
+    expect(JSON.stringify(unmet.getResponse())).toMatch(/field \\"amount\\" is required/);
   });
-  it('hooks run in order', async () => {
-    const reg = new PreWriteHookRegistry();
-    const seen: string[] = [];
-    reg.register({ name: 'b', order: 20, run: async () => { seen.push('b'); } });
-    reg.register({ name: 'a', order: 10, run: async () => { seen.push('a'); } });
-    await reg.run({ object: 'x', op: 'update', before: {}, patch: {}, actor: { type: 'system', id: 's' } });
-    expect(seen).toEqual(['a', 'b']);
+  it('allows satisfied transitions, reports them as applied, and ignores creates', async () => {
+    await hook.run(input('update', { stage: 'qualified' }, { stage: 'proposal' }));
+    expect(applied).toEqual(['t2']);
+    await hook.run(input('create', null, { stage: 'won' }));
+    expect(hook.ops).toEqual(['update']);
   });
 });

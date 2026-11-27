@@ -12,7 +12,7 @@ const recordTrigger = (type: 'created' | 'updated' | 'deleted' | 'upserted'): Tr
       const changed = (event.payload.changedFields as string[] | undefined) ?? [];
       if (!settings.fields.some((f) => changed.includes(f as string))) return false;
     }
-    const rec = evType === 'deleted' ? event.payload.before : (event.payload.after ?? event.payload.record);
+    const rec = evType === 'deleted' ? (event.payload.before ?? event.payload.record) : (event.payload.after ?? event.payload.record);
     return evaluateFilter(settings.filter as Filter | undefined, rec, now);
   },
   buildPayload: (e) => ({ type: e.type, object: e.object, recordId: e.recordId, record: e.payload.after ?? e.payload.record ?? e.payload.before, before: e.payload.before, changedFields: e.payload.changedFields ?? [] }),

@@ -54,6 +54,13 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'create field on victim object', method: 'post', path: (fx) => `/metadata/objects/${fx.victim.objectId}/fields`, body: () => ({ apiName: 'evil', label: 'Evil', type: 'TEXT' }), skip: ['otherProgramme'] },
   { name: 'PATCH field metadata', method: 'patch', path: (fx) => `/metadata/fields/${fx.victim.fieldId}`, body: () => ({ label: 'Hijack' }), skip: ['otherProgramme'] },
   { name: 'DELETE field metadata', method: 'delete', path: (fx) => `/metadata/fields/${fx.victim.fieldId}`, skip: ['otherProgramme'] },
+  // ---- S5: workflows, approvals, blueprint, webhooks, logic functions (permission-gated; nothing here may leak across tenants)
+  { name: 'list workflows', method: 'get', path: () => '/workflows', list: true },
+  { name: 'list webhooks', method: 'get', path: () => '/webhooks', list: true },
+  { name: 'list logic functions', method: 'get', path: () => '/logic-functions', list: true },
+  { name: 'list approval processes', method: 'get', path: () => '/approval-processes', list: true },
+  { name: 'my approvals inbox', method: 'get', path: () => '/approvals/inbox', list: true },
+  { name: 'transitions of victim opportunity', method: 'get', path: (fx) => `/records/opportunity/${fx.victim.opportunityId}/transitions?field=stage`, list: true },
   // ---- tenancy
   { name: 'list programmes', method: 'get', path: () => '/programmes', list: true, skip: [] },
 ];
