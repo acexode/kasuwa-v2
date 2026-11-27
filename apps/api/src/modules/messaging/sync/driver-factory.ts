@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import type { RequestContext } from '../../../core/request-context/request-context';
 import { AccountsService, type AccountRow } from '../../connected-accounts/accounts.service';
 import type { MailDriver } from './driver';
@@ -7,7 +7,7 @@ import { GraphDriver } from './graph.driver';
 import type { FetchFn } from './http';
 import { ImapDriver } from './imap.driver';
 import { InboundDriver } from './inbound.driver';
-import type { Mailer } from '../mailer/mailer';
+import { MAILER, type Mailer } from '../mailer/mailer';
 
 /** Builds the provider driver for a stored account. Tests replace this to inject fixtures. */
 @Injectable()
@@ -16,7 +16,9 @@ export class DriverFactory {
   /** Used by shared inboxes, which have no mailbox of their own, to send replies. */
   mailer?: Mailer;
 
-  constructor(private readonly accounts: AccountsService) {}
+  constructor(private readonly accounts: AccountsService, @Optional() @Inject(MAILER) mailer?: Mailer) {
+    this.mailer = mailer;
+  }
 
   mail(ctx: RequestContext, account: AccountRow): MailDriver {
     const token = () => this.accounts.accessToken(ctx, account);

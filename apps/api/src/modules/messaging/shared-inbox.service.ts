@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+import { INBOUND_DOMAIN } from '../mail-common/tokens';
 import { sql } from 'drizzle-orm';
 import { SMTPServer } from 'smtp-server';
 import MailComposer from 'nodemailer/lib/mail-composer';
@@ -36,7 +37,7 @@ export class SharedInboxService {
   constructor(
     private readonly db: DbService,
     private readonly importer: ImportService,
-    private readonly inboundDomain = process.env.INBOUND_DOMAIN ?? 'inbound.kasuwa.local',
+    @Optional() @Inject(INBOUND_DOMAIN) private readonly inboundDomain: string = process.env.INBOUND_DOMAIN ?? 'inbound.kasuwa.local',
   ) {}
 
   /** Creates a tenant-scoped shared inbox: team address in, per-channel inbound address out. */

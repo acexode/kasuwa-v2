@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+import { PUBLIC_BASE_URL } from '../mail-common/tokens';
 import { sql } from 'drizzle-orm';
 import { DbService, row, rows, type Tx } from '../../core/db/db.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
@@ -35,7 +36,7 @@ export class CampaignsService {
     @Inject(MAILER) private readonly mailer: Mailer,
     private readonly tracking: TrackingService,
     @Inject(CAMPAIGN_SECRET) private readonly secret: string,
-    private readonly publicBaseUrl = process.env.PUBLIC_BASE_URL ?? 'http://localhost:4100',
+    @Optional() @Inject(PUBLIC_BASE_URL) private readonly publicBaseUrl: string = process.env.PUBLIC_BASE_URL ?? 'http://localhost:4100',
   ) {}
 
   // Lists ------------------------------------------------------------------

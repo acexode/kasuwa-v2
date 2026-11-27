@@ -1,0 +1,121 @@
+import { Body, Controller, Delete, Get, Param, Patch, Post, UseFilters } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { z } from 'zod';
+import { Ctx, TenantRoute } from '../../core/auth/guards';
+import { notFound, parse } from '../../core/http/problem';
+import type { RequestContext } from '../../core/request-context/request-context';
+import { MailErrorFilter } from '../mail-common/error-filter';
+import { CampaignsService } from './campaigns.service';
+
+const campaign = z.object({
+  name: z.string().min(1), subject: z.string().min(1), bodyHtml: z.string().min(1), fromEmail: z.string().email(), fromName: z.string().optional(), replyTo: z.string().email().optional(),
+  listId: z.string().uuid().optional(), topicId: z.string().uuid().optional(), throttlePerMinute: z.number().int().min(1).max(100000).optional(),
+});
+
+@ApiTags('campaigns')
+@Controller('campaigns')
+@UseFilters(MailErrorFilter)
+export class CampaignsController {
+  constructor(private readonly svc: CampaignsService) {}
+
+  @Get()
+  @TenantRoute()
+  async list(@Ctx() ctx: RequestContext) {
+    return { data: await this.svc.list(ctx) };
+  }
+
+  @Post()
+  @TenantRoute()
+  async create(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    return { data: await this.svc.create(ctx, parse(campaign, body)) };
+  }
+
+  @Get('lists')
+  @TenantRoute()
+  async lists(@Ctx() ctx: RequestContext) {
+    return { data: await this.svc.listLists(ctx) };
+  }
+
+  @Post('lists')
+  @TenantRoute()
+  async createList(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    return { data: await this.svc.createList(ctx, parse(z.object({ name: z.string().min(1) }), body).name) };
+  }
+
+  @Post('lists/:id/members')
+  @TenantRoute()
+  async addMembers(@Ctx() ctx: RequestContext, @Param('id') id: string, @Body() body: unknown) {
+    const b = parse(z.object({ members: z.array(z.object({ email: z.string(), mergeData: z.record(z.string(), z.unknown()).optional(), personId: z.string().uuid().optional() })).optional(), personIds: z.array(z.string().uuid()).optional() }), body);
+    const a = b.members ? await this.svc.addMembers(ctx, id, b.members) : { added: 0, invalid: [] as string[] };
+    const p = b.personIds ? await this.svc.addPeople(ctx, id, b.personIds) : { added: 0, skippedNoEmail: 0 };
+    return { data: { added: a.added + p.added, invalid: a.invalid, skippedNoEmail: p.skippedNoEmail } };
+  }
+
+  @Get('topics')
+  @TenantRoute()
+  async topics(@Ctx() ctx: RequestContext) {
+    return { data: await this.svc.listTopics(ctx) };
+  }
+
+  @Post('topics')
+  @TenantRoute()
+  async createTopic(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    const b = parse(z.object({ name: z.string().min(1), description: z.string().optional() }), body);
+    return { data: await this.svc.createTopic(ctx, b.name, b.description) };
+  }
+
+  @Delete('topics/:id')
+  @TenantRoute()
+  async deleteTopic(@Ctx() ctx: RequestContext, @Param('id') id: string) {
+    await this.svc.deleteTopic(ctx, id);
+    return { data: { id } };
+  }
+
+  @Get('suppressions')
+  @TenantRoute()
+  async suppressions(@Ctx() ctx: RequestContext) {
+    return { data: await this.svc.listSuppressions(ctx) };
+  }
+
+  @Delete('suppressions/:email')
+  @TenantRoute()
+  async removeSuppression(@Ctx() ctx: RequestContext, @Param('email') email: string) {
+    await this.svc.removeSuppression(ctx, email);
+    return { data: { email } };
+  }
+
+  @Get(':id')
+  @TenantRoute()
+  async get(@Ctx() ctx: RequestContext, @Param('id') id: string) {
+    const c = await this.svc.get(ctx, id);
+    if (!c) throw notFound('Campaign not found');
+    return { data: { ...c, stats: await this.svc.stats(ctx, id) } };
+  }
+
+  @Patch(':id')
+  @TenantRoute()
+  async update(@Ctx() ctx: RequestContext, @Param('id') id: string, @Body() body: unknown) {
+    await this.svc.update(ctx, id, parse(campaign.partial(), body));
+    return { data: { id } };
+  }
+
+  @Post(':id/schedule')
+  @TenantRoute()
+  async schedule(@Ctx() ctx: RequestContext, @Param('id') id: string, @Body() body: unknown) {
+    const at = parse(z.object({ at: z.string().datetime().optional() }), body ?? {}).at;
+    return { data: await this.svc.schedule(ctx, id, at ? new Date(at) : undefined) };
+  }
+
+  @Post(':id/cancel')
+  @TenantRoute()
+  async cancel(@Ctx() ctx: RequestContext, @Param('id') id: string) {
+    await this.svc.cancel(ctx, id);
+    return { data: { id } };
+  }
+
+  @Get(':id/stats')
+  @TenantRoute()
+  async stats(@Ctx() ctx: RequestContext, @Param('id') id: string) {
+    return { data: await this.svc.stats(ctx, id) };
+  }
+}

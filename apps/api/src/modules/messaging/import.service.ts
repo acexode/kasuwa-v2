@@ -152,7 +152,7 @@ export class ImportService {
       );
     }
     for (const id of createdIds) {
-      await emitMailEvent(tx, ch.tenant_id, actor, 'record.created', 'person', id, { after: { id }, source: 'email_sync' });
+      await emitMailEvent(tx, ch.tenant_id, actor, 'record.created', 'person', id, { record: { id, source: 'email_sync' }, programmeId: null });
     }
     return personIds;
   }

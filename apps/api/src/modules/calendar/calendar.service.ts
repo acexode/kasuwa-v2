@@ -130,7 +130,7 @@ export class CalendarService {
     const candidates = parts.filter((p) => normalizeEmail(p.email) !== normalizeEmail(ownerHandle) && (policy === 'as_participant_and_organizer' || (policy === 'as_organizer' && p.isOrganizer) || (policy === 'as_participant' && !p.isOrganizer)));
     if (policy !== 'none') {
       const created = await this.participants.autoCreate(tx, tenantId, 'sent_and_received', 'incoming', candidates.map((c) => ({ email: c.email, name: c.name })), matched);
-      for (const id of created) await emitMailEvent(tx, tenantId, actor, 'record.created', 'person', id, { after: { id }, source: 'calendar_sync' });
+      for (const id of created) await emitMailEvent(tx, tenantId, actor, 'record.created', 'person', id, { record: { id, source: 'calendar_sync' }, programmeId: null });
     }
     for (const p of parts) {
       const m = matched.get(normalizeEmail(p.email))!;

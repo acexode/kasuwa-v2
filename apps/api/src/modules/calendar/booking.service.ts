@@ -136,7 +136,7 @@ export class BookingService {
           values (${p.tenant_id}, 'calendar_event.linked', ${json({ booking: true })}, ${input.startsAt.toISOString()}, ${object}, ${id}, 'calendar_event', ${ev!.id}, ${p.title})`);
       }
       const b = await row<{ id: string }>(tx, sql`insert into booking (tenant_id, page_id, event_id, guest_name, guest_email, starts_at, ends_at) values (${p.tenant_id}, ${p.id}, ${ev!.id}, ${input.name.trim()}, ${guest}, ${input.startsAt.toISOString()}, ${ends.toISOString()}) returning id`);
-      for (const id of created) await emitMailEvent(tx, p.tenant_id, sys.actor, 'record.created', 'person', id, { after: { id }, source: 'booking' });
+      for (const id of created) await emitMailEvent(tx, p.tenant_id, sys.actor, 'record.created', 'person', id, { record: { id, source: 'booking' }, programmeId: null });
       // onBooked: workflows subscribe to this outbox event.
       await emitMailEvent(tx, p.tenant_id, sys.actor, 'calendar.booked', 'booking', b!.id, {
         pageId: p.id, pageSlug: p.slug, eventId: ev!.id, guest: { name: input.name.trim(), email: guest, personId: g.personId }, host: { email: p.host_email, memberId: host.memberId },

@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+import { PUBLIC_BASE_URL } from '../mail-common/tokens';
 import { sql } from 'drizzle-orm';
 import { DbService, row, type Tx } from '../../core/db/db.service';
 import { withTenantOwnerTx } from '../mail-common/owner-tx';
@@ -12,7 +13,7 @@ export const newCode = (): string => randomBytes(9).toString('base64url');
 /** Short links, open pixel and click redirect for 1:1 mail and campaigns. */
 @Injectable()
 export class TrackingService {
-  constructor(private readonly db: DbService, readonly publicBaseUrl = process.env.PUBLIC_BASE_URL ?? 'http://localhost:4100') {}
+  constructor(private readonly db: DbService, @Optional() @Inject(PUBLIC_BASE_URL) readonly publicBaseUrl: string = process.env.PUBLIC_BASE_URL ?? 'http://localhost:4100') {}
 
   pixelUrl(code: string): string {
     return `${this.publicBaseUrl}/api/v1/t/o/${code}.gif`;

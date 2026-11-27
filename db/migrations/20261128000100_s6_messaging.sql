@@ -249,3 +249,14 @@ create table inbound_route (
   channel_id uuid not null references message_channel(id) on delete cascade
 );
 select kasuwa_enable_tenant_rls('inbound_route', false, 'programme_id', false);
+
+-- Push notification routing (Gmail watch by mailbox address, Graph subscription by id). Global lookup:
+-- webhook calls carry no tenant until the key is resolved.
+create table push_route (
+  kind text not null check (kind in ('gmail', 'graph')),
+  key text not null,
+  tenant_id uuid not null references tenant(id) on delete cascade,
+  channel_id uuid not null references message_channel(id) on delete cascade,
+  primary key (kind, key)
+);
+select kasuwa_enable_tenant_rls('push_route', false, 'programme_id', false);
