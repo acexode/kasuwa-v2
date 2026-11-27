@@ -1,6 +1,5 @@
 'use client';
 
-import { Download, Trash2, Upload, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -9,7 +8,15 @@ import type { FieldMetadata, Filter } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { useObjectMeta } from '@/features/objects/use-object';
 import { notify } from '@/shell/notify';
-import { useConfirm } from '@/shell/confirm';
+import { useAccess } from '@/features/actions/access';
+import { CreateButton, InlineNewRow } from '@/features/actions/create-record';
+import { ObjectOptionsMenu } from '@/features/actions/options-menu';
+import { RowContextMenu } from '@/features/actions/row-context-menu';
+import { SelectionBar } from '@/features/actions/selection-bar';
+import { useActionCommands } from '@/features/actions/use-action-commands';
+import { useRecordActions } from '@/features/actions/use-record-actions';
+import { recordLabel } from '@/features/record-page/record-label';
+import { useShortcut } from '@/shell/shortcuts';
 import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
 import { openSidePanel } from '@/shell/registry/side-panels';
 import { AGGREGATE_LABELS, formatAggregate } from './aggregates';
@@ -41,6 +48,8 @@ function FooterAggregate({ object, filter, field, op }: { object: string; filter
   );
 }
 
+const noPatch = () => undefined;
+
 /** The object index page: view switcher, filters, and the table / kanban / calendar / list body. */
 export function ObjectIndexPage({ object }: { object: string }) {
   const t = useTranslations('views');
@@ -48,7 +57,6 @@ export function ObjectIndexPage({ object }: { object: string }) {
   const pathname = usePathname();
   const search = useSearchParams();
   const { tenant } = useParams<{ tenant: string }>();
-  const confirm = useConfirm();
   const meta = useObjectMeta(object);
   const views = useViews(object);
   const mutations = useViewMutations(object);
@@ -71,6 +79,9 @@ export function ObjectIndexPage({ object }: { object: string }) {
   const [setting, setSetting] = useState(false);
   const [setField, setSetField] = useState<string | null>(null);
   const [setValue, setSetValue] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const trash = search.get('deleted') === '1';
+  const { can } = useAccess();
 
   // Re-seed the editable state when the user switches views or the saved view / metadata changes.
   useEffect(() => {
@@ -92,6 +103,15 @@ export function ObjectIndexPage({ object }: { object: string }) {
     [pathname, router, search, setState, view?.filter],
   );
 
+  const setTrash = (on: boolean) => {
+    const p = new URLSearchParams(search.toString());
+    if (on) p.set('deleted', '1');
+    else p.delete('deleted');
+    setSelection(new Set());
+    setAllMatching(false);
+    router.replace(`${pathname}?${p.toString()}`, { scroll: false });
+  };
+
   const selectView = (id: string) => {
     const p = new URLSearchParams();
     p.set('view', id);
@@ -109,11 +129,12 @@ export function ObjectIndexPage({ object }: { object: string }) {
 
   const baseFilter = useMemo(() => combineFilters(state?.filter, searchFilter(q, searchPaths)), [state?.filter, q, searchPaths]);
   const queryFilter = useMemo(() => {
+    if (trash) return combineFilters(baseFilter, { deletedAt: { isNotEmpty: true } } as Filter);
     if (view?.type === 'CALENDAR' && calendarField && (calendarField.type === 'DATE' || calendarField.type === 'DATE_TIME')) {
       return combineFilters(baseFilter, rangeFilter(calendarField.apiName, calendarField.type, visibleRange(anchor, layout, 1)) as Filter);
     }
     return baseFilter;
-  }, [baseFilter, view?.type, calendarField, anchor, layout]);
+  }, [baseFilter, view?.type, calendarField, anchor, layout, trash]);
 
   const sorts = useMemo(() => {
     if (!state) return [];
@@ -126,7 +147,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
 
   const kanbanAgg = view?.type === 'KANBAN' ? state?.settings.kanbanAggregate : undefined;
   const columnTotals = useColumnAggregates(object, queryFilter, view?.type === 'KANBAN' ? state?.settings.kanbanField : undefined, kanbanAgg);
-  const records = useRecordList(object, { filter: queryFilter, sort: sorts }, !!state && !!view);
+  const records = useRecordList(object, { filter: queryFilter, sort: sorts, withDeleted: trash }, !!state && !!view);
   const rows = useMemo(() => flattenPages(records.data), [records.data]);
   const total = records.data?.pages[0]?.totalCount ?? rows.length;
   const dirty = !!(state && view && isDirty(state, view, fields));
@@ -151,16 +172,6 @@ export function ObjectIndexPage({ object }: { object: string }) {
   const target = allMatching ? { filter: baseFilter ?? {} } : { ids: [...selection] };
   const selectedCount = allMatching ? total : selection.size;
 
-  const doDelete = async () => {
-    if (!(await confirm({ title: t('deleteRecordsTitle', { count: selectedCount }), description: t('deleteRecordsBody'), confirmLabel: t('delete'), danger: true }))) return;
-    try {
-      const r = await bulk.remove.mutateAsync(target);
-      notify.success(t('deleted', { count: r.succeeded }));
-      setSelection(new Set());
-      setAllMatching(false);
-    } catch (e) { notify.error(e); }
-  };
-
   const doSet = async () => {
     if (!setField) return;
     try {
@@ -175,18 +186,39 @@ export function ObjectIndexPage({ object }: { object: string }) {
     } catch (e) { notify.error(e); }
   };
 
+  const editableSet = fields.filter((f) => f.isActive && !f.isSystem && ['TEXT', 'NUMBER', 'SELECT', 'BOOLEAN', 'DATE'].includes(f.type));
+  const clearSelection = useCallback(() => { setSelection(new Set()); setAllMatching(false); }, []);
+  const rowById = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows]);
+  const recordActions = useRecordActions({
+    object, fields, ids: [...selection], count: selectedCount, target, allMatching, trash,
+    labelOf: (id) => recordLabel(meta.data, rowById.get(id), id.slice(0, 8)),
+    onDone: clearSelection,
+    onExport: () => setExporting(true),
+    onSetField: () => { setSetField(editableSet[0]?.apiName ?? null); setSetValue(null); setSetting(true); },
+  });
+
+  useActionCommands('selection', recordActions.actions, selectedCount);
+  const singular = meta.data?.labelSingular ?? object;
+  const canCreate = can(object, 'create') && !trash;
+  const openForm = useCallback((defaults?: Record<string, unknown>) => { setCreating(false); openSidePanel('actions.create', { object, defaults }); }, [object]);
+  useShortcut('mod+enter', () => setCreating(true), { description: t('createShortcutHelp'), scope: 'global', allowInInput: false });
+
   const title = meta.data?.labelPlural ?? object;
   const loadError = meta.error ?? views.error ?? records.error;
   const cols = state ? visibleFields(state, fields) : [];
-  const editableSet = fields.filter((f) => f.isActive && !f.isSystem && ['TEXT', 'NUMBER', 'SELECT', 'BOOLEAN', 'DATE'].includes(f.type));
   const setTarget = fields.find((f) => f.apiName === setField);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <BreadcrumbSlot><Breadcrumb items={[{ label: title }]} navLabel={t('breadcrumb')} /></BreadcrumbSlot>
       <PageActions>
-        <Button size="sm" variant="ghost" leftIcon={<Upload size={14} />} onClick={() => router.push(`/${tenant}/objects/${object}/import`)}>{t('import')}</Button>
-        <Button size="sm" variant="ghost" leftIcon={<Download size={14} />} onClick={() => setExporting(true)}>{t('export')}</Button>
+        {canCreate && view && <CreateButton label={singular} onInline={() => setCreating(true)} onForm={() => openForm()} />}
+        {view && state && (
+          <ObjectOptionsMenu
+            object={object} tenant={tenant} view={view} fields={fields} state={state} setState={setState} trash={trash} onToggleTrash={() => setTrash(!trash)}
+            selected={selectedCount} onImport={() => router.push(`/${tenant}/objects/${object}/import`)} onExport={() => setExporting(true)}
+          />
+        )}
       </PageActions>
 
       {loadError ? (
@@ -216,45 +248,51 @@ export function ObjectIndexPage({ object }: { object: string }) {
             </div>
           </div>
 
-          {selectedCount > 0 && (
-            <div className="flex items-center gap-2 border-b border-border bg-primary-subtle px-3 py-1.5" role="toolbar" aria-label={t('bulkActions')}>
-              <strong>{t('selected', { count: selectedCount })}</strong>
-              {!allMatching && total > selection.size && records.data && <Button size="sm" variant="ghost" onClick={() => setAllMatching(true)}>{t('selectAllMatching', { count: total })}</Button>}
-              <Button size="sm" variant="secondary" onClick={() => { setSetField(editableSet[0]?.apiName ?? null); setSetValue(null); setSetting(true); }}>{t('setField')}</Button>
-              <Button size="sm" variant="secondary" leftIcon={<Download size={14} />} onClick={() => setExporting(true)}>{t('export')}</Button>
-              <Button size="sm" variant="danger" leftIcon={<Trash2 size={14} />} onClick={doDelete}>{t('delete')}</Button>
-              <Button size="sm" variant="ghost" leftIcon={<X size={14} />} onClick={() => { setSelection(new Set()); setAllMatching(false); }}>{t('clearSelection')}</Button>
-            </div>
+          {trash && <Banner tone="info" className="m-2" title={t('trashTitle')}>{t('trashBody')}</Banner>}
+          <SelectionBar
+            count={selectedCount} actions={recordActions.actions} onClear={clearSelection}
+            selectAllCount={!trash && !allMatching && total > selection.size && records.data ? total : undefined} onSelectAll={() => setAllMatching(true)}
+          />
+          {creating && (
+            <InlineNewRow
+              object={object} singular={singular} titleField={titleField} onClose={() => setCreating(false)} onNeedsForm={openForm}
+              column={view.type === 'KANBAN' && state.settings.kanbanField ? { field: state.settings.kanbanField, options: (fields.find((f) => f.apiName === state.settings.kanbanField)?.options ?? []).map((o) => ({ value: o.value, label: o.label })) } : undefined}
+            />
           )}
 
           {records.isPending ? (
             <div className="flex flex-col gap-2 p-4" aria-busy>{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-8 w-full" />)}</div>
-          ) : view.type === 'KANBAN' ? (
+          ) : !trash && view.type === 'KANBAN' ? (
             <KanbanView
               fields={fields} settings={state.settings} rows={rows} titleField={titleField} cardFields={cols.map((c) => c.field).filter((f) => f.id !== titleField?.id).slice(0, 3)}
               hidden={state.groupBy[0]?.hidden} onOpenRecord={open} onEndReached={onEnd} totals={columnTotals.data}
               onMove={(r, field, value, position) => editPatch(r, { [field]: value, ...(position !== undefined ? { position } : {}) })}
             />
-          ) : view.type === 'CALENDAR' ? (
+          ) : !trash && view.type === 'CALENDAR' ? (
             <CalendarView
               fields={fields} settings={state.settings} rows={rows} titleField={titleField} anchor={anchor} onAnchorChange={setAnchor}
               onLayoutChange={(l) => setState((s) => ({ ...s, settings: { ...s.settings, calendarLayout: l } }))}
               onReschedule={editPatch} onOpenRecord={open}
             />
-          ) : view.type === 'MAP' ? (
+          ) : !trash && view.type === 'MAP' ? (
             <MapView fields={fields} settings={state.settings} rows={rows} titleField={titleField} onOpenRecord={open} />
-          ) : view.type === 'LIST' ? (
+          ) : !trash && view.type === 'LIST' ? (
             <ListView
               rows={rows} titleField={titleField} subFields={cols.map((c) => c.field).filter((f) => f.id !== titleField?.id)} selection={selection}
               onToggle={(id, on) => setSelection((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; })} onOpenRecord={open} onEndReached={onEnd}
             />
           ) : (
+            <RowContextMenu
+              enabled={!state.groupBy.length} rowIds={rows.map((r) => r.id)} selection={selection} items={recordActions.menuItems}
+              onSelectOnly={(id) => { setSelection(new Set([id])); setAllMatching(false); }} onOpen={(id) => open({ id })} onOpenFull={(id) => router.push(`/${tenant}/objects/${object}/${id}`)}
+            >
             <TableView
               ariaLabel={title} fields={fields} state={state} setState={setState} rows={rows} loading={records.isFetchingNextPage} onEndReached={onEnd}
-              selection={selection} onSelectionChange={(s) => { setSelection(s); setAllMatching(false); }} onOpenRecord={open} onPatch={editPatch}
-              empty={<EmptyState title={isEmptyFilter(queryFilter) ? t('empty') : t('noMatches')} description={isEmptyFilter(queryFilter) ? t('emptyHint') : t('noMatchesHint')} />}
+              selection={selection} onSelectionChange={(s) => { setSelection(s); setAllMatching(false); }} onOpenRecord={open} onPatch={trash ? noPatch : editPatch} onCreate={canCreate ? () => setCreating(true) : undefined}
+              empty={trash ? <EmptyState title={t('trashEmpty')} /> : <EmptyState title={isEmptyFilter(queryFilter) ? t('empty') : t('noMatches')} description={isEmptyFilter(queryFilter) ? t('emptyHint') : t('noMatchesHint')} action={canCreate && isEmptyFilter(queryFilter) ? <Button size="sm" onClick={() => setCreating(true)}>{t('addRecord')}</Button> : undefined} />}
               renderFooter={(f, op) => <FooterAggregate object={object} filter={queryFilter} field={f} op={op} />}
             />
+            </RowContextMenu>
           )}
 
           <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border px-3 py-1.5 text-sm">
@@ -263,6 +301,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
         </>
       )}
 
+      {recordActions.dialogs}
       <ExportDialog open={exporting} onOpenChange={setExporting} object={object} viewId={view?.id} filter={selection.size ? undefined : queryFilter} sort={state?.sorts} columns={state ? cols.map((c) => c.field.apiName) : undefined} ids={selection.size && !allMatching ? [...selection] : undefined} />
       <Dialog
         open={setting}

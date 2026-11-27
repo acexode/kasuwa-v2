@@ -98,5 +98,9 @@
   "updated": "{count} records updated",
   "someFailed": "{count} records could not be updated",
   "rowCount": "{loaded} of {total} loaded",
+  "createShortcutHelp": "Create a record in the current list",
+  "trashTitle": "Deleted records",
+  "trashBody": "You are looking at the trash. Restore records to bring them back, or delete them permanently.",
+  "trashEmpty": "No deleted records",
   "addRecord": "+ Add record"
 }

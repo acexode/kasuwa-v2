@@ -28,6 +28,8 @@ export type IsolationCase = {
 const rec = (object: string, key: keyof IsolationFixture['victim']) => (fx: IsolationFixture) => `/records/${object}/${fx.victim[key]}`;
 
 export const ISOLATION_CASES: IsolationCase[] = [
+  // ---- W5-B: effective object access of the caller (own tenant only)
+  { name: 'W5-B GET object-access', method: 'get', path: () => '/tenant/object-access', list: true, skip: ['otherProgramme'] },
   // ---- W5-C: the caller's own profile; it is keyed on the principal, so it must never mention victim data
   { name: 'W5-C GET my profile', method: 'get', path: () => '/me/profile', list: true },
   // ---- W4-6: contact centre (telephony, dispositions, scripting, QA, wallboards)

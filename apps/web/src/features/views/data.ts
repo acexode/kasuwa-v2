@@ -32,7 +32,7 @@ export function useViewMutations(object: string) {
 }
 
 // ---- records ----
-export type RecordQueryParams = { filter?: Filter; sort?: SortSpec[]; limit?: number };
+export type RecordQueryParams = { filter?: Filter; sort?: SortSpec[]; limit?: number; /** Trash view: include soft-deleted records. */ withDeleted?: boolean };
 export const recordsKey = (object: string, p: RecordQueryParams) => qk(getTenant(), 'records', object, 'list', p);
 
 export function useRecordList(object: string, params: RecordQueryParams, enabled = true) {
@@ -41,7 +41,7 @@ export function useRecordList(object: string, params: RecordQueryParams, enabled
     enabled,
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) =>
-      api.post<ListResponse<RecordRow>>(`/records/${object}/query`, { filter: params.filter, sort: sortParam(params.sort), cursor: pageParam, limit: params.limit ?? PAGE_SIZE }),
+      api.post<ListResponse<RecordRow>>(`/records/${object}/query`, { filter: params.filter, sort: sortParam(params.sort), cursor: pageParam, limit: params.limit ?? PAGE_SIZE, ...(params.withDeleted ? { withDeleted: true } : {}) }),
     getNextPageParam: (last) => (last.pageInfo.hasNextPage ? (last.pageInfo.endCursor ?? undefined) : undefined),
   });
 }

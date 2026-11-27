@@ -1,6 +1,14 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { Link2, MoreHorizontal } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useParams, useRouter } from 'next/navigation';
+import { DropdownMenu, IconButton, type MenuItem } from '@kasuwa/ui';
+import { useActionCommands } from '@/features/actions/use-action-commands';
+import { useRecordActions } from '@/features/actions/use-record-actions';
+import { useObjectMeta } from '@/features/objects/use-object';
+import { notify } from '@/shell/notify';
 import { AiRecordActions } from '@/features/ai/record-actions';
 import { BlueprintTransitionBar } from '@/features/workflows/blueprint-transition-bar';
 import type { TransitionDef } from '@/features/workflows/api';
@@ -19,11 +27,34 @@ export function useBlueprintFields(object: string, fields: FieldMetadata[]): Fie
   return fields.filter((f) => f.type === 'SELECT' && gated.has(f.apiName));
 }
 
-/** The AI buttons that live in the record header. */
+/** The AI buttons and the "⋯" record menu (delete, favourite, merge, workflows...) that live in the record header. */
 export function RecordHeaderActions({ object, id, label }: { object: string; id: string; label: string }) {
+  const t = useTranslations('actions');
+  const router = useRouter();
+  const { tenant } = useParams<{ tenant: string }>();
+  const meta = useObjectMeta(object);
+  const rec = useRecordActions({
+    object, ids: [id], fields: meta.data?.fields ?? [], labelOf: () => label,
+    onDone: () => router.push(`/${tenant}/objects/${object}`),
+  });
+  useActionCommands('record', rec.actions, 1);
+  const items: MenuItem[] = [
+    ...rec.menuItems,
+    { type: 'separator' },
+    {
+      label: t('copyLink'),
+      icon: <Link2 size={14} aria-hidden />,
+      onSelect: () => {
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(window.location.href).then(() => notify.success(t('linkCopied')), () => notify.error(new Error(t('linkCopyFailed'))));
+        else notify.error(new Error(t('linkCopyFailed')));
+      },
+    },
+  ];
   return (
     <div className="flex items-center gap-1">
       <AiRecordActions object={object} id={id} label={label} />
+      <DropdownMenu align="end" items={items} trigger={<IconButton label={t('recordMenu')} size="sm" variant="ghost" icon={<MoreHorizontal size={16} />} />} />
+      {rec.dialogs}
     </div>
   );
 }

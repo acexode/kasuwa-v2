@@ -98,5 +98,9 @@
   "updated": "{count} fiches mises à jour",
   "someFailed": "{count} fiches n'ont pas pu être mises à jour",
   "rowCount": "{loaded} sur {total} chargées",
+  "createShortcutHelp": "Créer un enregistrement dans la liste courante",
+  "trashTitle": "Enregistrements supprimés",
+  "trashBody": "Vous consultez la corbeille. Restaurez des enregistrements pour les récupérer, ou supprimez-les définitivement.",
+  "trashEmpty": "Aucun enregistrement supprimé",
   "addRecord": "+ Ajouter un enregistrement"
 }
