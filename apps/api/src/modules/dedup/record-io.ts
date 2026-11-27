@@ -1,11 +1,10 @@
 import { sql } from 'drizzle-orm';
 import { row, type Tx } from '../../core/db/db.service';
 import { bindSql, makeSink } from '../metadata-advanced/bind-sql';
-import { snake } from '../metadata-advanced/field-sql';
+import { columnOf } from '../metadata-advanced/field-sql';
 import type { FieldDef, ObjectDef } from '../metadata-advanced/object-def';
 
 const q = (id: string) => `"${id.replace(/"/g, '')}"`;
-const relCol = (f: FieldDef) => `${snake(f.apiName)}_id`;
 /** Derived or positional values are never copied by a merge. */
 const copyable = (f: FieldDef) => f.isActive && f.type !== 'FORMULA' && f.type !== 'POSITION';
 
@@ -28,7 +27,7 @@ export async function readRecord(tx: Tx, o: ObjectDef, id: string): Promise<RawR
       const c = (o.storage === 'generic' ? j.data : j.custom) as Record<string, unknown> | undefined;
       values[f.apiName] = c?.[f.apiName] ?? null;
     } else {
-      values[f.apiName] = j[f.type === 'RELATION' ? relCol(f) : snake(f.apiName)] ?? null;
+      values[f.apiName] = j[columnOf(f)] ?? null;
     }
   }
   return { id, programmeId: (j.programme_id as string | null) ?? null, values };
@@ -41,7 +40,7 @@ export async function writeFields(tx: Tx, o: ObjectDef, id: string, input: Recor
   for (const [k, v] of Object.entries(input)) {
     const f = o.field(k);
     if (!f || !copyable(f)) continue;
-    if (o.storage === 'table' && f.isSystem) sys[f.type === 'RELATION' ? relCol(f) : snake(k)] = v;
+    if (o.storage === 'table' && f.isSystem) sys[columnOf(f)] = v;
     else custom[k] = v;
   }
   if (Object.keys(sys).length) {

@@ -7,7 +7,10 @@ import { resolveColumn, rowSource, type ColumnCtx } from '../metadata-advanced/f
 import { loadObjectDefs, type ObjectDef, type ObjectDefs } from '../metadata-advanced/object-def';
 import { FxService } from '../formula/fx';
 import { evaluateRules, type RuleDef } from './validation-engine';
-import { ValidationFailedError, type PreWriteHook, type PreWriteInput, type RuleViolation } from './pre-write-hook';
+import { unprocessable } from '../../core/http/problem';
+import type { RecordWriteHook, RecordWriteHookInput } from '../../core/records/write-hooks';
+
+export type RuleViolation = { rule: string; field?: string; message: string };
 
 export type ValidationRule = RuleDef & {
   id: string;
@@ -39,8 +42,7 @@ export class RuleDefinitionError extends Error {
 }
 
 @Injectable()
-export class ValidationService implements PreWriteHook {
-  readonly name = 'validation-rules';
+export class ValidationService {
   constructor(private readonly fx: FxService = new FxService()) {}
 
   private typeResolver(defs: ObjectDefs, object: ObjectDef) {
@@ -165,11 +167,28 @@ export class ValidationService implements PreWriteHook {
     return { passes: violations.length === 0, violations };
   }
 
-  /** Foundation hook entry point (see PreWriteHookRegistry). Loads metadata per call; the registry may cache `defs`. */
-  async beforeWrite(input: PreWriteInput): Promise<void> {
-    const defs = await loadObjectDefs(input.tx);
-    const violations = await this.check(input.tx, defs, input.object, input.after, input.op === 'update' ? (input.before ?? null) : null);
-    if (violations.length) throw new ValidationFailedError(violations);
+  /**
+   * The hook registered on the foundation's RecordWriteHookRegistry. Runs inside the write transaction for create and
+   * update (single and batch). On update the candidate is the stored record overlaid with the patch.
+   */
+  asWriteHook(): RecordWriteHook {
+    return {
+      id: 'validation-rules',
+      objects: '*',
+      ops: ['create', 'update'],
+      order: 50,
+      run: async (input: RecordWriteHookInput) => {
+        const defs = await loadObjectDefs(input.tx);
+        const after = { ...(input.before ?? {}), ...input.patch };
+        const violations = await this.check(input.tx, defs, input.object, after, input.op === 'update' ? input.before : null);
+        if (violations.length) {
+          throw unprocessable(
+            violations.map((v) => v.message).join('; '),
+            violations.map((v) => ({ field: v.field ?? '', message: v.message })),
+          );
+        }
+      },
+    };
   }
 }
 

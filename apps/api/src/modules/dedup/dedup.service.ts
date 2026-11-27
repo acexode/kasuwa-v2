@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm';
 import { rows, type Tx } from '../../core/db/db.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { bindSql, makeSink } from '../metadata-advanced/bind-sql';
-import { resolveColumn, snake } from '../metadata-advanced/field-sql';
+import { columnOf, resolveColumn } from '../metadata-advanced/field-sql';
 import type { FieldDef, ObjectDef, ObjectDefs } from '../metadata-advanced/object-def';
 import { normalizeEmail, normalizeName, normalizePhone } from './normalise';
 import { readRecord, writeFields } from './record-io';
@@ -233,7 +233,7 @@ export class DedupService {
         const tbl = owner.storage === 'generic' ? 'custom_record' : `"${owner.tableName}"`;
         let text: string;
         if (owner.storage === 'table' && f.isSystem) {
-          text = `UPDATE ${tbl} SET "${snake(f.apiName)}_id" = ${sink.param(survivor)}::uuid WHERE "${snake(f.apiName)}_id" = ANY(${sink.param(merged)}::uuid[])`;
+          text = `UPDATE ${tbl} SET "${columnOf(f)}" = ${sink.param(survivor)}::uuid WHERE "${columnOf(f)}" = ANY(${sink.param(merged)}::uuid[])`;
         } else {
           const c = owner.storage === 'generic' ? 'data' : 'custom';
           const objF = owner.storage === 'generic' ? ` AND object_id = ${sink.param(owner.id)}::uuid` : '';

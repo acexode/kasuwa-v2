@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from 'drizzle-orm';
 import { addObject, createTenant, defsOf, type S3Fixture } from '../../../test/s3-fixture';
-import { PreWriteHookRegistry, ValidationFailedError } from './pre-write-hook';
+import { RecordWriteHookRegistry } from '../../core/records/write-hooks';
+import { ProblemException } from '../../core/http/problem';
 import { RuleDefinitionError, ValidationService } from './validation.service';
 import { evaluateRules } from './validation-engine';
 
@@ -49,8 +50,8 @@ describe('rule admin', () => {
 });
 
 describe('enforcement through the pre-write hook', () => {
-  const registry = new PreWriteHookRegistry();
-  registry.register(svc);
+  const registry = new RecordWriteHookRegistry();
+  registry.register(svc.asWriteHook());
 
   beforeAll(async () => {
     const defs = await defsOf(f);
@@ -73,7 +74,7 @@ describe('enforcement through the pre-write hook', () => {
   });
 
   const run = (op: 'create' | 'update', after: Record<string, unknown>, before?: Record<string, unknown>) =>
-    f.db.withTenantTx(f.ctx, (tx) => registry.run({ tx, ctx: f.ctx, object: 'deal', op, after, before }));
+    f.db.withTenantTx(f.ctx, (tx) => registry.run({ tx, ctx: f.ctx, object: 'deal', op, before: before ?? null, patch: after }));
 
   it('accepts a valid create', async () => {
     await expect(run('create', { amount: 10, stage: 'OPEN' })).resolves.toBeUndefined();
@@ -81,23 +82,24 @@ describe('enforcement through the pre-write hook', () => {
 
   it('rejects with field-level errors', async () => {
     const err = await run('create', { amount: -5, stage: 'OPEN' }).catch((e) => e);
-    expect(err).toBeInstanceOf(ValidationFailedError);
-    expect(err.toProblem()).toMatchObject({ status: 422, errors: [{ field: 'amount', message: 'Amount must be positive' }] });
+    expect(err).toBeInstanceOf(ProblemException);
+    expect(err.getStatus()).toBe(422);
+    expect(err.errors).toEqual([{ field: 'amount', message: 'Amount must be positive' }]);
   });
 
   it('reports every failing rule and skips inactive ones', async () => {
     const err = await run('create', { amount: 0, stage: 'LOST' }).catch((e) => e);
-    expect(err.violations.map((v: { rule: string }) => v.rule).sort()).toEqual(['lost_needs_reason', 'positive']);
+    expect(err.errors.map((v: { field: string }) => v.field).sort()).toEqual(['amount', 'reason']);
   });
 
   it('PRIOR() powers transition rules on update, and is null on create', async () => {
-    await expect(run('update', { amount: 5, stage: 'OPEN' }, { amount: 5, stage: 'WON' })).rejects.toThrow(/reopened/);
+    await expect(run('update', { amount: 5, stage: 'OPEN' }, { amount: 5, stage: 'WON' })).rejects.toMatchObject({ errors: [{ message: 'Won deals cannot be reopened' }] });
     await expect(run('update', { amount: 5, stage: 'WON' }, { amount: 5, stage: 'OPEN' })).resolves.toBeUndefined();
     await expect(run('create', { amount: 5, stage: 'OPEN' })).resolves.toBeUndefined();
   });
 
   it('resolves relation lookups', async () => {
-    await expect(run('create', { amount: 5000, stage: 'OPEN', account: acct })).rejects.toThrow(/too small/);
+    await expect(run('create', { amount: 5000, stage: 'OPEN', account: acct })).rejects.toMatchObject({ errors: [{ field: 'account' }] });
     await expect(run('create', { amount: 500, stage: 'OPEN', account: acct })).resolves.toBeUndefined();
     // unknown / missing account: lookup is null, comparison unknown -> passes (only a definite false rejects)
     await expect(run('create', { amount: 5000, stage: 'OPEN' })).resolves.toBeUndefined();
@@ -106,9 +108,9 @@ describe('enforcement through the pre-write hook', () => {
   it('rolls the write back by throwing inside the transaction', async () => {
     await expect(
       f.db.withTenantTx(f.ctx, async (tx) => {
-        await registry.run({ tx, ctx: f.ctx, object: 'deal', op: 'create', after: { amount: -1, stage: 'OPEN' } });
+        await registry.run({ tx, ctx: f.ctx, object: 'deal', op: 'create', before: null, patch: { amount: -1, stage: 'OPEN' } });
       }),
-    ).rejects.toBeInstanceOf(ValidationFailedError);
+    ).rejects.toBeInstanceOf(ProblemException);
   });
 
   it('test-against-record preview', async () => {

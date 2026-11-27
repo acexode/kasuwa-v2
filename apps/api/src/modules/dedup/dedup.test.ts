@@ -21,7 +21,7 @@ beforeAll(async () => {
       { apiName: 'emails', type: 'EMAILS', isSystem: true },
       { apiName: 'phones', type: 'PHONES', isSystem: true },
       { apiName: 'jobTitle', type: 'TEXT', isSystem: true },
-      { apiName: 'company', type: 'RELATION', isSystem: true, relation: { kind: 'MANY_TO_ONE', targetObject: 'company' } },
+      { apiName: 'companyId', type: 'RELATION', isSystem: true, relation: { kind: 'MANY_TO_ONE', targetObject: 'company' } },
       { apiName: 'tier', type: 'TEXT' },
     ]);
     await tx.execute(sql`insert into company (id, tenant_id, name) values (${ids.co1}, ${f.tenantId}, 'Acme'), (${ids.co2}, ${f.tenantId}, 'Globex')`);
@@ -117,9 +117,9 @@ describe('merge', () => {
   it('merges with field priority, re-parents activity, soft-deletes the loser and logs it', async () => {
     const defs = await defsOf(f);
     const out = await f.db.withTenantTx(f.ctx, (tx) =>
-      svc.merge(tx, f.ctx, defs, 'person', { survivorId: ids.a, mergeIds: [ids.b], fieldPriority: { company: ids.b } }),
+      svc.merge(tx, f.ctx, defs, 'person', { survivorId: ids.a, mergeIds: [ids.b], fieldPriority: { companyId: ids.b } }),
     );
-    expect(out.changedFields.sort()).toEqual(['company', 'tier']);
+    expect(out.changedFields.sort()).toEqual(['companyId', 'tier']);
 
     const [a] = await q<{ company_id: string; custom: { tier?: string }; job_title: string }>(f, sql`select company_id, custom, job_title from person where id = ${ids.a}`);
     expect(a).toMatchObject({ company_id: ids.co2, job_title: 'CEO' }); // explicit priority wins; survivor kept job
@@ -146,13 +146,13 @@ describe('merge', () => {
     // opportunity has no metadata in this tenant; relation re-parenting is driven by metadata, so add it
     await f.db.withTenantTx(f.ctx, (tx) =>
       addObject(tx, f.tenantId, { apiName: 'opportunity', storage: 'table', table: 'opportunity', system: true }, [
-        { apiName: 'company', type: 'RELATION', isSystem: true, relation: { kind: 'MANY_TO_ONE', targetObject: 'company' } },
+        { apiName: 'companyId', type: 'RELATION', isSystem: true, relation: { kind: 'MANY_TO_ONE', targetObject: 'company' } },
       ]),
     );
     const defs2 = await defsOf(f);
     const out = await f.db.withTenantTx(f.ctx, (tx) => svc.merge(tx, f.ctx, defs2, 'company', { survivorId: ids.co1, mergeIds: [ids.co2] }));
-    expect(out.relinked['opportunity.company']).toBe(1);
-    expect(out.relinked['person.company']).toBe(2); // includes the soft-deleted person
+    expect(out.relinked['opportunity.companyId']).toBe(1);
+    expect(out.relinked['person.companyId']).toBe(2); // includes the soft-deleted person
     const [p] = await q<{ company_id: string }>(f, sql`select company_id from person where id = ${ids.a}`);
     expect(p!.company_id).toBe(ids.co1);
 

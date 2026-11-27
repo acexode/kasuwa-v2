@@ -1,7 +1,7 @@
 import {
   evaluate, parseExpression, typecheck, typeOfFrom, type ExprNode, type ExprType, type FxConverter,
 } from '../metadata-advanced/expr';
-import type { RuleViolation } from './pre-write-hook';
+import type { RuleViolation } from './validation.service';
 
 export type RuleDef = {
   name: string;

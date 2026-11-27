@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { collectFieldRefs, parseExpression, validateExpression, type ExprType } from '../metadata-advanced/expr';
 import { rows, type Tx } from '../../core/db/db.service';
 import { bindSql, makeSink } from '../metadata-advanced/bind-sql';
-import { jsonContainer, resolveColumn, rowSource, snake, type ColumnCtx, type ParamSink } from '../metadata-advanced/field-sql';
+import { jsonContainer, columnOf, resolveColumn, rowSource, type ColumnCtx, type ParamSink } from '../metadata-advanced/field-sql';
 import type { FieldDef, ObjectDef, ObjectDefs } from '../metadata-advanced/object-def';
 import { compileAnyFormula, rollupConfigOf } from './rollup';
 
@@ -170,7 +170,7 @@ export class FormulaService {
 
   private linkExpr(o: ObjectDef, rel: FieldDef, alias: string) {
     return o.storage === 'table' && rel.isSystem
-      ? `${alias}.${snake(rel.apiName)}_id`
+      ? `${alias}.${columnOf(rel)}`
       : `(${jsonContainer(o, alias)}->>'${rel.apiName}')::uuid`;
   }
 

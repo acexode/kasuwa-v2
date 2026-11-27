@@ -1,6 +1,6 @@
 import type { Filter } from '@kasuwa/shared';
 import { ExprError, type ExprType } from '../metadata-advanced/expr';
-import { compileFormulaField, jsonContainer, registerRollupCompiler, resolveColumn, rowSource, snake, type ColumnCtx } from '../metadata-advanced/field-sql';
+import { compileFormulaField, jsonContainer, columnOf, registerRollupCompiler, resolveColumn, rowSource, type ColumnCtx } from '../metadata-advanced/field-sql';
 import { filterToSql } from '../metadata-advanced/filter-sql';
 import type { FieldDef } from '../metadata-advanced/object-def';
 
@@ -36,7 +36,7 @@ export function compileRollup(ctx: ColumnCtx, cfg: RollupConfig): { sql: string;
   const cctx: ColumnCtx = { ...ctx, object: child, alias: ca, depth: (ctx.depth ?? 0) + 1, aliasSeq: { n: 10 } };
   const src = rowSource(child);
   const link = child.storage === 'table' && rel.isSystem
-    ? `${ca}.${snake(rel.apiName)}_id`
+    ? `${ca}.${columnOf(rel)}`
     : `(${jsonContainer(child, ca)}->>'${rel.apiName}')::uuid`;
   const parentId = `${ctx.alias}.id`;
   const where = [`${link} = ${parentId}`, src.where(ca, ctx.sink)];

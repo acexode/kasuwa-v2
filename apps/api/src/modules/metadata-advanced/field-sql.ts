@@ -16,6 +16,18 @@ export type ColumnCtx = {
 
 export const snake = (s: string) => s.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 
+/** Real column of a system field (settings.column overrides snake_case, matching the foundation). */
+export const columnOf = (f: { apiName: string; settings?: Record<string, unknown> }) =>
+  typeof f.settings?.column === 'string' ? f.settings.column : snake(f.apiName);
+
+/** `account.name` may name the relation field `account` or `accountId`. */
+export function fieldByPathHead(o: ObjectDef, name: string): FieldDef | undefined {
+  const f = o.field(name);
+  if (f) return f;
+  const alt = o.field(`${name}Id`);
+  return alt && alt.type === 'RELATION' ? alt : undefined;
+}
+
 const MAX_DEPTH = 6;
 
 type RollupCompiler = (ctx: ColumnCtx, field: FieldDef) => { sql: string; type: ExprType } | undefined;
@@ -78,7 +90,7 @@ export function resolveColumn(ctx: ColumnCtx, path: string[]): { sql: string; ty
   const depth = ctx.depth ?? 0;
   if (depth > MAX_DEPTH) throw new ExprError('Formula nesting too deep (cycle?)');
   const [head, ...rest] = path;
-  const field = ctx.object.field(head!);
+  const field = fieldByPathHead(ctx.object, head!);
   if (!field || !field.isActive) return undefined;
   const container = jsonContainer(ctx.object, ctx.alias);
   const onTable = ctx.object.storage === 'table' && field.isSystem;
@@ -86,7 +98,7 @@ export function resolveColumn(ctx: ColumnCtx, path: string[]): { sql: string; ty
   if (field.type === 'RELATION' || field.type === 'MORPH_RELATION') {
     const idExpr = field.type === 'MORPH_RELATION'
       ? `(${container}->'${safeKey(field.apiName)}'->>'id')`
-      : onTable ? `${ctx.alias}.${snake(field.apiName)}_id` : `(${container}->>'${safeKey(field.apiName)}')::uuid`;
+      : onTable ? `${ctx.alias}.${columnOf(field)}` : `(${container}->>'${safeKey(field.apiName)}')::uuid`;
     if (rest.length === 0) return { sql: `(${idExpr})::text`, type: 'text' };
     const target = field.relation?.targetObject ? ctx.defs.byApiName.get(field.relation.targetObject) : undefined;
     if (!target || field.type === 'MORPH_RELATION') return undefined;
@@ -114,7 +126,7 @@ export function resolveColumn(ctx: ColumnCtx, path: string[]): { sql: string; ty
 
   // composite sub-field (e.g. amount.amountMinor, name.firstName)
   const subs = COMPOSITE_SUBFIELDS[field.type as FieldType];
-  const colExpr = onTable ? `${ctx.alias}.${snake(field.apiName)}` : `${container}->'${safeKey(field.apiName)}'`;
+  const colExpr = onTable ? `${ctx.alias}.${columnOf(field)}` : `${container}->'${safeKey(field.apiName)}'`;
   if (rest.length === 1 && subs && subs[rest[0]!]) {
     const kind = subs[rest[0]!];
     if (kind === 'json') return undefined;
@@ -128,7 +140,7 @@ export function resolveColumn(ctx: ColumnCtx, path: string[]): { sql: string; ty
   const type = exprTypeOfField(field.type);
   if (!type) return undefined;
   if (onTable) {
-    const col = `${ctx.alias}.${snake(field.apiName)}`;
+    const col = `${ctx.alias}.${columnOf(field)}`;
     return { sql: type === 'number' && field.type === 'NUMERIC' ? `(${col})::numeric` : `(${col})`, type };
   }
   return { sql: castJson(container, safeKey(field.apiName), type), type };
