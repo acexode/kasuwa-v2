@@ -73,16 +73,16 @@ function Tickets() {
         </Card>
       )}
       {!rows.length ? <EmptyState title={t('empty')} /> : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col border-t border-ring bg-surface md:overflow-hidden md:rounded-xl md:border md:border-ring">
           {rows.map((r) => (
-            <li key={r.id}>
-              <Link href={p.href(`/tickets/${r.id}`)}>
-                <Card className="flex items-center gap-3 hover:bg-surface-hover">
-                  <span className="text-sm text-fg-muted">{r.number}</span>
-                  <span className="flex-1 font-medium">{r.subject}</span>
+            <li key={r.id} className="border-b border-ring last:border-b-0">
+              <Link href={p.href(`/tickets/${r.id}`)} className="flex flex-col gap-1.5 px-4 py-3.5 hover:bg-surface-sunken">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[11.5px] text-slate">{r.number}</span>
                   <Tag color={statusColor(r.status)}>{t(`status.${r.status}`)}</Tag>
-                  <span className="text-sm text-fg-muted">{fmt(r.updatedAt)}</span>
-                </Card>
+                </span>
+                <span className="text-base font-semibold leading-snug">{r.subject}</span>
+                <span className="text-[12.5px] text-slate">{fmt(r.updatedAt)}</span>
               </Link>
             </li>
           ))}
