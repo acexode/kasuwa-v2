@@ -3,15 +3,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Banner, Breadcrumb, Button, Field, IconButton, Input, Select, Sheet, Skeleton, Spinner, AdminIcon, PlusIcon, TrashIcon } from '@kasuwa/ui';
+import { Banner, Breadcrumb, Button, DragHandleIcon, Field, IconButton, Input, MoreIcon, Select, Sheet, Skeleton, Spinner, PlusIcon, TrashIcon } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import type { Filter, ItemResponse } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
 import { useObjectMeta } from '@/features/objects/use-object';
 import { FilterBar } from '@/features/views/filter-builder';
 import type { ChartResult } from '@/features/views/data';
+import { PageHead } from '@/features/sales/page-head';
 import { notify } from '@/shell/notify';
-import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
+import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { AddWidgetPanel, FilterChips } from './dash-parts';
 import { AdvancedWidget, type AdvancedData } from './advanced-widgets';
 import { Chart, type ChartKind } from './charts-lazy';
 import { KpiValue } from './kpi-value';
@@ -108,15 +110,17 @@ function ConfigPanel({ widget, onSave, onClose }: { widget: Widget; onSave: (pat
   );
 }
 
-export function DashboardPage({ id }: { id: string }) {
+export function DashboardPage({ id, initialEditing = false }: { id: string; initialEditing?: boolean }) {
   const t = useTranslations('dashboards');
   const qc = useQueryClient();
   const key = qk(getTenant(), 'dashboard', id);
   const dash = useQuery({ queryKey: key, queryFn: async () => (await api.get<ItemResponse<Dashboard>>(`/dashboards/${id}`)).data });
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(initialEditing);
   const [live, setLive] = useState<Record<string, Grid>>({});
   const [filters, setFilters] = useState<DashboardFilter[] | null>(null);
   const [config, setConfig] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(null);
+  const [showFilterEditor, setShowFilterEditor] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
   const inval = () => qc.invalidateQueries({ queryKey: key });
 
@@ -168,40 +172,67 @@ export function DashboardPage({ id }: { id: string }) {
   const d = dash.data!;
   const height = Math.max(4, ...placed.map((w) => w.grid.y + w.grid.h)) * ROW_H;
 
+  const selected = widgets.find((w) => w.id === sel);
+  const refreshed = dash.dataUpdatedAt ? new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(-Math.round((Date.now() - dash.dataUpdatedAt) / 60000), 'minute') : '';
+
   return (
-    <div className="flex h-full flex-col overflow-auto">
+    <div className="flex h-full flex-col bg-surface">
       <BreadcrumbSlot><Breadcrumb navLabel={t('breadcrumb')} items={[{ label: t('title'), href: `/${getTenant()}/dashboards` }, { label: d.title }]} /></BreadcrumbSlot>
-      <PageActions>
-        {editing && <Button size="sm" variant="ghost" leftIcon={<PlusIcon size={14} />} onClick={() => addWidget.mutate('BAR')}>{t('addWidget')}</Button>}
-        <Button size="sm" variant={editing ? 'primary' : 'secondary'} onClick={() => setEditing((v) => !v)}>{editing ? t('done') : t('edit')}</Button>
-      </PageActions>
-      {filterObjects.map((o) => <DashFilterRow key={o} object={o} filters={activeFilters} onChange={setFilters} />)}
-      {filters && <div className="flex gap-2 px-3 pb-2"><Button size="sm" variant="primary" onClick={() => saveFilters.mutate(filters)}>{t('saveFilters')}</Button><Button size="sm" variant="ghost" onClick={() => setFilters(null)}>{t('reset')}</Button></div>}
-      <div ref={boardRef} className="relative m-3" style={{ height }} data-testid="board">
-        {placed.map((w) => (
-          <section
-            key={w.id}
-            aria-label={w.title ?? w.type}
-            data-testid={`widget-${w.id}`}
-            className={`absolute overflow-hidden rounded-lg border bg-surface p-2 shadow-sm ${editing ? 'cursor-move border-primary' : 'border-border'}`}
-            style={{ left: `${(w.grid.x / 12) * 100}%`, width: `${(w.grid.w / 12) * 100}%`, top: w.grid.y * ROW_H, height: w.grid.h * ROW_H, padding: 8 }}
-            onPointerDown={(e) => { if ((e.target as HTMLElement).closest('button,a,input,select')) return; drag(e, w, 'move'); }}
-          >
-            <header className="mb-1 flex items-center justify-between gap-1">
-              <h3 className="truncate font-medium">{w.title}</h3>
-              {editing && (
-                <span className="flex">
-                  <IconButton label={t('configureWidget')} size="sm" variant="ghost" icon={<AdminIcon size={14} />} onClick={() => setConfig(w.id)} />
-                  <IconButton label={t('removeWidget')} size="sm" variant="ghost" icon={<TrashIcon size={14} />} onClick={() => removeWidget.mutate(w.id)} />
-                </span>
-              )}
-            </header>
-            <div className="h-[calc(100%-2rem)]"><WidgetBody w={w} filters={activeFilters} /></div>
-            {editing && <div role="separator" aria-label={t('resize')} className="absolute right-0 bottom-0 size-4 cursor-se-resize bg-primary/40" onPointerDown={(e) => { e.stopPropagation(); drag(e, w, 'resize'); }} />}
-          </section>
-        ))}
+      <div className="flex min-h-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col overflow-auto">
+          <PageHead
+            eyebrow={t('eyebrow')}
+            title={d.title}
+            actions={editing ? (
+              <>
+                <Button variant="secondary" className="h-10" onClick={() => setEditing(false)}>{t('done')}</Button>
+              </>
+            ) : <Button variant="secondary" className="h-10" onClick={() => setEditing(true)}>{t('edit')}</Button>}
+          />
+          <FilterChips
+            filters={activeFilters.map((f) => ({ id: f.id, field: f.label ?? f.field, condition: f.condition }))}
+            onRemove={(fid) => setFilters(activeFilters.filter((f) => f.id !== fid))}
+            trailing={
+              <>
+                {filterObjects.length > 0 && <button type="button" aria-expanded={showFilterEditor} onClick={() => setShowFilterEditor((v) => !v)} className="inline-flex h-[30px] items-center gap-1.5 rounded-[8px] border border-dashed border-ring-control px-2.5 text-[13.5px] text-slate-strong hover:bg-surface-sunken"><PlusIcon size={13} />{t('addFilter')}</button>}
+                {filters && <><Button size="sm" variant="primary" onClick={() => saveFilters.mutate(filters)}>{t('saveFilters')}</Button><Button size="sm" variant="ghost" onClick={() => setFilters(null)}>{t('reset')}</Button></>}
+                {refreshed && <span className="ml-auto text-[13px] text-slate">{t('refreshed', { when: refreshed })}</span>}
+              </>
+            }
+          />
+          {showFilterEditor && filterObjects.map((o) => <DashFilterRow key={o} object={o} filters={activeFilters} onChange={setFilters} />)}
+          <div className="border-t border-ring" style={editing ? { backgroundColor: 'var(--k-canvas)' } : undefined}>
+            <div ref={boardRef} className={`relative ${editing ? 'm-3' : 'border-l border-ring'}`} style={{ height }} data-testid="board">
+              {placed.map((w) => (
+                <section
+                  key={w.id}
+                  aria-label={w.title ?? w.type}
+                  data-testid={`widget-${w.id}`}
+                  className={`absolute ${editing ? 'cursor-move p-1' : ''}`}
+                  style={{ left: `${(w.grid.x / 12) * 100}%`, width: `${(w.grid.w / 12) * 100}%`, top: w.grid.y * ROW_H, height: w.grid.h * ROW_H }}
+                  onPointerDown={(e) => { if (editing) setSel(w.id); if ((e.target as HTMLElement).closest('button,a,input,select')) return; drag(e, w, 'move'); }}
+                >
+                  <div className={`relative flex size-full flex-col overflow-hidden bg-surface px-5 py-4 ${editing ? `rounded-[4px] ${sel === w.id ? 'shadow-[0_0_0_1.5px_var(--k-jade)]' : 'shadow-[0_0_0_1px_var(--k-ring)]'}` : 'border-r border-b border-ring'}`}>
+                    <header className="mb-1 flex items-start justify-between gap-1">
+                      <h3 className="flex min-w-0 items-center gap-1.5 text-[15px] font-semibold">{editing && <DragHandleIcon size={14} className="flex-none text-slate" aria-hidden />}<span className="truncate">{w.title}</span></h3>
+                      {editing && (
+                        <span className="flex">
+                          <IconButton label={t('configureWidget')} size="sm" variant="ghost" icon={<MoreIcon size={14} />} onClick={() => setConfig(w.id)} />
+                          <IconButton label={t('removeWidget')} size="sm" variant="ghost" icon={<TrashIcon size={14} />} onClick={() => removeWidget.mutate(w.id)} />
+                        </span>
+                      )}
+                    </header>
+                    <div className="min-h-0 flex-1"><WidgetBody w={w} filters={activeFilters} /></div>
+                    {editing && <div role="separator" aria-label={t('resize')} className="absolute right-0 bottom-0 size-3 cursor-se-resize border border-jade bg-surface" onPointerDown={(e) => { e.stopPropagation(); drag(e, w, 'resize'); }} />}
+                  </div>
+                </section>
+              ))}
+            </div>
+          </div>
+          {(saveLayout.isPending || addWidget.isPending) && <Spinner />}
+        </div>
+        {editing && <AddWidgetPanel onAdd={(type) => addWidget.mutate(type)} selected={selected?.title ?? undefined} />}
       </div>
-      {(saveLayout.isPending || addWidget.isPending) && <Spinner />}
       {config && widgets.find((w) => w.id === config) && (
         <ConfigPanel widget={widgets.find((w) => w.id === config)!} onClose={() => setConfig(null)} onSave={(p) => patchWidget.mutate({ wid: config, ...p })} />
       )}

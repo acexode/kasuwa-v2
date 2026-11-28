@@ -46,12 +46,12 @@
     "KPI": "Nombre",
     "BAR": "Histogramme",
     "LINE": "Courbe",
-    "PIE": "Graphique circulaire",
+    "PIE": "Part du total",
     "FUNNEL": "Entonnoir",
     "TABLE": "Tableau",
     "RICH_TEXT": "Texte",
     "IFRAME": "Intégration",
-    "GAUGE": "Jauge",
+    "GAUGE": "Avancement de l'objectif",
     "HEATMAP": "Carte thermique",
     "COHORT": "Cohorte"
   },
@@ -77,5 +77,27 @@
   "eventField": "Champ de date de l'événement",
   "eventHint": "La date qui compte comme un succès, par exemple la date de clôture.",
   "cohort": "Cohorte",
-  "size": "Taille"
+  "size": "Taille",
+  "eyebrow": "ANALYSES · TABLEAU DE BORD",
+  "addFilter": "Ajouter un filtre",
+  "refreshed": "Actualisé {when}",
+  "removeFilter": "Retirer le filtre : {name}",
+  "addPanel": {
+    "title": "Ajouter un widget",
+    "hint": "Choisissez un type pour l'ajouter sous la grille, puis glissez-le en place.",
+    "selected": "Sélectionné · {name}",
+    "selectedHint": "Glissez un coin pour le redimensionner. Il s'aligne sur la grille à 12 colonnes.",
+    "desc": {
+      "KPI": "Un chiffre",
+      "BAR": "Comparer des catégories",
+      "LINE": "Évolution dans le temps",
+      "PIE": "Part d'un total",
+      "FUNNEL": "Étapes ordonnées",
+      "TABLE": "Lignes et totaux",
+      "HEATMAP": "Intensité à deux entrées",
+      "COHORT": "Rétention par groupe",
+      "GAUGE": "Avancement vers un objectif",
+      "RICH_TEXT": "Notes et contexte"
+    }
+  }
 }

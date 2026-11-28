@@ -46,12 +46,12 @@
     "KPI": "Number",
     "BAR": "Bar chart",
     "LINE": "Line chart",
-    "PIE": "Pie chart",
+    "PIE": "Share of total",
     "FUNNEL": "Funnel",
     "TABLE": "Table",
     "RICH_TEXT": "Text",
     "IFRAME": "Embed",
-    "GAUGE": "Gauge",
+    "GAUGE": "Target progress",
     "HEATMAP": "Heatmap",
     "COHORT": "Cohort"
   },
@@ -77,5 +77,27 @@
   "eventField": "Event date field",
   "eventHint": "The date wey count as success, like the close date.",
   "cohort": "Cohort",
-  "size": "Size"
+  "size": "Size",
+  "eyebrow": "INSIGHTS · DASHBOARD",
+  "addFilter": "Add filter",
+  "refreshed": "Refresh {when}",
+  "removeFilter": "Comot filter: {name}",
+  "addPanel": {
+    "title": "Add widget",
+    "hint": "Press one type make e enter under the grid, then drag am go place.",
+    "selected": "Selected · {name}",
+    "selectedHint": "Drag corner to resize am. E dey follow the 12-column grid.",
+    "desc": {
+      "KPI": "One figure",
+      "BAR": "Compare categories",
+      "LINE": "Change over time",
+      "PIE": "Share of total",
+      "FUNNEL": "Stages for order",
+      "TABLE": "Rows and totals",
+      "HEATMAP": "Two-way intensity",
+      "COHORT": "Retention by group",
+      "GAUGE": "Progress to target",
+      "RICH_TEXT": "Notes and context"
+    }
+  }
 }
