@@ -23,7 +23,13 @@
   "scheduled": "La campagne est en cours d'envoi",
   "sendNow": "Envoyer maintenant",
   "cancel": "Annuler",
-  "status": { "draft": "Brouillon", "scheduled": "Programmée", "sending": "En cours d'envoi", "sent": "Envoyée", "cancelled": "Annulée" },
+  "status": {
+    "draft": "Brouillon",
+    "scheduled": "Programmée",
+    "sending": "En cours d'envoi",
+    "sent": "Envoyée",
+    "cancelled": "Annulée"
+  },
   "lists": "Listes",
   "listName": "Nom de la liste",
   "addList": "Ajouter une liste",
@@ -34,12 +40,22 @@
   "topics": "Thèmes de désabonnement",
   "topicName": "Nom du thème",
   "addTopic": "Ajouter un thème",
-  "stats": { "show": "Afficher les statistiques", "sent": "Envoyés", "delivered": "Délivrés", "opened": "Ouverts", "clicked": "Cliqués", "bounced": "Rejetés", "unsubscribed": "Désabonnés" },
+  "stats": {
+    "show": "Afficher les statistiques",
+    "sent": "Envoyés",
+    "delivered": "Délivrés",
+    "opened": "Ouverts",
+    "clicked": "Cliqués",
+    "bounced": "Rejetés",
+    "unsubscribed": "Désabonnés"
+  },
   "unsubscribe": {
     "title": "Préférences e-mail",
     "for": "Préférences de {email}",
     "invalid": "Ce lien n'est pas valide.",
     "unsubscribeAll": "Se désabonner de tous les e-mails marketing",
-    "resubscribeAll": "Se réabonner"
+    "resubscribeAll": "Se réabonner",
+    "poweredBy": "Propulsé par Kasuwa",
+    "brand": "Préférences e-mail"
   }
 }

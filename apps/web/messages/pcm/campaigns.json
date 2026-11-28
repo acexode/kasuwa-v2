@@ -23,7 +23,13 @@
   "scheduled": "Campaign dey go out",
   "sendNow": "Send am now",
   "cancel": "Cancel am",
-  "status": { "draft": "Draft", "scheduled": "Dem don schedule am", "sending": "E dey go out", "sent": "E don go", "cancelled": "Dem cancel am" },
+  "status": {
+    "draft": "Draft",
+    "scheduled": "Dem don schedule am",
+    "sending": "E dey go out",
+    "sent": "E don go",
+    "cancelled": "Dem cancel am"
+  },
   "lists": "Lists",
   "listName": "List name",
   "addList": "Add list",
@@ -34,12 +40,22 @@
   "topics": "Unsubscribe topics",
   "topicName": "Topic name",
   "addTopic": "Add topic",
-  "stats": { "show": "Show stats", "sent": "Wey go out", "delivered": "Wey reach", "opened": "Wey open am", "clicked": "Wey click", "bounced": "Wey bounce", "unsubscribed": "Wey comot" },
+  "stats": {
+    "show": "Show stats",
+    "sent": "Wey go out",
+    "delivered": "Wey reach",
+    "opened": "Wey open am",
+    "clicked": "Wey click",
+    "bounced": "Wey bounce",
+    "unsubscribed": "Wey comot"
+  },
   "unsubscribe": {
     "title": "Email preferences",
     "for": "Preferences for {email}",
     "invalid": "This link no correct.",
     "unsubscribeAll": "Comot from all marketing email",
-    "resubscribeAll": "Join again"
+    "resubscribeAll": "Join again",
+    "poweredBy": "Kasuwa dey power am",
+    "brand": "Email preferences"
   }
 }
