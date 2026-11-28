@@ -18,6 +18,7 @@ export type Message = {
 export type Viewer = { memberId: string; name: string; state: 'viewing' | 'typing' };
 export type Canned = { id: string; name: string; shortcut: string | null; body: string; shared: boolean };
 export type Panel = { person: { id: string; firstName: string | null; lastName: string | null; email: string | null; phone: string | null; jobTitle: string | null; company: { name: string } | null } | null; address: string | null; openDeals: { id: string; name: string; stage: string }[]; otherConversations: Conversation[] };
+export type Template = { id: string; channelAccountId: string; name: string; language: string; category: string; status: string; components: unknown };
 export type Filter = 'mine' | 'unassigned' | 'mentions' | 'all';
 export type StatusTab = 'OPEN' | 'SNOOZED' | 'DONE';
 
@@ -44,6 +45,10 @@ export function usePanel(id: string | null) {
 
 export function useCanned() {
   return useQuery({ queryKey: key('canned'), queryFn: async () => (await api.get<{ data: Canned[] }>('/inbox/canned')).data });
+}
+
+export function useTemplates(channel: string) {
+  return useQuery({ queryKey: key('templates', channel), queryFn: async () => (await api.get<{ data: Template[] }>('/channels/templates', { query: { channel } })).data });
 }
 
 export function useInboxAction<V, R = unknown>(fn: (v: V) => Promise<R>, opts: { success?: string; onDone?: (r: R) => void } = {}) {

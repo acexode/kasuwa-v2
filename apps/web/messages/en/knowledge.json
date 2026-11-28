@@ -9,7 +9,12 @@
   "all": "All",
   "filterStatus": "Filter by status",
   "empty": "No articles yet.",
-  "status": { "draft": "Draft", "in_review": "In review", "published": "Published", "archived": "Archived" },
+  "status": {
+    "draft": "Draft",
+    "in_review": "In review",
+    "published": "Published",
+    "archived": "Archived"
+  },
   "internal": "Internal",
   "public": "Public",
   "articleTitle": "Title",
@@ -21,5 +26,36 @@
   "rejectNote": "Why is it being sent back?",
   "versions": "{count, plural, one {# version} other {# versions}}",
   "stats": "{views} views, {yes} helpful, {no} not helpful",
-  "actions": { "submit": "Submit for review", "approve": "Approve and publish", "reject": "Send back", "archive": "Archive", "restore": "Restore to draft" }
+  "actions": {
+    "submit": "Submit for review",
+    "approve": "Approve and publish",
+    "reject": "Send back",
+    "archive": "Archive",
+    "restore": "Restore to draft"
+  },
+  "tabs": {
+    "articles": "Articles",
+    "drafts": "Drafts",
+    "inReview": "In review"
+  },
+  "search": "Search articles by title or text",
+  "sort": "Sort",
+  "mostViewed": "Most viewed",
+  "updated": "Updated {date}",
+  "views": "views",
+  "helpful": "helpful",
+  "foundHelpful": "{pct}% found this helpful",
+  "service": "Service",
+  "eyebrow": "SERVICE · KNOWLEDGE BASE",
+  "articleCount": "{count, plural, one {# article} other {# articles}}",
+  "audience": "Audience",
+  "language": "Language",
+  "is": "is",
+  "clearFilter": "Remove filter",
+  "portal": "Portal",
+  "aud": {
+    "any": "any",
+    "public": "Portal",
+    "internal": "Internal"
+  }
 }

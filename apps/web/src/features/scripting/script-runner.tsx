@@ -3,7 +3,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Banner, Button, Checkbox, Field, Input, Select } from '@kasuwa/ui';
+import { Banner, Button, Checkbox, Field, Input } from '@kasuwa/ui';
 import { notify } from '@/shell/notify';
 import { fieldErrors, post } from '@/features/telephony/hooks';
 
@@ -43,12 +43,26 @@ export function ScriptRunner({ callId, versionId, scriptId }: { callId?: string;
   return (
     <div className="flex flex-col gap-3" aria-live="polite">
       {n.type === 'compliance' && <Banner tone="warning" title={t('mustRead')}>{n.renderedText}</Banner>}
-      {n.type === 'say' && <p className="text-md">{n.renderedText}</p>}
-      {n.type === 'question' && (
+      {n.type === 'say' && <p className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.01em]">{n.renderedText}</p>}
+      {n.type === 'question' && (n.answerType === 'choice' || n.answerType === 'yesno') && (
+        <div className="flex flex-col gap-3">
+          <h4 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.01em]">{n.renderedText}</h4>
+          <div role="radiogroup" aria-label={n.renderedText ?? ''} className="grid grid-cols-2 gap-2">
+            {(n.answerType === 'yesno' ? ['yes', 'no'] : n.options ?? []).map((o, i) => {
+              const on = answer === o;
+              return (
+                <button key={o} type="button" role="radio" aria-checked={on} onClick={() => setAnswer(o)} className={`flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left text-[14px] font-medium ${on ? 'bg-jade-tint shadow-[inset_0_0_0_1.5px_var(--k-jade)]' : 'shadow-[inset_0_0_0_1px_var(--k-ring-control)] hover:bg-surface-sunken'}`}>
+                  <span className="flex size-6 flex-none items-center justify-center rounded-[6px] bg-surface font-mono text-[11px] text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)]">{i + 1}</span>{o}
+                </button>
+              );
+            })}
+          </div>
+          {errors.answer && <p role="alert" className="m-0 text-[12px] text-status-critical-text">{errors.answer}</p>}
+        </div>
+      )}
+      {n.type === 'question' && n.answerType !== 'choice' && n.answerType !== 'yesno' && (
         <Field label={n.renderedText ?? ''} error={errors.answer}>
-          {(id) => n.answerType === 'choice' || n.answerType === 'yesno'
-            ? <Select id={id} value={answer} onValueChange={setAnswer} placeholder={t('choose')} options={(n.answerType === 'yesno' ? ['yes', 'no'] : n.options ?? []).map((o) => ({ value: o, label: o }))} />
-            : <Input id={id} value={answer} onChange={(e) => setAnswer(e.target.value)} />}
+          {(id) => <Input id={id} value={answer} onChange={(e) => setAnswer(e.target.value)} />}
         </Field>
       )}
       {n.type === 'form' && (

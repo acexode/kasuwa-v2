@@ -4,8 +4,15 @@
   "name": "Nom",
   "kindLabel": "Type",
   "channelLabel": "Envoyer par",
-  "kind": { "csat": "CSAT", "nps": "NPS" },
-  "channel": { "email": "E-mail", "whatsapp": "WhatsApp", "sms": "SMS" },
+  "kind": {
+    "csat": "CSAT",
+    "nps": "NPS"
+  },
+  "channel": {
+    "email": "E-mail",
+    "whatsapp": "WhatsApp",
+    "sms": "SMS"
+  },
   "nps": "NPS",
   "csat": "Satisfaits",
   "responses": "Réponses",
@@ -25,5 +32,26 @@
     "csatScale": "1 signifie très mécontent, 5 signifie très content.",
     "comment": "Souhaitez-vous ajouter quelque chose ? (facultatif)",
     "submit": "Envoyer ma réponse"
+  },
+  "passives": "Passifs",
+  "npsQuestion": "Quelle probabilité de nous recommander ? · 0–10",
+  "npsFormula": "NPS = promoteurs − détracteurs",
+  "npsSplit": "Détracteurs {d} %, passifs {p} %, promoteurs {g} %",
+  "satisfied": "{pct} % ont noté 4 ou 5",
+  "rateOfSolved": "{pct} % des tickets résolus",
+  "withComments": "Avec commentaire",
+  "leftComment": "{pct} % ont laissé un commentaire",
+  "whatCustomersSaid": "Ce que disent les clients",
+  "noComments": "Aucun commentaire pour l’instant.",
+  "service": "Service",
+  "eyebrow": "SERVICE · ENQUÊTES",
+  "switchSurvey": "Changer d’enquête",
+  "tabResults": "Résultats",
+  "tabResponses": "Réponses",
+  "pill": {
+    "all": "Toutes",
+    "detractors": "Détracteurs",
+    "passives": "Passifs",
+    "promoters": "Promoteurs"
   }
 }

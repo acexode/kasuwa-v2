@@ -79,11 +79,38 @@ describe('inbox page', () => {
     renderApp(<InboxPage />, { msgs });
     expect(await screen.findByText('Ada Obi')).toBeTruthy();
     expect(screen.getByText('Hello there')).toBeTruthy();
-    expect(screen.getByText('WhatsApp')).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: 'Mine' }));
-    await waitFor(() => expect(seen.some((s) => s.includes('filter=mine'))).toBe(true));
+    expect(screen.getAllByTitle('WhatsApp').length).toBe(2);
+    expect(screen.getByRole('timer').getAttribute('aria-label')).toMatch(/^Waiting \d{2}:\d{2}$/);
+    // The queue loads each tab's open conversations so the tab counts are real.
+    await waitFor(() => expect(seen.some((s) => s.includes('filter=mine') && s.includes('status=OPEN'))).toBe(true));
+    expect(seen.some((s) => s.includes('filter=unassigned'))).toBe(true);
+    expect(screen.getByRole('tab', { name: /^Mine/ }).getAttribute('aria-selected')).toBe('true');
+    await userEvent.click(screen.getByRole('tab', { name: /^All/ }));
+    expect(screen.getByRole('tab', { name: /^All/ }).getAttribute('aria-selected')).toBe('true');
+    await userEvent.click(screen.getByRole('button', { name: 'WhatsApp' }));
+    expect(screen.queryByText('Ada Obi')).toBeNull();
+  });
+
+  it('keeps search, bulk actions and the Done/Snoozed/Mentions filters', async () => {
+    const seen: string[] = [];
+    const bulk: unknown[] = [];
+    server.use(
+      noRefresh,
+      http.get('/api/v1/inbox/conversations', ({ request }) => { seen.push(new URL(request.url).search); return HttpResponse.json({ data: [conv()] }); }),
+      http.post('/api/v1/inbox/bulk', async ({ request }) => { bulk.push(await request.json()); return HttpResponse.json({ data: {} }); }),
+    );
+    renderApp(<InboxPage />, { msgs });
+    await screen.findByText('Ada Obi');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Select Ada Obi' }));
+    expect(screen.getByRole('toolbar', { name: 'Bulk actions' })).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Done' }));
-    await waitFor(() => expect(seen.some((s) => s.includes('status=DONE'))).toBe(true));
+    await waitFor(() => expect(bulk).toEqual([{ ids: ['c1'], action: 'status', status: 'DONE' }]));
+    await userEvent.click(screen.getByRole('button', { name: /search$/ }));
+    await userEvent.type(screen.getByLabelText('Search conversations'), 'ada');
+    await waitFor(() => expect(seen.some((q) => q.includes('q=ada'))).toBe(true));
+    await userEvent.click(screen.getByRole('button', { name: 'More filters' }));
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Done' }));
+    await waitFor(() => expect(seen.some((q) => q.includes('status=DONE'))).toBe(true));
   });
 
   it('opens a thread, shows messages and sends a reply', async () => {
@@ -103,7 +130,7 @@ describe('inbox page', () => {
     await userEvent.click(await screen.findByText('Ada Obi'));
     expect(await screen.findByText('Where is my order?')).toBeTruthy();
     await userEvent.type(screen.getByLabelText('Reply'), 'It ships today');
-    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Send/ }));
     await waitFor(() => expect(replies).toEqual([{ text: 'It ships today' }]));
   });
 
