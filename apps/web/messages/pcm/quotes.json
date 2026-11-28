@@ -115,7 +115,8 @@
     "previewHint": "Wetin you change here go update di preview as you dey type.",
     "previewHint2": "dey switch between Edit and Preview.",
     "fileLine": "{name} · A4 · 1 page",
-    "download": "Download"
+    "download": "Download",
+    "includesVat": "VAT dey inside"
   },
   "doc": {
     "title": "Quotation",
@@ -141,5 +142,34 @@
     "signDate": "Date",
     "signOnline": "Sign online",
     "page": "{number} v{version} · page 1 of 1"
+  },
+  "mobile": {
+    "back": "Go back",
+    "more": "More",
+    "version": "Version {version}",
+    "sentLabel": "Sent",
+    "validUntil": "valid till {date}",
+    "previewPdf": "Look PDF",
+    "send": "Send quote",
+    "sentTo": "Don send am to {name}",
+    "sentBody": "For WhatsApp with di PDF and signing link. We go tell you when dem open or sign am.",
+    "step": {
+      "sent": "Sent",
+      "delivered": "Don reach",
+      "opened": "Dem open di PDF",
+      "signing": "Dem don start to sign",
+      "signed": "Signed"
+    },
+    "afterSign": "When dem sign am, di deal go move to Won and we go draft deposit invoice for you to check.",
+    "sheetTitle": "Send {number}",
+    "to": "To",
+    "channel": {
+      "whatsapp": "WhatsApp",
+      "email": "Email"
+    },
+    "message": "Hello {name}, na quotation {number} from {workspace} for {total}, valid till {date}. You fit review and sign am here: {link}",
+    "includeSign": "Add e-signature link",
+    "sendWhatsapp": "Send for WhatsApp",
+    "sendEmail": "Send by email"
   }
 }

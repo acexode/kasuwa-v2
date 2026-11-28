@@ -17,6 +17,7 @@ import { useTitle } from '@/features/fields/titles';
 import { useCommerceAction, useCommerceGet, useRecords, type Money, type Row } from '@/features/catalog/commerce';
 import { Callout, DButton, FieldBox, IconTile, Kbd, plain, RecordRef, RING, StatusChip, type ChipTone } from './design';
 import { QuoteDocument, type DocData } from './quote-document';
+import { placeholderLink, QuoteMobile } from './quote-mobile';
 
 type Quote = Row & {
   name: string; quoteNumber: string | null; status: string; version: number; currency: string; priceBookId: string | null; taxInclusive: boolean; applyWht: boolean;
@@ -168,6 +169,18 @@ function Paper({ q, doc, money }: { q: Quote; doc: Omit<DocData, 'buyer'>; money
   return <QuoteDocument data={{ ...doc, buyer: { name: company.data?.label ?? '', contact: person.data?.label ?? null } }} money={money} />;
 }
 
+function useNarrow() {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const on = () => setNarrow(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return narrow;
+}
+
 /** Quote builder: lines are priced on the server as you type (nothing is stored until Save). Edit and Preview share one page. */
 export function QuoteBuilder({ quoteId }: { quoteId: string }) {
   const t = useTranslations('quotes');
@@ -187,6 +200,8 @@ export function QuoteBuilder({ quoteId }: { quoteId: string }) {
   const [collapsed, setCollapsed] = useState<Set<number>>(new Set());
   const bookTitle = useTitle({ kind: 'record', object: 'priceBook' }, quote.data?.priceBookId);
   const currency = useCurrencyLabel(quote.data?.currency ?? 'NGN');
+  const narrow = useNarrow();
+  const companyTitle = useTitle({ kind: 'record', object: 'company' }, quote.data?.companyId);
 
   useEffect(() => {
     if (saved.data && draft === null) {
@@ -205,7 +220,7 @@ export function QuoteBuilder({ quoteId }: { quoteId: string }) {
   const priced = useQuery({
     queryKey: qk(getTenant(), 'commerce', 'price', debounced),
     queryFn: async () => (await api.post<{ data: Priced }>('/quotes/price', debounced)).data,
-    enabled: !!q && editable && debounced.lines.length > 0,
+    enabled: !!q && (editable || narrow) && debounced.lines.length > 0,
     placeholderData: (prev) => prev,
   });
 
@@ -352,6 +367,28 @@ export function QuoteBuilder({ quoteId }: { quoteId: string }) {
     </>
   );
   const crumbs = <BreadcrumbSlot><Crumbs label={q.quoteNumber ?? t('draft')} /></BreadcrumbSlot>;
+
+  if (narrow && q.status !== 'DRAFT' && q.status !== 'IN_REVIEW') {
+    const live = q.total ? f.money(q.total) : '';
+    return (
+      <QuoteMobile
+        number={q.quoteNumber ?? t('draft')} version={q.version} status={q.status} tone={STATUS_TONE[q.status] ?? 'stone'} statusLabel={t(`status.${q.status}`)} account={companyTitle.data?.label ?? ''} contactId={q.contactId ?? null}
+        total={live} currency={`${q.currency} · ${t('ui.includesVat')}`} validUntil={q.expiryDate ? f.date(q.expiryDate, 'short') : null} workspace={workspace} sending={send.isPending} link={link ? `${window.location.origin}/api/v1${link}` : null} signed={q.status === 'ACCEPTED'}
+        rows={[{ label: t('ui.subtotal'), value: gross ? money(gross) : live }, ...(totals && totals.discountTotalMinor !== '0' ? [{ label: t('ui.discounts'), value: `−${money(totals.discountTotalMinor)}` }] : []), { label: t('ui.vat', { rate: String(taxRate) }), value: totals ? money(totals.taxTotalMinor) : '-' }]}
+        lines={mains.map(({ l }, k) => ({ name: l.description || productById.get(active[k]?.productId ?? '')?.name || '', quantity: String(Number(l.quantity)), total: plain(l.totalMinor, locale) }))}
+        onPdf={() => window.open(`/api/v1/quotes/${quoteId}/pdf`, '_blank', 'noopener')}
+        onMore={() => share.mutate(undefined)}
+        onSend={(channel, _sign, message) => {
+          void send.mutateAsync(undefined).then((r) => {
+            const url = `${window.location.origin}/api/v1${r.data.publicPath}`;
+            const text = message.replace(placeholderLink(q.quoteNumber ?? ''), url);
+            if (channel === 'whatsapp') window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+            else window.location.href = `mailto:?subject=${encodeURIComponent(q.quoteNumber ?? '')}&body=${encodeURIComponent(text)}`;
+          });
+        }}
+      />
+    );
+  }
 
   if (view === 'pdf') {
     return (

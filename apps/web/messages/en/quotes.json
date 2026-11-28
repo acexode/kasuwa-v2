@@ -115,7 +115,8 @@
     "previewHint": "Editing here updates the preview as you type.",
     "previewHint2": "switches Edit and Preview.",
     "fileLine": "{name} · A4 · 1 page",
-    "download": "Download"
+    "download": "Download",
+    "includesVat": "includes VAT"
   },
   "doc": {
     "title": "Quotation",
@@ -141,5 +142,34 @@
     "signDate": "Date",
     "signOnline": "Sign online",
     "page": "{number} v{version} · page 1 of 1"
+  },
+  "mobile": {
+    "back": "Back",
+    "more": "More",
+    "version": "Version {version}",
+    "sentLabel": "Sent",
+    "validUntil": "valid until {date}",
+    "previewPdf": "Preview PDF",
+    "send": "Send quote",
+    "sentTo": "Sent to {name}",
+    "sentBody": "On WhatsApp with the PDF and a signing link. We will tell you when it is opened or signed.",
+    "step": {
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "opened": "Opened the PDF",
+      "signing": "Signing started",
+      "signed": "Signed"
+    },
+    "afterSign": "When it is signed, the deal moves to Won and a deposit invoice is drafted for your check.",
+    "sheetTitle": "Send {number}",
+    "to": "To",
+    "channel": {
+      "whatsapp": "WhatsApp",
+      "email": "Email"
+    },
+    "message": "Hello {name}, here is quotation {number} from {workspace} for {total}, valid until {date}. You can review and sign it here: {link}",
+    "includeSign": "Include e-signature link",
+    "sendWhatsapp": "Send on WhatsApp",
+    "sendEmail": "Send by email"
   }
 }

@@ -115,7 +115,8 @@
     "previewHint": "Les modifications mettent l'aperçu à jour en direct.",
     "previewHint2": "bascule entre Modifier et Aperçu.",
     "fileLine": "{name} · A4 · 1 page",
-    "download": "Télécharger"
+    "download": "Télécharger",
+    "includesVat": "TVA incluse"
   },
   "doc": {
     "title": "Devis",
@@ -141,5 +142,34 @@
     "signDate": "Date",
     "signOnline": "Signer en ligne",
     "page": "{number} v{version} · page 1 sur 1"
+  },
+  "mobile": {
+    "back": "Retour",
+    "more": "Plus",
+    "version": "Version {version}",
+    "sentLabel": "Envoyé",
+    "validUntil": "valable jusqu'au {date}",
+    "previewPdf": "Aperçu du PDF",
+    "send": "Envoyer le devis",
+    "sentTo": "Envoyé à {name}",
+    "sentBody": "Sur WhatsApp avec le PDF et un lien de signature. Nous vous préviendrons à l'ouverture ou à la signature.",
+    "step": {
+      "sent": "Envoyé",
+      "delivered": "Distribué",
+      "opened": "PDF ouvert",
+      "signing": "Signature commencée",
+      "signed": "Signé"
+    },
+    "afterSign": "À la signature, l'affaire passe à Gagnée et une facture d'acompte est préparée pour vérification.",
+    "sheetTitle": "Envoyer {number}",
+    "to": "À",
+    "channel": {
+      "whatsapp": "WhatsApp",
+      "email": "E-mail"
+    },
+    "message": "Bonjour {name}, voici le devis {number} de {workspace} pour {total}, valable jusqu'au {date}. Vous pouvez le consulter et le signer ici : {link}",
+    "includeSign": "Inclure le lien de signature",
+    "sendWhatsapp": "Envoyer sur WhatsApp",
+    "sendEmail": "Envoyer par e-mail"
   }
 }
