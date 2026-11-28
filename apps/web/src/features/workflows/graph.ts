@@ -150,3 +150,27 @@ export function variableOptions(def: Def, id: string): { label: string; token: s
   if (parent) out.push({ label: 'iterator.item', token: '{{iterator.item}}' }, { label: 'iterator.index', token: '{{iterator.index}}' });
   return out;
 }
+
+/** Where a new step goes: after the trigger or a step, on its own handle. */
+export type InsertPoint = { after: string; handle: 'next' | 'true' | 'false' | 'body' };
+
+/** Inserts a step at a point and re-parents whatever followed it, so "+" between two steps splices rather than forks. */
+export function insertStep(def: Def, type: string, at: InsertPoint): { def: Def; id: string } {
+  const id = newStepId(def);
+  const step: WorkflowStep = {
+    id, name: '', type, settings: {}, nextStepIds: [], retries: 0, continueOnFailure: false,
+    ...(type === 'if_else' ? { branches: { true: [], false: [] } } : {}),
+    ...(type === 'iterator' ? { body: [] } : {}),
+  };
+  const swap = (cur: string[]) => { step.nextStepIds = cur; return [id]; };
+  if (at.after === TRIGGER_NODE_ID) {
+    return { def: { trigger: { ...def.trigger, nextStepIds: swap(def.trigger.nextStepIds) }, steps: [...def.steps, step] }, id };
+  }
+  const steps = def.steps.map((s) => {
+    if (s.id !== at.after) return s;
+    if (at.handle === 'true' || at.handle === 'false') return { ...s, branches: { true: s.branches?.true ?? [], false: s.branches?.false ?? [], [at.handle]: swap(s.branches?.[at.handle] ?? []) } };
+    if (at.handle === 'body') return { ...s, body: swap(s.body ?? []) };
+    return { ...s, nextStepIds: swap(s.nextStepIds) };
+  });
+  return { def: { ...def, steps: [...steps, step] }, id };
+}

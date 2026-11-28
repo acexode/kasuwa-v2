@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addStep, connect, disconnect, duplicateStep, removeStep, toFlow, TRIGGER_NODE_ID, upstreamSteps, variableOptions, type Def } from './graph';
+import { addStep, connect, disconnect, duplicateStep, insertStep, removeStep, toFlow, TRIGGER_NODE_ID, upstreamSteps, variableOptions, type Def } from './graph';
 
 const empty: Def = { trigger: { type: 'manual', settings: {}, nextStepIds: [] }, steps: [] };
 
@@ -55,5 +55,22 @@ describe('workflow graph helpers', () => {
     expect(tokens).toContain('{{steps.step_1.output.id}}');
     expect(tokens).toContain('{{iterator.item}}');
     expect(tokens.some((t) => t.includes('step_4'))).toBe(false);
+  });
+});
+
+describe('insertStep', () => {
+  const base: Def = {
+    trigger: { type: 'manual', settings: {}, nextStepIds: ['a'] },
+    steps: [{ id: 'a', name: '', type: 'if_else', settings: {}, nextStepIds: [], branches: { true: ['b'], false: [] }, retries: 0, continueOnFailure: false }, { id: 'b', name: '', type: 'delay', settings: {}, nextStepIds: [], retries: 0, continueOnFailure: false }],
+  };
+  it('splices into the trigger edge and keeps the old target downstream', () => {
+    const r = insertStep(base, 'send_email', { after: TRIGGER_NODE_ID, handle: 'next' });
+    expect(r.def.trigger.nextStepIds).toEqual([r.id]);
+    expect(r.def.steps.find((s) => s.id === r.id)!.nextStepIds).toEqual(['a']);
+  });
+  it('splices into a branch', () => {
+    const r = insertStep(base, 'send_email', { after: 'a', handle: 'true' });
+    expect(r.def.steps.find((s) => s.id === 'a')!.branches!.true).toEqual([r.id]);
+    expect(r.def.steps.find((s) => s.id === r.id)!.nextStepIds).toEqual(['b']);
   });
 });

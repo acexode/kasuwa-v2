@@ -1,21 +1,134 @@
 {
-  "nav": { "workflows": "Workflows", "approvals": "Approvals" },
-  "status": { "DRAFT": "Draft", "ACTIVE": "Active", "DEACTIVATED": "Deactivated", "ARCHIVED": "Archived" },
-  "runStatus": { "ENQUEUED": "Queued", "RUNNING": "Running", "WAITING": "Waiting", "COMPLETED": "Completed", "FAILED": "Failed", "STOPPED": "Stopped" },
-  "list": { "title": "Workflows", "new": "New workflow", "create": "Create", "empty": "No workflows yet", "emptyHint": "Automate follow-ups, assignments and approvals.", "duplicate": "Duplicate" },
-  "editor": { "version": "Version", "addStep": "Add step", "runs": "Runs", "save": "Save draft", "saved": "Draft saved", "publish": "Publish", "published": "Workflow published", "publishFailed": "Could not publish: check the steps", "newDraft": "New draft from this version", "readOnly": "This version is read-only. Create a draft to change it.", "testStarted": "Test run {id} started" },
-  "panel": { "trigger": "Trigger", "step": "Step", "type": "Type", "name": "Name", "selectHint": "Select the trigger or a step to configure it.", "rawSettings": "Settings (JSON)", "retries": "Retries", "retriesHint": "0 to 3, with backoff", "continueOnFailure": "Continue if this step fails", "duplicate": "Duplicate", "delete": "Delete", "testRun": "Test run" },
-  "variables": { "insert": "Insert variable" },
-  "errors": { "load": "Could not load", "invalidJson": "Invalid JSON" },
-  "runs": { "all": "All", "empty": "No runs yet", "pick": "Select a run to see its steps", "stop": "Stop", "retry": "Retry", "attempts": "{n, plural, one {# attempt} other {# attempts}}" },
-  "types": {
-    "record_created": "Record created", "record_updated": "Record updated", "record_deleted": "Record deleted", "record_upserted": "Record created or updated",
-    "manual": "Manual", "cron": "Schedule", "webhook": "Inbound webhook", "date_relative": "Relative to a date", "form_submitted": "Form submitted",
-    "create_record": "Create record", "update_record": "Update record", "delete_record": "Delete record", "upsert_record": "Upsert record", "find_records": "Find records", "pick_record": "Pick a record",
-    "send_email": "Send email", "create_task": "Create task", "notify_member": "Notify member",
-    "http_request": "HTTP request", "code": "Code", "call_logic_function": "Call logic function",
-    "filter": "Filter", "if_else": "If / else", "iterator": "Loop", "delay": "Delay", "wait_for_event": "Wait for event", "form": "Form (human input)", "approval": "Approval",
-    "ai_agent": "AI agent", "ai_classify": "AI classify"
+  "nav": {
+    "workflows": "Workflows",
+    "approvals": "Approvals"
   },
-  "recordRuns": { "title": "Workflow runs", "empty": "No automations have run on this record", "emptyHint": "Runs triggered by changes to this record appear here." }
+  "status": {
+    "DRAFT": "Draft",
+    "ACTIVE": "Active",
+    "DEACTIVATED": "Deactivated",
+    "ARCHIVED": "Archived"
+  },
+  "runStatus": {
+    "ENQUEUED": "Queued",
+    "RUNNING": "Running",
+    "WAITING": "Waiting",
+    "COMPLETED": "Completed",
+    "FAILED": "Failed",
+    "STOPPED": "Stopped"
+  },
+  "list": {
+    "title": "Workflows",
+    "new": "New workflow",
+    "create": "Create",
+    "empty": "No workflows yet",
+    "emptyHint": "Automate follow-ups, assignments and approvals.",
+    "duplicate": "Duplicate"
+  },
+  "editor": {
+    "version": "Version",
+    "addStep": "Add step",
+    "runs": "Runs",
+    "save": "Save draft",
+    "saved": "Draft saved",
+    "publish": "Publish",
+    "published": "Workflow published",
+    "publishFailed": "Could not publish: check the steps",
+    "newDraft": "New draft from this version",
+    "readOnly": "This version is read-only. Create a draft to change it.",
+    "testStarted": "Test run {id} started"
+  },
+  "panel": {
+    "trigger": "Trigger",
+    "step": "Step",
+    "type": "Type",
+    "name": "Name",
+    "selectHint": "Select the trigger or a step to configure it.",
+    "rawSettings": "Settings (JSON)",
+    "retries": "Retries",
+    "retriesHint": "0 to 3, with backoff",
+    "continueOnFailure": "Continue if this step fails",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "testRun": "Test run"
+  },
+  "variables": {
+    "insert": "Insert variable"
+  },
+  "errors": {
+    "load": "Could not load",
+    "invalidJson": "Invalid JSON"
+  },
+  "runs": {
+    "all": "All",
+    "empty": "No runs yet",
+    "pick": "Select a run to see its steps",
+    "stop": "Stop",
+    "retry": "Retry",
+    "attempts": "{n, plural, one {# attempt} other {# attempts}}"
+  },
+  "types": {
+    "record_created": "Record created",
+    "record_updated": "Record updated",
+    "record_deleted": "Record deleted",
+    "record_upserted": "Record created or updated",
+    "manual": "Manual",
+    "cron": "Schedule",
+    "webhook": "Inbound webhook",
+    "date_relative": "Relative to a date",
+    "form_submitted": "Form submitted",
+    "create_record": "Create record",
+    "update_record": "Update record",
+    "delete_record": "Delete record",
+    "upsert_record": "Upsert record",
+    "find_records": "Find records",
+    "pick_record": "Pick a record",
+    "send_email": "Send email",
+    "create_task": "Create task",
+    "notify_member": "Notify member",
+    "http_request": "HTTP request",
+    "code": "Code",
+    "call_logic_function": "Call logic function",
+    "filter": "Filter",
+    "if_else": "If / else",
+    "iterator": "Loop",
+    "delay": "Delay",
+    "wait_for_event": "Wait for event",
+    "form": "Form (human input)",
+    "approval": "Approval",
+    "ai_agent": "AI agent",
+    "ai_classify": "AI classify"
+  },
+  "recordRuns": {
+    "title": "Workflow runs",
+    "empty": "No automations have run on this record",
+    "emptyHint": "Runs triggered by changes to this record appear here."
+  },
+  "flow": {
+    "triggerEyebrow": "Trigger · {type}",
+    "if": "If",
+    "ifUnset": "If (set a condition)",
+    "yes": "Yes",
+    "no": "No",
+    "each": "For each",
+    "end": "End",
+    "panelTrigger": "Trigger · {type}",
+    "panelStep": "Step · {type}",
+    "stepActions": "Step actions",
+    "close": "Close",
+    "ifFails": "If this step fails",
+    "activeVersion": "v{v} is active",
+    "subtitle": "Workflow · {object}",
+    "testRun": "Test run",
+    "publish": "Publish v{v}",
+    "versionPair": "v{v} {s} · v{a} active"
+  },
+  "insert": {
+    "label": "Insert a step",
+    "records": "Records",
+    "messaging": "Messaging",
+    "integration": "Integrations",
+    "flow": "Flow",
+    "ai": "AI"
+  }
 }
