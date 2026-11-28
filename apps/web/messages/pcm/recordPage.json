@@ -439,6 +439,7 @@
       "openFull": "Open full page",
       "position": "{index} of {total}",
       "dock": "Dock am beside di list"
-    }
+    },
+    "back": "Go back"
   }
 }

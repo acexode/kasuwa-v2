@@ -61,7 +61,8 @@
       "reply": "When they reply"
     },
     "clear": "You’re clear.",
-    "clearNext": "You’re clear."
+    "clearNext": "You’re clear.",
+    "swipeHint": "Swipe right to complete, left to snooze."
   },
   "schedule": {
     "title": "TODAY’S SCHEDULE",

@@ -2,17 +2,15 @@
 
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
-import { Avatar, DropdownMenu, IconButton, AiAssistantIcon } from '@kasuwa/ui';
+import { IconButton, AiAssistantIcon } from '@kasuwa/ui';
 import { NotificationBell } from '@/features/notifications/notification-bell';
 import { OfflineIndicator } from '@/features/offline/indicator';
-import { useAuth } from '@/lib/auth';
 import { AgentStateMenu } from './agent-state';
 import { isActive, useRailModel } from './sidebar';
 import { ActionsTarget, BreadcrumbTarget } from './page-chrome';
 import { ProgrammeChip } from './programme-switcher';
 import { getCommands } from './registry/commands';
 import { openSidePanel, useSidePanelStack } from './registry/side-panels';
-import { useAccountItems } from './user-menu';
 
 /** Opens the assistant panel with the same context the "Ask AI" command uses. */
 function toggleAssistant(open: boolean) {
@@ -20,20 +18,6 @@ function toggleAssistant(open: boolean) {
   const ask = getCommands().find((c) => c.id === 'ai.ask');
   if (ask) void ask.run({ tenant: null, push: () => undefined, close: () => undefined, openSidePanel, openPage: () => undefined });
   else openSidePanel('ai.chat', {});
-}
-
-function AccountButton() {
-  const t = useTranslations('shell');
-  const { state } = useAuth();
-  const items = useAccountItems();
-  const user = state.me?.user;
-  return (
-    <DropdownMenu
-      align="end"
-      items={items}
-      trigger={<button type="button" aria-label={t('userMenu')} className="rounded-full md:hidden"><Avatar name={user?.name || user?.email || '?'} size="sm" /></button>}
-    />
-  );
 }
 
 /** The hub that owns this page ("Sales" for Opportunities), shown as the first breadcrumb as the designs do. */
@@ -54,7 +38,7 @@ export function Topbar({ tenant }: { tenant: string }) {
   const stack = useSidePanelStack();
   const aiOpen = stack[stack.length - 1]?.pageId === 'ai.chat';
   return (
-    <header className="z-sticky flex h-11 shrink-0 items-center gap-3 border-b border-divider bg-surface pr-4 pl-3 md:pl-6">
+    <header className="k-rail-scope-sm z-sticky flex h-14 shrink-0 items-center gap-2 bg-surface pr-3 pl-3 md:h-11 md:gap-3 md:border-b md:border-divider md:pr-4 md:pl-6">
         <ProgrammeChip tenant={tenant} />
         <div className="hidden min-w-0 flex-1 items-center gap-2 text-md md:flex"><HubCrumb tenant={tenant} /><BreadcrumbTarget className="min-w-0 truncate" /></div>
         <span className="flex-1 md:hidden" />
@@ -66,11 +50,10 @@ export function Topbar({ tenant }: { tenant: string }) {
         <IconButton
           label={t('assistant')}
           aria-pressed={aiOpen}
-          icon={<AiAssistantIcon size={17} />}
+          icon={<AiAssistantIcon size={17} className="max-md:size-[19px]" />}
           onClick={() => toggleAssistant(aiOpen)}
-          className={aiOpen ? '!size-8 !rounded-[8px] bg-jade-tint text-jade-text' : '!size-8 !rounded-[8px] text-fg-muted'}
+          className={aiOpen ? '!size-8 !rounded-[8px] bg-jade-tint text-jade-text max-md:!size-11 max-md:!rounded-[10px]' : '!size-8 !rounded-[8px] text-fg-muted max-md:!size-11 max-md:!rounded-[10px]'}
         />
-        <AccountButton />
       </header>
   );
 }

@@ -4,7 +4,7 @@ import { BellOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Avatar, Button, cn, IconButton, Popover, toast, CheckIcon } from '@kasuwa/ui';
+import { Avatar, Button, cn, IconButton, Popover, toast, CheckIcon, ChevronRightIcon } from '@kasuwa/ui';
 import { snoozeChoices, type NeedItem, type SnoozeChoice, type Tone } from './today-model';
 
 export type NeedsActions = {
@@ -50,12 +50,42 @@ export function useStableItems(items: NeedItem[], hovering: boolean) {
   return { shown, pending, release: () => setHeld(null) };
 }
 
+/** Touch swipe on a row: right completes, left snoozes. The row follows the finger; short of the threshold it springs back. */
+const SWIPE_AT = 80;
+function useSwipe(onRight: () => void, onLeft: () => void) {
+  const start = useRef<{ x: number; y: number; locked: 'x' | 'y' | null } | null>(null);
+  const [dx, setDx] = useState(0);
+  return {
+    dx,
+    handlers: {
+      onTouchStart: (e: React.TouchEvent) => { const p = e.touches[0]!; start.current = { x: p.clientX, y: p.clientY, locked: null }; },
+      onTouchMove: (e: React.TouchEvent) => {
+        const s = start.current;
+        if (!s) return;
+        const p = e.touches[0]!;
+        const mx = p.clientX - s.x;
+        const my = p.clientY - s.y;
+        if (!s.locked && (Math.abs(mx) > 8 || Math.abs(my) > 8)) s.locked = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
+        if (s.locked === 'x') setDx(Math.max(-140, Math.min(140, mx)));
+      },
+      onTouchEnd: () => {
+        const moved = dx;
+        start.current = null;
+        setDx(0);
+        if (moved >= SWIPE_AT) onRight();
+        else if (moved <= -SWIPE_AT) onLeft();
+      },
+    },
+  };
+}
+
 function Row({ item, phase, focused, now, onFocus, onRun, onDone, onUndoInline, onSnooze, snoozeOpen, setSnoozeOpen, reduced }: {
   item: NeedItem; phase: 'idle' | 'struck' | 'collapsing'; focused: boolean; now: Date; reduced: boolean;
   onFocus: () => void; onRun: () => void; onDone: () => void; onUndoInline: () => void; onSnooze: (c: SnoozeChoice) => void; snoozeOpen: boolean; setSnoozeOpen: (o: boolean) => void;
 }) {
   const t = useTranslations('home');
   const choices = snoozeChoices(now, !!item.waiting);
+  const swipe = useSwipe(onDone, () => setSnoozeOpen(true));
   const struck = phase !== 'idle';
   if (struck && reduced) {
     return (
@@ -71,34 +101,41 @@ function Row({ item, phase, focused, now, onFocus, onRun, onDone, onUndoInline, 
       className={cn('grid transition-[grid-template-rows,opacity] ease-out', phase === 'collapsing' ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr]')}
       style={{ transitionDuration: `${COLLAPSE_MS}ms` }}
     >
-      <div className="min-h-0 overflow-hidden">
+      <div className="relative min-h-0 overflow-hidden">
+        {swipe.dx !== 0 && (
+          <div aria-hidden className={cn('absolute inset-0 flex items-center px-5 text-md font-semibold md:hidden', swipe.dx > 0 ? 'justify-start bg-jade text-white' : 'justify-end bg-seg-track text-slate-strong')}>
+            {swipe.dx > 0 ? <><CheckIcon size={18} className="mr-2" />{t('needs.done')}</> : <><BellOff size={18} className="mr-2" />{t('needs.snooze')}</>}
+          </div>
+        )}
         <div
           tabIndex={focused ? 0 : -1} data-need-row onFocus={onFocus}
-          className={cn('group relative flex items-center gap-4 border-b border-divider py-3 pr-3 pl-4 outline-none focus-visible:bg-surface-hover max-sm:flex-wrap', toneBar[item.tone], struck && 'opacity-55')}
+          style={swipe.dx ? { transform: `translateX(${swipe.dx}px)` } : undefined}
+          {...swipe.handlers}
+          className={cn('group relative flex items-center gap-4 border-b border-divider py-3 pr-3 pl-4 outline-none focus-visible:bg-surface-hover max-md:min-h-[72px] max-md:gap-3 max-md:bg-surface max-md:px-4 max-md:py-2.5', toneBar[item.tone], struck && 'opacity-55')}
         >
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="text-xs text-fg-muted">
+          <div className="flex min-w-0 flex-1 flex-col gap-1 max-md:gap-[3px]" onClick={() => { if (window.matchMedia?.('(max-width: 767.98px)').matches) onRun(); }}>
+            <span className="text-xs text-fg-muted max-md:text-[12px]">
               {item.tone !== 'info' && <span className={cn('font-semibold', toneText[item.tone])}>{t(`needs.tone.${item.tone}`)} · </span>}
               {t(`needs.kind.${item.kind}`)}
             </span>
             <span className="relative flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <span className="relative text-md font-semibold">
+              <span className="relative text-md font-semibold max-md:text-[15.5px] max-md:leading-[1.3]">
                 {item.title}
                 {struck && !reduced && <span aria-hidden className="absolute top-1/2 left-0 h-px w-full origin-left bg-fg animate-[today-strike_120ms_linear_forwards]" />}
               </span>
               {item.subject && item.subject !== item.title && (
-                <span className="inline-flex h-6 items-center gap-1.5 rounded-sm pr-2 text-sm font-medium">
+                <span className="inline-flex h-6 items-center gap-1.5 rounded-sm pr-2 text-sm font-medium max-md:hidden">
                   <Avatar name={item.subject} size="xs" />
                   <span className="truncate">{item.subject}</span>
                 </span>
               )}
             </span>
-            <span className="truncate text-base text-fg-muted">{item.reason}</span>
+            <span className="truncate text-base text-fg-muted max-md:text-[13px] max-md:text-slate-strong">{item.subject && item.subject !== item.title && <span className="md:hidden">{item.subject} · </span>}{item.reason}</span>
           </div>
           {item.action && (
-            <Button size="sm" variant={item.tone === 'breach' ? 'primary' : 'secondary'} onClick={onRun} className="shrink-0">{t(item.action.labelKey)}</Button>
+            <Button size="sm" variant={item.tone === 'breach' ? 'primary' : 'secondary'} onClick={onRun} className="shrink-0 max-md:sr-only">{t(item.action.labelKey)}</Button>
           )}
-          <span className="ml-1 flex gap-0.5">
+          <span className="ml-1 flex gap-0.5 max-md:sr-only">
             <Popover
               open={snoozeOpen} onOpenChange={setSnoozeOpen} align="end" className="w-60"
               trigger={<IconButton label={t('needs.snooze')} title={t('needs.snoozeHint')} variant="ghost" size="sm" icon={<BellOff size={15} />} />}
@@ -116,6 +153,7 @@ function Row({ item, phase, focused, now, onFocus, onRun, onDone, onUndoInline, 
             </Popover>
             <IconButton label={t('needs.done')} title={t('needs.doneHint')} variant="ghost" size="sm" icon={<CheckIcon size={15} />} onClick={onDone} />
           </span>
+          {item.action && <ChevronRightIcon size={16} className="shrink-0 text-slate md:hidden" aria-hidden />}
         </div>
       </div>
     </li>
@@ -191,19 +229,20 @@ export function NeedsYou({ items, actions, empty, headerHint }: { items: NeedIte
 
   return (
     <section aria-label={t('needs.title')} className="flex min-w-0 flex-col" onKeyDown={onKeyDown}>
-      <div className="flex items-baseline justify-between border-b border-fg pb-2.5">
-        <h2 className="m-0 text-xs font-semibold tracking-[0.08em] uppercase">{t('needs.title')}</h2>
-        <span className="text-sm text-fg-muted">{headerHint ?? t('needs.count', { count: shown.length })}</span>
+      <div className="flex items-baseline justify-between border-b border-fg pb-2.5 max-md:border-b-0 max-md:px-4 max-md:pt-[18px] max-md:pb-2">
+        <h2 className="m-0 text-xs font-semibold tracking-[0.08em] uppercase max-md:text-slate-strong">{t('needs.title')}</h2>
+        <span className="text-sm text-fg-muted max-md:text-[13px] max-md:text-slate">{headerHint ?? t('needs.count', { count: shown.length })}</span>
       </div>
       {pending > 0 && (
         <button type="button" className="border-b border-divider py-2 pl-4 text-left text-sm text-fg-muted hover:text-fg" onClick={release}>
           {t('needs.newItems', { count: pending })} <span className="font-medium text-primary underline">{t('needs.show')}</span>
         </button>
       )}
+      {shown.length > 0 && <p className="m-0 px-4 pt-2 pb-0 text-[12.5px] text-slate md:hidden order-last">{t('needs.swipeHint')}</p>}
       {shown.length === 0 ? (
         <div className="py-8 text-md text-fg-muted" data-testid="needs-clear">{empty}</div>
       ) : (
-        <ul ref={listRef} className="m-0 list-none p-0" onPointerEnter={() => setHovering(true)} onPointerLeave={() => setHovering(false)}>
+        <ul ref={listRef} className="m-0 list-none border-ring p-0 max-md:border-y max-md:bg-surface" onPointerEnter={() => setHovering(true)} onPointerLeave={() => setHovering(false)}>
           {shown.map((item) => (
             <Row
               key={item.id} item={item} phase={phase[item.id] ?? 'idle'} focused={firstId === item.id} now={now} reduced={reduced}

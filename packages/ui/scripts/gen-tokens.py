@@ -240,6 +240,8 @@ rail = """
 .k-rail-scope ::-webkit-scrollbar-thumb { background: transparent; border-radius: 3px; }
 .k-rail-scope:hover ::-webkit-scrollbar-thumb { background: var(--k-rail-active-ring); }
 """
+# Same scope, but only below md: the mobile top bar is dark where the desktop one is not.
+rail += "@media (max-width: 767.98px) {" + NL + rail.split("/* Rail scrolling")[0].split("*/", 1)[1].replace(".k-rail-scope", ".k-rail-scope-sm") + "}" + NL
 
 sel_auto = ":root:not([data-theme=" + Q + "light" + Q + "])"
 sel_dark = ":root[data-theme=" + Q + "dark" + Q + "], [data-theme=" + Q + "dark" + Q + "]"

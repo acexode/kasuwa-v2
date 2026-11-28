@@ -439,6 +439,7 @@
       "openFull": "Ouvrir en pleine page",
       "position": "{index} sur {total}",
       "dock": "Ancrer à côté de la liste"
-    }
+    },
+    "back": "Retour"
   }
 }

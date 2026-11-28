@@ -173,12 +173,13 @@ export function ProgrammeChip({ tenant }: { tenant: string }) {
   const { state } = useAuth();
   const ws = state.me?.memberships.find((m) => m.slug === tenant)?.name ?? tenant;
   return (
-    <button type="button" aria-haspopup="dialog" aria-label={t('switch')} onClick={openProgrammeSwitcher} className="flex min-w-0 items-center gap-2 text-left md:hidden">
+    <button type="button" aria-haspopup="dialog" aria-label={t('switch')} onClick={openProgrammeSwitcher} className="flex h-11 min-w-0 items-center gap-2 rounded-[10px] bg-rail-card py-0 pr-2.5 pl-1.5 text-left shadow-[inset_0_0_0_1px_var(--k-rail-active-ring)] outline-none focus-visible:ring-2 focus-visible:ring-jade-glow md:hidden">
+      <span aria-hidden className="flex size-[30px] shrink-0 items-center justify-center rounded-[7px] bg-rail-active-bg text-[11px] font-bold text-rail-text-strong shadow-[inset_0_0_0_1px_var(--k-rail-active-ring)]">{ws.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}</span>
       <span className="flex min-w-0 flex-col leading-tight">
-        <span className="truncate text-base font-semibold text-ink">{ws}</span>
-        {current && <span className="truncate text-sm text-slate">{current.name}</span>}
+        <span className="truncate text-[14px] font-semibold text-rail-text-strong">{ws}</span>
+        {current && <span className="truncate text-[11.5px] text-rail-label">{current.name}</span>}
       </span>
-      <ChevronsUpDownIcon size={14} className="shrink-0 text-slate" aria-hidden />
+      <ChevronsUpDownIcon size={14} className="shrink-0 text-rail-label" aria-hidden />
     </button>
   );
 }

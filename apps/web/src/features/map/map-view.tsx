@@ -62,12 +62,13 @@ export function MapView({ fields, settings, rows, titleField, onOpenRecord }: Ma
       <div className="min-h-80 flex-1">
         {low ? <Banner tone="info" title={t('lowBandwidth')} /> : <MapCanvas points={points} route={route ?? undefined} onOpen={open} label={t('mapLabel')} />}
       </div>
-      <aside className="flex w-full flex-col gap-2 overflow-auto border-t border-border p-3 md:w-72 md:border-l md:border-t-0">
-        <div className="flex items-center justify-between gap-2">
-          <strong>{t('stops', { count: points.length })}</strong>
-          <Button size="sm" leftIcon={<Route size={14} />} loading={busy} disabled={points.length < 2} onClick={() => void plan()}>{t('planRoute')}</Button>
+      <aside className="flex w-full flex-col gap-2 overflow-auto border-t border-border p-3 max-md:relative max-md:-mt-4 max-md:max-h-[45%] max-md:gap-0 max-md:rounded-t-[18px] max-md:border-t-0 max-md:bg-surface max-md:p-0 max-md:shadow-[0_-1px_0_var(--k-ring)] md:w-72 md:border-l md:border-t-0">
+        <span aria-hidden className="mt-2 mb-1 h-1 w-9 self-center rounded-sm bg-ring-control md:hidden" />
+        <div className="flex items-center justify-between gap-2 max-md:px-4 max-md:pt-1.5 max-md:pb-2">
+          <strong className="max-md:text-[17px]">{t('stops', { count: points.length })}</strong>
+          <Button size="sm" leftIcon={<Route size={14} />} loading={busy} disabled={points.length < 2} onClick={() => void plan()} className="max-md:h-11 max-md:rounded-[10px] max-md:!bg-jade max-md:px-4 max-md:!text-fg-on-primary max-md:shadow-none">{t('planRoute')}</Button>
         </div>
-        {unlocated > 0 && <p className="text-sm text-fg-muted">{t('unlocated', { count: unlocated })}</p>}
+        {unlocated > 0 && <p className="text-sm text-fg-muted max-md:px-4 max-md:pb-2">{t('unlocated', { count: unlocated })}</p>}
         {error && <Banner tone="danger" title={t('routeFailed')} />}
         {route && (
           <p className="text-sm text-fg-muted" data-testid="route-total">
@@ -75,11 +76,11 @@ export function MapView({ fields, settings, rows, titleField, onOpenRecord }: Ma
             <a className="text-primary underline" href={directionsUrl(route)} target="_blank" rel="noreferrer">{t('directions')}</a>
           </p>
         )}
-        <ol className="flex flex-col gap-1">
+        <ol className="flex flex-col gap-1 max-md:gap-0 max-md:border-t max-md:border-divider">
           {shown.map((p, i) => (
-            <li key={p.id}>
-              <button type="button" className="w-full truncate rounded px-2 py-1 text-left hover:bg-surface-hover" onClick={() => open(p.id)}>
-                {route && <span className="mr-2 tabular-nums text-fg-muted">{i + 1}.</span>}{p.label}
+            <li key={p.id} className="max-md:shadow-[inset_0_-1px_0_var(--k-divider)]">
+              <button type="button" className="flex w-full items-center gap-3 truncate rounded px-2 py-1 text-left hover:bg-surface-hover max-md:min-h-16 max-md:rounded-none max-md:px-4 max-md:py-2 max-md:text-[15px] max-md:font-semibold" onClick={() => open(p.id)}>
+                {route && <span className="mr-2 tabular-nums text-fg-muted max-md:mr-0 max-md:inline-flex max-md:size-6 max-md:shrink-0 max-md:items-center max-md:justify-center max-md:rounded-full max-md:bg-jade max-md:text-[12px] max-md:font-bold max-md:!text-fg-on-primary">{i + 1}<span className="max-md:hidden">.</span></span>}<span className="min-w-0 truncate">{p.label}</span>
               </button>
             </li>
           ))}

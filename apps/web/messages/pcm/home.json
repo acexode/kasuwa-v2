@@ -61,7 +61,8 @@
       "reply": "When dem reply"
     },
     "clear": "You don clear everything.",
-    "clearNext": "You don clear everything."
+    "clearNext": "You don clear everything.",
+    "swipeHint": "Swipe right to finish am, left to snooze am."
   },
   "schedule": {
     "title": "TODAY SCHEDULE",

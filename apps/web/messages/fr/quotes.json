@@ -170,6 +170,9 @@
     "message": "Bonjour {name}, voici le devis {number} de {workspace} pour {total}, valable jusqu'au {date}. Vous pouvez le consulter et le signer ici : {link}",
     "includeSign": "Inclure le lien de signature",
     "sendWhatsapp": "Envoyer sur WhatsApp",
-    "sendEmail": "Envoyer par e-mail"
+    "sendEmail": "Envoyer par e-mail",
+    "review": "Récapitulatif",
+    "total": "Total",
+    "toName": "pour {name}"
   }
 }

@@ -5,7 +5,7 @@ import { Coffee, Keyboard, Moon, Rows3, UserCheck, Timer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Skeleton, ExitIcon, MyWorkIcon, TransferIcon, WebchatIcon } from '@kasuwa/ui';
+import { cn, Skeleton, ExitIcon, MyWorkIcon, TransferIcon, WebchatIcon } from '@kasuwa/ui';
 import { api, setTenant } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import type { ListResponse, ObjectMetadata } from '@/lib/contracts';
@@ -159,6 +159,8 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
   }
 
   // Settings brings its own sidebar and in-page header on desktop, so the rail and top bar step aside there.
+  // A record page owns the mobile chrome: its own header and action bar replace the app bar and the tab bar.
+  const onRecord = new RegExp(`^/${tenant}/objects/[^/]+/(?!import$)[^/]+/?$`).test(pathname);
   const inSettings = pathname === `/${tenant}/settings` || pathname.startsWith(`/${tenant}/settings/`);
   return (
     <PageChromeProvider>
@@ -166,9 +168,9 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
         <div className={inSettings ? 'contents md:hidden' : 'contents'}><Sidebar tenant={tenant} collapsed={collapsed} onToggle={toggleCollapsed} /></div>
         <div className="flex min-w-0 flex-1 flex-col">
           <ImpersonationBanner />
-          <div className={inSettings ? 'md:hidden' : undefined}><Topbar tenant={tenant} /></div>
-          <main id="main" className="min-h-0 flex-1 overflow-auto pb-14 md:pb-0 md:pr-[var(--k-dock-w,0px)]">{children}</main>
-          <MobileNav tenant={tenant} />
+          <div className={cn(inSettings && 'md:hidden', onRecord && 'max-md:hidden')}><Topbar tenant={tenant} /></div>
+          <main id="main" className="min-h-0 flex-1 overflow-auto pb-[calc(74px+env(safe-area-inset-bottom))] md:pb-0 md:pr-[var(--k-dock-w,0px)]">{children}</main>
+          {!onRecord && <MobileNav tenant={tenant} />}
         </div>
       </div>
       <CommandMenu />

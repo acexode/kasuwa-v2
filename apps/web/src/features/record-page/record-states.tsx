@@ -1,7 +1,7 @@
 'use client';
 
-import { CircleAlert, FilePenLine, GitMerge, MessageCircle } from 'lucide-react';
-import { CallIcon, LockIcon, MoreIcon } from '@kasuwa/ui';
+import { CircleAlert, GitMerge } from 'lucide-react';
+import { CallIcon, getIcon, LockIcon, MoreIcon } from '@kasuwa/ui';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -89,13 +89,15 @@ export function RecordSkeleton() {
 /** Mobile: Call, WhatsApp, Log and More pinned to the bottom of the screen. */
 export function MobileActionBar({ canCall, canWhatsApp, onCall, onMore }: { canCall: boolean; canWhatsApp: boolean; onCall: () => void; onMore: () => void }) {
   const t = useTranslations('recordPage.ws');
-  const cell = 'flex h-[52px] flex-1 flex-col items-center justify-center gap-[3px] rounded-xl text-xs font-semibold shadow-[inset_0_0_0_1px_var(--k-ring-control)] bg-surface text-ink disabled:opacity-40';
+  const cell = 'flex h-[60px] flex-1 flex-col items-center justify-center gap-1 rounded-[10px] text-[12.5px] font-semibold text-ink outline-none focus-visible:outline-2 focus-visible:outline-jade-glow disabled:opacity-40';
+  const Chat = getIcon('conversations');
+  const Log = getIcon('log-activity');
   return (
-    <div className="fixed inset-x-0 bottom-0 z-sticky flex gap-2 border-t border-ring bg-surface px-3 pb-6 pt-2.5 md:hidden">
-      <button type="button" className={cell} disabled={!canCall} onClick={onCall}><CallIcon size={16} aria-hidden />{t('actions.call')}</button>
-      <button type="button" className="flex h-[52px] flex-1 flex-col items-center justify-center gap-[3px] rounded-xl bg-jade text-xs font-semibold text-fg-on-primary disabled:opacity-40" disabled={!canWhatsApp} onClick={() => focusComposer('whatsapp')}><MessageCircle size={16} aria-hidden />{t('modes.whatsapp')}</button>
-      <button type="button" className={cell} onClick={() => focusComposer('note')}><FilePenLine size={16} aria-hidden />{t('actions.logShort')}</button>
-      <button type="button" className={cell} onClick={onMore}><MoreIcon size={16} aria-hidden />{t('actions.more')}</button>
+    <div role="group" aria-label={t('actions.more')} className="fixed inset-x-0 bottom-0 z-sticky flex border-t border-ring bg-surface px-1 pt-0.5 pb-[calc(14px+env(safe-area-inset-bottom))] md:hidden">
+      <button type="button" className={cell} disabled={!canCall} onClick={onCall}><CallIcon size={20} aria-hidden />{t('actions.call')}</button>
+      <button type="button" className={cell} disabled={!canWhatsApp} onClick={() => focusComposer('whatsapp')}><Chat size={20} aria-hidden />{t('modes.whatsapp')}</button>
+      <button type="button" className={cell} onClick={() => focusComposer('note')}><Log size={20} aria-hidden />{t('actions.logShort')}</button>
+      <button type="button" className={cell} onClick={onMore}><MoreIcon size={20} aria-hidden />{t('actions.more')}</button>
     </div>
   );
 }

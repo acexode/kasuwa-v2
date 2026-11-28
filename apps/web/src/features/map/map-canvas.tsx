@@ -28,15 +28,17 @@ export default function MapCanvas({ points, route, onOpen, label }: Props) {
     // Leaflet paints SVG attributes, which cannot take var(): resolve the design tokens to colours once.
     const css = getComputedStyle(document.documentElement);
     const primary = css.getPropertyValue('--color-primary').trim() || 'currentColor';
-    const accent = css.getPropertyValue('--color-accent').trim() || primary;
     const order = new Map((route ?? []).map((p, i) => [p.id, i + 1]));
     for (const p of points) {
       const n = order.get(p.id);
-      const m = L.circleMarker([p.lat, p.lng], { radius: n ? 9 : 7, weight: 2, color: primary, fillColor: n ? accent : primary, fillOpacity: 0.85 }).addTo(layer);
+      // Today's visits are numbered jade pins; every other account is a quiet ring.
+      const m = n
+        ? L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [13, 13], html: `<span style="display:flex;width:26px;height:26px;align-items:center;justify-content:center;border-radius:50%;background:var(--color-primary);color:var(--color-fg-on-primary);font:700 12px/1 Inter,system-ui,sans-serif;box-shadow:0 0 0 2px var(--color-surface)">${n}</span>` }) }).addTo(layer)
+        : L.circleMarker([p.lat, p.lng], { radius: 6, weight: 2, color: primary, fillColor: css.getPropertyValue('--color-surface').trim() || '#fff', fillOpacity: 1 }).addTo(layer);
       m.bindTooltip(n ? `${n}. ${p.label}` : p.label);
       m.on('click', () => open.current(p.id));
     }
-    if (route && route.length > 1) L.polyline(route.map((p) => [p.lat, p.lng] as [number, number]), { color: accent, weight: 3, dashArray: '6 6' }).addTo(layer);
+    if (route && route.length > 1) L.polyline(route.map((p) => [p.lat, p.lng] as [number, number]), { color: primary, weight: 3 }).addTo(layer);
     const b = boundsOf(points);
     if (b) map.fitBounds(b, { padding: [32, 32], maxZoom: 15 });
     return () => { map.remove(); };

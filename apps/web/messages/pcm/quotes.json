@@ -170,6 +170,9 @@
     "message": "Hello {name}, na quotation {number} from {workspace} for {total}, valid till {date}. You fit review and sign am here: {link}",
     "includeSign": "Add e-signature link",
     "sendWhatsapp": "Send for WhatsApp",
-    "sendEmail": "Send by email"
+    "sendEmail": "Send by email",
+    "review": "Review",
+    "total": "Total",
+    "toName": "to {name}"
   }
 }
