@@ -3,7 +3,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Button, Card, EmptyState, Field, Input, Select, Skeleton, Tabs, Tag, Textarea } from '@kasuwa/ui';
+import { Banner, Button, Card, EmptyState, ViewedIcon, Field, Input, Select, Skeleton, Tag, Textarea } from '@kasuwa/ui';
+import { tabClass } from './portal-ui';
 import { errMessage, usePortal } from './portal-context';
 
 type Programme = { id: string; name: string };
@@ -38,15 +39,15 @@ function Dashboard({ programme }: { programme: string }) {
   return (
     <Section q={q}>
       {(d) => (
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
           {d.metrics.map((m) => {
             const ok = m.value !== null && m.target !== null ? m.value <= m.target : null;
             return (
-              <Card key={m.key}>
-                <p className="text-sm text-fg-muted">{m.label}</p>
-                <p className="text-2xl font-semibold">{m.value ?? t('noValue')}<span className="ml-1 text-base text-fg-muted">{m.unit}</span></p>
-                {m.target !== null && <p className="text-sm"><Tag color={ok ? 'green' : 'red'}>{t('target', { value: m.target, unit: m.unit })}</Tag></p>}
-              </Card>
+              <div key={m.key} className="flex flex-col gap-2.5 rounded-xl p-3.5 ring-1 ring-ring md:p-5">
+                <p className="text-[13.5px] text-slate-strong">{m.label}</p>
+                <p className="text-[26px] font-semibold leading-none tracking-[-0.02em] md:text-[32px]">{m.value ?? t('noValue')}<span className="ms-1 text-base font-normal text-slate">{m.unit}</span></p>
+                {m.target !== null && <p className={`text-[13px] ${ok === false ? 'text-danger' : 'text-slate'}`}>{t('target', { value: m.target, unit: m.unit })}</p>}
+              </div>
             );
           })}
         </div>
@@ -200,31 +201,40 @@ export function BpoPortal() {
   const p = usePortal();
   const progs = useQuery({ queryKey: ['portal', p.tenant, p.portal, 'bpo', 'programmes'], queryFn: () => p.get<{ data: Programme[] }>('/portal/bpo/programmes') });
   const [chosen, setChosen] = useState<string>('');
+  const [active, setActive] = useState('');
   if (progs.isLoading) return <Skeleton className="h-40" />;
   const list = progs.data?.data ?? [];
   if (!list.length) return <EmptyState title={t('noProgrammes')} />;
   const programme = chosen || list[0]!.id;
   const tab = (value: string, perm: string, content: React.ReactNode) => ({ value, label: t(`tabs.${value}`), content, disabled: !p.can(perm) });
   const fmtDate = (iso: string) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  const items = [
+    tab('dashboard', 'bpo.dashboard', <Dashboard programme={programme} />),
+    tab('tickets', 'bpo.tickets', <SimpleList<{ id: string; number: string | null; subject: string; status: string }> programme={programme} section="tickets" enabled={p.can('bpo.tickets')} render={(r) => <div className="flex gap-3"><span className="font-mono text-xs text-slate">{r.number}</span><span className="flex-1">{r.subject}</span><Tag>{r.status}</Tag></div>} />),
+    tab('reports', 'bpo.reports', <Reports programme={programme} />),
+    tab('usage', 'bpo.usage', <UsageStatement programme={programme} />),
+    tab('scripts', 'bpo.scripts', <Scripts programme={programme} />),
+    tab('recordings', 'bpo.recordings', <Recordings programme={programme} />),
+    tab('qa', 'bpo.qa', <SimpleList<{ id: string; score: number; maxScore: number; evaluatedAt: string }> programme={programme} section="qa" enabled={p.can('bpo.qa')} render={(r) => <div className="flex gap-3"><span className="flex-1">{fmtDate(r.evaluatedAt)}</span><Tag color={r.score / r.maxScore >= 0.8 ? 'green' : 'orange'}>{r.score}/{r.maxScore}</Tag></div>} />),
+  ].filter((i) => !i.disabled);
+  const current = items.find((i) => i.value === active) ?? items[0];
+  const name = list.find((x) => x.id === programme)?.name ?? '';
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
-        {list.length > 1 && <Select value={programme} onValueChange={setChosen} options={list.map((x) => ({ value: x.id, label: x.name }))} />}
-        {list.length === 1 && <Tag>{list[0]!.name}</Tag>}
+    <div className="flex flex-col gap-4 md:gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="text-[13px] text-slate-strong">{t('programme')}</span>
+          <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.01em] md:text-[26px]">{name}</h1>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-surface-sunken px-3 text-[13px] font-medium text-slate-strong"><ViewedIcon size={14} aria-hidden />{t('readOnly')}</span>
+          {list.length > 1 && <Select value={programme} onValueChange={setChosen} options={list.map((x) => ({ value: x.id, label: x.name }))} />}
+        </div>
       </div>
-      <Tabs
-        key={programme}
-        items={[
-          tab('dashboard', 'bpo.dashboard', <Dashboard programme={programme} />),
-          tab('tickets', 'bpo.tickets', <SimpleList<{ id: string; number: string | null; subject: string; status: string }> programme={programme} section="tickets" enabled={p.can('bpo.tickets')} render={(r) => <div className="flex gap-3"><span className="text-fg-muted">{r.number}</span><span className="flex-1">{r.subject}</span><Tag>{r.status}</Tag></div>} />),
-          tab('reports', 'bpo.reports', <Reports programme={programme} />),
-          tab('usage', 'bpo.usage', <UsageStatement programme={programme} />),
-          tab('scripts', 'bpo.scripts', <Scripts programme={programme} />),
-          tab('recordings', 'bpo.recordings', <Recordings programme={programme} />),
-          tab('qa', 'bpo.qa', <SimpleList<{ id: string; score: number; maxScore: number; evaluatedAt: string }> programme={programme} section="qa" enabled={p.can('bpo.qa')} render={(r) => <div className="flex gap-3"><span className="flex-1">{fmtDate(r.evaluatedAt)}</span><Tag color={r.score / r.maxScore >= 0.8 ? 'green' : 'orange'}>{r.score}/{r.maxScore}</Tag></div>} />),
-        ]}
-      />
+      <div role="tablist" className="flex gap-[22px] overflow-x-auto border-b border-ring">
+        {items.map((i) => <button key={i.value} type="button" role="tab" aria-selected={current?.value === i.value} onClick={() => setActive(i.value)} className={`${tabClass(current?.value === i.value, 'h-11')} flex-none`}>{i.label}</button>)}
+      </div>
+      <div role="tabpanel" key={`${programme}-${current?.value}`}>{current?.content}</div>
     </div>
   );
 }

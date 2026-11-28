@@ -36,7 +36,9 @@
     "navigation": "Portal",
     "signOut": "Sign out",
     "poweredBy": "Kasuwa dey power am",
-    "newRequest": "New request"
+    "newRequest": "New request",
+    "clientView": "Client view",
+    "deliveredBy": "Delivered by"
   },
   "common": {
     "notAvailable": "Dis one never dey available. Abeg come back later."
@@ -138,7 +140,9 @@
     "play": "Play",
     "playAria": "Play di recording from {date}",
     "linkExpired": "Di link don expire. Press Play again.",
-    "decided": "We don record your decision."
+    "decided": "We don record your decision.",
+    "programme": "Programme",
+    "readOnly": "Read-only"
   },
   "admin": {
     "nav": "Portals",

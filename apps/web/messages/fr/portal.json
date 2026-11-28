@@ -36,7 +36,9 @@
     "navigation": "Portail",
     "signOut": "Se déconnecter",
     "poweredBy": "Propulsé par Kasuwa",
-    "newRequest": "Nouvelle demande"
+    "newRequest": "Nouvelle demande",
+    "clientView": "Espace client",
+    "deliveredBy": "Opéré par"
   },
   "common": {
     "notAvailable": "Cette fonction n'est pas encore disponible. Revenez plus tard."
@@ -138,7 +140,9 @@
     "play": "Écouter",
     "playAria": "Écouter l’enregistrement du {date}",
     "linkExpired": "Le lien d’écoute a expiré. Appuyez de nouveau sur Écouter.",
-    "decided": "Votre décision a été enregistrée."
+    "decided": "Votre décision a été enregistrée.",
+    "programme": "Programme",
+    "readOnly": "Lecture seule"
   },
   "admin": {
     "nav": "Portails",
