@@ -74,3 +74,24 @@ export const plain = (minor: string | number | bigint | undefined, locale?: stri
   const n = Number(minor ?? 0) / 100;
   return new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 };
+
+/** "Fri 4 Dec 2026": weekday, day, month, year in that order whatever the locale. */
+export function dayDate(d: string | Date, locale: string, opts: { year?: boolean } = { year: true }): string {
+  const parts = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).formatToParts(new Date(d));
+  const g = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return `${g('weekday')} ${g('day')} ${g('month')}${opts.year === false ? '' : ` ${g('year')}`}`;
+}
+
+/** Small-caps section label used above tables and in side panels. */
+export function SectionLabel({ children }: { children: ReactNode }) {
+  return <span className="text-[11px] font-semibold tracking-[0.08em] text-slate">{children}</span>;
+}
+
+/** Plain icon button, 36px, ringed: the header actions of a record. */
+export function IconBtn({ label, children, onClick, disabled }: { label: string; children: ReactNode; onClick?: () => void; disabled?: boolean }) {
+  return (
+    <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className="flex size-9 flex-none items-center justify-center rounded-[10px] border border-ring-control bg-surface text-slate-strong hover:bg-seg-track disabled:text-text-disabled">
+      {children}
+    </button>
+  );
+}
