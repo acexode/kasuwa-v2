@@ -48,6 +48,7 @@
   "removeSort": "Remove arrangement",
   "settings": "View settings",
   "groupBy": "Group by",
+  "group": "Group",
   "noGrouping": "No grouping",
   "hideEmptyGroups": "Hide empty groups",
   "kanbanField": "Field for the columns",

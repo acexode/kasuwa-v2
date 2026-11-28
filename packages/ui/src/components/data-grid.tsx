@@ -120,6 +120,8 @@ export function DataGrid<T>({
     overscan: 8,
     initialRect: { width: 1000, height: 600 },
   });
+  // The virtualizer caches sizes; re-measure when the density changes the row height.
+  useEffect(() => { rowV.measure(); }, [rowHeight, rowV]);
   const colV = useVirtualizer({
     horizontal: true,
     count: Math.max(0, columns.length - stickyCount),

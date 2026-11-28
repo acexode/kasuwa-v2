@@ -113,7 +113,7 @@ export function ObjectOptionsMenu(p: OptionsMenuProps) {
 
   return (
     <>
-      <DropdownMenu align="end" items={items} trigger={<IconButton label={t('options')} size="sm" variant="ghost" icon={<MoreIcon size={16} />} />} />
+      <DropdownMenu align="end" items={items} trigger={<IconButton label={t('options')} variant="ghost" className="!size-10 !rounded-[12px] border border-ring-control bg-surface text-fg-muted" icon={<MoreIcon size={16} />} />} />
       <Dialog open={fieldsOpen} onOpenChange={setFieldsOpen} title={t('editFields')} description={t('editFieldsHint')}>
         <FieldsList fields={p.fields} state={p.state} setState={p.setState} />
       </Dialog>

@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { AccountsIcon, BoardIcon, Button, ChevronDownIcon, Dialog, DropdownMenu, EmptyState, Field, IconButton, initials, MoreIcon, PlusIcon, Select, Skeleton } from '@kasuwa/ui';
+import { AccountsIcon, BoardIcon, Breadcrumb, Button, ChevronDownIcon, Dialog, DropdownMenu, EmptyState, Field, IconButton, initials, MoreIcon, PlusIcon, Select, Skeleton } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import type { ListResponse, Money, RecordRow } from '@/lib/contracts';
 import { formatMoney } from '@/lib/format';
@@ -91,6 +91,8 @@ function DealCard({ deal: d, stage, stages, locale, tenant, onMove, onDrag }: Ca
 /** Kanban of deals for one pipeline: per-stage totals and weighted totals, a closed-this-month column and a pipeline switcher. */
 export function PipelineBoardPage() {
   const t = useTranslations('sales');
+  const tShell = useTranslations('shell');
+  const tViews = useTranslations('views');
   const locale = useLocale();
   const qc = useQueryClient();
   const tenant = getTenant();
@@ -149,7 +151,7 @@ export function PipelineBoardPage() {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
-      <BreadcrumbSlot><span className="font-medium">{pipelineName}</span></BreadcrumbSlot>
+      <BreadcrumbSlot><Breadcrumb items={[{ label: tShell('rail.opportunities') }, { label: pipelineName }]} navLabel={tViews('breadcrumb')} /></BreadcrumbSlot>
       <div className="flex flex-col px-6 pt-[22px] max-sm:px-4">
         <div className="flex flex-wrap items-center gap-4 pb-3">
           <div className="flex flex-1 flex-col gap-2">

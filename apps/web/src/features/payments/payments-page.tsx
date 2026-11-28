@@ -2,10 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Button, Card, CardIcon, EmptyState, Field, Input, InvoicesIcon, Select, Skeleton, Tag } from '@kasuwa/ui';
+import { Breadcrumb, Button, Card, CardIcon, EmptyState, Field, Input, InvoicesIcon, Select, Skeleton, Tag } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { AskAiButton } from '@/features/ai/ask-ai-button';
 import { useTitle } from '@/features/fields/titles';
 import { Fig, PageHead, TabStrip } from '@/features/sales/page-head';
 import { STATUS_COLOR, useCommerceAction, useCommerceGet, useRecords, type Money, type Row } from '@/features/catalog/commerce';
@@ -49,11 +50,12 @@ function InvoiceRef({ id }: { id: string }) {
   );
 }
 
-const COLS = 'grid grid-cols-[64px_150px_minmax(0,1fr)_150px_220px_92px]';
+const COLS = 'grid grid-cols-[88px_150px_minmax(0,1fr)_150px_220px_104px]';
 
 /** Payments reconciliation: receipts by day, matched to invoices where the gateway or webhook linked one. */
 export function PaymentsPage() {
   const t = useTranslations('payments');
+  const tViews = useTranslations('views');
   const f = useFormat();
   const payments = useRecords<Payment>('payment', { sort: 'createdAt:desc' });
   const [tab, setTab] = useState('today');
@@ -75,10 +77,11 @@ export function PaymentsPage() {
   const unmatchedToday = today.filter((p) => !p.invoiceId);
   return (
     <div className="flex min-h-full flex-col bg-surface">
-      <BreadcrumbSlot><span className="font-medium">{t('title')}</span></BreadcrumbSlot>
+      <BreadcrumbSlot><Breadcrumb items={[{ label: t('title') }, { label: t(`ui.tab.${tab}`) }]} navLabel={tViews('breadcrumb')} /></BreadcrumbSlot>
       <PageHead
         eyebrow={t('ui.eyebrow')}
         title={t('title')}
+        actions={<AskAiButton />}
         summary={<>{t('ui.receivedToday')} <Fig>{money(minor(today))}</Fig> · {t('ui.matched')} <Fig>{money(minor(today.filter((p) => p.invoiceId)))}</Fig> · <Fig tone="warn">{t('ui.unmatchedSummary', { count: unmatchedToday.length, amount: money(minor(unmatchedToday)) })}</Fig></>}
       />
       <TabStrip
@@ -103,7 +106,7 @@ export function PaymentsPage() {
               const w = when(p);
               return (
                 <div key={p.id} role="row" className={`${COLS} items-center border-b border-divider ${un ? 'bg-champagne-tint shadow-[inset_3px_0_0_var(--k-champagne)]' : ''}`}>
-                  <span className="py-3 pr-3 pl-4 text-[13px] text-slate-strong tabular-nums">{w ? f.time(w) : ''}</span>
+                  <span className="py-3 pr-3 pl-4 text-[13px] whitespace-nowrap text-slate-strong tabular-nums">{w ? f.time(w) : ''}</span>
                   <span className="flex items-center gap-2 px-3 text-[14px]"><CardIcon size={16} aria-hidden className="text-slate-strong" />{p.provider}</span>
                   <span className="flex min-w-0 flex-col px-3 py-2.5">
                     <span className="truncate text-[14px] font-semibold">{p.payerEmail ?? p.reference}</span>

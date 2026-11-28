@@ -45,7 +45,7 @@ describe('CreateButton', () => {
     const onInline = vi.fn();
     const onForm = vi.fn();
     render(<CreateButton label="Company" onInline={onInline} onForm={onForm} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Create Company' }));
+    await userEvent.click(screen.getByRole('button', { name: /^New company/ }));
     expect(onInline).toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'More ways to create' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Create with form' }));

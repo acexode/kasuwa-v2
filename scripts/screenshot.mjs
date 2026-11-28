@@ -74,6 +74,10 @@ try {
     else if (m.method) for (let i = waiters.length - 1; i >= 0; i--) if (waiters[i].method === m.method) waiters.splice(i, 1)[0].res(m.params);
   };
   await send('Page.enable');
+  if (args.logs) {
+    const orig = ws.onmessage;
+    ws.onmessage = (e) => { orig(e); const m = JSON.parse(e.data); if (m.method === 'Runtime.exceptionThrown') console.log('EXC', m.params.exceptionDetails?.exception?.description ?? m.params.exceptionDetails?.text); if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') console.log('ERR', m.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 1500)); };
+  }
   await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 768 });
 
@@ -91,6 +95,7 @@ try {
     const password = process.env.KASUWA_PASSWORD ?? 'Kasuwa-Demo-2026!';
     const status = await evaluate(`fetch('/api/v1/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(${JSON.stringify({ email, password })})}).then(r=>r.status)`);
     if (status >= 300) throw new Error(`sign-in failed: HTTP ${status}`);
+    await evaluate(`localStorage.setItem('kasuwa.tip.shortcuts', '"once"')`);
     if (args.theme) await evaluate(`localStorage.setItem('kasuwa.theme', ${JSON.stringify(args.theme)})`);
     if (args.density) await evaluate(`(()=>{const k='kasuwa.prefs.v2';const p=JSON.parse(localStorage.getItem(k)||'{}');p.density=${JSON.stringify(args.density)};p.densityVersion=2;localStorage.setItem(k,JSON.stringify(p))})()`);
     // Git Bash rewrites a leading-slash argument into a Windows path (C:/Program Files/Git/...). Undo that.
@@ -98,6 +103,17 @@ try {
     await go(`${base}${appPath.startsWith('/') ? '' : '/'}${appPath}`);
   }
   await sleep(wait);
+  // The signed-in user's saved preferences win over localStorage on load, so force the requested theme and density on <html> afterwards.
+  if (!args.design && (args.theme || args.density)) {
+    await evaluate(`(()=>{const h=document.documentElement;${args.theme ? `h.dataset.theme=${JSON.stringify(args.theme)};` : ''}${args.density ? `h.dataset.density=${JSON.stringify(args.density)};` : ''}})()`);
+    await sleep(600);
+  }
+  // --eval '<js>' runs after the wait (e.g. open a menu, press a key) and prints its result; --settle ms waits after it.
+  if (args.eval) {
+    const r = await evaluate(args.eval);
+    if (r !== undefined) console.log(typeof r === 'string' ? r : JSON.stringify(r));
+    await sleep(Number(args.settle ?? 800));
+  }
   let clip;
   if (args.full === 'true') {
     const { contentSize } = await send('Page.getLayoutMetrics');

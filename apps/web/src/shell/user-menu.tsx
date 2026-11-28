@@ -2,7 +2,8 @@
 
 import { Keyboard, Languages, Moon, Rows3 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Avatar, cn, DropdownMenu, type MenuItem, CheckIcon, ChevronsUpDownIcon, ExitIcon, RotateCcwIcon } from '@kasuwa/ui';
+import { Avatar, cn, DropdownMenu, type MenuItem, CheckIcon, ChevronsUpDownIcon, ExitIcon, OfflineIcon, RotateCcwIcon } from '@kasuwa/ui';
+import { OPEN_CONNECTION_EVENT } from '@/features/offline/indicator';
 import { LOCALES, LOCALE_NAMES } from '@/i18n/config';
 import { useAuth } from '@/lib/auth';
 import { usePreferences, type Density } from '@/lib/preferences';
@@ -17,6 +18,7 @@ const DENSITIES: Density[] = ['compact', 'default', 'comfortable'];
 /** Items for the account menu. Pure of hooks so the mobile sheet can reuse them. */
 export function useAccountItems(): MenuItem[] {
   const t = useTranslations('shell');
+  const to = useTranslations('offline');
   const locale = useLocale();
   const { signOut, state } = useAuth();
   const { theme, setTheme } = useTheme();
@@ -27,6 +29,7 @@ export function useAccountItems(): MenuItem[] {
     { label: t('theme.label'), icon: <Moon size={14} />, children: THEMES.map<MenuItem>((v) => ({ label: t(`theme.${v}`), icon: tick(v === theme), onSelect: () => setTheme(v) })) },
     { label: t('user.density'), icon: <Rows3 size={14} />, children: DENSITIES.map<MenuItem>((v) => ({ label: t(`user.densities.${v}`), icon: tick(v === density), onSelect: () => void save({ density: v }) })) },
     { label: t('language'), icon: <Languages size={14} />, children: LOCALES.map<MenuItem>((l) => ({ label: LOCALE_NAMES[l], icon: tick(l === locale), onSelect: () => void setLocale(l) })) },
+    { label: to('connectionMenu'), icon: <OfflineIcon size={14} />, onSelect: () => window.dispatchEvent(new Event(OPEN_CONNECTION_EVENT)) },
     { type: 'separator' },
     { label: t('user.resetLayout'), icon: <RotateCcwIcon size={14} />, onSelect: resetRailLayout },
     { label: t('commands.shortcuts'), icon: <Keyboard size={14} />, shortcut: '?', onSelect: () => setHelpOpen(true) },

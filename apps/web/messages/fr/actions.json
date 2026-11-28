@@ -1,5 +1,5 @@
 {
-  "create": "Créer {object}",
+  "create": "Nouveau {object}",
   "createShortcut": "Créer (Ctrl/⌘+Entrée)",
   "createOptions": "Autres façons de créer",
   "createWithForm": "Créer avec un formulaire",

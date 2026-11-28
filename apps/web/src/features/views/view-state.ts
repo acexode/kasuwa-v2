@@ -10,7 +10,8 @@ export type ViewState = {
   settings: ViewSettings;
 };
 
-const HIDE_BY_DEFAULT = new Set(['id', 'createdBy', 'updatedBy', 'deletedAt', 'position', 'programmeId', 'updatedAt']);
+const HIDE_BY_DEFAULT = new Set(['id', 'createdBy', 'updatedBy', 'deletedAt', 'position', 'programmeId', 'updatedAt', 'createdAt']);
+const TITLE_FIELDS = ['name', 'fullName', 'title', 'subject'];
 const NOT_TABULAR = new Set(['RICH_TEXT', 'RAW_JSON', 'MORPH_RELATION', 'FILES', 'POSITION']);
 
 export const gridFields = (fields: FieldMetadata[]): FieldMetadata[] =>
@@ -18,7 +19,9 @@ export const gridFields = (fields: FieldMetadata[]): FieldMetadata[] =>
 
 /** Default columns when a view has no stored field config: the first nine non-internal fields (relations included: they render as title chips). */
 export function defaultViewFields(fields: FieldMetadata[]): ViewFieldDto[] {
-  const all = gridFields(fields);
+  // The record's title leads, as in the record-index designs; the rest keep their metadata order.
+  const rank = (f: FieldMetadata) => { const i = TITLE_FIELDS.indexOf(f.apiName); return i < 0 ? TITLE_FIELDS.length : i; };
+  const all = gridFields(fields).sort((a, b) => rank(a) - rank(b) || a.position - b.position);
   const visible = new Set(all.filter((f) => !HIDE_BY_DEFAULT.has(f.apiName)).slice(0, 9).map((f) => f.id));
   return all.map((f, i) => ({ fieldId: f.id, position: i, width: null, isVisible: visible.has(f.id), aggregateOp: null }));
 }
