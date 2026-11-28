@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { CheckIcon, ChevronLeftIcon, initials, MoreIcon, PreviewIcon } from '@kasuwa/ui';
+import { CheckIcon, CloseIcon, initials, MoreIcon, PreviewIcon } from '@kasuwa/ui';
 import { getTenant } from '@/lib/api';
 import { useTitle } from '@/features/fields/titles';
 import { useCommerceGet, type Row } from '@/features/catalog/commerce';
@@ -16,7 +16,6 @@ export type MobileQuoteProps = {
 };
 
 export const placeholderLink = (number: string) => `sign.kasuwa.ng/${number.toLowerCase()}`;
-const ROW = 'flex items-baseline justify-between border-b border-divider py-[7px] text-[14px]';
 
 /** Phone layout for an approved or sent quote: summary, a send sheet, then tracking once it has gone out. */
 export function QuoteMobile(p: MobileQuoteProps) {
@@ -33,12 +32,12 @@ export function QuoteMobile(p: MobileQuoteProps) {
     { k: 'sent', on: true }, { k: 'delivered', on: false }, { k: 'opened', on: false }, { k: 'signing', on: false }, { k: 'signed', on: p.signed },
   ];
   return (
-    <div className="relative flex min-h-[calc(100dvh-44px)] flex-col bg-surface">
-      <header className="flex h-14 flex-none items-center gap-1 border-b border-ring px-1.5">
-        <a href={`/${getTenant()}/quotes`} aria-label={t('back')} className="flex size-10 items-center justify-center rounded-[10px] text-slate-strong"><ChevronLeftIcon size={20} /></a>
-        <span className="flex flex-col"><span className="text-[15.5px] font-semibold">{p.number}</span><span className="text-[12px] text-slate">{sent && p.status === 'SENT' ? t('sentLabel') : t('version', { version: p.version })}</span></span>
+    <div className="relative flex min-h-[calc(100dvh-56px-74px)] flex-col bg-canvas">
+      <header className="flex h-14 flex-none items-center gap-1 border-b border-ring bg-surface px-1.5">
+        <a href={`/${getTenant()}/quotes`} aria-label={t('back')} className="flex size-11 items-center justify-center rounded-[10px] text-ink"><CloseIcon size={20} /></a>
+        <span className="flex min-w-0 flex-col"><span className="text-[16px] leading-tight font-semibold">{p.number}</span><span className="truncate text-[12.5px] text-slate">{sent && p.status === 'SENT' ? t('sentLabel') : [p.account, first && t('toName', { name: person.data?.label ?? first })].filter(Boolean).join(' · ')}</span></span>
         <span className="flex-1" />
-        <button type="button" aria-label={t('more')} onClick={p.onMore} className="flex size-10 items-center justify-center rounded-[10px] text-slate-strong"><MoreIcon size={18} /></button>
+        <button type="button" aria-label={t('more')} onClick={p.onMore} className="flex size-11 items-center justify-center rounded-[10px] text-slate-strong"><MoreIcon size={18} /></button>
       </header>
       {sent ? (
         <div className="flex flex-1 flex-col gap-3.5 p-4">
@@ -55,17 +54,29 @@ export function QuoteMobile(p: MobileQuoteProps) {
         </div>
       ) : (
         <>
-          <div className="flex flex-1 flex-col gap-3.5 p-4">
-            <div className="flex items-center gap-2"><StatusChip tone={p.tone}>{p.statusLabel}</StatusChip></div>
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[13px] text-slate">{p.account}</span>
-              <span className="text-[28px] font-semibold tracking-[-0.02em] tabular-nums">{p.total}</span>
-              <span className="text-[12.5px] text-slate">{p.currency}{p.validUntil ? ` · ${t('validUntil', { date: p.validUntil })}` : ''}</span>
+          <div className="flex flex-1 flex-col">
+            <div className="flex items-baseline justify-between px-4 pt-[18px] pb-2">
+              <h2 className="m-0 text-xs font-semibold tracking-[0.08em] text-slate-strong uppercase">{t('review')}</h2>
+              <StatusChip tone={p.tone}>{p.statusLabel}</StatusChip>
             </div>
-            <div>{p.rows.map((r) => <div key={r.label} className={ROW}><span className="text-slate-strong">{r.label}</span><span className="font-medium whitespace-nowrap tabular-nums">{r.value}</span></div>)}</div>
-            <div className="flex flex-col">{p.lines.map((l, i) => <div key={i} className="flex justify-between gap-2.5 border-b border-divider py-2 text-[13.5px]"><span className="min-w-0 truncate">{l.quantity} × {l.name}</span><span className="font-medium whitespace-nowrap tabular-nums">{l.total}</span></div>)}</div>
+            <section aria-label={t('review')} className="border-y border-ring bg-surface">
+              {p.lines.map((l, i) => (
+                <div key={i} className="flex min-h-[52px] items-center justify-between gap-3 px-4 py-2 shadow-[inset_0_-1px_0_var(--k-divider)]">
+                  <span className="flex min-w-0 flex-col"><span className="truncate text-[15px]">{l.name}</span><span className="text-[12px] text-tag-sky-fg tabular-nums">× {l.quantity}</span></span>
+                  <span className="text-[15px] whitespace-nowrap tabular-nums">{l.total}</span>
+                </div>
+              ))}
+              <div className="flex flex-col px-4 pt-1">
+                {p.rows.map((r) => <div key={r.label} className="flex items-baseline justify-between py-2 text-[15px]"><span className="text-slate-strong">{r.label}</span><span className="whitespace-nowrap tabular-nums">{r.value}</span></div>)}
+              </div>
+              <div className="mx-4 flex items-baseline justify-between border-t border-ring pt-3 pb-1">
+                <span className="text-[17px] font-semibold">{t('total')}</span>
+                <span className="text-[18px] font-semibold tracking-[-0.01em] tabular-nums">{p.total}</span>
+              </div>
+              <p className="m-0 px-4 pt-0.5 pb-3 text-[12.5px] text-slate">{p.number}{p.validUntil ? ` · ${t('validUntil', { date: p.validUntil })}` : ''} · {p.currency}</p>
+            </section>
           </div>
-          <div className="sticky bottom-0 flex gap-2.5 border-t border-ring bg-surface p-4">
+          <div className="sticky bottom-0 flex gap-2.5 border-t border-ring bg-surface px-4 pt-3 pb-3.5">
             <button type="button" onClick={p.onPdf} className="h-12 flex-1 rounded-[12px] border border-ring-control bg-surface text-[15px] font-semibold">{t('previewPdf')}</button>
             <button type="button" onClick={() => setSheet(true)} className="h-12 flex-[1.4] rounded-[12px] bg-jade text-[15px] font-semibold text-fg-on-primary">{t('send')}</button>
           </div>
