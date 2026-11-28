@@ -16,6 +16,7 @@ import { suggestionsFor, type SuggestionKey } from './suggestions';
 import { useVoiceInput } from './voice';
 import { addUser, applyEvent, fromStored, type ChatItem, type PendingApproval, type ServerEvent, type StoredMessage } from './chat-state';
 import { streamSse } from './sse';
+import { taskRows, TaskProposal } from './task-proposal';
 import { contextPercent, groupItems, stepsSummary, type RenderBlock as RenderBlockT } from './chat-blocks';
 
 type Mention = { object: string; id: string; label: string };
@@ -464,7 +465,7 @@ function ChatRow({ item, busy, onDecide, onRetry, status, locale }: { item: Chat
   return <ToolCard item={item} busy={busy} onDecide={onDecide} label={{ approve: t('approve'), reject: t('reject'), edit: t('edit'), answer: t('answer'), submit: t('submit') }} />;
 }
 
-function ToolCard({ item, busy, onDecide, label }: { item: Extract<ChatItem, { kind: 'tool' }>; busy: boolean; onDecide: Decide; label: Record<'approve' | 'reject' | 'edit' | 'answer' | 'submit', string> }) {
+export function ToolCard({ item, busy, onDecide, label }: { item: Extract<ChatItem, { kind: 'tool' }>; busy: boolean; onDecide: Decide; label: Record<'approve' | 'reject' | 'edit' | 'answer' | 'submit', string> }) {
   const t = useTranslations('ai');
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(() => JSON.stringify(item.args, null, 2));
@@ -473,6 +474,9 @@ function ToolCard({ item, busy, onDecide, label }: { item: Extract<ChatItem, { k
   const tone = item.state === 'done' ? 'primary' : item.state === 'pending_approval' ? 'accent' : item.state === 'running' ? 'neutral' : 'danger';
   const pending = item.state === 'pending_approval' && item.approvalId;
 
+  const rows = pending && item.toolKind !== 'pause' ? taskRows(item.name, item.args) : null;
+  const locale = useLocale();
+
   const approveEdited = () => {
     try {
       onDecide(item.approvalId as string, { decision: 'approve', editedArgs: JSON.parse(draft) as Record<string, unknown> });
@@ -480,6 +484,8 @@ function ToolCard({ item, busy, onDecide, label }: { item: Extract<ChatItem, { k
       setError(t('invalidJson'));
     }
   };
+
+  if (rows && !editing) return <TaskProposal rows={rows} busy={busy} locale={locale} onCancel={() => onDecide(item.approvalId as string, { decision: 'reject' })} onEdit={() => setEditing(true)} onConfirm={() => onDecide(item.approvalId as string, { decision: 'approve' })} />;
 
   return (
     <Card className="max-w-[90%] space-y-2 p-3" data-testid={`tool-${item.name}`}>
