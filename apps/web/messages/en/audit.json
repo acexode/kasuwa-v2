@@ -22,5 +22,13 @@
   "more": "Load older",
   "empty": "No events match",
   "retention": "Retention (days, 1 to 1095)",
-  "saveRetention": "Save retention"
+  "saveRetention": "Save retention",
+  "subtitle": "Every change to settings, permissions and data exports, and who made it.",
+  "detail": "Event",
+  "closeDetail": "Close",
+  "when": "When",
+  "who": "Who",
+  "sequence": "Sequence",
+  "viewRaw": "View raw JSON",
+  "immutable": "Audit entries can’t be edited or deleted. Exports are themselves logged."
 }
