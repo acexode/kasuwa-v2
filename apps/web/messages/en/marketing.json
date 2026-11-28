@@ -356,7 +356,8 @@
     "contacts": "Contacts",
     "touches": "Touches",
     "empty": "No won deals with campaign touches yet.",
-    "unattributed": "{count, plural, one {# won deal has} other {# won deals have}} no campaign touches."
+    "unattributed": "{count, plural, one {# won deal has} other {# won deals have}} no campaign touches.",
+    "all": "All campaigns"
   },
   "widget": {
     "placeholder": "Marketing summary: score, campaign touches and web visits.",

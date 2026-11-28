@@ -356,7 +356,8 @@
     "contacts": "Contacts",
     "touches": "Points de contact",
     "empty": "Aucune affaire gagnée avec des points de contact de campagne pour le moment.",
-    "unattributed": "{count, plural, one {# affaire gagnée n'a} other {# affaires gagnées n'ont}} aucun point de contact de campagne."
+    "unattributed": "{count, plural, one {# affaire gagnée n'a} other {# affaires gagnées n'ont}} aucun point de contact de campagne.",
+    "all": "Toutes les campagnes"
   },
   "widget": {
     "placeholder": "Résumé marketing : score, points de contact de campagne et visites web.",
