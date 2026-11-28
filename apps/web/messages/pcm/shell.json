@@ -207,5 +207,17 @@
   "settingsHint": "Notification, offline data, theme",
   "helpShortcuts": "Help and shortcut",
   "backToMore": "Go back to More",
-  "closeMore": "Close"
+  "closeMore": "Close",
+  "quick": {
+    "title": "Add",
+    "hint": "Dem all dey work offline",
+    "label": "Quick capture",
+    "close": "Close",
+    "lead": "New lead",
+    "leadHint": "Name, number and wetin dem need",
+    "contact": "New contact",
+    "contactHint": "Add person to your contacts",
+    "visit": "Log visit",
+    "visitHint": "E go check you in where you dey"
+  }
 }

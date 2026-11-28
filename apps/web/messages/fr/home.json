@@ -61,7 +61,8 @@
       "reply": "Quand il répond"
     },
     "clear": "Tout est traité.",
-    "clearNext": "Tout est traité."
+    "clearNext": "Tout est traité.",
+    "swipeHint": "Glissez vers la droite pour terminer, vers la gauche pour reporter."
   },
   "schedule": {
     "title": "PROGRAMME DU JOUR",

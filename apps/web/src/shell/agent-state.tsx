@@ -77,7 +77,7 @@ export function AgentStateMenu({ tenant, compact = false }: { tenant: string; co
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label={t('aria', { state: label, time: elapsed })}
-          className={cn('inline-flex h-[30px] items-center gap-2 rounded-full pr-2 pl-2.5 text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-jade-glow', c.box)}
+          className={cn('inline-flex h-[30px] items-center gap-2 rounded-full pr-2 pl-2.5 text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-jade-glow', c.box, 'max-md:!bg-rail-card max-md:!text-rail-text max-md:shadow-[inset_0_0_0_1px_var(--k-rail-active-ring)]')}
         >
           <span aria-hidden className={cn('size-[7px] rounded-full', c.dot, rec.state === 'available' && 'shadow-[0_0_0_3px_color-mix(in_oklab,var(--k-status-available)_20%,transparent)]')} />
           {!compact && <span>{label}</span>}

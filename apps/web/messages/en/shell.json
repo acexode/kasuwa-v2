@@ -207,5 +207,17 @@
   "settingsHint": "Notifications, offline data, theme",
   "helpShortcuts": "Help and shortcuts",
   "backToMore": "Back to More",
-  "closeMore": "Close"
+  "closeMore": "Close",
+  "quick": {
+    "title": "Add",
+    "hint": "Each one works offline",
+    "label": "Quick capture",
+    "close": "Close",
+    "lead": "New lead",
+    "leadHint": "Name, number and what they need",
+    "contact": "New contact",
+    "contactHint": "Add a person to your contacts",
+    "visit": "Log visit",
+    "visitHint": "Checks you in where you are"
+  }
 }

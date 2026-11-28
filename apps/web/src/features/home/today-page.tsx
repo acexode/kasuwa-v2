@@ -27,7 +27,7 @@ const greetingKey = (h: number) => (h < 12 ? 'morning' : h < 18 ? 'afternoon' : 
 function Headline({ facts, tenant }: { facts: ReturnType<typeof pickHeadline>; tenant: string }) {
   const t = useTranslations('home');
   return (
-    <h1 className="m-0 max-w-[900px] text-[length:var(--k-type-display,32px)] leading-[1.3] font-semibold tracking-[-0.025em] max-sm:text-2xl" aria-live="polite">
+    <h1 className="m-0 max-w-[900px] text-[length:var(--k-type-display,32px)] leading-[1.3] font-semibold tracking-[-0.025em] max-md:text-2xl max-md:tracking-[-0.02em]" aria-live="polite">
       {facts.map((f, i) => (
         <span key={f.key}>
           {i > 0 && ' '}
@@ -42,14 +42,15 @@ function Headline({ facts, tenant }: { facts: ReturnType<typeof pickHeadline>; t
   );
 }
 
-function Block({ title, hint, children, className }: { title: string; hint?: ReactNode; children: ReactNode; className?: string }) {
+/** On mobile each block is a full-bleed white band under a quiet heading; `bleed` lists run edge to edge, the rest keep the gutter. */
+function Block({ title, hint, children, className, bleed }: { title: string; hint?: ReactNode; children: ReactNode; className?: string; bleed?: boolean }) {
   return (
-    <section aria-label={title} className={cn('flex flex-col gap-3', className)}>
-      <div className="flex items-baseline justify-between">
-        <h2 className="m-0 text-xs font-semibold tracking-[0.08em] uppercase">{title}</h2>
-        {hint && <span className="text-sm text-fg-muted">{hint}</span>}
+    <section aria-label={title} className={cn('flex flex-col gap-3 max-md:gap-0', className)}>
+      <div className="flex items-baseline justify-between max-md:px-4 max-md:pt-[18px] max-md:pb-2">
+        <h2 className="m-0 text-xs font-semibold tracking-[0.08em] uppercase max-md:text-slate-strong">{title}</h2>
+        {hint && <span className="text-sm text-fg-muted max-md:text-[13px] max-md:text-slate">{hint}</span>}
       </div>
-      {children}
+      <div className={cn('flex flex-col', !bleed && 'max-md:px-4')}>{children}</div>
     </section>
   );
 }
@@ -68,15 +69,15 @@ function Schedule({ data, tenant }: { data: TodayData; tenant: string }) {
     .filter((x) => x.dueAt && new Date(x.dueAt).getTime() >= start && new Date(x.dueAt).getTime() < end)
     .sort((a, b) => new Date(a.dueAt!).getTime() - new Date(b.dueAt!).getTime());
   return (
-    <Block title={t('schedule.title')} hint={t('schedule.count', { count: today.length })}>
+    <Block title={t('schedule.title')} hint={t('schedule.count', { count: today.length })} bleed>
       {today.length === 0 ? (
-        <p className="m-0 text-base text-fg-muted">{t('schedule.empty')}</p>
+        <p className="m-0 text-base text-fg-muted max-md:pb-2">{t('schedule.empty')}</p>
       ) : (
-        <ul className="m-0 flex list-none flex-col p-0">
+        <ul className="m-0 flex list-none flex-col border-ring p-0 max-md:border-y max-md:bg-surface">
           {today.map((x) => (
-            <li key={x.id} className="flex gap-3 border-b border-divider py-2">
-              <span className="w-12 shrink-0 text-sm text-fg-muted tabular-nums">{f.time(x.dueAt!)}</span>
-              <Link href={`/${tenant}/tasks`} className="min-w-0 truncate text-base font-medium hover:underline">{x.title}</Link>
+            <li key={x.id} className="flex gap-3 border-b border-divider py-2 max-md:min-h-16 max-md:items-center max-md:px-4 max-md:py-2 max-md:last:border-b-0">
+              <span className="w-12 shrink-0 text-sm max-md:w-[4.5rem] max-md:whitespace-nowrap text-fg-muted tabular-nums max-md:font-mono max-md:text-[13px] max-md:text-ink">{f.time(x.dueAt!)}</span>
+              <Link href={`/${tenant}/tasks`} className="min-w-0 truncate text-base font-medium hover:underline max-md:text-[15px]">{x.title}</Link>
             </li>
           ))}
         </ul>
@@ -274,9 +275,9 @@ export function TodayPage() {
   const greeting = name ? t(`greeting.${greetingKey(now.getHours())}`, { name }) : t(`greetingAnon.${greetingKey(now.getHours())}`);
 
   const shell = (body: ReactNode) => (
-    <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-7 px-10 py-8 max-lg:px-6 max-sm:gap-5 max-sm:px-4 max-sm:py-5" data-layout={layout}>
+    <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-7 px-10 py-8 max-lg:px-6 max-md:gap-0 max-md:p-0" data-layout={layout}>
       <BreadcrumbSlot><span className="font-medium">{t('title')}</span></BreadcrumbSlot>
-      <span className="text-sm text-fg-muted">{dateLine} · {greeting}</span>
+      <span className="text-sm text-fg-muted max-md:px-4 max-md:pt-4 max-md:pb-2 max-md:text-[13px] max-md:text-slate">{dateLine} · {greeting}</span>
       {body}
     </div>
   );
@@ -306,16 +307,16 @@ export function TodayPage() {
 
   return shell(
     <>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 max-md:gap-2 max-md:px-4 max-md:pb-1">
         <Headline facts={facts} tenant={tenant} />
         {bar}
         {shiftBar}
       </div>
-      <div className="grid grid-cols-1 gap-8 border-t border-divider pt-6 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-0">
+      <div className="grid grid-cols-1 gap-8 border-t border-divider pt-6 max-md:gap-0 max-md:border-t-0 max-md:pt-0 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-0">
         <div id="needs" className="min-w-0 lg:border-r lg:border-divider lg:pr-8">
           <NeedsYou items={needs} actions={actions} empty={clear} />
         </div>
-        <aside className="flex min-w-0 flex-col gap-8 lg:pl-8">{aside}</aside>
+        <aside className="flex min-w-0 flex-col gap-8 max-md:gap-0 lg:pl-8">{aside}</aside>
       </div>
     </>,
   );

@@ -9,6 +9,7 @@ import { useAuth } from '@/lib/auth';
 import type { RailHub } from '@/navigation/hubs';
 import { openCommandMenu, setHelpOpen } from './command-menu-state';
 import { openProgrammeSwitcher } from './programme-switcher';
+import { QuickCapture } from './quick-capture';
 import type { NavItem } from './registry/nav';
 import { isActive, RailCount, useNavLabel, useRailModel } from './sidebar';
 import { useAccountItems } from './user-menu';
@@ -61,6 +62,7 @@ export function MobileNav({ tenant }: { tenant: string }) {
           {icon(MoreIcon, open)}{t('more')}
         </button>
       </nav>
+      <QuickCapture tenant={tenant} />
       <MoreSheet tenant={tenant} open={open} onOpenChange={setOpen} />
     </>
   );
@@ -187,7 +189,7 @@ function MoreSheet({ tenant, open, onOpenChange }: { tenant: string; open: boole
 
   return (
     <>
-      <div aria-hidden onClick={close} className="fixed inset-0 z-dialog bg-black/45 md:hidden" />
+      <div aria-hidden onClick={close} className="fixed inset-0 z-dialog bg-[var(--k-overlay)] md:hidden" />
       <div
         ref={panel}
         role="dialog"
