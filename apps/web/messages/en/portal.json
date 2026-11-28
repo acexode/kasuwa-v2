@@ -35,7 +35,8 @@
   "shell": {
     "navigation": "Portal",
     "signOut": "Sign out",
-    "poweredBy": "Powered by Kasuwa"
+    "poweredBy": "Powered by Kasuwa",
+    "newRequest": "New request"
   },
   "common": {
     "notAvailable": "This is not available yet. Please check back later."
@@ -75,7 +76,19 @@
       "on_hold": "On hold",
       "solved": "Solved",
       "closed": "Closed"
-    }
+    },
+    "heading": "Your requests",
+    "newRequest": "New request",
+    "tabs": {
+      "open": "Open · {n}",
+      "closed": "Closed · {n}"
+    },
+    "updated": "Updated {when}",
+    "you": "You",
+    "writeReply": "Write a reply…",
+    "addPhotos": "Add photos",
+    "removeFile": "Remove file",
+    "pick": "Choose a request to read it."
   },
   "help": {
     "title": "Help centre",
