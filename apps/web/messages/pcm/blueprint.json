@@ -1,6 +1,67 @@
 {
-  "title": "Stage gating (Blueprint)", "intro": "Control which stage change dem go allow and wetin person must fill before each one.", "object": "Object", "field": "Stage field",
-  "bar": { "label": "Move go next stage", "moved": "E don move go {stage}", "failed": "We no fit change the stage", "needsInfo": "(dem still need more info)" },
-  "dialog": { "title": "Move go {stage}", "description": "Do these things first.", "move": "Move am", "attachments": "Attach {needed} file(s) to the record first ({have} don dey there).", "approval": "This stage need request wey dem don approve. Send the record for approval first.", "condition": "The record no meet the condition for this stage." },
-  "editor": { "anyStage": "Any stage", "remove": "Remove am", "add": "Add transition", "save": "Save am", "saved": "Blueprint don save", "requirements": "Wetin dem need", "from": "From", "to": "To", "requiredFields": "Fields wey must dey filled", "requiredFieldsHint": "Field names wey comma separate", "requiredAttachments": "Attachments wey dem need", "checklist": "Checklist", "checklistHint": "Use semicolon separate the items", "approval": "Approval process", "noApproval": "Nothing", "maxDuration": "Maximum time for the stage (hours)", "hasCondition": "E get condition for the record", "pick": "Pick one transition make you edit wetin e need." }
+  "title": "Stage gating (Blueprint)",
+  "intro": "Control which stage change dem go allow and wetin person must fill before each one.",
+  "object": "Object",
+  "field": "Stage field",
+  "bar": {
+    "label": "Move go next stage",
+    "moved": "E don move go {stage}",
+    "failed": "We no fit change the stage",
+    "needsInfo": "(dem still need more info)"
+  },
+  "dialog": {
+    "title": "Move go {stage}",
+    "description": "Do these things first.",
+    "move": "Move am",
+    "attachments": "Attach {needed} file(s) to the record first ({have} don dey there).",
+    "approval": "This stage need request wey dem don approve. Send the record for approval first.",
+    "condition": "The record no meet the condition for this stage."
+  },
+  "editor": {
+    "anyStage": "Any stage",
+    "remove": "Remove am",
+    "add": "Add transition",
+    "save": "Save am",
+    "saved": "Blueprint don save",
+    "requirements": "Wetin dem need",
+    "from": "From",
+    "to": "To",
+    "requiredFields": "Fields wey must dey filled",
+    "requiredFieldsHint": "Field names wey comma separate",
+    "requiredAttachments": "Attachments wey dem need",
+    "checklist": "Checklist",
+    "checklistHint": "Use semicolon separate the items",
+    "approval": "Approval process",
+    "noApproval": "Nothing",
+    "maxDuration": "Maximum time for the stage (hours)",
+    "hasCondition": "E get condition for the record",
+    "pick": "Pick one transition make you edit wetin e need.",
+    "transition": "Transition",
+    "fieldHint": "Field",
+    "addField": "Add field (api name)",
+    "addCheck": "Add checklist item",
+    "checklistHintRow": "Dem tick am for the record",
+    "approver": "Approver",
+    "removeTransition": "Remove this transition"
+  },
+  "pageTitle": "{name} · blueprint",
+  "summary": "{stages} stages · {moves} transitions",
+  "diagram": {
+    "fields": "{n, plural, one {# field} other {# fields}}",
+    "checks": "{n, plural, one {# check} other {# checks}}",
+    "files": "{n, plural, one {# file} other {# files}}",
+    "approval": "approval",
+    "noRules": "No rules",
+    "caption": "Arrow na the only moves wey allowed. If you drag am anywhere else, e go return.",
+    "legend": "Allowed from plenty stages",
+    "anyTo": "Any open stage → {stage} · {rules}"
+  },
+  "preview": {
+    "title": "How e go show for reps",
+    "stageLine": "Stage line",
+    "lockNote": "The lock for {stage} go open small form for the {n} fields, no modal.",
+    "dropping": "If you drop card for {stage}",
+    "needs": "{stage} need {fields} fields and {checks} checks:",
+    "noRules": "{stage} no get extra requirements."
+  }
 }
