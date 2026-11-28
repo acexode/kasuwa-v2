@@ -182,7 +182,19 @@
       "completed": "Terminés",
       "goalReached": "Objectif atteint",
       "exited": "Sortis"
-    }
+    },
+    "trigger": "Déclencheur",
+    "enters": "Entre dans le parcours",
+    "waitingNow": "en attente",
+    "stepPanel": "Étape",
+    "step": "Étape",
+    "view": "Vue",
+    "mode": {
+      "edit": "Modifier",
+      "live": "En direct"
+    },
+    "pickStepHint": "Choisissez une étape dans le schéma pour la modifier.",
+    "liveHint": "Choisissez une étape pour voir qui y attend. Les chiffres se rafraîchissent avec la page."
   },
   "scoring": {
     "title": "Scoring des prospects",

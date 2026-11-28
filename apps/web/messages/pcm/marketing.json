@@ -182,7 +182,19 @@
       "completed": "Finish",
       "goalReached": "Goal reach",
       "exited": "Comot"
-    }
+    },
+    "trigger": "Trigger",
+    "enters": "Enter di journey",
+    "waitingNow": "dey wait now",
+    "stepPanel": "Step",
+    "step": "Step",
+    "view": "View",
+    "mode": {
+      "edit": "Edit",
+      "live": "Live"
+    },
+    "pickStepHint": "Pick one step for di diagram make you edit am.",
+    "liveHint": "Pick one step make you see who dey wait there. Di numbers dey refresh with di page."
   },
   "scoring": {
     "title": "Lead score",

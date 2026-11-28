@@ -2,10 +2,10 @@ import type { JourneyStep } from '@kasuwa/shared';
 
 export type LayoutNode = { id: string; x: number; y: number; step: JourneyStep };
 export type LayoutEdge = { from: string; to: string; label?: 'yes' | 'no' | 'timeout' | 'event' };
-export const NODE_W = 170;
-export const NODE_H = 44;
-const GAP_X = 30;
-const GAP_Y = 36;
+export const NODE_W = 240;
+export const NODE_H = 66;
+const GAP_X = 104;
+const GAP_Y = 44;
 
 const successors = (s: JourneyStep): { to: string; label?: LayoutEdge['label'] }[] => {
   const out: { to: string; label?: LayoutEdge['label'] }[] = [];

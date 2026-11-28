@@ -182,7 +182,19 @@
       "completed": "Completed",
       "goalReached": "Goal reached",
       "exited": "Exited"
-    }
+    },
+    "trigger": "Trigger",
+    "enters": "Enters the journey",
+    "waitingNow": "waiting now",
+    "stepPanel": "Step",
+    "step": "Step",
+    "view": "View",
+    "mode": {
+      "edit": "Edit",
+      "live": "Live"
+    },
+    "pickStepHint": "Pick a step in the diagram to edit it.",
+    "liveHint": "Pick a step to see who is waiting there. Counts refresh with the page."
   },
   "scoring": {
     "title": "Lead scoring",
