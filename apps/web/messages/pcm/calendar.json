@@ -12,7 +12,12 @@
   "ends": "E end",
   "attendees": "Who go attend (emails)",
   "recurrence": "E dey repeat",
-  "rec": { "none": "E no dey repeat", "daily": "Every day", "weekly": "Every week", "monthly": "Every month" },
+  "rec": {
+    "none": "E no dey repeat",
+    "daily": "Every day",
+    "weekly": "Every week",
+    "monthly": "Every month"
+  },
   "calendar": "Calendar",
   "noCalendar": "Send invitation by email only",
   "conference": "Add video call",
@@ -41,6 +46,15 @@
     "book": "Confam booking",
     "confirmed": "Your booking don set. Confirmation email dey come.",
     "taken": "Sorry, person don take that time just now. Abeg pick another one.",
-    "failed": "Something go wrong. Abeg try again."
+    "failed": "Something go wrong. Abeg try again.",
+    "poweredBy": "Kasuwa dey power am",
+    "minutes": "{minutes} min",
+    "timesIn": "Time for {zone}",
+    "calendar": "Pick date",
+    "prev": "Last month",
+    "next": "Next month",
+    "continueWith": "Continue with {time}",
+    "youreBooked": "Dem don book you",
+    "pickTime": "Pick time"
   }
 }

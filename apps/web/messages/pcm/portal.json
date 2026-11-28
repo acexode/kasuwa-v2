@@ -21,7 +21,8 @@
     "verify": "Confirm",
     "failed": "Sign-in no work. Check wetin you put and try again.",
     "codeSent": "If dis email get access, code dey come.",
-    "resetSent": "If dis email get access, reset link dey come."
+    "resetSent": "If dis email get access, reset link dey come.",
+    "titleFor": "Sign in to {name}"
   },
   "accept": {
     "title": "Set your password",
@@ -33,7 +34,8 @@
   },
   "shell": {
     "navigation": "Portal",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "poweredBy": "Kasuwa dey power am"
   },
   "common": {
     "notAvailable": "Dis one never dey available. Abeg come back later."

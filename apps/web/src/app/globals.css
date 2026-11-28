@@ -8,3 +8,12 @@
 
 /* Today: the done-strike draws left to right (reduced motion skips it in code). */
 @keyframes today-strike { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+
+/* Customer-facing pages: a tenant swaps one brand colour; the rest of the family stays Kasuwa's. A portal can override --t-brand inline. */
+.tenant-theme {
+  --t-brand: var(--k-primary);
+  --t-brand-ink: var(--k-fg-on-primary);
+  --t-brand-deep: var(--k-primary-fg);
+  --t-brand-tint: var(--k-primary-subtle);
+  --t-brand-edge: color-mix(in srgb, var(--t-brand) 55%, var(--k-surface));
+}

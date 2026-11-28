@@ -31,7 +31,16 @@
     "npsScale": "0 signifie pas du tout probable, 10 signifie extrêmement probable.",
     "csatScale": "1 signifie très mécontent, 5 signifie très content.",
     "comment": "Souhaitez-vous ajouter quelque chose ? (facultatif)",
-    "submit": "Envoyer ma réponse"
+    "submit": "Envoyer ma réponse",
+    "poweredBy": "Propulsé par Kasuwa",
+    "brand": "Votre avis",
+    "stepOf": "{step} sur {total}",
+    "youChose": "Vous avez choisi",
+    "change": "Modifier",
+    "commentTitle": "Quelque chose à ajouter ?",
+    "commentHint": "Facultatif. Une phrase suffit.",
+    "send": "Envoyer",
+    "skip": "Passer"
   },
   "passives": "Passifs",
   "npsQuestion": "Quelle probabilité de nous recommander ? · 0–10",

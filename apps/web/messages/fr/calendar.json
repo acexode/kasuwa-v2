@@ -12,7 +12,12 @@
   "ends": "Fin",
   "attendees": "Participants (adresses e-mail)",
   "recurrence": "Répétition",
-  "rec": { "none": "Ne se répète pas", "daily": "Tous les jours", "weekly": "Toutes les semaines", "monthly": "Tous les mois" },
+  "rec": {
+    "none": "Ne se répète pas",
+    "daily": "Tous les jours",
+    "weekly": "Toutes les semaines",
+    "monthly": "Tous les mois"
+  },
   "calendar": "Calendrier",
   "noCalendar": "Envoyer les invitations par e-mail uniquement",
   "conference": "Ajouter une visioconférence",
@@ -41,6 +46,15 @@
     "book": "Confirmer la réservation",
     "confirmed": "Votre réservation est confirmée. Un e-mail de confirmation vous est envoyé.",
     "taken": "Désolé, ce créneau vient d'être pris. Veuillez en choisir un autre.",
-    "failed": "Une erreur est survenue. Veuillez réessayer."
+    "failed": "Une erreur est survenue. Veuillez réessayer.",
+    "poweredBy": "Propulsé par Kasuwa",
+    "minutes": "{minutes} min",
+    "timesIn": "Heures en {zone}",
+    "calendar": "Choisir une date",
+    "prev": "Mois précédent",
+    "next": "Mois suivant",
+    "continueWith": "Continuer avec {time}",
+    "youreBooked": "Réservation confirmée",
+    "pickTime": "Choisir une heure"
   }
 }

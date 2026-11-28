@@ -21,7 +21,8 @@
     "verify": "Verify",
     "failed": "Sign-in failed. Check your details and try again.",
     "codeSent": "If that address has access, a code is on its way.",
-    "resetSent": "If that address has access, a reset link is on its way."
+    "resetSent": "If that address has access, a reset link is on its way.",
+    "titleFor": "Sign in to {name}"
   },
   "accept": {
     "title": "Set your password",
@@ -33,7 +34,8 @@
   },
   "shell": {
     "navigation": "Portal",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "poweredBy": "Powered by Kasuwa"
   },
   "common": {
     "notAvailable": "This is not available yet. Please check back later."

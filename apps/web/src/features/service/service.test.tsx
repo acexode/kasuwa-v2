@@ -57,11 +57,12 @@ describe('public survey page', () => {
       http.post('/api/v1/public/surveys/tok', async ({ request }) => { posted.push(await request.json()); return HttpResponse.json({ data: { thankYou: 'Thanks a lot' } }); }),
     );
     renderApp(<SurveyResponsePage token="tok" />, { msgs });
-    await screen.findByText('How satisfied are you?');
+    await screen.findByText('You chose');
     expect(posted).toEqual([]); // visiting the link records nothing
-    expect(screen.getByRole('radio', { name: '4' })).toHaveAttribute('aria-checked', 'true');
+    // the emailed score skips the scale and lands on the comment step
+    expect(await screen.findByText('You chose')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(/anything you would like to add/i), 'Quick fix');
-    await userEvent.click(screen.getByRole('button', { name: 'Send my answer' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
     await screen.findByText('Thanks a lot');
     expect(posted).toEqual([{ score: 4, comment: 'Quick fix' }]);
   });

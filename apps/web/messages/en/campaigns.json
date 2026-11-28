@@ -23,7 +23,13 @@
   "scheduled": "Campaign is sending",
   "sendNow": "Send now",
   "cancel": "Cancel",
-  "status": { "draft": "Draft", "scheduled": "Scheduled", "sending": "Sending", "sent": "Sent", "cancelled": "Cancelled" },
+  "status": {
+    "draft": "Draft",
+    "scheduled": "Scheduled",
+    "sending": "Sending",
+    "sent": "Sent",
+    "cancelled": "Cancelled"
+  },
   "lists": "Lists",
   "listName": "List name",
   "addList": "Add list",
@@ -34,12 +40,22 @@
   "topics": "Unsubscribe topics",
   "topicName": "Topic name",
   "addTopic": "Add topic",
-  "stats": { "show": "Show stats", "sent": "Sent", "delivered": "Delivered", "opened": "Opened", "clicked": "Clicked", "bounced": "Bounced", "unsubscribed": "Unsubscribed" },
+  "stats": {
+    "show": "Show stats",
+    "sent": "Sent",
+    "delivered": "Delivered",
+    "opened": "Opened",
+    "clicked": "Clicked",
+    "bounced": "Bounced",
+    "unsubscribed": "Unsubscribed"
+  },
   "unsubscribe": {
     "title": "Email preferences",
     "for": "Preferences for {email}",
     "invalid": "This link is not valid.",
     "unsubscribeAll": "Unsubscribe from all marketing email",
-    "resubscribeAll": "Subscribe again"
+    "resubscribeAll": "Subscribe again",
+    "poweredBy": "Powered by Kasuwa",
+    "brand": "Email preferences"
   }
 }

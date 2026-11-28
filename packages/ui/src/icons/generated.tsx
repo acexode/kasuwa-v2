@@ -253,6 +253,7 @@ export const TeamsIcon = createIcon("teams", {"viewBox":"0 0 24 24","strokeWidth
 export const ProfileCardIcon = createIcon("profile-card", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 5h18v14H3zM8 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 16a3 3 0 0 1 6 0M14 9h5M14 13h4"}]]});
 export const PageLayoutIcon = createIcon("page-layout", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 4h18v16H3zM3 9h18M14 9v11"}]]});
 export const RolesBadgeIcon = createIcon("roles-badge", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M9 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM2.5 20a6.5 6.5 0 0 1 11-4.5"}],["path",{"d":"M16 14l3-1 3 1v3c0 2-1.5 3.5-3 4-1.5-.5-3-2-3-4z"}]]});
+export const GlobeTimezoneIcon = createIcon("globe-timezone", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"}]]});
 
 /** Every design icon by its kebab-case name. */
 export const KASUWA_ICONS = {
@@ -508,6 +509,7 @@ export const KASUWA_ICONS = {
   "profile-card": ProfileCardIcon,
   "page-layout": PageLayoutIcon,
   "roles-badge": RolesBadgeIcon,
+  "globe-timezone": GlobeTimezoneIcon,
 } as const;
 
 export type KasuwaIconName = keyof typeof KASUWA_ICONS;

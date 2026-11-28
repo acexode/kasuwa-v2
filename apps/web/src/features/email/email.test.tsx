@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -89,15 +89,21 @@ describe('public pages', () => {
       http.post('/api/v1/public/booking/acme/intro/book', () => (taken ? HttpResponse.json({ title: 'Conflict', status: 409 }, { status: 409 }) : HttpResponse.json({ data: { bookingId: 'b' } }, { status: 201 }))),
     );
     renderApp(<PublicBooking tenant="acme" slug="intro" />, { msgs });
-    await screen.findByText('Intro call');
-    await userEvent.click((await screen.findAllByRole('button'))[0]!);
+    await screen.findAllByText('Intro call');
+    // date, then time, then the details form
+    const pickSlot = async () => {
+      if (!screen.queryByLabelText('Available times')) await userEvent.click(await screen.findByRole('button', { name: String(new Date(start).getDate()) }));
+      await userEvent.click(within(screen.getByLabelText('Available times')).getAllByRole('button')[0]!);
+      await userEvent.click(await screen.findByRole('button', { name: /Continue with/ }));
+    };
+    await pickSlot();
     await userEvent.type(screen.getByLabelText('Your name'), 'Grace');
     await userEvent.type(screen.getByLabelText('Your email'), 'g@navy.org');
     taken = true;
     await userEvent.click(screen.getByRole('button', { name: 'Confirm booking' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/just taken/);
     taken = false;
-    await userEvent.click((await screen.findAllByRole('button'))[0]!);
+    await pickSlot();
     await userEvent.type(screen.getByLabelText('Your name'), 'Grace');
     await userEvent.type(screen.getByLabelText('Your email'), 'g@navy.org');
     await userEvent.click(screen.getByRole('button', { name: 'Confirm booking' }));

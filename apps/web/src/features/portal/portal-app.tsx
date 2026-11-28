@@ -2,10 +2,11 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import { Banner, Button, Card, Field, Input, Skeleton } from '@kasuwa/ui';
+import { Banner, CardIcon, FileTextIcon, GroupIcon, KnowledgeBaseIcon, Skeleton, WebchatIcon } from '@kasuwa/ui';
+import { BrandTile, PublicFrame, PublicHeader, publicInput, publicPrimary, publicSecondary } from '@/features/public/public-frame';
 import { brandStyle, getPortalToken, portalFetch, portalHref, setPortalToken, type PortalInfo, type PortalMe } from './portal-client';
 import { BpoPortal } from './bpo-portal';
 import { errMessage, PortalContext, usePortal, type PortalCtx } from './portal-context';
@@ -54,30 +55,36 @@ function SignIn({ tenant, portal, info, onToken }: { tenant: string; portal: str
     setStep('credentials');
   });
 
+  const label = 'flex flex-col gap-1.5 text-[13px] font-semibold';
+  const name = info.branding.title ?? info.name;
   return (
-    <Card className="mx-auto flex w-full max-w-sm flex-col gap-3">
-      <h1 className="text-lg font-semibold">{t('title')}</h1>
-      {info.branding.welcome && <p className="text-base text-fg-muted">{info.branding.welcome}</p>}
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-2xl font-semibold leading-[1.2] tracking-[-0.02em]">{t('titleFor', { name })}</h1>
+        {info.branding.welcome && <p className="text-[15px] leading-normal text-slate-strong">{info.branding.welcome}</p>}
+      </div>
       {error && <Banner tone="danger">{error}</Banner>}
       {notice && <Banner tone="success">{notice}</Banner>}
-      <Field label={t('email')}>{(id) => <Input id={id} type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
+      <label className={label}>{t('email')}<input className={publicInput} type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
       {step === 'credentials' && info.signIn.password && (
         <>
-          <Field label={t('password')}>{(id) => <Input id={id} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>
-          <Button variant="primary" loading={busy} disabled={!email || !password} onClick={() => void login()}>{t('signIn')}</Button>
-          <Button variant="ghost" disabled={!email || busy} onClick={() => void forgot()}>{t('forgot')}</Button>
+          <label className={label}>{t('password')}<input className={publicInput} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+          <button type="button" className={publicPrimary} disabled={busy || !email || !password} onClick={() => void login()}>{t('signIn')}</button>
         </>
       )}
       {step === 'credentials' && info.signIn.emailOtp && (
-        <Button variant="secondary" disabled={!email || busy} onClick={() => void requestCode()}>{t('emailMeCode')}</Button>
+        <button type="button" className={publicSecondary} disabled={!email || busy} onClick={() => void requestCode()}>{t('emailMeCode')}</button>
       )}
       {step === 'code' && (
         <>
-          <Field label={t('code')}>{(id) => <Input id={id} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} />}</Field>
-          <Button variant="primary" loading={busy} disabled={code.length !== 6} onClick={() => void verify()}>{t('verify')}</Button>
+          <label className={label}>{t('code')}<input className={publicInput} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} /></label>
+          <button type="button" className={publicPrimary} disabled={busy || code.length !== 6} onClick={() => void verify()}>{t('verify')}</button>
         </>
       )}
-    </Card>
+      {step === 'credentials' && info.signIn.password && (
+        <button type="button" className="self-start text-sm font-semibold text-[var(--t-brand)] disabled:opacity-50" disabled={!email || busy} onClick={() => void forgot()}>{t('forgot')}</button>
+      )}
+    </div>
   );
 }
 
@@ -100,36 +107,53 @@ function Accept({ tenant, portal, onToken }: { tenant: string; portal: string; o
       setBusy(false);
     }
   };
+  const label = 'flex flex-col gap-1.5 text-[13px] font-semibold';
   return (
-    <Card className="mx-auto flex w-full max-w-sm flex-col gap-3">
-      <h1 className="text-lg font-semibold">{t('title')}</h1>
+    <div className="flex flex-col gap-4">
+      <h1 className="text-2xl font-semibold leading-[1.2] tracking-[-0.02em]">{t('title')}</h1>
       {error && <Banner tone="danger">{error}</Banner>}
-      <Field label={t('name')}>{(id) => <Input id={id} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
-      <Field label={t('password')} hint={t('passwordHint')}>{(id) => <Input id={id} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>
-      <Button variant="primary" loading={busy} disabled={password.length < 10 || !token} onClick={() => void submit()}>{t('save')}</Button>
-    </Card>
+      <label className={label}>{t('name')}<input className={publicInput} value={name} onChange={(e) => setName(e.target.value)} /></label>
+      <label className={label}>{t('password')}<input className={publicInput} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /><span className="text-xs font-normal text-slate">{t('passwordHint')}</span></label>
+      <button type="button" className={publicPrimary} disabled={busy || password.length < 10 || !token} onClick={() => void submit()}>{t('save')}</button>
+    </div>
   );
 }
 
 type NavLink = { path: string; label: string; show: boolean };
 
+const NAV_ICONS: Record<string, typeof CardIcon> = { '/tickets': WebchatIcon, '/help': KnowledgeBaseIcon, '/community': GroupIcon, '/deals': CardIcon, '/leads': GroupIcon, '/mdf': CardIcon, '/assets': FileTextIcon, '/client': FileTextIcon };
+
+/** Header and navigation per the customer-facing designs: tenant tile and name on a hairline, tabs along the bottom on a phone. */
 function Shell({ children, links }: { children: ReactNode; links: NavLink[] }) {
   const { info, me, href, signOut } = usePortal();
   const t = useTranslations('portal.shell');
+  const pathname = usePathname();
+  const shown = links.filter((l) => l.show);
+  const title = info.branding.title ?? info.name;
+  const active = (path: string) => pathname.startsWith(href(path));
   return (
-    <div className="min-h-dvh bg-bg-subtle text-fg">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-3">
-          {info.branding.logoUrl && <img src={info.branding.logoUrl} alt="" className="h-8 w-auto" />}
-          <Link href={href()} className="text-lg font-semibold">{info.branding.title ?? info.name}</Link>
-          <nav aria-label={t('navigation')} className="ml-4 flex flex-wrap gap-3">
-            {links.filter((l) => l.show).map((l) => <Link key={l.path} href={href(l.path)} className="text-base text-fg-muted hover:text-fg">{l.label}</Link>)}
-          </nav>
-          <span className="ml-auto text-sm text-fg-muted">{me.name || me.email}</span>
-          <Button size="sm" variant="ghost" onClick={() => void signOut()}>{t('signOut')}</Button>
-        </div>
+    <div className="tenant-theme flex min-h-dvh flex-col bg-surface font-sans text-ink md:bg-canvas" style={brandStyle(info.branding) as CSSProperties}>
+      <header className="flex h-14 flex-none items-center gap-2.5 border-b border-ring bg-surface px-4 md:px-8">
+        <Link href={href()} className="flex items-center gap-2.5"><BrandTile name={title} logoUrl={info.branding.logoUrl} /><span className="text-[15px] font-semibold">{title}</span></Link>
+        <nav aria-label={t('navigation')} className="ms-6 hidden gap-1 md:flex">
+          {shown.map((l) => <Link key={l.path} href={href(l.path)} aria-current={active(l.path) ? 'page' : undefined} className={`rounded-lg px-3 py-1.5 text-sm ${active(l.path) ? 'bg-[var(--t-brand-tint)] font-semibold text-[var(--t-brand-deep)]' : 'text-slate-strong hover:text-ink'}`}>{l.label}</Link>)}
+        </nav>
+        <span className="ms-auto hidden text-sm text-slate md:block">{me.name || me.email}</span>
+        <button type="button" onClick={() => void signOut()} className="ms-auto text-[13px] font-semibold text-[var(--t-brand)] md:ms-2">{t('signOut')}</button>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-5 pb-24 md:px-8 md:py-8 md:pb-8">{children}</main>
+      <nav aria-label={t('navigation')} className="fixed inset-x-0 bottom-0 z-10 grid border-t border-ring bg-surface md:hidden" style={{ gridTemplateColumns: `repeat(${Math.max(shown.length, 1)}, 1fr)` }}>
+        {shown.map((l) => {
+          const Icon = NAV_ICONS[l.path] ?? FileTextIcon;
+          const on = active(l.path);
+          return (
+            <Link key={l.path} href={href(l.path)} aria-current={on ? 'page' : undefined} className={`relative flex flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-medium ${on ? 'text-[var(--t-brand-deep)]' : 'text-slate'}`}>
+              {on && <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-[var(--t-brand)]" />}
+              <Icon size={18} aria-hidden />{l.label}
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }
@@ -189,10 +213,12 @@ export function PortalApp({ tenant, portal, path }: { tenant: string; portal: st
 
   if (!token || (token && me.isLoading)) {
     return (
-      <div className="min-h-dvh bg-bg-subtle p-6 text-fg" style={style}>
-        <h1 className="mb-6 text-center text-2xl font-semibold">{info.data.branding.title ?? info.data.name}</h1>
-        {first === 'accept' ? <Accept tenant={tenant} portal={portal} onToken={onToken} /> : token ? <Skeleton className="mx-auto h-48 max-w-sm" /> : <SignIn tenant={tenant} portal={portal} info={info.data} onToken={onToken} />}
-      </div>
+      <PublicFrame poweredBy={t('shell.poweredBy')} style={style}>
+        <PublicHeader name={info.data.branding.title ?? info.data.name} logoUrl={info.data.branding.logoUrl} />
+        <div className="flex flex-1 flex-col px-4 py-5">
+          {first === 'accept' ? <Accept tenant={tenant} portal={portal} onToken={onToken} /> : token ? <Skeleton className="h-48" /> : <SignIn tenant={tenant} portal={portal} info={info.data} onToken={onToken} />}
+        </div>
+      </PublicFrame>
     );
   }
   if (!ctx) return <main className="mx-auto max-w-sm p-6"><Skeleton className="h-48" /></main>;
@@ -217,9 +243,7 @@ export function PortalApp({ tenant, portal, path }: { tenant: string; portal: st
 
   return (
     <PortalContext.Provider value={ctx}>
-      <div style={style}>
-        <Shell links={links}>{page}</Shell>
-      </div>
+      <Shell links={links}>{page}</Shell>
     </PortalContext.Provider>
   );
 }
