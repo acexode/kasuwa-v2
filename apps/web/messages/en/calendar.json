@@ -12,7 +12,12 @@
   "ends": "Ends",
   "attendees": "Attendees (emails)",
   "recurrence": "Repeats",
-  "rec": { "none": "Does not repeat", "daily": "Daily", "weekly": "Weekly", "monthly": "Monthly" },
+  "rec": {
+    "none": "Does not repeat",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "monthly": "Monthly"
+  },
   "calendar": "Calendar",
   "noCalendar": "Send invitations by email only",
   "conference": "Add a video conference",
@@ -41,6 +46,15 @@
     "book": "Confirm booking",
     "confirmed": "You are booked. A confirmation email is on its way.",
     "taken": "Sorry, that time was just taken. Please pick another.",
-    "failed": "Something went wrong. Please try again."
+    "failed": "Something went wrong. Please try again.",
+    "poweredBy": "Powered by Kasuwa",
+    "minutes": "{minutes} min",
+    "timesIn": "Times in {zone}",
+    "calendar": "Choose a date",
+    "prev": "Previous month",
+    "next": "Next month",
+    "continueWith": "Continue with {time}",
+    "youreBooked": "You’re booked",
+    "pickTime": "Pick a time"
   }
 }
