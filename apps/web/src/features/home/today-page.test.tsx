@@ -49,7 +49,7 @@ describe('TodayPage', () => {
   it('shows the setup list for an empty workspace', async () => {
     server.use(noRefresh, ...empty, http.get('/api/v1/tasks/mine', () => HttpResponse.json({ data: [] })), http.get('/api/v1/inbox/conversations', () => HttpResponse.json({ data: [] })));
     renderApp(<TodayPage />);
-    expect(await screen.findByText(/Let’s get set up/)).toBeTruthy();
+    expect(await screen.findByText(/Let’s get .* ready/)).toBeTruthy();
     expect(screen.getByText('Connect WhatsApp')).toBeTruthy();
   });
 });

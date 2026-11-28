@@ -1,8 +1,16 @@
 {
   "title": "Aujourd’hui",
   "done": "Fait",
-  "greeting": { "morning": "Bonjour, {name}", "afternoon": "Bon après-midi, {name}", "evening": "Bonsoir, {name}" },
-  "greetingAnon": { "morning": "Bonjour", "afternoon": "Bon après-midi", "evening": "Bonsoir" },
+  "greeting": {
+    "morning": "Bonjour, {name}",
+    "afternoon": "Bon après-midi, {name}",
+    "evening": "Bonsoir, {name}"
+  },
+  "greetingAnon": {
+    "morning": "Bonjour",
+    "afternoon": "Bon après-midi",
+    "evening": "Bonsoir"
+  },
   "headline": {
     "breach": "{count, plural, one {<n>#</n> élément a} other {<n>#</n> éléments ont}} dépassé l’échéance.",
     "risk": "{count, plural, one {<n>#</n> élément arrive} other {<n>#</n> éléments arrivent}} à échéance dans moins de deux heures.",
@@ -19,8 +27,15 @@
     "count": "{count, plural, one {# élément} other {# éléments}} · le plus urgent d’abord",
     "newItems": "{count} nouveaux ·",
     "show": "afficher",
-    "tone": { "breach": "Dépassé", "risk": "À risque" },
-    "kind": { "task": "Relance à faire", "conversation": "Conversation", "deal": "Affaire" },
+    "tone": {
+      "breach": "Dépassé",
+      "risk": "À risque"
+    },
+    "kind": {
+      "task": "Relance à faire",
+      "conversation": "Conversation",
+      "deal": "Affaire"
+    },
     "overdue": "Échéance dépassée à {time}.",
     "dueAt": "À faire pour {time}.",
     "slaBreached": "{who} attend au-delà du délai de réponse",
@@ -39,12 +54,24 @@
     "doneInline": "Fait ·",
     "undo": "Annuler",
     "doneToast": "Fait : {title}",
-    "snoozeOption": { "later": "Plus tard aujourd’hui", "tomorrow": "Demain matin", "monday": "Lundi", "reply": "Quand il répond" },
+    "snoozeOption": {
+      "later": "Plus tard aujourd’hui",
+      "tomorrow": "Demain matin",
+      "monday": "Lundi",
+      "reply": "Quand il répond"
+    },
     "clear": "Tout est traité.",
     "clearNext": "Tout est traité."
   },
-  "schedule": { "title": "PROGRAMME DU JOUR", "count": "{count, plural, one {# élément} other {# éléments}}", "empty": "Rien de prévu aujourd’hui." },
-  "recent": { "title": "CONSULTÉS RÉCEMMENT", "empty": "Les fiches que vous ouvrez apparaîtront ici." },
+  "schedule": {
+    "title": "PROGRAMME DU JOUR",
+    "count": "{count, plural, one {# élément} other {# éléments}}",
+    "empty": "Rien de prévu aujourd’hui."
+  },
+  "recent": {
+    "title": "CONSULTÉS RÉCEMMENT",
+    "empty": "Les fiches que vous ouvrez apparaîtront ici."
+  },
   "numbers": {
     "title": "VOS CHIFFRES",
     "pipeline": "PIPELINE OUVERT",
@@ -83,19 +110,67 @@
     "customerAction": "Ajouter un client"
   },
   "firstRun": {
-    "headline": "Mettons tout en place. {done} sur {total} terminées.",
-    "intro": "Quelques étapes et vous êtes prêt. Cette liste devient votre point du jour dès que les clients écrivent.",
+    "headline": "Préparons {workspace}",
+    "intro": "Quatre étapes, environ 25 minutes en tout. Dans l’ordre que vous voulez, ignorez-en, et revenez depuis Aujourd’hui quand vous voulez.",
     "setup": "CONFIGURER VOTRE ESPACE",
-    "progress": "{done} sur {total} terminées",
-    "connect": { "title": "Connecter WhatsApp", "body": "Reliez votre numéro professionnel pour que les clients vous joignent.", "todo": "Non connecté", "done": "Connecté", "action": "Connecter" },
-    "import": { "title": "Importer vos contacts", "body": "Depuis un tableur ou votre téléphone.", "todo": "Aucun contact pour l’instant", "done": "{count} contacts importés", "action": "Importer" },
-    "invite": { "title": "Inviter votre équipe", "body": "Donnez à chacun son accès, pour savoir qui a répondu.", "status": "{count} invités", "action": "Inviter" },
-    "pipeline": { "title": "Configurer votre pipeline", "body": "Commencez avec les étapes par défaut. Modifiez-les quand vous voulez.", "todo": "Pas commencé", "action": "Ouvrir les pipelines" },
+    "progress": "Progression de la configuration",
+    "connect": {
+      "title": "Connecter WhatsApp",
+      "body": "Répondez aux clients depuis un numéro partagé, avec le consentement suivi pour vous.",
+      "todo": "Non connecté",
+      "done": "Connecté",
+      "action": "Connecter",
+      "time": "Environ 5 min",
+      "note": "Il vous faut le téléphone avec WhatsApp Business, ou un numéro pouvant recevoir un SMS."
+    },
+    "import": {
+      "title": "Importez vos contacts",
+      "body": "Depuis un tableur, Google Contacts ou votre téléphone. Nous associons les colonnes et repérons les doublons.",
+      "todo": "Aucun contact pour l’instant",
+      "done": "{count} contacts importés",
+      "action": "Importer",
+      "time": "Environ 10 min"
+    },
+    "invite": {
+      "title": "Invitez votre équipe",
+      "body": "Les commerciaux ont leurs propres identifiants pour que vous voyiez qui a fait quoi.",
+      "status": "{count} invité(s)",
+      "action": "Inviter",
+      "time": "Environ 2 min"
+    },
+    "pipeline": {
+      "title": "Configurez votre pipeline",
+      "body": "Partez de nos étapes B2B : Découverte, Qualifié, Proposition, Négociation, Clôturé. Renommez-les à tout moment.",
+      "todo": "Pas commencé",
+      "action": "Revoir les étapes",
+      "time": "Environ 3 min"
+    },
     "shop": "VOTRE BOUTIQUE",
     "shopHint": "apparaît avec votre première vente",
     "sales": "VENTES",
     "salesHint": "S’affiche dès qu’un paiement est reçu",
     "customers": "NOUVEAUX CLIENTS",
-    "customersHint": "Le compte démarre après l’import des contacts"
+    "customersHint": "Le compte démarre après l’import des contacts",
+    "crumbToday": "Aujourd’hui",
+    "crumbSetUp": "Configuration",
+    "skipAll": "Ignorer la configuration pour l’instant",
+    "welcome": "BIENVENUE, {name}",
+    "skip": "Ignorer",
+    "skipped": "Ignoré. Annuler",
+    "done": "Terminé",
+    "steps": {
+      "workspace": "Espace",
+      "whatsapp": "WhatsApp",
+      "contacts": "Contacts",
+      "pipeline": "Pipeline",
+      "team": "Équipe"
+    },
+    "workspace": {
+      "title": "Créez votre espace de travail",
+      "body": "{tenant}.kasuwa.ng"
+    },
+    "ofDone": "{done} SUR {total} TERMINÉ",
+    "whenDone": "UNE FOIS TERMINÉ",
+    "whenDoneBody": "Cette page devient votre Aujourd’hui : affaires à clôturer, conversations en attente et paiements dus. Pas d’écran de célébration ; juste « Vous êtes prêt » et la meilleure prochaine action."
   }
 }

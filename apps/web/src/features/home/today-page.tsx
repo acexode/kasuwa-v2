@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Avatar, Button, cn, Skeleton, Stat, StatusChip, type StatusTone, CheckIcon } from '@kasuwa/ui';
+import { Avatar, Button, cn, Skeleton, Stat, StatusChip, type StatusTone } from '@kasuwa/ui';
 import { useRecent } from '@/features/actions/recent';
 import { useAccess } from '@/features/actions/access';
 import { useMembers, useUpdateTask } from '@/features/activities/api';
@@ -15,6 +15,7 @@ import { useFormat } from '@/lib/preferences';
 import { qk } from '@/lib/query-client';
 import { setAgentState, useAgentState, type AgentState } from '@/navigation/shell-prefs';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { FirstRun, useSetupLocal } from './first-run';
 import { NeedsYou, type NeedsActions } from './needs-you';
 import { buildFacts, closingThisWeek, pendingPayments } from './today-facts';
 import {
@@ -219,61 +220,6 @@ function ShopAside({ data, tenant }: { data: TodayData; tenant: string }) {
   );
 }
 
-function Step({ n, done, title, body, status, action, doneLabel }: { doneLabel: string; n: number; done: boolean; title: string; body: string; status: string; action?: ReactNode }) {
-  return (
-    <li className="flex items-start gap-4 border-b border-divider py-4">
-      <span aria-hidden className={cn('mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-sm font-semibold', done ? 'bg-status-available-tint text-status-available-text' : 'bg-surface-sunken text-fg-muted')}>
-        {done ? <CheckIcon size={14} /> : n}
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-md font-semibold">{title}</span>
-        <span className="text-base text-fg-muted">{body}</span>
-        <span className="text-sm text-fg-muted">{status}</span>
-      </div>
-      {done ? <span className="text-sm font-medium text-status-available-text">{doneLabel}</span> : action}
-    </li>
-  );
-}
-
-function FirstRun({ tenant, data, name }: { tenant: string; data: TodayData; name: string | undefined }) {
-  const t = useTranslations('home.firstRun');
-  const members = useMembers();
-  const channels = useQuery({
-    queryKey: qk(getTenant(), 'today', 'channels'),
-    retry: false,
-    queryFn: async () => (await api.get<{ data: { id: string }[] }>('/channels/accounts')).data,
-  });
-  const connected = (channels.data?.length ?? 0) > 0;
-  const imported = data.peopleCount > 0;
-  const invited = (members.data?.length ?? 0) > 1;
-  const done = [connected, imported, invited, false].filter(Boolean).length;
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="flex max-w-[900px] flex-col gap-2.5">
-        <h1 className="m-0 text-[length:var(--k-type-display,32px)] leading-[1.3] font-semibold tracking-[-0.025em] max-sm:text-2xl">
-          {t('headline', { name: name ?? '', done, total: 4 })}
-        </h1>
-        <p className="m-0 text-md text-fg-muted">{t('intro')}</p>
-      </div>
-      <Block title={t('setup')} hint={t('progress', { done, total: 4 })} className="max-w-[760px]">
-        <ol className="m-0 list-none p-0">
-          <Step doneLabel={t('done')} n={1} done={connected} title={t('connect.title')} body={t('connect.body')} status={connected ? t('connect.done') : t('connect.todo')} action={<Link href={`/${tenant}/settings/channels`}><Button size="sm">{t('connect.action')}</Button></Link>} />
-          <Step doneLabel={t('done')} n={2} done={imported} title={t('import.title')} body={t('import.body')} status={imported ? t('import.done', { count: data.peopleCount }) : t('import.todo')} action={<Link href={`/${tenant}/objects/person/import`}><Button size="sm">{t('import.action')}</Button></Link>} />
-          <Step doneLabel={t('done')} n={3} done={invited} title={t('invite.title')} body={t('invite.body')} status={t('invite.status', { count: Math.max(0, (members.data?.length ?? 1) - 1) })} action={<Link href={`/${tenant}/settings/members`}><Button size="sm">{t('invite.action')}</Button></Link>} />
-          <Step doneLabel={t('done')} n={4} done={false} title={t('pipeline.title')} body={t('pipeline.body')} status={t('pipeline.todo')} action={<Link href={`/${tenant}/pipelines`}><Button size="sm">{t('pipeline.action')}</Button></Link>} />
-        </ol>
-      </Block>
-      <Block title={t('shop')} hint={t('shopHint')} className="max-w-[760px]">
-        <Numbers>
-          <Stat label={t('sales')} value="—" delta={t('salesHint')} />
-          <Stat label={t('customers')} value="—" delta={t('customersHint')} />
-        </Numbers>
-      </Block>
-      <Recent tenant={tenant} />
-    </div>
-  );
-}
-
 /** Today: a ranked list of what needs you, a headline that leads with the most important fact, and the numbers for your kind of work. */
 export function TodayPage() {
   const t = useTranslations('home');
@@ -297,11 +243,14 @@ export function TodayPage() {
   const name = state.me?.user.name?.split(' ')[0];
   const tr = (key: string, values?: Record<string, string | number>) => t(key, values);
 
-  const layout: TodayLayout = resolveLayout({
+  const setup = useSetupLocal(tenant);
+  const resolved: TodayLayout = resolveLayout({
     override,
     floorPowers: access.ready && (access.has('BARGE_WHISPER') || access.has('QA_MANAGE')),
     tasks: data.tasks.length, conversations: data.conversations.length, deals: data.deals.length, pendingPayments: pendingPayments(data.payments).length, records: data.peopleCount,
   });
+  // "Skip setup for now" returns the everyday layout even while the workspace is still empty.
+  const layout: TodayLayout = resolved === 'firstRun' && setup.all ? 'sales' : resolved;
 
   const needs = useMemo(() => {
     const all = [
@@ -337,7 +286,7 @@ export function TodayPage() {
   if (data.loading && !data.tasks.length) {
     return shell(<div className="flex flex-col gap-3" aria-busy><Skeleton className="h-10 w-2/3" /><Skeleton className="h-24 w-full" /><Skeleton className="h-24 w-full" /></div>);
   }
-  if (layout === 'firstRun') return shell(<FirstRun tenant={tenant} data={data} name={name} />);
+  if (layout === 'firstRun') return <FirstRun tenant={tenant} data={data} name={name} />;
 
   const aside =
     layout === 'shift' ? <ShiftAside data={data} tenant={tenant} /> : layout === 'floor' ? <FloorAside data={data} tenant={tenant} /> : layout === 'shop' ? <ShopAside data={data} tenant={tenant} /> : <SalesAside data={data} tenant={tenant} />;
