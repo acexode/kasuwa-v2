@@ -3,7 +3,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Button, Card, EmptyState, Field, Input, Skeleton, Tag, Textarea } from '@kasuwa/ui';
+import { Banner, Button, Card, EmptyState, Field, FileIcon, Input, Skeleton, Textarea } from '@kasuwa/ui';
+import { Pill } from '../portal/portal-ui';
 import { errMessage, usePortal } from '../portal/portal-context';
 
 type Money = { amountMinor: string; currencyCode: string };
@@ -13,9 +14,10 @@ type Mdf = { id: string; title: string; status: string; budget: Money | null; ap
 type Asset = { id: string; name: string; description: string | null; category: string | null };
 type Opp = { id: string; name: string; stage: string; amount: Money | null; closeDate: string | null };
 
-const money = (m: Money | null) => (m ? (Number(m.amountMinor) / 100).toLocaleString(undefined, { style: 'currency', currency: m.currencyCode }) : '');
+const money = (m: Money | null) => (m ? (Number(m.amountMinor) / 100).toLocaleString(m.currencyCode === 'NGN' ? 'en-NG' : undefined, { style: 'currency', currency: m.currencyCode, maximumFractionDigits: 0 }) : '');
 const toMoney = (v: string, currencyCode = 'NGN'): Money | null => (v && Number(v) > 0 ? { amountMinor: String(Math.round(Number(v) * 100)), currencyCode } : null);
-const dealColor = (s: string) => (s === 'APPROVED' || s === 'CONVERTED' ? 'green' : s === 'REJECTED' || s === 'EXPIRED' ? 'red' : s === 'SUBMITTED' ? 'blue' : 'gray');
+const dealTone = (s: string): 'brand' | 'amber' | 'gray' | 'red' => (s === 'APPROVED' || s === 'CONVERTED' ? 'brand' : s === 'REJECTED' || s === 'EXPIRED' ? 'red' : s === 'SUBMITTED' ? 'amber' : 'gray');
+const leadTone = (s: string): 'brand' | 'amber' | 'gray' => (s === 'ACCEPTED' ? 'brand' : s === 'OFFERED' ? 'amber' : 'gray');
 
 function useRows<T>(path: string) {
   const p = usePortal();
@@ -39,40 +41,46 @@ function Deals() {
   const act = useDo('/portal/partner/deals', async (v: { id: string; action: 'submit' | 'withdraw' }) => p.send('POST', `/portal/partner/deals/${v.id}/${v.action}`));
   if (q.isLoading) return <Skeleton className="h-40" />;
   const rows = q.data?.data ?? [];
+  const canSave = form.name.length >= 2 && form.customerName.length >= 2;
+  const registerForm = (
+    <div className="flex flex-col gap-3 rounded-xl p-5 ring-1 ring-ring">
+      <h2 className="text-lg font-semibold">{t('registerTitle')}</h2>
+      <p className="text-sm leading-normal text-slate-strong">{t('registerHint')}</p>
+      {create.error && <Banner tone="danger">{errMessage(create.error, t('failed'))}</Banner>}
+      <Field label={t('dealName')}>{(id) => <Input id={id} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}</Field>
+      <Field label={t('customer')}>{(id) => <Input id={id} value={form.customerName} onChange={(e) => setForm({ ...form, customerName: e.target.value })} />}</Field>
+      <Field label={t('domain')} hint={t('domainHint')}>{(id) => <Input id={id} value={form.customerDomain} onChange={(e) => setForm({ ...form, customerDomain: e.target.value })} />}</Field>
+      <Field label={t('value')}>{(id) => <Input id={id} inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />}</Field>
+      <button type="button" className="flex h-11 items-center justify-center rounded-xl bg-[var(--t-brand)] text-[15.5px] font-semibold text-[var(--t-brand-ink)] disabled:opacity-50" disabled={!canSave || create.isPending} onClick={() => create.mutate(true)}>{t('register')}</button>
+      <Button variant="secondary" disabled={!canSave} loading={create.isPending} onClick={() => create.mutate(false)}>{t('saveDraft')}</Button>
+    </div>
+  );
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center"><h1 className="text-xl font-semibold">{t('title')}</h1><Button className="ml-auto" variant="primary" onClick={() => setOpen(!open)}>{t('new')}</Button></div>
-      {open && (
-        <Card className="flex flex-col gap-3">
-          {create.error && <Banner tone="danger">{errMessage(create.error, t('failed'))}</Banner>}
-          <Field label={t('dealName')}>{(id) => <Input id={id} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}</Field>
-          <Field label={t('customer')}>{(id) => <Input id={id} value={form.customerName} onChange={(e) => setForm({ ...form, customerName: e.target.value })} />}</Field>
-          <Field label={t('domain')} hint={t('domainHint')}>{(id) => <Input id={id} value={form.customerDomain} onChange={(e) => setForm({ ...form, customerDomain: e.target.value })} />}</Field>
-          <Field label={t('value')}>{(id) => <Input id={id} inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />}</Field>
-          <div className="flex gap-2">
-            <Button variant="secondary" disabled={form.name.length < 2 || form.customerName.length < 2} loading={create.isPending} onClick={() => create.mutate(false)}>{t('saveDraft')}</Button>
-            <Button variant="primary" disabled={form.name.length < 2 || form.customerName.length < 2} loading={create.isPending} onClick={() => create.mutate(true)}>{t('register')}</Button>
-          </div>
-        </Card>
-      )}
-      {!rows.length ? <EmptyState title={t('empty')} /> : (
-        <ul className="flex flex-col gap-2">
-          {rows.map((d) => (
-            <li key={d.id}>
-              <Card className="flex flex-col gap-1">
-                <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{d.name}</span><span className="text-fg-muted">{d.customerName}</span><span className="ml-auto">{money(d.amount)}</span><Tag color={dealColor(d.status)}>{t(`status.${d.status}`)}</Tag></div>
+    <div className="flex flex-col gap-5">
+      <div className="flex items-center"><h1 className="text-[26px] font-semibold leading-tight tracking-[-0.01em]">{t('title')}</h1><Button className="ms-auto lg:hidden" variant="primary" onClick={() => setOpen(!open)}>{t('new')}</Button></div>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+        {!rows.length ? <EmptyState title={t('empty')} /> : (
+          <ul className="flex flex-col overflow-hidden rounded-xl ring-1 ring-ring">
+            {rows.map((d) => (
+              <li key={d.id} className="flex flex-col gap-1.5 border-b border-ring px-5 py-3.5 last:border-b-0">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <div className="flex min-w-0 flex-1 flex-col"><span className="text-[15px] font-semibold">{d.customerName}</span><span className="text-[13px] text-slate">{d.name}</span></div>
+                  <span className="text-[15px] font-semibold tabular-nums">{money(d.amount)}</span>
+                  <Pill tone={dealTone(d.status)}>{t(`status.${d.status}`)}</Pill>
+                </div>
                 {d.hasConflict && <Banner tone="warning">{t('conflict')}</Banner>}
-                {d.decisionReason && <p className="text-sm text-fg-muted">{d.decisionReason}</p>}
-                {d.protectedUntil && d.status === 'APPROVED' && <p className="text-sm text-fg-muted">{t('protectedUntil', { date: new Date(d.protectedUntil).toLocaleDateString() })}</p>}
+                {d.decisionReason && <p className="text-sm text-slate-strong">{d.decisionReason}</p>}
+                {d.protectedUntil && d.status === 'APPROVED' && <p className="text-sm text-slate-strong">{t('protectedUntil', { date: new Date(d.protectedUntil).toLocaleDateString() })}</p>}
                 <div className="flex gap-2">
                   {(d.status === 'DRAFT' || d.status === 'REJECTED') && <Button size="sm" variant="primary" onClick={() => act.mutate({ id: d.id, action: 'submit' })}>{t('submit')}</Button>}
                   {['DRAFT', 'REJECTED', 'SUBMITTED'].includes(d.status) && <Button size="sm" variant="ghost" onClick={() => act.mutate({ id: d.id, action: 'withdraw' })}>{t('withdraw')}</Button>}
                 </div>
-              </Card>
-            </li>
-          ))}
-        </ul>
-      )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className={open ? 'block' : 'hidden lg:block'}>{registerForm}</div>
+      </div>
     </div>
   );
 }
@@ -87,14 +95,14 @@ function Leads() {
   const rows = q.data?.data ?? [];
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{t('title')}</h1>
+      <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.01em]">{t('title')}</h1>
       {!rows.length ? <EmptyState title={t('empty')} /> : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col overflow-hidden rounded-xl ring-1 ring-ring">
           {rows.map((l) => (
-            <li key={l.id}>
-              <Card className="flex flex-col gap-2">
-                <div className="flex items-center gap-2"><span className="font-medium">{l.lead.companyName ?? t('unnamed')}</span><Tag color={l.status === 'ACCEPTED' ? 'green' : l.status === 'OFFERED' ? 'blue' : 'gray'}>{t(`status.${l.status}`)}</Tag>{l.status === 'OFFERED' && l.dueAt && <span className="ml-auto text-sm text-fg-muted">{t('answerBy', { when: new Date(l.dueAt).toLocaleString() })}</span>}</div>
-                {l.lead.summary && <p className="text-fg-muted">{l.lead.summary}</p>}
+            <li key={l.id} className="border-b border-ring last:border-b-0">
+              <div className="flex flex-col gap-2 px-4 py-3.5 md:px-5">
+                <div className="flex flex-wrap items-center gap-2"><span className="text-base font-semibold">{l.lead.companyName ?? t('unnamed')}</span><span className="ms-auto"><Pill tone={leadTone(l.status)}>{t(`status.${l.status}`)}</Pill></span>{l.status === 'OFFERED' && l.dueAt && <span className="order-last w-full text-[13px] text-slate">{t('answerBy', { when: new Date(l.dueAt).toLocaleString() })}</span>}</div>
+                {l.lead.summary && <p className="text-sm text-slate-strong">{l.lead.summary}</p>}
                 {l.status === 'ACCEPTED' && <p className="text-sm">{[l.lead.firstName, l.lead.lastName, l.lead.email, l.lead.phone].filter(Boolean).join(' · ')}</p>}
                 {l.status === 'OFFERED' && (
                   <div className="flex flex-wrap items-end gap-2">
@@ -103,7 +111,7 @@ function Leads() {
                     <Button variant="secondary" disabled={(reason[l.id] ?? '').length < 2} onClick={() => respond.mutate({ id: l.id, action: 'reject' })}>{t('reject')}</Button>
                   </div>
                 )}
-              </Card>
+              </div>
             </li>
           ))}
         </ul>
@@ -125,7 +133,7 @@ function MdfPage() {
   const rows = q.data?.data ?? [];
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center"><h1 className="text-xl font-semibold">{t('title')}</h1><Button className="ml-auto" variant="primary" onClick={() => setOpen(!open)}>{t('new')}</Button></div>
+      <div className="flex items-center"><h1 className="text-[26px] font-semibold leading-tight tracking-[-0.01em]">{t('title')}</h1><Button className="ms-auto" variant="primary" onClick={() => setOpen(!open)}>{t('new')}</Button></div>
       {open && (
         <Card className="flex flex-col gap-3">
           {create.error && <Banner tone="danger">{errMessage(create.error, t('failed'))}</Banner>}
@@ -136,9 +144,9 @@ function MdfPage() {
         </Card>
       )}
       {!rows.length ? <EmptyState title={t('empty')} /> : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col overflow-hidden rounded-xl ring-1 ring-ring">
           {rows.map((r) => (
-            <li key={r.id}><Card className="flex flex-wrap items-center gap-2"><span className="font-medium">{r.title}</span><span className="text-fg-muted">{money(r.approvedAmount ?? r.budget)}</span><Tag>{t(`status.${r.status}`)}</Tag>{r.status === 'DRAFT' && <Button size="sm" variant="primary" onClick={() => submit.mutate(r.id)}>{t('submit')}</Button>}</Card></li>
+            <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-ring px-4 py-3.5 last:border-b-0 md:px-5"><span className="min-w-0 flex-1 text-[15px] font-semibold">{r.title}</span><span className="text-[15px] font-semibold tabular-nums">{money(r.approvedAmount ?? r.budget)}</span><Pill tone="gray">{t(`status.${r.status}`)}</Pill>{r.status === 'DRAFT' && <Button size="sm" variant="primary" onClick={() => submit.mutate(r.id)}>{t('submit')}</Button>}</li>
           ))}
         </ul>
       )}
@@ -155,10 +163,16 @@ function Assets() {
   const rows = q.data?.data ?? [];
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{t('title')}</h1>
+      <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.01em]">{t('title')}</h1>
       {!rows.length ? <EmptyState title={t('empty')} /> : (
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {rows.map((a) => <li key={a.id}><Card className="flex flex-col gap-1"><span className="font-medium">{a.name}</span>{a.description && <span className="text-sm text-fg-muted">{a.description}</span>}<Button size="sm" variant="secondary" className="self-start" onClick={() => open.mutate(a.id)}>{t('open')}</Button></Card></li>)}
+        <ul className="flex flex-col overflow-hidden rounded-xl ring-1 ring-ring">
+          {rows.map((a) => (
+            <li key={a.id} className="flex items-center gap-3 border-b border-ring px-4 py-3 last:border-b-0 md:px-5">
+              <span aria-hidden className="flex size-10 flex-none items-center justify-center rounded-lg bg-surface-sunken text-slate-strong"><FileIcon size={18} /></span>
+              <span className="flex min-w-0 flex-1 flex-col"><span className="truncate text-[15px] font-semibold">{a.name}</span>{a.description && <span className="truncate text-[13px] text-slate">{a.description}</span>}</span>
+              <Button size="sm" variant="secondary" onClick={() => open.mutate(a.id)}>{t('open')}</Button>
+            </li>
+          ))}
         </ul>
       )}
     </div>
@@ -175,14 +189,14 @@ function Overview() {
   if (!d) return <EmptyState title={t('empty')} />;
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2"><h1 className="text-xl font-semibold">{d.partner.name}</h1><Tag color="purple">{t(`tier.${d.partner.tier}`)}</Tag></div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Card><p className="text-sm text-fg-muted">{t('approvedDeals')}</p><p className="text-2xl font-semibold">{d.deals.APPROVED ?? 0}</p></Card>
-        <Card><p className="text-sm text-fg-muted">{t('pendingDeals')}</p><p className="text-2xl font-semibold">{d.deals.SUBMITTED ?? 0}</p></Card>
-        <Card><p className="text-sm text-fg-muted">{t('leadsWaiting')}</p><p className="text-2xl font-semibold">{d.leadsWaiting}</p></Card>
+      <div className="flex items-center gap-2"><h1 className="text-[26px] font-semibold leading-tight tracking-[-0.01em]">{d.partner.name}</h1><Pill tone="brand">{t(`tier.${d.partner.tier}`)}</Pill></div>
+      <div className="grid gap-4 sm:grid-cols-3">
+        {[[t('approvedDeals'), d.deals.APPROVED ?? 0], [t('pendingDeals'), d.deals.SUBMITTED ?? 0], [t('leadsWaiting'), d.leadsWaiting]].map(([label, n]) => (
+          <div key={String(label)} className="flex flex-col gap-2 rounded-xl p-5 ring-1 ring-ring"><p className="text-[13.5px] text-slate-strong">{label}</p><p className="text-[32px] font-semibold leading-none tracking-[-0.02em]">{n}</p></div>
+        ))}
       </div>
-      <h2 className="font-semibold">{t('opportunities')}</h2>
-      {opps.data?.data.length ? <ul className="flex flex-col gap-2">{opps.data.data.map((o) => <li key={o.id}><Card className="flex gap-3"><span className="flex-1 font-medium">{o.name}</span><Tag>{o.stage}</Tag><span>{money(o.amount)}</span></Card></li>)}</ul> : <p className="text-fg-muted">{t('noOpportunities')}</p>}
+      <h2 className="text-lg font-semibold">{t('opportunities')}</h2>
+      {opps.data?.data.length ? <ul className="flex flex-col overflow-hidden rounded-xl ring-1 ring-ring">{opps.data.data.map((o) => <li key={o.id} className="flex items-center gap-3 border-b border-ring px-5 py-3.5 last:border-b-0"><span className="flex-1 text-[15px] font-semibold">{o.name}</span><Pill tone="gray">{o.stage}</Pill><span className="tabular-nums">{money(o.amount)}</span></li>)}</ul> : <p className="text-slate">{t('noOpportunities')}</p>}
       {opps.data?.meta?.quotesAvailable === false && <Banner tone="info">{t('quotesUnavailable')}</Banner>}
     </div>
   );

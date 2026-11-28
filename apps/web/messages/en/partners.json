@@ -24,7 +24,9 @@
         "EXPIRED": "Expired",
         "WITHDRAWN": "Withdrawn",
         "CONVERTED": "In pipeline"
-      }
+      },
+      "registerTitle": "Register a deal",
+      "registerHint": "Approved deals are protected for 90 days. We reply within 2 working days."
     },
     "leads": {
       "title": "Leads offered to you",

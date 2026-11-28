@@ -35,7 +35,11 @@
   "shell": {
     "navigation": "Portail",
     "signOut": "Se déconnecter",
-    "poweredBy": "Propulsé par Kasuwa"
+    "poweredBy": "Propulsé par Kasuwa",
+    "newRequest": "Nouvelle demande",
+    "clientView": "Espace client",
+    "deliveredBy": "Opéré par",
+    "partnerPortal": "Portail partenaire"
   },
   "common": {
     "notAvailable": "Cette fonction n'est pas encore disponible. Revenez plus tard."
@@ -75,7 +79,19 @@
       "on_hold": "En pause",
       "solved": "Résolu",
       "closed": "Fermé"
-    }
+    },
+    "heading": "Vos demandes",
+    "newRequest": "Nouvelle demande",
+    "tabs": {
+      "open": "Ouvertes · {n}",
+      "closed": "Fermées · {n}"
+    },
+    "updated": "Mis à jour {when}",
+    "you": "Vous",
+    "writeReply": "Écrire une réponse…",
+    "addPhotos": "Ajouter des photos",
+    "removeFile": "Retirer le fichier",
+    "pick": "Choisissez une demande pour la lire."
   },
   "help": {
     "title": "Centre d'aide",
@@ -125,7 +141,9 @@
     "play": "Écouter",
     "playAria": "Écouter l’enregistrement du {date}",
     "linkExpired": "Le lien d’écoute a expiré. Appuyez de nouveau sur Écouter.",
-    "decided": "Votre décision a été enregistrée."
+    "decided": "Votre décision a été enregistrée.",
+    "programme": "Programme",
+    "readOnly": "Lecture seule"
   },
   "admin": {
     "nav": "Portails",

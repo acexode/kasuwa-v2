@@ -24,7 +24,9 @@
         "EXPIRED": "Expiré",
         "WITHDRAWN": "Retiré",
         "CONVERTED": "Dans le pipeline"
-      }
+      },
+      "registerTitle": "Enregistrer une affaire",
+      "registerHint": "Les affaires approuvées sont protégées pendant 90 jours. Nous répondons sous 2 jours ouvrés."
     },
     "leads": {
       "title": "Leads qui vous sont proposés",

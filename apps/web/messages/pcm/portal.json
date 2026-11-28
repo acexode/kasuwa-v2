@@ -35,7 +35,11 @@
   "shell": {
     "navigation": "Portal",
     "signOut": "Sign out",
-    "poweredBy": "Kasuwa dey power am"
+    "poweredBy": "Kasuwa dey power am",
+    "newRequest": "New request",
+    "clientView": "Client view",
+    "deliveredBy": "Delivered by",
+    "partnerPortal": "Partner portal"
   },
   "common": {
     "notAvailable": "Dis one never dey available. Abeg come back later."
@@ -75,7 +79,19 @@
       "on_hold": "On hold",
       "solved": "Solved",
       "closed": "Closed"
-    }
+    },
+    "heading": "Your requests",
+    "newRequest": "New request",
+    "tabs": {
+      "open": "Open · {n}",
+      "closed": "Closed · {n}"
+    },
+    "updated": "Updated {when}",
+    "you": "You",
+    "writeReply": "Write reply…",
+    "addPhotos": "Add photos",
+    "removeFile": "Remove file",
+    "pick": "Choose one request make you read am."
   },
   "help": {
     "title": "Help centre",
@@ -125,7 +141,9 @@
     "play": "Play",
     "playAria": "Play di recording from {date}",
     "linkExpired": "Di link don expire. Press Play again.",
-    "decided": "We don record your decision."
+    "decided": "We don record your decision.",
+    "programme": "Programme",
+    "readOnly": "Read-only"
   },
   "admin": {
     "nav": "Portals",
