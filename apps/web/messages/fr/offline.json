@@ -17,5 +17,6 @@
   "discard": "Abandonner",
   "syncNow": "Synchroniser maintenant",
   "synced": "{count, plural, one {# modification synchronisée} other {# modifications synchronisées}}",
-  "conflictsFound": "{count, plural, one {# modification demande votre décision} other {# modifications demandent votre décision}}"
+  "conflictsFound": "{count, plural, one {# modification demande votre décision} other {# modifications demandent votre décision}}",
+  "statusDetails": "Détails"
 }

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, cn, getIcon, type MenuItem, MoreIcon, SearchIcon } from '@kasuwa/ui';
 import { useAuth } from '@/lib/auth';
 import type { RailHub } from '@/navigation/hubs';
+import { OfflineStatusLine } from '@/features/offline/status-line';
 import { openCommandMenu, setHelpOpen } from './command-menu-state';
 import { openProgrammeSwitcher } from './programme-switcher';
 import { QuickCapture } from './quick-capture';
@@ -53,6 +54,7 @@ export function MobileNav({ tenant }: { tenant: string }) {
   };
   return (
     <>
+      <OfflineStatusLine className="fixed inset-x-0 bottom-[calc(74px+env(safe-area-inset-bottom))] z-sidebar md:hidden" />
       <nav aria-label={t('mobileNav')} className={cn('fixed inset-x-0 bottom-0 flex border-t border-rail-border bg-rail px-1 pt-1 pb-[calc(14px+env(safe-area-inset-bottom))] md:hidden', NAV_Z)}>
         {link(today)}
         {link(inbox)}

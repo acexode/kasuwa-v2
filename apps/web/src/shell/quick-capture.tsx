@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CloseIcon, cn, ContactsIcon, LeadsIcon, PinIcon, PlusIcon } from '@kasuwa/ui';
+import { useOfflineLine } from '@/features/offline/status-line';
 import { openSidePanel } from './registry/side-panels';
 
 /** Where the + sits: Today, My work and record lists (not record pages, settings or conversations). */
@@ -23,6 +24,7 @@ export function QuickCapture({ tenant }: { tenant: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
+  const line = useOfflineLine().visible;
 
   useEffect(() => { setOpen(false); }, [pathname]);
   useEffect(() => {
@@ -48,7 +50,7 @@ export function QuickCapture({ tenant }: { tenant: string }) {
         aria-label={t('label')}
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="fixed right-4 bottom-[calc(96px+env(safe-area-inset-bottom))] z-sidebar flex size-14 items-center justify-center rounded-2xl bg-jade text-white shadow-[0_0_0_1px_var(--k-ring),0_6px_16px_rgba(11,15,23,0.16)] outline-none focus-visible:ring-2 focus-visible:ring-jade-glow"
+        className={cn('fixed right-4 z-sidebar flex size-14 items-center justify-center rounded-2xl bg-jade text-white shadow-[0_0_0_1px_var(--k-ring),0_6px_16px_rgba(11,15,23,0.16)] outline-none focus-visible:ring-2 focus-visible:ring-jade-glow', line ? 'bottom-[calc(126px+env(safe-area-inset-bottom))]' : 'bottom-[calc(96px+env(safe-area-inset-bottom))]')}
       >
         <PlusIcon size={24} strokeWidth={2.4} aria-hidden />
       </button>
