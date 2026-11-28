@@ -3,10 +3,10 @@
 import { useTranslations } from 'next-intl';
 import { Fragment, useMemo, type ReactNode } from 'react';
 import {
-  AddTaskIcon, ApiIcon, ApprovalsIcon, ClockIcon, ConditionIcon, ConversationsIcon, AskAiIcon, DropdownMenu, EditPencilIcon, EmailIcon, FilterIcon, FormsIcon, GlobeMeridianIcon,
+  AddTaskIcon, ApiIcon, ApprovalsIcon, CheckIcon, ChevronsRightIcon, CloseIcon, ClockIcon, ConditionIcon, ConversationsIcon, AskAiIcon, DropdownMenu, EditPencilIcon, EmailIcon, FilterIcon, FormsIcon, GlobeMeridianIcon,
   LoadingIcon, NotificationsIcon, PlusIcon, ScriptDocIcon, SearchIcon, ShuffleIcon, TrashIcon, TriggerIcon, type IconComponent, type MenuItem,
 } from '@kasuwa/ui';
-import type { WorkflowStep } from './api';
+import type { StepRunState, WorkflowStep } from './api';
 import { STEP_CATALOG } from './catalog';
 import { CodeChip } from './flow-parts';
 import { insertStep, TRIGGER_NODE_ID, type Def, type InsertPoint } from './graph';
@@ -45,7 +45,7 @@ export function summarize(type: string, s: Record<string, unknown>, retries = 0)
 }
 
 type Ctx = {
-  def: Def; selectedId: string | null; readOnly?: boolean; onSelect: (id: string | null) => void; onInsert: (type: string, at: InsertPoint) => void;
+  run?: Record<string, StepRunState>; def: Def; selectedId: string | null; readOnly?: boolean; onSelect: (id: string | null) => void; onInsert: (type: string, at: InsertPoint) => void;
   t: ReturnType<typeof useTranslations>;
 };
 
@@ -107,7 +107,7 @@ function StepCard({ id, step, ctx }: { id: string; step?: WorkflowStep; ctx: Ctx
     <div
       role="button" tabIndex={0} aria-pressed={on} data-testid={`node-${kind}`}
       onClick={() => onSelect(id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(id); } }}
-      className={`relative z-[1] flex min-h-[60px] w-full cursor-pointer items-center gap-2.5 rounded-[4px] px-3 py-2.5 ${on ? 'bg-primary-subtle shadow-[inset_3px_0_0_var(--k-jade),0_0_0_1px_var(--k-jade)]' : 'bg-surface shadow-[0_0_0_1px_var(--k-ring-control)] hover:bg-surface-sunken'}`}
+      className={`relative z-[1] flex min-h-[60px] w-full cursor-pointer items-center gap-2.5 rounded-[4px] px-3 py-2.5 ${ctx.run && !isTrigger && !ctx.run[id] ? 'opacity-50 ' : ''}${on ? 'bg-primary-subtle shadow-[inset_3px_0_0_var(--k-jade),0_0_0_1px_var(--k-jade)]' : 'bg-surface shadow-[0_0_0_1px_var(--k-ring-control)] hover:bg-surface-sunken'}`}
     >
       <span className="flex size-[30px] flex-none items-center justify-center rounded-[6px] bg-surface-sunken text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)]"><Ico size={15} strokeWidth={2} /></span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -115,7 +115,24 @@ function StepCard({ id, step, ctx }: { id: string; step?: WorkflowStep; ctx: Ctx
         <span className="text-[13.5px] leading-[1.3] font-semibold">{title}</span>
         {body.length > 0 && <span className="text-[12.5px] leading-[1.6] text-slate-strong">{body}</span>}
       </span>
+      {ctx.run && <RunMark rs={ctx.run[id]} isTrigger={isTrigger} />}
     </div>
+  );
+}
+
+const secs = (rs?: StepRunState) => (rs?.startedAt && rs.finishedAt ? `${((Date.parse(rs.finishedAt) - Date.parse(rs.startedAt)) / 1000).toFixed(1)}s` : '');
+
+/** Per-step outcome on a run: tick or cross with the time taken; steps that never ran show a skip chevron. */
+function RunMark({ rs, isTrigger }: { rs?: StepRunState; isTrigger: boolean }) {
+  const st = rs?.status ?? (isTrigger ? 'SUCCESS' : '');
+  const ok = st === 'SUCCESS' || st === 'COMPLETED';
+  const bad = st === 'FAILED';
+  const Ico = !st ? ChevronsRightIcon : ok ? CheckIcon : bad ? CloseIcon : ClockIcon;
+  return (
+    <span className={`flex flex-none flex-col items-center gap-0.5 ${bad ? 'text-status-critical-text' : ok ? 'text-jade-text' : 'text-slate'}`}>
+      <Ico size={13} strokeWidth={2.6} />
+      <span className="font-mono text-[11px] text-slate">{secs(rs)}</span>
+    </span>
   );
 }
 
@@ -181,14 +198,14 @@ function Chain({ ids, at, ctx, seen, lead }: { ids: string[]; at: InsertPoint; c
   );
 }
 
-type Props = { def: Def; selectedId: string | null; onSelect: (id: string | null) => void; onChange: (def: Def) => void; readOnly?: boolean };
+type Props = { run?: Record<string, StepRunState>; def: Def; selectedId: string | null; onSelect: (id: string | null) => void; onChange: (def: Def) => void; readOnly?: boolean };
 
 /** The workflow as a top-to-bottom outline: trigger, steps joined by a rail with "+" insert points, branches side by side. */
-export function WorkflowCanvas({ def, selectedId, onSelect, onChange, readOnly }: Props) {
+export function WorkflowCanvas({ run, def, selectedId, onSelect, onChange, readOnly }: Props) {
   const t = useTranslations('workflows');
   const ctx: Ctx = useMemo(
-    () => ({ def, selectedId, readOnly, onSelect, t, onInsert: (type, at) => { const r = insertStep(def, type, at); onChange(r.def); onSelect(r.id); } }),
-    [def, selectedId, readOnly, onSelect, onChange, t],
+    () => ({ run, def, selectedId, readOnly, onSelect, t, onInsert: (type, at) => { const r = insertStep(def, type, at); onChange(r.def); onSelect(r.id); } }),
+    [run, def, selectedId, readOnly, onSelect, onChange, t],
   );
   return (
     <div

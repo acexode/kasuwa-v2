@@ -6,12 +6,12 @@ import { useParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Banner, Button, ChevronDownIcon, DropdownMenu, AiHistoryIcon as HistoryIcon, Skeleton } from '@kasuwa/ui';
 import { notify } from '@/shell/notify';
-import { useWfMutation, useWfQuery, wfApi, type WorkflowVersion } from './api';
+import { useWfMutation, useWfQuery, wfApi } from './api';
+import { toDef } from './def';
 import { duplicateStep, removeStep, TRIGGER_NODE_ID, type Def } from './graph';
 import { StepPanel } from './step-panel';
 import { WorkflowCanvas } from './workflow-canvas';
 
-const toDef = (v: WorkflowVersion): Def => ({ trigger: v.trigger, steps: v.steps });
 
 export function WorkflowEditorPage({ id }: { id: string }) {
   const t = useTranslations('workflows');

@@ -130,5 +130,6 @@
     "integration": "Integrations",
     "flow": "Flow",
     "ai": "AI"
-  }
+  },
+  "run": {"stepEyebrow": "Step {n} · {type}", "output": "Output", "viewRaw": "See raw", "attemptsLabel": "Attempts", "retried": "Try again {n} time.", "title": "Run #{id}", "started": "Start {at}", "triggeredBy": "Na {type} start am", "runsTitle": "Runs", "activeChip": "Active · v{v}", "subtitle": "Workflow · {n} runs · {failed} fail", "editWorkflow": "Edit workflow", "listTitle": "Runs", "listCount": "{n} · {failed} fail"}
 }

@@ -130,5 +130,6 @@
     "integration": "Intégrations",
     "flow": "Flux",
     "ai": "IA"
-  }
+  },
+  "run": {"stepEyebrow": "Étape {n} · {type}", "output": "Sortie", "viewRaw": "Voir le brut", "attemptsLabel": "Tentatives", "retried": "Réessayé {n} fois.", "title": "Exécution #{id}", "started": "Démarrée {at}", "triggeredBy": "Déclenchée par {type}", "runsTitle": "Exécutions", "activeChip": "Actif · v{v}", "subtitle": "Workflow · {n} exécutions affichées · {failed} en échec", "editWorkflow": "Modifier le workflow", "listTitle": "Exécutions", "listCount": "{n} · {failed} en échec"}
 }
