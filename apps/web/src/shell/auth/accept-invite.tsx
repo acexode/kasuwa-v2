@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Banner, Button, Skeleton } from '@kasuwa/ui';
+import { Button, Skeleton } from '@kasuwa/ui';
+import { AuthHeading, authPrimary, authSecondary } from './auth-split';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import type { ItemResponse } from '@/lib/contracts';
@@ -39,23 +40,32 @@ export function AcceptInvite({ kind, token }: { kind: Kind; token: string }) {
 
   if (state.status === 'loading') return <Skeleton className="h-24 w-full" />;
 
+  const row = (label: string, value: string, first?: boolean) => (
+    <div className={`grid grid-cols-[110px_minmax(0,1fr)] gap-3 px-3.5 py-3 text-sm ${first ? '' : 'border-t border-divider'}`}>
+      <span className="text-slate">{label}</span>
+      <span>{value}</span>
+    </div>
+  );
+
   return (
-    <div className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">{t(kind === 'invite' ? 'inviteTitle' : 'joinTitle')}</h2>
-      {error && <Banner tone="danger">{error}</Banner>}
+    <>
+      <AuthHeading title={t(kind === 'invite' ? 'inviteTitle' : 'joinTitle')} sub={t(kind === 'invite' ? 'inviteSub' : 'joinSub')} />
+      {error && <p role="alert" className="m-0 rounded-nav bg-danger-subtle px-3.5 py-3 text-[13px] leading-normal text-status-critical-text">{error}</p>}
       {state.status === 'authenticated' ? (
         <>
-          <p className="text-base text-fg-muted">{t('signedInAs', { email: state.me.user.email })}</p>
-          <Button variant="primary" size="lg" loading={busy} onClick={() => void accept()}>{t('accept')}</Button>
-          <p className="text-center text-sm text-fg-muted">{t('wrongAccount')}</p>
+          <div className="flex flex-col rounded-control shadow-[inset_0_0_0_1px_var(--k-ring)]">
+            {row(t('yourEmail'), state.me.user.email, true)}
+          </div>
+          <Button variant="primary" loading={busy} onClick={() => void accept()} className={authPrimary}>{t('accept')}</Button>
+          <span className="text-[13px] text-slate">{t('wrongAccount')}</span>
         </>
       ) : (
         <>
-          <p className="text-base text-fg-muted">{t('signInFirst')}</p>
-          <Button variant="primary" size="lg" onClick={() => router.push(`/sign-in?next=${back}`)}>{t('signIn')}</Button>
-          <Button variant="secondary" size="lg" onClick={() => router.push(`/sign-up?next=${back}`)}>{t('signUp')}</Button>
+          <p className="m-0 text-[15px] text-slate-strong">{t('signInFirst')}</p>
+          <Button variant="primary" onClick={() => router.push(`/sign-in?next=${back}`)} className={authPrimary}>{t('signIn')}</Button>
+          <Button variant="secondary" onClick={() => router.push(`/sign-up?next=${back}`)} className={authSecondary}>{t('signUp')}</Button>
         </>
       )}
-    </div>
+    </>
   );
 }

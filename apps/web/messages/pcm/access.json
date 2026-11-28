@@ -238,7 +238,17 @@
     "verify": "Check am",
     "sendSms": "Abeg send code give me for SMS",
     "passkey": "Enter with passkey",
-    "continueWith": "Continue with {name}"
+    "continueWith": "Continue with {name}",
+    "checkApp": "Check your authenticator app",
+    "enterCodeFor": "Put the 6-digit code for",
+    "backupCode": "Backup code",
+    "trust": "Trust this computer for 30 days",
+    "useBackup": "Use backup code",
+    "useApp": "Use authenticator app",
+    "tooMany": "Too many tries. Try again after {minutes} minutes.",
+    "tooManySub": "We dey pause after 5 wrong codes to keep your account safe. You fit use passkey or backup code now.",
+    "ssoTitle": "Your workspace dey use single sign-on",
+    "ssoSub": "You go sign in with {name}."
   },
   "sharing": {
     "title": "Share dis view",

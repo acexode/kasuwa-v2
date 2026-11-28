@@ -3,11 +3,12 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { Banner, Button, Field, Input } from '@kasuwa/ui';
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { Button, COUNTRIES, Select } from '@kasuwa/ui';
 import { ApiError } from '@/lib/api';
 import { homeFor, useAuth } from '@/lib/auth';
-import { PasskeyButton, SecondFactorStep, SsoDiscovery } from '@/features/settings/security/login-steps';
+import { AuthField, AuthHeading, AuthInput, authLink, authPrimary, useAuthAside } from './auth-split';
+import { PasskeyButton, SecondFactorStep, SsoDiscovery, useSsoProviders } from '@/features/settings/security/login-steps';
 
 function useSubmit(fn: () => Promise<void>) {
   const [busy, setBusy] = useState(false);
@@ -29,16 +30,18 @@ function useSubmit(fn: () => Promise<void>) {
   return { busy, submit, fieldErrors, general };
 }
 
-function FormShell({ title, children, footer, error }: { title: string; children: ReactNode; footer: ReactNode; error: string | null }) {
+function FormShell({ title, sub, children, footer, error }: { title: string; sub?: string; children: ReactNode; footer?: ReactNode; error: string | null }) {
   return (
     <>
-      <h2 className="mb-4 text-lg font-semibold">{title}</h2>
-      {error && <Banner tone="danger" className="mb-3">{error}</Banner>}
+      <AuthHeading title={title} sub={sub} />
+      {error && <p role="alert" className="m-0 rounded-nav bg-danger-subtle px-3.5 py-3 text-[13px] leading-normal text-status-critical-text">{error}</p>}
       {children}
-      <p className="mt-4 text-center text-base text-fg-muted">{footer}</p>
+      {footer && <div className="text-[13.5px] text-slate-strong">{footer}</div>}
     </>
   );
 }
+
+const Enter = () => <span aria-hidden className="font-mono text-[11px] font-medium text-fg-on-primary/70">↵</span>;
 
 /** Signed-in users landing on an auth page are sent on to their workspace. */
 function useRedirectIfAuthed() {
@@ -58,6 +61,8 @@ export function SignInForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [challenge, setChallenge] = useState<string | null>(null);
+  const providers = useSsoProviders(email);
+  const sso = providers.length > 0;
   useRedirectIfAuthed();
   const finish = async () => {
     const me = await completeSignIn();
@@ -71,9 +76,9 @@ export function SignInForm() {
   if (challenge) {
     return (
       <>
-        <SecondFactorStep token={challenge} onDone={finish} />
-        <p className="mt-4 text-center text-base text-fg-muted">
-          <button type="button" onClick={() => { setChallenge(null); setPassword(''); }} className="text-primary hover:underline">{t('backToSignIn')}</button>
+        <SecondFactorStep token={challenge} email={email} onDone={finish} passkey={<PasskeyButton email={email || undefined} onDone={finish} label={t('usePasskeyInstead')} />} />
+        <p className="m-0 text-[13.5px] text-slate-strong">
+          <button type="button" onClick={() => { setChallenge(null); setPassword(''); }} className={authLink}>{t('backToSignIn')}</button>
         </p>
       </>
     );
@@ -81,23 +86,43 @@ export function SignInForm() {
   return (
     <FormShell
       title={t('signInTitle')}
-      error={general}
-      footer={<>{t('noAccount')} <Link href="/sign-up" className="font-medium text-primary hover:underline">{t('signUp')}</Link></>}
+      sub={t('signInSub')}
+      error={null}
+      footer={
+        <div className="flex flex-col gap-5">
+          <p className="m-0">{t('noAccount')} <Link href="/sign-up" className={authLink}>{t('signUp')}</Link></p>
+          <span className="text-[12.5px] text-slate">{t('ssoHint')}</span>
+        </div>
+      }
     >
-      <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
-        <Field label={t('email')} error={fieldErrors.email}>
-          {(id) => <Input id={id} type="email" autoComplete="email webauthn" required value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!fieldErrors.email} />}
-        </Field>
-        <SsoDiscovery email={email} />
-        <Field label={t('password')} error={fieldErrors.password}>
-          {(id) => <Input id={id} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!fieldErrors.password} />}
-        </Field>
-        <Button type="submit" variant="primary" size="lg" loading={busy}>{t('signIn')}</Button>
+      {!sso && (
+        <>
+          <PasskeyButton email={email || undefined} onDone={finish} />
+          <div className="flex items-center gap-3 text-[12.5px] text-slate" role="separator">
+            <span className="h-px flex-1 bg-divider" />{t('or')}<span className="h-px flex-1 bg-divider" />
+          </div>
+        </>
+      )}
+      <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
+        <AuthField label={t('email')} error={fieldErrors.email}>
+          {(id) => <AuthInput id={id} type="email" autoComplete="email webauthn" required value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!fieldErrors.email} />}
+        </AuthField>
+        <SsoDiscovery providers={providers} />
+        {!sso && (
+          <>
+            <AuthField label={t('password')} error={fieldErrors.password ?? general}>
+              {(id) => <AuthInput id={id} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!(fieldErrors.password ?? general)} />}
+            </AuthField>
+            <Button type="submit" variant="primary" loading={busy} className={authPrimary}>{t('signIn')}<Enter /></Button>
+          </>
+        )}
       </form>
-      <div className="mt-3 flex flex-col gap-2">
-        <p className="text-center text-sm text-fg-muted">{t('or')}</p>
-        <PasskeyButton email={email || undefined} onDone={finish} />
-      </div>
+      {sso && (
+        <>
+          <PasskeyButton email={email || undefined} onDone={finish} label={t('usePasskey')} />
+          <button type="button" onClick={() => setEmail('')} className="self-center text-sm text-slate-strong hover:underline">{t('differentEmail')}</button>
+        </>
+      )}
     </FormShell>
   );
 }
@@ -117,29 +142,75 @@ export function SignUpForm() {
   return (
     <FormShell
       title={t('signUpTitle')}
+      sub={t('signUpSub')}
       error={general}
-      footer={<>{t('haveAccount')} <Link href="/sign-in" className="font-medium text-primary hover:underline">{t('signIn')}</Link></>}
+      footer={<>{t('haveAccount')} <Link href="/sign-in" className={authLink}>{t('signIn')}</Link></>}
     >
-      <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
-        <Field label={t('name')} error={fieldErrors.name}>
-          {(id) => <Input id={id} autoComplete="name" required value={v.name} onChange={set('name')} aria-invalid={!!fieldErrors.name} />}
-        </Field>
-        <Field label={t('email')} error={fieldErrors.email}>
-          {(id) => <Input id={id} type="email" autoComplete="email" required value={v.email} onChange={set('email')} aria-invalid={!!fieldErrors.email} />}
-        </Field>
-        <Field label={t('password')} hint={t('passwordHint')} error={fieldErrors.password}>
-          {(id) => <Input id={id} type="password" autoComplete="new-password" required minLength={8} value={v.password} onChange={set('password')} aria-invalid={!!fieldErrors.password} />}
-        </Field>
-        <Field label={t('workspaceName')} error={fieldErrors.workspaceName}>
-          {(id) => <Input id={id} value={v.workspaceName} onChange={set('workspaceName')} />}
-        </Field>
-        <Button type="submit" variant="primary" size="lg" loading={busy}>{t('createAccount')}</Button>
+      <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
+        <AuthField label={t('name')} error={fieldErrors.name}>
+          {(id) => <AuthInput id={id} autoComplete="name" required value={v.name} onChange={set('name')} aria-invalid={!!fieldErrors.name} />}
+        </AuthField>
+        <AuthField label={t('email')} error={fieldErrors.email}>
+          {(id) => <AuthInput id={id} type="email" autoComplete="email" required value={v.email} onChange={set('email')} aria-invalid={!!fieldErrors.email} />}
+        </AuthField>
+        <AuthField label={t('password')} hint={t('passwordHint')} error={fieldErrors.password}>
+          {(id) => <AuthInput id={id} type="password" autoComplete="new-password" required minLength={8} value={v.password} onChange={set('password')} aria-invalid={!!fieldErrors.password} />}
+        </AuthField>
+        <AuthField label={t('workspaceName')} error={fieldErrors.workspaceName}>
+          {(id) => <AuthInput id={id} value={v.workspaceName} onChange={set('workspaceName')} />}
+        </AuthField>
+        <Button type="submit" variant="primary" loading={busy} className={authPrimary}>{t('createAccount')}</Button>
       </form>
     </FormShell>
   );
 }
 
 const slugify = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+
+const KINDS = ['bpo', 'b2b', 'service', 'small'] as const;
+const SIZES = ['solo', 's', 'm', 'l', 'xl'] as const;
+const SIDEBAR: Record<(typeof KINDS)[number], string[]> = {
+  bpo: ['today', 'conversations', 'service', 'insights', 'automation'],
+  b2b: ['today', 'conversations', 'sales', 'insights', 'automation'],
+  service: ['today', 'conversations', 'service', 'insights', 'automation'],
+  small: ['today', 'conversations', 'sales', 'payments'],
+};
+
+/** Right-hand summary of what the workspace starts with; follows the business kind. */
+function WorkspaceSummary({ kind, slug }: { kind: (typeof KINDS)[number]; slug: string }) {
+  const t = useTranslations('auth.create');
+  const rows: { label: string; main: ReactNode; sub: string }[] = [
+    { label: t('currency'), main: t('currencyValue'), sub: t('currencySub') },
+    { label: t('timeZone'), main: t('timeZoneValue'), sub: t('timeZoneSub') },
+    { label: t('compliance'), main: t('complianceValue'), sub: t('complianceSub') },
+    {
+      label: t('sidebar'),
+      main: SIDEBAR[kind].map((k) => (
+        <span key={k} className="mb-1 mr-1 inline-flex h-[26px] items-center rounded-tag px-[9px] text-[13px] text-rail-text-strong shadow-[inset_0_0_0_1px_var(--k-rail-kbd-ring)]">{t(`nav.${k}`)}</span>
+      )),
+      sub: t('sidebarSub', { kind: t(`kinds.${kind}.name`) }),
+    },
+  ];
+  return (
+    <div className="flex max-w-[560px] flex-col">
+      <span className="text-xs font-semibold tracking-[0.08em] text-jade-glow">{t('startsWith')}</span>
+      <div className="h-2" />
+      {rows.map((r) => (
+        <div key={r.label} className="grid grid-cols-[140px_minmax(0,1fr)] gap-4 border-b border-rail-border py-3.5">
+          <span className="text-[13px] text-rail-kbd-fg">{r.label}</span>
+          <span className="flex flex-col gap-[3px]">
+            <span className="text-[17px] font-medium text-fg-on-primary">{r.main}</span>
+            <span className="text-[13px] text-rail-kbd-fg">{r.sub}</span>
+          </span>
+        </div>
+      ))}
+      <div className="grid grid-cols-[140px_minmax(0,1fr)] gap-4 border-b border-rail-border py-3.5">
+        <span className="text-[13px] text-rail-kbd-fg">{t('address')}</span>
+        <span className="font-mono text-[15px] text-fg-on-primary">{slug || '…'}.kasuwa.ng</span>
+      </div>
+    </div>
+  );
+}
 
 export function CreateWorkspaceForm() {
   const t = useTranslations('auth');
@@ -148,6 +219,12 @@ export function CreateWorkspaceForm() {
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
+  // The kind and size only shape the preview today; the API takes just a name and a slug.
+  const [kind, setKind] = useState<(typeof KINDS)[number]>('b2b');
+  const [country, setCountry] = useState('NG');
+  const [size, setSize] = useState<(typeof SIZES)[number]>('m');
+  const aside = useMemo(() => <WorkspaceSummary kind={kind} slug={slug} />, [kind, slug]);
+  useAuthAside(aside);
   useEffect(() => {
     if (state.status === 'anonymous') router.replace('/sign-in?next=/create-workspace');
   }, [state, router]);
@@ -155,22 +232,54 @@ export function CreateWorkspaceForm() {
     const m = await createWorkspace({ name, slug });
     router.replace(`/${m.slug}`);
   });
+  const tc = useTranslations('auth.create');
   return (
-    <FormShell
-      title={t('createWorkspaceTitle')}
-      error={general}
-      footer={<button type="button" onClick={() => void signOut()} className="text-primary hover:underline">{t('signOut')}</button>}
-    >
-      <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
-        <Field label={t('workspaceName')} error={fieldErrors.name}>
+    <FormShell title={t('createWorkspaceTitle')} sub={tc('sub')} error={general} footer={<button type="button" onClick={() => void signOut()} className="text-slate-strong hover:underline">{t('signOut')}</button>}>
+      <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
+        <AuthField label={t('workspaceName')} error={fieldErrors.name}>
           {(id) => (
-            <Input id={id} required value={name} onChange={(e) => { setName(e.target.value); if (!slugTouched) setSlug(slugify(e.target.value)); }} aria-invalid={!!fieldErrors.name} />
+            <AuthInput id={id} required value={name} onChange={(e) => { setName(e.target.value); if (!slugTouched) setSlug(slugify(e.target.value)); }} aria-invalid={!!fieldErrors.name} />
           )}
-        </Field>
-        <Field label={t('workspaceUrl')} hint={t('workspaceUrlHint')} error={fieldErrors.slug}>
-          {(id) => <Input id={id} required value={slug} onChange={(e) => { setSlugTouched(true); setSlug(slugify(e.target.value)); }} aria-invalid={!!fieldErrors.slug} />}
-        </Field>
-        <Button type="submit" variant="primary" size="lg" loading={busy} disabled={!name || !slug}>{t('createWorkspace')}</Button>
+        </AuthField>
+        <AuthField label={tc('webAddress')} error={fieldErrors.slug}>
+          {(id) => (
+            <span className="flex h-11 items-center rounded-nav bg-surface px-3 font-mono text-[15px] shadow-[inset_0_0_0_1.5px_var(--k-jade)]">
+              <input id={id} required value={slug} onChange={(e) => { setSlugTouched(true); setSlug(slugify(e.target.value)); }} aria-invalid={!!fieldErrors.slug} className="min-w-0 flex-1 bg-transparent font-mono outline-none" style={{ maxWidth: `${Math.max(slug.length, 1)}ch` }} />
+              <span className="text-slate">.kasuwa.ng</span>
+            </span>
+          )}
+        </AuthField>
+        <AuthField label={tc('country')} hint={tc('webAddressHint')}>
+          {(id) => <Select id={id} value={country} onValueChange={setCountry} options={COUNTRIES.map((c) => ({ value: c.iso, label: c.name }))} className="!h-11 !rounded-nav !bg-surface" />}
+        </AuthField>
+        <div className="flex flex-col gap-2" role="radiogroup" aria-label={tc('kind')}>
+          <span className="text-[13px] font-semibold">{tc('kind')}</span>
+          <div className="grid grid-cols-2 gap-2">
+            {KINDS.map((k) => {
+              const on = k === kind;
+              return (
+                <label key={k} className={`flex cursor-pointer flex-col gap-1 rounded-nav px-3.5 py-3 ${on ? 'bg-jade-tint shadow-[inset_0_0_0_1.5px_var(--k-jade)]' : 'shadow-[inset_0_0_0_1px_var(--k-ring-control)]'}`}>
+                  <input type="radio" name="kind" className="sr-only" checked={on} onChange={() => setKind(k)} />
+                  <span className="flex items-center gap-2 text-[14.5px] font-semibold">
+                    <span className={`size-3.5 shrink-0 rounded-full bg-surface ${on ? 'shadow-[inset_0_0_0_4px_var(--k-jade)]' : 'shadow-[inset_0_0_0_1.5px_var(--k-text-disabled)]'}`} />
+                    {tc(`kinds.${k}.name`)}
+                  </span>
+                  <span className="pl-[22px] text-[12.5px] leading-[1.45] text-slate-strong">{tc(`kinds.${k}.sub`)}</span>
+                </label>
+              );
+            })}
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <span className="text-[13px] font-semibold">{tc('size')}</span>
+          <div className="flex gap-0.5 rounded-nav bg-seg-track p-0.5" role="radiogroup" aria-label={tc('size')}>
+            {SIZES.map((z) => (
+              <button key={z} type="button" role="radio" aria-checked={z === size} onClick={() => setSize(z)}
+                className={`flex-1 rounded-lg py-2 text-center text-sm ${z === size ? 'bg-surface font-semibold shadow-sm' : 'text-slate-strong'}`}>{tc(`sizes.${z}`)}</button>
+            ))}
+          </div>
+        </div>
+        <Button type="submit" variant="primary" loading={busy} disabled={!name || !slug} className={authPrimary}>{t('createWorkspace')}<Enter /></Button>
       </form>
     </FormShell>
   );

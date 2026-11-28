@@ -45,8 +45,8 @@ describe('second factor step', () => {
     server.use(http.post('/api/v1/auth/2fa/verify', async ({ request }) => { body = await request.json(); return HttpResponse.json({ accessToken: 'jwt2' }); }));
     const done = vi.fn();
     renderApp(<SecondFactorStep token="chal" onDone={done} />, { msgs });
+    // Six digits submit on their own; there is no Verify button in this mode.
     await userEvent.type(screen.getByLabelText(/Authenticator or backup code/), '123456');
-    await userEvent.click(screen.getByRole('button', { name: 'Verify' }));
     await waitFor(() => expect(done).toHaveBeenCalled());
     expect(body).toEqual({ token: 'chal', code: '123456', method: 'totp' });
     expect(getAccessToken()).toBe('jwt2');

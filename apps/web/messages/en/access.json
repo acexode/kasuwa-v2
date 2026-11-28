@@ -238,7 +238,17 @@
     "verify": "Verify",
     "sendSms": "Text me a code instead",
     "passkey": "Sign in with a passkey",
-    "continueWith": "Continue with {name}"
+    "continueWith": "Continue with {name}",
+    "checkApp": "Check your authenticator app",
+    "enterCodeFor": "Enter the 6-digit code for",
+    "backupCode": "Backup code",
+    "trust": "Trust this computer for 30 days",
+    "useBackup": "Use a backup code",
+    "useApp": "Use the authenticator app",
+    "tooMany": "Too many attempts. Try again in {minutes} minutes.",
+    "tooManySub": "We pause after 5 wrong codes to keep your account safe. You can use a passkey or a backup code now instead.",
+    "ssoTitle": "Your workspace uses single sign-on",
+    "ssoSub": "You’ll sign in with {name}."
   },
   "sharing": {
     "title": "Share this view",

@@ -238,7 +238,17 @@
     "verify": "Vérifier",
     "sendSms": "M’envoyer plutôt un code par SMS",
     "passkey": "Se connecter avec une clé d'accès",
-    "continueWith": "Continuer avec {name}"
+    "continueWith": "Continuer avec {name}",
+    "checkApp": "Vérifiez votre application d’authentification",
+    "enterCodeFor": "Saisissez le code à 6 chiffres pour",
+    "backupCode": "Code de secours",
+    "trust": "Faire confiance à cet ordinateur pendant 30 jours",
+    "useBackup": "Utiliser un code de secours",
+    "useApp": "Utiliser l’application d’authentification",
+    "tooMany": "Trop de tentatives. Réessayez dans {minutes} minutes.",
+    "tooManySub": "Nous faisons une pause après 5 codes erronés pour protéger votre compte. Vous pouvez utiliser une clé d’accès ou un code de secours.",
+    "ssoTitle": "Votre espace utilise l’authentification unique",
+    "ssoSub": "Vous vous connecterez avec {name}."
   },
   "sharing": {
     "title": "Partager cette vue",
