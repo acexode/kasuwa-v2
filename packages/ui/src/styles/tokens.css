@@ -737,3 +737,19 @@
 .k-rail-scope ::-webkit-scrollbar-track, .k-rail-scope ::-webkit-scrollbar-button { display: none; background: transparent; }
 .k-rail-scope ::-webkit-scrollbar-thumb { background: transparent; border-radius: 3px; }
 .k-rail-scope:hover ::-webkit-scrollbar-thumb { background: var(--k-rail-active-ring); }
+@media (max-width: 767.98px) {
+
+.k-rail-scope-sm {
+  color-scheme: dark;
+  --k-bg: var(--k-rail); --k-bg-subtle: var(--k-rail); --k-surface: var(--k-rail);
+  --k-surface-hover: var(--k-rail-active-bg); --k-surface-active: var(--k-rail-active-bg);
+  --k-border: var(--k-rail-border); --k-border-strong: var(--k-rail-active-ring);
+  --k-fg: #ffffff; --k-fg-muted: var(--k-rail-text); --k-fg-subtle: var(--k-rail-label);
+  --k-primary-subtle: var(--k-rail-active-bg); --k-primary-fg: #ffffff;
+  --k-focus: var(--k-jade-glow);
+  background: var(--k-rail); color: var(--k-rail-text);
+}
+.k-rail-scope-sm svg { color: var(--k-rail-text); }
+.k-rail-scope-sm [aria-current="page"] { box-shadow: inset 0 0 0 1px var(--k-rail-active-ring); }
+.k-rail-scope-sm [aria-current="page"] svg { color: var(--k-jade-glow); }
+}

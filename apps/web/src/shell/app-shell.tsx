@@ -167,7 +167,7 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
         <div className="flex min-w-0 flex-1 flex-col">
           <ImpersonationBanner />
           <div className={inSettings ? 'md:hidden' : undefined}><Topbar tenant={tenant} /></div>
-          <main id="main" className="min-h-0 flex-1 overflow-auto pb-14 md:pb-0 md:pr-[var(--k-dock-w,0px)]">{children}</main>
+          <main id="main" className="min-h-0 flex-1 overflow-auto pb-[calc(74px+env(safe-area-inset-bottom))] md:pb-0 md:pr-[var(--k-dock-w,0px)]">{children}</main>
           <MobileNav tenant={tenant} />
         </div>
       </div>

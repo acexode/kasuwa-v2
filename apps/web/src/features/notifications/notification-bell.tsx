@@ -40,9 +40,9 @@ export function NotificationBell({ enabled = true }: { enabled?: boolean }) {
       className="w-96 max-w-[calc(100vw-1rem)] p-0"
       trigger={
         <span className="relative inline-flex">
-          <IconButton size="sm" variant="ghost" label={unread ? t('bellUnread', { count: unread }) : t('bell')} icon={<NotificationsIcon size={17} />} className="!size-8 !rounded-[8px] text-fg-muted" />
+          <IconButton size="sm" variant="ghost" label={unread ? t('bellUnread', { count: unread }) : t('bell')} icon={<NotificationsIcon size={17} />} className="!size-8 !rounded-[8px] text-fg-muted max-md:!size-11 max-md:!rounded-[10px]" />
           {/* app-shell: a 7px champagne dot, not a count; the count is in the label and the panel. */}
-          {unread > 0 && <span aria-hidden className="pointer-events-none absolute top-1.5 right-[7px] size-[7px] rounded-full bg-champagne shadow-[0_0_0_2px_var(--k-surface)]" />}
+          {unread > 0 && <span aria-hidden className="pointer-events-none absolute top-1.5 right-[7px] size-[7px] max-md:top-3 max-md:right-3 rounded-full bg-champagne shadow-[0_0_0_2px_var(--k-surface)]" />}
         </span>
       }
     >

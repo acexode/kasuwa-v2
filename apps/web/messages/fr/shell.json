@@ -199,5 +199,13 @@
     "body": "pour rechercher ou lancer une commande depuis n'importe où.",
     "gotIt": "Compris",
     "never": "Ne plus afficher les astuces"
-  }
+  },
+  "findPage": "Trouver une page",
+  "hubsHeading": "Pôles",
+  "youHeading": "Vous",
+  "accountHeading": "Compte",
+  "settingsHint": "Notifications, données hors ligne, thème",
+  "helpShortcuts": "Aide et raccourcis",
+  "backToMore": "Retour à Plus",
+  "closeMore": "Fermer"
 }

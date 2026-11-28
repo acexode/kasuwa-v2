@@ -199,5 +199,13 @@
     "body": "to search or run any command from anywhere.",
     "gotIt": "Got it",
     "never": "Don't show tips"
-  }
+  },
+  "findPage": "Find a page",
+  "hubsHeading": "Hubs",
+  "youHeading": "You",
+  "accountHeading": "Account",
+  "settingsHint": "Notifications, offline data, theme",
+  "helpShortcuts": "Help and shortcuts",
+  "backToMore": "Back to More",
+  "closeMore": "Close"
 }
