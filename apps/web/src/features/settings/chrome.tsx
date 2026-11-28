@@ -56,31 +56,21 @@ export function SettingsPage({ title, description, crumbs, actions, children, wi
   );
 }
 
-/** A titled group of controls with a short explanation. */
-export function SettingsSection({ title, description, children, danger }: { title: string; description?: string; children: ReactNode; danger?: boolean }) {
-  return (
-    <section className={`flex flex-col gap-3 rounded-lg border bg-surface p-4 ${danger ? 'border-danger' : 'border-border'}`}>
-      <div>
-        <h2 className={`font-semibold ${danger ? 'text-danger' : ''}`}>{title}</h2>
-        {description ? <p className="text-sm text-fg-muted">{description}</p> : null}
-      </div>
-      {children}
-    </section>
-  );
-}
-
 /** A settings row from the design: title and explanation on the left, the controls on the right. */
-export function SettingsBlock({ title, description, children, last }: { title: string; description?: string; children: ReactNode; last?: boolean }) {
+export function SettingsBlock({ title, description, children, last, danger }: { title: string; description?: string; children: ReactNode; last?: boolean; danger?: boolean }) {
   return (
-    <section className={`grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-8 py-6 max-md:grid-cols-1 max-md:gap-4 ${last ? '' : 'border-b border-divider'}`}>
+    <section className={`grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-8 py-6 first:-mt-4 max-md:grid-cols-1 max-md:gap-4 ${danger ? 'mt-2 border-y border-divider pl-4 shadow-[inset_3px_0_0_var(--k-danger)]' : last ? '' : 'border-b border-divider'}`}>
       <div className="flex flex-col gap-1.5">
-        <h2 className="m-0 text-base font-semibold">{title}</h2>
+        <h2 className={`m-0 text-base font-semibold ${danger ? 'text-status-critical-text' : ''}`}>{title}</h2>
         {description ? <p className="m-0 text-[13.5px] leading-[1.55] text-slate">{description}</p> : null}
       </div>
       <div className="flex min-w-0 flex-col gap-4">{children}</div>
     </section>
   );
 }
+
+/** Older name for a titled group of controls; it now renders as a design row. */
+export const SettingsSection = SettingsBlock;
 
 /** Floating "Unsaved changes" pill that appears while a form is dirty. Save also answers to Cmd/Ctrl+S. */
 export function SaveBar({ dirty, saving, onSave, onDiscard, summary }: { dirty: boolean; saving?: boolean; onSave: () => void; onDiscard: () => void; summary?: string }) {
@@ -110,20 +100,27 @@ export function SaveBar({ dirty, saving, onSave, onDiscard, summary }: { dirty: 
   );
 }
 
-/** Destructive confirmation that makes the user retype a phrase (workspace address, object name). */
+/** Destructive confirmation that makes the user retype a phrase (workspace address, object name). The button turns red on a match. */
 export function TypeToConfirmDialog({ open, onOpenChange, title, description, phrase, confirmLabel, busy, onConfirm }: {
   open: boolean; onOpenChange: (o: boolean) => void; title: string; description: string; phrase: string; confirmLabel: string; busy?: boolean; onConfirm: () => void;
 }) {
   const t = useTranslations('wsettings');
   const [typed, setTyped] = useState('');
   useEffect(() => { if (!open) setTyped(''); }, [open]);
+  const match = typed === phrase;
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={title} description={description}
-      footer={<Button variant="danger" loading={busy} disabled={typed !== phrase} onClick={onConfirm}>{confirmLabel}</Button>}>
-      <label className="flex flex-col gap-1 text-sm">
+      footer={
+        <>
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>{t('cancel')}</Button>
+          <Button variant={match ? 'confirm' : 'danger'} loading={busy} disabled={!match} onClick={onConfirm}>{confirmLabel}</Button>
+        </>
+      }>
+      <label className="flex flex-col gap-1.5 text-sm">
         <span>{t('typeToConfirm', { phrase })}</span>
-        <Input aria-label={t('typeToConfirmLabel')} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+        <Input aria-label={t('typeToConfirmLabel')} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className="font-mono" aria-invalid={typed.length > 0 && !match} />
       </label>
+      <p className="m-0 mt-3 text-xs text-slate">{t('typeToConfirmHint')}</p>
     </Dialog>
   );
 }

@@ -4,7 +4,7 @@
   "saved": "Saved",
   "discard": "Discard",
   "unsaved": "Unsaved changes",
-  "typeToConfirm": "Type {phrase} to confirm.",
+  "typeToConfirm": "Type {phrase} to confirm",
   "typeToConfirmLabel": "Confirmation text",
   "nav": {
     "general": "General",
@@ -276,5 +276,7 @@
       "failedJobs": "{n} failed jobs (7 days)"
     }
   },
-  "breadcrumb": "Breadcrumb"
+  "breadcrumb": "Breadcrumb",
+  "cancel": "Cancel",
+  "typeToConfirmHint": "The button turns red when the text matches."
 }

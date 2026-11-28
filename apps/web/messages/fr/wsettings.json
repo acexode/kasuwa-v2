@@ -4,7 +4,7 @@
   "saved": "Enregistré",
   "discard": "Annuler",
   "unsaved": "Modifications non enregistrées",
-  "typeToConfirm": "Saisissez {phrase} pour confirmer.",
+  "typeToConfirm": "Saisissez {phrase} pour confirmer",
   "typeToConfirmLabel": "Texte de confirmation",
   "nav": {
     "general": "Général",
@@ -276,5 +276,7 @@
       "failedJobs": "{n} tâches échouées (7 jours)"
     }
   },
-  "breadcrumb": "Fil d’Ariane"
+  "breadcrumb": "Fil d’Ariane",
+  "cancel": "Annuler",
+  "typeToConfirmHint": "Le bouton devient rouge quand le texte correspond."
 }

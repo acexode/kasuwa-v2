@@ -1,5 +1,5 @@
 {
-  "title": "Utilisation et crédits",
+  "title": "Utilisation et facturation",
   "balance": "Solde de crédits",
   "value": "Vaut environ {amount}",
   "grants": "Crédits accordés",
@@ -8,7 +8,7 @@
   "kind": "Type",
   "quantity": "Quantité",
   "credits": "Crédits",
-  "events": "Événements",
+  "events": "{n} événements · {qty} unités",
   "member": "Membre",
   "limits": "Limites",
   "limitKind": "Genre",
@@ -23,5 +23,12 @@
   "addGrant": "Ajouter des crédits",
   "amount": "Montant",
   "grantKind": "Genre",
-  "noBilling": "Vous avez besoin de l'autorisation Facturation pour modifier les limites et les crédits."
+  "noBilling": "Vous avez besoin de l'autorisation Facturation pour modifier les limites et les crédits.",
+  "subtitle": "Ce que vous avez utilisé ce mois-ci, vos crédits et vos limites.",
+  "balanceHelp": "Les crédits sont consommés par l’IA, la messagerie et d’autres tâches mesurées.",
+  "byTypeHelp": "Crédits utilisés à ce jour, par type de tâche. Une ligne vire au champagne à 80 % de sa limite.",
+  "byMemberHelp": "Qui a utilisé les crédits.",
+  "limitsHelp": "Les limites arrêtent les tâches mesurées une fois atteintes.",
+  "of": "sur {max}",
+  "usedPct": "{pct} % utilisé"
 }

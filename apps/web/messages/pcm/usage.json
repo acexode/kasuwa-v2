@@ -1,5 +1,5 @@
 {
-  "title": "Usage and credits",
+  "title": "Usage and billing",
   "balance": "Credit wey remain",
   "value": "E reach about {amount}",
   "grants": "Credits wey dem give",
@@ -8,7 +8,7 @@
   "kind": "Type",
   "quantity": "How many",
   "credits": "Credits",
-  "events": "Events",
+  "events": "{n} events · {qty} units",
   "member": "Member",
   "limits": "Limits",
   "limitKind": "Kind",
@@ -23,5 +23,12 @@
   "addGrant": "Add credits",
   "amount": "Amount",
   "grantKind": "Kind",
-  "noBilling": "You need Billing permission before you fit change limits and credits."
+  "noBilling": "You need Billing permission before you fit change limits and credits.",
+  "subtitle": "Wetin you don use this month, your credits and your limits.",
+  "balanceHelp": "AI, messaging and other metered work dey spend credits.",
+  "byTypeHelp": "Credits wey dem don use, by kind of work. Line go turn champagne at 80% of im limit.",
+  "byMemberHelp": "Who use the credits.",
+  "limitsHelp": "Limits dey stop metered work when dem reach.",
+  "of": "of {max}",
+  "usedPct": "{pct}% used"
 }
