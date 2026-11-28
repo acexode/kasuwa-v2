@@ -261,7 +261,26 @@
     "keywordsHint": "Une réponse qui est uniquement l'un de ces mots (ou qui commence par l'un d'eux) arrête immédiatement tous les messages vers ce numéro.",
     "newKeyword": "Ajouter un mot-clé",
     "addKeyword": "Ajouter",
-    "removeKeyword": "Supprimer le mot-clé"
+    "removeKeyword": "Supprimer le mot-clé",
+    "ui": {
+      "previewHead": "Aperçu · tel que reçu",
+      "businessAccount": "Compte professionnel",
+      "smsSender": "SMS",
+      "previewEmpty": "Votre message apparaît ici.",
+      "stopLine": "Répondez STOP pour vous désabonner",
+      "channel": "Canal",
+      "message": "Message",
+      "audience": "Audience",
+      "schedule": "Planification",
+      "segmentCounts": "{members} dans le segment, {contactable} joignables.",
+      "willReceive": "Recevront",
+      "inSegment": "Dans le segment",
+      "estimatedCost": "Coût estimé",
+      "costNote": "{parts, plural, one {# segment de message} other {# segments de message}} par destinataire. Vous ne payez que les messages distribués.",
+      "consentChecked": "Consentement vérifié",
+      "consentCheckedBody": "Les destinataires sans consentement sont exclus et les heures calmes sont respectées.",
+      "scheduleFor": "Planifier pour {when}"
+    }
   },
   "ab": {
     "title": "Tests A/B",

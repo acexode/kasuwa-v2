@@ -261,7 +261,26 @@
     "keywordsHint": "If person reply with only one of these words (or e start with am), all message to that number go stop sharp sharp.",
     "newKeyword": "Add word",
     "addKeyword": "Add",
-    "removeKeyword": "Remove word"
+    "removeKeyword": "Remove word",
+    "ui": {
+      "previewHead": "Preview · as e go reach dem",
+      "businessAccount": "Business account",
+      "smsSender": "SMS",
+      "previewEmpty": "Your message go show here.",
+      "stopLine": "Reply STOP make dem remove you",
+      "channel": "Channel",
+      "message": "Message",
+      "audience": "Audience",
+      "schedule": "Schedule",
+      "segmentCounts": "{members} dey inside di segment, {contactable} dem fit contact.",
+      "willReceive": "Go receive",
+      "inSegment": "Inside di segment",
+      "estimatedCost": "Estimated cost",
+      "costNote": "{parts, plural, one {# message part} other {# message parts}} for each person. You go pay only for messages wey reach.",
+      "consentChecked": "Consent don check",
+      "consentCheckedBody": "Dem go leave out person wey no give consent, and quiet hours go dey respected.",
+      "scheduleFor": "Schedule for {when}"
+    }
   },
   "ab": {
     "title": "A/B tests",

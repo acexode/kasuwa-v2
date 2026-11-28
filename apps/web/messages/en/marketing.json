@@ -261,7 +261,26 @@
     "keywordsHint": "A reply that is just one of these words (or starts with it) stops all messages to that number straight away.",
     "newKeyword": "Add a keyword",
     "addKeyword": "Add",
-    "removeKeyword": "Remove keyword"
+    "removeKeyword": "Remove keyword",
+    "ui": {
+      "previewHead": "Preview · as it arrives",
+      "businessAccount": "Business account",
+      "smsSender": "SMS",
+      "previewEmpty": "Your message appears here.",
+      "stopLine": "Reply STOP to opt out",
+      "channel": "Channel",
+      "message": "Message",
+      "audience": "Audience",
+      "schedule": "Schedule",
+      "segmentCounts": "{members} in the segment, {contactable} contactable.",
+      "willReceive": "Will receive",
+      "inSegment": "In the segment",
+      "estimatedCost": "Estimated cost",
+      "costNote": "{parts, plural, one {# message part} other {# message parts}} per recipient. You pay only for delivered messages.",
+      "consentChecked": "Consent checked",
+      "consentCheckedBody": "Recipients without consent are left out, and quiet hours are respected.",
+      "scheduleFor": "Schedule for {when}"
+    }
   },
   "ab": {
     "title": "A/B tests",
