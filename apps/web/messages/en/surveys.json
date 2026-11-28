@@ -31,7 +31,16 @@
     "npsScale": "0 means not at all likely, 10 means extremely likely.",
     "csatScale": "1 means very unhappy, 5 means very happy.",
     "comment": "Anything you would like to add? (optional)",
-    "submit": "Send my answer"
+    "submit": "Send my answer",
+    "poweredBy": "Powered by Kasuwa",
+    "brand": "Your feedback",
+    "stepOf": "{step} of {total}",
+    "youChose": "You chose",
+    "change": "Change",
+    "commentTitle": "Anything to add?",
+    "commentHint": "Optional. A sentence is plenty.",
+    "send": "Send",
+    "skip": "Skip"
   },
   "passives": "Passives",
   "npsQuestion": "How likely are you to recommend us? · 0–10",

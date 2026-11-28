@@ -31,7 +31,16 @@
     "npsScale": "0 mean say e no fit be, 10 mean say e sure pass.",
     "csatScale": "1 mean say you no happy at all, 5 mean say you happy well well.",
     "comment": "You get anything else to add? (no be must)",
-    "submit": "Send my answer"
+    "submit": "Send my answer",
+    "poweredBy": "Kasuwa dey power am",
+    "brand": "Your feedback",
+    "stepOf": "{step} of {total}",
+    "youChose": "Wetin you pick",
+    "change": "Change",
+    "commentTitle": "Anything you wan add?",
+    "commentHint": "Optional. One sentence dey enough.",
+    "send": "Send",
+    "skip": "Skip"
   },
   "passives": "Passives",
   "npsQuestion": "How you fit recommend us? · 0–10",
