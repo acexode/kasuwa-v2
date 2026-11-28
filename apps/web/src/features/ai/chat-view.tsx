@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FilePlus2, ListChecks, RotateCw, Share2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Badge, Banner, Button, Card, Chip, DropdownMenu, IconButton, Input, Textarea, toast, CheckIcon, ChevronDownIcon, CloseIcon, ContactsIcon, EditIcon, FilterIcon, PaperPlaneIcon, PlusIcon, SearchIcon, SparklesIcon, TrashIcon, VoiceInputIcon } from '@kasuwa/ui';
+import { AskAiSparkleIcon, cn, Badge, Banner, Button, Card, Chip, DropdownMenu, IconButton, Input, Textarea, toast, CheckIcon, ChevronDownIcon, CloseIcon, ContactsIcon, EditIcon, FilterIcon, PaperPlaneIcon, PlusIcon, SearchIcon, SparklesIcon, TrashIcon, VoiceInputIcon } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import type { Filter } from '@/lib/contracts';
 import type { ItemResponse, ListResponse } from '@/lib/contracts';
@@ -248,12 +248,12 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
       ) : null}
 
       <section className="flex min-w-0 flex-1 flex-col">
-        {!showThreads ? (
+        {!showThreads && items.length > 0 ? (
           <div className="flex items-center justify-end border-b border-border px-2 py-1">
             <IconButton size="sm" label={t('newChat')} icon={<EditIcon size={14} />} onClick={newChat} />
           </div>
         ) : null}
-        <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
+        <div className={cn('flex-1 space-y-3 overflow-y-auto p-4', items.length === 0 && 'flex flex-col justify-end space-y-0')} aria-live="polite">
           {status.data && !status.data.configured ? (
             <Banner tone="warning" title={status.data.isAdmin ? t('notConfiguredTitle') : t('notConfiguredMember')}>
               {status.data.isAdmin ? <a className="underline" href={`/${getTenant() ?? ''}/settings/ai`}>{t('setUpLink')}</a> : null}
@@ -263,15 +263,15 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
           {items.length === 0 ? (
             <div className="flex flex-col gap-3 pt-4" data-testid="ai-empty">
               <div className="flex flex-col items-start gap-2">
-                <span aria-hidden className="flex size-8 items-center justify-center rounded-lg bg-jade-tint text-jade-text"><SparklesIcon size={16} /></span>
-                <h2 className="text-lg font-semibold text-ink">{t('helpTitle')}</h2>
+                <span aria-hidden className="text-jade-text"><AskAiSparkleIcon size={20} /></span>
+                <h2 className="text-xl font-semibold tracking-tight text-ink">{t('helpTitle')}</h2>
                 <p className="text-base text-slate">{t('emptyHint')}</p>
               </div>
-              <div className="flex flex-col gap-1" role="list">
-                {suggestionsFor({ view, selection }, !!record).map((sg) => {
+              <div className="flex flex-col gap-0.5" role="list">
+                {suggestionsFor({ view, selection }, !!record).map((sg, i) => {
                   const Icon = SUGGESTION_ICON[sg.key];
                   return (
-                    <button key={sg.key} type="button" className="flex items-center gap-2 rounded-lg px-2 py-2 text-left text-base text-ink ring-1 ring-ring hover:bg-surface-hover disabled:opacity-50" disabled={status.data?.configured === false} onClick={() => void send(t(`prompt.${sg.key}`, { count: sg.count ?? 0 }))}>
+                    <button key={sg.key} type="button" className={cn('flex items-center gap-3 rounded-lg px-2 py-2 text-left text-md font-medium text-ink hover:bg-surface-hover disabled:opacity-50', i === 0 && 'bg-surface-hover')} disabled={status.data?.configured === false} onClick={() => void send(t(`prompt.${sg.key}`, { count: sg.count ?? 0 }))}>
                       <Icon size={14} aria-hidden className="text-fg-muted" />
                       {t(`suggest.${sg.key}`, { count: sg.count ?? 0 })}
                     </button>

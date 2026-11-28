@@ -126,7 +126,7 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
     };
     const dataCols = cols.map<GridColumn<Item>>(({ field, vf }, idx) => ({
       id: field.id,
-      width: vf.width ?? 180,
+      width: vf.width ?? (idx === 0 ? 300 : 180),
       resizable: true,
       align: ['NUMBER', 'NUMERIC', 'CURRENCY', 'RATING'].includes(field.type) ? 'right' : 'left',
       footer: vf.aggregateOp && renderFooter ? renderFooter(field, vf.aggregateOp) : undefined,
@@ -171,7 +171,7 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
     return [select, ...dataCols];
   }, [TitleIcon, cols, state, setState, selection, allSelected, allIds, editing, onPatch, onOpenRecord, onSelectionChange, toggle, t, renderFooter]);
 
-  const widths = useMemo(() => Object.fromEntries(cols.map(({ field, vf }) => [field.id, vf.width ?? 180])), [cols]);
+  const widths = useMemo(() => Object.fromEntries(cols.map(({ field, vf }, i) => [field.id, vf.width ?? (i === 0 ? 300 : 180)])), [cols]);
 
   return (
     <DataGrid<Item>

@@ -145,7 +145,7 @@ export function SidePanelHost() {
       modal={false}
       title={title}
       closeLabel={t('close')}
-      className={top?.pageId === 'ai.chat' ? 'max-w-[420px] max-md:max-w-full' : 'max-w-xl max-md:max-w-full'}
+      className={top?.pageId === 'ai.chat' ? '!max-w-[420px] max-md:!max-w-full' : 'max-w-xl max-md:max-w-full'}
       headerActions={
         <>
           {stack.length > 1 && <IconButton size="sm" label={t('back')} icon={<ArrowLeft size={14} />} onClick={sidePanelBack} />}

@@ -4,7 +4,7 @@ import * as RAvatar from '@radix-ui/react-avatar';
 import * as RScroll from '@radix-ui/react-scroll-area';
 import * as RSeparator from '@radix-ui/react-separator';
 import * as RTabs from '@radix-ui/react-tabs';
-import { ChevronRightIcon, CloseIcon } from '../icons';
+import { CloseIcon } from '../icons';
 import { type HTMLAttributes, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 
@@ -189,11 +189,11 @@ export function Breadcrumb({ items, linkComponent, navLabel = 'Breadcrumb' }: Br
   const Link = linkComponent ?? (({ href, className, children }) => <a href={href} className={className}>{children}</a>);
   return (
     <nav aria-label={navLabel}>
-      <ol className="flex items-center gap-1 text-base">
+      <ol className="flex items-center gap-2 text-md">
         {items.map((c, i) => {
           const last = i === items.length - 1;
           return (
-            <li key={i} className="flex items-center gap-1">
+            <li key={i} className="flex items-center gap-2">
               {c.href && !last ? (
                 <Link href={c.href} className="text-slate hover:text-ink hover:underline">
                   {c.label}
@@ -203,7 +203,7 @@ export function Breadcrumb({ items, linkComponent, navLabel = 'Breadcrumb' }: Br
                   {c.label}
                 </span>
               )}
-              {!last && <ChevronRightIcon size={12} className="text-text-disabled" aria-hidden />}
+              {!last && <span aria-hidden className="text-text-disabled">/</span>}
             </li>
           );
         })}
