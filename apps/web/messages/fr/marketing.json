@@ -337,7 +337,13 @@
     "clicks": "Clics",
     "winner": "Gagnant",
     "pick": "Choisir comme gagnant",
-    "winnerPicked": "Gagnant choisi"
+    "winnerPicked": "Gagnant choisi",
+    "opened": "Ouverts",
+    "clicked": "Clics",
+    "verdict": "{label} l'emporte avec {pct} % de confiance.",
+    "verdictBody": "{label} atteint {rate} contre {otherRate} pour {other}.",
+    "rangeHead": "Taux ({metric}) avec intervalle à 95 %",
+    "sendWinner": "Envoyer {label} au reste"
   },
   "attribution": {
     "title": "Influence des campagnes",

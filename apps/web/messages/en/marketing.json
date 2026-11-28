@@ -337,7 +337,13 @@
     "clicks": "Clicks",
     "winner": "Winner",
     "pick": "Pick as winner",
-    "winnerPicked": "Winner chosen"
+    "winnerPicked": "Winner chosen",
+    "opened": "Opened",
+    "clicked": "Clicked",
+    "verdict": "{label} wins with {pct}% confidence.",
+    "verdictBody": "{label} reached {rate} against {otherRate} for {other}.",
+    "rangeHead": "{metric} rate with 95% range",
+    "sendWinner": "Send {label} to the rest"
   },
   "attribution": {
     "title": "Campaign influence",
