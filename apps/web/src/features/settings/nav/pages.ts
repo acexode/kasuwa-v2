@@ -6,52 +6,59 @@ import { registerSettingsPage, type SettingsGroup, type SettingsPage } from './r
  */
 type Row = [group: SettingsGroup, id: string, path: string, icon: SettingsPage['icon'], flag?: string, match?: 'exact' | 'prefix'];
 
+/** Page order inside each group follows the design's Settings home (page 000). Pages the design does not list sit in the nearest group. */
 const ROWS: Row[] = [
-  ['user', 'profile', 'profile', 'profile-card'],
-  ['user', 'experience', 'experience', 'palette'],
-  ['user', 'notifications', 'notifications', 'notifications'],
-  ['user', 'accounts', 'accounts', 'at-sign', undefined],
-  ['user', 'preferences', 'preferences', 'admin'],
+  ['you', 'profile', 'profile', 'profile-card', undefined, 'exact'],
+  ['you', 'experience', 'experience', 'palette'],
+  ['you', 'notifications', 'notifications', 'notifications'],
+  ['you', 'accounts', 'accounts', 'at-sign', undefined],
+  ['you', 'profile-security', 'profile/security', 'passkey'],
+  ['you', 'api-keys', 'api-keys', 'key', 'API_KEYS_AND_WEBHOOKS'],
+  ['you', 'preferences', 'preferences', 'admin'], // not in the design: closest is "You"
 
   ['workspace', 'workspace', 'workspace', 'accounts', 'WORKSPACE'],
   ['workspace', 'members', 'members', 'contacts', 'WORKSPACE_MEMBERS'],
   ['workspace', 'teams', 'teams', 'teams'],
   ['workspace', 'roles', 'roles', 'roles-badge', 'ROLES'],
   ['workspace', 'security', 'security', 'lock', 'SECURITY'],
-  ['workspace', 'data-model', 'data-model', 'database', 'DATA_MODEL'],
-  ['workspace', 'navigation', 'navigation', 'sitemap', 'LAYOUTS'],
-  ['workspace', 'ai', 'ai', 'chatbots', 'AI_SETTINGS'],
-  ['workspace', 'apps', 'apps', 'apps', 'APPLICATIONS'],
-  ['workspace', 'api-keys', 'api-keys', 'key', 'API_KEYS_AND_WEBHOOKS'],
-  ['workspace', 'webhooks', 'developers/webhooks', 'link', 'API_KEYS_AND_WEBHOOKS'],
-  ['workspace', 'functions', 'developers/functions', 'api', 'API_KEYS_AND_WEBHOOKS'],
   ['workspace', 'usage', 'usage', 'bar-chart'],
-  ['workspace', 'audit', 'audit', 'audit-log', 'SECURITY'],
-  ['workspace', 'approvals', 'approvals', 'read'],
-  ['workspace', 'pipelines', 'pipelines', 'board'],
-  ['workspace', 'lead-assignment', 'lead-assignment', 'shuffle'],
-  ['workspace', 'dispositions', 'dispositions', 'split'],
-  ['workspace', 'blueprint', 'blueprint', 'workflows'],
-  ['workspace', 'booking-pages', 'booking-pages', 'calendar'],
-  ['workspace', 'channels', 'channels', 'channels'],
-  ['workspace', 'routing', 'routing', 'routing'],
-  ['workspace', 'sending-domains', 'sending-domains', 'email', 'WORKSPACE'],
-  ['workspace', 'telephony', 'telephony', 'call'],
-  ['workspace', 'scripts', 'scripts', 'knowledge-base'],
-  ['workspace', 'portals', 'portals', 'webchat'],
-  ['workspace', 'partners', 'partners', 'partners'],
-  ['workspace', 'chat', 'chat', 'sms'],
   ['workspace', 'sandboxes', 'sandboxes', 'sandbox'],
-  ['workspace', 'compliance', 'compliance', 'shield-check'],
-  ['workspace', 'privacy', 'privacy', 'file-lock'],
+  ['workspace', 'approvals', 'approvals', 'read'], // not in the design
+  ['workspace', 'community', 'community', 'community'], // not in the design
 
-  ['other', 'community', 'community', 'community'],
+  ['data', 'data-model', 'data-model', 'database', 'DATA_MODEL'],
+  ['data', 'pipelines', 'pipelines', 'board'],
+  ['data', 'blueprint', 'blueprint', 'workflows'],
+  ['data', 'lead-assignment', 'lead-assignment', 'shuffle'],
+
+  ['channels', 'channels', 'channels', 'channels'],
+  ['channels', 'sending-domains', 'sending-domains', 'email', 'WORKSPACE'],
+  ['channels', 'telephony', 'telephony', 'call'],
+  ['channels', 'routing', 'routing', 'routing'],
+  ['channels', 'dispositions', 'dispositions', 'split'],
+  ['channels', 'scripts', 'scripts', 'knowledge-base'], // not in the design: call scripts sit with telephony
+
+  ['layouts', 'navigation', 'navigation', 'sitemap', 'LAYOUTS'],
+  ['layouts', 'portals', 'portals', 'webchat'],
+  ['layouts', 'booking-pages', 'booking-pages', 'calendar'],
+
+  ['ai', 'ai', 'ai', 'chatbots', 'AI_SETTINGS'],
+
+  ['integrations', 'apps', 'apps', 'apps', 'APPLICATIONS'],
+  ['integrations', 'chat', 'chat', 'sms'],
+  ['integrations', 'webhooks', 'developers/webhooks', 'link', 'API_KEYS_AND_WEBHOOKS'],
+  ['integrations', 'functions', 'developers/functions', 'api', 'API_KEYS_AND_WEBHOOKS'], // not in the design
+  ['integrations', 'partners', 'partners', 'partners'],
+
+  ['compliance', 'compliance', 'compliance', 'shield-check'],
+  ['compliance', 'privacy', 'privacy', 'file-lock'],
+  ['compliance', 'audit', 'audit', 'audit-log', 'SECURITY'],
 ];
 
 ROWS.forEach(([group, id, path, icon, flag, match], i) =>
   registerSettingsPage({
     group, id, labelKey: `settingsNav.pages.${id}`, icon, flag, match,
     href: (t) => `/${t}/settings/${path}`,
-    order: (group === 'user' ? 10 : group === 'workspace' ? 100 : 500) + i,
+    order: i,
   }),
 );

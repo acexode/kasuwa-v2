@@ -48,10 +48,10 @@ describe('general settings', () => {
     );
     renderApp(<GeneralPage />, { msgs });
     const name = await screen.findByLabelText('Workspace name');
-    expect(screen.queryByText('You have unsaved changes')).toBeNull();
+    expect(screen.queryByText('Unsaved changes')).toBeNull();
     await userEvent.clear(name);
     await userEvent.type(name, 'Acme Ltd');
-    expect(await screen.findByText('You have unsaved changes')).toBeTruthy();
+    expect(await screen.findByText('Unsaved changes')).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(body?.name).toBe('Acme Ltd'));
   });

@@ -99,7 +99,7 @@ export function CommunicationPage() {
   const t = useTranslations('wsettings.communication');
   const { tenant } = useParams<{ tenant: string }>();
   return (
-    <SettingsPage title={t('title')} description={t('description')}>
+    <SettingsPage wide title={t("title")} description={t("description")}>
       <Tabs defaultValue="channels" items={[
         { value: 'channels', label: t('tabs.channels'), content: <ChannelsOverviewPanel /> },
         { value: 'domains', label: t('tabs.domains'), content: <SendingDomainsPanel /> },

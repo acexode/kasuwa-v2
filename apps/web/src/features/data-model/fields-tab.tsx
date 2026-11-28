@@ -4,7 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Sigma } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Button, Card, Dialog, Field, IconButton, Input, Select, Switch, Tag, Textarea, toast, EditIcon, TrashIcon } from '@kasuwa/ui';
+import { Banner, Button, Card, Dialog, Field, IconButton, Input, Select, Switch, Tag, Textarea, toast, EditIcon, TrashIcon, CheckIcon } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { useConfirm } from '@/shell/confirm';
 import { errText, optionsFromLines, useInvalidate, type AdminField, type AdminObject } from './admin-model';
@@ -129,18 +129,21 @@ export function FieldsTab({ object, allObjects }: { object: AdminObject; allObje
       <div className="flex justify-end">
         <Button variant="secondary" size="sm" leftIcon={<Sigma size={14} />} onClick={() => setRollup(true)}>{t('rollup.add')}</Button>
       </div>
-      <Card className="divide-y divide-border p-0">
+      <div role="table" aria-label={t('fields')} className="border-t border-ring">
+        <div role="row" className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,1fr)_90px_40px] items-center gap-2 border-b border-ring bg-field px-4 py-2.5 text-xs font-medium tracking-[0.06em] text-slate max-md:hidden">
+          <span>{t('col.label')}</span><span>{t('col.apiName')}</span><span>{t('col.type')}</span><span>{t('col.required')}</span><span />
+        </div>
         {object.fields.filter((x) => x.isActive || x.isCustom).map((x) => (
-          <div key={x.id} className="flex items-center justify-between gap-2 px-4 py-2">
-            <span className={x.isActive ? '' : 'text-fg-subtle line-through'}>{x.label} <span className="text-fg-muted">({x.apiName})</span></span>
-            <span className="flex items-center gap-2">
-              <Tag color={x.type === 'FORMULA' ? 'teal' : 'gray'}>{x.type}</Tag>
-              <IconButton size="sm" variant="ghost" label={t('editField', { label: x.label })} icon={<EditIcon size={14} />} onClick={() => setEditing(x.id)} />
-            </span>
+          <div key={x.id} role="row" className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,1fr)_90px_40px] items-center gap-2 border-b border-divider px-4 py-2.5 text-sm hover:bg-seg-track max-md:grid-cols-[minmax(0,1fr)_40px]">
+            <span className={`truncate font-semibold ${x.isActive ? '' : 'text-fg-subtle line-through'}`}>{x.label}</span>
+            <span className="truncate font-mono text-xs text-slate-strong max-md:hidden">{x.apiName}</span>
+            <span className="text-slate-strong max-md:hidden"><Tag color={x.type === 'FORMULA' ? 'teal' : 'gray'}>{x.type}</Tag></span>
+            <span className="text-jade-text max-md:hidden">{x.isNullable === false ? <CheckIcon size={14} aria-label={t('required')} /> : <span className="text-text-disabled">—</span>}</span>
+            <IconButton size="sm" variant="ghost" label={t('editField', { label: x.label })} icon={<EditIcon size={14} />} onClick={() => setEditing(x.id)} />
           </div>
         ))}
-      </Card>
-      <Card className="flex flex-col gap-3">
+      </div>
+      <Card id="add-field" className="flex flex-col gap-3">
         <h3 className="font-medium">{t('addField')}</h3>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label={t('apiName')}>{(id) => <Input id={id} value={f.apiName} onChange={(e) => setF({ ...f, apiName: e.target.value })} />}</Field>

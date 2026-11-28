@@ -7,8 +7,8 @@ const nav = (id: string, section: string, path: string): NavItem => ({ id, secti
 
 describe('settings registry', () => {
   it('groups, orders and drops empty groups', () => {
-    const g = groupSettingsPages([page('b', 'workspace', 2), page('a', 'workspace', 1), page('me', 'user')], null);
-    expect(g.map((x) => x.group)).toEqual(['user', 'workspace']);
+    const g = groupSettingsPages([page('b', 'workspace', 2), page('a', 'workspace', 1), page('me', 'you')], null);
+    expect(g.map((x) => x.group)).toEqual(['you', 'workspace']);
     expect(g[1]!.pages.map((p) => p.id)).toEqual(['a', 'b']);
   });
 

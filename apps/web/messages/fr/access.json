@@ -13,9 +13,9 @@
   },
   "members": {
     "title": "Membres",
-    "invite": "Inviter",
+    "invite": "Inviter des personnes",
     "invited": "Invitation envoyée",
-    "sendInvite": "Envoyer l'invitation",
+    "sendInvite": "{count, plural, =0 {Envoyer les invitations} one {Envoyer # invitation} other {Envoyer # invitations}}",
     "email": "E-mail",
     "role": "Rôle",
     "actions": "Actions",
@@ -34,7 +34,33 @@
     "impersonateStart": "Commencer l'usurpation",
     "impersonateHelp": "Vous verrez et ferez exactement ce que ce membre peut voir et faire, et chaque action est consignée dans le journal d'audit sous vos deux noms. La session se termine d'elle-même.",
     "impersonateReason": "Motif (au moins 5 caractères)",
-    "impersonateMinutes": "Minutes (de 1 à 60)"
+    "impersonateMinutes": "Minutes (de 1 à 60)",
+    "summary": "{people, plural, one {# personne} other {# personnes}} dans cet espace, {invites, plural, one {# invitation} other {# invitations}} en attente.",
+    "tabs": {
+      "members": "Membres",
+      "invites": "Invitations",
+      "suspended": "Suspendus"
+    },
+    "roleFilter": "Filtrer par rôle",
+    "roleAny": "Rôle : tous",
+    "roleOf": "Rôle de {name}",
+    "col": {
+      "name": "NOM",
+      "role": "RÔLE",
+      "status": "STATUT"
+    },
+    "status": {
+      "active": "Actif",
+      "suspended": "Suspendu",
+      "invited": "Invité",
+      "expired": "Expirée"
+    },
+    "none": "Personne ne correspond.",
+    "inviteTitle": "Inviter des personnes",
+    "emailHint": "Collez une liste ou appuyez sur Entrée après chaque adresse.",
+    "emailPlaceholder": "Collez une liste ou appuyez sur Entrée",
+    "removeEmail": "Retirer {email}",
+    "search": "Rechercher un membre"
   },
   "teams": {
     "title": "Équipes",
@@ -45,7 +71,7 @@
     "removeMember": "Retirer de l'équipe"
   },
   "roles": {
-    "title": "Rôles",
+    "title": "Rôles et autorisations",
     "hierarchy": "Hiérarchie des rôles",
     "newRole": "Nouveau rôle",
     "add": "Ajouter",
@@ -77,7 +103,7 @@
       "canSoftDelete": "Supprimer",
       "canDestroy": "Détruire"
     },
-    "matrixHelp": "Cliquez pour alterner : hériter (·), autoriser (✓), refuser (✕).",
+    "matrixHelp": "Cliquez une cellule pour alterner ; la case d’en-tête règle toute la colonne ; un cadenas signale des exceptions de champ.",
     "rulesHelp": "Limitez les fiches que ce rôle peut voir. Les rôles sans règle voient tout ce qu'ils sont par ailleurs autorisés à voir.",
     "removeRule": "Supprimer",
     "matchAll": "Toutes les conditions",
@@ -111,7 +137,14 @@
     "removeGroup": "Supprimer le groupe",
     "addGroup": "Ajouter un groupe",
     "editRule": "Modifier",
-    "tooDeep": "Cette règle est imbriquée trop profondément. La limite est de {max} niveaux."
+    "tooDeep": "Cette règle est imbriquée trop profondément. La limite est de {max} niveaux.",
+    "cell": {
+      "all": "Tout",
+      "inherit": "Défaut"
+    },
+    "legend": "● Tous les enregistrements · ○ défaut du rôle · — aucun",
+    "setColumn": "Régler toute la colonne {action}",
+    "fieldOverrides": "Exceptions de champ pour {object}"
   },
   "security": {
     "title": "Sécurité",
@@ -238,7 +271,17 @@
     "verify": "Vérifier",
     "sendSms": "M’envoyer plutôt un code par SMS",
     "passkey": "Se connecter avec une clé d'accès",
-    "continueWith": "Continuer avec {name}"
+    "continueWith": "Continuer avec {name}",
+    "checkApp": "Vérifiez votre application d’authentification",
+    "enterCodeFor": "Saisissez le code à 6 chiffres pour",
+    "backupCode": "Code de secours",
+    "trust": "Faire confiance à cet ordinateur pendant 30 jours",
+    "useBackup": "Utiliser un code de secours",
+    "useApp": "Utiliser l’application d’authentification",
+    "tooMany": "Trop de tentatives. Réessayez dans {minutes} minutes.",
+    "tooManySub": "Nous faisons une pause après 5 codes erronés pour protéger votre compte. Vous pouvez utiliser une clé d’accès ou un code de secours.",
+    "ssoTitle": "Votre espace utilise l’authentification unique",
+    "ssoSub": "Vous vous connecterez avec {name}."
   },
   "sharing": {
     "title": "Partager cette vue",

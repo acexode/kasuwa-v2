@@ -1,8 +1,16 @@
 {
   "title": "Today",
   "done": "Done",
-  "greeting": { "morning": "Good morning, {name}", "afternoon": "Good afternoon, {name}", "evening": "Good evening, {name}" },
-  "greetingAnon": { "morning": "Good morning", "afternoon": "Good afternoon", "evening": "Good evening" },
+  "greeting": {
+    "morning": "Good morning, {name}",
+    "afternoon": "Good afternoon, {name}",
+    "evening": "Good evening, {name}"
+  },
+  "greetingAnon": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening"
+  },
   "headline": {
     "breach": "{count, plural, one {<n>#</n> thing is} other {<n>#</n> things are}} past the deadline.",
     "risk": "{count, plural, one {<n>#</n> thing breaks} other {<n>#</n> things break}} within two hours.",
@@ -19,8 +27,15 @@
     "count": "{count, plural, one {# thing} other {# things}} · most urgent first",
     "newItems": "{count} new ·",
     "show": "show",
-    "tone": { "breach": "Breach", "risk": "At risk" },
-    "kind": { "task": "Follow-up due", "conversation": "Conversation", "deal": "Deal" },
+    "tone": {
+      "breach": "Breach",
+      "risk": "At risk"
+    },
+    "kind": {
+      "task": "Follow-up due",
+      "conversation": "Conversation",
+      "deal": "Deal"
+    },
     "overdue": "Was due at {time}.",
     "dueAt": "Due at {time}.",
     "slaBreached": "{who} is waiting past the response time",
@@ -39,12 +54,24 @@
     "doneInline": "Done ·",
     "undo": "Undo",
     "doneToast": "Done: {title}",
-    "snoozeOption": { "later": "Later today", "tomorrow": "Tomorrow morning", "monday": "Monday", "reply": "When they reply" },
+    "snoozeOption": {
+      "later": "Later today",
+      "tomorrow": "Tomorrow morning",
+      "monday": "Monday",
+      "reply": "When they reply"
+    },
     "clear": "You’re clear.",
     "clearNext": "You’re clear."
   },
-  "schedule": { "title": "TODAY’S SCHEDULE", "count": "{count, plural, one {# item} other {# items}}", "empty": "Nothing is scheduled for today." },
-  "recent": { "title": "RECENTLY VIEWED", "empty": "Records you open will show here." },
+  "schedule": {
+    "title": "TODAY’S SCHEDULE",
+    "count": "{count, plural, one {# item} other {# items}}",
+    "empty": "Nothing is scheduled for today."
+  },
+  "recent": {
+    "title": "RECENTLY VIEWED",
+    "empty": "Records you open will show here."
+  },
   "numbers": {
     "title": "YOUR NUMBERS",
     "pipeline": "OPEN PIPELINE",
@@ -83,19 +110,67 @@
     "customerAction": "Add customer"
   },
   "firstRun": {
-    "headline": "Let’s get set up. {done} of {total} done.",
-    "intro": "A few steps and you’re ready. This list turns into your daily briefing once customers start messaging.",
+    "headline": "Let’s get {workspace} ready",
+    "intro": "Four steps, about 25 minutes in all. Do them in any order, skip any, and come back from Today whenever you like.",
     "setup": "SET UP YOUR WORKSPACE",
-    "progress": "{done} of {total} done",
-    "connect": { "title": "Connect WhatsApp", "body": "Link your business number so customers can reach you.", "todo": "Not connected", "done": "Connected", "action": "Connect" },
-    "import": { "title": "Import your contacts", "body": "From a spreadsheet or your phone.", "todo": "No contacts yet", "done": "{count} contacts imported", "action": "Import" },
-    "invite": { "title": "Invite your team", "body": "Give your team their own logins, so you know who replied.", "status": "{count} invited", "action": "Invite" },
-    "pipeline": { "title": "Set up your pipeline", "body": "Start with the default stages. Change them any time.", "todo": "Not started", "action": "Open pipelines" },
+    "progress": "Setup progress",
+    "connect": {
+      "title": "Connect WhatsApp",
+      "body": "Reply to customers from one shared number, with consent tracked for you.",
+      "todo": "Not connected",
+      "done": "Connected",
+      "action": "Connect",
+      "time": "About 5 min",
+      "note": "You’ll need the phone with your WhatsApp Business app, or a number that can receive an SMS."
+    },
+    "import": {
+      "title": "Import your contacts",
+      "body": "From a spreadsheet, Google Contacts or your phone. We’ll match columns and catch duplicates.",
+      "todo": "No contacts yet",
+      "done": "{count} contacts imported",
+      "action": "Import",
+      "time": "About 10 min"
+    },
+    "invite": {
+      "title": "Invite your team",
+      "body": "Sales reps get their own logins so you can see who did what.",
+      "status": "{count} invited",
+      "action": "Invite",
+      "time": "About 2 min"
+    },
+    "pipeline": {
+      "title": "Set up your pipeline",
+      "body": "Start from our B2B stages: Discovery, Qualified, Proposal, Negotiation, Closed. Rename them any time.",
+      "todo": "Not started",
+      "action": "Review stages",
+      "time": "About 3 min"
+    },
     "shop": "YOUR SHOP",
     "shopHint": "appears with your first sale",
     "sales": "SALES",
     "salesHint": "Shows once a payment is received",
     "customers": "NEW CUSTOMERS",
-    "customersHint": "Counts start when contacts are imported"
+    "customersHint": "Counts start when contacts are imported",
+    "crumbToday": "Today",
+    "crumbSetUp": "Set up",
+    "skipAll": "Skip setup for now",
+    "welcome": "WELCOME, {name}",
+    "skip": "Skip",
+    "skipped": "Skipped. Undo",
+    "done": "Done",
+    "steps": {
+      "workspace": "Workspace",
+      "whatsapp": "WhatsApp",
+      "contacts": "Contacts",
+      "pipeline": "Pipeline",
+      "team": "Team"
+    },
+    "workspace": {
+      "title": "Create your workspace",
+      "body": "{tenant}.kasuwa.ng"
+    },
+    "ofDone": "{done} OF {total} DONE",
+    "whenDone": "WHEN YOU’RE DONE",
+    "whenDoneBody": "This page becomes your Today: deals closing soon, conversations waiting, and money due. No celebration screen; just “You’re set up” and the next best thing to do."
   }
 }

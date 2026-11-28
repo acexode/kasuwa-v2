@@ -4,7 +4,7 @@
 //   node scripts/screenshot.mjs --app /demo-workspace/inbox --out inbox.png [--theme dark] [--density compact]
 //   node scripts/screenshot.mjs --design C:/dev/ideas/kasuwa-design-src/conversations/000_xxx --out design.png
 //
-// Options: --width 1440 --height 900 --full (whole page) --base http://127.0.0.1:3100 --wait 2500 (ms after load)
+// Options: --no-login (signed-out pages) --width 1440 --height 900 --full (whole page) --base http://127.0.0.1:3100 --wait 2500 (ms after load)
 // Sign-in uses KASUWA_EMAIL / KASUWA_PASSWORD (local demo account by default). Needs Chrome and Node 22+.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, existsSync } from 'node:fs';
@@ -90,6 +90,9 @@ try {
     await evaluate(`document.querySelectorAll('[sc-camel-view-box]').forEach(e=>{e.setAttribute('viewBox',e.getAttribute('sc-camel-view-box'))})`);
   } else {
     // Sign in through the web origin so the refresh cookie is first-party, then open the page.
+    if (args['no-login'] === 'true') {
+      await go(`${base}${args.app.startsWith('/') ? '' : '/'}${args.app}`);
+    } else {
     await go(`${base}/`);
     const email = process.env.KASUWA_EMAIL ?? 'demo@kasuwa.local';
     const password = process.env.KASUWA_PASSWORD ?? 'Kasuwa-Demo-2026!';
@@ -101,6 +104,7 @@ try {
     // Git Bash rewrites a leading-slash argument into a Windows path (C:/Program Files/Git/...). Undo that.
     const appPath = args.app.replace(/^[A-Za-z]:[\\/].*?[\\/]Git(?=[\\/])/, '').replace(/\\/g, '/');
     await go(`${base}${appPath.startsWith('/') ? '' : '/'}${appPath}`);
+    }
   }
   await sleep(wait);
   // The signed-in user's saved preferences win over localStorage on load, so force the requested theme and density on <html> afterwards.

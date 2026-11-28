@@ -3,10 +3,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Breadcrumb, Button, Card, Field, Input, Select, Skeleton, Switch, Tabs, Textarea, toast } from '@kasuwa/ui';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { Banner, Button, Card, Field, Input, Select, Skeleton, Switch, Tabs, Textarea, toast } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
-import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { SettingsPage } from '@/features/settings/chrome';
 import { errText, type AdminObject } from './admin-model';
 import { DuplicatesTab } from './duplicates-tab';
 import { FieldsTab } from './fields-tab';
@@ -119,17 +121,38 @@ function RecordTypesTab({ object }: { object: AdminObject }) {
 export function ObjectAdminPage({ objectId }: { objectId: string }) {
   const t = useTranslations('dataModel');
   const objects = useAdminObjects();
+  const { tenant } = useParams<{ tenant: string }>();
   const object = objects.data?.find((o) => o.id === objectId);
   if (objects.isLoading) return <div className="p-6"><Skeleton className="h-40 w-full" /></div>;
   if (!object) return <div className="p-6"><Banner tone="danger">{t('loadError')}</Banner></div>;
+  const shown = object.fields.filter((f) => f.isActive).length;
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-6">
-      <BreadcrumbSlot><Breadcrumb items={[{ label: t('title') }, { label: object.labelPlural }]} /></BreadcrumbSlot>
-      <h1 className="text-xl font-semibold">{object.labelPlural}</h1>
+    <SettingsPage
+      wide
+      title={object.labelSingular}
+      description={t('objectLead', { plural: object.labelPlural })}
+      crumbs={[{ label: t('title'), href: `/${tenant}/settings/data-model` }]}
+      actions={
+        <>
+          <Link href={`/${tenant}/settings/layout`}><Button variant="secondary" className="!h-10 !rounded-control">{t('pageLayouts')}</Button></Link>
+          <Button variant="primary" className="!h-10 !rounded-control" onClick={() => document.getElementById('add-field')?.scrollIntoView({ behavior: 'smooth' })}>
+            {t('newField')}
+            <span aria-hidden className="font-mono text-[11px] font-medium text-fg-on-primary/70">C</span>
+          </Button>
+        </>
+      }
+    >
+      <div className="-mt-1 flex flex-wrap items-center gap-2 text-[13px]">
+        <span className="inline-flex h-[22px] items-center gap-1.5 rounded-tag bg-seg-track px-2 font-semibold text-slate-strong">
+          <span aria-hidden className="size-1.5 rounded-full bg-slate" />
+          {object.isCustom ? t('custom') : t('standard')}
+        </span>
+        <span className="text-slate-strong">{t('fieldsShown', { shown, total: object.fields.length })}</span>
+      </div>
       <Tabs
         defaultValue="fields"
         items={[
-          { value: 'fields', label: t('fields'), content: <FieldsTab object={object} allObjects={objects.data ?? []} /> },
+          { value: 'fields', label: `${t('fields')} ${object.fields.length}`, content: <FieldsTab object={object} allObjects={objects.data ?? []} /> },
           { value: 'relationships', label: t('relationships'), content: <RelationshipsTab object={object} allObjects={objects.data ?? []} /> },
           { value: 'rules', label: t('rules'), content: <RulesTab object={object} /> },
           { value: 'duplicates', label: t('duplicates'), content: <DuplicatesTab object={object} /> },
@@ -140,6 +163,6 @@ export function ObjectAdminPage({ objectId }: { objectId: string }) {
           { value: 'settings', label: t('objectSettings.tab'), content: <ObjectSettingsTab object={object} /> },
         ]}
       />
-    </div>
+    </SettingsPage>
   );
 }

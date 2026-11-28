@@ -1,6 +1,7 @@
-import { redirect } from 'next/navigation';
+import { SettingsHome } from '@/features/settings/home/settings-home';
 
-export default async function Page({ params }: { params: Promise<{ tenant: string }> }) {
-  const { tenant } = await params;
-  redirect(`/${tenant}/settings/profile`);
+export const metadata = { title: 'Settings' };
+
+export default function Page() {
+  return <SettingsHome />;
 }

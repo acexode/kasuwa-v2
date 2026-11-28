@@ -5,6 +5,7 @@ import { renderApp, messages } from '@/test/render';
 import { server } from '@/test/msw';
 import { getAccessToken, setAccessToken } from '@/lib/api';
 import access from '../../../messages/en/access.json';
+import wsettings from '../../../messages/en/wsettings.json';
 import { MembersPage } from './members/members-page';
 import { SecondFactorStep } from './security/login-steps';
 
@@ -13,7 +14,7 @@ vi.mock('next/navigation', async () => {
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => '/', useParams: () => ({}) };
 });
 
-const msgs = { ...messages, access };
+const msgs = { ...messages, access, wsettings };
 
 beforeEach(() => {
   setAccessToken(null);
@@ -31,10 +32,11 @@ describe('members page', () => {
     );
     renderApp(<MembersPage />, { msgs });
     expect(await screen.findByText('ada@acme.test')).toBeTruthy();
+    await userEvent.click(screen.getByRole('tab', { name: /Invites/ }));
     expect(await screen.findByText('No pending invitations')).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: 'Invite' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Invite people' }));
     await userEvent.type(await screen.findByLabelText('Email'), 'new@acme.test');
-    await userEvent.click(screen.getByRole('button', { name: 'Send invitation' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Send 1 invite' }));
     await waitFor(() => expect(invited).toEqual({ email: 'new@acme.test', roleId: 'r1' }));
   });
 });
@@ -45,8 +47,8 @@ describe('second factor step', () => {
     server.use(http.post('/api/v1/auth/2fa/verify', async ({ request }) => { body = await request.json(); return HttpResponse.json({ accessToken: 'jwt2' }); }));
     const done = vi.fn();
     renderApp(<SecondFactorStep token="chal" onDone={done} />, { msgs });
+    // Six digits submit on their own; there is no Verify button in this mode.
     await userEvent.type(screen.getByLabelText(/Authenticator or backup code/), '123456');
-    await userEvent.click(screen.getByRole('button', { name: 'Verify' }));
     await waitFor(() => expect(done).toHaveBeenCalled());
     expect(body).toEqual({ token: 'chal', code: '123456', method: 'totp' });
     expect(getAccessToken()).toBe('jwt2');

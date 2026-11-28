@@ -3,8 +3,8 @@
   "save": "Enregistrer",
   "saved": "Enregistré",
   "discard": "Annuler",
-  "unsaved": "Vous avez des modifications non enregistrées",
-  "typeToConfirm": "Saisissez {phrase} pour confirmer.",
+  "unsaved": "Modifications non enregistrées",
+  "typeToConfirm": "Saisissez {phrase} pour confirmer",
   "typeToConfirmLabel": "Texte de confirmation",
   "nav": {
     "general": "Général",
@@ -69,14 +69,14 @@
     "openDsar": "Ouvrir les demandes des personnes concernées"
   },
   "communication": {
-    "title": "Communication",
-    "description": "Domaines d'envoi, sujets de désabonnement et personnes désabonnées.",
+    "title": "Vue d’ensemble des communications",
+    "description": "Chaque façon de parler à vos clients, si elle fonctionne, et sous quelle identité elle envoie.",
     "tabs": {
       "domains": "Domaines d'envoi",
       "topics": "Sujets de désabonnement",
       "unsubscribers": "Désabonnés",
       "email": "Paramètres e-mail",
-      "channels": "Canaux"
+      "channels": "Vue d’ensemble"
     },
     "topicsHelp": "Les sujets permettent de se désabonner d'un type d'e-mail sans tout quitter.",
     "newTopic": "Nouveau sujet",
@@ -123,10 +123,19 @@
       },
       "status": {
         "active": "Actif",
-        "pending": "En attente",
+        "pending": "À vérifier",
         "disabled": "Désactivé",
         "failed": "Échec",
         "not_configured": "Non configuré"
+      },
+      "title": "Canaux",
+      "connected": "connectés",
+      "needsAttention": "à vérifier",
+      "notSetUp": "non configurés",
+      "col": {
+        "channel": "CANAL",
+        "status": "STATUT",
+        "identity": "IDENTITÉ D’ENVOI"
       }
     }
   },
@@ -201,7 +210,15 @@
     "noMembers": "Personne n'a ce rôle.",
     "deleteHelp": "Supprimer un rôle remet ses membres dans le rôle par défaut.",
     "delete": "Supprimer le rôle",
-    "deleteConfirm": "Supprimer le rôle {name} ?"
+    "deleteConfirm": "Supprimer le rôle {name} ?",
+    "permissions": "Autorisations",
+    "subtitle": "Qui peut voir et faire quoi, par objet et par action. Les changements s’appliquent au prochain chargement de page.",
+    "saveChanges": "Enregistrer",
+    "rolesCount": "RÔLES · {count}",
+    "newRole": "Nouveau rôle",
+    "summary": "{count, plural, one {# membre} other {# membres}}",
+    "fieldOverrides": "EXCEPTIONS DE CHAMP",
+    "closePanel": "Fermer"
   },
   "admin": {
     "title": "Panneau d'administration",
@@ -267,5 +284,8 @@
       "functionErrors": "{errors} erreurs sur {runs} exécutions (24 h)",
       "failedJobs": "{n} tâches échouées (7 jours)"
     }
-  }
+  },
+  "breadcrumb": "Fil d’Ariane",
+  "cancel": "Annuler",
+  "typeToConfirmHint": "Le bouton devient rouge quand le texte correspond."
 }

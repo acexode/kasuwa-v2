@@ -1,5 +1,5 @@
 {
-  "title": "Usage and credits",
+  "title": "Usage and billing",
   "balance": "Credit balance",
   "value": "Worth about {amount}",
   "grants": "Grants",
@@ -8,7 +8,7 @@
   "kind": "Type",
   "quantity": "Quantity",
   "credits": "Credits",
-  "events": "Events",
+  "events": "{n} events · {qty} units",
   "member": "Member",
   "limits": "Limits",
   "limitKind": "Kind",
@@ -23,5 +23,12 @@
   "addGrant": "Add credits",
   "amount": "Amount",
   "grantKind": "Kind",
-  "noBilling": "You need the Billing permission to change limits and credits."
+  "noBilling": "You need the Billing permission to change limits and credits.",
+  "subtitle": "What you have used this month, your credits and your limits.",
+  "balanceHelp": "Credits are spent by AI, messaging and other metered work.",
+  "byTypeHelp": "Credits used so far, by kind of work. A line turns champagne at 80% of its limit.",
+  "byMemberHelp": "Who used the credits.",
+  "limitsHelp": "Limits stop metered work when they are reached.",
+  "of": "of {max}",
+  "usedPct": "{pct}% used"
 }

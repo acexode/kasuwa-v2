@@ -22,5 +22,13 @@
   "more": "Charger les plus anciens",
   "empty": "Aucun événement correspondant",
   "retention": "Conservation (jours, de 1 à 1095)",
-  "saveRetention": "Enregistrer la durée de conservation"
+  "saveRetention": "Enregistrer la durée de conservation",
+  "subtitle": "Chaque modification des paramètres, autorisations et exports de données, et son auteur.",
+  "detail": "Événement",
+  "closeDetail": "Fermer",
+  "when": "Quand",
+  "who": "Qui",
+  "sequence": "Séquence",
+  "viewRaw": "Voir le JSON brut",
+  "immutable": "Les entrées d’audit ne peuvent être ni modifiées ni supprimées. Les exports sont eux-mêmes journalisés."
 }

@@ -11,6 +11,7 @@ import experience from '../../../messages/en/experience.json';
 import profileMsgs from '../../../messages/en/profile.json';
 import appPreferences from '../../../messages/en/appPreferences.json';
 import settingsNav from '../../../messages/en/settingsNav.json';
+import wsettings from '../../../messages/en/wsettings.json';
 import recordPage from '../../../messages/en/recordPage.json';
 import { ExperiencePage } from './experience/experience-page';
 import { SettingsShell } from './nav/settings-shell';
@@ -26,7 +27,7 @@ vi.mock('next/navigation', async () => {
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => pathname, useParams: () => ({ tenant: 'acme' }) };
 });
 
-const msgs = { ...messages, experience, profile: profileMsgs, appPreferences, settingsNav, recordPage };
+const msgs = { ...messages, experience, profile: profileMsgs, appPreferences, settingsNav, recordPage, wsettings };
 
 const PROFILE = {
   id: 'u1', email: 'ada@acme.test', emailVerifiedAt: '2026-01-01T00:00:00Z', name: 'Ada Lovelace', givenNames: ['Ada'], familyName: 'Lovelace', avatarUrl: null,
@@ -112,23 +113,32 @@ describe('preference mapping', () => {
 });
 
 describe('experience page', () => {
-  it('saves a changed time format to the server and updates the preview', async () => {
+  it('drafts a changed time format, previews it, and saves it with the bar', async () => {
     let body: unknown;
     server.use(http.patch('/api/v1/me/profile', async ({ request }) => { body = await request.json(); return HttpResponse.json({ data: PROFILE }); }));
     renderApp(<ExperiencePage />, { msgs });
-    await userEvent.click(await screen.findByRole('combobox', { name: /Time format/ }));
+    await userEvent.click(await screen.findByRole('combobox', { name: 'Time' }));
     await userEvent.click(await screen.findByRole('option', { name: '24-hour' }));
-    await waitFor(() => expect(body).toEqual({ preferences: { timeFormat: '24h' } }));
-    expect(screen.getByTestId('preview-date').textContent).toMatch(/\b\d{2}:\d{2}\b/);
+    expect(body).toBeUndefined(); // nothing is sent until Save
     expect(screen.getByTestId('preview-date').textContent).not.toMatch(/AM|PM/);
+    await userEvent.click(await screen.findByRole('button', { name: /Save/ }));
+    await waitFor(() => expect(body).toEqual({ preferences: { timeFormat: '24h' } }));
   });
 
-  it('sets the theme from the appearance cards', async () => {
+  it('sets the theme from the appearance cards once saved', async () => {
     server.use(http.patch('/api/v1/me/profile', () => HttpResponse.json({ data: PROFILE })));
     renderApp(<ExperiencePage />, { msgs });
     await userEvent.click(await screen.findByRole('radio', { name: 'Dark' }));
-    expect(document.documentElement.dataset.theme).toBe('dark');
     expect(screen.getByRole('radio', { name: 'Dark' }).getAttribute('aria-checked')).toBe('true');
+    await userEvent.click(await screen.findByRole('button', { name: /Save/ }));
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe('dark'));
+  });
+
+  it('discards a draft', async () => {
+    renderApp(<ExperiencePage />, { msgs });
+    await userEvent.click(await screen.findByRole('radio', { name: 'Light' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Discard' }));
+    expect(screen.getByRole('radio', { name: 'Light' }).getAttribute('aria-checked')).toBe('false');
   });
 });
 
@@ -182,7 +192,7 @@ describe('app preferences page', () => {
 });
 
 describe('settings shell', () => {
-  it('groups pages under User, Workspace and Other and hides flagged pages the member lacks', async () => {
+  it('groups pages under the nine design groups and hides flagged pages the member lacks', async () => {
     pathname = '/acme/settings/security/abc';
     registerSettingsPage({ group: 'workspace', id: 'test-only-flagged', label: 'Flagged page', href: (t) => `/${t}/settings/flagged`, flag: 'NOT_GRANTED', order: 9999 });
     renderApp(<SettingsShell tenant="acme"><p>body</p></SettingsShell>, { msgs });
@@ -190,9 +200,9 @@ describe('settings shell', () => {
     const desktop = nav.find((n) => n.querySelector('[data-group]'))!;
     await waitFor(() => expect(within(desktop).queryByText('Flagged page')).toBeNull());
     const groups = [...desktop.querySelectorAll('[data-group]')].map((g) => g.getAttribute('data-group'));
-    expect(groups).toEqual(['user', 'workspace', 'other']);
+    expect(groups).toEqual(['you', 'workspace', 'data', 'channels', 'layouts', 'integrations', 'compliance']);
     expect(within(desktop).getByText('Experience')).toBeTruthy();
-    expect(within(desktop).getByText('Security').closest('a')?.getAttribute('aria-current')).toBe('page');
+    expect(within(desktop).getByText('Security policy').closest('a')?.getAttribute('aria-current')).toBe('page');
     expect(within(desktop).queryByText('Members')).toBeNull(); // WORKSPACE_MEMBERS not granted
     expect(within(desktop).getByText('Profile').closest('a')?.getAttribute('href')).toBe('/acme/settings/profile');
   });

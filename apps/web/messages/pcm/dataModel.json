@@ -204,5 +204,16 @@
       "failed": "E fail",
       "system": "Platform"
     }
+  },
+  "objectLead": "Fields, relationships, rules and layouts for {plural}.",
+  "pageLayouts": "Page layouts",
+  "newField": "New field",
+  "fieldsShown": "{shown} of {total} fields dey active",
+  "listLead": "Objects dey hold your records. Open one to change its fields, relationships and rules.",
+  "col": {
+    "label": "LABEL",
+    "apiName": "API NAME",
+    "type": "TYPE",
+    "required": "REQUIRED"
   }
 }

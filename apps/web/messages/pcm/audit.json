@@ -22,5 +22,13 @@
   "more": "Load di old ones",
   "empty": "No event match",
   "retention": "How long we go keep am (days, 1 to 1095)",
-  "saveRetention": "Save how long we go keep am"
+  "saveRetention": "Save how long we go keep am",
+  "subtitle": "Every change to settings, permissions and data exports, and who do am.",
+  "detail": "Event",
+  "closeDetail": "Close",
+  "when": "When",
+  "who": "Who",
+  "sequence": "Sequence",
+  "viewRaw": "View raw JSON",
+  "immutable": "Dem no fit edit or delete audit entries. Exports dey logged too."
 }

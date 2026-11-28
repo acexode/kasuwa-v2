@@ -3,12 +3,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Button, Card, Field, Input, NumberInput, Select } from '@kasuwa/ui';
+import { Banner, Button, Field, Input, NumberInput, Select } from '@kasuwa/ui';
 import { api, ApiError } from '@/lib/api';
 import type { ItemResponse } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
-import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { SettingsBlock, SettingsPage } from '../chrome';
 
 type Balance = { balance: number; currency: string; valueMinor: number; grants: Array<{ id: string; kind: string; amount: string; remaining: string; expires_at: string | null }> };
 type Summary = { byKind: Array<{ kind: string; quantity: string; credits: string; events: string }>; byMember: Array<{ member_id: string; credits: string; events: string }> };
@@ -42,49 +42,64 @@ export function UsagePage() {
     onError: (e) => notify.error(e),
   });
 
+  const kinds = summary.data?.byKind ?? [];
+  const limitFor = (kindName: string) => (limits.data ?? []).find((l) => l.metric === kindName && l.kind === 'quota');
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-4 p-6">
-      <BreadcrumbSlot><span className="font-medium">{t('title')}</span></BreadcrumbSlot>
-      <h1 className="text-xl font-semibold">{t('title')}</h1>
+    <SettingsPage title={t('title')} description={t('subtitle')}>
       {forbidden ? <Banner tone="warning">{t('noBilling')}</Banner> : null}
 
-      <Card className="flex flex-col gap-1">
-        <span className="text-sm text-fg-muted">{t('balance')}</span>
-        <span className="text-2xl font-semibold" data-testid="balance">{num(balance.data?.balance ?? 0)}</span>
-        {balance.data ? <span className="text-base text-fg-muted">{t('value', { amount: fmt.money({ amountMinor: String(balance.data.valueMinor), currencyCode: balance.data.currency }) })}</span> : null}
-        <div className="mt-2 flex items-end gap-2">
+      <SettingsBlock title={t('balance')} description={t('balanceHelp')}>
+        <div className="flex flex-col gap-1">
+          <span className="text-[28px] font-semibold leading-tight tabular-nums" data-testid="balance">{num(balance.data?.balance ?? 0)}</span>
+          {balance.data ? <span className="text-[13px] text-slate-strong">{t('value', { amount: fmt.money({ amountMinor: String(balance.data.valueMinor), currencyCode: balance.data.currency }) })}</span> : null}
+        </div>
+        <div className="flex items-end gap-2">
           <Field label={t('amount')}>{(id) => <Input id={id} inputMode="numeric" value={grant} onChange={(e) => setGrant(e.target.value)} />}</Field>
           <Button variant="secondary" loading={addGrant.isPending} onClick={() => addGrant.mutate()}>{t('addGrant')}</Button>
         </div>
-      </Card>
+      </SettingsBlock>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card className="flex flex-col gap-2">
-          <h2 className="text-md font-semibold">{t('byType')}</h2>
-          {(summary.data?.byKind ?? []).length === 0 ? <p className="text-base text-fg-muted">{t('empty')}</p> : null}
-          <table className="w-full text-base">
-            <thead><tr className="text-left text-sm text-fg-muted"><th>{t('kind')}</th><th className="text-right">{t('quantity')}</th><th className="text-right">{t('credits')}</th></tr></thead>
-            <tbody>{(summary.data?.byKind ?? []).map((r) => <tr key={r.kind}><td>{r.kind}</td><td className="text-right">{num(r.quantity)}</td><td className="text-right">{num(r.credits)}</td></tr>)}</tbody>
-          </table>
-        </Card>
-        <Card className="flex flex-col gap-2">
-          <h2 className="text-md font-semibold">{t('byMember')}</h2>
-          <table className="w-full text-base">
-            <thead><tr className="text-left text-sm text-fg-muted"><th>{t('member')}</th><th className="text-right">{t('credits')}</th></tr></thead>
-            <tbody>{(summary.data?.byMember ?? []).map((r) => <tr key={r.member_id}><td className="truncate">{r.member_id.startsWith('0000') ? '-' : r.member_id.slice(0, 8)}</td><td className="text-right">{num(r.credits)}</td></tr>)}</tbody>
-          </table>
-        </Card>
-      </div>
+      <SettingsBlock title={t('byType')} description={t('byTypeHelp')}>
+        {kinds.length === 0 ? <p className="m-0 text-sm text-slate">{t('empty')}</p> : null}
+        {kinds.map((r) => {
+          const lim = limitFor(r.kind);
+          const pct = lim ? Math.min(100, (Number(r.credits) / lim.maxValue) * 100) : null;
+          return (
+            <div key={r.kind} className="flex flex-col gap-1.5 border-b border-divider pb-4 last:border-b-0">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-sm font-semibold">{r.kind}</span>
+                <span className="text-sm"><b className="tabular-nums">{num(r.credits)}</b>{lim ? <span className="text-slate"> {t('of', { max: num(lim.maxValue) })}</span> : null}</span>
+              </div>
+              {pct !== null && (
+                <span role="meter" aria-label={r.kind} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} className="block h-1.5 rounded-sm bg-divider">
+                  <span className={`block h-full rounded-sm ${pct >= 80 ? 'bg-champagne' : 'bg-slate-strong'}`} style={{ width: `${pct}%` }} />
+                </span>
+              )}
+              <div className="flex justify-between text-[12.5px] text-slate">
+                <span>{t('events', { n: num(r.events), qty: num(r.quantity) })}</span>
+                {pct !== null && <span>{t('usedPct', { pct: Math.round(pct) })}</span>}
+              </div>
+            </div>
+          );
+        })}
+      </SettingsBlock>
 
-      <Card className="flex flex-col gap-3">
-        <h2 className="text-md font-semibold">{t('limits')}</h2>
-        {(limits.data ?? []).length === 0 ? <p className="text-base text-fg-muted">{t('noLimits')}</p> : null}
-        <ul className="flex flex-col gap-1">
+      <SettingsBlock title={t('byMember')} description={t('byMemberHelp')}>
+        {(summary.data?.byMember ?? []).length === 0 ? <p className="m-0 text-sm text-slate">{t('empty')}</p> : null}
+        <table className="w-full text-sm">
+          <thead><tr className="text-left text-xs font-medium tracking-[0.06em] text-slate"><th className="pb-2 font-medium">{t('member').toUpperCase()}</th><th className="pb-2 text-right font-medium">{t('credits').toUpperCase()}</th></tr></thead>
+          <tbody>{(summary.data?.byMember ?? []).map((r) => <tr key={r.member_id} className="border-t border-divider"><td className="truncate py-2">{r.member_id.startsWith('0000') ? '-' : r.member_id.slice(0, 8)}</td><td className="py-2 text-right tabular-nums">{num(r.credits)}</td></tr>)}</tbody>
+        </table>
+      </SettingsBlock>
+
+      <SettingsBlock title={t('limits')} description={t('limitsHelp')} last>
+        {(limits.data ?? []).length === 0 ? <p className="m-0 text-sm text-slate">{t('noLimits')}</p> : null}
+        <ul className="m-0 flex list-none flex-col p-0">
           {(limits.data ?? []).map((l) => (
-            <li key={l.id} className="flex flex-wrap items-center gap-2 text-base">
-              <span className="font-medium">{l.metric}</span>
-              <span className="text-fg-muted">{l.kind} · {l.subjectType} · {l.windowUnit ?? '-'} · {num(l.maxValue)}</span>
-              <Button size="sm" variant="ghost" onClick={() => removeLimit.mutate(l.id)}>{t('remove')}</Button>
+            <li key={l.id} className="flex flex-wrap items-center gap-2 border-b border-divider py-2 text-sm">
+              <span className="font-semibold">{l.metric}</span>
+              <span className="text-slate">{l.kind} · {l.subjectType} · {l.windowUnit ?? '-'} · {num(l.maxValue)}</span>
+              <Button size="sm" variant="ghost" className="ml-auto" onClick={() => removeLimit.mutate(l.id)}>{t('remove')}</Button>
             </li>
           ))}
         </ul>
@@ -95,7 +110,7 @@ export function UsagePage() {
           <Field label={t('max')}>{(id) => <NumberInput id={id} value={max} onValueChange={setMax} />}</Field>
           <Button variant="primary" loading={addLimit.isPending} disabled={!metric} onClick={() => addLimit.mutate()}>{t('addLimit')}</Button>
         </div>
-      </Card>
-    </div>
+      </SettingsBlock>
+    </SettingsPage>
   );
 }

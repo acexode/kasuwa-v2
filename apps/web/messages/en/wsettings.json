@@ -3,8 +3,8 @@
   "save": "Save",
   "saved": "Saved",
   "discard": "Discard",
-  "unsaved": "You have unsaved changes",
-  "typeToConfirm": "Type {phrase} to confirm.",
+  "unsaved": "Unsaved changes",
+  "typeToConfirm": "Type {phrase} to confirm",
   "typeToConfirmLabel": "Confirmation text",
   "nav": {
     "general": "General",
@@ -69,14 +69,14 @@
     "openDsar": "Open data subject requests"
   },
   "communication": {
-    "title": "Communication",
-    "description": "Sending domains, unsubscribe topics and the people who opted out.",
+    "title": "Communication overview",
+    "description": "Every way you talk to customers, whether it works, and who it sends as.",
     "tabs": {
       "domains": "Sending domains",
       "topics": "Unsubscribe topics",
       "unsubscribers": "Unsubscribers",
       "email": "Email settings",
-      "channels": "Channels"
+      "channels": "Overview"
     },
     "topicsHelp": "Topics let recipients opt out of one kind of email without leaving everything.",
     "newTopic": "New topic",
@@ -123,10 +123,19 @@
       },
       "status": {
         "active": "Active",
-        "pending": "Pending",
+        "pending": "Needs attention",
         "disabled": "Disabled",
         "failed": "Failed",
         "not_configured": "Not set up"
+      },
+      "title": "Channels",
+      "connected": "connected",
+      "needsAttention": "needs attention",
+      "notSetUp": "not set up",
+      "col": {
+        "channel": "CHANNEL",
+        "status": "STATUS",
+        "identity": "SENDER IDENTITY"
       }
     }
   },
@@ -201,7 +210,15 @@
     "noMembers": "Nobody has this role.",
     "deleteHelp": "Deleting a role moves its members back to the default role.",
     "delete": "Delete role",
-    "deleteConfirm": "Delete the role {name}?"
+    "deleteConfirm": "Delete the role {name}?",
+    "permissions": "Permissions",
+    "subtitle": "Who can see and do what, by object and action. Changes apply the next time someone loads a page.",
+    "saveChanges": "Save changes",
+    "rolesCount": "ROLES · {count}",
+    "newRole": "New role",
+    "summary": "{count, plural, one {# member} other {# members}}",
+    "fieldOverrides": "FIELD OVERRIDES",
+    "closePanel": "Close"
   },
   "admin": {
     "title": "Admin panel",
@@ -267,5 +284,8 @@
       "functionErrors": "{errors} errors in {runs} runs (24 h)",
       "failedJobs": "{n} failed jobs (7 days)"
     }
-  }
+  },
+  "breadcrumb": "Breadcrumb",
+  "cancel": "Cancel",
+  "typeToConfirmHint": "The button turns red when the text matches."
 }

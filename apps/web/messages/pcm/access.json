@@ -13,9 +13,9 @@
   },
   "members": {
     "title": "Members",
-    "invite": "Invite person",
+    "invite": "Invite people",
     "invited": "Invite don go",
-    "sendInvite": "Send di invite",
+    "sendInvite": "{count, plural, =0 {Send invites} one {Send # invite} other {Send # invites}}",
     "email": "Email",
     "role": "Role",
     "actions": "Wetin you fit do",
@@ -34,7 +34,33 @@
     "impersonateStart": "Start",
     "impersonateHelp": "You go see and do exactly wetin dis member fit see and do, and dem go write every action for audit log with una two names. Di session go end by itself.",
     "impersonateReason": "Why you dey do am (at least 5 characters)",
-    "impersonateMinutes": "Minutes (1 to 60)"
+    "impersonateMinutes": "Minutes (1 to 60)",
+    "summary": "{people, plural, one {# person} other {# people}} dey this workspace, {invites, plural, one {# invite} other {# invites}} dey wait.",
+    "tabs": {
+      "members": "Members",
+      "invites": "Invites",
+      "suspended": "Suspended"
+    },
+    "roleFilter": "Filter by role",
+    "roleAny": "Role is any",
+    "roleOf": "Role of {name}",
+    "col": {
+      "name": "NAME",
+      "role": "ROLE",
+      "status": "STATUS"
+    },
+    "status": {
+      "active": "Active",
+      "suspended": "Suspended",
+      "invited": "Invited",
+      "expired": "Expired"
+    },
+    "none": "Nobody match.",
+    "inviteTitle": "Invite people",
+    "emailHint": "Paste list or press Enter after each address.",
+    "emailPlaceholder": "Paste list or press Enter after each",
+    "removeEmail": "Remove {email}",
+    "search": "Find member"
   },
   "teams": {
     "title": "Teams",
@@ -45,7 +71,7 @@
     "removeMember": "Comot am from team"
   },
   "roles": {
-    "title": "Roles",
+    "title": "Roles and permissions",
     "hierarchy": "Role levels",
     "newRole": "New role",
     "add": "Add",
@@ -77,7 +103,7 @@
       "canSoftDelete": "Delete",
       "canDestroy": "Destroy"
     },
-    "matrixHelp": "Click make e change: follow di role (·), allow (✓), refuse (✕).",
+    "matrixHelp": "Click cell to change am; header box dey set the whole column; lock mean say field overrides dey.",
     "rulesHelp": "Control which records dis role fit see. If role no get rule, e go see everything wey dem don already allow am.",
     "removeRule": "Comot am",
     "matchAll": "All di conditions must match",
@@ -111,7 +137,14 @@
     "removeGroup": "Comot group",
     "addGroup": "Add group",
     "editRule": "Change am",
-    "tooDeep": "Dis rule too deep. Di limit na {max} levels."
+    "tooDeep": "Dis rule too deep. Di limit na {max} levels.",
+    "cell": {
+      "all": "All",
+      "inherit": "Default"
+    },
+    "legend": "● All records · ○ default for the role · — none",
+    "setColumn": "Set the whole {action} column",
+    "fieldOverrides": "Field overrides for {object}"
   },
   "security": {
     "title": "Security",
@@ -238,7 +271,17 @@
     "verify": "Check am",
     "sendSms": "Abeg send code give me for SMS",
     "passkey": "Enter with passkey",
-    "continueWith": "Continue with {name}"
+    "continueWith": "Continue with {name}",
+    "checkApp": "Check your authenticator app",
+    "enterCodeFor": "Put the 6-digit code for",
+    "backupCode": "Backup code",
+    "trust": "Trust this computer for 30 days",
+    "useBackup": "Use backup code",
+    "useApp": "Use authenticator app",
+    "tooMany": "Too many tries. Try again after {minutes} minutes.",
+    "tooManySub": "We dey pause after 5 wrong codes to keep your account safe. You fit use passkey or backup code now.",
+    "ssoTitle": "Your workspace dey use single sign-on",
+    "ssoSub": "You go sign in with {name}."
   },
   "sharing": {
     "title": "Share dis view",

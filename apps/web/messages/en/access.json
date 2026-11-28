@@ -13,9 +13,9 @@
   },
   "members": {
     "title": "Members",
-    "invite": "Invite",
+    "invite": "Invite people",
     "invited": "Invitation sent",
-    "sendInvite": "Send invitation",
+    "sendInvite": "{count, plural, =0 {Send invites} one {Send # invite} other {Send # invites}}",
     "email": "Email",
     "role": "Role",
     "actions": "Actions",
@@ -34,7 +34,33 @@
     "impersonateStart": "Start impersonating",
     "impersonateHelp": "You will see and do exactly what this member can, and every action is recorded in the audit log under both names. The session ends on its own.",
     "impersonateReason": "Reason (at least 5 characters)",
-    "impersonateMinutes": "Minutes (1 to 60)"
+    "impersonateMinutes": "Minutes (1 to 60)",
+    "summary": "{people, plural, one {# person} other {# people}} in this workspace, {invites, plural, one {# invite} other {# invites}} pending.",
+    "tabs": {
+      "members": "Members",
+      "invites": "Invites",
+      "suspended": "Suspended"
+    },
+    "roleFilter": "Filter by role",
+    "roleAny": "Role is any",
+    "roleOf": "Role of {name}",
+    "col": {
+      "name": "NAME",
+      "role": "ROLE",
+      "status": "STATUS"
+    },
+    "status": {
+      "active": "Active",
+      "suspended": "Suspended",
+      "invited": "Invited",
+      "expired": "Expired"
+    },
+    "none": "Nobody matches.",
+    "inviteTitle": "Invite people",
+    "emailHint": "Paste a list or press Enter after each address.",
+    "emailPlaceholder": "Paste a list or press Enter after each",
+    "removeEmail": "Remove {email}",
+    "search": "Find a member"
   },
   "teams": {
     "title": "Teams",
@@ -45,7 +71,7 @@
     "removeMember": "Remove from team"
   },
   "roles": {
-    "title": "Roles",
+    "title": "Roles and permissions",
     "hierarchy": "Role hierarchy",
     "newRole": "New role",
     "add": "Add",
@@ -77,7 +103,7 @@
       "canSoftDelete": "Delete",
       "canDestroy": "Destroy"
     },
-    "matrixHelp": "Click to cycle: inherit (·), allow (✓), deny (✕).",
+    "matrixHelp": "Click a cell to cycle; a header box sets the whole column; a lock means field overrides exist.",
     "rulesHelp": "Limit which records this role can see. Roles without a rule see everything they are otherwise allowed to.",
     "removeRule": "Remove",
     "matchAll": "Match all conditions",
@@ -111,7 +137,14 @@
     "removeGroup": "Remove group",
     "addGroup": "Add group",
     "editRule": "Edit",
-    "tooDeep": "This rule is nested too deeply. The limit is {max} levels."
+    "tooDeep": "This rule is nested too deeply. The limit is {max} levels.",
+    "cell": {
+      "all": "All",
+      "inherit": "Default"
+    },
+    "legend": "● All records · ○ default for the role · — none",
+    "setColumn": "Set the whole {action} column",
+    "fieldOverrides": "Field overrides for {object}"
   },
   "security": {
     "title": "Security",
@@ -238,7 +271,17 @@
     "verify": "Verify",
     "sendSms": "Text me a code instead",
     "passkey": "Sign in with a passkey",
-    "continueWith": "Continue with {name}"
+    "continueWith": "Continue with {name}",
+    "checkApp": "Check your authenticator app",
+    "enterCodeFor": "Enter the 6-digit code for",
+    "backupCode": "Backup code",
+    "trust": "Trust this computer for 30 days",
+    "useBackup": "Use a backup code",
+    "useApp": "Use the authenticator app",
+    "tooMany": "Too many attempts. Try again in {minutes} minutes.",
+    "tooManySub": "We pause after 5 wrong codes to keep your account safe. You can use a passkey or a backup code now instead.",
+    "ssoTitle": "Your workspace uses single sign-on",
+    "ssoSub": "You’ll sign in with {name}."
   },
   "sharing": {
     "title": "Share this view",

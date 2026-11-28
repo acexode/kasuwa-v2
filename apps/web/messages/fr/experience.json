@@ -3,15 +3,15 @@
   "saved": "Préférence enregistrée",
   "appearance": {
     "title": "Apparence",
-    "hint": "L'aspect de Kasuwa sur cet appareil et tous ceux où vous vous connectez.",
+    "hint": "L’apparence de Kasuwa sur cet appareil. Votre choix vous suit sur vos autres appareils, sauf changement là-bas.",
     "theme": "Thème",
     "themes": {
       "light": "Clair",
       "dark": "Sombre",
-      "system": "Système"
+      "system": "Suivre le système"
     },
     "density": "Densité",
-    "densityHint": "Compact affiche plus à l'écran. Confortable offre des cibles plus grandes pour le tactile.",
+    "densityHint": "Compact affiche environ 30 % de lignes en plus dans les tableaux. Les cibles tactiles sur téléphone ne rétrécissent jamais.",
     "densities": {
       "compact": "Compact",
       "default": "Par défaut",
@@ -26,7 +26,9 @@
     "language": "Langue",
     "timeZone": "Fuseau horaire",
     "timeZoneHint": "Les dates et heures utilisent {zone}.",
-    "device": "Identique à cet appareil"
+    "device": "Identique à cet appareil",
+    "hint": "Libellés et formats des dates, nombres et montants partout où vous regardez.",
+    "also": "Aussi disponibles : Français, Naija Pidgin. Haoussa et yoruba sont dans le Labo."
   },
   "formats": {
     "title": "Formats",
@@ -42,10 +44,38 @@
       "mdy": "Mois / Jour / Année",
       "ymd": "Année / Mois / Jour"
     },
-    "time": "Format de l'heure",
+    "time": "Heure",
     "h12": "12 heures",
     "h24": "24 heures",
     "number": "Format des nombres",
-    "preview": "Aperçu"
+    "preview": "Aperçu",
+    "numberHint": "Les symboles monétaires viennent de chaque fiche : ₦ pour le naira, GH₵ pour le cedi, KSh pour le shilling.",
+    "numberNotes": {
+      "comma-dot": "virgule pour les milliers, point pour les décimales",
+      "dot-comma": "point pour les milliers, virgule pour les décimales",
+      "space-comma": "espace pour les milliers, virgule pour les décimales",
+      "apostrophe-dot": "apostrophe pour les milliers, point pour les décimales"
+    }
+  },
+  "subtitle": "Thème, densité, langue et formats. Vous seul(e) êtes concerné(e).",
+  "preview": {
+    "title": "APERÇU · SE MET À JOUR AU FIL DES CHANGEMENTS",
+    "deal": "AFFAIRE",
+    "value": "VALEUR",
+    "close": "CLÔTURE",
+    "deal1": "Commande de points de vente",
+    "deal2": "Portail distributeur",
+    "dtm": "DATE · HEURE · MONTANT",
+    "before": "Les dates et heures utilisent {zone}."
+  },
+  "fields": {
+    "theme": "Thème",
+    "density": "densité",
+    "locale": "langue",
+    "dateFormat": "format de date",
+    "timeFormat": "format d’heure",
+    "numberFormat": "format des nombres",
+    "timeZoneSetting": "fuseau horaire",
+    "firstDay": "premier jour de la semaine"
   }
 }

@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Banner, Breadcrumb, Button, Field, Input, NumberInput, ProgressBar, Select, Spinner } from '@kasuwa/ui';
+import { Banner, Breadcrumb, Button, CheckIcon, ChevronRightIcon, cn, Field, Input, NumberInput, ProgressBar, Select, Spinner } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import type { ItemResponse, ListResponse } from '@/lib/contracts';
 import { useObjectMeta } from '@/features/objects/use-object';
@@ -12,8 +12,8 @@ import { notify } from '@/shell/notify';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { applyTemplate, toTemplate, uploadImportFile, type ColumnMapping, type ImportJob, type ImportPreview, type Validation } from './import-api';
 
-type Step = 'upload' | 'sheet' | 'map' | 'validate' | 'run' | 'results';
-const STEPS: Step[] = ['upload', 'sheet', 'map', 'validate', 'run', 'results'];
+type Step = 'upload' | 'sheet' | 'map' | 'run' | 'results';
+const STEPS: Step[] = ['upload', 'sheet', 'map', 'run', 'results'];
 
 const SUB: Record<string, [string, string][]> = {
   FULL_NAME: [['firstName', 'First name'], ['lastName', 'Last name']],
@@ -111,129 +111,184 @@ export function ImportWizard({ object }: { object: string }) {
   const NONE = '__none__';
   const stepIdx = STEPS.indexOf(step);
   const pct = job?.totalRows ? Math.round((job.processedRows / job.totalRows) * 100) : 0;
+  const unmatched = preview ? preview.header.length - mappedCount : 0;
+  const sample = (i: number) => (preview?.rows.slice(0, 2) ?? []).map((r) => String(r.cells[i] ?? '')).filter(Boolean).join(' · ');
+  const labelOf = (target: string | null) => targets.find((x) => x.value === target)?.label ?? target ?? '';
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-4xl flex-col gap-4 overflow-auto p-4">
+    <div className="flex h-full w-full flex-col overflow-auto">
       <BreadcrumbSlot>
         <Breadcrumb navLabel={t('breadcrumb')} items={[{ label: meta.data?.labelPlural ?? object, href: `/${tenant}/objects/${object}` }, { label: t('import') }]} />
       </BreadcrumbSlot>
-      <ol className="flex flex-wrap gap-2 text-sm" aria-label={t('steps')}>
-        {STEPS.map((s, i) => (
-          <li key={s} aria-current={s === step ? 'step' : undefined} className={`rounded-full px-3 py-1 ${i === stepIdx ? 'bg-primary text-primary-fg' : i < stepIdx ? 'bg-primary-subtle' : 'bg-surface-muted text-fg-muted'}`}>
-            {i + 1}. {t(`step.${s}`)}
-          </li>
-        ))}
-      </ol>
+      <div className="flex items-end gap-4 border-b border-ring px-8 pb-4 pt-[18px] max-sm:px-4">
+        <ol className="flex flex-1 gap-1.5" aria-label={t('steps')}>
+          {STEPS.map((s, i) => {
+            const cur = i === stepIdx;
+            const done = i < stepIdx;
+            return (
+              <li key={s} aria-current={cur ? 'step' : undefined} className="flex flex-1 flex-col gap-1.5">
+                <span className="flex h-1 items-end">
+                  <span className={cn('block w-full rounded-[1px]', cur ? 'h-1 bg-jade' : done ? 'h-0.5 bg-slate-strong' : 'h-0.5 bg-ring-control')} />
+                </span>
+                <span className="inline-flex items-center gap-1 text-[12.5px]">
+                  {done && <CheckIcon size={12} strokeWidth={2.4} className="text-slate" />}
+                  <span className={cur ? 'font-semibold text-fg' : 'font-medium text-slate'}>{i + 1} · {t(`step.${s}`)}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
 
-      {step === 'upload' && (
-        <section className="flex flex-col items-start gap-3">
-          <h2 className="text-md font-semibold">{t('uploadTitle')}</h2>
-          <p className="text-fg-muted">{t('uploadHint')}</p>
-          <label className="flex w-full cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed border-border p-8 hover:bg-surface-hover">
-            <span>{busy ? <Spinner /> : t('chooseFile')}</span>
-            <input type="file" accept=".csv,.tsv,.txt,.xlsx" className="sr-only" aria-label={t('chooseFile')} disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; if (f) void onFile(f); }} />
-          </label>
-        </section>
-      )}
-
-      {step === 'sheet' && preview && (
-        <section className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-end gap-3">
-            {preview.sheets.length > 1 && (
-              <Field label={t('sheet')}>{(id) => <Select id={id} value={sheet ?? undefined} options={preview.sheets.map((s) => ({ value: s, label: s }))} onValueChange={(s) => { setSheet(s); void guard(async () => void (await loadPreview(job!.id, s, headerRow))); }} />}</Field>
-            )}
-            <Field label={t('headerRow')} hint={t('headerRowHint')}>
-              {(id) => <NumberInput id={id} className="w-20" min={1} max={100} value={headerRow} onValueChange={(n) => { const h = n ?? 1; setHeaderRow(h); void guard(async () => void (await loadPreview(job!.id, sheet, h))); }} />}
-            </Field>
-          </div>
-          <PreviewTable header={preview.header} rows={preview.rows.slice(0, 8)} caption={t('previewCaption')} />
-          <div className="flex justify-end"><Button variant="primary" disabled={!preview.header.length} onClick={() => setStep('map')}>{t('next')}</Button></div>
-        </section>
-      )}
-
-      {step === 'map' && preview && (
-        <section className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            {(templates.data?.length ?? 0) > 0 && (
-              <Select aria-label={t('applyTemplate')} placeholder={t('applyTemplate')} onValueChange={(id) => { const tp = templates.data!.find((x) => x.id === id); if (tp) setMapping(applyTemplate(preview.header, tp.mapping)); }} options={templates.data!.map((x) => ({ value: x.id, label: x.name }))} />
-            )}
-          </div>
-          <table className="w-full text-base">
-            <caption className="sr-only">{t('mapCaption')}</caption>
-            <thead><tr className="text-left text-fg-muted"><th className="p-1">{t('fileColumn')}</th><th className="p-1">{t('sample')}</th><th className="p-1">{t('mapTo')}</th></tr></thead>
-            <tbody>
-              {preview.header.map((h, i) => (
-                <tr key={i} className="border-t border-border">
-                  <td className="p-1 font-medium">{h || t('unnamed', { n: i + 1 })}</td>
-                  <td className="max-w-48 truncate p-1 text-fg-muted">{String(preview.rows[0]?.cells[i] ?? '')}</td>
-                  <td className="p-1">
-                    <Select
-                      aria-label={t('mapColumn', { column: h })}
-                      value={mapping[i]?.target ?? NONE}
-                      onValueChange={(v) => setMapping((m) => m.map((x, j) => (j === i ? { ...x, target: v === NONE ? null : v } : x)))}
-                      options={[{ value: NONE, label: t('doNotImport') }, ...targets]}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <div className="flex items-center gap-2">
-            <Input aria-label={t('templateName')} placeholder={t('templateName')} className="w-56" value={tplName} onChange={(e) => setTplName(e.target.value)} />
-            <Button variant="secondary" disabled={!tplName.trim() || !mappedCount} onClick={() => void guard(async () => { await api.post('/import-templates', { objectId: meta.data!.id, name: tplName.trim(), mapping: toTemplate(preview.header, mapping) }); setTplName(''); await templates.refetch(); notify.success(t('templateSaved')); })}>{t('saveTemplate')}</Button>
-            <span className="ml-auto text-fg-muted">{t('mappedCount', { count: mappedCount })}</span>
-            <Button variant="ghost" onClick={() => setStep('sheet')}>{t('back')}</Button>
-            <Button variant="primary" disabled={!mappedCount} onClick={() => setStep('validate')}>{t('next')}</Button>
-          </div>
-        </section>
-      )}
-
-      {step === 'validate' && preview && (
-        <section className="flex flex-col gap-3">
-          <Field label={t('duplicates')} hint={t('duplicatesHint')}>
-            {(id) => <Select id={id} value={dedup} onValueChange={(v) => setDedup(v as typeof dedup)} options={[{ value: 'create', label: t('dedup.create') }, { value: 'skip', label: t('dedup.skip') }, { value: 'update', label: t('dedup.update') }]} />}
-          </Field>
-          {dedup !== 'create' && (
-            <Field label={t('matchOn')} hint={t('matchOnHint')}>
-              {(id) => <Select id={id} value={matchOn || undefined} placeholder={t('matchOnPlaceholder')} onValueChange={setMatchOn} options={mapping.filter((m) => m.target).map((m) => ({ value: m.target!, label: targets.find((x) => x.value === m.target)?.label ?? m.target! }))} />}
-            </Field>
+      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-[18px] px-8 pb-9 pt-7 max-sm:px-4">
+        <div>
+          <span className="text-xs font-medium tracking-[0.06em] text-champagne-text">{t('stepOf', { n: stepIdx + 1, total: STEPS.length, name: t(`step.${step}`).toUpperCase() })}</span>
+          <h1 className="mb-1.5 mt-2 text-[length:var(--k-type-display,32px)] font-semibold leading-[1.15] tracking-[-0.025em] max-sm:text-2xl">{t(`title.${step}`)}</h1>
+          {step === 'map' && job && preview ? (
+            <p className="m-0 text-[15px] text-slate-strong">
+              <span className="font-mono text-sm">{job.fileName}</span> · {t('rowsAndColumns', { rows: job.totalRows ?? preview.rows.length, columns: preview.header.length })} {t('matchedSummary', { matched: mappedCount, need: unmatched })}
+            </p>
+          ) : (
+            <p className="m-0 text-[15px] text-slate-strong">{t(`lead.${step}`)}</p>
           )}
-          <div className="flex gap-2">
-            <Button variant="secondary" disabled={busy} onClick={() => void guard(async () => { await configure(); setValidation((await api.post<ItemResponse<Validation>>(`/imports/${job!.id}/validate`)).data); })}>{t('validate')}</Button>
-          </div>
-          {validation && (
-            <div role="status" className="rounded-md border border-border p-3">
-              <p>{t('validationSummary', { checked: validation.checked, valid: validation.valid, invalid: validation.invalid })}</p>
-              {validation.errors.length > 0 && (
-                <ul className="mt-2 max-h-48 overflow-auto text-sm text-danger">
-                  {validation.errors.map((e) => <li key={e.rowNumber}>{t('rowError', { row: e.rowNumber })} {e.errors.join('; ')}</li>)}
-                </ul>
+        </div>
+
+        {step === 'upload' && (
+          <section className="flex flex-col items-start gap-3">
+            <label className="flex w-full max-w-[720px] cursor-pointer flex-col items-center gap-2 rounded-card border-2 border-dashed border-ring-control p-10 text-[15px] hover:bg-surface-hover">
+              <span>{busy ? <Spinner /> : t('chooseFile')}</span>
+              <span className="text-[13px] text-slate">{t('uploadHint')}</span>
+              <input type="file" accept=".csv,.tsv,.txt,.xlsx" className="sr-only" aria-label={t('chooseFile')} disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; if (f) void onFile(f); }} />
+            </label>
+          </section>
+        )}
+
+        {step === 'sheet' && preview && (
+          <section className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-end gap-3">
+              {preview.sheets.length > 1 && (
+                <Field label={t('sheet')}>{(id) => <Select id={id} value={sheet ?? undefined} options={preview.sheets.map((s) => ({ value: s, label: s }))} onValueChange={(s) => { setSheet(s); void guard(async () => void (await loadPreview(job!.id, s, headerRow))); }} />}</Field>
               )}
+              <Field label={t('headerRow')} hint={t('headerRowHint')}>
+                {(id) => <NumberInput id={id} className="w-20" min={1} max={100} value={headerRow} onValueChange={(n) => { const h = n ?? 1; setHeaderRow(h); void guard(async () => void (await loadPreview(job!.id, sheet, h))); }} />}
+              </Field>
             </div>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setStep('map')}>{t('back')}</Button>
-            <Button variant="primary" disabled={busy || (dedup !== 'create' && !matchOn)} onClick={startRun}>{t('startImport')}</Button>
-          </div>
-        </section>
-      )}
+            <PreviewTable header={preview.header} rows={preview.rows.slice(0, 8)} caption={t('previewCaption')} />
+            <div className="flex justify-end"><Button variant="primary" disabled={!preview.header.length} onClick={() => setStep('map')} className="!h-[42px] !rounded-control !px-[18px] !text-[14.5px]">{t('next')}</Button></div>
+          </section>
+        )}
 
-      {step === 'run' && job && (
-        <section className="flex flex-col gap-3" aria-live="polite">
-          <ProgressBar label={t('importing')} value={job.status === 'DONE' ? 100 : pct} />
-          <p>{t('progress', { done: job.processedRows, total: job.totalRows ?? '…' })}</p>
-        </section>
-      )}
+        {step === 'map' && preview && (
+          <>
+            <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-7 max-lg:grid-cols-1">
+              <div className="flex flex-col gap-3">
+                <div role="table" aria-label={t('mapCaption')} className="overflow-hidden rounded-control shadow-[inset_0_0_0_1px_var(--k-ring)]">
+                  <div role="row" className="grid grid-cols-[minmax(0,1fr)_24px_minmax(0,1.1fr)_140px] gap-3.5 border-b border-ring bg-field px-4 py-2.5 text-xs font-medium tracking-[0.06em] text-slate max-sm:hidden">
+                    <span role="columnheader">{t('colFile')}</span><span /><span role="columnheader">{t('colField')}</span><span role="columnheader">{t('colMatch')}</span>
+                  </div>
+                  {preview.header.map((h, i) => {
+                    const target = mapping[i]?.target ?? null;
+                    const matched = !!target;
+                    return (
+                      <div key={i} role="row" className={cn('grid grid-cols-[minmax(0,1fr)_24px_minmax(0,1.1fr)_140px] items-center gap-3.5 border-b border-divider px-4 py-3 last:border-b-0 max-sm:grid-cols-1', !matched && 'bg-champagne-tint')}>
+                        <span role="cell" className="flex min-w-0 flex-col gap-[3px]">
+                          <span className="font-mono text-[13px] font-semibold">{h || t('unnamed', { n: i + 1 })}</span>
+                          <span className="truncate text-[12.5px] text-slate">{sample(i)}</span>
+                        </span>
+                        <span aria-hidden className="text-slate max-sm:hidden"><ChevronRightIcon size={16} /></span>
+                        <span role="cell" className="flex min-w-0 flex-col gap-1">
+                          <Select
+                            aria-label={t('mapColumn', { column: h })}
+                            className={cn('!h-[34px] !rounded-menu !bg-surface !px-2.5 !text-[13.5px]', !matched && '!shadow-[inset_0_0_0_1.5px_var(--k-champagne)]')}
+                            value={target ?? NONE}
+                            placeholder={t('chooseField')}
+                            onValueChange={(v) => setMapping((m) => m.map((x, j) => (j === i ? { ...x, target: v === NONE ? null : v } : x)))}
+                            options={[{ value: NONE, label: t('doNotImport') }, ...targets]}
+                          />
+                        </span>
+                        <span role="cell" className={cn('inline-flex items-center gap-1.5 text-[12.5px] font-semibold', matched ? 'text-jade-text' : 'text-champagne-text')}>
+                          <span aria-hidden className={cn('size-1.5 rounded-full', matched ? 'bg-jade' : 'bg-champagne')} />
+                          {matched ? t('matched') : t('notMatched')}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {(templates.data?.length ?? 0) > 0 && (
+                    <Select aria-label={t('applyTemplate')} placeholder={t('applyTemplate')} className="!w-56" onValueChange={(id) => { const tp = templates.data!.find((x) => x.id === id); if (tp) setMapping(applyTemplate(preview.header, tp.mapping)); }} options={templates.data!.map((x) => ({ value: x.id, label: x.name }))} />
+                  )}
+                  <Input aria-label={t('templateName')} placeholder={t('templateName')} className="w-56" value={tplName} onChange={(e) => setTplName(e.target.value)} />
+                  <Button variant="secondary" disabled={!tplName.trim() || !mappedCount} onClick={() => void guard(async () => { await api.post('/import-templates', { objectId: meta.data!.id, name: tplName.trim(), mapping: toTemplate(preview.header, mapping) }); setTplName(''); await templates.refetch(); notify.success(t('templateSaved')); })}>{t('saveTemplate')}</Button>
+                </div>
+              </div>
 
-      {step === 'results' && job && (
-        <section className="flex flex-col gap-3">
-          {job.status === 'FAILED' ? <Banner tone="danger" title={t('failed')}>{job.error}</Banner> : <Banner tone="success" title={t('done')}>{t('doneSummary', { created: job.createdRows, updated: job.updatedRows, skipped: job.skippedRows, errors: job.errorRows })}</Banner>}
-          <div className="flex gap-2">
-            {job.errorRows > 0 && <a href={`/api/v1/imports/${job.id}/rejected`} onClick={(e) => { e.preventDefault(); void downloadRejected(job.id); }}><Button variant="secondary">{t('downloadRejected', { count: job.errorRows })}</Button></a>}
-            <Button variant="primary" onClick={() => router.push(`/${tenant}/objects/${object}`)}>{t('viewRecords')}</Button>
-          </div>
-        </section>
-      )}
+              <aside className="flex flex-col gap-[18px]">
+                <section className="flex flex-col" role="radiogroup" aria-label={t('duplicates')}>
+                  <span className="text-[11px] font-semibold tracking-[0.08em] text-slate">{t('duplicatesHeading')}</span>
+                  {(['update', 'skip', 'create'] as const).map((d) => (
+                    <label key={d} className="flex cursor-pointer gap-2.5 border-b border-divider py-3">
+                      <input type="radio" name="dedup" className="sr-only" checked={dedup === d} onChange={() => setDedup(d)} />
+                      <span aria-hidden className={cn('mt-0.5 size-4 flex-none rounded-full bg-surface', dedup === d ? 'shadow-[inset_0_0_0_5px_var(--k-jade)]' : 'shadow-[inset_0_0_0_1.5px_var(--k-text-disabled)]')} />
+                      <span className="flex flex-col gap-0.5">
+                        <span className="text-sm font-semibold">{t(`dedup.${d}`)}{d === 'update' && <span className="ml-2 text-xs font-medium text-slate">{t('recommended')}</span>}</span>
+                        <span className="text-[13px] leading-normal text-slate-strong">{t(`dedupHint.${d}`)}</span>
+                      </span>
+                    </label>
+                  ))}
+                  {dedup !== 'create' && (
+                    <div className="pt-3">
+                      <Field label={t('matchOn')} hint={t('matchOnHint')}>
+                        {(id) => <Select id={id} value={matchOn || undefined} placeholder={t('matchOnPlaceholder')} onValueChange={setMatchOn} options={mapping.filter((m) => m.target).map((m) => ({ value: m.target!, label: labelOf(m.target) }))} />}
+                      </Field>
+                    </div>
+                  )}
+                </section>
+                <section className="flex flex-col gap-1.5 rounded-control bg-field px-4 py-3.5">
+                  <span className="text-[11px] font-semibold tracking-[0.08em] text-slate">{t('willHappen')}</span>
+                  <div className="flex justify-between py-1 text-sm"><span className="text-slate-strong">{t('rowsInFile')}</span><span className="font-semibold tabular-nums">{job?.totalRows ?? preview.rows.length}</span></div>
+                  <div className="flex justify-between py-1 text-sm"><span className="text-slate-strong">{t('columnsMapped')}</span><span className="font-semibold tabular-nums">{mappedCount}</span></div>
+                  {validation && (
+                    <div role="status" className="flex flex-col gap-1">
+                      <div className="flex justify-between py-1 text-sm"><span className="text-slate-strong">{t('looksFine')}</span><span className="font-semibold tabular-nums">{validation.valid}</span></div>
+                      <div className="flex justify-between py-1 text-sm"><span className="text-slate-strong">{t('haveProblems')}</span><span className="font-semibold tabular-nums">{validation.invalid}</span></div>
+                      {validation.errors.length > 0 && (
+                        <ul className="m-0 max-h-40 list-none overflow-auto p-0 text-[12.5px] text-status-critical-text">
+                          {validation.errors.map((e) => <li key={e.rowNumber}>{t('rowError', { row: e.rowNumber })} {e.errors.join('; ')}</li>)}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+                  <Button variant="secondary" size="sm" disabled={busy || !mappedCount} className="mt-1 self-start" onClick={() => void guard(async () => { await configure(); setValidation((await api.post<ItemResponse<Validation>>(`/imports/${job!.id}/validate`)).data); })}>{t('validate')}</Button>
+                </section>
+              </aside>
+            </div>
+            <div className="flex items-center gap-3">
+              <button type="button" onClick={() => setStep('sheet')} className="text-sm text-slate-strong hover:underline">← {t('chooseDifferent')}</button>
+              <span className="flex-1" />
+              {unmatched > 0 && <span className="text-[13px] text-champagne-text">{t('needDecision', { count: unmatched })}</span>}
+              <Button variant="primary" disabled={busy || !mappedCount || (dedup !== 'create' && !matchOn)} onClick={startRun} className="!h-[42px] !rounded-control !px-[18px] !text-[14.5px]">{t('importRows', { count: job?.totalRows ?? preview.rows.length })}</Button>
+            </div>
+          </>
+        )}
+
+        {step === 'run' && job && (
+          <section className="flex max-w-[720px] flex-col gap-3" aria-live="polite">
+            <ProgressBar label={t('importing')} value={job.status === 'DONE' ? 100 : pct} />
+            <p className="m-0">{t('progress', { done: job.processedRows, total: job.totalRows ?? '…' })}</p>
+          </section>
+        )}
+
+        {step === 'results' && job && (
+          <section className="flex max-w-[720px] flex-col gap-3">
+            {job.status === 'FAILED' ? <Banner tone="danger" title={t('failed')}>{job.error}</Banner> : <Banner tone="success" title={t('done')}>{t('doneSummary', { created: job.createdRows, updated: job.updatedRows, skipped: job.skippedRows, errors: job.errorRows })}</Banner>}
+            <div className="flex gap-2">
+              {job.errorRows > 0 && <a href={`/api/v1/imports/${job.id}/rejected`} onClick={(e) => { e.preventDefault(); void downloadRejected(job.id); }}><Button variant="secondary">{t('downloadRejected', { count: job.errorRows })}</Button></a>}
+              <Button variant="primary" onClick={() => router.push(`/${tenant}/objects/${object}`)}>{t('viewRecords')}</Button>
+            </div>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

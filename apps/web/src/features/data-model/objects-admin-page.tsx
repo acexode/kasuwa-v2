@@ -5,10 +5,10 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { Banner, Breadcrumb, Button, Card, Field, Input, Skeleton, Switch, Tag, toast } from '@kasuwa/ui';
+import { Banner, Button, Card, Field, Input, Skeleton, Switch, Tag, toast } from '@kasuwa/ui';
 import { ApiError, api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
-import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { SettingsPage } from '@/features/settings/chrome';
 import type { AdminObject } from './admin-model';
 
 export type { AdminObject } from './admin-model';
@@ -39,12 +39,12 @@ export function ObjectsAdminPage() {
   const err = create.error instanceof ApiError ? create.error : null;
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-6">
-      <BreadcrumbSlot><Breadcrumb items={[{ label: t('title') }]} /></BreadcrumbSlot>
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
-        <Link className="text-sm text-accent underline" href={`/${tenant}/settings/data-model/overview`}>{t('overview.link')}</Link>
-      </div>
+    <SettingsPage
+      wide
+      title={t('title')}
+      description={t('listLead')}
+      actions={<Link href={`/${tenant}/settings/data-model/overview`}><Button variant="secondary" className="!h-10 !rounded-control">{t('overview.link')}</Button></Link>}
+    >
       {objects.error ? <Banner tone="danger">{t('loadError')}</Banner> : null}
       <Card className="flex flex-col gap-3">
         <h2 className="font-medium">{t('newObject')}</h2>
@@ -60,18 +60,18 @@ export function ObjectsAdminPage() {
         <Switch label={t('showInactive')} checked={showInactive} onCheckedChange={setShowInactive} />
       </div>
       {objects.isLoading ? <Skeleton className="h-24 w-full" /> : null}
-      <Card className="divide-y divide-border p-0">
+      <div role="table" className="border-t border-ring">
         {(objects.data ?? []).filter((o) => (showInactive || o.isActive) && `${o.labelPlural} ${o.apiName}`.toLowerCase().includes(search.trim().toLowerCase())).map((o) => (
-          <Link key={o.id} href={`/${tenant}/settings/data-model/${o.id}`} className="flex items-center justify-between px-4 py-3 hover:bg-surface-hover">
-            <span className="font-medium">{o.labelPlural} <span className="text-fg-muted">({o.apiName})</span></span>
+          <Link key={o.id} href={`/${tenant}/settings/data-model/${o.id}`} className="flex items-center justify-between gap-3 border-b border-divider px-4 py-3 text-fg no-underline hover:bg-seg-track">
+            <span className="min-w-0 truncate text-sm font-semibold">{o.labelPlural} <span className="font-mono text-xs font-normal text-slate">{o.apiName}</span></span>
             <span className="flex items-center gap-2">
-              <span className="text-sm text-fg-muted">{t('fieldCount', { n: o.fields.filter((f) => f.isActive).length })}</span>
+              <span className="text-sm text-slate">{t('fieldCount', { n: o.fields.filter((f) => f.isActive).length })}</span>
               {!o.isActive ? <Tag color="red">{t('inactive')}</Tag> : null}
               <Tag color={o.isCustom ? 'purple' : 'gray'}>{o.isCustom ? t('custom') : t('standard')}</Tag>
             </span>
           </Link>
         ))}
-      </Card>
-    </div>
+      </div>
+    </SettingsPage>
   );
 }

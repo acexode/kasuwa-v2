@@ -2,7 +2,14 @@
   "breadcrumb": "Breadcrumb",
   "import": "Import",
   "steps": "Import steps",
-  "step": { "upload": "Upload", "sheet": "Sheet", "map": "Map columns", "validate": "Validate", "run": "Import", "results": "Results" },
+  "step": {
+    "upload": "Upload",
+    "sheet": "Sheet",
+    "map": "Match columns",
+    "validate": "Validate",
+    "run": "Import",
+    "results": "Results"
+  },
   "uploadTitle": "Upload a file",
   "uploadHint": "CSV or Excel (.xlsx), up to 200 MB. You can map columns and check the data before anything is imported.",
   "chooseFile": "Choose a file",
@@ -26,7 +33,11 @@
   "mappedCount": "{count} columns mapped",
   "duplicates": "When a record already exists",
   "duplicatesHint": "Existing records are matched on the field you choose below.",
-  "dedup": { "create": "Create it anyway", "skip": "Skip the row", "update": "Update the existing record" },
+  "dedup": {
+    "create": "Create a new record anyway",
+    "skip": "Skip the row",
+    "update": "Update the existing record"
+  },
   "matchOn": "Match on",
   "matchOnHint": "A field that identifies a record, such as email.",
   "matchOnPlaceholder": "Choose a field",
@@ -50,5 +61,42 @@
   "close": "Close",
   "exportProgress": "Exporting",
   "exportFailed": "The export failed",
-  "exportDone": "Export ready: {count} records."
+  "exportDone": "Export ready: {count} records.",
+  "title": {
+    "upload": "Upload a file",
+    "sheet": "Check your file",
+    "map": "Match your columns",
+    "run": "Importing",
+    "results": "Import finished"
+  },
+  "lead": {
+    "upload": "CSV or Excel. You can match columns and check the data before anything is imported.",
+    "sheet": "Pick the sheet and the row that holds your column names.",
+    "run": "This can take a few minutes for large files. You can leave this page.",
+    "results": "Here is what happened to your rows."
+  },
+  "stepOf": "STEP {n} OF {total} · {name}",
+  "rowsAndColumns": "{rows} rows · {columns} columns.",
+  "matchedSummary": "We matched {matched}; {need} need you.",
+  "colFile": "COLUMN IN YOUR FILE · SAMPLE",
+  "colField": "KASUWA FIELD",
+  "colMatch": "MATCH",
+  "matched": "Matched",
+  "notMatched": "Not matched",
+  "chooseField": "Choose a field…",
+  "duplicatesHeading": "DUPLICATES · CHOOSE ONE",
+  "recommended": "recommended",
+  "dedupHint": {
+    "create": "You’ll end up with two records for the same person.",
+    "skip": "Keep what’s in Kasuwa and ignore the file’s version.",
+    "update": "Match on the field you choose. Empty cells never overwrite data you already have."
+  },
+  "willHappen": "WHAT WILL HAPPEN",
+  "rowsInFile": "Rows in the file",
+  "columnsMapped": "Columns matched",
+  "looksFine": "Rows that look fine",
+  "haveProblems": "Rows with problems",
+  "chooseDifferent": "Choose a different file",
+  "needDecision": "{count, plural, one {# column still needs a decision} other {# columns still need a decision}}",
+  "importRows": "Import {count} rows"
 }

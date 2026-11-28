@@ -85,7 +85,6 @@ describe('sign-in flow (against the HTTP contract, mocked)', () => {
     await userEvent.type(screen.getByLabelText('Password'), 'secret123');
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     await userEvent.type(await screen.findByLabelText(/Authenticator or backup code/), '123456');
-    await userEvent.click(screen.getByRole('button', { name: 'Verify' }));
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/acme'));
     expect(verified).toEqual({ token: 'chal-1', code: '123456', method: 'totp' });
   });
