@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Banner, Skeleton } from '@kasuwa/ui';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { TvFrame } from './tv-frame';
 import { useWallboard, type AgentState, type Snapshot } from './use-wallboard';
 
 const STATES: AgentState[] = ['ON_CALL', 'WRAP_UP', 'AVAILABLE', 'DIALING', 'OFFLINE'];
@@ -81,42 +82,18 @@ export function WallboardView({ s }: { s: Snapshot }) {
   );
 }
 
-/** Fits the 1920 by 1080 wall to whatever screen it is shown on. */
-function useFit() {
-  const [k, setK] = useState(1);
-  useEffect(() => {
-    const fit = () => setK(Math.min(window.innerWidth / 1920, window.innerHeight / 1080));
-    fit();
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
-  }, []);
-  return k;
-}
-
 export function WallboardDisplayPage({ id }: { id: string }) {
   const t = useTranslations('wallboards');
   const { snapshot, mode, error } = useWallboard(id);
-  const k = useFit();
-  const now = useNow(10_000);
-  const time = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
   return (
-    <div data-theme="dark" className="fixed inset-0 z-overlay overflow-hidden bg-canvas text-ink">
+    <TvFrame
+      title={snapshot?.board.name ?? t('title')}
+      subtitle={snapshot ? t('agentsCount', { n: snapshot.agents.total }) : undefined}
+      footer={snapshot ? <span>{t('source', { source: snapshot.source })} · {mode === 'sse' ? t('live') : t('polling')}{Object.values(snapshot.coverage).includes('unavailable') ? ` · ${t('partial')}` : ''}</span> : undefined}
+    >
       <BreadcrumbSlot><span className="font-medium">{snapshot?.board.name ?? t('title')}</span></BreadcrumbSlot>
-      <div className="origin-top-left px-16 py-10" style={{ width: 1920, height: 1080, transform: `scale(${k})` }}>
-        <div className="mb-9 flex items-baseline gap-6">
-          <h1 className="text-[34px] font-semibold tracking-[-0.01em]">{snapshot?.board.name ?? t('title')}</h1>
-          {snapshot && <span className="text-[26px] text-slate">{t('agentsCount', { n: snapshot.agents.total })}</span>}
-          <span className="ml-auto text-[34px] font-medium text-slate tabular-nums">{time}</span>
-        </div>
-        {error && <Banner tone="warning">{t('offline')}</Banner>}
-        {!snapshot ? <Skeleton className="h-48" /> : <WallboardView s={snapshot} />}
-        {snapshot && (
-          <p className="absolute bottom-3 left-16 text-sm text-slate">
-            {t('source', { source: snapshot.source })} · {mode === 'sse' ? t('live') : t('polling')}
-            {Object.values(snapshot.coverage).includes('unavailable') ? ` · ${t('partial')}` : ''}
-          </p>
-        )}
-      </div>
-    </div>
+      {error && <Banner tone="warning">{t('offline')}</Banner>}
+      {!snapshot ? <Skeleton className="h-48" /> : <WallboardView s={snapshot} />}
+    </TvFrame>
   );
 }
