@@ -2,105 +2,20 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { Button, Card, Field, Input, Select, Skeleton, Tag, Textarea } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { notify } from '@/shell/notify';
+import type { Bot } from './bot-designer';
 
-export type BotNode = { id: string; type: string; [k: string]: unknown };
-export type Flow = { start: string | null; nodes: BotNode[] };
-type Bot = { id: string; name: string; status: 'DRAFT' | 'LIVE' | 'OFF'; flow: Flow; problems: string[] };
-type Sim = { turns: { input: string | null; outputs: { kind: string; text?: string; buttons?: { title: string }[] }[]; status: string }[]; status: string };
+export { chainLinear, newNode, NODE_TYPES } from './flow-model';
+export type { BotNode, Flow } from './flow-model';
+
 type Menu = { id: string; name: string; serviceCode: string; status: 'DRAFT' | 'LIVE' | 'OFF'; webhookUrl: string; problems: string[] };
-
-export const NODE_TYPES = ['message', 'question', 'buttons', 'condition', 'set_field', 'handoff', 'ai_answer', 'end'] as const;
-
-/** Starter node for the builder: sensible defaults per node type, chained after `prev`. */
-export function newNode(type: (typeof NODE_TYPES)[number], id: string): BotNode {
-  switch (type) {
-    case 'message': return { id, type, text: '' };
-    case 'question': return { id, type, text: '', variable: 'answer', validate: 'text' };
-    case 'buttons': return { id, type, text: '', buttons: [{ id: 'yes', title: 'Yes' }, { id: 'no', title: 'No' }] };
-    case 'condition': return { id, type, variable: 'vars.answer', rules: [{ op: 'eq', value: '', next: id }] };
-    case 'set_field': return { id, type, target: 'conversation', field: 'priority', value: 'HIGH' };
-    case 'handoff': return { id, type, text: '' };
-    case 'ai_answer': return { id, type, text: '', maxTurns: 5, exitKeywords: ['menu', 'agent', 'human'] };
-    case 'end': return { id, type };
-  }
-}
-
-/** Links each node to the next one in list order unless it already points somewhere (keeps the simple linear case one click). */
-export function chainLinear(nodes: BotNode[]): BotNode[] {
-  return nodes.map((n, i) => {
-    const next = nodes[i + 1]?.id;
-    if (!next || ['handoff', 'end', 'buttons', 'condition'].includes(n.type) || n.next) return n;
-    return { ...n, next };
-  });
-}
-
-function BotCard({ bot }: { bot: Bot }) {
-  const t = useTranslations('chatbots');
-  const qc = useQueryClient();
-  const key = qk(getTenant(), 'chatbots');
-  const [json, setJson] = useState(() => JSON.stringify(bot.flow, null, 2));
-  const [inputs, setInputs] = useState('');
-  const [sim, setSim] = useState<Sim | null>(null);
-  const [parseError, setParseError] = useState('');
-  const save = useMutation({
-    mutationFn: (body: Record<string, unknown>) => api.patch(`/chatbots/${bot.id}`, body),
-    onSuccess: () => { notify.success(t('saved')); void qc.invalidateQueries({ queryKey: key }); },
-    onError: (e) => notify.error(e),
-  });
-  const simulate = useMutation({
-    mutationFn: () => api.post<{ data: Sim }>(`/chatbots/${bot.id}/simulate`, { inputs: inputs.split('\n').map((s) => s.trim()).filter(Boolean) }),
-    onSuccess: (r) => setSim(r.data),
-    onError: (e) => notify.error(e),
-  });
-  const addNode = (type: (typeof NODE_TYPES)[number]) => {
-    try {
-      const flow = JSON.parse(json) as Flow;
-      const id = `${type}_${flow.nodes.length + 1}`;
-      const nodes = chainLinear([...flow.nodes, newNode(type, id)]);
-      setJson(JSON.stringify({ start: flow.start ?? id, nodes }, null, 2));
-      setParseError('');
-    } catch { setParseError(t('badJson')); }
-  };
-  const apply = () => {
-    try { save.mutate({ flow: JSON.parse(json) as Flow }); setParseError(''); } catch { setParseError(t('badJson')); }
-  };
-  return (
-    <Card className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <strong>{bot.name}</strong><Tag color={bot.status === 'LIVE' ? 'green' : 'gray'}>{t(`status.${bot.status}`)}</Tag>
-        <span className="ml-auto flex gap-2">
-          <Button size="sm" onClick={() => save.mutate({ status: bot.status === 'LIVE' ? 'OFF' : 'LIVE' })}>{bot.status === 'LIVE' ? t('turnOff') : t('goLive')}</Button>
-        </span>
-      </div>
-      {bot.problems.length > 0 && <ul className="text-sm text-danger" role="alert">{bot.problems.map((p) => <li key={p}>{p}</li>)}</ul>}
-      <div className="flex flex-wrap gap-1" aria-label={t('addNode')}>{NODE_TYPES.map((n) => <Button key={n} size="sm" variant="ghost" onClick={() => addNode(n)}>+ {t(`node.${n}`)}</Button>)}</div>
-      <Field label={t('flow')} error={parseError || undefined} hint={t('flowHint')}>{(id) => <Textarea id={id} rows={12} className="font-mono text-xs" value={json} onChange={(e) => setJson(e.target.value)} />}</Field>
-      <div><Button variant="primary" onClick={apply}>{t('save')}</Button></div>
-      <div className="flex flex-col gap-2 border-t border-border pt-3">
-        <h3 className="text-sm font-medium">{t('test')}</h3>
-        <Textarea aria-label={t('testInputs')} rows={3} placeholder={t('testHint')} value={inputs} onChange={(e) => setInputs(e.target.value)} />
-        <div><Button onClick={() => simulate.mutate()}>{t('run')}</Button></div>
-        {sim && (
-          <ol className="flex flex-col gap-2 text-sm" aria-label={t('transcript')}>
-            {sim.turns.map((turn, i) => (
-              <li key={i}>
-                {turn.input !== null && <div className="text-right text-fg-muted">{turn.input}</div>}
-                {turn.outputs.map((o, j) => <div key={j} className="rounded bg-surface-hover px-2 py-1">{o.text}{o.buttons ? ` [${o.buttons.map((b) => b.title).join(' | ')}]` : ''}{o.kind === 'handoff' ? ` (${t('handoff')})` : ''}</div>)}
-              </li>
-            ))}
-            <li className="text-fg-muted">{t(`result.${sim.status}`)}</li>
-          </ol>
-        )}
-      </div>
-    </Card>
-  );
-}
 
 function UssdSection() {
   const t = useTranslations('chatbots');
@@ -133,6 +48,7 @@ function UssdSection() {
 export function ChatbotsPage() {
   const t = useTranslations('chatbots');
   const qc = useQueryClient();
+  const tenant = useParams<{ tenant: string }>()?.tenant;
   const key = qk(getTenant(), 'chatbots');
   const bots = useQuery({ queryKey: key, queryFn: async () => (await api.get<{ data: Bot[] }>('/chatbots')).data });
   const [name, setName] = useState('');
@@ -151,7 +67,17 @@ export function ChatbotsPage() {
         <Field label={t('channel')}>{(id) => <Select id={id} value={channel} onValueChange={setChannel} options={[{ value: 'ALL', label: t('allChannels') }, ...['WHATSAPP', 'SMS', 'WEBCHAT', 'MESSENGER', 'INSTAGRAM', 'TELEGRAM'].map((c) => ({ value: c, label: c }))]} />}</Field>
         <Button variant="primary" disabled={!name || create.isPending} onClick={() => create.mutate()}>{t('create')}</Button>
       </Card>
-      {bots.isLoading ? <Skeleton className="h-24" /> : (bots.data ?? []).map((b) => <BotCard key={b.id} bot={b} />)}
+      {bots.isLoading ? <Skeleton className="h-24" /> : (bots.data ?? []).length === 0 ? null : (
+        <ul className="flex flex-col divide-y divide-divider overflow-hidden rounded-[12px] bg-surface shadow-[inset_0_0_0_1px_var(--k-ring)]">
+          {(bots.data ?? []).map((b) => (
+            <li key={b.id} className="flex items-center gap-3 px-4 py-3">
+              <Link href={`/${tenant}/chatbots/${b.id}`} className="flex-1 font-medium text-ink hover:text-jade-text">{b.name}</Link>
+              <span className="text-sm text-slate">{t('designer.subtitle', { n: b.flow.nodes.length })}</span>
+              <Tag color={b.status === 'LIVE' ? 'green' : 'gray'}>{t(`status.${b.status}`)}</Tag>
+            </li>
+          ))}
+        </ul>
+      )}
       <UssdSection />
     </div>
   );

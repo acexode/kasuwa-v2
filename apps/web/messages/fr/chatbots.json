@@ -44,5 +44,6 @@
     "name": "Nom du menu",
     "code": "Code de service",
     "add": "Ajouter un menu"
-  }
+  },
+  "designer": {"insert": "Insérer une étape", "trigger": "Déclencheur", "triggerTitle": "Un client écrit sur le canal de ce bot", "menuOptions": "Liste : {list}", "savedAs": "Enregistré sous", "maxTurns": "Jusqu'à {n} tours", "basedOn": "Selon", "otherwise": "Sinon", "testingAs": "Test en tant que", "sampleContact": "Contact de test (exemple)", "restart": "Recommencer", "businessAccount": "Compte professionnel", "typeReply": "Écrire une réponse", "previewNote": "L'aperçu exécute le flux enregistré avec un contact de test. Rien n'est envoyé aux clients, et les recherches utilisent des identifiants de test.", "stepEyebrow": "Étape · {type}", "text": "Message", "variable": "Variable", "validate": "Valider comme", "op": "Opérateur", "value": "Valeur", "addRule": "Ajouter une règle", "buttons": "Boutons", "buttonTitle": "Bouton {n}", "addButton": "Ajouter un bouton", "target": "Cible", "field": "Champ", "maxTurnsLabel": "Tours max", "advanced": "Avancé : JSON du nœud", "nodeJson": "JSON du nœud", "idLocked": "L'identifiant de l'étape ne peut pas changer", "deleteStep": "Supprimer cette étape", "notFound": "Chatbot introuvable", "subtitle": "Chatbot · {n, plural, one {# étape} other {# étapes}}", "all": "Tous les chatbots", "saveToPreview": "Enregistrez le flux pour actualiser l'aperçu.", "pickStep": "Sélectionnez une étape du flux pour la modifier.", "tab": {"preview": "Aperçu", "step": "Étape", "log": "Journal de test"}}
 }

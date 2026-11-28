@@ -49,7 +49,7 @@ type Ctx = {
   t: ReturnType<typeof useTranslations>;
 };
 
-function Connector({ h, children }: { h: number; children?: ReactNode }) {
+export function Connector({ h, children }: { h: number; children?: ReactNode }) {
   return (
     <div className="relative flex items-center justify-center" style={{ height: h }}>
       <span aria-hidden className="absolute top-0 bottom-0 w-[1.5px] bg-text-disabled" style={{ left: 'calc(50% - 0.75px)' }} />
@@ -136,7 +136,7 @@ function RunMark({ rs, isTrigger }: { rs?: StepRunState; isTrigger: boolean }) {
   );
 }
 
-function BranchLabel({ children }: { children: ReactNode }) {
+export function BranchLabel({ children }: { children: ReactNode }) {
   return <span className="relative z-[1] self-center rounded-full bg-surface px-2 py-0.5 text-[11.5px] font-semibold whitespace-nowrap text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)]">{children}</span>;
 }
 
