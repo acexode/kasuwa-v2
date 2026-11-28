@@ -28,5 +28,8 @@
   "tvTitle": "Team scoreboard",
   "leaderboard": "Leaderboard",
   "recentBadges": "Recent badges",
-  "earned": "{name} earned {badge}"
+  "earned": "{name} earned {badge}",
+  "tvRank": "Rank",
+  "tvAgent": "Agent",
+  "tvFooter": "Updates every 30 seconds"
 }

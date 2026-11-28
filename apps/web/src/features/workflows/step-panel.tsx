@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
-import { Button, Field, Input, NumberInput, Select, Switch, Textarea } from '@kasuwa/ui';
+import { DropdownMenu, Field, Input, CloseIcon, MoreIcon, NumberInput, Select, Switch, Textarea } from '@kasuwa/ui';
 import type { WorkflowStep } from './api';
 import { specFor, STEP_CATALOG, TRIGGER_CATALOG, type FieldSpec } from './catalog';
 import { typeLabel } from './labels';
@@ -11,7 +11,7 @@ import { TRIGGER_NODE_ID, variableOptions, type Def } from './graph';
 
 const humanize = (s: string) => s.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
 
-type Props = { def: Def; selectedId: string; onChange: (def: Def) => void; onDelete?: (id: string) => void; onDuplicate?: (id: string) => void; onTest?: () => void; readOnly?: boolean };
+type Props = { def: Def; selectedId: string; onChange: (def: Def) => void; onDelete?: (id: string) => void; onDuplicate?: (id: string) => void; onClose?: () => void; readOnly?: boolean };
 
 function VariablePicker({ options, onPick }: { options: { label: string; token: string }[]; onPick: (token: string) => void }) {
   const t = useTranslations('workflows');
@@ -84,7 +84,7 @@ function SettingField({ spec, value, onChange, options, disabled }: { spec: Fiel
 }
 
 /** Side panel: configures the trigger or the selected step. */
-export function StepPanel({ def, selectedId, onChange, onDelete, onDuplicate, onTest, readOnly }: Props) {
+export function StepPanel({ def, selectedId, onChange, onDelete, onDuplicate, onClose, readOnly }: Props) {
   const t = useTranslations('workflows');
   const isTrigger = selectedId === TRIGGER_NODE_ID;
   const step = isTrigger ? undefined : def.steps.find((s) => s.id === selectedId);
@@ -104,8 +104,23 @@ export function StepPanel({ def, selectedId, onChange, onDelete, onDuplicate, on
   const catalog = isTrigger ? TRIGGER_CATALOG : STEP_CATALOG;
 
   return (
-    <div className="flex flex-col gap-3 p-4" data-testid="step-panel">
-      <h2 className="text-md font-semibold">{isTrigger ? t('panel.trigger') : t('panel.step')}</h2>
+    <div className="flex flex-col gap-3.5 px-5 py-[18px]" data-testid="step-panel">
+      <div className="flex items-center gap-2">
+        <span className="flex-1 text-[11px] font-semibold tracking-[0.08em] text-slate uppercase">{isTrigger ? t('flow.panelTrigger', { type: typeLabel(t, type) }) : t('flow.panelStep', { type: typeLabel(t, type) })}</span>
+        {!isTrigger && (
+          <DropdownMenu
+            align="end"
+            items={[
+              { label: t('panel.duplicate'), disabled: readOnly, onSelect: () => onDuplicate?.(selectedId) },
+              { type: 'separator' },
+              { label: t('panel.delete'), danger: true, disabled: readOnly, onSelect: () => onDelete?.(selectedId) },
+            ]}
+            trigger={<button type="button" aria-label={t('flow.stepActions')} className="flex size-[30px] items-center justify-center rounded-[8px] text-slate-strong hover:bg-surface-sunken"><MoreIcon size={16} /></button>}
+          />
+        )}
+        {onClose && <button type="button" aria-label={t('flow.close')} onClick={onClose} className="flex size-[30px] items-center justify-center rounded-[8px] text-slate-strong hover:bg-surface-sunken"><CloseIcon size={16} /></button>}
+      </div>
+      <h2 className="text-[17px] font-semibold">{isTrigger ? typeLabel(t, type) : step!.name || typeLabel(t, type)}</h2>
       <Field label={t('panel.type')}>
         {(id) => (
           <Select
@@ -122,16 +137,12 @@ export function StepPanel({ def, selectedId, onChange, onDelete, onDuplicate, on
         <Field label={t('panel.rawSettings')}>{(id) => <Textarea id={id} className="font-mono" rows={6} defaultValue={JSON.stringify(settings, null, 2)} onBlur={(e) => { try { const v = JSON.parse(e.target.value); if (isTrigger) onChange({ ...def, trigger: { ...def.trigger, settings: v } }); else patchStep({ settings: v }); } catch { /* keep the previous value */ } }} />}</Field>
       )}
       {!isTrigger && (
-        <>
+        <div className="flex flex-col gap-3 border-t border-divider pt-3">
+          <span className="text-[11px] font-semibold tracking-[0.08em] text-slate uppercase">{t('flow.ifFails')}</span>
           <Field label={t('panel.retries')} hint={t('panel.retriesHint')}>{(id) => <NumberInput id={id} min={0} max={3} disabled={readOnly} value={step!.retries} onValueChange={(n) => patchStep({ retries: Math.max(0, Math.min(3, n ?? 0)) })} />}</Field>
           <Switch label={t('panel.continueOnFailure')} checked={step!.continueOnFailure} disabled={readOnly} onCheckedChange={(v) => patchStep({ continueOnFailure: v === true })} />
-          <div className="flex gap-2">
-            <Button variant="secondary" size="sm" disabled={readOnly} onClick={() => onDuplicate?.(selectedId)}>{t('panel.duplicate')}</Button>
-            <Button variant="danger" size="sm" disabled={readOnly} onClick={() => onDelete?.(selectedId)}>{t('panel.delete')}</Button>
-          </div>
-        </>
+        </div>
       )}
-      {onTest && <Button variant="secondary" onClick={onTest}>{t('panel.testRun')}</Button>}
     </div>
   );
 }

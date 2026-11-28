@@ -1,6 +1,67 @@
 {
-  "title": "Passage d'étape contrôlé (Blueprint)", "intro": "Contrôlez quels changements d'étape sont autorisés et ce qui doit être renseigné avant chacun.", "object": "Objet", "field": "Champ d'étape",
-  "bar": { "label": "Passer à l'étape suivante", "moved": "Passé à {stage}", "failed": "Impossible de changer l'étape", "needsInfo": "(informations supplémentaires requises)" },
-  "dialog": { "title": "Passer à {stage}", "description": "Remplissez d'abord ces conditions.", "move": "Passer", "attachments": "Joignez d'abord {needed} fichier(s) à la fiche ({have} joint(s)).", "approval": "Cette étape nécessite une demande approuvée. Soumettez d'abord la fiche pour approbation.", "condition": "La fiche ne remplit pas les conditions de cette étape." },
-  "editor": { "anyStage": "Toute étape", "remove": "Retirer", "add": "Ajouter une transition", "save": "Enregistrer", "saved": "Blueprint enregistré", "requirements": "Conditions requises", "from": "De", "to": "Vers", "requiredFields": "Champs obligatoires", "requiredFieldsHint": "Noms de champs séparés par des virgules", "requiredAttachments": "Pièces jointes requises", "checklist": "Liste de contrôle", "checklistHint": "Séparez les éléments par des points-virgules", "approval": "Processus d'approbation", "noApproval": "Aucun", "maxDuration": "Durée maximale dans l'étape (heures)", "hasCondition": "A une condition sur la fiche", "pick": "Sélectionnez une transition pour modifier ses conditions." }
+  "title": "Passage d'étape contrôlé (Blueprint)",
+  "intro": "Contrôlez quels changements d'étape sont autorisés et ce qui doit être renseigné avant chacun.",
+  "object": "Objet",
+  "field": "Champ d'étape",
+  "bar": {
+    "label": "Passer à l'étape suivante",
+    "moved": "Passé à {stage}",
+    "failed": "Impossible de changer l'étape",
+    "needsInfo": "(informations supplémentaires requises)"
+  },
+  "dialog": {
+    "title": "Passer à {stage}",
+    "description": "Remplissez d'abord ces conditions.",
+    "move": "Passer",
+    "attachments": "Joignez d'abord {needed} fichier(s) à la fiche ({have} joint(s)).",
+    "approval": "Cette étape nécessite une demande approuvée. Soumettez d'abord la fiche pour approbation.",
+    "condition": "La fiche ne remplit pas les conditions de cette étape."
+  },
+  "editor": {
+    "anyStage": "Toute étape",
+    "remove": "Retirer",
+    "add": "Ajouter une transition",
+    "save": "Enregistrer",
+    "saved": "Blueprint enregistré",
+    "requirements": "Conditions requises",
+    "from": "De",
+    "to": "Vers",
+    "requiredFields": "Champs obligatoires",
+    "requiredFieldsHint": "Noms de champs séparés par des virgules",
+    "requiredAttachments": "Pièces jointes requises",
+    "checklist": "Liste de contrôle",
+    "checklistHint": "Séparez les éléments par des points-virgules",
+    "approval": "Processus d'approbation",
+    "noApproval": "Aucun",
+    "maxDuration": "Durée maximale dans l'étape (heures)",
+    "hasCondition": "A une condition sur la fiche",
+    "pick": "Sélectionnez une transition pour modifier ses conditions.",
+    "transition": "Transition",
+    "fieldHint": "Champ",
+    "addField": "Ajouter un champ (nom d'API)",
+    "addCheck": "Ajouter un élément de liste",
+    "checklistHintRow": "Coché sur la fiche",
+    "approver": "Approbateur",
+    "removeTransition": "Supprimer cette transition"
+  },
+  "pageTitle": "{name} · blueprint",
+  "summary": "{stages} étapes · {moves} transitions",
+  "diagram": {
+    "fields": "{n, plural, one {# champ} other {# champs}}",
+    "checks": "{n, plural, one {# contrôle} other {# contrôles}}",
+    "files": "{n, plural, one {# fichier} other {# fichiers}}",
+    "approval": "approbation",
+    "noRules": "Aucune règle",
+    "caption": "Les flèches sont les seuls déplacements autorisés. Un glissement ailleurs revient en place.",
+    "legend": "Autorisé depuis plusieurs étapes",
+    "anyTo": "Toute étape ouverte → {stage} · {rules}"
+  },
+  "preview": {
+    "title": "Ce que voient les commerciaux",
+    "stageLine": "Ligne d'étapes",
+    "lockNote": "Le cadenas sur {stage} ouvre un court formulaire pour les {n} champs, jamais une fenêtre modale.",
+    "dropping": "Déposer une carte sur {stage}",
+    "needs": "{stage} exige {fields} champs et {checks} contrôles :",
+    "noRules": "{stage} n'a aucune exigence supplémentaire."
+  }
 }

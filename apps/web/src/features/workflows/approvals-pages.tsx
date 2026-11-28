@@ -2,56 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Button, Dialog, EmptyState, Field, Input, NumberInput, Select, Skeleton, Textarea } from '@kasuwa/ui';
+import { Button, EmptyState, Field, Input, NumberInput, Select, Textarea } from '@kasuwa/ui';
 import { notify } from '@/shell/notify';
-import { useWfMutation, useWfQuery, wfApi, type ApprovalItem, type ApprovalProcess, type ApprovalStepDef } from './api';
+import { useWfMutation, useWfQuery, wfApi, type ApprovalProcess, type ApprovalStepDef } from './api';
 
-/* ---------- my approvals inbox ---------- */
-
-export function ApprovalsInboxPage() {
-  const t = useTranslations('approvals');
-  const inbox = useWfQuery(['inbox'], wfApi.inbox);
-  const [active, setActive] = useState<{ item: ApprovalItem; decision: 'approve' | 'reject' } | null>(null);
-  const [comment, setComment] = useState('');
-  const decide = useWfMutation((a: { id: string; decision: 'approve' | 'reject'; comment: string }) => wfApi.decide(a.id, a.decision, a.comment), [['inbox']]);
-
-  return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-6">
-      <h1 className="text-lg font-semibold">{t('inbox.title')}</h1>
-      {inbox.isLoading && <Skeleton className="h-24 w-full" />}
-      {inbox.isError && <Banner tone="danger">{t('errors.load')}</Banner>}
-      {inbox.data?.length === 0 && <EmptyState title={t('inbox.empty')} />}
-      <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
-        {inbox.data?.map((i) => (
-          <li key={i.id} className="flex items-center gap-3 px-4 py-3">
-            <div className="flex-1">
-              <div className="font-medium">{i.recordLabel ?? i.recordId}</div>
-              <div className="text-sm text-fg-muted">{i.processName}{i.submitterName ? ` · ${t('inbox.from', { name: i.submitterName })}` : ''}</div>
-            </div>
-            <Button size="sm" variant="secondary" onClick={() => { setComment(''); setActive({ item: i, decision: 'reject' }); }}>{t('reject')}</Button>
-            <Button size="sm" onClick={() => { setComment(''); setActive({ item: i, decision: 'approve' }); }}>{t('approve')}</Button>
-          </li>
-        ))}
-      </ul>
-      <Dialog
-        open={!!active}
-        onOpenChange={(o) => !o && setActive(null)}
-        title={active ? t(active.decision === 'approve' ? 'approveTitle' : 'rejectTitle') : ''}
-        footer={
-          <Button
-            variant={active?.decision === 'reject' ? 'danger' : 'primary'}
-            disabled={decide.isPending || (active?.decision === 'reject' && !comment.trim())}
-            onClick={() => active && decide.mutate({ id: active.item.id, decision: active.decision, comment }, { onSuccess: () => { setActive(null); notify.success(t('done')); } })}
-          >
-            {active ? t(active.decision) : ''}
-          </Button>
-        }
-      >
-        <Field label={t('comment')} hint={active?.decision === 'reject' ? t('commentRequired') : undefined}>{(id) => <Textarea id={id} value={comment} onChange={(e) => setComment(e.target.value)} />}</Field>
-      </Dialog>
-    </div>
-  );
-}
+export { ApprovalsInboxPage } from './approvals-inbox';
 
 /* ---------- process builder ---------- */
 

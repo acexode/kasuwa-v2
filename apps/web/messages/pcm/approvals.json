@@ -1,11 +1,61 @@
 {
-  "approve": "Approve am", "reject": "Reject am", "approveTitle": "Approve the request", "rejectTitle": "Reject the request", "comment": "Comment", "commentRequired": "You must give reason before you fit reject.", "done": "Dem don record your decision",
-  "errors": { "load": "We no fit load the approvals" },
-  "inbox": { "title": "My approvals", "empty": "Nothing dey wait for you", "from": "from {name}" },
+  "approve": "Approve am",
+  "reject": "Reject am",
+  "approveTitle": "Approve the request",
+  "rejectTitle": "Reject the request",
+  "comment": "Comment",
+  "commentRequired": "You must give reason before you fit reject.",
+  "done": "Dem don record your decision",
+  "errors": {
+    "load": "We no fit load the approvals"
+  },
+  "inbox": {
+    "title": "Approvals",
+    "empty": "Nothing dey wait for you",
+    "from": "from {name}",
+    "eyebrow": "MY WORK",
+    "myWork": "My work",
+    "tasks": "Tasks",
+    "someone": "Somebody",
+    "asks": "want make you approve",
+    "commentPlaceholder": "Add comment",
+    "commentGoes": "Your comment go reach {name} and e go stay for the record.",
+    "how": "How this approval dey work",
+    "editProcess": "Edit process",
+    "youAreHere": "you dey here",
+    "escalates": "go escalate after {h}h",
+    "next": "next request"
+  },
   "builder": {
-    "title": "Approval processes", "new": "New process", "empty": "No approval process dey yet", "name": "Name", "object": "Object", "entryCriteria": "Entry criteria (filter JSON)", "entryHint": "Leave am empty make any record fit enter.",
-    "invalidJson": "JSON no correct", "step": "Step {n}", "approverType": "Approver", "approverId": "User, role or queue id", "addApprover": "Add approver", "mode": "Approvals wey dem need", "any": "Any one", "all": "Everybody",
-    "order": "Order", "parallel": "Together", "serial": "One by one", "escalateAfter": "Escalate after (hours)", "removeStep": "Remove step", "addStep": "Add step", "save": "Save process", "saved": "Process don save", "stepCount": "{n, plural, one {# step} other {# steps}}",
-    "types": { "user": "User", "role": "Role", "manager": "Oga of the person wey send am", "queue": "Queue" }
+    "title": "Approval processes",
+    "new": "New process",
+    "empty": "No approval process dey yet",
+    "name": "Name",
+    "object": "Object",
+    "entryCriteria": "Entry criteria (filter JSON)",
+    "entryHint": "Leave am empty make any record fit enter.",
+    "invalidJson": "JSON no correct",
+    "step": "Step {n}",
+    "approverType": "Approver",
+    "approverId": "User, role or queue id",
+    "addApprover": "Add approver",
+    "mode": "Approvals wey dem need",
+    "any": "Any one",
+    "all": "Everybody",
+    "order": "Order",
+    "parallel": "Together",
+    "serial": "One by one",
+    "escalateAfter": "Escalate after (hours)",
+    "removeStep": "Remove step",
+    "addStep": "Add step",
+    "save": "Save process",
+    "saved": "Process don save",
+    "stepCount": "{n, plural, one {# step} other {# steps}}",
+    "types": {
+      "user": "User",
+      "role": "Role",
+      "manager": "Oga of the person wey send am",
+      "queue": "Queue"
+    }
   }
 }

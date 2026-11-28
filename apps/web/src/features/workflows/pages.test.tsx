@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,6 +8,7 @@ import { ApprovalsInboxPage } from './approvals-pages';
 import { RunsPage } from './runs-page';
 import { renderWithApp, useAbsoluteFetch } from './test-utils';
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), useParams: () => ({ tenant: 't' }) }));
 vi.mock('@/shell/notify', () => ({ notify: { success: vi.fn(), error: vi.fn() } }));
 const list = (data: unknown[]) => HttpResponse.json({ data, pageInfo: { hasNextPage: false }, totalCount: data.length });
 
@@ -23,12 +24,10 @@ describe('pages against the route contract', () => {
     );
     renderWithApp(<ApprovalsInboxPage />);
     expect(await screen.findByText('Big deal')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Reject' }));
-    const dialog = await screen.findByRole('dialog');
-    const confirm = within(dialog).getByRole('button', { name: 'Reject' });
-    expect(confirm).toBeDisabled();
+    const reject = screen.getByRole('button', { name: /Reject/ });
+    expect(reject).toBeDisabled();
     await userEvent.type(screen.getByLabelText('Comment'), 'Too much');
-    await userEvent.click(confirm);
+    await userEvent.click(reject);
     await waitFor(() => expect(body).toEqual({ comment: 'Too much' }));
   });
 

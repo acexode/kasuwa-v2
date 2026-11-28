@@ -27,5 +27,12 @@
   "source": "Source: {source}",
   "live": "live",
   "polling": "refreshing every few seconds",
-  "partial": "some live figures unavailable"
+  "partial": "some live figures unavailable",
+  "answeredToday": "{n} of {total} calls answered today",
+  "waitingNote": "in the queue now",
+  "longest": "Longest wait",
+  "slow": "slow to answer",
+  "availableAgents": "Agents available",
+  "loggedIn": "of {n} logged in",
+  "agentsCount": "{n, plural, one {# agent} other {# agents}}"
 }

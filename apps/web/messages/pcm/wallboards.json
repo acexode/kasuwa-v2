@@ -27,5 +27,12 @@
   "source": "Source: {source}",
   "live": "live",
   "polling": "e dey refresh every few seconds",
-  "partial": "some live figures no dey available"
+  "partial": "some live figures no dey available",
+  "answeredToday": "{n} for {total} calls dem don answer today",
+  "waitingNote": "dey queue now",
+  "longest": "Longest wait",
+  "slow": "dem dey slow to answer",
+  "availableAgents": "Agents wey dey available",
+  "loggedIn": "for {n} wey don login",
+  "agentsCount": "{n, plural, one {# agent} other {# agents}}"
 }

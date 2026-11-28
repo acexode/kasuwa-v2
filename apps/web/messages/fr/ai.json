@@ -99,5 +99,7 @@
   "lookingValueView": "{object} · {name} ({count})",
   "unsaved": "Rien n’est encore enregistré",
   "cancelAction": "Annuler",
-  "createTask": "Créer la tâche"
+  "createTask": "Créer la tâche",
+  "createTasksTitle": "{count, plural, one {Créer # tâche} other {Créer # tâches}}",
+  "createTasksButton": "{count, plural, one {Créer # tâche} other {Créer # tâches}}"
 }

@@ -1,21 +1,135 @@
 {
-  "nav": { "workflows": "Workflows", "approvals": "Approvals" },
-  "status": { "DRAFT": "Draft", "ACTIVE": "E dey active", "DEACTIVATED": "Dem don off am", "ARCHIVED": "Dem don archive am" },
-  "runStatus": { "ENQUEUED": "E dey line", "RUNNING": "E dey run", "WAITING": "E dey wait", "COMPLETED": "E don finish", "FAILED": "E fail", "STOPPED": "Dem stop am" },
-  "list": { "title": "Workflows", "new": "New workflow", "create": "Create am", "empty": "No workflow dey yet", "emptyHint": "Make follow-ups, assignments and approvals dey run by themselves.", "duplicate": "Copy am" },
-  "editor": { "version": "Version", "addStep": "Add step", "runs": "Runs", "save": "Save draft", "saved": "Draft don save", "publish": "Publish", "published": "Workflow don publish", "publishFailed": "We no fit publish am: check the steps", "newDraft": "Make new draft from this version", "readOnly": "You no fit change this version. Make draft first.", "testStarted": "Test run {id} don start" },
-  "panel": { "trigger": "Trigger", "step": "Step", "type": "Type", "name": "Name", "selectHint": "Pick the trigger or one step make you set am.", "rawSettings": "Settings (JSON)", "retries": "Retries", "retriesHint": "0 to 3, with wait small small", "continueOnFailure": "Continue even if this step fail", "duplicate": "Copy am", "delete": "Delete am", "testRun": "Test run" },
-  "variables": { "insert": "Put variable" },
-  "errors": { "load": "We no fit load am", "invalidJson": "JSON no correct" },
-  "runs": { "all": "All", "empty": "No run dey yet", "pick": "Pick one run make you see the steps", "stop": "Stop am", "retry": "Try again", "attempts": "{n, plural, one {# attempt} other {# attempts}}" },
-  "types": {
-    "record_created": "Dem create record", "record_updated": "Dem update record", "record_deleted": "Dem delete record", "record_upserted": "Dem create or update record",
-    "manual": "By hand", "cron": "Schedule", "webhook": "Webhook wey dey come in", "date_relative": "Based on date", "form_submitted": "Dem submit form",
-    "create_record": "Create record", "update_record": "Update record", "delete_record": "Delete record", "upsert_record": "Create or update record", "find_records": "Find records", "pick_record": "Pick record",
-    "send_email": "Send email", "create_task": "Create task", "notify_member": "Tell member",
-    "http_request": "HTTP request", "code": "Code", "call_logic_function": "Call logic function",
-    "filter": "Filter", "if_else": "If / else", "iterator": "Loop", "delay": "Wait small", "wait_for_event": "Wait for event", "form": "Form (person go fill am)", "approval": "Approval",
-    "ai_agent": "AI agent", "ai_classify": "AI sort"
+  "nav": {
+    "workflows": "Workflows",
+    "approvals": "Approvals"
   },
-  "recordRuns": { "title": "Workflow runs", "empty": "No automation don run for this record", "emptyHint": "Runs wey change for this record start go show here." }
+  "status": {
+    "DRAFT": "Draft",
+    "ACTIVE": "E dey active",
+    "DEACTIVATED": "Dem don off am",
+    "ARCHIVED": "Dem don archive am"
+  },
+  "runStatus": {
+    "ENQUEUED": "E dey line",
+    "RUNNING": "E dey run",
+    "WAITING": "E dey wait",
+    "COMPLETED": "E don finish",
+    "FAILED": "E fail",
+    "STOPPED": "Dem stop am"
+  },
+  "list": {
+    "title": "Workflows",
+    "new": "New workflow",
+    "create": "Create am",
+    "empty": "No workflow dey yet",
+    "emptyHint": "Make follow-ups, assignments and approvals dey run by themselves.",
+    "duplicate": "Copy am"
+  },
+  "editor": {
+    "version": "Version",
+    "addStep": "Add step",
+    "runs": "Runs",
+    "save": "Save draft",
+    "saved": "Draft don save",
+    "publish": "Publish",
+    "published": "Workflow don publish",
+    "publishFailed": "We no fit publish am: check the steps",
+    "newDraft": "Make new draft from this version",
+    "readOnly": "You no fit change this version. Make draft first.",
+    "testStarted": "Test run {id} don start"
+  },
+  "panel": {
+    "trigger": "Trigger",
+    "step": "Step",
+    "type": "Type",
+    "name": "Name",
+    "selectHint": "Pick the trigger or one step make you set am.",
+    "rawSettings": "Settings (JSON)",
+    "retries": "Retries",
+    "retriesHint": "0 to 3, with wait small small",
+    "continueOnFailure": "Continue even if this step fail",
+    "duplicate": "Copy am",
+    "delete": "Delete am",
+    "testRun": "Test run"
+  },
+  "variables": {
+    "insert": "Put variable"
+  },
+  "errors": {
+    "load": "We no fit load am",
+    "invalidJson": "JSON no correct"
+  },
+  "runs": {
+    "all": "All",
+    "empty": "No run dey yet",
+    "pick": "Pick one run make you see the steps",
+    "stop": "Stop am",
+    "retry": "Try again",
+    "attempts": "{n, plural, one {# attempt} other {# attempts}}"
+  },
+  "types": {
+    "record_created": "Dem create record",
+    "record_updated": "Dem update record",
+    "record_deleted": "Dem delete record",
+    "record_upserted": "Dem create or update record",
+    "manual": "By hand",
+    "cron": "Schedule",
+    "webhook": "Webhook wey dey come in",
+    "date_relative": "Based on date",
+    "form_submitted": "Dem submit form",
+    "create_record": "Create record",
+    "update_record": "Update record",
+    "delete_record": "Delete record",
+    "upsert_record": "Create or update record",
+    "find_records": "Find records",
+    "pick_record": "Pick record",
+    "send_email": "Send email",
+    "create_task": "Create task",
+    "notify_member": "Tell member",
+    "http_request": "HTTP request",
+    "code": "Code",
+    "call_logic_function": "Call logic function",
+    "filter": "Filter",
+    "if_else": "If / else",
+    "iterator": "Loop",
+    "delay": "Wait small",
+    "wait_for_event": "Wait for event",
+    "form": "Form (person go fill am)",
+    "approval": "Approval",
+    "ai_agent": "AI agent",
+    "ai_classify": "AI sort"
+  },
+  "recordRuns": {
+    "title": "Workflow runs",
+    "empty": "No automation don run for this record",
+    "emptyHint": "Runs wey change for this record start go show here."
+  },
+  "flow": {
+    "triggerEyebrow": "Trigger · {type}",
+    "if": "If",
+    "ifUnset": "If (put condition)",
+    "yes": "Yes",
+    "no": "No",
+    "each": "For each",
+    "end": "End",
+    "panelTrigger": "Trigger · {type}",
+    "panelStep": "Step · {type}",
+    "stepActions": "Step actions",
+    "close": "Close",
+    "ifFails": "If this step fail",
+    "activeVersion": "v{v} dey active",
+    "subtitle": "Workflow · {object}",
+    "testRun": "Test run",
+    "publish": "Publish v{v}",
+    "versionPair": "v{v} {s} · v{a} dey active"
+  },
+  "insert": {
+    "label": "Add one step",
+    "records": "Records",
+    "messaging": "Messaging",
+    "integration": "Integrations",
+    "flow": "Flow",
+    "ai": "AI"
+  },
+  "run": {"stepEyebrow": "Step {n} · {type}", "output": "Output", "viewRaw": "See raw", "attemptsLabel": "Attempts", "retried": "Try again {n} time.", "title": "Run #{id}", "started": "Start {at}", "triggeredBy": "Na {type} start am", "runsTitle": "Runs", "activeChip": "Active · v{v}", "subtitle": "Workflow · {n} runs · {failed} fail", "editWorkflow": "Edit workflow", "listTitle": "Runs", "listCount": "{n} · {failed} fail"}
 }

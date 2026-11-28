@@ -99,5 +99,7 @@
   "lookingValueView": "{object} · {name} ({count})",
   "unsaved": "Nothing is saved yet",
   "cancelAction": "Cancel",
-  "createTask": "Create task"
+  "createTask": "Create task",
+  "createTasksTitle": "{count, plural, one {Create # task} other {Create # tasks}}",
+  "createTasksButton": "{count, plural, one {Create # task} other {Create # tasks}}"
 }
