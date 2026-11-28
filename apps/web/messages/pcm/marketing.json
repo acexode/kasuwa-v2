@@ -280,6 +280,24 @@
       "consentChecked": "Consent don check",
       "consentCheckedBody": "Dem go leave out person wey no give consent, and quiet hours go dey respected.",
       "scheduleFor": "Schedule for {when}"
+    },
+    "results": {
+      "toggle": "Results",
+      "funnel": "Funnel",
+      "scaled": "bars dey follow number of recipients",
+      "ofRecipients": "{pct}% of recipients",
+      "stage": {
+        "recipients": "Recipients",
+        "sent": "Sent",
+        "skipped": "Skipped",
+        "failed": "Failed",
+        "optedOut": "Opted out"
+      },
+      "notDelivered": "Wey no reach · {count}",
+      "skippedLine": "Skipped before we send (consent, quiet hours, cancelled)",
+      "failedLine": "Fail for provider side",
+      "optOuts": "Opt-outs · {count}",
+      "optOutBody": "We don honour am sharp sharp. We don remove those contacts from messages wey dey line and dem no go get marketing for any channel until dem opt back in."
     }
   },
   "ab": {

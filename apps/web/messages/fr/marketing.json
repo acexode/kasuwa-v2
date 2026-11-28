@@ -280,6 +280,24 @@
       "consentChecked": "Consentement vérifié",
       "consentCheckedBody": "Les destinataires sans consentement sont exclus et les heures calmes sont respectées.",
       "scheduleFor": "Planifier pour {when}"
+    },
+    "results": {
+      "toggle": "Résultats",
+      "funnel": "Entonnoir",
+      "scaled": "barres à l'échelle des destinataires",
+      "ofRecipients": "{pct} % des destinataires",
+      "stage": {
+        "recipients": "Destinataires",
+        "sent": "Envoyés",
+        "skipped": "Ignorés",
+        "failed": "Échoués",
+        "optedOut": "Désabonnés"
+      },
+      "notDelivered": "Non distribués · {count}",
+      "skippedLine": "Ignorés avant l'envoi (consentement, heures calmes, annulés)",
+      "failedLine": "Échec chez le fournisseur",
+      "optOuts": "Désabonnements · {count}",
+      "optOutBody": "Pris en compte immédiatement. Ces contacts ont été retirés des messages en attente et ne recevront plus de marketing sur aucun canal tant qu'ils ne se réabonnent pas."
     }
   },
   "ab": {

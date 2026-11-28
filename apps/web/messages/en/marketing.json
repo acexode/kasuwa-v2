@@ -280,6 +280,24 @@
       "consentChecked": "Consent checked",
       "consentCheckedBody": "Recipients without consent are left out, and quiet hours are respected.",
       "scheduleFor": "Schedule for {when}"
+    },
+    "results": {
+      "toggle": "Results",
+      "funnel": "Funnel",
+      "scaled": "bars scaled to recipients",
+      "ofRecipients": "{pct}% of recipients",
+      "stage": {
+        "recipients": "Recipients",
+        "sent": "Sent",
+        "skipped": "Skipped",
+        "failed": "Failed",
+        "optedOut": "Opted out"
+      },
+      "notDelivered": "Not delivered · {count}",
+      "skippedLine": "Skipped before sending (consent, quiet hours, cancelled)",
+      "failedLine": "Failed at the provider",
+      "optOuts": "Opt-outs · {count}",
+      "optOutBody": "Honoured immediately. Those contacts were removed from queued messages and will not get marketing on any channel until they opt back in."
     }
   },
   "ab": {
