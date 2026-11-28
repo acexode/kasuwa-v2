@@ -23,12 +23,10 @@ describe('pages against the route contract', () => {
     );
     renderWithApp(<ApprovalsInboxPage />);
     expect(await screen.findByText('Big deal')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Reject' }));
-    const dialog = await screen.findByRole('dialog');
-    const confirm = within(dialog).getByRole('button', { name: 'Reject' });
-    expect(confirm).toBeDisabled();
+    const reject = screen.getByRole('button', { name: /Reject/ });
+    expect(reject).toBeDisabled();
     await userEvent.type(screen.getByLabelText('Comment'), 'Too much');
-    await userEvent.click(confirm);
+    await userEvent.click(reject);
     await waitFor(() => expect(body).toEqual({ comment: 'Too much' }));
   });
 

@@ -1,11 +1,61 @@
 {
-  "approve": "Approve", "reject": "Reject", "approveTitle": "Approve request", "rejectTitle": "Reject request", "comment": "Comment", "commentRequired": "A reason is required to reject.", "done": "Decision recorded",
-  "errors": { "load": "Could not load approvals" },
-  "inbox": { "title": "My approvals", "empty": "Nothing waiting for you", "from": "from {name}" },
+  "approve": "Approve",
+  "reject": "Reject",
+  "approveTitle": "Approve request",
+  "rejectTitle": "Reject request",
+  "comment": "Comment",
+  "commentRequired": "A reason is required to reject.",
+  "done": "Decision recorded",
+  "errors": {
+    "load": "Could not load approvals"
+  },
+  "inbox": {
+    "title": "Approvals",
+    "empty": "Nothing waiting for you",
+    "from": "from {name}",
+    "eyebrow": "MY WORK",
+    "myWork": "My work",
+    "tasks": "Tasks",
+    "someone": "Someone",
+    "asks": "asks you to approve",
+    "commentPlaceholder": "Add a comment",
+    "commentGoes": "Your comment goes to {name} and stays on the record.",
+    "how": "How this approval works",
+    "editProcess": "Edit process",
+    "youAreHere": "you are here",
+    "escalates": "escalates after {h}h",
+    "next": "next request"
+  },
   "builder": {
-    "title": "Approval processes", "new": "New process", "empty": "No approval processes yet", "name": "Name", "object": "Object", "entryCriteria": "Entry criteria (filter JSON)", "entryHint": "Leave empty to allow any record.",
-    "invalidJson": "Invalid JSON", "step": "Step {n}", "approverType": "Approver", "approverId": "User, role or queue id", "addApprover": "Add approver", "mode": "Approvals needed", "any": "Any one", "all": "Everyone",
-    "order": "Order", "parallel": "Parallel", "serial": "One by one", "escalateAfter": "Escalate after (hours)", "removeStep": "Remove step", "addStep": "Add step", "save": "Save process", "saved": "Process saved", "stepCount": "{n, plural, one {# step} other {# steps}}",
-    "types": { "user": "User", "role": "Role", "manager": "Manager of the submitter", "queue": "Queue" }
+    "title": "Approval processes",
+    "new": "New process",
+    "empty": "No approval processes yet",
+    "name": "Name",
+    "object": "Object",
+    "entryCriteria": "Entry criteria (filter JSON)",
+    "entryHint": "Leave empty to allow any record.",
+    "invalidJson": "Invalid JSON",
+    "step": "Step {n}",
+    "approverType": "Approver",
+    "approverId": "User, role or queue id",
+    "addApprover": "Add approver",
+    "mode": "Approvals needed",
+    "any": "Any one",
+    "all": "Everyone",
+    "order": "Order",
+    "parallel": "Parallel",
+    "serial": "One by one",
+    "escalateAfter": "Escalate after (hours)",
+    "removeStep": "Remove step",
+    "addStep": "Add step",
+    "save": "Save process",
+    "saved": "Process saved",
+    "stepCount": "{n, plural, one {# step} other {# steps}}",
+    "types": {
+      "user": "User",
+      "role": "Role",
+      "manager": "Manager of the submitter",
+      "queue": "Queue"
+    }
   }
 }
