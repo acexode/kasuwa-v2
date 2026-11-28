@@ -20,7 +20,6 @@ import { useActionCommands } from '@/features/actions/use-action-commands';
 import { useRecordActions } from '@/features/actions/use-record-actions';
 import { recordLabel } from '@/features/record-page/record-label';
 import { setRecordNavContext } from '@/features/record-page/record-nav';
-import { HUB_ITEMS, HUB_ORDER, type HubId } from '@/navigation/sitemap';
 import { useShortcut } from '@/shell/shortcuts';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { openSidePanel } from '@/shell/registry/side-panels';
@@ -74,7 +73,6 @@ function useNarrow() {
 /** The object index page: view switcher, filters, and the table / kanban / calendar / list body. */
 export function ObjectIndexPage({ object }: { object: string }) {
   const t = useTranslations('views');
-  const tShell = useTranslations('shell');
   const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams();
@@ -271,14 +269,12 @@ export function ObjectIndexPage({ object }: { object: string }) {
   );
   const loadError = meta.error ?? views.error ?? records.error;
   const cols = state ? visibleFields(state, fields) : [];
-  const hubKey = HUB_ORDER.find((h) => h.id !== 'records' && HUB_ITEMS[h.id as Exclude<HubId, 'records'>]?.includes(`object.${object}`))?.labelKey;
-  const hubLabel = hubKey ? tShell(hubKey.replace(/^shell\./, '')) : undefined;
   const objectIcon = meta.data?.icon ? getIcon(meta.data.icon) : undefined;
   const setTarget = fields.find((f) => f.apiName === setField);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <BreadcrumbSlot><Breadcrumb items={[...(hubLabel ? [{ label: hubLabel }] : []), { label: title }, ...(view && !trash ? [{ label: view.name }] : [])]} navLabel={t('breadcrumb')} /></BreadcrumbSlot>
+      <BreadcrumbSlot><Breadcrumb items={[{ label: title }, ...(view && !trash ? [{ label: view.name }] : [])]} navLabel={t('breadcrumb')} /></BreadcrumbSlot>
       <header className="flex flex-col px-6 pt-5 max-sm:px-4 max-sm:pt-4">
         <div className="flex flex-wrap items-center gap-4 pb-2">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
