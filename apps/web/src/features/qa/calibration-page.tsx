@@ -49,7 +49,7 @@ export function CalibrationView({ id }: { id: string }) {
             </p>
           )}
           <div className="overflow-hidden rounded-[12px] shadow-[inset_0_0_0_1px_var(--k-ring)]">
-            <div className="grid items-end gap-0 border-b border-ring px-3 py-3 text-center text-[12px] text-slate" style={{ gridTemplateColumns: `minmax(180px,1.6fr) repeat(${cols}, minmax(70px,1fr)) 110px` }}>
+            <div className="grid items-end gap-0 border-b border-ring px-3 py-3 text-center text-[12px] text-slate" style={{ gridTemplateColumns: `minmax(180px,1.6fr) repeat(${cols}, minmax(70px,1fr)) 150px` }}>
               <span className="text-left text-[11px] font-semibold tracking-[0.08em] uppercase">{t('question')}</span>
               {Array.from({ length: cols }, (_, i) => (
                 <span key={i} className="flex flex-col items-center gap-0.5"><span className="flex size-5 items-center justify-center rounded-full bg-seg-track text-[9px] font-bold text-slate-strong">{String.fromCharCode(65 + i)}</span><span className="text-[13px] font-medium text-ink">{t('evaluator', { n: i + 1 })}</span>{c.evaluations[i]?.status === 'SUBMITTED' ? null : <span>{t('waiting')}</span>}</span>
@@ -61,16 +61,16 @@ export function CalibrationView({ id }: { id: string }) {
                 const binary = q.values.every((v) => v === null || v === 0 || v === 1);
                 const top = modal(q.values);
                 return (
-                  <li key={q.id} data-flagged={q.flagged} className={`grid items-center gap-0 border-b border-divider px-3 py-2.5 text-center text-[14px] ${q.flagged ? 'bg-tag-amber/60 shadow-[inset_3px_0_0_var(--k-champagne)]' : ''}`} style={{ gridTemplateColumns: `minmax(180px,1.6fr) repeat(${cols}, minmax(70px,1fr)) 110px` }}>
+                  <li key={q.id} data-flagged={q.flagged} className={`grid items-center gap-0 border-b border-divider px-3 py-2.5 text-center text-[14px] ${q.flagged ? 'bg-tag-amber/60 shadow-[inset_3px_0_0_var(--k-champagne)]' : ''}`} style={{ gridTemplateColumns: `minmax(180px,1.6fr) repeat(${cols}, minmax(70px,1fr)) 150px` }}>
                     <span className="pr-3 text-left text-[13.5px] leading-[1.3]">{q.text}</span>
                     {q.values.map((v, i) => <span key={i} className={v !== top ? 'font-semibold underline decoration-2 underline-offset-4' : 'text-slate-strong'}>{showValue(v, binary, t)}</span>)}
-                    <span className={`text-right text-[13.5px] ${q.flagged ? 'font-semibold text-champagne-text' : 'text-slate'}`}>{q.flagged ? t('disagreeShort') : t('agreedShort')}</span>
+                    <span className={`text-right text-[13.5px] ${q.flagged ? 'font-semibold text-champagne-text' : 'text-slate'}`}>{q.flagged ? t('disagree') : t('agreedShort')}</span>
                   </li>
                 );
               })}
             </ul>
             {scores.length > 0 && (
-              <div className="grid items-center border-t border-ink px-3 py-3 text-center text-[15px] font-semibold" style={{ gridTemplateColumns: `minmax(180px,1.6fr) repeat(${cols}, minmax(70px,1fr)) 110px` }}>
+              <div className="grid items-center border-t border-ink px-3 py-3 text-center text-[15px] font-semibold" style={{ gridTemplateColumns: `minmax(180px,1.6fr) repeat(${cols}, minmax(70px,1fr)) 150px` }}>
                 <span className="text-left">{t('total')}</span>
                 {Array.from({ length: cols }, (_, i) => <span key={i} className="tabular-nums">{c.evaluations[i]?.score ?? '–'}</span>)}
                 <span className="text-right text-[13.5px] font-medium text-slate tabular-nums">{t('pts', { n: Math.max(...scores) - Math.min(...scores) })}</span>
