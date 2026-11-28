@@ -103,7 +103,7 @@ export function ExperiencePage() {
   const numberExample = formatNumber(NUMBER_SAMPLE, { ...sampleOpts, maximumFractionDigits: 2 });
   return (
     <SettingsPage title={t('title')} description={t('subtitle')} wide>
-      <div className="flex gap-8">
+      <div className="-mt-4 flex gap-8">
         <div className="min-w-0 max-w-[720px] flex-1">
           <SettingsBlock title={t('appearance.title')} description={t('appearance.hint')}>
             <span className={label}>{t('appearance.theme')}</span>

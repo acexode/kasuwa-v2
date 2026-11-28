@@ -13,9 +13,9 @@
   },
   "members": {
     "title": "Members",
-    "invite": "Invite person",
+    "invite": "Invite people",
     "invited": "Invite don go",
-    "sendInvite": "Send di invite",
+    "sendInvite": "{count, plural, =0 {Send invites} one {Send # invite} other {Send # invites}}",
     "email": "Email",
     "role": "Role",
     "actions": "Wetin you fit do",
@@ -34,7 +34,33 @@
     "impersonateStart": "Start",
     "impersonateHelp": "You go see and do exactly wetin dis member fit see and do, and dem go write every action for audit log with una two names. Di session go end by itself.",
     "impersonateReason": "Why you dey do am (at least 5 characters)",
-    "impersonateMinutes": "Minutes (1 to 60)"
+    "impersonateMinutes": "Minutes (1 to 60)",
+    "summary": "{people, plural, one {# person} other {# people}} dey this workspace, {invites, plural, one {# invite} other {# invites}} dey wait.",
+    "tabs": {
+      "members": "Members",
+      "invites": "Invites",
+      "suspended": "Suspended"
+    },
+    "roleFilter": "Filter by role",
+    "roleAny": "Role is any",
+    "roleOf": "Role of {name}",
+    "col": {
+      "name": "NAME",
+      "role": "ROLE",
+      "status": "STATUS"
+    },
+    "status": {
+      "active": "Active",
+      "suspended": "Suspended",
+      "invited": "Invited",
+      "expired": "Expired"
+    },
+    "none": "Nobody match.",
+    "inviteTitle": "Invite people",
+    "emailHint": "Paste list or press Enter after each address.",
+    "emailPlaceholder": "Paste list or press Enter after each",
+    "removeEmail": "Remove {email}",
+    "search": "Find member"
   },
   "teams": {
     "title": "Teams",

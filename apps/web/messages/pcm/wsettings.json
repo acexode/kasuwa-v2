@@ -3,7 +3,7 @@
   "save": "Save am",
   "saved": "Don save",
   "discard": "Cancel am",
-  "unsaved": "You get changes wey you never save",
+  "unsaved": "Changes wey you never save",
   "typeToConfirm": "Type {phrase} make we sure.",
   "typeToConfirmLabel": "Confirmation text",
   "nav": {

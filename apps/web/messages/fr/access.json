@@ -13,9 +13,9 @@
   },
   "members": {
     "title": "Membres",
-    "invite": "Inviter",
+    "invite": "Inviter des personnes",
     "invited": "Invitation envoyée",
-    "sendInvite": "Envoyer l'invitation",
+    "sendInvite": "{count, plural, =0 {Envoyer les invitations} one {Envoyer # invitation} other {Envoyer # invitations}}",
     "email": "E-mail",
     "role": "Rôle",
     "actions": "Actions",
@@ -34,7 +34,33 @@
     "impersonateStart": "Commencer l'usurpation",
     "impersonateHelp": "Vous verrez et ferez exactement ce que ce membre peut voir et faire, et chaque action est consignée dans le journal d'audit sous vos deux noms. La session se termine d'elle-même.",
     "impersonateReason": "Motif (au moins 5 caractères)",
-    "impersonateMinutes": "Minutes (de 1 à 60)"
+    "impersonateMinutes": "Minutes (de 1 à 60)",
+    "summary": "{people, plural, one {# personne} other {# personnes}} dans cet espace, {invites, plural, one {# invitation} other {# invitations}} en attente.",
+    "tabs": {
+      "members": "Membres",
+      "invites": "Invitations",
+      "suspended": "Suspendus"
+    },
+    "roleFilter": "Filtrer par rôle",
+    "roleAny": "Rôle : tous",
+    "roleOf": "Rôle de {name}",
+    "col": {
+      "name": "NOM",
+      "role": "RÔLE",
+      "status": "STATUT"
+    },
+    "status": {
+      "active": "Actif",
+      "suspended": "Suspendu",
+      "invited": "Invité",
+      "expired": "Expirée"
+    },
+    "none": "Personne ne correspond.",
+    "inviteTitle": "Inviter des personnes",
+    "emailHint": "Collez une liste ou appuyez sur Entrée après chaque adresse.",
+    "emailPlaceholder": "Collez une liste ou appuyez sur Entrée",
+    "removeEmail": "Retirer {email}",
+    "search": "Rechercher un membre"
   },
   "teams": {
     "title": "Équipes",

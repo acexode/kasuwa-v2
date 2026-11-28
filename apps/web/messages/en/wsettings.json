@@ -3,7 +3,7 @@
   "save": "Save",
   "saved": "Saved",
   "discard": "Discard",
-  "unsaved": "You have unsaved changes",
+  "unsaved": "Unsaved changes",
   "typeToConfirm": "Type {phrase} to confirm.",
   "typeToConfirmLabel": "Confirmation text",
   "nav": {

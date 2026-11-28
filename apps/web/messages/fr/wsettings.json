@@ -3,7 +3,7 @@
   "save": "Enregistrer",
   "saved": "Enregistré",
   "discard": "Annuler",
-  "unsaved": "Vous avez des modifications non enregistrées",
+  "unsaved": "Modifications non enregistrées",
   "typeToConfirm": "Saisissez {phrase} pour confirmer.",
   "typeToConfirmLabel": "Texte de confirmation",
   "nav": {
