@@ -267,5 +267,6 @@
       "functionErrors": "{errors} erreurs sur {runs} exécutions (24 h)",
       "failedJobs": "{n} tâches échouées (7 jours)"
     }
-  }
+  },
+  "breadcrumb": "Fil d’Ariane"
 }

@@ -1,17 +1,17 @@
-import { registerSettingsPage } from './nav/registry';
+import { registerSettingsPage, type SettingsGroup } from './nav/registry';
 
 /** Workspace pages added by W5-D (W5-C's table already lists the older ones). Orders 300+ so they follow those. */
-const PAGES: [id: string, path: string, icon: string, flag?: string][] = [
-  ['layout', 'layout', 'page-layout', 'LAYOUTS'],
-  ['communication', 'communication', 'broadcasts', 'MARKETING_MANAGE'],
-  ['translations', 'translations', 'translate', 'DATA_MODEL'],
-  ['legal', 'legal', 'scale', 'WORKSPACE'],
-  ['lab', 'lab', 'ab-tests', 'WORKSPACE'],
+const PAGES: [group: SettingsGroup, id: string, path: string, icon: string, flag?: string][] = [
+  ['layouts', 'layout', 'layout', 'page-layout', 'LAYOUTS'],
+  ['channels', 'communication', 'communication', 'broadcasts', 'MARKETING_MANAGE'],
+  ['data', 'translations', 'translations', 'translate', 'DATA_MODEL'],
+  ['compliance', 'legal', 'legal', 'scale', 'WORKSPACE'],
+  ['workspace', 'lab', 'lab', 'ab-tests', 'WORKSPACE'],
 ];
-PAGES.forEach(([id, path, icon, flag], i) =>
-  registerSettingsPage({ group: 'workspace', id, labelKey: `wsettings.nav.${id}`, icon, flag, href: (t) => `/${t}/settings/${path}`, order: 300 + i }),
+PAGES.forEach(([group, id, path, icon, flag], i) =>
+  registerSettingsPage({ group, id, labelKey: `settingsNav.pages.${id}`, icon, flag, href: (t) => `/${t}/settings/${path}`, order: 300 + i }),
 );
 
 /** The admin panel link is added by `SettingsPage` once the API confirms the user is an instance admin. */
 export const registerAdminPage = () =>
-  registerSettingsPage({ group: 'other', id: 'admin', labelKey: 'wsettings.nav.admin', icon: 'instance-admin', href: (t) => `/${t}/settings/admin`, order: 900 });
+  registerSettingsPage({ group: 'instance-admin', id: 'admin', labelKey: 'settingsNav.pages.admin', icon: 'instance-admin', href: (t) => `/${t}/settings/admin`, order: 900 });

@@ -3,15 +3,15 @@
   "saved": "Preference saved",
   "appearance": {
     "title": "Appearance",
-    "hint": "How Kasuwa looks on this device and every other you sign in on.",
+    "hint": "How Kasuwa looks on this device. Your choice follows you to other devices unless you change it there.",
     "theme": "Theme",
     "themes": {
       "light": "Light",
       "dark": "Dark",
-      "system": "System"
+      "system": "Match system"
     },
     "density": "Density",
-    "densityHint": "Compact fits more on screen. Comfortable has larger targets for touch.",
+    "densityHint": "Compact fits about 30% more rows in tables. Touch targets on phones never shrink.",
     "densities": {
       "compact": "Compact",
       "default": "Default",
@@ -26,7 +26,9 @@
     "language": "Language",
     "timeZone": "Time zone",
     "timeZoneHint": "Dates and times use {zone}.",
-    "device": "Same as this device"
+    "device": "Same as this device",
+    "hint": "Labels and the formats used for dates, numbers and money everywhere you look.",
+    "also": "Also available: Français, Naija Pidgin. Hausa and Yorùbá are in Lab."
   },
   "formats": {
     "title": "Formats",
@@ -42,10 +44,38 @@
       "mdy": "Month / Day / Year",
       "ymd": "Year / Month / Day"
     },
-    "time": "Time format",
+    "time": "Time",
     "h12": "12-hour",
     "h24": "24-hour",
     "number": "Number format",
-    "preview": "Preview"
+    "preview": "Preview",
+    "numberHint": "Currency symbols come from each record: ₦ for naira, GH₵ for cedi, KSh for shilling.",
+    "numberNotes": {
+      "comma-dot": "comma for thousands, point for decimals",
+      "dot-comma": "point for thousands, comma for decimals",
+      "space-comma": "space for thousands, comma for decimals",
+      "apostrophe-dot": "apostrophe for thousands, point for decimals"
+    }
+  },
+  "subtitle": "Theme, density, language and formats. Only you are affected.",
+  "preview": {
+    "title": "PREVIEW · UPDATES AS YOU CHANGE THINGS",
+    "deal": "DEAL",
+    "value": "VALUE",
+    "close": "CLOSE",
+    "deal1": "Outlet ordering",
+    "deal2": "Distributor portal",
+    "dtm": "DATE · TIME · MONEY",
+    "before": "Dates and times use {zone}."
+  },
+  "fields": {
+    "theme": "Theme",
+    "density": "density",
+    "locale": "language",
+    "dateFormat": "date format",
+    "timeFormat": "time format",
+    "numberFormat": "number format",
+    "timeZoneSetting": "time zone",
+    "firstDay": "first day of the week"
   }
 }

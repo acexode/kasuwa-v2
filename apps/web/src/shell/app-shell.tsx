@@ -158,13 +158,15 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
     );
   }
 
+  // Settings brings its own sidebar and in-page header on desktop, so the rail and top bar step aside there.
+  const inSettings = pathname === `/${tenant}/settings` || pathname.startsWith(`/${tenant}/settings/`);
   return (
     <PageChromeProvider>
       <div className="flex h-dvh overflow-hidden bg-bg">
-        <Sidebar tenant={tenant} collapsed={collapsed} onToggle={toggleCollapsed} />
+        <div className={inSettings ? 'contents md:hidden' : 'contents'}><Sidebar tenant={tenant} collapsed={collapsed} onToggle={toggleCollapsed} /></div>
         <div className="flex min-w-0 flex-1 flex-col">
           <ImpersonationBanner />
-          <Topbar tenant={tenant} />
+          <div className={inSettings ? 'md:hidden' : undefined}><Topbar tenant={tenant} /></div>
           <main id="main" className="min-h-0 flex-1 overflow-auto pb-14 md:pb-0 md:pr-[var(--k-dock-w,0px)]">{children}</main>
           <MobileNav tenant={tenant} />
         </div>

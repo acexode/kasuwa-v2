@@ -4,7 +4,7 @@ import { createStore } from '@/shell/registry/store';
 import { getNavState, useNavState, type NavItem } from '@/shell/registry/nav';
 
 /**
- * SETTINGS NAVIGATION REGISTRY: feeds the grouped settings sidebar (User / Workspace / Other).
+ * SETTINGS NAVIGATION REGISTRY: feeds the grouped settings sidebar (the design's nine groups).
  *
  *   registerSettingsPage({ group: 'workspace', id: 'domains', labelKey: 'domains.nav', icon: Globe,
  *                          href: (t) => `/${t}/settings/domains`, order: 30, flag: 'WORKSPACE' })
@@ -14,7 +14,7 @@ import { getNavState, useNavState, type NavItem } from '@/shell/registry/nav';
  * Nav items registered the old way (`registerNavItem` with section 'settings') and pointing under /settings
  * are bridged in automatically, so nothing is lost if a stream has not migrated yet.
  */
-export type SettingsGroup = 'user' | 'workspace' | 'other';
+export type SettingsGroup = 'you' | 'workspace' | 'data' | 'channels' | 'layouts' | 'ai' | 'integrations' | 'compliance' | 'instance-admin';
 
 export type SettingsPage = {
   group: SettingsGroup;
@@ -39,11 +39,10 @@ export function registerSettingsPage(p: SettingsPage): () => void {
   return () => pages.set((m) => { const n = new Map(m); n.delete(p.id); return n; });
 }
 
-export const SETTINGS_GROUPS: { id: SettingsGroup; labelKey: string }[] = [
-  { id: 'user', labelKey: 'settingsNav.groups.user' },
-  { id: 'workspace', labelKey: 'settingsNav.groups.workspace' },
-  { id: 'other', labelKey: 'settingsNav.groups.other' },
-];
+/** The design's nine groups, in order. Labels and one-line descriptions live in settingsNav.groups.<id> and settingsNav.groupDesc.<id>. */
+export const SETTINGS_GROUPS: { id: SettingsGroup; labelKey: string; descKey: string }[] = (
+  ['you', 'workspace', 'data', 'channels', 'layouts', 'ai', 'integrations', 'compliance', 'instance-admin'] as const
+).map((id) => ({ id, labelKey: `settingsNav.groups.${id}`, descKey: `settingsNav.groupDesc.${id}` }));
 
 const isSettingsHref = (href: string) => /\/settings\/[^/]/.test(href);
 const bridged = (n: NavItem): boolean => n.section === 'settings' || (n.section === 'workspace' && n.id !== 'settings');
@@ -62,13 +61,14 @@ export function collectSettingsPages(registered: Iterable<SettingsPage>, navItem
   return out;
 }
 
-export type SettingsGroupView = { group: SettingsGroup; labelKey: string; pages: SettingsPage[] };
+export type SettingsGroupView = { group: SettingsGroup; labelKey: string; descKey: string; pages: SettingsPage[] };
 
 /** Pure: filter by permission flags and group/sort for rendering. `flags === null` means "not loaded yet": show everything. */
 export function groupSettingsPages(all: SettingsPage[], flags: ReadonlySet<string> | null): SettingsGroupView[] {
   return SETTINGS_GROUPS.map((g) => ({
     group: g.id,
     labelKey: g.labelKey,
+    descKey: g.descKey,
     pages: all
       .filter((p) => p.group === g.id && !p.hidden && (!p.flag || !flags || flags.has(p.flag)))
       .sort((a, b) => (a.order ?? 100) - (b.order ?? 100) || a.id.localeCompare(b.id)),

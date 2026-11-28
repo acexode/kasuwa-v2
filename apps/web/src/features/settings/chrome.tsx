@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Breadcrumb, Button, Dialog, Input } from '@kasuwa/ui';
-import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { Button, Dialog, Input } from '@kasuwa/ui';
+import { useSettingsNav } from './nav/settings-shell';
 import { registerAdminPage } from './workspace-pages';
 import { useData } from './security/use-s1';
 
@@ -19,21 +21,37 @@ function useInstanceAdminNav() {
 
 export type Crumb = { label: string; href?: string };
 
-/** Shared page chrome: breadcrumbs in the top bar, a title with description, optional actions, then the content. */
-export function SettingsPage({ title, description, crumbs, actions, children, wide }: { title: string; description?: string; crumbs?: Crumb[]; actions?: ReactNode; children: ReactNode; wide?: boolean }) {
+/** Shared page chrome (Settings design): in-page breadcrumb, 32px title, one-line description, actions, then the content. */
+export function SettingsPage({ title, description, crumbs, actions, children, wide, tabs }: { title: string; description?: string; crumbs?: Crumb[]; actions?: ReactNode; children: ReactNode; wide?: boolean; tabs?: ReactNode }) {
   const t = useTranslations('wsettings');
+  const tr = useTranslations();
+  const { tenant } = useParams<{ tenant: string }>();
+  const nav = useSettingsNav();
   useInstanceAdminNav();
+  const group = nav?.groups.find((g) => g.pages.some((p) => p.id === nav.current?.id));
+  const home = !group && !crumbs && title === t('settings');
+  const items: Crumb[] = home ? [{ label: title }] : [{ label: t('settings'), href: tenant ? `/${tenant}/settings` : undefined }, ...(group ? [{ label: tr(group.labelKey) }] : []), ...(crumbs ?? []), { label: title }];
   return (
-    <div className={`mx-auto flex flex-col gap-5 p-6 ${wide ? 'max-w-5xl' : 'max-w-3xl'}`}>
-      <BreadcrumbSlot><Breadcrumb items={[{ label: t('settings') }, ...(crumbs ?? []), { label: title }]} /></BreadcrumbSlot>
-      <header className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-xl font-semibold">{title}</h1>
-          {description ? <p className="mt-1 text-sm text-fg-muted">{description}</p> : null}
+    <div className="flex w-full flex-col px-8 pb-10 pt-6 max-sm:px-4">
+      <header className="flex flex-col gap-2 border-b border-ring pb-5">
+        <nav aria-label={t('breadcrumb')} className="flex items-center gap-2 text-[13px] text-slate-strong">
+          {items.map((c, i) => (
+            <Fragment key={i}>
+              {i > 0 && <span aria-hidden className="text-text-disabled">/</span>}
+              {i === items.length - 1 ? <span aria-current="page" className="font-medium text-fg">{c.label}</span> : c.href ? <Link href={c.href} className="text-slate-strong no-underline hover:underline">{c.label}</Link> : <span>{c.label}</span>}
+            </Fragment>
+          ))}
+        </nav>
+        <div className="flex flex-wrap items-end gap-4">
+          <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-1.5">
+            <h1 className="m-0 text-[32px] font-semibold leading-[1.15] tracking-[-0.025em] max-sm:text-2xl">{title}</h1>
+            {description ? <p className="m-0 text-sm text-slate">{description}</p> : null}
+          </div>
+          {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
         </div>
-        {actions ? <div className="flex shrink-0 gap-2">{actions}</div> : null}
       </header>
-      {children}
+      {tabs}
+      <div className={`mt-5 flex flex-col gap-5 ${wide ? '' : 'max-w-3xl'}`}>{children}</div>
     </div>
   );
 }
@@ -51,17 +69,43 @@ export function SettingsSection({ title, description, children, danger }: { titl
   );
 }
 
-/** Sticky bar that appears while a form has unsaved changes. */
-export function SaveBar({ dirty, saving, onSave, onDiscard }: { dirty: boolean; saving?: boolean; onSave: () => void; onDiscard: () => void }) {
+/** A settings row from the design: title and explanation on the left, the controls on the right. */
+export function SettingsBlock({ title, description, children, last }: { title: string; description?: string; children: ReactNode; last?: boolean }) {
+  return (
+    <section className={`grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-8 py-6 max-md:grid-cols-1 max-md:gap-4 ${last ? '' : 'border-b border-divider'}`}>
+      <div className="flex flex-col gap-1.5">
+        <h2 className="m-0 text-base font-semibold">{title}</h2>
+        {description ? <p className="m-0 text-[13.5px] leading-[1.55] text-slate">{description}</p> : null}
+      </div>
+      <div className="flex min-w-0 flex-col gap-4">{children}</div>
+    </section>
+  );
+}
+
+/** Floating "Unsaved changes" pill that appears while a form is dirty. Save also answers to Cmd/Ctrl+S. */
+export function SaveBar({ dirty, saving, onSave, onDiscard, summary }: { dirty: boolean; saving?: boolean; onSave: () => void; onDiscard: () => void; summary?: string }) {
   const t = useTranslations('wsettings');
+  const saveRef = useRef(onSave);
+  saveRef.current = onSave;
+  useEffect(() => {
+    if (!dirty) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveRef.current(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [dirty]);
   if (!dirty) return null;
   return (
-    <div role="region" aria-label={t('unsaved')} className="sticky bottom-4 z-10 flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-2 shadow-md">
-      <span className="text-sm text-fg-muted">{t('unsaved')}</span>
-      <div className="flex gap-2">
-        <Button variant="ghost" onClick={onDiscard}>{t('discard')}</Button>
-        <Button variant="primary" loading={saving} onClick={onSave}>{t('save')}</Button>
-      </div>
+    <div role="region" aria-label={t('unsaved')} className="sticky bottom-6 z-10 mx-auto flex w-fit max-w-full items-center gap-3 rounded-control bg-rail py-2.5 pl-4 pr-2.5 text-[13.5px] text-rail-text shadow-[var(--k-shadow-overlay)]">
+      <span aria-hidden className="size-2 rounded-full bg-champagne" />
+      <span className="font-semibold text-fg-on-primary">{t('unsaved')}</span>
+      {summary ? <span className="max-sm:hidden">{summary}</span> : null}
+      <button type="button" onClick={onDiscard} className="rounded-menu px-2.5 py-1.5 font-semibold text-rail-text-strong hover:bg-rail-active-bg">{t('discard')}</button>
+      <Button variant="primary" loading={saving} onClick={onSave} className="!h-8 !rounded-menu">
+        {t('save')}
+        <span aria-hidden className="font-mono text-[11px] font-medium text-fg-on-primary/70">⌘S</span>
+      </Button>
     </div>
   );
 }

@@ -267,5 +267,6 @@
       "functionErrors": "{errors} errors for {runs} runs (24 h)",
       "failedJobs": "{n} jobs don fail (7 days)"
     }
-  }
+  },
+  "breadcrumb": "Breadcrumb"
 }
