@@ -66,7 +66,18 @@
     "raiseDispute": "Disagree with this score?",
     "disputeReason": "Why do you disagree?",
     "sendDispute": "Send dispute",
-    "disputed": "Dispute sent for review."
+    "disputed": "Dispute sent for review.",
+    "transcript": "Transcript",
+    "agent": "Agent",
+    "customer": "Customer",
+    "noTranscript": "No transcript for this call.",
+    "draft": "Draft evaluation",
+    "callRef": "Call {id}",
+    "runningScore": "Running score",
+    "threshold": "threshold {n}",
+    "noAutoFail": "No auto-fail · {n} rules checked",
+    "naShort": "N/A",
+    "autoFailTag": "Auto-fail"
   },
   "calibration": {
     "title": "Calibration sessions",
