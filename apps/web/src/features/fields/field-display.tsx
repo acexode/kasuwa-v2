@@ -63,7 +63,7 @@ export function compactMoney(m: Money, full: (m: Money) => string): string {
   const major = Number(m.amountMinor) / 10 ** digits;
   if (!Number.isFinite(major) || Math.abs(major) < 1000) return full(m);
   const [div, suffix] = Math.abs(major) >= 1e9 ? [1e9, 'bn'] : Math.abs(major) >= 1e6 ? [1e6, 'm'] : [1e3, 'k'];
-  const symbol = full({ amountMinor: '0', currencyCode: m.currencyCode }).replace(/[\d.,\s ]/g, '');
+  const symbol = full({ amountMinor: '0', currencyCode: m.currencyCode }).replace(/[\d.,\s\u00a0]/g, '');
   const n = major / div;
   return `${n < 0 ? '-' : ''}${symbol}${Math.abs(n).toFixed(Math.abs(n) >= 100 ? 0 : 1).replace(/\.0$/, '')}${suffix}`;
 }

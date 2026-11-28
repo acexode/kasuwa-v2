@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { useShortcut } from '@/shell/shortcuts';
-import { Button, Checkbox, Field, IconButton, Input, Popover, Select, AdminIcon, ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, SearchIcon, SortIcon, TableIcon } from '@kasuwa/ui';
+import { Button, Checkbox, Field, IconButton, Popover, Select, AdminIcon, ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, SearchIcon, SortIcon, TableIcon } from '@kasuwa/ui';
 import type { FieldMetadata } from '@/lib/contracts';
 import { gridFields, moveField, setFieldProp, type ViewState } from './view-state';
 import type { ViewType } from './model';

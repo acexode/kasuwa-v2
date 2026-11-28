@@ -82,7 +82,7 @@ describe('ObjectIndexPage creation and options', () => {
       return HttpResponse.json({ data: { id: 'new-1', name: 'Initech' } }, { status: 201 });
     }));
     renderPage();
-    await userEvent.click(await screen.findByRole('button', { name: 'Create Company' }));
+    await userEvent.click(await screen.findByRole('button', { name: /^New company/ }));
     const input = await screen.findByRole('textbox', { name: 'Name of the new Company' });
     await userEvent.type(input, 'Initech{Enter}');
     await waitFor(() => expect(body).toEqual({ name: 'Initech' }));
@@ -102,7 +102,7 @@ describe('ObjectIndexPage creation and options', () => {
     mock({ access: { create: false } });
     renderPage();
     await screen.findByRole('button', { name: 'Options' });
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Create Company' })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^New company/ })).not.toBeInTheDocument());
   });
 
   it('the options menu offers import, export and deleted records, and imports', async () => {
@@ -120,7 +120,7 @@ describe('ObjectIndexPage creation and options', () => {
   it('hides import and export without the flags', async () => {
     mock({ flags: [] });
     renderPage();
-    await screen.findByRole('button', { name: 'Create Company' });
+    await screen.findByRole('button', { name: /^New company/ });
     await waitFor(async () => {
       await userEvent.click(screen.getByRole('button', { name: 'Options' }));
       const menu = await screen.findByRole('menu');
@@ -147,7 +147,7 @@ describe('ObjectIndexPage creation and options', () => {
     await waitFor(() => expect(queries.length).toBeGreaterThan(0));
     expect(queries[0]).toMatchObject({ withDeleted: true });
     expect(JSON.stringify(queries[0]!.filter)).toContain('deletedAt');
-    expect(screen.queryByRole('button', { name: 'Create Company' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^New company/ })).not.toBeInTheDocument();
   });
 });
 

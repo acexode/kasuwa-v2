@@ -56,7 +56,7 @@ export function OfflineIndicator() {
       className="w-80 max-w-[calc(100vw-1rem)] p-3"
       trigger={
         attention ? (
-          <button type="button" role="status" data-testid="offline-indicator" aria-label={label} className={`inline-flex h-[30px] items-center gap-[7px] rounded-full px-2.5 text-md font-semibold outline-none focus-visible:ring-2 focus-visible:ring-jade-glow ${pillTone}`}>
+          <button type="button" data-testid="offline-indicator" aria-label={label} className={`inline-flex h-[30px] items-center gap-[7px] rounded-full px-2.5 text-md font-semibold outline-none focus-visible:ring-2 focus-visible:ring-jade-glow ${pillTone}`}>
             <OfflineIcon size={14} aria-hidden />
             <span className="hidden whitespace-nowrap md:inline">{!online ? t('pillOffline') : label}</span>
           </button>

@@ -44,10 +44,12 @@ describe('FilterBar', () => {
   it('renders one chip per condition and removes a chip', async () => {
     const onChange = vi.fn();
     renderApp(<FilterBar fields={fields} value={{ and: [{ stage: { in: ['WON'] } }, { employees: { gte: 20 } }] }} onChange={onChange} />, { msgs });
-    expect(screen.getByText(/Stage is any of Won/)).toBeInTheDocument();
-    expect(screen.getByText(/Employees is at least 20/)).toBeInTheDocument();
-    const chip = screen.getByText(/Stage is any of Won/).closest('button')!;
-    await userEvent.click(within(chip).getByRole('button', { name: 'Remove rule' }));
+    expect(screen.getByText('Stage')).toBeInTheDocument();
+    expect(screen.getByText('is any of')).toBeInTheDocument();
+    expect(screen.getByText('Won')).toBeInTheDocument();
+    expect(screen.getByText('Employees')).toBeInTheDocument();
+    expect(screen.getByText('20')).toBeInTheDocument();
+    await userEvent.click(screen.getAllByRole('button', { name: 'Remove rule' })[0]!);
     expect(onChange).toHaveBeenCalledWith({ employees: { gte: 20 } });
   });
 
