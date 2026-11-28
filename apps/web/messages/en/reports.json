@@ -5,5 +5,14 @@
   "rowGroup": "Group rows by ({n})", "columnGroup": "Group columns by", "granularity": "Date grouping", "aggregate": "Calculate", "aggregateField": "Of field",
   "run": "Run report", "save": "Save", "saved": "Report saved", "exportAs": "Export {format}", "results": "Results", "rowsScanned": "{count} records scanned",
   "truncated": "Results are based on the first records only", "truncatedHint": "Narrow the filter to include everything.", "group": "Group", "count": "Count", "total": "Total",
-  "type": { "TABULAR": "Tabular", "SUMMARY": "Summary", "MATRIX": "Matrix" }
+  "type": { "TABULAR": "Tabular", "SUMMARY": "Summary", "MATRIX": "Matrix" },
+  "eyebrow": "INSIGHTS · REPORT",
+  "unsavedChanges": "unsaved changes",
+  "objects": "OBJECTS",
+  "findField": "Find a field",
+  "settings": "Report settings",
+  "of": "of",
+  "runHint": "Run the report to see its results.",
+  "role": {"rows": "Rows", "columns": "Columns", "values": "Values", "column": "Column"},
+  "view": {"table": "Table", "bar": "Bar", "line": "Line"}
 }

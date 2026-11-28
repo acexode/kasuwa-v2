@@ -5,5 +5,14 @@
   "rowGroup": "Regrouper les lignes par ({n})", "columnGroup": "Regrouper les colonnes par", "granularity": "Regroupement des dates", "aggregate": "Calculer", "aggregateField": "Sur le champ",
   "run": "Exécuter le rapport", "save": "Enregistrer", "saved": "Rapport enregistré", "exportAs": "Exporter en {format}", "results": "Résultats", "rowsScanned": "{count} enregistrements analysés",
   "truncated": "Les résultats reposent uniquement sur les premiers enregistrements", "truncatedHint": "Affinez le filtre pour tout inclure.", "group": "Groupe", "count": "Nombre", "total": "Total",
-  "type": { "TABULAR": "Tabulaire", "SUMMARY": "Synthèse", "MATRIX": "Matrice" }
+  "type": { "TABULAR": "Tabulaire", "SUMMARY": "Synthèse", "MATRIX": "Matrice" },
+  "eyebrow": "ANALYSES · RAPPORT",
+  "unsavedChanges": "modifications non enregistrées",
+  "objects": "OBJETS",
+  "findField": "Chercher un champ",
+  "settings": "Paramètres du rapport",
+  "of": "de",
+  "runHint": "Exécutez le rapport pour voir ses résultats.",
+  "role": {"rows": "Lignes", "columns": "Colonnes", "values": "Valeurs", "column": "Colonne"},
+  "view": {"table": "Tableau", "bar": "Barres", "line": "Courbe"}
 }
