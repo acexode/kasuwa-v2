@@ -8,6 +8,7 @@ import { ApprovalsInboxPage } from './approvals-pages';
 import { RunsPage } from './runs-page';
 import { renderWithApp, useAbsoluteFetch } from './test-utils';
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), useParams: () => ({ tenant: 't' }) }));
 vi.mock('@/shell/notify', () => ({ notify: { success: vi.fn(), error: vi.fn() } }));
 const list = (data: unknown[]) => HttpResponse.json({ data, pageInfo: { hasNextPage: false }, totalCount: data.length });
 
