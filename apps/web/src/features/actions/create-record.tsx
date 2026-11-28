@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { Button, DropdownMenu, IconButton, Input, Select, ChevronDownIcon, PlusIcon } from '@kasuwa/ui';
+import { Button, DropdownMenu, Input, Select, ChevronDownIcon, PlusIcon } from '@kasuwa/ui';
 import { api, ApiError, getTenant } from '@/lib/api';
 import type { FieldMetadata, ItemResponse, RecordRow } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
@@ -28,17 +28,21 @@ export type CreateMode = 'inline' | 'form';
 /** "+ Create": primary action creates inline (new row / card), the caret offers the full form. */
 export function CreateButton({ label, onInline, onForm }: { label: string; onInline: () => void; onForm: () => void }) {
   const t = useTranslations('actions');
+  // record-index 000: one 40px pill, "New opportunity" with a quiet C hint, and a caret for the full form.
   return (
-    <div className="flex items-center">
-      <Button size="sm" variant="primary" leftIcon={<PlusIcon size={14} />} className="rounded-r-none" onClick={onInline} title={t('createShortcut')}>
-        {t('create', { object: label })}
-      </Button>
+    <span className="inline-flex h-10 items-stretch overflow-hidden rounded-[12px] bg-jade text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)]">
+      <button type="button" onClick={onInline} title={t('createShortcut')} className="inline-flex items-center gap-2 pr-3 pl-3.5 text-md font-semibold outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white">
+        <PlusIcon size={14} aria-hidden />
+        {t('create', { object: label.toLowerCase() })}
+        <span aria-hidden className="font-mono text-[11px] font-medium text-white/70">C</span>
+      </button>
+      <span aria-hidden className="my-[9px] w-px bg-white/30" />
       <DropdownMenu
         align="end"
-        trigger={<IconButton label={t('createOptions')} size="sm" variant="primary" className="rounded-l-none border-l border-primary-fg/30" icon={<ChevronDownIcon size={14} />} />}
+        trigger={<button type="button" aria-label={t('createOptions')} className="flex w-[34px] items-center justify-center outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"><ChevronDownIcon size={14} aria-hidden /></button>}
         items={[{ label: t('createWithForm'), icon: <PlusIcon size={14} aria-hidden />, onSelect: onForm }]}
       />
-    </div>
+    </span>
   );
 }
 

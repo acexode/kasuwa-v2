@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { Button, Chip, DatePicker, Dialog, IconButton, Input, MultiSelect, NumberInput, Popover, Select, CloseIcon, PlusIcon, TrashIcon } from '@kasuwa/ui';
+import { Button, DatePicker, Dialog, IconButton, Input, MultiSelect, NumberInput, Popover, Select, CloseIcon, FilterIcon, PlusIcon, TrashIcon } from '@kasuwa/ui';
 import type { FieldMetadata, FieldType, FilterOp } from '@/lib/contracts';
 import type { Filter } from '@/lib/contracts';
 import {
@@ -107,10 +107,11 @@ export function ConditionEditor({ fields, cond, onChange }: { fields: FilterFiel
   );
 }
 
-function describe(c: Condition, fields: FilterField[], t: ReturnType<typeof useTranslations>): string {
+function describeParts(c: Condition, fields: FilterField[], t: ReturnType<typeof useTranslations>): { label: string; op: string; value: string } {
   const f = fields.find((x) => x.path === c.field);
   const label = f?.label ?? c.field;
-  if (NO_VALUE_OPS.has(c.op)) return `${label} ${t(`op.${c.op}`)}`;
+  const op = t(`op.${c.op}`);
+  if (NO_VALUE_OPS.has(c.op)) return { label, op, value: '' };
   let v: string;
   if (c.op === 'relative') {
     const r = c.value as RelativeValue;
@@ -118,8 +119,11 @@ function describe(c: Condition, fields: FilterField[], t: ReturnType<typeof useT
   } else if (Array.isArray(c.value)) {
     v = c.value.map((x) => f?.options?.find((o) => o.value === x)?.label ?? String(x)).join(c.op === 'between' ? ' – ' : ', ');
   } else v = f?.options?.find((o) => o.value === c.value)?.label ?? String(c.value);
-  return `${label} ${t(`op.${c.op}`)} ${v}`;
+  return { label, op, value: v };
 }
+
+/** record-index 002: "Stage  is any of  Negotiation, Proposal  ×" as one bordered 30px chip. */
+const filterChip = 'inline-flex h-[30px] items-stretch rounded-[8px] border border-ring-control bg-surface text-md whitespace-nowrap';
 
 // ---------------------------------------------------------------------------------------------
 // Recursive nested AND/OR editor
@@ -203,12 +207,13 @@ export function FilterBar({ fields, value, onChange }: { fields: FieldMetadata[]
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('filters')}>
+    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5" role="group" aria-label={t('filters')}>
+      <FilterIcon size={14} className="text-fg-muted" aria-hidden />
       {flat === null ? (
-        <Chip selected onClick={() => { setDraft(fromFilter(value)); setAdvanced(true); }}>
-          {t('advancedActive', { count: countConditions(fromFilter(value)) })}
-          <span role="button" tabIndex={0} aria-label={t('clear')} className="ml-1" onClick={(e) => { e.stopPropagation(); onChange({}); }} onKeyDown={(e) => e.key === 'Enter' && onChange({})}><CloseIcon size={12} /></span>
-        </Chip>
+        <span className={filterChip}>
+          <button type="button" className="pr-1 pl-2.5 font-semibold text-ink" onClick={() => { setDraft(fromFilter(value)); setAdvanced(true); }}>{t('advancedActive', { count: countConditions(fromFilter(value)) })}</button>
+          <button type="button" aria-label={t('clear')} className="flex w-[26px] items-center justify-center text-fg-subtle hover:text-ink" onClick={() => onChange({})}><CloseIcon size={12} /></button>
+        </span>
       ) : (
         all.map((c) => (
           <Popover
@@ -216,10 +221,14 @@ export function FilterBar({ fields, value, onChange }: { fields: FieldMetadata[]
             open={editing === c.id}
             onOpenChange={(o) => setEditing(o ? c.id : null)}
             trigger={
-              <Chip selected={isComplete(c)}>
-                {describe(c, ff, t)}
-                <span role="button" tabIndex={0} aria-label={t('removeRule')} className="ml-1" onClick={(e) => { e.stopPropagation(); remove(c.id); }} onKeyDown={(e) => e.key === 'Enter' && remove(c.id)}><CloseIcon size={12} /></span>
-              </Chip>
+              <span className={filterChip}>
+                <button type="button" aria-haspopup="dialog" className="inline-flex items-center gap-[5px] pr-1 pl-2.5 outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                  <span className="text-fg-muted">{describeParts(c, ff, t).label}</span>
+                  <span className="text-fg-subtle">{describeParts(c, ff, t).op}</span>
+                  <span className="font-semibold text-ink">{describeParts(c, ff, t).value}</span>
+                </button>
+                <button type="button" aria-label={t('removeRule')} className="flex w-[26px] items-center justify-center text-fg-subtle outline-none hover:text-ink" onClick={(e) => { e.stopPropagation(); remove(c.id); }}><CloseIcon size={12} /></button>
+              </span>
             }
           >
             <ConditionEditor fields={ff} cond={c} onChange={update} />
@@ -227,7 +236,7 @@ export function FilterBar({ fields, value, onChange }: { fields: FieldMetadata[]
         ))
       )}
       {flat !== null && (
-        <Popover open={pick} onOpenChange={setPick} trigger={<Button size="sm" variant="ghost" leftIcon={<PlusIcon size={14} />}>{t('addFilter')}</Button>}>
+        <Popover open={pick} onOpenChange={setPick} trigger={<button type="button" className="inline-flex h-[30px] items-center gap-1.5 rounded-[8px] border border-dashed border-ring-control px-2.5 text-md text-fg-muted outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-focus"><PlusIcon size={13} aria-hidden />{t('addFilter')}</button>}>
           <ul className="max-h-72 w-56 overflow-auto" aria-label={t('field')}>
             {ff.map((f) => (
               <li key={f.path}><button type="button" className="w-full rounded px-2 py-1 text-left text-base hover:bg-surface-hover" onClick={() => addField(f)}>{f.label}</button></li>
@@ -235,7 +244,7 @@ export function FilterBar({ fields, value, onChange }: { fields: FieldMetadata[]
           </ul>
         </Popover>
       )}
-      <Button size="sm" variant="ghost" onClick={() => { setDraft(fromFilter(value)); setAdvanced(true); }}>{t('advanced')}</Button>
+      <button type="button" className="h-[30px] rounded-[8px] px-2 text-md text-fg-muted outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-focus" onClick={() => { setDraft(fromFilter(value)); setAdvanced(true); }}>{t('advanced')}</button>
       <Dialog
         open={advanced}
         onOpenChange={setAdvanced}

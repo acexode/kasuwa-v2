@@ -1,5 +1,5 @@
 {
-  "create": "Create {object}",
+  "create": "New {object}",
   "createShortcut": "Create (Ctrl/⌘+Enter)",
   "createOptions": "Oda ways to create",
   "createWithForm": "Create with form",

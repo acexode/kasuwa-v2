@@ -48,6 +48,7 @@
   "removeSort": "Retirer le tri",
   "settings": "Paramètres de la vue",
   "groupBy": "Regrouper par",
+  "group": "Grouper",
   "noGrouping": "Aucun regroupement",
   "hideEmptyGroups": "Masquer les groupes vides",
   "kanbanField": "Champ des colonnes",

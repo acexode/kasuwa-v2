@@ -3,7 +3,7 @@
 import { EyeOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
-import { Avatar, Button, Checkbox, DataGrid, DropdownMenu, EmptyState, IconButton, type GridColumn, ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronRightIcon, MoreIcon } from '@kasuwa/ui';
+import { Avatar, Button, Checkbox, DataGrid, DropdownMenu, EmptyState, IconButton, type GridColumn, type IconComponent, ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronRightIcon, MoreIcon } from '@kasuwa/ui';
 import type { FieldMetadata, RecordRow } from '@/lib/contracts';
 import { isFieldEditable } from '@/features/fields/codec';
 import { FieldDisplay } from '@/features/fields/field-display';
@@ -34,6 +34,8 @@ export type TableViewProps = {
   onPatch: (row: RecordRow, patch: Record<string, unknown>) => void;
   ariaLabel: string;
   empty?: React.ReactNode;
+  /** The object's icon, drawn in the title cell's chip. */
+  titleIcon?: IconComponent;
   /** Shows a "+ Add record" call to action in the default empty state. */
   onCreate?: () => void;
   /** Content of a column's footer cell for its chosen aggregate (rendered under the column by the grid's footer row). */
@@ -62,7 +64,7 @@ function ColumnHeader({ field, state, setState, ariaSort }: { field: FieldMetada
   const TypeIcon = fieldIcon(field.type);
   return (
     <div className="flex w-full items-center gap-1" aria-sort={ariaSort}>
-      <button type="button" className="flex min-w-0 flex-1 items-center gap-1 truncate text-left font-medium" onClick={(e) => setState((s) => ({ ...s, sorts: cycleSort(s.sorts, field.apiName, e.shiftKey) }))} title={t('sortHint')}>
+      <button type="button" className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-left [letter-spacing:inherit] [text-transform:inherit]" onClick={(e) => setState((s) => ({ ...s, sorts: cycleSort(s.sorts, field.apiName, e.shiftKey) }))} title={t('sortHint')}>
         <TypeIcon size={13} aria-hidden className="shrink-0 text-fg-subtle" />
         <span className="truncate">{field.label}</span>
         {sort && (sort.dir === 'asc' ? <ArrowUpIcon size={12} aria-label={t('ascending')} /> : <ArrowDownIcon size={12} aria-label={t('descending')} />)}
@@ -87,7 +89,7 @@ function ColumnHeader({ field, state, setState, ariaSort }: { field: FieldMetada
   );
 }
 
-export function TableView({ fields, state, setState, rows, loading, onEndReached, selection, onSelectionChange, onOpenRecord, onPatch, ariaLabel, empty, onCreate, renderFooter }: TableViewProps) {
+export function TableView({ fields, state, setState, rows, loading, onEndReached, selection, onSelectionChange, onOpenRecord, onPatch, ariaLabel, empty, onCreate, renderFooter, titleIcon: TitleIcon }: TableViewProps) {
   const t = useTranslations('views');
   const [editing, setEditing] = useState<{ rowId: string; fieldId: string } | null>(null);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
@@ -155,8 +157,10 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
         if (idx === 0) {
           const name = titleText(field, r[field.apiName]);
           return (
-            <button type="button" className="inline-flex h-6 max-w-full items-center gap-1.5 rounded-md bg-surface-active px-1.5 text-left text-sm font-medium hover:underline" onClick={(e) => { e.stopPropagation(); onOpenRecord(r); }}>
-              <span aria-hidden className="inline-flex"><Avatar name={name || "?"} size="xs" /></span>
+            <button type="button" className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-left font-medium hover:underline" onClick={(e) => { e.stopPropagation(); onOpenRecord(r); }}>
+              <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-[5px] bg-surface-sunken text-fg-muted shadow-[inset_0_0_0_1px_var(--k-ring-control)]">
+                {TitleIcon ? <TitleIcon size={12} /> : <Avatar name={name || '?'} size="xs" />}
+              </span>
               <span className="truncate">{name || content}</span>
             </button>
           );
@@ -165,7 +169,7 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
       },
     }));
     return [select, ...dataCols];
-  }, [cols, state, setState, selection, allSelected, allIds, editing, onPatch, onOpenRecord, onSelectionChange, toggle, t, renderFooter]);
+  }, [TitleIcon, cols, state, setState, selection, allSelected, allIds, editing, onPatch, onOpenRecord, onSelectionChange, toggle, t, renderFooter]);
 
   const widths = useMemo(() => Object.fromEntries(cols.map(({ field, vf }) => [field.id, vf.width ?? 180])), [cols]);
 

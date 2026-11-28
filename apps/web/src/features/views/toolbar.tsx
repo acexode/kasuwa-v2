@@ -1,6 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useRef } from 'react';
+import { useShortcut } from '@/shell/shortcuts';
 import { Button, Checkbox, Field, IconButton, Input, Popover, Select, AdminIcon, ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, SearchIcon, SortIcon, TableIcon } from '@kasuwa/ui';
 import type { FieldMetadata } from '@/lib/contracts';
 import { gridFields, moveField, setFieldProp, type ViewState } from './view-state';
@@ -8,11 +10,14 @@ import type { ViewType } from './model';
 
 export function SearchBox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const t = useTranslations('views');
+  const ref = useRef<HTMLInputElement>(null);
+  useShortcut('/', () => ref.current?.focus(), { description: t('searchInView'), scope: 'global', allowInInput: false, preventDefault: true });
   return (
-    <div className="relative">
-      <SearchIcon size={14} className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-fg-subtle" aria-hidden />
-      <Input type="search" aria-label={t('searchInView')} placeholder={t('search')} className="h-8 w-48 pl-7" value={value} onChange={(e) => onChange(e.target.value)} />
-    </div>
+    <label className="flex h-[30px] w-[210px] items-center gap-2 rounded-[8px] px-2.5 text-md text-fg-muted shadow-[inset_0_0_0_1px_var(--k-ring-control)] focus-within:shadow-[inset_0_0_0_2px_var(--k-focus)]">
+      <SearchIcon size={14} aria-hidden className="shrink-0" />
+      <input ref={ref} type="search" aria-label={t('searchInView')} placeholder={t('searchInView')} value={value} onChange={(e) => onChange(e.target.value)} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-fg-muted [&::-webkit-search-cancel-button]:hidden" />
+      <span aria-hidden className="font-mono text-[11px]">/</span>
+    </label>
   );
 }
 
@@ -42,11 +47,14 @@ export function FieldsList({ fields, state, setState }: StateProps) {
 export function FieldsMenu(props: StateProps) {
   const t = useTranslations('views');
   return (
-    <Popover trigger={<Button size="sm" variant="ghost" leftIcon={<TableIcon size={14} />}>{t('fields')}</Button>}>
+    <Popover trigger={<Button size="sm" variant="ghost" leftIcon={<TableIcon size={14} />} className={toolbarBtn}>{t('fields')}</Button>}>
       <div className="w-64"><FieldsList {...props} /></div>
     </Popover>
   );
 }
+
+/** Toolbar buttons are 30px quiet text (record-index 000). */
+const toolbarBtn = '!h-[30px] !gap-1.5 !px-2 !text-md font-normal text-fg-muted';
 
 export function SortMenu({ fields, state, setState }: { fields: FieldMetadata[]; state: ViewState; setState: (fn: (s: ViewState) => ViewState) => void }) {
   const t = useTranslations('views');
@@ -54,7 +62,12 @@ export function SortMenu({ fields, state, setState }: { fields: FieldMetadata[];
   const opts = sortable.map((f) => ({ value: f.apiName, label: f.label }));
   const sorts = state.sorts;
   return (
-    <Popover trigger={<Button size="sm" variant="ghost" leftIcon={<SortIcon size={14} />}>{sorts.length ? t('sortCount', { count: sorts.length }) : t('sort')}</Button>}>
+    <Popover trigger={
+      <Button size="sm" variant="ghost" leftIcon={<SortIcon size={14} />} className={toolbarBtn}>
+        {t('sort')}
+        {sorts[0] && <span className="font-medium text-ink">{opts.find((o) => o.value === sorts[0]!.field)?.label ?? sorts[0].field} {sorts[0].dir === 'asc' ? '↑' : '↓'}{sorts.length > 1 ? ` +${sorts.length - 1}` : ''}</span>}
+      </Button>
+    }>
       <div className="flex w-72 flex-col gap-2">
         {sorts.map((s, i) => (
           <div key={i} className="flex items-center gap-1.5">
@@ -79,8 +92,15 @@ export function ViewSettingsMenu({ type, fields, state, setState }: { type: View
   const groupable = fields.filter((f) => f.isActive && ['SELECT', 'TEXT', 'BOOLEAN', 'RELATION', 'RATING', 'NUMBER'].includes(f.type)).map((f) => ({ value: f.apiName, label: f.label }));
   const set = (patch: Record<string, unknown>) => setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
   const none = '__none__';
+  const grouped = type === 'TABLE' || type === 'LIST';
+  const groupLabel = groupable.find((g) => g.value === state.groupBy[0]?.field)?.label ?? t('none');
   return (
-    <Popover trigger={<Button size="sm" variant="ghost" leftIcon={<AdminIcon size={14} />}>{t('settings')}</Button>}>
+    <Popover trigger={
+      <Button size="sm" variant="ghost" leftIcon={<AdminIcon size={14} />} className={toolbarBtn}>
+        {grouped ? t('group') : t('settings')}
+        {grouped && <span className="font-medium text-ink">{groupLabel}</span>}
+      </Button>
+    }>
       <div className="flex w-72 flex-col gap-3">
         {(type === 'TABLE' || type === 'LIST') && (
           <>

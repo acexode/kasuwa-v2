@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { Banner, Breadcrumb, Button, Dialog, EmptyState, Select, Skeleton } from '@kasuwa/ui';
+import { Banner, Breadcrumb, Button, Dialog, EmptyState, Select, Skeleton, getIcon } from '@kasuwa/ui';
 import type { FieldMetadata, Filter } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { useObjectMeta } from '@/features/objects/use-object';
@@ -237,6 +237,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
       return false;
     }
   }, [createRecord, titleField, openForm]);
+  useShortcut('c', () => setCreating(true), { description: t('createShortcutHelp'), scope: 'global', allowInInput: false });
   useShortcut('mod+enter', () => setCreating(true), { description: t('createShortcutHelp'), scope: 'global', allowInInput: false });
 
   const title = meta.data?.labelPlural ?? object;
@@ -268,6 +269,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
   );
   const loadError = meta.error ?? views.error ?? records.error;
   const cols = state ? visibleFields(state, fields) : [];
+  const objectIcon = meta.data?.icon ? getIcon(meta.data.icon) : undefined;
   const setTarget = fields.find((f) => f.apiName === setField);
 
   return (
@@ -315,16 +317,21 @@ export function ObjectIndexPage({ object }: { object: string }) {
               <ViewSettingsMenu type={view.type} fields={fields} state={state} setState={setState} />
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2 px-6 py-2.5 max-sm:px-4">
-            <SearchBox value={q} onChange={setQ} />
+          <div className="flex flex-wrap items-center gap-3 px-6 py-2.5 max-sm:px-4">
             <FilterBar fields={fields} value={state.filter} onChange={setUrlFilter} />
-            {dirty && (
-              <div className="ml-auto flex items-center gap-1">
-                <span className="mr-1 text-sm text-status-wrap-text">{t('unsaved')}</span>
-                <Button size="sm" variant="primary" onClick={save} disabled={mutations.update.isPending}>{t('saveView')}</Button>
-                <Button size="sm" variant="ghost" onClick={() => { setStateRaw(initialState(view, fields, null)); router.replace(pathname, { scroll: false }); }}>{t('reset')}</Button>
-              </div>
-            )}
+            <div className="ml-auto flex shrink-0 items-center gap-3">
+              {dirty && (
+                <>
+                  <span className="inline-flex items-center gap-3 text-[13px] whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1.5 text-fg-muted"><span aria-hidden className="size-1.5 rounded-full bg-champagne" />{t('unsaved')}</span>
+                    <button type="button" className="font-semibold text-jade-text hover:underline disabled:opacity-50" onClick={save} disabled={mutations.update.isPending}>{t('saveView')}</button>
+                    <button type="button" className="text-fg-muted hover:text-ink" onClick={() => { setStateRaw(initialState(view, fields, null)); router.replace(pathname, { scroll: false }); }}>{t('reset')}</button>
+                  </span>
+                  <span aria-hidden className="h-5 w-px bg-divider" />
+                </>
+              )}
+              <SearchBox value={q} onChange={setQ} />
+            </div>
           </div>
 
           <SelectionBar
@@ -365,6 +372,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
               onSelectOnly={(id) => { setSelection(new Set([id])); setAllMatching(false); }} onOpen={(id) => open({ id })} onOpenFull={(id) => router.push(`/${tenant}/objects/${object}/${id}`)}
             >
             <TableView
+              titleIcon={objectIcon}
               ariaLabel={title} fields={fields} state={state} setState={setState} rows={rows} loading={records.isFetchingNextPage} onEndReached={onEnd}
               selection={selection} onSelectionChange={(s) => { setSelection(s); setAllMatching(false); }} onOpenRecord={open} onPatch={trash ? noPatch : editPatch} onCreate={canCreate ? () => setCreating(true) : undefined}
               empty={trash ? <EmptyState title={t('trashEmpty')} /> : isEmptyFilter(queryFilter) ? (

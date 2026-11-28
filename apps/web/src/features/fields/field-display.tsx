@@ -57,6 +57,17 @@ export const geoLabel = (v: unknown): string => (isObj(v) && typeof v.lat === 'n
 
 const Muted = ({ children }: { children: ReactNode }) => <span className="text-fg-muted">{children}</span>;
 
+/** Table cells and cards: ₦124.5m, ₦540k; the full amount stays in the title. Falls back to the full format for small or odd values. */
+export function compactMoney(m: Money, full: (m: Money) => string): string {
+  const digits = new Intl.NumberFormat('en', { style: 'currency', currency: m.currencyCode || 'USD' }).resolvedOptions().maximumFractionDigits ?? 2;
+  const major = Number(m.amountMinor) / 10 ** digits;
+  if (!Number.isFinite(major) || Math.abs(major) < 1000) return full(m);
+  const [div, suffix] = Math.abs(major) >= 1e9 ? [1e9, 'bn'] : Math.abs(major) >= 1e6 ? [1e6, 'm'] : [1e3, 'k'];
+  const symbol = full({ amountMinor: '0', currencyCode: m.currencyCode }).replace(/[\d.,\s ]/g, '');
+  const n = major / div;
+  return `${n < 0 ? '-' : ''}${symbol}${Math.abs(n).toFixed(Math.abs(n) >= 100 ? 0 : 1).replace(/\.0$/, '')}${suffix}`;
+}
+
 /** Several chips on one line; in compact mode the overflow collapses into "+N". */
 function ChipRow({ items, compact, max = 2 }: { items: ReactNode[]; compact?: boolean; max?: number }) {
   const shown = compact ? items.slice(0, max) : items;
@@ -144,7 +155,8 @@ export function FieldDisplay({ field, value, mode = 'full', empty }: FieldDispla
     case 'CURRENCY': {
       if (!isObj(value) || value.amountMinor === undefined) return <span>{text(value)}</span>;
       const m = { amountMinor: String(value.amountMinor), currencyCode: text(value.currencyCode) } as Money;
-      return <span className="tabular-nums">{fmt.money(m)} {compact ? null : <Muted>{m.currencyCode}</Muted>}</span>;
+      if (compact) return <span className="font-medium tabular-nums" title={fmt.money(m)}>{compactMoney(m, fmt.money)}</span>;
+      return <span className="tabular-nums">{fmt.money(m)} <Muted>{m.currencyCode}</Muted></span>;
     }
     case 'ADDRESS':
       return <span className={cn(compact ? 'truncate' : 'break-words')}>{addressLine(value) || '–'}</span>;
