@@ -192,11 +192,11 @@ describe('channels overview', () => {
     renderApp(<ChannelsOverviewPanel />, { msgs });
     const wa = await screen.findByTestId('channel-WHATSAPP');
     expect(within(wa).getAllByText('Active').length).toBeGreaterThan(0);
-    expect(within(wa).getByText('+2348000000000')).toBeTruthy();
-    expect(within(wa).getByRole('link', { name: 'Manage' }).getAttribute('href')).toBe('/acme/settings/channels');
+    expect(within(wa).getByText('Support line · +2348000000000')).toBeTruthy();
+    expect(wa.getAttribute('href')).toBe('/acme/settings/channels');
     const ussd = screen.getByTestId('channel-USSD');
     expect(within(ussd).getByText('Not set up')).toBeTruthy();
-    expect(within(ussd).getByRole('link', { name: 'Set up' }).getAttribute('href')).toBe('/acme/chatbots');
+    expect(ussd.getAttribute('href')).toBe('/acme/chatbots');
     expect(statusColor('failed')).toBe('red');
     expect(statusColor('not_configured')).toBe('gray');
   });

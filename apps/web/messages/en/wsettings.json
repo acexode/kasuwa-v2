@@ -69,14 +69,14 @@
     "openDsar": "Open data subject requests"
   },
   "communication": {
-    "title": "Communication",
-    "description": "Sending domains, unsubscribe topics and the people who opted out.",
+    "title": "Communication overview",
+    "description": "Every way you talk to customers, whether it works, and who it sends as.",
     "tabs": {
       "domains": "Sending domains",
       "topics": "Unsubscribe topics",
       "unsubscribers": "Unsubscribers",
       "email": "Email settings",
-      "channels": "Channels"
+      "channels": "Overview"
     },
     "topicsHelp": "Topics let recipients opt out of one kind of email without leaving everything.",
     "newTopic": "New topic",
@@ -123,10 +123,19 @@
       },
       "status": {
         "active": "Active",
-        "pending": "Pending",
+        "pending": "Needs attention",
         "disabled": "Disabled",
         "failed": "Failed",
         "not_configured": "Not set up"
+      },
+      "title": "Channels",
+      "connected": "connected",
+      "needsAttention": "needs attention",
+      "notSetUp": "not set up",
+      "col": {
+        "channel": "CHANNEL",
+        "status": "STATUS",
+        "identity": "SENDER IDENTITY"
       }
     }
   },
