@@ -25,7 +25,7 @@ export function TvFrame({ title, subtitle, children, footer, testId }: { title: 
   const k = useFit();
   const time = useClock();
   return (
-    <div data-theme="dark" data-testid={testId} className="fixed inset-0 z-overlay overflow-hidden bg-canvas text-ink">
+    <div data-theme="dark" data-testid={testId} className="fixed inset-0 overflow-hidden bg-canvas text-ink">
       <div className="relative origin-top-left px-16 py-10" style={{ width: 1920, height: 1080, transform: `scale(${k})` }}>
         <div className="mb-8 flex items-baseline gap-6">
           <h1 className="text-[34px] font-semibold tracking-[-0.01em]">{title}</h1>

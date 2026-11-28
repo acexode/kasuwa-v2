@@ -31,7 +31,7 @@ export function WallboardsPage() {
       </Card>
       {boards.isLoading ? <Skeleton className="h-16" /> : boards.data?.map((b) => (
         <Card key={b.id} className="flex items-center gap-2">
-          <Link href={`/${tenant}/wallboards/${b.id}`} className="font-medium text-primary hover:underline">{b.name}</Link>
+          <Link href={`/tv/${tenant}/wallboard/${b.id}`} className="font-medium text-primary hover:underline">{b.name}</Link>
           <Tag>{b.source}</Tag>{b.campaign && <Tag>{b.campaign}</Tag>}
           <Button size="sm" variant="danger" className="ml-auto" onClick={() => del.mutate(b.id)}>{t('delete')}</Button>
         </Card>

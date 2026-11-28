@@ -1,6 +1,7 @@
-import { WallboardDisplayPage } from '@/features/wallboards/wallboard-display';
+import { redirect } from 'next/navigation';
 
+// Wall displays live at /tv/... with no app chrome; keep old links working.
 export default async function Page({ params }: { params: Promise<{ tenant: string; id: string }> }) {
-  const { id } = await params;
-  return <WallboardDisplayPage id={id} />;
+  const { tenant, id } = await params;
+  redirect(`/tv/${tenant}/wallboard/${id}`);
 }
