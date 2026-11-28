@@ -33,6 +33,8 @@
     "textField": "Texte",
     "consent": "J'accepte de signer ce document par voie électronique.",
     "sign": "Signer le document",
-    "decline": "Refuser"
+    "decline": "Refuser",
+    "poweredBy": "Propulsé par Kasuwa",
+    "addSignature": "Ajouter votre signature"
   }
 }

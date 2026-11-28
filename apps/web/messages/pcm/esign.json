@@ -33,6 +33,8 @@
     "textField": "Text",
     "consent": "I gree to sign this document for phone or computer.",
     "sign": "Sign document",
-    "decline": "I no gree"
+    "decline": "I no gree",
+    "poweredBy": "Kasuwa dey power am",
+    "addSignature": "Add your signature"
   }
 }
