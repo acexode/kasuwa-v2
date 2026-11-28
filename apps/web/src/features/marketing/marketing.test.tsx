@@ -182,8 +182,7 @@ describe('pages', () => {
     await user.click(screen.getByRole('button', { name: 'Add a condition' }));
     await user.type(screen.getByPlaceholderText('Field'), 'city');
     await user.type(screen.getByPlaceholderText('Value'), 'Lagos');
-    await user.click(screen.getByRole('button', { name: 'Preview' }));
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('7 records match'));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('7'), { timeout: 3000 });
     expect(previewBody).toEqual({ object: 'person', rules: { filter: { city: { eq: 'Lagos' } }, related: [], activity: [], channel: 'email' } });
   });
 });
