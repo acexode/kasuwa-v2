@@ -18,7 +18,7 @@ const when = (iso: string) => {
   return sameDay ? d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 };
 
-function Row({ item, open, onOpen, process, onDecide, busy }: { item: ApprovalItem; open: boolean; onOpen: () => void; process?: ApprovalProcess; onDecide: (d: 'approve' | 'reject', comment: string) => void; busy: boolean }) {
+function Row({ item, open, onOpen, onDecide, busy }: { item: ApprovalItem; open: boolean; onOpen: () => void; onDecide: (d: 'approve' | 'reject', comment: string) => void; busy: boolean }) {
   const t = useTranslations('approvals');
   const [comment, setComment] = useState('');
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -143,7 +143,6 @@ export function ApprovalsInboxPage() {
               {items.map((i) => (
                 <Row
                   key={i.id} item={i} open={i.id === current?.id} onOpen={() => setOpenId(i.id)} busy={decide.isPending}
-                  process={process}
                   onDecide={(decision, comment) => decide.mutate({ id: i.id, decision, comment }, { onSuccess: () => { notify.success(t('done')); setOpenId(null); } })}
                 />
               ))}

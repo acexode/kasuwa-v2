@@ -74,7 +74,7 @@ function StepResult({ id, index, s, type, name }: { id: string; index: number; s
   );
 }
 
-export function RunDetail({ runId, workflowName, workflowId }: { runId: string; workflowName?: string; workflowId: string }) {
+export function RunDetail({ runId, workflowId }: { runId: string; workflowId: string }) {
   const t = useTranslations('workflows');
   const run = useWfQuery(['run', runId], () => wfApi.run(runId));
   const wf = useWfQuery(['workflow', workflowId], () => wfApi.workflow(workflowId));
@@ -186,7 +186,7 @@ export function RunsPage({ workflowId, initialRunId }: { workflowId: string; ini
           <ul>{runs.data?.map((r) => <RunRow key={r.id} r={r} on={selected === r.id} onPick={() => setSelected(r.id)} />)}</ul>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
-          {selected ? <RunDetail runId={selected} workflowId={workflowId} workflowName={wf.data?.name} /> : <EmptyState title={t('runs.pick')} />}
+          {selected ? <RunDetail runId={selected} workflowId={workflowId} /> : <EmptyState title={t('runs.pick')} />}
         </div>
       </div>
     </div>

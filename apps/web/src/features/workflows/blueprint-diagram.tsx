@@ -22,8 +22,6 @@ export function StagePill({ stage, className = '' }: { stage?: Stage; className?
   );
 }
 
-type Placed = { i: number; edge: Edge; index: number; lane: number; dir: 'fwd' | 'back' | 'any' };
-
 /** Greedy lane choice: the first lane whose spans do not overlap this one (touching ends are fine). */
 function assign(spans: { lo: number; hi: number; key: number }[]): Map<number, number> {
   const lanes: { lo: number; hi: number }[][] = [];

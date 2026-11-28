@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Button, Card, Input, Select, Skeleton, Tag } from '@kasuwa/ui';
+import { Button, Card, Input, Select, Skeleton } from '@kasuwa/ui';
 import { post, useAct, useGet } from '@/features/telephony/hooks';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { QaNav } from './qa-nav';

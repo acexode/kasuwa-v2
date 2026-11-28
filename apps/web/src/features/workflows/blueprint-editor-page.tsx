@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ApprovalsIcon, Button, Checkbox, ChevronRightIcon, CheckIcon, CloseIcon, FileTextIcon, Field, Input, LockIcon, NumberInput, Select } from '@kasuwa/ui';
+import { ApprovalsIcon, Button, Checkbox, ChevronRightIcon, CheckIcon, CloseIcon, FileTextIcon, Field, LockIcon, NumberInput, Select } from '@kasuwa/ui';
 import { notify } from '@/shell/notify';
 import { useWfMutation, useWfQuery, wfApi, type Requirements, type TransitionDef } from './api';
 import { BlueprintDiagram, StagePill, type Stage } from './blueprint-diagram';
