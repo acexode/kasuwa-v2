@@ -71,7 +71,7 @@
     "removeMember": "Retirer de l'équipe"
   },
   "roles": {
-    "title": "Rôles",
+    "title": "Rôles et autorisations",
     "hierarchy": "Hiérarchie des rôles",
     "newRole": "Nouveau rôle",
     "add": "Ajouter",
@@ -103,7 +103,7 @@
       "canSoftDelete": "Supprimer",
       "canDestroy": "Détruire"
     },
-    "matrixHelp": "Cliquez pour alterner : hériter (·), autoriser (✓), refuser (✕).",
+    "matrixHelp": "Cliquez une cellule pour alterner ; la case d’en-tête règle toute la colonne ; un cadenas signale des exceptions de champ.",
     "rulesHelp": "Limitez les fiches que ce rôle peut voir. Les rôles sans règle voient tout ce qu'ils sont par ailleurs autorisés à voir.",
     "removeRule": "Supprimer",
     "matchAll": "Toutes les conditions",
@@ -137,7 +137,14 @@
     "removeGroup": "Supprimer le groupe",
     "addGroup": "Ajouter un groupe",
     "editRule": "Modifier",
-    "tooDeep": "Cette règle est imbriquée trop profondément. La limite est de {max} niveaux."
+    "tooDeep": "Cette règle est imbriquée trop profondément. La limite est de {max} niveaux.",
+    "cell": {
+      "all": "Tout",
+      "inherit": "Défaut"
+    },
+    "legend": "● Tous les enregistrements · ○ défaut du rôle · — aucun",
+    "setColumn": "Régler toute la colonne {action}",
+    "fieldOverrides": "Exceptions de champ pour {object}"
   },
   "security": {
     "title": "Sécurité",

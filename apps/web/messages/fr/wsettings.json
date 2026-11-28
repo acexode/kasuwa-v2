@@ -201,7 +201,15 @@
     "noMembers": "Personne n'a ce rôle.",
     "deleteHelp": "Supprimer un rôle remet ses membres dans le rôle par défaut.",
     "delete": "Supprimer le rôle",
-    "deleteConfirm": "Supprimer le rôle {name} ?"
+    "deleteConfirm": "Supprimer le rôle {name} ?",
+    "permissions": "Autorisations",
+    "subtitle": "Qui peut voir et faire quoi, par objet et par action. Les changements s’appliquent au prochain chargement de page.",
+    "saveChanges": "Enregistrer",
+    "rolesCount": "RÔLES · {count}",
+    "newRole": "Nouveau rôle",
+    "summary": "{count, plural, one {# membre} other {# membres}}",
+    "fieldOverrides": "EXCEPTIONS DE CHAMP",
+    "closePanel": "Fermer"
   },
   "admin": {
     "title": "Panneau d'administration",

@@ -71,7 +71,7 @@
     "removeMember": "Comot am from team"
   },
   "roles": {
-    "title": "Roles",
+    "title": "Roles and permissions",
     "hierarchy": "Role levels",
     "newRole": "New role",
     "add": "Add",
@@ -103,7 +103,7 @@
       "canSoftDelete": "Delete",
       "canDestroy": "Destroy"
     },
-    "matrixHelp": "Click make e change: follow di role (·), allow (✓), refuse (✕).",
+    "matrixHelp": "Click cell to change am; header box dey set the whole column; lock mean say field overrides dey.",
     "rulesHelp": "Control which records dis role fit see. If role no get rule, e go see everything wey dem don already allow am.",
     "removeRule": "Comot am",
     "matchAll": "All di conditions must match",
@@ -137,7 +137,14 @@
     "removeGroup": "Comot group",
     "addGroup": "Add group",
     "editRule": "Change am",
-    "tooDeep": "Dis rule too deep. Di limit na {max} levels."
+    "tooDeep": "Dis rule too deep. Di limit na {max} levels.",
+    "cell": {
+      "all": "All",
+      "inherit": "Default"
+    },
+    "legend": "● All records · ○ default for the role · — none",
+    "setColumn": "Set the whole {action} column",
+    "fieldOverrides": "Field overrides for {object}"
   },
   "security": {
     "title": "Security",

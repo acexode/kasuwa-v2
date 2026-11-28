@@ -201,7 +201,15 @@
     "noMembers": "Nobody get this role.",
     "deleteHelp": "If you delete a role, we go move the members go the default role.",
     "delete": "Delete role",
-    "deleteConfirm": "Delete the role {name}?"
+    "deleteConfirm": "Delete the role {name}?",
+    "permissions": "Permissions",
+    "subtitle": "Who fit see and do wetin, by object and action. Changes go work next time person load page.",
+    "saveChanges": "Save changes",
+    "rolesCount": "ROLES · {count}",
+    "newRole": "New role",
+    "summary": "{count, plural, one {# member} other {# members}}",
+    "fieldOverrides": "FIELD OVERRIDES",
+    "closePanel": "Close"
   },
   "admin": {
     "title": "Admin panel",

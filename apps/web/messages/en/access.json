@@ -71,7 +71,7 @@
     "removeMember": "Remove from team"
   },
   "roles": {
-    "title": "Roles",
+    "title": "Roles and permissions",
     "hierarchy": "Role hierarchy",
     "newRole": "New role",
     "add": "Add",
@@ -103,7 +103,7 @@
       "canSoftDelete": "Delete",
       "canDestroy": "Destroy"
     },
-    "matrixHelp": "Click to cycle: inherit (·), allow (✓), deny (✕).",
+    "matrixHelp": "Click a cell to cycle; a header box sets the whole column; a lock means field overrides exist.",
     "rulesHelp": "Limit which records this role can see. Roles without a rule see everything they are otherwise allowed to.",
     "removeRule": "Remove",
     "matchAll": "Match all conditions",
@@ -137,7 +137,14 @@
     "removeGroup": "Remove group",
     "addGroup": "Add group",
     "editRule": "Edit",
-    "tooDeep": "This rule is nested too deeply. The limit is {max} levels."
+    "tooDeep": "This rule is nested too deeply. The limit is {max} levels.",
+    "cell": {
+      "all": "All",
+      "inherit": "Default"
+    },
+    "legend": "● All records · ○ default for the role · — none",
+    "setColumn": "Set the whole {action} column",
+    "fieldOverrides": "Field overrides for {object}"
   },
   "security": {
     "title": "Security",
