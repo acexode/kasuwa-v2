@@ -21,7 +21,8 @@
     "verify": "Vérifier",
     "failed": "Échec de la connexion. Vérifiez vos informations et réessayez.",
     "codeSent": "Si cette adresse a un accès, un code vous a été envoyé.",
-    "resetSent": "Si cette adresse a un accès, un lien de réinitialisation vous a été envoyé."
+    "resetSent": "Si cette adresse a un accès, un lien de réinitialisation vous a été envoyé.",
+    "titleFor": "Se connecter à {name}"
   },
   "accept": {
     "title": "Choisissez votre mot de passe",
@@ -33,7 +34,8 @@
   },
   "shell": {
     "navigation": "Portail",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "poweredBy": "Propulsé par Kasuwa"
   },
   "common": {
     "notAvailable": "Cette fonction n'est pas encore disponible. Revenez plus tard."
