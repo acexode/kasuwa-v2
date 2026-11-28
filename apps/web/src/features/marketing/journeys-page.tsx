@@ -132,6 +132,11 @@ export function JourneysPage() {
   const [start, setStart] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [enrolView, setEnrolView] = useState<string | null>(null);
+  const [live, setLive] = useState(false);
+  const enrolments = useMk<Enrolment[]>(editing ? `/marketing/journeys/${editing}/enrolments` : null);
+  const counts: Record<string, number> = {};
+  for (const e of enrolments.data ?? []) if (e.status === 'active' && e.currentStep) counts[e.currentStep] = (counts[e.currentStep] ?? 0) + 1;
+  const selectedStep = steps.find((x) => x.id === selected) ?? null;
   const definition: JourneyDefinition = { start: start ?? steps[0]?.id ?? null, steps };
   const problems = steps.length ? validateJourney(definition) : [];
 
@@ -151,7 +156,14 @@ export function JourneysPage() {
     <MarketingFrame title={t('journeys.title')} section="journeys">
       <p className="text-sm text-fg-muted">{t('journeys.intro')}</p>
       <Card className="flex flex-col gap-3">
-        <h2 className="text-md font-semibold">{editing ? t('journeys.edit') : t('journeys.new')}</h2>
+        <div className="flex items-center gap-3">
+          <h2 className="text-md font-semibold">{editing ? t('journeys.edit') : t('journeys.new')}</h2>
+          {editing && (
+            <div role="tablist" aria-label={t('journeys.view')} className="ml-auto inline-flex gap-0.5 rounded-[9px] bg-seg-track p-0.5">
+              {(['edit', 'live'] as const).map((m) => <button key={m} type="button" role="tab" aria-selected={(m === 'live') === live} onClick={() => setLive(m === 'live')} className={`h-7 rounded-[7px] px-3 text-[13px] ${(m === 'live') === live ? 'bg-surface font-semibold text-ink shadow-[0_1px_2px_rgb(16_24_40/0.08)]' : 'font-medium text-slate-strong'}`}>{t(`journeys.mode.${m}`)}</button>)}
+            </div>
+          )}
+        </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label={t('journeys.name')}>{(id) => <Input id={id} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
           <Field label={t('journeys.entry')}>{(id) => <Select id={id} value={entry.kind} onValueChange={(kind) => setEntry({ kind })} options={['manual', 'segment', 'form', 'event'].map((k) => ({ value: k, label: t(`journeys.entryKind.${k}`) }))} />}</Field>
@@ -159,12 +171,17 @@ export function JourneysPage() {
           {entry.kind === 'form' && <Field label={t('journeys.form')}>{(id) => <Select id={id} value={entry.formId} placeholder={t('journeys.pick')} onValueChange={(formId) => setEntry({ kind: 'form', formId })} options={(forms.data ?? []).map((s) => ({ value: s.id, label: s.name }))} />}</Field>}
           {entry.kind === 'event' && <Field label={t('journeys.event')}>{(id) => <Select id={id} value={entry.event} placeholder={t('journeys.pickEvent')} onValueChange={(event) => setEntry({ kind: 'event', event })} options={ENTRY_EVENTS.map((e) => ({ value: e, label: t(`events.${e}`) }))} />}</Field>}
         </div>
-        <JourneyCanvas start={definition.start} steps={steps} selected={selected} onSelect={setSelected} />
-        {steps.map((s) => (
-          <div key={s.id} className={selected === s.id ? 'rounded ring-2 ring-primary' : undefined}>
-            <StepEditor step={s} steps={steps} onChange={(x) => setSteps(steps.map((y) => (y.id === s.id ? x : y)))} onRemove={() => { setSteps(steps.filter((y) => y.id !== s.id).map((y) => ({ ...y, next: y.next === s.id ? null : y.next, yes: y.yes === s.id ? null : y.yes, no: y.no === s.id ? null : y.no, timeoutNext: y.timeoutNext === s.id ? null : y.timeoutNext }))); if (start === s.id) setStart(null); }} />
-          </div>
-        ))}
+        <div className="grid grid-cols-[minmax(0,1fr)_340px] overflow-hidden rounded-[12px] shadow-[0_0_0_1px_var(--k-ring)] max-lg:grid-cols-1">
+          <JourneyCanvas start={definition.start} steps={steps} selected={selected} onSelect={setSelected} counts={live ? counts : undefined} />
+          <aside aria-label={t('journeys.stepPanel')} className="border-l border-ring bg-surface p-5 max-lg:border-t max-lg:border-l-0">
+            {selectedStep ? (
+              <div className="flex flex-col gap-3">
+                <span className="text-[11px] font-medium tracking-[0.06em] text-slate">{`${t('journeys.step')} · ${t(`journeys.type.${selectedStep.type}`)}`.toUpperCase()}</span>
+                <StepEditor step={selectedStep} steps={steps} onChange={(x) => setSteps(steps.map((y) => (y.id === selectedStep.id ? x : y)))} onRemove={() => { setSteps(steps.filter((y) => y.id !== selectedStep.id).map((y) => ({ ...y, next: y.next === selectedStep.id ? null : y.next, yes: y.yes === selectedStep.id ? null : y.yes, no: y.no === selectedStep.id ? null : y.no, timeoutNext: y.timeoutNext === selectedStep.id ? null : y.timeoutNext }))); setSelected(null); }} />
+              </div>
+            ) : <p className="m-0 text-[13.5px] text-slate">{live ? t('journeys.liveHint') : t('journeys.pickStepHint')}</p>}
+          </aside>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <Select aria-label={t('journeys.addStep')} placeholder={t('journeys.addStep')} onValueChange={(v) => addStep(v as JourneyStep['type'])} options={JOURNEY_STEP_TYPES.map((x) => ({ value: x, label: t(`journeys.type.${x}`) }))} />
           {steps.length > 0 && <Select aria-label={t('journeys.startAt')} value={definition.start ?? undefined} onValueChange={setStart} options={steps.map((s) => ({ value: s.id, label: `${t('journeys.startAt')}: ${s.id}` }))} />}

@@ -182,7 +182,19 @@
       "completed": "Terminés",
       "goalReached": "Objectif atteint",
       "exited": "Sortis"
-    }
+    },
+    "trigger": "Déclencheur",
+    "enters": "Entre dans le parcours",
+    "waitingNow": "en attente",
+    "stepPanel": "Étape",
+    "step": "Étape",
+    "view": "Vue",
+    "mode": {
+      "edit": "Modifier",
+      "live": "En direct"
+    },
+    "pickStepHint": "Choisissez une étape dans le schéma pour la modifier.",
+    "liveHint": "Choisissez une étape pour voir qui y attend. Les chiffres se rafraîchissent avec la page."
   },
   "scoring": {
     "title": "Scoring des prospects",
@@ -261,7 +273,44 @@
     "keywordsHint": "Une réponse qui est uniquement l'un de ces mots (ou qui commence par l'un d'eux) arrête immédiatement tous les messages vers ce numéro.",
     "newKeyword": "Ajouter un mot-clé",
     "addKeyword": "Ajouter",
-    "removeKeyword": "Supprimer le mot-clé"
+    "removeKeyword": "Supprimer le mot-clé",
+    "ui": {
+      "previewHead": "Aperçu · tel que reçu",
+      "businessAccount": "Compte professionnel",
+      "smsSender": "SMS",
+      "previewEmpty": "Votre message apparaît ici.",
+      "stopLine": "Répondez STOP pour vous désabonner",
+      "channel": "Canal",
+      "message": "Message",
+      "audience": "Audience",
+      "schedule": "Planification",
+      "segmentCounts": "{members} dans le segment, {contactable} joignables.",
+      "willReceive": "Recevront",
+      "inSegment": "Dans le segment",
+      "estimatedCost": "Coût estimé",
+      "costNote": "{parts, plural, one {# segment de message} other {# segments de message}} par destinataire. Vous ne payez que les messages distribués.",
+      "consentChecked": "Consentement vérifié",
+      "consentCheckedBody": "Les destinataires sans consentement sont exclus et les heures calmes sont respectées.",
+      "scheduleFor": "Planifier pour {when}"
+    },
+    "results": {
+      "toggle": "Résultats",
+      "funnel": "Entonnoir",
+      "scaled": "barres à l'échelle des destinataires",
+      "ofRecipients": "{pct} % des destinataires",
+      "stage": {
+        "recipients": "Destinataires",
+        "sent": "Envoyés",
+        "skipped": "Ignorés",
+        "failed": "Échoués",
+        "optedOut": "Désabonnés"
+      },
+      "notDelivered": "Non distribués · {count}",
+      "skippedLine": "Ignorés avant l'envoi (consentement, heures calmes, annulés)",
+      "failedLine": "Échec chez le fournisseur",
+      "optOuts": "Désabonnements · {count}",
+      "optOutBody": "Pris en compte immédiatement. Ces contacts ont été retirés des messages en attente et ne recevront plus de marketing sur aucun canal tant qu'ils ne se réabonnent pas."
+    }
   },
   "ab": {
     "title": "Tests A/B",
@@ -300,7 +349,13 @@
     "clicks": "Clics",
     "winner": "Gagnant",
     "pick": "Choisir comme gagnant",
-    "winnerPicked": "Gagnant choisi"
+    "winnerPicked": "Gagnant choisi",
+    "opened": "Ouverts",
+    "clicked": "Clics",
+    "verdict": "{label} l'emporte avec {pct} % de confiance.",
+    "verdictBody": "{label} atteint {rate} contre {otherRate} pour {other}.",
+    "rangeHead": "Taux ({metric}) avec intervalle à 95 %",
+    "sendWinner": "Envoyer {label} au reste"
   },
   "attribution": {
     "title": "Influence des campagnes",
@@ -319,7 +374,8 @@
     "contacts": "Contacts",
     "touches": "Points de contact",
     "empty": "Aucune affaire gagnée avec des points de contact de campagne pour le moment.",
-    "unattributed": "{count, plural, one {# affaire gagnée n'a} other {# affaires gagnées n'ont}} aucun point de contact de campagne."
+    "unattributed": "{count, plural, one {# affaire gagnée n'a} other {# affaires gagnées n'ont}} aucun point de contact de campagne.",
+    "all": "Toutes les campagnes"
   },
   "widget": {
     "placeholder": "Résumé marketing : score, points de contact de campagne et visites web.",

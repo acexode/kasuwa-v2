@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import catalog from '../../../messages/en/catalog.json';
@@ -45,7 +46,7 @@ describe('quote builder', () => {
     expect(screen.getByTestId('line-total').textContent).toContain('1,935.00');
     expect(priceBodies[0]).toMatchObject({ currency: 'NGN', lines: [{ productId: 'p1', quantity: 2, discountPct: 10 }] });
     expect(screen.getByText('Draft')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Submit' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Submit for approval/ })).toBeTruthy();
   });
 
   it('locks editing and explains why while the quote is in review', async () => {
@@ -72,8 +73,9 @@ describe('invoice detail', () => {
     );
     renderApp(<InvoiceDetail invoiceId="i1" />, { msgs });
     await waitFor(() => expect(screen.getByTestId('balance').textContent).toContain('575.00'));
-    expect(screen.getByRole('button', { name: 'Payment link' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Credit note' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Payment link/ })).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    expect(await screen.findByRole('menuitem', { name: 'Credit note' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Issue invoice' })).toBeNull();
     expect(screen.getByText('Annual licence')).toBeTruthy();
     expect(screen.getByText(/kw_1/)).toBeTruthy();

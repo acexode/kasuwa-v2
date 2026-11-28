@@ -62,6 +62,28 @@
   "refreshed": "Segment refreshed",
   "historyToggle": "History",
   "noHistory": "No joins or leaves recorded yet.",
-  "history": { "join": "Joined", "leave": "Left" },
-  "sentence": {"first": "{object} whose", "and": "and"}
+  "history": {
+    "join": "Joined",
+    "leave": "Left"
+  },
+  "sentence": {
+    "first": "{object} whose",
+    "and": "and",
+    "empty": "has no conditions yet",
+    "where": "where",
+    "within": "within"
+  },
+  "eyebrow": "MARKETING · SEGMENT",
+  "namePlaceholder": "Name this segment",
+  "unsaved": "Unsaved",
+  "discard": "Discard",
+  "updating": "updating…",
+  "updatedLive": "updated as you edit",
+  "consentNote": "Contacts without consent stay in the segment; they are skipped only on channels they have not agreed to. Consent is checked again at send time.",
+  "sample": "Sample",
+  "sampleHead": "Sample · {shown} of {total}",
+  "sampleEmpty": "Add a condition to see who matches.",
+  "updatesHead": "Updates",
+  "updatesLive": "Dynamic: contacts join and leave as their data changes.",
+  "updatesScheduled": "Scheduled: the audience refreshes every {minutes} minutes."
 }
