@@ -44,7 +44,6 @@ export function UsagePage() {
 
   const kinds = summary.data?.byKind ?? [];
   const limitFor = (kindName: string) => (limits.data ?? []).find((l) => l.metric === kindName && l.kind === 'quota');
-  const lab = 'text-[13px] font-semibold';
   return (
     <SettingsPage title={t('title')} description={t('subtitle')}>
       {forbidden ? <Banner tone="warning">{t('noBilling')}</Banner> : null}

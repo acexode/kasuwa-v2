@@ -37,7 +37,6 @@ export function MembersPage() {
   const roleName = (id: string) => roles.data?.find((r) => r.id === id)?.label ?? '';
   const chosenRole = roleId || roleOptions[0]?.value || '';
   const [search, setSearch] = useState('');
-  const shown = (members.data ?? []).filter((m) => `${m.name} ${m.email}`.toLowerCase().includes(search.trim().toLowerCase()));
   const pending = (invites.data ?? []).filter((i) => i.status === 'pending' || i.status === 'expired');
 
   const setRole = useAction((a: { id: string; roleId: string }) => api.patch(`/members/${a.id}/role`, { roleId: a.roleId }));

@@ -1,6 +1,5 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -8,11 +7,10 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Avatar, Button, cn, Skeleton, Stat, StatusChip, type StatusTone } from '@kasuwa/ui';
 import { useRecent } from '@/features/actions/recent';
 import { useAccess } from '@/features/actions/access';
-import { useMembers, useUpdateTask } from '@/features/activities/api';
-import { api, getTenant } from '@/lib/api';
+import { useUpdateTask } from '@/features/activities/api';
+import { getTenant } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat } from '@/lib/preferences';
-import { qk } from '@/lib/query-client';
 import { setAgentState, useAgentState, type AgentState } from '@/navigation/shell-prefs';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { FirstRun, useSetupLocal } from './first-run';
