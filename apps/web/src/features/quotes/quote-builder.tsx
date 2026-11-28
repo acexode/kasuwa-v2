@@ -172,6 +172,7 @@ function Paper({ q, doc, money }: { q: Quote; doc: Omit<DocData, 'buyer'>; money
 function useNarrow() {
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
     const mq = window.matchMedia('(max-width: 767px)');
     const on = () => setNarrow(mq.matches);
     on();

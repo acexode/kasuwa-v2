@@ -78,7 +78,6 @@ export function SegmentBuilder({ onSaved }: { onSaved: () => void }) {
   useEffect(() => {
     const h = setTimeout(() => previewIt.mutate(undefined), 500);
     return () => clearTimeout(h);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rulesKey]);
   const setCond = (i: number, c: Cond) => setS({ ...s, conds: s.conds.map((x, j) => (j === i ? c : x)) });
   const setRel = (i: number, r: RelatedRow) => setS({ ...s, related: s.related.map((x, j) => (j === i ? r : x)) });

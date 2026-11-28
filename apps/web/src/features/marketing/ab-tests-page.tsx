@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Button, Card, Field, Input, Select, Tag, Textarea } from '@kasuwa/ui';
+import { Banner, Button, Card, Field, Input, Select, Textarea } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { DButton, StatusChip } from '@/features/quotes/design';
 import { MarketingFrame } from './chrome';
