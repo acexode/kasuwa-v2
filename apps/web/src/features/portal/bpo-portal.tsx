@@ -216,8 +216,8 @@ export function BpoPortal() {
     tab('scripts', 'bpo.scripts', <Scripts programme={programme} />),
     tab('recordings', 'bpo.recordings', <Recordings programme={programme} />),
     tab('qa', 'bpo.qa', <SimpleList<{ id: string; score: number; maxScore: number; evaluatedAt: string }> programme={programme} section="qa" enabled={p.can('bpo.qa')} render={(r) => <div className="flex gap-3"><span className="flex-1">{fmtDate(r.evaluatedAt)}</span><Tag color={r.score / r.maxScore >= 0.8 ? 'green' : 'orange'}>{r.score}/{r.maxScore}</Tag></div>} />),
-  ].filter((i) => !i.disabled);
-  const current = items.find((i) => i.value === active) ?? items[0];
+  ];
+  const current = items.find((i) => i.value === active && !i.disabled) ?? items.find((i) => !i.disabled);
   const name = list.find((x) => x.id === programme)?.name ?? '';
   return (
     <div className="flex flex-col gap-4 md:gap-5">
@@ -232,7 +232,7 @@ export function BpoPortal() {
         </div>
       </div>
       <div role="tablist" className="flex gap-[22px] overflow-x-auto border-b border-ring">
-        {items.map((i) => <button key={i.value} type="button" role="tab" aria-selected={current?.value === i.value} onClick={() => setActive(i.value)} className={`${tabClass(current?.value === i.value, 'h-11')} flex-none`}>{i.label}</button>)}
+        {items.map((i) => <button key={i.value} type="button" role="tab" aria-selected={current?.value === i.value} disabled={i.disabled} onClick={() => setActive(i.value)} className={`${tabClass(current?.value === i.value, 'h-11')} flex-none disabled:opacity-40`}>{i.label}</button>)}
       </div>
       <div role="tabpanel" key={`${programme}-${current?.value}`}>{current?.content}</div>
     </div>
