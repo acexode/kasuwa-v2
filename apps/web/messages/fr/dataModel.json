@@ -204,5 +204,16 @@
       "failed": "Échec",
       "system": "Plateforme"
     }
+  },
+  "objectLead": "Champs, relations, règles et mises en page pour {plural}.",
+  "pageLayouts": "Mises en page",
+  "newField": "Nouveau champ",
+  "fieldsShown": "{shown} champs actifs sur {total}",
+  "listLead": "Les objets contiennent vos fiches. Ouvrez-en un pour modifier ses champs, relations et règles.",
+  "col": {
+    "label": "LIBELLÉ",
+    "apiName": "NOM API",
+    "type": "TYPE",
+    "required": "OBLIGATOIRE"
   }
 }
