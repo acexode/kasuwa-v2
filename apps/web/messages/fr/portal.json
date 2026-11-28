@@ -38,7 +38,8 @@
     "poweredBy": "Propulsé par Kasuwa",
     "newRequest": "Nouvelle demande",
     "clientView": "Espace client",
-    "deliveredBy": "Opéré par"
+    "deliveredBy": "Opéré par",
+    "partnerPortal": "Portail partenaire"
   },
   "common": {
     "notAvailable": "Cette fonction n'est pas encore disponible. Revenez plus tard."

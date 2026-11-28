@@ -137,7 +137,7 @@ export function Shell({ children, links, bleed = false }: { children: ReactNode;
   return (
     <div className="tenant-theme flex min-h-dvh flex-col bg-surface font-sans text-ink" style={brandStyle(info.branding) as CSSProperties}>
       <header className="flex h-14 flex-none items-center gap-2.5 border-b border-ring bg-surface px-4 md:h-16 md:gap-3 md:px-10">
-        <Link href={href()} className="flex items-center gap-2.5"><BrandTile name={title} logoUrl={info.branding.logoUrl} size={32} /><span className="flex flex-col"><span className="text-[15px] font-semibold md:text-base">{title}</span>{info.kind === 'bpo' && <span className="-mt-0.5 hidden text-xs font-normal text-slate md:block">{t('clientView')}</span>}</span></Link>
+        <Link href={href()} className="flex items-center gap-2.5"><BrandTile name={title} logoUrl={info.branding.logoUrl} size={32} /><span className="flex flex-col"><span className="text-[15px] font-semibold md:text-base">{title}</span>{info.kind !== 'customer' && <span className="-mt-0.5 hidden text-xs font-normal text-slate md:block">{t(info.kind === 'bpo' ? 'clientView' : 'partnerPortal')}</span>}</span></Link>
         <nav aria-label={t('navigation')} className="ms-6 hidden gap-[22px] md:flex">
           {shown.map((l) => <Link key={l.path} href={href(l.path)} aria-current={active(l.path) ? 'page' : undefined} className={tabClass(active(l.path), 'h-16')}>{l.label}</Link>)}
         </nav>
@@ -146,7 +146,7 @@ export function Shell({ children, links, bleed = false }: { children: ReactNode;
         <button type="button" onClick={() => void signOut()} className="ms-auto text-[13px] font-semibold text-[var(--t-brand)] md:ms-2">{t('signOut')}</button>
         {newRequest && <Link href={href('/tickets/new')} aria-label={t('newRequest')} className="flex size-10 items-center justify-center rounded-xl bg-[var(--t-brand)] text-[var(--t-brand-ink)] md:hidden"><PlusIcon size={18} aria-hidden /></Link>}
       </header>
-      <main className={bleed ? 'flex min-h-0 w-full flex-1 flex-col pb-16 md:pb-0' : `mx-auto w-full ${info.kind === 'bpo' ? 'max-w-[1440px]' : 'max-w-5xl'} flex-1 px-4 py-5 pb-24 md:px-10 md:py-8 md:pb-8`}>{children}</main>
+      <main className={bleed ? 'flex min-h-0 w-full flex-1 flex-col pb-16 md:pb-0' : `mx-auto w-full ${info.kind === 'customer' ? 'max-w-5xl' : 'max-w-[1440px]'} flex-1 px-4 py-5 pb-24 md:px-10 md:py-8 md:pb-8`}>{children}</main>
       <div className="hidden md:block"><PoweredBy label={t('poweredBy')} /></div>
       <nav aria-label={t('navigation')} className="fixed inset-x-0 bottom-0 z-10 grid border-t border-ring bg-surface md:hidden" style={{ gridTemplateColumns: `repeat(${Math.max(shown.length, 1)}, 1fr)` }}>
         {shown.map((l) => {

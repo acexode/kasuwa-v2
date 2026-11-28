@@ -24,7 +24,9 @@
         "EXPIRED": "Expired",
         "WITHDRAWN": "Withdrawn",
         "CONVERTED": "E don enter pipeline"
-      }
+      },
+      "registerTitle": "Register a deal",
+      "registerHint": "Approved deals dey protected for 90 days. We go reply within 2 working days."
     },
     "leads": {
       "title": "Leads wey dem give you",
