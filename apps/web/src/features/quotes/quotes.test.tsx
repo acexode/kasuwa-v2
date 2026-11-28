@@ -45,7 +45,7 @@ describe('quote builder', () => {
     expect(screen.getByTestId('line-total').textContent).toContain('1,935.00');
     expect(priceBodies[0]).toMatchObject({ currency: 'NGN', lines: [{ productId: 'p1', quantity: 2, discountPct: 10 }] });
     expect(screen.getByText('Draft')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Submit' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Submit for approval/ })).toBeTruthy();
   });
 
   it('locks editing and explains why while the quote is in review', async () => {
