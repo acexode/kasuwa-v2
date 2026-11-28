@@ -1,8 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
-import { Avatar, getIcon, EditIcon } from '@kasuwa/ui';
+import { Avatar, getIcon, EditIcon, ChevronLeftIcon } from '@kasuwa/ui';
 import { RelChip } from '@/features/activities/linked-chips';
 import { isFieldEditable, sameValue } from '@/features/fields/codec';
 import { FieldDisplay, isEmptyValue } from '@/features/fields/field-display';
@@ -43,6 +44,7 @@ export type RecordHeaderProps = {
 export function RecordHeader({ object, objectMeta, recordId, record, variant = 'page', actions, nav, deleted }: RecordHeaderProps) {
   const t = useTranslations('fields');
   const tw = useTranslations('recordPage.ws');
+  const router = useRouter();
   const update = useRecordUpdate(object, recordId);
   const [editing, setEditing] = useState(false);
   const labelField = objectMeta.fields.find((f) => f.apiName === objectMeta.labelIdentifierField);
@@ -67,23 +69,26 @@ export function RecordHeader({ object, objectMeta, recordId, record, variant = '
   });
 
   return (
-    <header className={variant === 'page' ? 'border-b border-ring px-7 pb-[18px] pt-4 max-md:px-4' : 'flex flex-col gap-2'}>
+    <header className={variant === 'page' ? 'border-b border-ring px-7 pb-[18px] pt-4 max-md:bg-surface max-md:px-4 max-md:pt-0' : 'flex flex-col gap-2'}>
       {variant === 'page' && (
-        <div className="flex h-[26px] items-center justify-between">
-          <span className="text-xs font-medium uppercase tracking-[0.06em] text-slate">{objectMeta.labelSingular}{deleted ? ` · ${tw('deletedKicker')}` : ''}</span>
+        <div className="flex h-[26px] items-center justify-between max-md:h-12">
+          <span className="flex items-center gap-1 text-xs font-medium uppercase tracking-[0.06em] text-slate max-md:text-[14px] max-md:font-normal max-md:tracking-normal max-md:normal-case">
+            <button type="button" aria-label={tw('back')} onClick={() => router.back()} className="-ml-3 flex size-11 items-center justify-center rounded-[10px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-jade-glow md:hidden"><ChevronLeftIcon size={20} aria-hidden /></button>
+            {objectMeta.labelSingular}{deleted ? ` · ${tw('deletedKicker')}` : ''}
+          </span>
           {nav}
         </div>
       )}
-      <div className={variant === 'page' ? 'mt-1.5 flex flex-wrap items-center gap-4' : 'flex items-start gap-3'}>
+      <div className={variant === 'page' ? 'mt-1.5 flex flex-wrap items-center gap-4 max-md:mt-0 max-md:gap-3' : 'flex items-start gap-3'}>
         {person
-          ? <Avatar name={label} size={variant === 'page' ? 'lg' : 'md'} />
-          : <span className={`grid shrink-0 place-items-center rounded-xl ${variant === 'page' ? 'size-12' : 'size-9'} bg-surface-sunken text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)]`}><Icon size={variant === 'page' ? 20 : 18} aria-hidden /></span>}
-        <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
+          ? <Avatar name={label} size={variant === 'page' ? 'lg' : 'md'} className="max-md:size-12 max-md:rounded-[12px] max-md:text-[16px] max-md:font-bold" />
+          : <span className={`grid shrink-0 place-items-center rounded-xl ${variant === 'page' ? 'size-12' : 'size-9'} bg-surface-sunken text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)] max-md:size-12 max-md:rounded-[12px]`}><Icon size={variant === 'page' ? 20 : 18} aria-hidden /></span>}
+        <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5 max-md:flex-[1_1_0%] max-md:gap-0.5">
           {editing && labelField ? (
             <FieldInput field={labelField} value={record[labelField.apiName]} onCommit={save} onCancel={() => setEditing(false)} />
           ) : (
             <div className="group flex items-center gap-1">
-              <Heading className={variant === 'page' ? 'm-0 truncate rounded-md text-[32px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink' : 'm-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.015em] text-ink'}>{label}</Heading>
+              <Heading className={variant === 'page' ? 'm-0 truncate rounded-md text-[32px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink max-md:text-[21px] max-md:tracking-[-0.01em]' : 'm-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.015em] text-ink'}>{label}</Heading>
               {canEdit && (
                 <button type="button" aria-label={t('edit', { field: labelField!.label })} onClick={() => setEditing(true)} className="shrink-0 rounded p-1 text-fg-subtle opacity-0 hover:bg-surface-active hover:text-fg focus-visible:opacity-100 group-hover:opacity-100">
                   <EditIcon size={12} aria-hidden />
@@ -92,7 +97,7 @@ export function RecordHeader({ object, objectMeta, recordId, record, variant = '
             </div>
           )}
           {parts.length > 0 && (
-            <p className={`m-0 flex flex-wrap items-center leading-[1.5] text-slate-strong ${variant === 'page' ? 'text-[14px]' : 'text-[13px]'}`}>
+            <p className={`m-0 flex flex-wrap items-center leading-[1.5] text-slate-strong ${variant === 'page' ? 'text-[14px] max-md:text-[13.5px] max-md:text-slate' : 'text-[13px]'}`}>
               {parts.map((p, i) => <span key={i} className="inline-flex items-center">{i > 0 && <span aria-hidden className="text-text-disabled">&nbsp;·&nbsp;</span>}{p}</span>)}
             </p>
           )}
