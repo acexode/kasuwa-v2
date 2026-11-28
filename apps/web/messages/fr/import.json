@@ -2,7 +2,14 @@
   "breadcrumb": "Fil d'Ariane",
   "import": "Importer",
   "steps": "Étapes de l'import",
-  "step": { "upload": "Fichier", "sheet": "Feuille", "map": "Correspondance des colonnes", "validate": "Vérification", "run": "Import", "results": "Résultats" },
+  "step": {
+    "upload": "Fichier",
+    "sheet": "Feuille",
+    "map": "Associer les colonnes",
+    "validate": "Vérification",
+    "run": "Import",
+    "results": "Résultats"
+  },
   "uploadTitle": "Téléverser un fichier",
   "uploadHint": "CSV ou Excel (.xlsx), jusqu'à 200 Mo. Vous pouvez faire correspondre les colonnes et vérifier les données avant tout import.",
   "chooseFile": "Choisir un fichier",
@@ -26,7 +33,11 @@
   "mappedCount": "{count, plural, one {# colonne associée} other {# colonnes associées}}",
   "duplicates": "Lorsqu'une fiche existe déjà",
   "duplicatesHint": "Les fiches existantes sont identifiées grâce au champ choisi ci-dessous.",
-  "dedup": { "create": "La créer quand même", "skip": "Ignorer la ligne", "update": "Mettre à jour la fiche existante" },
+  "dedup": {
+    "create": "Créer quand même un nouvel enregistrement",
+    "skip": "Ignorer la ligne",
+    "update": "Mettre à jour l’enregistrement existant"
+  },
   "matchOn": "Identifier par",
   "matchOnHint": "Un champ qui identifie une fiche, comme l'e-mail.",
   "matchOnPlaceholder": "Choisir un champ",
@@ -50,5 +61,42 @@
   "close": "Fermer",
   "exportProgress": "Export en cours",
   "exportFailed": "L'export a échoué",
-  "exportDone": "Export prêt : {count} fiches."
+  "exportDone": "Export prêt : {count} fiches.",
+  "title": {
+    "upload": "Importer un fichier",
+    "sheet": "Vérifiez votre fichier",
+    "map": "Associez vos colonnes",
+    "run": "Import en cours",
+    "results": "Import terminé"
+  },
+  "lead": {
+    "upload": "CSV ou Excel. Vous pouvez associer les colonnes et vérifier les données avant tout import.",
+    "sheet": "Choisissez la feuille et la ligne qui contient les noms de colonnes.",
+    "run": "Cela peut prendre quelques minutes pour de gros fichiers. Vous pouvez quitter cette page.",
+    "results": "Voici ce qui est arrivé à vos lignes."
+  },
+  "stepOf": "ÉTAPE {n} SUR {total} · {name}",
+  "rowsAndColumns": "{rows} lignes · {columns} colonnes.",
+  "matchedSummary": "{matched} associées ; {need} à vérifier.",
+  "colFile": "COLONNE DU FICHIER · EXEMPLE",
+  "colField": "CHAMP KASUWA",
+  "colMatch": "ASSOCIATION",
+  "matched": "Associée",
+  "notMatched": "Non associée",
+  "chooseField": "Choisir un champ…",
+  "duplicatesHeading": "DOUBLONS · CHOISISSEZ",
+  "recommended": "recommandé",
+  "dedupHint": {
+    "create": "Vous aurez deux enregistrements pour la même personne.",
+    "skip": "Gardez ce qui est dans Kasuwa et ignorez la version du fichier.",
+    "update": "Associer sur le champ choisi. Les cellules vides n’écrasent jamais vos données."
+  },
+  "willHappen": "CE QUI VA SE PASSER",
+  "rowsInFile": "Lignes du fichier",
+  "columnsMapped": "Colonnes associées",
+  "looksFine": "Lignes correctes",
+  "haveProblems": "Lignes avec problèmes",
+  "chooseDifferent": "Choisir un autre fichier",
+  "needDecision": "{count, plural, one {# colonne attend une décision} other {# colonnes attendent une décision}}",
+  "importRows": "Importer {count} lignes"
 }

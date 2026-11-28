@@ -2,7 +2,14 @@
   "breadcrumb": "Breadcrumb",
   "import": "Import",
   "steps": "Import steps",
-  "step": { "upload": "Upload", "sheet": "Sheet", "map": "Match columns", "validate": "Check am", "run": "Import", "results": "Results" },
+  "step": {
+    "upload": "Upload",
+    "sheet": "Sheet",
+    "map": "Match columns",
+    "validate": "Check am",
+    "run": "Import",
+    "results": "Results"
+  },
   "uploadTitle": "Upload file",
   "uploadHint": "CSV or Excel (.xlsx), up to 200 MB. You fit match the columns and check the data before anything enter.",
   "chooseFile": "Pick file",
@@ -26,7 +33,11 @@
   "mappedCount": "{count, plural, one {# column don match} other {# columns don match}}",
   "duplicates": "If the record don dey already",
   "duplicatesHint": "We go use the field wey you pick below find the records wey dey already.",
-  "dedup": { "create": "Create am anyway", "skip": "Skip the row", "update": "Update the one wey dey" },
+  "dedup": {
+    "create": "Create new record anyway",
+    "skip": "Skip the row",
+    "update": "Update the record wey dey"
+  },
   "matchOn": "Match with",
   "matchOnHint": "Field wey dey show which record na which, like email.",
   "matchOnPlaceholder": "Pick field",
@@ -50,5 +61,42 @@
   "close": "Close am",
   "exportProgress": "E dey export",
   "exportFailed": "The export fail",
-  "exportDone": "Export don ready: {count} records."
+  "exportDone": "Export don ready: {count} records.",
+  "title": {
+    "upload": "Upload file",
+    "sheet": "Check your file",
+    "map": "Match your columns",
+    "run": "Dey import",
+    "results": "Import don finish"
+  },
+  "lead": {
+    "upload": "CSV or Excel. You fit match columns and check the data before anything enter.",
+    "sheet": "Pick the sheet and the row wey get your column names.",
+    "run": "E fit take few minutes for big file. You fit leave this page.",
+    "results": "See wetin happen to your rows."
+  },
+  "stepOf": "STEP {n} OF {total} · {name}",
+  "rowsAndColumns": "{rows} rows · {columns} columns.",
+  "matchedSummary": "We match {matched}; {need} need you.",
+  "colFile": "COLUMN FOR YOUR FILE · SAMPLE",
+  "colField": "KASUWA FIELD",
+  "colMatch": "MATCH",
+  "matched": "Matched",
+  "notMatched": "No match",
+  "chooseField": "Choose field…",
+  "duplicatesHeading": "DUPLICATES · CHOOSE ONE",
+  "recommended": "recommended",
+  "dedupHint": {
+    "create": "You go get two records for the same person.",
+    "skip": "Keep wetin dey Kasuwa and ignore the file own.",
+    "update": "Match on the field wey you choose. Empty cells no dey overwrite your data."
+  },
+  "willHappen": "WETIN GO HAPPEN",
+  "rowsInFile": "Rows for the file",
+  "columnsMapped": "Columns matched",
+  "looksFine": "Rows wey fine",
+  "haveProblems": "Rows wey get wahala",
+  "chooseDifferent": "Choose another file",
+  "needDecision": "{count, plural, one {# column still need decision} other {# columns still need decision}}",
+  "importRows": "Import {count} rows"
 }
