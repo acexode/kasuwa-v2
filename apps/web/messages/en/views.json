@@ -156,5 +156,8 @@
   "dealsCount": "{shown} of {total} deals",
   "gateTitle": "Complete to move to {stage}",
   "gateClose": "Close",
-  "gateSteps": "Steps for this stage"
+  "gateSteps": "Steps for this stage",
+  "gateRejected": "The move was not saved",
+  "gateMissing": "Still needed: {fields}",
+  "gateRetry": "Try again"
 }

@@ -86,13 +86,13 @@ describe('header button', () => {
 });
 
 describe('context chip and suggestions', () => {
-  const view = { object: 'opportunity', objectLabel: 'Opportunities', name: 'My open deals', count: 24 };
+  const view = { object: 'opportunity', objectLabel: 'Deals', name: 'My open deals', count: 24 };
 
   it('shows the view chip and sends the context with the message', async () => {
     const user = userEvent.setup();
     render(<ChatView view={{ ...view, filter: { stage: { eq: 'open' } } }} />);
     const chip = await screen.findByTestId('context-chip');
-    expect(chip).toHaveTextContent('Looking at: Opportunities · My open deals (24)');
+    expect(chip).toHaveTextContent('Looking at: Deals · My open deals (24)');
     await user.click(screen.getByRole('button', { name: 'Summarise this view' }));
     await waitFor(() => expect(streamSse).toHaveBeenCalled());
     const body = (streamSse.mock.calls[0]![1] as { body: { context: { view: Record<string, unknown> } } }).body;

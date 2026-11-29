@@ -69,7 +69,7 @@ export class LeadHooks implements OnModuleInit {
     const targetObject = String(patch.targetObject ?? before?.targetObject ?? '');
     const targetField = String(patch.targetField ?? before?.targetField ?? '');
     const bad = (field: string, message: string) => unprocessable(message, [{ field, message }]);
-    if (!MAPPING_TARGETS.includes(targetObject)) throw bad('targetObject', 'Target must be person, company or opportunity');
+    if (!MAPPING_TARGETS.includes(targetObject)) throw bad('targetObject', 'Target must be person, company or deal');
     const idx = await this.metadata.index(ctx.tenantId, tx);
     const from = idx.field('lead', source);
     if (!from) throw bad('sourceField', `Unknown lead field "${source}"`);

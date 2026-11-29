@@ -5,7 +5,7 @@ import { createStore } from '@/shell/registry/store';
 /** What the user is looking at on an index page. Published by the page, read by Ask AI. */
 export type AiViewContext = {
   object: string;
-  /** Plural label, e.g. "Opportunities". */
+  /** Plural label, e.g. "Deals". */
   objectLabel?: string;
   viewId?: string;
   name?: string;

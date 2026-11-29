@@ -4,22 +4,35 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ApprovalsIcon, BoardIcon, cn, ForecastIcon, LeaderboardIcon, WallboardIcon } from '@kasuwa/ui';
-import { initialsOf, pct, sliceOf, stageLabel } from './home-format';
+import { initialsOf, pct, stageLabel } from './home-format';
+import { useHomePrefs } from './home-prefs';
+import { NoRate } from './no-rate';
 import type { NeedsActions } from './needs-you';
 import { NeedsCard, RecentWidget } from './rep-home';
 import type { TodayData } from './today-data';
-import { useQuarterForecast, useTeamDeals, useTodayApprovals } from './today-extra';
-import { compactMoney, sumMoney, type NeedItem } from './today-model';
+import { useHomeFigures, useTodayApprovals } from './today-extra';
+import { compactMoney, type NeedItem } from './today-model';
 import { span, WButton, Widget, WidgetGrid } from './widget';
 
 const eyebrow = 'flex items-center gap-1.5 text-[12px] font-medium tracking-[0.06em] text-slate uppercase';
 
+/** The period, currency and figures every manager widget reads (one cached request, shared by the widgets). */
+function useTeamFigures() {
+  const { range, currency } = useHomePrefs('quarter');
+  const q = useHomeFigures('team', range, currency);
+  const tr = useTranslations('home.dash.range');
+  const d = q.data;
+  const cur = d?.currency ?? currency;
+  return { q, d, team: d?.team, cur, range, periodLabel: range === 'quarter' && d?.periodName ? d.periodName : tr(range) };
+}
+
 function ForecastVsQuota({ tenant }: { tenant: string }) {
   const t = useTranslations('home.dash.forecast');
   const locale = useLocale();
-  const fc = useQuarterForecast(true);
-  const s = sliceOf(fc.data?.rows ?? []);
-  const money = (minor: number) => compactMoney(String(Math.round(minor)), 'NGN', locale);
+  const { d, team, cur, periodLabel } = useTeamFigures();
+  const a = team?.amounts ?? { CLOSED: 0, COMMIT: 0, BEST_CASE: 0, PIPELINE: 0 };
+  const s = { won: a.CLOSED, commit: a.COMMIT, best: a.BEST_CASE, quota: team?.quota ?? 0 };
+  const money = (minor: number) => compactMoney(String(Math.round(minor)), cur, locale);
   const has = s.quota > 0;
   const w = Math.min(100, (s.won / s.quota) * 100);
   const c = Math.min(100 - w, (Math.max(0, s.commit - s.won) / s.quota) * 100);
@@ -28,11 +41,15 @@ function ForecastVsQuota({ tenant }: { tenant: string }) {
     { swatch: 'bg-chart-1', label: t('won'), value: s.won, sub: t('ofQuota', { pct: pct(s.won, s.quota) }) },
     { swatch: 'bg-chart-2', label: t('commit'), value: s.commit, sub: t('ofQuota', { pct: pct(s.commit, s.quota) }) },
     { swatch: 'bg-chart-3', label: t('best'), value: s.best, sub: t('ofQuota', { pct: pct(s.best, s.quota) }) },
-    { swatch: 'bg-ring-control', label: t('quota'), value: s.quota, sub: t('target', { period: fc.data?.period.name ?? '' }) },
+    { swatch: 'bg-ring-control', label: t('quota'), value: s.quota, sub: t('target', { period: periodLabel }) },
   ];
   return (
-    <Widget icon={ForecastIcon} title={t('title')} subtitle={fc.data ? t('subtitle', { period: fc.data.period.name }) : t('subtitleNone')} menuHref={`/${tenant}/revenue/forecast`} gap={4} className={span[8]} testId="widget-forecast">
-      {!has ? (
+    <Widget icon={ForecastIcon} title={t('title')} subtitle={d ? t('subtitle', { period: periodLabel }) : t('subtitleNone')} menuHref={`/${tenant}/revenue/forecast`} gap={4} className={span[8]} testId="widget-forecast">
+      {d && d.noRate.length > 0 ? (
+        <NoRate from={d.noRate} to={cur} />
+      ) : !d ? (
+        <p className="m-0 text-[14px] text-slate">…</p>
+      ) : !has ? (
         <p className="m-0 text-[14px] text-slate">{t('empty')} <Link href={`/${tenant}/revenue/forecast`} className="font-medium text-jade-link hover:underline">{t('open')}</Link></p>
       ) : (
         <>
@@ -92,30 +109,32 @@ function Approvals({ tenant }: { tenant: string }) {
 
 const STAGE_ORDER = ['QUALIFICATION', 'DISCOVERY', 'PROPOSAL', 'NEGOTIATION', 'CONTRACT'];
 
+/** Open deals due to close in the chosen period, by stage, in the chosen currency. */
 function PipelineByStage({ tenant }: { tenant: string }) {
   const t = useTranslations('home.dash.pipeline');
   const locale = useLocale();
-  const deals = useTeamDeals(true);
-  const open = (deals.data ?? []).filter((d) => d.stage !== 'WON' && d.stage !== 'LOST');
-  const groups = new Map<string, typeof open>();
-  for (const d of open) groups.set(d.stage ?? '', [...(groups.get(d.stage ?? '') ?? []), d]);
-  const rows = [...groups.entries()]
-    .map(([stage, list]) => ({ stage, count: list.length, total: Number(sumMoney(list)?.amountMinor ?? 0), cur: sumMoney(list)?.currencyCode ?? 'NGN' }))
-    .sort((a, b) => (STAGE_ORDER.indexOf(a.stage) + 1 || 99) - (STAGE_ORDER.indexOf(b.stage) + 1 || 99));
+  const { d, team, cur } = useTeamFigures();
+  const pipe = team?.pipeline;
+  const rows = [...(pipe?.stages ?? [])].sort((a, b) => (STAGE_ORDER.indexOf(a.stage) + 1 || 99) - (STAGE_ORDER.indexOf(b.stage) + 1 || 99));
   const max = Math.max(1, ...rows.map((r) => r.total));
-  const all = sumMoney(open);
+  const noRate = !!d && d.noRate.length > 0;
   return (
-    <Widget icon={BoardIcon} title={t('title')} subtitle={t('subtitle', { total: all ? compactMoney(all.amountMinor, all.currencyCode, locale) : '—' })} menuHref={`/${tenant}/objects/opportunity`} className={span[6]} testId="widget-pipeline">
-      {rows.length === 0 ? (
-        <p className="m-0 text-[14px] text-slate">{t('empty')}</p>
+    <Widget
+      icon={BoardIcon} title={t('title')} menuHref={`/${tenant}/objects/opportunity`} className={span[6]} testId="widget-pipeline"
+      subtitle={t('subtitle', { total: pipe && !noRate ? compactMoney(String(pipe.openTotal), cur, locale) : '—' })}
+    >
+      {noRate ? (
+        <NoRate from={d!.noRate} to={cur} />
+      ) : rows.length === 0 ? (
+        <p className="m-0 text-[14px] text-slate">{d ? t('empty') : '…'}</p>
       ) : (
         <div className="flex flex-col">
           {rows.map((r) => (
             <div key={r.stage} className="grid h-8 grid-cols-[96px_minmax(0,1fr)_72px_72px] items-center gap-3 text-[13px]">
-              <span className="truncate text-slate-strong">{stageLabel(r.stage)}</span>
+              <span className="truncate text-slate-strong">{r.name && r.name !== r.stage ? r.name : stageLabel(r.stage)}</span>
               <span className="h-3"><span className="block h-full rounded-r-[3px] bg-chart-1" style={{ width: `${Math.max(2, (r.total / max) * 100)}%` }} /></span>
               <span className="text-right text-slate tabular-nums">{t('deals', { count: r.count })}</span>
-              <span className="text-right font-semibold tabular-nums">{compactMoney(String(r.total), r.cur, locale)}</span>
+              <span className="text-right font-semibold tabular-nums">{compactMoney(String(r.total), cur, locale)}</span>
             </div>
           ))}
         </div>
@@ -127,16 +146,18 @@ function PipelineByStage({ tenant }: { tenant: string }) {
 function Leaderboard({ tenant }: { tenant: string }) {
   const t = useTranslations('home.dash.leaderboard');
   const locale = useLocale();
-  const fc = useQuarterForecast(true);
-  const rows = [...(fc.data?.rows ?? [])].filter((r) => r.forecast.CLOSED > 0 || (r.quota ?? 0) > 0).sort((a, b) => b.forecast.CLOSED - a.forecast.CLOSED).slice(0, 5);
+  const { d, team, cur, periodLabel } = useTeamFigures();
+  const rows = (team?.leaderboard ?? []).filter((r) => r.closed > 0 || (r.quota ?? 0) > 0);
   return (
-    <Widget icon={LeaderboardIcon} title={t('title')} subtitle={t('subtitle', { period: fc.data?.period.name ?? '' })} menuHref={`/${tenant}/revenue/forecast`} className={span[6]} testId="widget-leaderboard">
-      {rows.length === 0 ? (
-        <p className="m-0 text-[14px] text-slate">{t('empty')}</p>
+    <Widget icon={LeaderboardIcon} title={t('title')} subtitle={t('subtitle', { period: periodLabel })} menuHref={`/${tenant}/revenue/forecast`} className={span[6]} testId="widget-leaderboard">
+      {d && d.noRate.length > 0 ? (
+        <NoRate from={d.noRate} to={cur} />
+      ) : rows.length === 0 ? (
+        <p className="m-0 text-[14px] text-slate">{d ? t('empty') : '…'}</p>
       ) : (
         <div className="flex flex-col">
           {rows.map((r, i) => {
-            const share = r.quota ? Math.min(100, pct(r.forecast.CLOSED, r.quota)) : 0;
+            const share = r.quota ? Math.min(100, pct(r.closed, r.quota)) : 0;
             return (
               <div key={r.memberId} className={cn('grid min-h-11 grid-cols-[20px_28px_minmax(0,1fr)_72px] items-center gap-3', i < rows.length - 1 && 'border-b border-divider')}>
                 <span className="text-[13px] text-slate tabular-nums">{i + 1}</span>
@@ -146,8 +167,8 @@ function Leaderboard({ tenant }: { tenant: string }) {
                   <span className="h-1 rounded-[2px] bg-divider"><span className="block h-full rounded-[2px] bg-chart-1" style={{ width: `${share}%` }} /></span>
                 </span>
                 <span className="flex flex-col items-end">
-                  <span className="text-[14px] font-semibold tabular-nums">{compactMoney(String(Math.round(r.forecast.CLOSED)), 'NGN', locale)}</span>
-                  {r.quota ? <span className="text-[12px] whitespace-nowrap text-slate tabular-nums">{t('ofQuota', { pct: pct(r.forecast.CLOSED, r.quota) })}</span> : null}
+                  <span className="text-[14px] font-semibold tabular-nums">{compactMoney(String(r.closed), cur, locale)}</span>
+                  {r.quota ? <span className="text-[12px] whitespace-nowrap text-slate tabular-nums">{t('ofQuota', { pct: pct(r.closed, r.quota) })}</span> : null}
                 </span>
               </div>
             );

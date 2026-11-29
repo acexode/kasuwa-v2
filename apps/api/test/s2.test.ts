@@ -56,7 +56,7 @@ describe('views API', () => {
   it('seeds default views and supports CRUD, duplicate and favourites', async () => {
     const list = await A.get('/views?object=opportunity');
     expect(list.status).toBe(200);
-    expect(list.body.data.map((v: { name: string }) => v.name)).toEqual(['All opportunities', 'Pipeline']);
+    expect(list.body.data.map((v: { name: string }) => v.name)).toEqual(['All deals', 'Pipeline']);
     const pipeline = list.body.data[1];
     expect(pipeline.type).toBe('KANBAN');
     expect(pipeline.settings.kanbanField).toBe('stage');

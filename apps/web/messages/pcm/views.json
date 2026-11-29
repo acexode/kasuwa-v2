@@ -156,5 +156,8 @@
   "dealsCount": "{shown} for {total} deals",
   "gateTitle": "Complete am to move go {stage}",
   "gateClose": "Close",
-  "gateSteps": "Steps for this stage"
+  "gateSteps": "Steps for this stage",
+  "gateRejected": "We no fit save the move",
+  "gateMissing": "Dem still need: {fields}",
+  "gateRetry": "Try again"
 }

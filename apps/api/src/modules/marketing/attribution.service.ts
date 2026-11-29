@@ -53,7 +53,7 @@ export class AttributionService {
       if (object === 'person' && !(await row(tx, sql`select 1 from person where id = ${id} and deleted_at is null`))) throw notFound('Contact not found');
       if (object === 'opportunity') {
         const o = await row<{ p: string | null }>(tx, sql`select point_of_contact_id as p from opportunity where id = ${id} and deleted_at is null`);
-        if (!o) throw notFound('Opportunity not found');
+        if (!o) throw notFound('Deal not found');
         personId = o.p;
       }
       if (!personId) return { first: null, last: null, count: 0 };

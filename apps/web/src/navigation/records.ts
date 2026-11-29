@@ -13,7 +13,7 @@ export const HIDDEN_FROM_RECORDS: Record<string, string> = {
   company: 'Sales > Accounts',
   person: 'Sales > Contacts',
   lead: 'Sales > Leads',
-  opportunity: 'Sales > Opportunities',
+  opportunity: 'Sales > Deals',
   quote: 'Sales > Quotes',
   invoice: 'Sales > Invoices',
   payment: 'Sales > Payments',

@@ -1,7 +1,7 @@
 import type { Conversation } from '@/features/inbox/api';
 import type { Snapshot } from '@/features/wallboards/use-wallboard';
 import type { Money } from '@/lib/contracts';
-import { compactMoney, endOfWeek, sumMoney, type DealRow, type Fact, type NeedItem, type TodayLayout } from './today-model';
+import { compactMoney, endOfWeek, sumMoney, sumMoneyIn, type DealRow, type Fact, type NeedItem, type TodayLayout } from './today-model';
 
 export type PaymentRow = { id: string; status?: string; amount?: Money | null; paidAt?: string | null };
 
@@ -15,6 +15,8 @@ export type FactInput = {
   now: Date;
   tenant: string;
   locale: string;
+  /** Show money in this currency, converted with these rates (from the Home currency switch). Omitted: each deal as stored. */
+  display?: { currency: string; rates: Record<string, number> };
 };
 
 export const pendingPayments = (p: PaymentRow[]) => p.filter((x) => x.status === 'PENDING');
@@ -37,7 +39,7 @@ export function buildFacts(i: FactInput): Fact[] {
 
   if (i.layout === 'sales' || i.layout === 'manager' || i.layout === 'shift') {
     const closing = closingThisWeek(i.deals, i.now);
-    const total = sumMoney(closing);
+    const total = i.display ? sumMoneyIn(closing, i.display.currency, i.display.rates) : sumMoney(closing);
     if (closing.length && total) out.push({ rank: 3, kind: 'money', key: 'closing', values: { count: closing.length, amount: compactMoney(total.amountMinor, total.currencyCode, i.locale) }, href: `${base}/objects/opportunity` });
     const quiet = i.deals.filter((d) => d.isRotting && d.stage !== 'WON' && d.stage !== 'LOST').length;
     if (quiet) out.push({ rank: 4, kind: 'unusual', key: 'quiet', values: { count: quiet }, href: `${base}/objects/opportunity` });

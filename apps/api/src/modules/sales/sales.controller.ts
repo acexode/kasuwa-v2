@@ -29,7 +29,7 @@ export class SalesController {
   }
 
   // ---- pipelines
-  @Get('pipelines') @ApiOperation({ summary: 'Opportunity pipelines with stages (seeds the default on first use)' })
+  @Get('pipelines') @ApiOperation({ summary: 'Deal pipelines with stages (seeds the default on first use)' })
   async listPipelines(@Ctx() ctx: RequestContext, @Query('includeInactive') inactive?: string) {
     return { data: await this.pipelines.list(ctx, { includeInactive: inactive === 'true' }) };
   }

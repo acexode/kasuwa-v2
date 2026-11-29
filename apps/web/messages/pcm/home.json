@@ -213,7 +213,9 @@
       "closes": "e go close {date}",
       "rotting": "{days, plural, one {# day} other {# days}} for {stage}",
       "closePassed": "Close date don pass",
-      "update": "Update deal"
+      "update": "Update deal",
+      "count": "{count, plural, one {# deal} other {# deals}}",
+      "noRate": "No {from} to {to} rate"
     },
     "chats": {
       "title": "WhatsApp wey dey wait reply",
@@ -272,6 +274,7 @@
       "subtitle": "Closed won · {period}",
       "empty": "No closed-won figure yet.",
       "ofQuota": "{pct}% of quota"
-    }
+    },
+    "noRate": "Exchange rate no dey for {from} to {to}, so we no fit show dis figures. Add the rate for Settings."
   }
 }

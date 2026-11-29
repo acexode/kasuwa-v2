@@ -20,7 +20,7 @@ export const ASSIGNMENT_METHODS: SelectOption[] = [
   opt('ROUND_ROBIN', 'Round robin', 'blue', 0), opt('LOAD_BALANCED', 'Load balanced', 'green', 1),
   opt('TERRITORY', 'Territory', 'purple', 2), opt('SKILL', 'Skill', 'orange', 3),
 ];
-export const MAPPING_TARGETS: SelectOption[] = [opt('person', 'Contact', 'blue', 0), opt('company', 'Account', 'green', 1), opt('opportunity', 'Opportunity', 'purple', 2)];
+export const MAPPING_TARGETS: SelectOption[] = [opt('person', 'Contact', 'blue', 0), opt('company', 'Account', 'green', 1), opt('opportunity', 'Deal', 'purple', 2)];
 
 const rel = (apiName: string, label: string, targetObject: string, extra: Partial<StdFieldDef> = {}): StdFieldDef =>
   ({ apiName, label, type: 'RELATION', relation: { kind: 'MANY_TO_ONE', targetObject }, ...extra });
@@ -60,7 +60,7 @@ const OBJECTS: StdObjectDef[] = [
       { apiName: 'convertedAt', label: 'Converted at', type: 'DATE_TIME' },
       rel('convertedPersonId', 'Converted contact', 'person'),
       rel('convertedCompanyId', 'Converted account', 'company'),
-      rel('convertedOpportunityId', 'Converted opportunity', 'opportunity'),
+      rel('convertedOpportunityId', 'Converted deal', 'opportunity'),
       tags,
     ],
   },
@@ -94,7 +94,7 @@ const OBJECTS: StdObjectDef[] = [
     fields: [
       rel('personId', 'Contact', 'person', { isNullable: false }),
       rel('companyId', 'Account', 'company'),
-      rel('opportunityId', 'Opportunity', 'opportunity'),
+      rel('opportunityId', 'Deal', 'opportunity'),
       text('role', 'Role'),
       { apiName: 'influence', label: 'Influence', type: 'SELECT', options: INFLUENCE_LEVELS },
       bool('isPrimary', 'Primary', false),
@@ -110,19 +110,19 @@ const OBJECTS: StdObjectDef[] = [
     ],
   },
   {
-    apiName: 'opportunityCompetitor', labelSingular: 'Opportunity competitor', labelPlural: 'Opportunity competitors', icon: 'link', tableName: 'opportunity_competitor', labelIdentifierField: null,
-    fields: [rel('opportunityId', 'Opportunity', 'opportunity', { isNullable: false }), rel('competitorId', 'Competitor', 'competitor', { isNullable: false }), text('notes', 'Notes')],
+    apiName: 'opportunityCompetitor', labelSingular: 'Deal competitor', labelPlural: 'Deal competitors', icon: 'link', tableName: 'opportunity_competitor', labelIdentifierField: null,
+    fields: [rel('opportunityId', 'Deal', 'opportunity', { isNullable: false }), rel('competitorId', 'Competitor', 'competitor', { isNullable: false }), text('notes', 'Notes')],
   },
   {
-    apiName: 'opportunitySplit', labelSingular: 'Opportunity split', labelPlural: 'Opportunity splits', icon: 'percent', tableName: 'opportunity_split', labelIdentifierField: null,
+    apiName: 'opportunitySplit', labelSingular: 'Deal split', labelPlural: 'Deal splits', icon: 'percent', tableName: 'opportunity_split', labelIdentifierField: null,
     fields: [
-      rel('opportunityId', 'Opportunity', 'opportunity', { isNullable: false }), member('memberId', 'Owner'),
+      rel('opportunityId', 'Deal', 'opportunity', { isNullable: false }), member('memberId', 'Owner'),
       { apiName: 'percent', label: 'Percent', type: 'NUMBER', isNullable: false }, text('splitType', 'Split type', { isNullable: false, defaultValue: 'REVENUE' }),
     ],
   },
   {
-    apiName: 'opportunityTeamMember', labelSingular: 'Opportunity team member', labelPlural: 'Opportunity team', icon: 'users', tableName: 'opportunity_team_member', labelIdentifierField: 'role',
-    fields: [rel('opportunityId', 'Opportunity', 'opportunity', { isNullable: false }), member('memberId', 'Member'), text('role', 'Role')],
+    apiName: 'opportunityTeamMember', labelSingular: 'Deal team member', labelPlural: 'Deal team', icon: 'users', tableName: 'opportunity_team_member', labelIdentifierField: 'role',
+    fields: [rel('opportunityId', 'Deal', 'opportunity', { isNullable: false }), member('memberId', 'Member'), text('role', 'Role')],
   },
   {
     apiName: 'leadAssignmentRule', labelSingular: 'Lead assignment rule', labelPlural: 'Lead assignment rules', icon: 'shuffle', tableName: 'lead_assignment_rule', labelIdentifierField: 'name', programmeScoped: false,

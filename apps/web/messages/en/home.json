@@ -212,7 +212,9 @@
       "closes": "closes {date}",
       "rotting": "{days, plural, one {# day} other {# days}} in {stage}",
       "closePassed": "Close date passed",
-      "update": "Update deal"
+      "update": "Update deal",
+      "count": "{count, plural, one {# deal} other {# deals}}",
+      "noRate": "No {from} to {to} rate"
     },
     "chats": {
       "title": "WhatsApp awaiting reply",
@@ -272,6 +274,7 @@
       "empty": "No closed-won figures yet.",
       "ofQuota": "{pct}% of quota"
     },
-    "recent": "Recently viewed"
+    "recent": "Recently viewed",
+    "noRate": "No exchange rate is stored for {from} to {to}, so these figures are not shown. Add the rate in Settings."
   }
 }

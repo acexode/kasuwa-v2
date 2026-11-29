@@ -16,6 +16,8 @@ import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { useMinWidth } from '@/shell/use-min-width';
 import { FirstRun, useSetupLocal } from './first-run';
 import { HomeHeader } from './home-header';
+import { useHomePrefs } from './home-prefs';
+import { useHomeFigures } from './today-extra';
 import { ManagerHome } from './manager-home';
 import { RepHome } from './rep-home';
 import { useMembership } from './use-member';
@@ -244,6 +246,7 @@ export function TodayPage() {
     const id = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(id);
   }, []);
+  const homePrefs = useHomePrefs('7d');
   const [override, setOverride] = useState<string | null>(null);
   useEffect(() => setOverride(layoutOverride()), []);
 
@@ -260,6 +263,12 @@ export function TodayPage() {
   // "Skip setup for now" returns the everyday layout even while the workspace is still empty.
   const layout: TodayLayout = resolved === 'firstRun' && setup.all ? 'sales' : resolved;
 
+  // On the dashboards, money in the headline follows the currency switch (rates come with the same read the widgets use).
+  const dash = desktop && (layout === 'sales' || layout === 'manager');
+  const rates = useHomeFigures('me', homePrefs.range, homePrefs.currency, dash).data;
+  // Until the rates arrive (or when one is missing) a deal in another currency is left out rather than shown unconverted.
+  const display = useMemo(() => (dash ? { currency: homePrefs.currency, rates: rates?.currency === homePrefs.currency ? rates.rates : {} } : undefined), [dash, homePrefs.currency, rates]);
+
   const needs = useMemo(() => {
     const all = [
       ...tasksToNeeds(data.tasks, now, tr, (d) => f.time(d)),
@@ -270,8 +279,8 @@ export function TodayPage() {
   }, [data.tasks, data.conversations, data.deals, local.snoozes, local.dismissed, now, tenant, locale]);
 
   const facts = useMemo(
-    () => pickHeadline(buildFacts({ layout, needs, deals: data.deals, payments: data.payments, conversations: data.conversations, floor: data.floor, now, tenant, locale })),
-    [layout, needs, data, now, tenant, locale],
+    () => pickHeadline(buildFacts({ layout, needs, deals: data.deals, payments: data.payments, conversations: data.conversations, floor: data.floor, now, tenant, locale, display })),
+    [layout, needs, data, now, tenant, locale, display],
   );
 
   const actions: NeedsActions = {

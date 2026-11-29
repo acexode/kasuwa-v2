@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { DbService, row, rows, type Tx } from '../../core/db/db.service';
 import { badRequest, conflict, notFound, parse } from '../../core/http/problem';
 import { MetadataService } from '../../core/metadata/metadata.service';
-import { OPPORTUNITY_STAGES } from '../../core/metadata/standard-objects';
+import { OPPORTUNITY_STAGES, READONLY_SYSTEM_FIELDS } from '../../core/metadata/standard-objects';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { addTo, isMoney, weigh } from './money';
 
@@ -18,6 +18,8 @@ export const StageInput = z.object({
   color: z.string().max(32).optional(),
   checklist: z.array(z.object({ id: z.string().min(1).max(60), label: z.string().min(1).max(200) })).max(30).optional(),
   tips: z.string().max(4000).nullable().optional(),
+  /** Deal field API names that must be filled before a deal may enter this stage. */
+  requiredFields: z.array(z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/).max(64)).max(40).optional(),
 });
 export type StageInputT = z.infer<typeof StageInput>;
 
@@ -48,7 +50,7 @@ export const PipelineUpdate = z.object({
 
 export type Stage = {
   id: string; pipelineId: string; key: string; name: string; probability: number; type: 'OPEN' | 'WON' | 'LOST';
-  rotAfterDays: number | null; color: string | null; checklist: { id: string; label: string }[]; tips: string | null; position: number;
+  rotAfterDays: number | null; color: string | null; checklist: { id: string; label: string }[]; tips: string | null; position: number; requiredFields: string[];
 };
 export type Pipeline = {
   id: string; name: string; description: string | null; objectApiName: string; isDefault: boolean; isActive: boolean; blueprintId: string | null; stages: Stage[];
@@ -56,13 +58,13 @@ export type Pipeline = {
 
 type StageRow = {
   id: string; pipeline_id: string; stage_key: string; name: string; probability: string; stage_type: Stage['type']; rot_after_days: number | null;
-  color: string | null; checklist: Stage['checklist'] | null; tips: string | null; position: number;
+  color: string | null; checklist: Stage['checklist'] | null; tips: string | null; position: number; required_fields: string[] | null;
 };
 type PipelineRow = { id: string; name: string; description: string | null; object_api_name: string; is_default: boolean; is_active: boolean; blueprint_id: string | null };
 
 const toStage = (r: StageRow): Stage => ({
   id: r.id, pipelineId: r.pipeline_id, key: r.stage_key, name: r.name, probability: Number(r.probability), type: r.stage_type,
-  rotAfterDays: r.rot_after_days, color: r.color, checklist: r.checklist ?? [], tips: r.tips, position: r.position,
+  rotAfterDays: r.rot_after_days, color: r.color, checklist: r.checklist ?? [], tips: r.tips, position: r.position, requiredFields: r.required_fields ?? [],
 });
 
 /** Rot thresholds the seeded default pipeline ships with (days a deal may sit in an open stage). */
@@ -77,7 +79,7 @@ export class PipelinesService {
     const existing = await row<{ id: string }>(tx, sql`select id from pipeline where object_api_name = 'opportunity' and deleted_at is null order by is_default desc, created_at limit 1`);
     if (existing) return existing.id;
     const p = await row<{ id: string }>(tx, sql`insert into pipeline (tenant_id, name, object_api_name, is_default, is_active, description)
-      values (${ctx.tenantId}, 'Sales pipeline', 'opportunity', true, true, 'Default opportunity pipeline') returning id`);
+      values (${ctx.tenantId}, 'Sales pipeline', 'opportunity', true, true, 'Default deal pipeline') returning id`);
     for (const s of OPPORTUNITY_STAGES) {
       const type = s.value === 'WON' ? 'WON' : s.value === 'LOST' ? 'LOST' : 'OPEN';
       await tx.execute(sql`insert into pipeline_stage (tenant_id, pipeline_id, stage_key, name, probability, stage_type, rot_after_days, color, position)
@@ -123,7 +125,7 @@ export class PipelinesService {
 
   async create(ctx: RequestContext, raw: unknown): Promise<Pipeline> {
     const input = parse(PipelineInput, raw);
-    if (input.objectApiName !== 'opportunity') throw badRequest('Only opportunity pipelines are supported', [{ field: 'objectApiName', message: 'Must be "opportunity"' }]);
+    if (input.objectApiName !== 'opportunity') throw badRequest('Only deal pipelines are supported', [{ field: 'objectApiName', message: 'Must be "opportunity"' }]);
     const id = await this.db.withTenantTx(ctx, async (tx) => {
       await this.ensureDefault(tx, ctx);
       if (input.isDefault) await tx.execute(sql`update pipeline set is_default = false where object_api_name = ${input.objectApiName}`);
@@ -160,19 +162,33 @@ export class PipelinesService {
       if (!cur) throw notFound('Pipeline not found');
       if (cur.is_default) throw conflict('The default pipeline cannot be deleted');
       const used = await row<{ n: string }>(tx, sql`select count(*) n from opportunity where pipeline_id = ${id}::uuid and deleted_at is null`);
-      if (Number(used?.n) > 0) throw conflict(`${used!.n} opportunities still use this pipeline; move them first`);
+      if (Number(used?.n) > 0) throw conflict(`${used!.n} deals still use this pipeline; move them first`);
       await tx.execute(sql`update pipeline set deleted_at = now() where id = ${id}::uuid`);
       await tx.execute(sql`update pipeline_stage set deleted_at = now() where pipeline_id = ${id}::uuid`);
     });
   }
 
-  private async insertStages(tx: Tx, ctx: Pick<RequestContext, 'tenantId'>, pipelineId: string, stages: StageInputT[]): Promise<void> {
+  private async insertStages(tx: Tx, ctx: Pick<RequestContext, 'tenantId'>, pipelineId: string, stages: StageInputT[], kept: Map<string, string[]> = new Map()): Promise<void> {
+    await this.assertRequirableFields(tx, stages.flatMap((s) => s.requiredFields ?? []));
     for (const [i, s] of stages.entries()) {
+      // A client that does not send requiredFields (older editors) keeps what the stage already had.
+      const required = s.requiredFields ?? kept.get(s.key) ?? [];
       const prob = s.type === 'WON' ? 100 : s.type === 'LOST' ? 0 : s.probability;
-      await tx.execute(sql`insert into pipeline_stage (tenant_id, pipeline_id, stage_key, name, probability, stage_type, rot_after_days, color, checklist, tips, position)
+      await tx.execute(sql`insert into pipeline_stage (tenant_id, pipeline_id, stage_key, name, probability, stage_type, rot_after_days, color, checklist, tips, position, required_fields)
         values (${ctx.tenantId}, ${pipelineId}, ${s.key}, ${s.name}, ${prob}, ${s.type}, ${s.type === 'OPEN' ? s.rotAfterDays ?? null : null}, ${s.color ?? null},
-          ${JSON.stringify(s.checklist ?? [])}::jsonb, ${s.tips ?? null}, ${i})`);
+          ${JSON.stringify(s.checklist ?? [])}::jsonb, ${s.tips ?? null}, ${i}, ${JSON.stringify([...new Set(required)])}::jsonb)`);
     }
+  }
+
+  /** Requirements may only name real, user-editable deal fields (never the stage itself or system columns). */
+  private async assertRequirableFields(tx: Tx, names: string[]): Promise<void> {
+    const wanted = [...new Set(names)];
+    if (!wanted.length) return;
+    const have = await rows<{ api_name: string }>(tx, sql`select f.api_name from field_metadata f join object_metadata o on o.id = f.object_id
+      where o.api_name = 'opportunity' and f.is_active and f.api_name = any(${pgArray(wanted)}::text[])`);
+    const ok = new Set(have.map((h) => h.api_name));
+    const bad = wanted.filter((n) => !ok.has(n) || n === 'stage' || READONLY_SYSTEM_FIELDS.has(n));
+    if (bad.length) throw badRequest('Some required fields are not deal fields', bad.map((n) => ({ field: 'requiredFields', message: `Unknown or unsupported field: ${n}` })));
   }
 
   /** Replaces the stages in order. Stages that still hold deals cannot be dropped. */
@@ -190,8 +206,9 @@ export class PipelinesService {
             and (pipeline_id = ${id}::uuid ${p.is_default ? sql`or pipeline_id is null` : sql``}) group by stage`);
         if (busy.length) throw conflict(`Stages still hold deals: ${busy.map((b) => `${b.stage} (${b.n})`).join(', ')}`);
       }
+      const kept = new Map(existing.map((e) => [e.stage_key, e.required_fields ?? []]));
       await tx.execute(sql`delete from pipeline_stage where pipeline_id = ${id}::uuid`);
-      await this.insertStages(tx, ctx, id, stages);
+      await this.insertStages(tx, ctx, id, stages, kept);
     });
     await this.syncStageOptions(ctx);
     return this.get(ctx, id);

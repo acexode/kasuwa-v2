@@ -156,5 +156,8 @@
   "dealsCount": "{shown} sur {total} affaires",
   "gateTitle": "À compléter pour passer à {stage}",
   "gateClose": "Fermer",
-  "gateSteps": "Étapes de cette étape"
+  "gateSteps": "Étapes de cette étape",
+  "gateRejected": "Le déplacement n’a pas été enregistré",
+  "gateMissing": "Encore requis : {fields}",
+  "gateRetry": "Réessayer"
 }

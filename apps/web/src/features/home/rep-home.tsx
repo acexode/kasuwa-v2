@@ -10,11 +10,12 @@ import {
 import { useRecent } from '@/features/actions/recent';
 import type { Task } from '@/features/activities/api';
 import { useUpdateTask } from '@/features/activities/api';
-import { useMemberId } from './use-member';
-import { clock24, daysBetween, fullMoney, initialsOf, pct, sliceOf, stageLabel, timeLeft } from './home-format';
+import { clock24, daysBetween, fullMoney, initialsOf, pct, stageLabel, timeLeft } from './home-format';
 import { NeedsYou, type NeedsActions } from './needs-you';
-import { compactMoney, endOfDay, snoozeChoices, type DealRow, type NeedItem } from './today-model';
-import { useAgendaTasks, useQuarterForecast } from './today-extra';
+import { compactMoney, endOfDay, snoozeChoices, type NeedItem } from './today-model';
+import { useHomePrefs } from './home-prefs';
+import { NoRate } from './no-rate';
+import { useAgendaTasks, useHomeFigures } from './today-extra';
 import type { TodayData } from './today-data';
 import { span, WButton, WChip, Widget, WidgetGrid } from './widget';
 
@@ -116,19 +117,20 @@ function NowLine({ label }: { label: string }) {
   );
 }
 
-const needsAttention = (d: DealRow, today: number) =>
-  d.stage !== 'WON' && d.stage !== 'LOST' && (d.isRotting || (d.closeDate ? new Date(d.closeDate).getTime() < today : false));
-
-function DealsAttention({ data, tenant, now }: { data: TodayData; tenant: string; now: Date }) {
+/** Deals of yours that are stuck or overdue and due by the end of the chosen period, amounts in the chosen currency. */
+function DealsAttention({ tenant, now }: { tenant: string; now: Date }) {
   const t = useTranslations('home.dash.deals');
   const locale = useLocale();
+  const { range, currency } = useHomePrefs('7d');
+  const figures = useHomeFigures('me', range, currency);
+  const att = figures.data?.me?.attention;
+  const list = att?.items ?? [];
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const list = data.deals.filter((d) => needsAttention(d, today)).slice(0, 4);
   const date = (iso: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(iso));
   return (
-    <Widget icon={WarningIcon} title={t('title')} subtitle={t('subtitle')} menuHref={`/${tenant}/objects/opportunity`} className={span[6]} testId="widget-deals">
+    <Widget icon={WarningIcon} title={t('title')} subtitle={att ? `${t('subtitle')} · ${t('count', { count: att.count })}` : t('subtitle')} menuHref={`/${tenant}/objects/opportunity`} className={span[6]} testId="widget-deals">
       {list.length === 0 ? (
-        <p className="m-0 text-[14px] text-slate">{t('empty')}</p>
+        <p className="m-0 text-[14px] text-slate">{figures.isPending ? '…' : t('empty')}</p>
       ) : (
         <div className="flex flex-col">
           {list.map((d, i) => {
@@ -140,7 +142,8 @@ function DealsAttention({ data, tenant, now }: { data: TodayData; tenant: string
                     <Link href={`/${tenant}/objects/opportunity/${d.id}`} className="truncate text-[14px] font-semibold hover:underline">{d.name}</Link>
                     <span className="text-[13px] text-slate">{[stageLabel(d.stage), d.closeDate ? t('closes', { date: date(d.closeDate) }) : null].filter(Boolean).join(' · ')}</span>
                   </span>
-                  {d.amount && <span className="text-[14px] font-semibold tabular-nums">{fullMoney(d.amount.amountMinor, d.amount.currencyCode, locale)}</span>}
+                  {d.amount ? <span className="text-[14px] font-semibold tabular-nums">{fullMoney(d.amount.amountMinor, d.amount.currencyCode, locale)}</span>
+                    : d.noRateCurrency ? <span className="text-[13px] text-slate">{t('noRate', { from: d.noRateCurrency, to: currency })}</span> : null}
                 </div>
                 <div className="flex items-center justify-between">
                   {d.isRotting ? (
@@ -214,25 +217,32 @@ function Donut({ label, centre, won, commit }: { label: string; centre: string; 
   );
 }
 
-function Quota({ tenant, memberId, now }: { tenant: string; memberId?: string; now: Date }) {
+function Quota({ tenant, now }: { tenant: string; now: Date }) {
   const t = useTranslations('home.dash.quota');
+  const tr = useTranslations('home.dash.range');
   const locale = useLocale();
-  const fc = useQuarterForecast(!!memberId);
-  const mine = fc.data?.rows.filter((r) => r.memberId === memberId) ?? [];
-  const s = sliceOf(mine);
-  const period = fc.data?.period;
-  const cur = 'NGN';
+  const { range, currency } = useHomePrefs('7d');
+  const fc = useHomeFigures('me', range, currency);
+  const d = fc.data;
+  const cur = d?.currency ?? currency;
   const money = (minor: number) => compactMoney(String(Math.round(minor)), cur, locale);
+  const me = d?.me;
+  const s = { won: me?.amounts.CLOSED ?? 0, commit: me?.amounts.COMMIT ?? 0, quota: me?.quota ?? 0 };
   const hasQuota = s.quota > 0;
   const wonShare = hasQuota ? Math.min(1, s.won / s.quota) : 0;
   const commitOnly = Math.max(0, s.commit - s.won);
   const commitShare = hasQuota ? Math.min(1 - wonShare, commitOnly / s.quota) : 0;
   const gap = Math.max(0, s.quota - s.commit);
-  const days = period ? Math.max(0, Math.ceil((new Date(period.endsOn).getTime() - now.getTime()) / 86_400_000)) : 0;
-  const quarter = period ? period.name : '';
+  const end = d ? new Date(`${d.windows.open.to}T23:59:59`) : null;
+  const days = end ? Math.max(0, Math.ceil((end.getTime() - now.getTime()) / 86_400_000)) : 0;
+  const period = range === 'quarter' && d?.periodName ? d.periodName : tr(range);
   return (
-    <Widget icon={ForecastIcon} title={t('title')} subtitle={period ? t('subtitle', { period: quarter }) : t('subtitleNone')} menuHref={`/${tenant}/revenue/forecast`} gap={4} className={span[4]} testId="widget-quota">
-      {!hasQuota ? (
+    <Widget icon={ForecastIcon} title={t('title')} subtitle={t('subtitle', { period })} menuHref={`/${tenant}/revenue/forecast`} gap={4} className={span[4]} testId="widget-quota">
+      {d && d.noRate.length > 0 ? (
+        <NoRate from={d.noRate} to={cur} />
+      ) : !d ? (
+        <p className="m-0 text-[14px] text-slate">…</p>
+      ) : !hasQuota ? (
         <p className="m-0 text-[14px] text-slate">{t('empty')} <Link href={`/${tenant}/revenue/forecast`} className="font-medium text-jade-link hover:underline">{t('openForecast')}</Link></p>
       ) : (
         <>
@@ -301,14 +311,13 @@ export function NeedsCard({ needs, actions, clear, lead, className }: { needs: N
 
 /** Sales rep Home: next best actions, agenda, deals, chats, quota, then everything else that needs you. */
 export function RepHome({ data, needs, actions, tenant, now, headline, clear }: { data: TodayData; needs: NeedItem[]; actions: NeedsActions; tenant: string; now: Date; headline: ReactNode; clear: ReactNode }) {
-  const memberId = useMemberId(tenant);
   return (
     <WidgetGrid>
       <NextBestActions needs={needs} actions={actions} now={now} />
       <Agenda tenant={tenant} now={now} />
-      <DealsAttention data={data} tenant={tenant} now={now} />
+      <DealsAttention tenant={tenant} now={now} />
       <WhatsAppWaiting data={data} tenant={tenant} now={now} />
-      <Quota tenant={tenant} memberId={memberId} now={now} />
+      <Quota tenant={tenant} now={now} />
       <NeedsCard needs={needs} actions={actions} clear={clear} lead={headline} className={span[8]} />
       <RecentWidget tenant={tenant} className={span[4]} />
     </WidgetGrid>

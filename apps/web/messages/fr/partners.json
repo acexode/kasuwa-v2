@@ -82,8 +82,8 @@
       "approvedDeals": "Deals approuvés",
       "pendingDeals": "Deals en cours d'examen",
       "leadsWaiting": "Leads en attente",
-      "opportunities": "Vos opportunités",
-      "noOpportunities": "Aucune opportunité pour le moment.",
+      "opportunities": "Vos affaires",
+      "noOpportunities": "Aucune affaire pour le moment.",
       "quotesUnavailable": "Les détails des devis ne sont pas encore disponibles."
     }
   },
@@ -108,15 +108,15 @@
         "CONVERTED": "Converti"
       },
       "conflicts": "Conflits possibles",
-      "conflictOpp": "Opportunité ouverte {name} ({stage})",
+      "conflictOpp": "Affaire ouverte {name} ({stage})",
       "conflictReg": "{partner} a enregistré ce client ({status})",
       "inApproval": "En attente dans la boîte d'approbations.",
       "reason": "Motif",
       "approve": "Approuver",
       "approveOverride": "Approuver malgré tout",
       "reject": "Rejeter",
-      "convert": "Créer l'opportunité",
-      "converted": "Opportunité créée"
+      "convert": "Créer l'affaire",
+      "converted": "Affaire créée"
     },
     "mdf": {
       "empty": "Aucune demande MDF.",

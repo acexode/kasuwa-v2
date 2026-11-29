@@ -29,3 +29,13 @@ export type Slice = { won: number; commit: number; best: number; quota: number }
 export function sliceOf(rows: { forecast: { CLOSED: number; COMMIT: number; BEST_CASE: number }; quota: number | null }[]): Slice {
   return rows.reduce<Slice>((a, r) => ({ won: a.won + r.forecast.CLOSED, commit: a.commit + r.forecast.COMMIT, best: a.best + r.forecast.BEST_CASE, quota: a.quota + (r.quota ?? 0) }), { won: 0, commit: 0, best: 0, quota: 0 });
 }
+
+/** "NGN" -> "₦", "USD" -> "$"; the code itself when the locale has no short symbol. */
+export function currencySymbol(code: string, locale = 'en'): string {
+  try {
+    const s = new Intl.NumberFormat(locale, { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(0).replace(/[\d\s.,]/g, '');
+    return s || code;
+  } catch {
+    return code;
+  }
+}

@@ -18,18 +18,19 @@
   "orgChart": { "unnamed": "No name", "primary": "Main person", "empty": "We never map any contact", "influence": { "HIGH": "E get plenty influence", "MEDIUM": "E get small influence", "LOW": "E no get much influence" } },
   "guidance": { "none": "No checklist or tips dey for this stage.", "progress": "{stage}: {done} out of {total} don finish" },
   "convert": {
-    "title": "Convert lead", "step1": "Check wetin we go create.", "step2": "You fit create opportunity if you want.", "close": "Close", "cancel": "Cancel", "next": "Next", "back": "Go back",
+    "title": "Convert lead", "step1": "Check wetin we go create.", "step2": "You fit create deal if you want.", "close": "Close", "cancel": "Cancel", "next": "Next", "back": "Go back",
     "convert": "Convert", "already": "This lead don already convert.", "contact": "Contact", "account": "Account", "noAccount": "Nothing (e be person, no be company)",
     "possibleContacts": "Contacts wey fit don dey already", "possibleAccounts": "Accounts wey fit don dey already", "linkTo": "Join am to",
-    "createOpportunity": "Create opportunity", "oppName": "Opportunity name", "amount": "Amount",
+    "createOpportunity": "Create deal", "oppName": "Deal name", "amount": "Amount",
     "linkedContact": "We join the contact wey dey already", "createdContact": "Contact don create", "linkedAccount": "We join the account wey dey already", "createdAccount": "Account don create",
-    "createdOpportunity": "Opportunity don create", "converted": "Don convert"
+    "createdOpportunity": "Deal don create", "converted": "Don convert"
   },
   "pipelines": {
     "title": "Pipelines", "intro": "Stages, chance to win, how many days deal fit stay before e rot, and checklist wey go guide your sales people.", "default": "Default", "inactive": "No dey active",
     "newName": "Name of new pipeline", "create": "Create pipeline", "name": "Pipeline name", "active": "Active", "delete": "Delete",
     "stageName": "Stage", "stageKey": "Key", "type": "Type", "types": { "OPEN": "Open", "WON": "We win", "LOST": "We lose" }, "probability": "Chance %", "rotAfter": "Rot after (days)",
     "up": "Up", "down": "Down", "remove": "Comot", "checklist": "Checklist", "checklistHint": "Use semicolon separate the items", "tips": "Tips for sales people",
+    "requiredFields": "Fields wey must dey", "requiredFieldsHint": "Fields wey must dey filled before deal fit enter this stage. To go back or to Lost no dey blocked.",
     "addStage": "Add stage", "save": "Save stages", "saved": "Pipeline don save",
     "problem": { "required": "E must dey", "key": "Use UPPER_SNAKE_CASE", "duplicate": "Key don repeat", "range": "0 to 100", "open": "Keep at least one open stage", "count": "Pipeline need at least two stages" }
   },
@@ -42,7 +43,7 @@
   },
   "mapping": {
     "title": "How lead data go move when you convert am", "intro": "Choose which lead field go fill which field when you convert lead. Name, email, phone and company go copy by themselves.",
-    "remove": "Comot", "source": "Lead field", "targetObject": "Copy go", "targetField": "Field", "contact": "Contact", "account": "Account", "opportunity": "Opportunity", "add": "Add mapping"
+    "remove": "Comot", "source": "Lead field", "targetObject": "Copy go", "targetField": "Field", "contact": "Contact", "account": "Account", "opportunity": "Deal", "add": "Add mapping"
   },
-  "boardUi": {"open": "open", "weightedShort": "weighted", "deals": "deals", "new": "New opportunity", "more": "+ {count} more", "closedMonth": "Wetin close this month", "closedWon": "We win", "monthLost": "{month} · {count} lost ({amount})", "closedNote": "Closed deals go comot from the board when the month end.", "closePassed": "Close date don pass", "quiet": "Quiet for 7+ days", "weighted": "{amount} weighted"}
+  "boardUi": {"open": "open", "weightedShort": "weighted", "deals": "deals", "new": "New deal", "more": "+ {count} more", "closedMonth": "Wetin close this month", "closedWon": "We win", "monthLost": "{month} · {count} lost ({amount})", "closedNote": "Closed deals go comot from the board when the month end.", "closePassed": "Close date don pass", "quiet": "Quiet for 7+ days", "weighted": "{amount} weighted"}
 }

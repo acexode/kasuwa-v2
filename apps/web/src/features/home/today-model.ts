@@ -167,3 +167,19 @@ export const endOfWeek = (now: Date): number => {
   const toSunday = (7 - now.getDay()) % 7;
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + toSunday + 1).getTime();
 };
+
+/**
+ * Sum in `currency` using `rates` (multiplier to that currency per source currency). Null when any amount is in a
+ * currency without a rate: a partial sum would be a wrong number.
+ */
+export function sumMoneyIn(rows: { amount?: Money | null }[], currency: string, rates: Record<string, number>): Money | null {
+  let total = 0;
+  for (const r of rows) {
+    if (!r.amount) continue;
+    const from = r.amount.currencyCode;
+    const rate = from === currency ? 1 : rates[from];
+    if (rate === undefined) return null;
+    total += Number(r.amount.amountMinor) * rate;
+  }
+  return { amountMinor: String(Math.round(total)), currencyCode: currency };
+}

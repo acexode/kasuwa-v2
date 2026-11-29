@@ -3,18 +3,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Button, Card, Field, Input, Select, Skeleton, Switch, Tag, Textarea } from '@kasuwa/ui';
+import { Button, Card, Checkbox, Field, Input, Select, Skeleton, Switch, Tag, Textarea } from '@kasuwa/ui';
 import { getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { notify } from '@/shell/notify';
+import { useObjectMeta } from '@/features/objects/use-object';
 import { sales, type Pipeline } from './api';
-import { keyFromName, moveItem, toDraft, toPayload, validateDraft, type StageDraft } from './stage-draft';
+import { keyFromName, moveItem, requirableFields, toDraft, toPayload, validateDraft, type StageDraft } from './stage-draft';
 
 const blank = (): StageDraft[] => [
-  { key: 'QUALIFY', name: 'Qualify', probability: '20', type: 'OPEN', rotAfterDays: '14', tips: '', checklist: '' },
-  { key: 'WON', name: 'Won', probability: '100', type: 'WON', rotAfterDays: '', tips: '', checklist: '' },
-  { key: 'LOST', name: 'Lost', probability: '0', type: 'LOST', rotAfterDays: '', tips: '', checklist: '' },
+  { key: 'QUALIFY', name: 'Qualify', probability: '20', type: 'OPEN', rotAfterDays: '14', tips: '', checklist: '', requiredFields: [] },
+  { key: 'WON', name: 'Won', probability: '100', type: 'WON', rotAfterDays: '', tips: '', checklist: '', requiredFields: [] },
+  { key: 'LOST', name: 'Lost', probability: '0', type: 'LOST', rotAfterDays: '', tips: '', checklist: '', requiredFields: [] },
 ];
 
 function StageEditor({ pipeline }: { pipeline: Pipeline }) {
@@ -22,6 +23,8 @@ function StageEditor({ pipeline }: { pipeline: Pipeline }) {
   const qc = useQueryClient();
   const [drafts, setDrafts] = useState<StageDraft[]>(() => pipeline.stages.map(toDraft));
   useEffect(() => setDrafts(pipeline.stages.map(toDraft)), [pipeline]);
+  const deal = useObjectMeta('opportunity');
+  const requirable = requirableFields(deal.data?.fields ?? []);
   const problems = validateDraft(drafts);
   const save = useMutation({
     mutationFn: () => sales.replaceStages(pipeline.id, toPayload(drafts, pipeline.stages)),
@@ -59,11 +62,23 @@ function StageEditor({ pipeline }: { pipeline: Pipeline }) {
             </div>
             <Field label={t('checklist')} hint={t('checklistHint')} className="col-span-6">{(id) => <Input id={id} value={d.checklist} onChange={(e) => set(i, { checklist: e.target.value })} />}</Field>
             <Field label={t('tips')} className="col-span-6">{(id) => <Textarea id={id} rows={1} value={d.tips} onChange={(e) => set(i, { tips: e.target.value })} />}</Field>
+            {d.type !== 'LOST' && requirable.length > 0 && (
+              <fieldset className="col-span-12 flex flex-col gap-1" data-testid={`stage-required-${i}`}>
+                <legend className="text-[13px] font-medium text-slate-strong">{t('requiredFields')}</legend>
+                <span className="text-[13px] text-slate">{t('requiredFieldsHint')}</span>
+                <div className="flex flex-wrap gap-x-4 gap-y-1">
+                  {requirable.map((f) => (
+                    <Checkbox key={f.apiName} label={f.label} checked={d.requiredFields.includes(f.apiName)}
+                      onCheckedChange={(v) => set(i, { requiredFields: v === true ? [...d.requiredFields, f.apiName] : d.requiredFields.filter((x) => x !== f.apiName) })} />
+                  ))}
+                </div>
+              </fieldset>
+            )}
           </li>
         ))}
       </ol>
       <div className="flex gap-2">
-        <Button variant="secondary" onClick={() => setDrafts((x) => [...x, { key: '', name: '', probability: '50', type: 'OPEN', rotAfterDays: '', tips: '', checklist: '' }])}>{t('addStage')}</Button>
+        <Button variant="secondary" onClick={() => setDrafts((x) => [...x, { key: '', name: '', probability: '50', type: 'OPEN', rotAfterDays: '', tips: '', checklist: '', requiredFields: [] }])}>{t('addStage')}</Button>
         <Button variant="primary" disabled={problems.length > 0 || save.isPending} onClick={() => save.mutate()}>{t('save')}</Button>
       </div>
     </div>
