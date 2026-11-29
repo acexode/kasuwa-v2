@@ -19,7 +19,9 @@
   },
   "commandMenu": {
     "title": "Menu de commandes",
-    "placeholder": "Saisissez une commande ou une recherche...",
+    "placeholder": "Recherchez ou saisissez une commande...",
+    "noResults": "Aucun résultat pour « {query} »",
+    "noResultsHint": "Essayez moins de lettres, ou demandez à Kasuwa AI ci-dessous.",
     "empty": "Aucune commande correspondante",
     "backToCommands": "Retour aux commandes",
     "results": "Résultats",

@@ -19,7 +19,9 @@
   },
   "commandMenu": {
     "title": "Command menu",
-    "placeholder": "Type wetin you wan do or find...",
+    "placeholder": "Find or type wetin you wan do...",
+    "noResults": "Nothing match “{query}”",
+    "noResultsHint": "Try fewer letters, or ask Kasuwa AI for under.",
     "empty": "Nothing match",
     "backToCommands": "Go back to commands",
     "results": "Results",

@@ -158,7 +158,7 @@
   --k-bg-subtle: var(--k-surface-sunken);
   --k-surface-hover: var(--k-surface-sunken);
   --k-surface-active: var(--k-field);
-  --k-overlay: rgb(11 15 23 / 0.45);
+  --k-overlay: rgb(11 15 23 / 0.42);
   --k-border: var(--k-ring);
   --k-border-strong: var(--k-ring-control);
   --k-fg: var(--k-ink);
@@ -331,7 +331,7 @@
   --k-bg-subtle: var(--k-surface-sunken);
   --k-surface-hover: var(--k-surface-sunken);
   --k-surface-active: var(--k-field);
-  --k-overlay: rgb(11 15 23 / 0.45);
+  --k-overlay: rgb(11 15 23 / 0.42);
   --k-border: var(--k-ring);
   --k-border-strong: var(--k-ring-control);
   --k-fg: var(--k-ink);
