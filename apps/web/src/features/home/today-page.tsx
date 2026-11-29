@@ -13,21 +13,27 @@ import { useAuth } from '@/lib/auth';
 import { useFormat } from '@/lib/preferences';
 import { setAgentState, useAgentState, type AgentState } from '@/navigation/shell-prefs';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { useMinWidth } from '@/shell/use-min-width';
 import { FirstRun, useSetupLocal } from './first-run';
+import { HomeHeader } from './home-header';
+import { ManagerHome } from './manager-home';
+import { RepHome } from './rep-home';
+import { useMembership } from './use-member';
 import { NeedsYou, type NeedsActions } from './needs-you';
 import { buildFacts, closingThisWeek, pendingPayments } from './today-facts';
 import {
-  applySnoozes, compactMoney, conversationsToNeeds, dealsToNeeds, endOfDay, pickHeadline, resolveLayout, sortNeeds, sumMoney, tasksToNeeds, type TodayLayout,
+  applySnoozes, compactMoney, conversationsToNeeds, dealsToNeeds, endOfDay, isManagerRole, pickHeadline, resolveLayout, sortNeeds, sumMoney, tasksToNeeds, type TodayLayout,
 } from './today-model';
 import { layoutOverride, useTodayLocal } from './today-state';
 import { useTodayData, type TodayData } from './today-data';
 
 const greetingKey = (h: number) => (h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening');
 
-function Headline({ facts, tenant }: { facts: ReturnType<typeof pickHeadline>; tenant: string }) {
+function Headline({ facts, tenant, compact }: { facts: ReturnType<typeof pickHeadline>; tenant: string; compact?: boolean }) {
   const t = useTranslations('home');
+  const Tag = compact ? 'p' : 'h1';
   return (
-    <h1 className="m-0 max-w-[900px] text-[length:var(--k-type-display,32px)] leading-[1.3] font-semibold tracking-[-0.025em] max-md:text-2xl max-md:tracking-[-0.02em]" aria-live="polite">
+    <Tag className={compact ? 'm-0 text-[13px] leading-[1.5] text-slate-strong' : 'm-0 max-w-[900px] text-[length:var(--k-type-display,32px)] leading-[1.3] font-semibold tracking-[-0.025em] max-md:text-2xl max-md:tracking-[-0.02em]'} aria-live="polite">
       {facts.map((f, i) => (
         <span key={f.key}>
           {i > 0 && ' '}
@@ -37,8 +43,8 @@ function Headline({ facts, tenant }: { facts: ReturnType<typeof pickHeadline>; t
           })}
         </span>
       ))}
-      <span className="sr-only">{tenant}</span>
-    </h1>
+      {!compact && <span className="sr-only">{tenant}</span>}
+    </Tag>
   );
 }
 
@@ -228,6 +234,8 @@ export function TodayPage() {
   const tenant = routeTenant ?? getTenant() ?? '';
   const { state } = useAuth();
   const access = useAccess();
+  const desktop = useMinWidth(768);
+  const { role } = useMembership(tenant);
   const data = useTodayData(tenant);
   const local = useTodayLocal(tenant);
   const update = useUpdateTask();
@@ -246,6 +254,7 @@ export function TodayPage() {
   const resolved: TodayLayout = resolveLayout({
     override,
     floorPowers: access.ready && (access.has('BARGE_WHISPER') || access.has('QA_MANAGE')),
+    manager: isManagerRole(role),
     tasks: data.tasks.length, conversations: data.conversations.length, deals: data.deals.length, pendingPayments: pendingPayments(data.payments).length, records: data.peopleCount,
   });
   // "Skip setup for now" returns the everyday layout even while the workspace is still empty.
@@ -286,11 +295,30 @@ export function TodayPage() {
     return shell(<div className="flex flex-col gap-3" aria-busy><Skeleton className="h-10 w-2/3" /><Skeleton className="h-24 w-full" /><Skeleton className="h-24 w-full" /></div>);
   }
   if (layout === 'firstRun') return <FirstRun tenant={tenant} data={data} name={name} />;
+  const next = needs[0];
+
+  // Desktop sales reps and managers get the dashboard; the mobile Today and the other layouts keep the list-led page below.
+  if (desktop && (layout === 'sales' || layout === 'manager')) {
+    const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hour12: false, timeZoneName: 'short' }).format(now);
+    const parts = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).formatToParts(now);
+    const p = (k: string) => parts.find((x) => x.type === k)?.value ?? '';
+    const line = [`${p('weekday')} ${p('day')} ${p('month')}`, time, layout === 'manager' && role ? role : null].filter(Boolean).join(' · ');
+    const headline = <Headline facts={facts} tenant={tenant} compact />;
+    const clearMsg = next ? t('needs.clearNext', { title: next.title }) : t('needs.clear');
+    return (
+      <div className="flex w-full flex-col gap-5 px-8 pt-6 pb-8 leading-[normal] max-lg:px-6" data-layout={layout}>
+        <BreadcrumbSlot><span className="font-medium">{t('title')}</span></BreadcrumbSlot>
+        <HomeHeader greeting={greeting} line={line} tenant={tenant} defaultRange={layout === 'manager' ? 'quarter' : '7d'} />
+        {layout === 'manager'
+          ? <ManagerHome data={data} needs={needs} actions={actions} tenant={tenant} headline={headline} clear={clearMsg} />
+          : <RepHome data={data} needs={needs} actions={actions} tenant={tenant} now={now} headline={headline} clear={clearMsg} />}
+      </div>
+    );
+  }
 
   const aside =
     layout === 'shift' ? <ShiftAside data={data} tenant={tenant} /> : layout === 'floor' ? <FloorAside data={data} tenant={tenant} /> : layout === 'shop' ? <ShopAside data={data} tenant={tenant} /> : <SalesAside data={data} tenant={tenant} />;
 
-  const next = needs[0];
   const clear = next ? t('needs.clearNext', { title: next.title }) : t('needs.clear');
   const bar = layout === 'shop' && (
     <div className="flex flex-wrap gap-2">

@@ -62,7 +62,8 @@
     },
     "clear": "You don clear everything.",
     "clearNext": "You don clear everything.",
-    "swipeHint": "Swipe right to finish am, left to snooze am."
+    "swipeHint": "Swipe right to finish am, left to snooze am.",
+    "cardTitle": "Wetin need you"
   },
   "schedule": {
     "title": "TODAY SCHEDULE",
@@ -98,7 +99,9 @@
     "agentsAvailable": "AGENTS WEY AVAILABLE",
     "ofTotal": "{available} for {total}",
     "noBoard": "No wallboard dey set up, so no live floor figures.",
-    "openWallboards": "Open wallboards"
+    "openWallboards": "Open wallboards",
+    "cardTitle": "The floor",
+    "liveLabel": "Live"
   },
   "shop": {
     "title": "YOUR SHOP",
@@ -173,5 +176,102 @@
     "ofDone": "{done} OF {total} DONE",
     "whenDone": "WHEN YOU DONE",
     "whenDoneBody": "This page go turn your Today: deals wey dey close soon, conversations wey dey wait, and money wey dem owe. No celebration screen; just “You don set up” and the next best thing to do."
+  },
+  "dash": {
+    "widgetOptions": "{title} options",
+    "openFull": "Open the full view",
+    "noOptions": "No options yet",
+    "customise": "Customise",
+    "range": {
+      "label": "Period",
+      "today": "Today",
+      "7d": "7 days",
+      "30d": "30 days",
+      "quarter": "Quarter"
+    },
+    "currency": {
+      "label": "Currency"
+    },
+    "recent": "Wetin you don look recently",
+    "next": {
+      "title": "Next best actions",
+      "subtitle": "We rank am by wetin don reach time or dey risk · updated {time}",
+      "why": "Why:",
+      "notNow": "Not now",
+      "footnote": "E base on your deals, calls and chats. Nothing dey comot your workspace."
+    },
+    "agenda": {
+      "title": "Today agenda",
+      "subtitle": "{count, plural, one {# item} other {# items}} · {date}",
+      "done": "Done",
+      "dueToday": "Due today"
+    },
+    "deals": {
+      "title": "Deals wey need attention",
+      "subtitle": "Dem dey go stale or close date don pass",
+      "empty": "None of your deals need attention.",
+      "closes": "e go close {date}",
+      "rotting": "{days, plural, one {# day} other {# days}} for {stage}",
+      "closePassed": "Close date don pass",
+      "update": "Update deal"
+    },
+    "chats": {
+      "title": "WhatsApp wey dey wait reply",
+      "subtitle": "Reply countdown",
+      "empty": "No WhatsApp chat dey wait you.",
+      "closed": "Window don close",
+      "open": "Window dey open",
+      "left": "{time} left",
+      "overdue": "Overdue",
+      "reply": "Reply",
+      "template": "Send template"
+    },
+    "quota": {
+      "title": "Quota attainment",
+      "subtitle": "{period} · closed won",
+      "subtitleNone": "This quarter",
+      "empty": "Dem never set quota for you this quarter.",
+      "openForecast": "Open forecast",
+      "won": "Won",
+      "commit": "Commit",
+      "gap": "Gap",
+      "ofQuota": "of quota",
+      "aria": "{pct}% of quota won",
+      "footer": "Quota <b>{quota}</b>. You need <b>{need}</b> more for {days, plural, one {# day} other {# days}}."
+    },
+    "forecast": {
+      "title": "Forecast vs quota",
+      "subtitle": "{period} · team",
+      "subtitleNone": "This quarter · team",
+      "empty": "Dem never set quota for this quarter.",
+      "open": "Open forecast",
+      "won": "Closed won",
+      "commit": "Commit, with won",
+      "best": "Best case, with commit",
+      "quota": "Quota",
+      "ofQuota": "{pct}% of quota",
+      "target": "{period} target",
+      "barLabel": "Won, commit and best case against quota",
+      "summary": "Commit cover <b>{commit}%</b> of quota. Best case reach <b>{best}%</b>, {short} short."
+    },
+    "approvals": {
+      "title": "Approvals",
+      "subtitle": "Dem dey wait you · {count}",
+      "empty": "Nothing dey wait for your approval.",
+      "approve": "Approve",
+      "decline": "Decline"
+    },
+    "pipeline": {
+      "title": "Pipeline by stage",
+      "subtitle": "Open deals · {total}",
+      "empty": "No open deals.",
+      "deals": "{count, plural, one {# deal} other {# deals}}"
+    },
+    "leaderboard": {
+      "title": "Team leaderboard",
+      "subtitle": "Closed won · {period}",
+      "empty": "No closed-won figure yet.",
+      "ofQuota": "{pct}% of quota"
+    }
   }
 }

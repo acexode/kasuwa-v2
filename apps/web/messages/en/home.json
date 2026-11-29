@@ -62,7 +62,8 @@
     },
     "clear": "You’re clear.",
     "clearNext": "You’re clear.",
-    "swipeHint": "Swipe right to complete, left to snooze."
+    "swipeHint": "Swipe right to complete, left to snooze.",
+    "cardTitle": "Needs you"
   },
   "schedule": {
     "title": "TODAY’S SCHEDULE",
@@ -98,7 +99,9 @@
     "agentsAvailable": "AGENTS AVAILABLE",
     "ofTotal": "{available} of {total}",
     "noBoard": "No wallboard is set up, so there are no live floor figures.",
-    "openWallboards": "Open wallboards"
+    "openWallboards": "Open wallboards",
+    "cardTitle": "The floor",
+    "liveLabel": "Live"
   },
   "shop": {
     "title": "YOUR SHOP",
@@ -173,5 +176,102 @@
     "ofDone": "{done} OF {total} DONE",
     "whenDone": "WHEN YOU’RE DONE",
     "whenDoneBody": "This page becomes your Today: deals closing soon, conversations waiting, and money due. No celebration screen; just “You’re set up” and the next best thing to do."
+  },
+  "dash": {
+    "widgetOptions": "{title} options",
+    "openFull": "Open full view",
+    "noOptions": "No options yet",
+    "customise": "Customise",
+    "range": {
+      "label": "Period",
+      "today": "Today",
+      "7d": "7 days",
+      "30d": "30 days",
+      "quarter": "Quarter"
+    },
+    "currency": {
+      "label": "Currency"
+    },
+    "next": {
+      "title": "Next best actions",
+      "subtitle": "Ranked by what is due or at risk · updated {time}",
+      "why": "Why:",
+      "notNow": "Not now",
+      "footnote": "Based on your deals, calls and chats. Nothing leaves your workspace."
+    },
+    "agenda": {
+      "title": "Today’s agenda",
+      "subtitle": "{count, plural, one {# item} other {# items}} · {date}",
+      "done": "Done",
+      "dueToday": "Due today"
+    },
+    "deals": {
+      "title": "Deals needing attention",
+      "subtitle": "Going stale or past their close date",
+      "empty": "None of your deals need attention.",
+      "closes": "closes {date}",
+      "rotting": "{days, plural, one {# day} other {# days}} in {stage}",
+      "closePassed": "Close date passed",
+      "update": "Update deal"
+    },
+    "chats": {
+      "title": "WhatsApp awaiting reply",
+      "subtitle": "Response countdown",
+      "empty": "No WhatsApp chats are waiting on you.",
+      "closed": "Window closed",
+      "open": "Window open",
+      "left": "{time} left",
+      "overdue": "Overdue",
+      "reply": "Reply",
+      "template": "Send template"
+    },
+    "quota": {
+      "title": "Quota attainment",
+      "subtitle": "{period} · closed won",
+      "subtitleNone": "This quarter",
+      "empty": "No quota is set for you this quarter.",
+      "openForecast": "Open forecast",
+      "won": "Won",
+      "commit": "Commit",
+      "gap": "Gap",
+      "ofQuota": "of quota",
+      "aria": "{pct}% of quota won",
+      "footer": "Quota <b>{quota}</b>. You need <b>{need}</b> more in {days, plural, one {# day} other {# days}}."
+    },
+    "forecast": {
+      "title": "Forecast vs quota",
+      "subtitle": "{period} · team",
+      "subtitleNone": "This quarter · team",
+      "empty": "No quota is set for this quarter.",
+      "open": "Open forecast",
+      "won": "Closed won",
+      "commit": "Commit, with won",
+      "best": "Best case, with commit",
+      "quota": "Quota",
+      "ofQuota": "{pct}% of quota",
+      "target": "{period} target",
+      "barLabel": "Won, commit and best case against quota",
+      "summary": "Commit covers <b>{commit}%</b> of quota. Best case reaches <b>{best}%</b>, {short} short."
+    },
+    "approvals": {
+      "title": "Approvals",
+      "subtitle": "Waiting on you · {count}",
+      "empty": "Nothing is waiting for your approval.",
+      "approve": "Approve",
+      "decline": "Decline"
+    },
+    "pipeline": {
+      "title": "Pipeline by stage",
+      "subtitle": "Open deals · {total}",
+      "empty": "No open deals.",
+      "deals": "{count, plural, one {# deal} other {# deals}}"
+    },
+    "leaderboard": {
+      "title": "Team leaderboard",
+      "subtitle": "Closed won · {period}",
+      "empty": "No closed-won figures yet.",
+      "ofQuota": "{pct}% of quota"
+    },
+    "recent": "Recently viewed"
   }
 }

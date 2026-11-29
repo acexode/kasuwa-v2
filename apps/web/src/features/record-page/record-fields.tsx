@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { IconButton, Skeleton, ChevronDownIcon, ChevronRightIcon, CloseIcon } from '@kasuwa/ui';
+import { IconButton, Skeleton, ChevronDownIcon, ChevronRightIcon, CloseIcon, getIcon } from '@kasuwa/ui';
 import { RelChip } from '@/features/activities/linked-chips';
 import { fieldIcon } from '@/features/fields/field-icons';
 import { InlineField } from '@/features/fields/inline-field';
@@ -102,7 +102,7 @@ function useAllObjects() {
 function RelationSection({ inbound, recordId }: { inbound: Inbound; recordId: string }) {
   const t = useTranslations('fields');
   const child = inbound.object.apiName;
-  const [open, setOpen] = useState(true);
+  const [openSet, setOpen] = useState<boolean | null>(null);
   const [adding, setAdding] = useState(false);
   const list = useRecordList(child, { filter: { [inbound.field.apiName]: { eq: recordId } }, limit: 10 });
   const patch = usePatchRecord(child);
@@ -110,16 +110,20 @@ function RelationSection({ inbound, recordId }: { inbound: Inbound; recordId: st
   const total = list.data?.pages[0]?.totalCount ?? rows.length;
   const set = (row: { id: string; updatedAt?: string }, v: string | null) =>
     patch.mutate({ id: row.id, patch: { [inbound.field.apiName]: v }, updatedAt: row.updatedAt }, { onSuccess: () => void list.refetch(), onError: (e) => notify.error(e) });
+  // Empty relations start folded so the populated ones read like the designed side card.
+  const open = openSet ?? (list.isPending || total > 0);
   const Chevron = open ? ChevronDownIcon : ChevronRightIcon;
+  const Icon = getIcon(inbound.object.icon ?? undefined);
   return (
-    <section aria-label={inbound.object.labelPlural} className="flex flex-col border-b border-divider py-3.5 last:border-b-0">
-      <div className="flex items-center gap-1.5 pb-2">
-        <button type="button" aria-expanded={open} className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink" onClick={() => setOpen((o) => !o)}>
-          <Chevron size={14} aria-hidden className="text-slate" />
+    <section aria-label={inbound.object.labelPlural} className="flex flex-col border-b border-divider py-3.5 last:border-b-0 md:gap-1 md:border-b-0 md:border-t md:py-3 md:first:border-t-0 md:first:pt-0">
+      <div className="flex items-center gap-1.5 pb-2 md:gap-2 md:pb-0">
+        <button type="button" aria-expanded={open} className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink md:gap-2 md:text-[14px]" onClick={() => setOpen(!open)}>
+          <Chevron size={14} aria-hidden className="text-slate md:hidden" />
+          <Icon size={16} strokeWidth={1.9} aria-hidden className="hidden text-slate-strong md:block" />
           {inbound.object.labelPlural}
         </button>
-        <span className="tabular-nums text-slate">{total}</span>
-        <button type="button" className="ml-auto text-[12.5px] font-semibold text-jade hover:underline" onClick={() => setAdding((a) => !a)} aria-label={t('addRelated', { object: inbound.object.labelSingular })}>
+        <span className="tabular-nums text-slate md:text-[14px] md:font-medium">{total}</span>
+        <button type="button" className="ml-auto text-[12.5px] font-semibold text-jade-link hover:underline md:text-[13px] md:font-normal" onClick={() => setAdding((a) => !a)} aria-label={t('addRelated', { object: inbound.object.labelSingular })}>
           + {t('add')}
         </button>
       </div>
@@ -136,7 +140,7 @@ function RelationSection({ inbound, recordId }: { inbound: Inbound; recordId: st
         />
       )}
       {open && (list.isPending ? <Skeleton className="h-6 w-1/2" /> : rows.length === 0 ? (
-        <p className="text-[13px] text-fg-subtle">{t('noRelated')}</p>
+        <p className="m-0 text-[13px] text-fg-subtle">{t('noRelated')}</p>
       ) : (
         <ul className="flex flex-col">
           {rows.map((r) => (

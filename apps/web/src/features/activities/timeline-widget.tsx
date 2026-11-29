@@ -3,7 +3,7 @@
 import { ArrowRightLeft, MessageCircle, MessageSquareText, SquareCheck, StickyNote } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Skeleton, AttachIcon, CallHistoryIcon, CallIcon, EmailIcon, IconComponent, LinkIcon, PlusIcon, RotateCcwIcon, TrashIcon } from '@kasuwa/ui';
+import { cn, Skeleton, AttachIcon, CallHistoryIcon, CallIcon, EmailIcon, IconComponent, LinkIcon, PlusIcon, RotateCcwIcon, TrashIcon } from '@kasuwa/ui';
 import type { WidgetProps } from '@/features/layouts/types';
 import { useFormat } from '@/lib/preferences';
 import { ActivityEmpty } from './activity-empty';
@@ -100,8 +100,8 @@ function Entry({ e }: { e: TimelineEntry }) {
   const Icon = iconFor(e.name);
   const clock = new Date(e.happenedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
   return (
-    <li className="relative grid grid-cols-[34px_minmax(0,1fr)_auto] gap-2 py-2">
-      <span className="relative z-[1] grid size-[26px] place-items-center rounded-full bg-surface text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)]"><Icon size={14} aria-hidden /></span>
+    <li className="relative grid grid-cols-[40px_minmax(0,1fr)_auto] gap-1 py-2">
+      <span className="relative z-[1] grid size-8 place-items-center rounded-full bg-surface-sunken text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring)]"><Icon size={16} strokeWidth={1.9} aria-hidden /></span>
       <div className="flex min-w-0 flex-col gap-1 pt-[3px]">
         <div className="text-[14px] leading-[1.45] text-ink"><strong className="font-semibold">{actor}</strong> <span className="text-slate">{what}</span></div>
         {kind === 'updated' && e.properties?.diff && <span className="text-[13px] text-slate">{diffSummary(e)}</span>}
@@ -125,12 +125,19 @@ export function TimelineWidget({ object, recordId, editing }: WidgetProps) {
   const entries = (timeline.data ?? []).filter((e) => filter === 'all' || entryCategory(e.name) === filter);
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-3.5 pb-0.5 pt-2.5 text-[13px]" role="group" aria-label={t('filters')}>
-        {filters.map((f) => (
-          <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={filter === f ? 'font-semibold text-ink' : 'text-slate-strong hover:text-ink'}>
-            {t(`filter.${f}`)}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-2 text-[13px]" role="group" aria-label={t('filters')}>
+        {filters.map((f) => {
+          const n = f === 'all' ? (timeline.data ?? []).length : (timeline.data ?? []).filter((e) => entryCategory(e.name) === f).length;
+          return (
+            <button
+              key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}
+              className={cn('inline-flex h-7 items-center gap-1 rounded-[6px] px-2.5 tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-focus', filter === f ? 'bg-ink font-semibold text-surface' : 'text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)] hover:text-ink')}
+            >
+              {t(`filter.${f}`)}
+              {timeline.data && <span className="opacity-70">{n}</span>}
+            </button>
+          );
+        })}
         <span className="ml-auto text-slate">{tw('newestFirst')}</span>
       </div>
       {filter === 'comments' ? <CommentsThread target={target} /> : timeline.error ? <LoadError error={timeline.error} onRetry={() => void timeline.refetch()} /> : !timeline.data ? <Skeleton className="h-24 w-full" /> : entries.length === 0 ? <ActivityEmpty icon={CallHistoryIcon} title={t('empty')} /> : (
@@ -139,8 +146,8 @@ export function TimelineWidget({ object, recordId, editing }: WidgetProps) {
             const label = dayLabel(g.at, locale, { today: t('today'), yesterday: t('yesterday') });
             return (
               <section key={g.key} aria-label={label} className="flex flex-col">
-                <h3 className="sticky top-0 z-[1] flex items-center gap-2.5 bg-surface pb-1.5 pt-3.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate"><span className="w-[33px]" />{label}</h3>
-                <ol className="relative flex flex-col before:absolute before:bottom-0 before:left-3 before:top-0 before:w-px before:bg-divider">
+                <h3 className="sticky top-0 z-[1] flex items-center gap-2.5 bg-surface pb-1.5 pt-3.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-slate">{label}</h3>
+                <ol className="relative flex flex-col before:absolute before:bottom-0 before:left-[15px] before:top-0 before:w-px before:bg-divider">
                   {g.entries.map((e) => <Entry key={e.id} e={e} />)}
                 </ol>
               </section>

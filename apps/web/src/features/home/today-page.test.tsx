@@ -52,4 +52,27 @@ describe('TodayPage', () => {
     expect(await screen.findByText(/Let’s get .* ready/)).toBeTruthy();
     expect(screen.getByText('Connect WhatsApp')).toBeTruthy();
   });
+
+  it('shows the sales dashboard on desktop: next best actions, agenda and deals needing attention', async () => {
+    localStorage.setItem('kasuwa.today.layout', 'sales');
+    server.use(
+      noRefresh, ...empty,
+      http.get('/api/v1/tasks/mine', () => HttpResponse.json({ data: [] })),
+      http.get('/api/v1/inbox/conversations', () => HttpResponse.json({ data: [conv] })),
+      http.get('/api/v1/fiscal/current', () => HttpResponse.json({ data: null })),
+    );
+    try {
+      renderApp(<TodayPage />);
+      expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy();
+      expect(await screen.findByRole('region', { name: 'Next best actions' })).toBeTruthy();
+      expect(screen.getByRole('region', { name: 'Today’s agenda' })).toBeTruthy();
+      const deals = await screen.findByRole('region', { name: 'Deals needing attention' });
+      // No signed-in member in this fixture, so "my deals" is empty and the widget says so.
+      await waitFor(() => expect(deals.textContent).toContain('None of your deals need attention.'));
+      // The ranked list stays reachable as a card.
+      expect(screen.getByRole('region', { name: 'Needs you' })).toBeTruthy();
+    } finally {
+      localStorage.removeItem('kasuwa.today.layout');
+    }
+  });
 });

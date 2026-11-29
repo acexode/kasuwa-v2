@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { KbdChip, cn, Textarea, Tooltip } from '@kasuwa/ui';
+import { AddTaskIcon, CallIcon, ClockIcon, ConversationsIcon, EmailIcon, KbdChip, LockIcon, NoteIcon, PaperPlaneIcon, SmsIcon, cn, Textarea, Tooltip } from '@kasuwa/ui';
 import { useCreateTask, useSaveNote, type RichDoc, type Target } from '@/features/activities/api';
 import { LinkedTo } from '@/features/activities/linked-chips';
 import { emailsToList } from '@/features/fields/codec';
@@ -12,10 +12,15 @@ import type { FieldMetadata, ItemResponse, RecordRow } from '@/lib/contracts';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
+import { useMinWidth } from '@/shell/use-min-width';
+import { rpBtn } from './rp-ui';
 import { createStore } from '@/shell/registry/store';
 
 export type ComposerMode = 'note' | 'whatsapp' | 'email' | 'sms' | 'call' | 'task';
 export const COMPOSER_MODES: ComposerMode[] = ['note', 'whatsapp', 'email', 'sms', 'call', 'task'];
+/** Tab order and drawings on the contact page: WhatsApp, SMS, Email, Note lead (the designed four), then the rest. */
+const TAB_ORDER: ComposerMode[] = ['whatsapp', 'sms', 'email', 'note', 'call', 'task'];
+const MODE_ICON = { whatsapp: ConversationsIcon, sms: SmsIcon, email: EmailIcon, note: NoteIcon, call: CallIcon, task: AddTaskIcon } as const;
 
 /** Header shortcuts (log, task, WhatsApp) ask the composer to switch mode and take focus. */
 const request = createStore<{ mode: ComposerMode; n: number } | null>(null);
@@ -44,6 +49,8 @@ export type ComposerProps = {
   record: RecordRow;
   fields: FieldMetadata[];
   recordLabel: string;
+  /** Side panel: keep the compact, borderless look. */
+  flat?: boolean;
 };
 
 /** Everything the composer needs to know about what it can send from this record, and why not. */
@@ -73,7 +80,7 @@ function useChannels(object: string, recordId: string, fields: FieldMetadata[], 
   return { accounts: accounts.data ?? [], emails, wa, sms, reasons };
 }
 
-export function Composer({ object, recordId, record, fields, recordLabel }: ComposerProps) {
+export function Composer({ object, recordId, record, fields, recordLabel, flat }: ComposerProps) {
   const t = useTranslations('recordPage.ws');
   const qc = useQueryClient();
   const here: Target = { object, id: recordId };
@@ -85,6 +92,9 @@ export function Composer({ object, recordId, record, fields, recordLabel }: Comp
   const [links, setLinks] = useState<Target[]>([here]);
   const box = useRef<HTMLTextAreaElement>(null);
   const req = request.use();
+  const wide = useMinWidth(768);
+  const desktop = wide && !flat;
+  const d = (cls: string) => (flat ? '' : cls);
 
   useEffect(() => {
     if (!req) return;
@@ -140,9 +150,10 @@ export function Composer({ object, recordId, record, fields, recordLabel }: Comp
   const submitLabel = { note: t('actions.note'), whatsapp: t('actions.send'), email: t('actions.send'), sms: t('actions.send'), call: '', task: t('actions.task') }[mode];
 
   return (
-    <div className="flex flex-col rounded-xl bg-surface shadow-[inset_0_0_0_1px_var(--k-ring-control)]" data-testid="composer">
-      <div role="tablist" aria-label={t('composerMode')} className="flex gap-4 border-b border-divider px-3.5">
-        {COMPOSER_MODES.map((m) => {
+    <div className={cn('flex flex-col rounded-xl bg-surface shadow-[inset_0_0_0_1px_var(--k-ring-control)]', d('md:gap-3 md:rounded-card md:p-4 md:shadow-[var(--k-shadow-card)]'))} data-testid="composer">
+      <div role="tablist" aria-label={t('composerMode')} className={cn('flex gap-4 border-b border-divider px-3.5', d('md:items-center md:px-0'))}>
+        {(desktop ? TAB_ORDER : COMPOSER_MODES).map((m) => {
+          const ModeIcon = MODE_ICON[m];
           const reason = ch.reasons[m];
           const tab = (
             <button
@@ -153,19 +164,26 @@ export function Composer({ object, recordId, record, fields, recordLabel }: Comp
               aria-disabled={reason ? true : undefined}
               onClick={() => !reason && setMode(m)}
               className={cn(
-                'h-8 px-0.5 text-[13.5px]',
+                'h-8 px-0.5 text-[13.5px]', d('md:inline-flex md:h-10 md:items-center md:gap-1.5 md:px-1 md:text-[14px]'),
                 mode === m ? 'font-semibold text-ink shadow-[inset_0_-2px_0_var(--k-jade)]' : 'font-medium text-slate-strong hover:text-ink',
                 reason && 'cursor-not-allowed text-text-disabled hover:text-text-disabled',
               )}
             >
+              {desktop && <ModeIcon size={16} strokeWidth={1.9} />}
               {t(`modes.${m}`)}
             </button>
           );
           return reason ? <Tooltip key={m} content={t(`reasons.${reason}`)}>{tab}</Tooltip> : tab;
         })}
+        {desktop && ch.wa && (
+          <span className={cn('ml-auto inline-flex h-6 items-center gap-1 rounded-full px-2 text-[12px] font-semibold tabular-nums', windowMinutesLeft(ch.wa.lastInboundAt) > 0 ? 'bg-jade-tint text-jade-text' : 'bg-seg-track text-slate-strong')} data-testid="wa-window">
+            {windowMinutesLeft(ch.wa.lastInboundAt) > 0 ? <ClockIcon size={12} strokeWidth={2.2} /> : <LockIcon size={12} strokeWidth={2.2} />}
+            {windowMinutesLeft(ch.wa.lastInboundAt) > 0 ? t('windowOpen', { time: `${Math.floor(windowMinutesLeft(ch.wa.lastInboundAt) / 60)}h ${String(windowMinutesLeft(ch.wa.lastInboundAt) % 60).padStart(2, '0')}m` }) : t('windowClosedChip')}
+          </span>
+        )}
       </div>
-      <form aria-label={t(`modes.${mode}`)} onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <div className="flex min-h-[60px] flex-col gap-2 px-3.5 py-3">
+      <form aria-label={t(`modes.${mode}`)} onSubmit={(e) => { e.preventDefault(); submit(); }} className={d('md:flex md:flex-col md:gap-3')}>
+        <div className={cn('flex min-h-[60px] flex-col gap-2 px-3.5 py-3', d('md:min-h-[72px] md:rounded-[10px] md:p-3 md:shadow-[inset_0_0_0_1px_var(--k-ring-control)]'))}>
           {mode === 'email' && (
             <>
               <p className="text-xs text-slate">{ch.emails[0] ? t('emailTo', { address: ch.emails[0] }) : t('reasons.noEmailAddress')}</p>
@@ -189,13 +207,21 @@ export function Composer({ object, recordId, record, fields, recordLabel }: Comp
             </label>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 border-t border-divider px-3.5 py-2">
+        <div className={cn('flex flex-wrap items-center gap-1.5 border-t border-divider px-3.5 py-2', d('md:gap-1 md:border-t-0 md:p-0'))}>
           <LinkedTo targets={links} locked={here} onChange={setLinks} />
           <span className="flex-1" />
-          <button type="submit" disabled={!canSubmit} className="inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-[10px] bg-ink px-3 text-[13.5px] font-semibold text-fg-on-primary disabled:opacity-50">
-            {submitLabel}
-            <KbdChip tone="onPrimary">⌘↵</KbdChip>
-          </button>
+          {desktop ? (
+            <button type="submit" disabled={!canSubmit} className={rpBtn}>
+              <PaperPlaneIcon size={16} strokeWidth={2} />
+              {submitLabel}
+              <KbdChip>⌘↵</KbdChip>
+            </button>
+          ) : (
+            <button type="submit" disabled={!canSubmit} className="inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-[10px] bg-ink px-3 text-[13.5px] font-semibold text-fg-on-primary disabled:opacity-50">
+              {submitLabel}
+              <KbdChip tone="onPrimary">⌘↵</KbdChip>
+            </button>
+          )}
         </div>
       </form>
     </div>

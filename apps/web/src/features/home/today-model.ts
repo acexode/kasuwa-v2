@@ -135,13 +135,18 @@ export function sumMoney(rows: { amount?: Money | null }[], currency?: string): 
 }
 
 /* ---- layout ---- */
-export type TodayLayout = 'sales' | 'shift' | 'floor' | 'shop' | 'firstRun';
-export const TODAY_LAYOUTS: TodayLayout[] = ['sales', 'shift', 'floor', 'shop', 'firstRun'];
+export type TodayLayout = 'sales' | 'manager' | 'shift' | 'floor' | 'shop' | 'firstRun';
+export const TODAY_LAYOUTS: TodayLayout[] = ['sales', 'manager', 'shift', 'floor', 'shop', 'firstRun'];
+
+/** Managers and supervisors lead a team: they get the forecast, approvals and leaderboard Home. The rail uses the same words. */
+export const isManagerRole = (role: string | null | undefined): boolean => /manager|supervisor|team ?lead/i.test(role ?? '');
 
 export type LayoutSignals = {
   override?: string | null;
   /** Barge/whisper or QA management: someone who runs a floor. False while permissions load. */
   floorPowers: boolean;
+  /** The member's role leads a team (see `isManagerRole`). */
+  manager?: boolean;
   tasks: number; conversations: number; deals: number; pendingPayments: number; records: number;
 };
 
@@ -149,6 +154,7 @@ export type LayoutSignals = {
 export function resolveLayout(s: LayoutSignals): TodayLayout {
   if (s.override && (TODAY_LAYOUTS as string[]).includes(s.override)) return s.override as TodayLayout;
   if (s.tasks + s.conversations + s.deals + s.pendingPayments + s.records === 0) return 'firstRun';
+  if (s.manager) return 'manager';
   if (s.floorPowers) return 'floor';
   if (s.deals === 0 && s.conversations > 0) return 'shift';
   if (s.deals === 0 && s.pendingPayments > 0) return 'shop';

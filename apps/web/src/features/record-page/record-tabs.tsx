@@ -63,7 +63,7 @@ export function RecordTabs({ object, objectMeta, recordId, record, layout, stack
   const current = value ?? local;
   const active = current && tabs.some((x) => x.id === current) ? current : tabs[0]!.id;
   return (
-    <div className={stacked ? undefined : 'px-7 py-4 max-md:px-4'}>
+    <div className={stacked ? undefined : 'px-7 py-4 max-md:px-4 md:p-0'}>
     <Tabs
       value={active}
       onValueChange={(v) => { setLocal(v); onValueChange?.(v); }}

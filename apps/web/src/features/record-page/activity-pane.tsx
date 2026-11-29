@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { cn } from '@kasuwa/ui';
+import { rpCard } from './rp-ui';
 import { useFiles, useNotes, useTasks, useTimeline } from '@/features/activities/api';
 import { useList } from '@/features/email/hooks';
 import type { EventView } from '@/features/calendar/calendar-page';
@@ -40,14 +41,20 @@ function useCounts(object: string, id: string): Record<ActivityView, number | un
 }
 
 /** The activity column: composer, the view switcher with counts, then the chosen view. */
-export function ActivityPane({ ctx, readOnly, recordLabel }: { ctx: WidgetContext; readOnly?: boolean; recordLabel: string }) {
+export function ActivityPane({ ctx, readOnly, recordLabel, stacked }: { ctx: WidgetContext; readOnly?: boolean; recordLabel: string; stacked?: boolean }) {
   const t = useTranslations('recordPage.ws');
   const [view, setView] = useState<ActivityView>('timeline');
   const counts = useCounts(ctx.object, ctx.recordId);
+  const d = (cls: string) => (stacked ? '' : cls);
   return (
-    <section aria-label={t('activityLabel')} className="min-w-0 px-6 pb-6 pt-[18px] max-md:px-4">
-      {!readOnly && <Composer object={ctx.object} recordId={ctx.recordId} record={ctx.record} fields={ctx.objectMeta.fields} recordLabel={recordLabel} />}
-      <div className="mt-[18px] flex items-center gap-3">
+    <section aria-label={t('activityLabel')} className={cn('min-w-0 px-6 pb-6 pt-[18px] max-md:px-4', d('md:flex md:flex-col md:gap-5 md:p-0'))}>
+      {!readOnly && <Composer object={ctx.object} recordId={ctx.recordId} record={ctx.record} fields={ctx.objectMeta.fields} recordLabel={recordLabel} flat={stacked} />}
+      <div className={cn('mt-[18px]', d(cn('md:mt-0 md:flex md:flex-col md:gap-3', rpCard)))}>
+      <div className={cn('hidden items-center justify-between gap-3', d('md:flex'))}>
+        <span className="text-[16px] font-semibold">{t('timelineTitle')}</span>
+        <span className="text-[13px] text-slate">{t('timesIn', { zone: new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value ?? '' })}</span>
+      </div>
+      <div className="flex items-center gap-3">
         <div role="group" aria-label={t('viewLabel')} className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-xl bg-seg-track p-[3px]">
           {ACTIVITY_VIEWS.map((v) => (
             <button
@@ -66,10 +73,11 @@ export function ActivityPane({ ctx, readOnly, recordLabel }: { ctx: WidgetContex
           ))}
         </div>
       </div>
-      <div className="mt-2">
+      <div className={cn('mt-2', d('md:mt-0'))}>
         {view === 'emails' ? <EmailView object={ctx.object} recordId={ctx.recordId} readOnly={readOnly} />
           : view === 'calendar' ? <CalendarView object={ctx.object} recordId={ctx.recordId} readOnly={readOnly} />
           : <WidgetBody widget={synthetic(view)} ctx={ctx} />}
+      </div>
       </div>
     </section>
   );

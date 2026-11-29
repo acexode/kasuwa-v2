@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
-import { Tooltip, ChevronDownIcon, ChevronRightIcon, LockIcon } from '@kasuwa/ui';
+import { Tooltip, ChevronDownIcon, ChevronUpIcon, LockIcon } from '@kasuwa/ui';
 import { ActorChip, type ActorLike } from '@/features/fields/chips';
 import { isFieldEditable } from '@/features/fields/codec';
 import { InlineField } from '@/features/fields/inline-field';
@@ -54,8 +54,8 @@ export function readOnlyReason(f: Pick<FieldMetadata, 'type' | 'isSystem' | 'api
   return f.type === 'FORMULA' ? 'calculated' : 'system';
 }
 
-const rowCls = 'flex min-w-0 flex-col gap-0.5 py-1.5 in-data-[density=compact]:flex-row in-data-[density=compact]:items-baseline in-data-[density=compact]:gap-3 in-data-[density=compact]:py-[3px]';
-const labelCls = 'flex shrink-0 items-center gap-1 text-xs text-slate in-data-[density=compact]:w-28';
+const rowCls = 'flex min-w-0 flex-col gap-0.5 in-data-[density=compact]:flex-row in-data-[density=compact]:items-baseline in-data-[density=compact]:gap-3 in-data-[density=compact]:py-[3px]';
+const labelCls = 'flex shrink-0 items-center gap-1 text-[12px] text-slate in-data-[density=compact]:w-28';
 
 export function FactRow({ object, recordId, field, value, readOnly }: { object: string; recordId: string; field: FieldMetadata; value: unknown; readOnly?: boolean }) {
   const t = useTranslations('recordPage.ws');
@@ -74,7 +74,7 @@ export function FactRow({ object, recordId, field, value, readOnly }: { object: 
           </Tooltip>
         )}
       </dt>
-      <dd className="min-h-5 min-w-0 flex-1 break-words text-[14px] leading-[1.45] text-ink">
+      <dd className="min-h-[17px] min-w-0 flex-1 break-words text-[14px] leading-[normal] text-ink">
         <InlineField
           field={field}
           value={value}
@@ -90,16 +90,16 @@ export function FactRow({ object, recordId, field, value, readOnly }: { object: 
 
 function Section({ title, children, defaultOpen = true }: { title: string | null; children: ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
-  const Chevron = open ? ChevronDownIcon : ChevronRightIcon;
+  const Chevron = open ? ChevronUpIcon : ChevronDownIcon;
   return (
-    <section className="flex flex-col border-b border-divider pb-1.5 pt-3.5 last:border-b-0">
+    <section className="flex flex-col border-b border-divider last:border-b-0">
       {title && (
-        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex items-center gap-1.5 pb-1.5 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-slate">
+        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex h-10 items-center gap-2 text-left text-[12px] font-semibold uppercase tracking-[0.06em] text-slate">
           {title}
-          <Chevron size={12} aria-hidden className="ml-auto" />
+          <Chevron size={14} strokeWidth={2} aria-hidden className="ml-auto" />
         </button>
       )}
-      {open && <dl className="flex flex-col">{children}</dl>}
+      {open && <dl className="m-0 flex flex-col gap-3 pb-4">{children}</dl>}
     </section>
   );
 }
@@ -121,7 +121,7 @@ function SystemRows({ record }: { record: RecordRow }) {
     return (
       <div key={key} className={rowCls}>
         <dt className={labelCls}>{label}</dt>
-        <dd className="flex min-h-5 min-w-0 flex-wrap items-center gap-x-1.5 text-[14px] leading-[1.45] text-ink">
+        <dd className="flex min-h-[17px] min-w-0 flex-wrap items-center gap-x-1.5 text-[14px] leading-[normal] text-ink">
           {a ? <ActorChip actor={a} sourceLabel={(s) => ts(`source.${s}`)} /> : null}
           {a && via(a) ? <span className="text-slate">{via(a)}</span> : null}
           {when && <span className="text-slate">{a ? '· ' : ''}<time dateTime={iso ?? undefined} title={iso ? fmt.dateTime(iso) : undefined}>{when}</time></span>}

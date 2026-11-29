@@ -62,7 +62,8 @@
     },
     "clear": "Tout est traité.",
     "clearNext": "Tout est traité.",
-    "swipeHint": "Glissez vers la droite pour terminer, vers la gauche pour reporter."
+    "swipeHint": "Glissez vers la droite pour terminer, vers la gauche pour reporter.",
+    "cardTitle": "À traiter"
   },
   "schedule": {
     "title": "PROGRAMME DU JOUR",
@@ -98,7 +99,9 @@
     "agentsAvailable": "AGENTS DISPONIBLES",
     "ofTotal": "{available} sur {total}",
     "noBoard": "Aucun tableau d’affichage n’est configuré, donc pas de chiffres en direct.",
-    "openWallboards": "Ouvrir les tableaux d’affichage"
+    "openWallboards": "Ouvrir les tableaux d’affichage",
+    "cardTitle": "Le plateau",
+    "liveLabel": "En direct"
   },
   "shop": {
     "title": "VOTRE BOUTIQUE",
@@ -173,5 +176,102 @@
     "ofDone": "{done} SUR {total} TERMINÉ",
     "whenDone": "UNE FOIS TERMINÉ",
     "whenDoneBody": "Cette page devient votre Aujourd’hui : affaires à clôturer, conversations en attente et paiements dus. Pas d’écran de célébration ; juste « Vous êtes prêt » et la meilleure prochaine action."
+  },
+  "dash": {
+    "widgetOptions": "Options de {title}",
+    "openFull": "Ouvrir la vue complète",
+    "noOptions": "Aucune option pour l’instant",
+    "customise": "Personnaliser",
+    "range": {
+      "label": "Période",
+      "today": "Aujourd’hui",
+      "7d": "7 jours",
+      "30d": "30 jours",
+      "quarter": "Trimestre"
+    },
+    "currency": {
+      "label": "Devise"
+    },
+    "recent": "Consultés récemment",
+    "next": {
+      "title": "Prochaines meilleures actions",
+      "subtitle": "Classées selon l’échéance et le risque · mis à jour à {time}",
+      "why": "Pourquoi :",
+      "notNow": "Pas maintenant",
+      "footnote": "Fondé sur vos affaires, appels et conversations. Rien ne quitte votre espace de travail."
+    },
+    "agenda": {
+      "title": "Agenda du jour",
+      "subtitle": "{count, plural, one {# élément} other {# éléments}} · {date}",
+      "done": "Terminé",
+      "dueToday": "À faire aujourd’hui"
+    },
+    "deals": {
+      "title": "Affaires à surveiller",
+      "subtitle": "En perte de vitesse ou date de clôture dépassée",
+      "empty": "Aucune de vos affaires ne demande d’attention.",
+      "closes": "clôture le {date}",
+      "rotting": "{days, plural, one {# jour} other {# jours}} en {stage}",
+      "closePassed": "Date de clôture dépassée",
+      "update": "Mettre à jour"
+    },
+    "chats": {
+      "title": "WhatsApp en attente de réponse",
+      "subtitle": "Compte à rebours de réponse",
+      "empty": "Aucune conversation WhatsApp n’attend votre réponse.",
+      "closed": "Fenêtre fermée",
+      "open": "Fenêtre ouverte",
+      "left": "{time} restantes",
+      "overdue": "En retard",
+      "reply": "Répondre",
+      "template": "Envoyer un modèle"
+    },
+    "quota": {
+      "title": "Atteinte du quota",
+      "subtitle": "{period} · gagné",
+      "subtitleNone": "Ce trimestre",
+      "empty": "Aucun quota défini pour vous ce trimestre.",
+      "openForecast": "Ouvrir les prévisions",
+      "won": "Gagné",
+      "commit": "Engagé",
+      "gap": "Écart",
+      "ofQuota": "du quota",
+      "aria": "{pct} % du quota gagné",
+      "footer": "Quota <b>{quota}</b>. Il vous faut encore <b>{need}</b> en {days, plural, one {# jour} other {# jours}}."
+    },
+    "forecast": {
+      "title": "Prévisions et quota",
+      "subtitle": "{period} · équipe",
+      "subtitleNone": "Ce trimestre · équipe",
+      "empty": "Aucun quota défini pour ce trimestre.",
+      "open": "Ouvrir les prévisions",
+      "won": "Gagné",
+      "commit": "Engagé, gagné inclus",
+      "best": "Meilleur cas, engagé inclus",
+      "quota": "Quota",
+      "ofQuota": "{pct} % du quota",
+      "target": "Objectif {period}",
+      "barLabel": "Gagné, engagé et meilleur cas par rapport au quota",
+      "summary": "L’engagé couvre <b>{commit} %</b> du quota. Le meilleur cas atteint <b>{best} %</b>, il manque {short}."
+    },
+    "approvals": {
+      "title": "Approbations",
+      "subtitle": "En attente de vous · {count}",
+      "empty": "Aucune approbation ne vous attend.",
+      "approve": "Approuver",
+      "decline": "Refuser"
+    },
+    "pipeline": {
+      "title": "Pipeline par étape",
+      "subtitle": "Affaires ouvertes · {total}",
+      "empty": "Aucune affaire ouverte.",
+      "deals": "{count, plural, one {# affaire} other {# affaires}}"
+    },
+    "leaderboard": {
+      "title": "Classement de l’équipe",
+      "subtitle": "Gagné · {period}",
+      "empty": "Aucun montant gagné pour l’instant.",
+      "ofQuota": "{pct} % du quota"
+    }
   }
 }

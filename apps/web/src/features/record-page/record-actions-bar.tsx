@@ -3,15 +3,17 @@
 import { CircleCheck, FilePenLine, LayoutPanelLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { KbdChip, IconButton, type MenuItem, CallIcon, EmailIcon, SparklesIcon } from '@kasuwa/ui';
+import { KbdChip, IconButton, type MenuItem, AddTaskIcon, CallIcon, ConversationsIcon, EmailIcon, LogActivityIcon, OpportunitiesIcon, SmsIcon, SparklesIcon } from '@kasuwa/ui';
 import { AskAiButton } from '@/features/ai/ask-ai-button';
 import { emailsToList, phonesToList } from '@/features/fields/codec';
 import { post, useAct } from '@/features/telephony/hooks';
 import type { FieldMetadata, RecordRow } from '@/lib/contracts';
 import { useShortcut } from '@/shell/shortcuts';
+import { useMinWidth } from '@/shell/use-min-width';
 import { openSidePanel } from '@/shell/registry/side-panels';
 import { focusComposer } from './composer';
 import { RecordHeaderActions } from './record-header-actions';
+import { rpBtn, rpBtnPrimary } from './rp-ui';
 
 const iconBtn = '!size-9 !rounded-[10px]';
 
@@ -31,10 +33,12 @@ export type RecordActionsBarProps = {
   fields: FieldMetadata[];
   deleted?: boolean;
   onCustomise?: () => void;
+  /** Side panel: always the icon cluster. */
+  compact?: boolean;
 };
 
 /** Header action cluster: one primary action, then Ask AI, Call, Email, Log, Task and the More menu. Deleted records keep only Ask AI. */
-export function RecordActionsBar({ object, id, label, record, fields, deleted, onCustomise }: RecordActionsBarProps) {
+export function RecordActionsBar({ object, id, label, record, fields, deleted, onCustomise, compact }: RecordActionsBarProps) {
   const t = useTranslations('recordPage.ws');
   const tl = useTranslations('recordPage.layout');
   const ta = useTranslations('ai');
@@ -62,7 +66,32 @@ export function RecordActionsBar({ object, id, label, record, fields, deleted, o
   const btn = (title: string, icon: ReactNode, onClick: () => void, key?: string) => (
     <IconButton key={key ?? title} label={title} title={title} variant="secondary" className={iconBtn} icon={icon} onClick={onClick} />
   );
+  const desktop = useMinWidth(768);
+  const lbtn = (title: string, icon: ReactNode, onClick: () => void, key: string) => (
+    <button key={key} type="button" onClick={onClick} className={rpBtn}>{icon}{title}</button>
+  );
   return (
+    desktop && !compact ? (
+    // Desktop: the designed row of labelled actions. Phones keep the icon cluster below.
+    <div className="flex flex-wrap items-center gap-2" data-testid="record-actions-row">
+      {enabled && primary && (
+        <button type="button" onClick={runPrimary} className={rpBtnPrimary}>
+          {primary.key === 'whatsapp' ? <ConversationsIcon size={16} strokeWidth={2} /> : null}
+          {primary.key === 'whatsapp' ? t('actions.whatsapp') : t(`primary.${primary.key}`)}
+          <KbdChip tone="onPrimary">{primary.shortcut}</KbdChip>
+        </button>
+      )}
+      {enabled && phone && lbtn(t('actions.call'), <CallIcon size={16} strokeWidth={2} />, () => call.mutate(undefined), 'call')}
+      {enabled && object === 'person' && lbtn(t('actions.sms'), <SmsIcon size={16} strokeWidth={2} />, () => focusComposer('sms'), 'sms')}
+      {enabled && email && lbtn(t('actions.email'), <EmailIcon size={16} strokeWidth={2} />, () => openSidePanel('email.composer', { links: [{ object, recordId: id }], to: [email] }), 'email')}
+      {enabled && lbtn(t('actions.log'), <LogActivityIcon size={16} strokeWidth={2} />, () => focusComposer('note'), 'log')}
+      {enabled && object === 'person' && lbtn(t('actions.newDeal'), <OpportunitiesIcon size={16} strokeWidth={2} />, () => openSidePanel('record.create', { object: 'opportunity' }), 'deal')}
+      {enabled && object === 'person' && lbtn(t('actions.newTicket'), <SmsIcon size={16} strokeWidth={2} />, () => openSidePanel('record.create', { object: 'ticket' }), 'ticket')}
+      {enabled && lbtn(t('actions.addTask'), <AddTaskIcon size={16} strokeWidth={2} />, () => focusComposer('task'), 'task')}
+      <AskAiButton record={{ object, id, label }} />
+      {enabled && <RecordHeaderActions object={object} id={id} label={label} extraItems={extra} />}
+    </div>
+    ) : (
     <div className="flex items-center gap-1.5">
       {enabled && primary && (
         <button type="button" onClick={runPrimary} className="inline-flex h-9 items-center gap-2.5 whitespace-nowrap rounded-[10px] bg-jade px-3.5 text-[14px] font-semibold text-fg-on-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-jade-deep">
@@ -77,5 +106,6 @@ export function RecordActionsBar({ object, id, label, record, fields, deleted, o
       {enabled && btn(`${t('actions.addTask')} · T`, <CircleCheck size={16} />, () => focusComposer('task'))}
       {enabled && <RecordHeaderActions object={object} id={id} label={label} extraItems={extra} />}
     </div>
+    )
   );
 }

@@ -3,7 +3,7 @@ import type { Conversation } from '@/features/inbox/api';
 import type { Task } from '@/features/activities/api';
 import { buildFacts, closingThisWeek } from './today-facts';
 import {
-  applySnoozes, compactMoney, conversationsToNeeds, dealsToNeeds, pickHeadline, resolveLayout, snoozeChoices, sortNeeds, sumMoney, tasksToNeeds, type DealRow, type Fact,
+  applySnoozes, compactMoney, conversationsToNeeds, dealsToNeeds, isManagerRole, pickHeadline, resolveLayout, snoozeChoices, sortNeeds, sumMoney, tasksToNeeds, type DealRow, type Fact,
 } from './today-model';
 
 const tr = (k: string, v?: Record<string, string | number>) => `${k}${v ? JSON.stringify(v) : ''}`;
@@ -109,6 +109,16 @@ describe('money', () => {
 describe('layout', () => {
   const base = { floorPowers: false, tasks: 0, conversations: 0, deals: 0, pendingPayments: 0, records: 0 };
   it('first run when the workspace is empty', () => expect(resolveLayout(base)).toBe('firstRun'));
+  it('managers get the manager Home, ahead of floor powers; an override still wins', () => {
+    expect(resolveLayout({ ...base, manager: true, deals: 2 })).toBe('manager');
+    expect(resolveLayout({ ...base, manager: true, floorPowers: true, deals: 2 })).toBe('manager');
+    expect(resolveLayout({ ...base, manager: true, deals: 2, override: 'sales' })).toBe('sales');
+    expect(resolveLayout({ ...base, manager: true })).toBe('firstRun');
+  });
+  it('knows which roles lead a team', () => {
+    expect(['Sales manager', 'Supervisor', 'Team lead'].map(isManagerRole)).toEqual([true, true, true]);
+    expect(['Sales rep', 'Agent', null, undefined].map(isManagerRole)).toEqual([false, false, false, false]);
+  });
   it('floor for supervisors, shift for a queue, shop for payment links, sales otherwise', () => {
     expect(resolveLayout({ ...base, floorPowers: true, conversations: 2 })).toBe('floor');
     expect(resolveLayout({ ...base, conversations: 2 })).toBe('shift');

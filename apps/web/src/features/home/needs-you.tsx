@@ -79,7 +79,8 @@ function useSwipe(onRight: () => void, onLeft: () => void) {
   };
 }
 
-function Row({ item, phase, focused, now, onFocus, onRun, onDone, onUndoInline, onSnooze, snoozeOpen, setSnoozeOpen, reduced }: {
+function Row({ item, phase, focused, now, onFocus, onRun, onDone, onUndoInline, onSnooze, snoozeOpen, setSnoozeOpen, reduced, card }: {
+  card?: boolean;
   item: NeedItem; phase: 'idle' | 'struck' | 'collapsing'; focused: boolean; now: Date; reduced: boolean;
   onFocus: () => void; onRun: () => void; onDone: () => void; onUndoInline: () => void; onSnooze: (c: SnoozeChoice) => void; snoozeOpen: boolean; setSnoozeOpen: (o: boolean) => void;
 }) {
@@ -111,7 +112,7 @@ function Row({ item, phase, focused, now, onFocus, onRun, onDone, onUndoInline, 
           tabIndex={focused ? 0 : -1} data-need-row onFocus={onFocus}
           style={swipe.dx ? { transform: `translateX(${swipe.dx}px)` } : undefined}
           {...swipe.handlers}
-          className={cn('group relative flex items-center gap-4 border-b border-divider py-3 pr-3 pl-4 outline-none focus-visible:bg-surface-hover max-md:min-h-[72px] max-md:gap-3 max-md:bg-surface max-md:px-4 max-md:py-2.5', toneBar[item.tone], struck && 'opacity-55')}
+          className={cn('group relative flex items-center gap-4 border-b border-divider py-3 pr-3 outline-none focus-visible:bg-surface-hover max-md:min-h-[72px] max-md:gap-3 max-md:bg-surface max-md:px-4 max-md:py-2.5', card ? 'pl-3 last:border-b-0' : 'pl-4', toneBar[item.tone], struck && 'opacity-55')}
         >
           <div className="flex min-w-0 flex-1 flex-col gap-1 max-md:gap-[3px]" onClick={() => { if (window.matchMedia?.('(max-width: 767.98px)').matches) onRun(); }}>
             <span className="text-xs text-fg-muted max-md:text-[12px]">
@@ -161,7 +162,8 @@ function Row({ item, phase, focused, now, onFocus, onRun, onDone, onUndoInline, 
 }
 
 /** "Needs you": ranked rows you finish in place. Keys: J/K move, Enter runs the action, Y done, H snooze, Z undo. */
-export function NeedsYou({ items, actions, empty, headerHint }: { items: NeedItem[]; actions: NeedsActions; empty: React.ReactNode; headerHint?: React.ReactNode }) {
+/** `card` drops the section header (the dashboard widget carries the title and count) and tightens the rows. */
+export function NeedsYou({ items, actions, empty, headerHint, card }: { items: NeedItem[]; actions: NeedsActions; empty: React.ReactNode; headerHint?: React.ReactNode; card?: boolean }) {
   const t = useTranslations('home');
   const router = useRouter();
   const reduced = useReducedMotion();
@@ -229,10 +231,10 @@ export function NeedsYou({ items, actions, empty, headerHint }: { items: NeedIte
 
   return (
     <section aria-label={t('needs.title')} className="flex min-w-0 flex-col" onKeyDown={onKeyDown}>
-      <div className="flex items-baseline justify-between border-b border-fg pb-2.5 max-md:border-b-0 max-md:px-4 max-md:pt-[18px] max-md:pb-2">
+      {!card && <div className="flex items-baseline justify-between border-b border-fg pb-2.5 max-md:border-b-0 max-md:px-4 max-md:pt-[18px] max-md:pb-2">
         <h2 className="m-0 text-xs font-semibold tracking-[0.08em] uppercase max-md:text-slate-strong">{t('needs.title')}</h2>
         <span className="text-sm text-fg-muted max-md:text-[13px] max-md:text-slate">{headerHint ?? t('needs.count', { count: shown.length })}</span>
-      </div>
+      </div>}
       {pending > 0 && (
         <button type="button" className="border-b border-divider py-2 pl-4 text-left text-sm text-fg-muted hover:text-fg" onClick={release}>
           {t('needs.newItems', { count: pending })} <span className="font-medium text-primary underline">{t('needs.show')}</span>
@@ -245,7 +247,7 @@ export function NeedsYou({ items, actions, empty, headerHint }: { items: NeedIte
         <ul ref={listRef} className="m-0 list-none border-ring p-0 max-md:border-y max-md:bg-surface" onPointerEnter={() => setHovering(true)} onPointerLeave={() => setHovering(false)}>
           {shown.map((item) => (
             <Row
-              key={item.id} item={item} phase={phase[item.id] ?? 'idle'} focused={firstId === item.id} now={now} reduced={reduced}
+              key={item.id} item={item} phase={phase[item.id] ?? 'idle'} focused={firstId === item.id} now={now} reduced={reduced} card={card}
               onFocus={() => setFocusId(item.id)} onRun={() => run(item)} onDone={() => markDone(item)} onUndoInline={() => undoInline(item)}
               onSnooze={(c) => actions.snooze(item, c)} snoozeOpen={snoozeId === item.id} setSnoozeOpen={(o) => setSnoozeId(o ? item.id : null)}
             />
