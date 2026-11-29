@@ -745,7 +745,8 @@
       "business": "Your business",
       "account": "Business account",
       "sms": "SMS sender",
-      "empty": "Di message go show here as you dey write am."
+      "empty": "Di message go show here as you dey write am.",
+      "email": "Email sender"
     },
     "before": {
       "title": "Before you send",

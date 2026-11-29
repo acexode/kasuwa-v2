@@ -346,7 +346,7 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
           <div className="flex h-[520px] w-[300px] flex-col overflow-hidden rounded-[24px] bg-wa-wallpaper shadow-[0_0_0_8px_var(--k-rail)]">
             <div className="flex h-14 flex-none items-center gap-2 bg-surface-sunken px-3">
               <span className="flex size-8 items-center justify-center rounded-full bg-rail text-[12px] font-bold text-white">{initials(workspace)}</span>
-              <span className="flex flex-col"><span className="text-[14px] leading-tight font-semibold">{workspace || t('preview.business')}</span><span className="text-[12px] text-slate">{channel === 'whatsapp' ? t('preview.account') : t('preview.sms')}</span></span>
+              <span className="flex flex-col"><span className="text-[14px] leading-tight font-semibold">{workspace || t('preview.business')}</span><span className="text-[12px] text-slate">{channel === 'whatsapp' ? t('preview.account') : channel === 'email' ? t('preview.email') : t('preview.sms')}</span></span>
             </div>
             <div className="flex min-h-0 flex-1 flex-col justify-end gap-1 overflow-auto p-3">
               <div className="rounded-[8px] bg-surface text-[14px] leading-[1.45] shadow-[0_0_0_1px_var(--k-ring)]">

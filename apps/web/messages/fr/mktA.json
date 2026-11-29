@@ -745,7 +745,8 @@
       "business": "Votre entreprise",
       "account": "Compte professionnel",
       "sms": "Expéditeur SMS",
-      "empty": "Le message apparaît ici au fil de votre rédaction."
+      "empty": "Le message apparaît ici au fil de votre rédaction.",
+      "email": "Expéditeur e-mail"
     },
     "before": {
       "title": "Avant l’envoi",
