@@ -4,6 +4,7 @@ import { systemContext, type RequestContext } from '../../core/request-context/r
 import { AiGateway } from '../ai/gateway/gateway.service';
 import type { AnswerBotPort, AnswerCitation, AnswerResult } from '../service/ports';
 import { KnowledgeService } from './knowledge.service';
+import { markdownToPlain } from './markdown-plain';
 
 const MAX_SOURCES = 4;
 const MAX_SOURCE_CHARS = 1800;
@@ -52,7 +53,7 @@ export class AnswerBotService implements AnswerBotPort {
 
     const sources = hits.map((h, i) => {
       const a = bodies.get(h.articleId)!;
-      return { n: i + 1, a, text: a.body.slice(0, MAX_SOURCE_CHARS) };
+      return { n: i + 1, a, text: markdownToPlain(a.body).slice(0, MAX_SOURCE_CHARS) };
     });
     const context = sources.map((s) => `[${s.n}] ${s.a.title}\n${s.text}`).join('\n\n');
     const res = await this.gateway.complete({

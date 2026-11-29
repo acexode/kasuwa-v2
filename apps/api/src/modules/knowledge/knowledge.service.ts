@@ -257,7 +257,11 @@ export class KnowledgeService implements OnModuleInit {
     const vec = await rows<{ id: string; sim: number }>(tx, sql`select a.id, 1 - (e.embedding <=> ${lit}::vector) as sim from knowledge_article a join kb_article_embedding e on e.article_id = a.id
       where ${where} order by e.embedding <=> ${lit}::vector limit 20`);
     const semantic = vec.filter((v) => Number(v.sim) >= 0.12).map((v) => v.id);
-    const ranked = fuse([fts.map((f) => f.id), semantic]).slice(0, limit);
+    // Writer-set search terms: a term equal to the query, or contained in it, is a strong hit.
+    const key = q.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+    const termHits = key.length >= 2 ? await rows<{ id: string }>(tx, sql`select a.id from knowledge_article a join kb_article_meta m on m.article_id = a.id
+      where ${where} and exists (select 1 from unnest(m.search_terms) t where lower(t) = ${key} or ${key} like '%' || lower(t) || '%') limit 20`) : [];
+    const ranked = fuse([termHits.map((f) => f.id), fts.map((f) => f.id), semantic]).slice(0, limit);
     if (!ranked.length) return [];
     const info = await rows<{ id: string; title: string; slug: string | null; summary: string | null; locale: string; category_id: string | null }>(tx,
       sql`select id, title, slug, summary, locale, category_id from knowledge_article a where a.id in (select jsonb_array_elements_text(${JSON.stringify(ranked.map((r) => r.id))}::jsonb)::uuid)`);

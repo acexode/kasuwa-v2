@@ -5,6 +5,7 @@ import { notFound } from '../../core/http/problem';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { AiGateway } from '../ai/gateway/gateway.service';
 import { aiConfigured } from '../ai/gateway/configured';
+import { KnowledgeAuthoringService } from './knowledge-authoring.service';
 import { KnowledgeService } from './knowledge.service';
 
 /** Normalised form of a search or a reply, so near-identical text groups together. */
@@ -42,6 +43,7 @@ export class KnowledgeInsightsService {
     private readonly db: DbService,
     private readonly kb: KnowledgeService,
     private readonly gateway: AiGateway,
+    private readonly authoring: KnowledgeAuthoringService,
   ) {}
 
   async overview(ctx: RequestContext, now = new Date()): Promise<KbOverview> {
@@ -128,6 +130,14 @@ export class KnowledgeInsightsService {
       }
     }
     const a = await this.kb.createArticle(ctx, { title: draft.title, summary: draft.summary, body: draft.body, visibility: 'internal' });
+    await this.db.withTenantTx(ctx, async (tx) => {
+      const tickets = await rows<{ id: string; number: number; subject: string }>(tx, sql`
+        select distinct on (t.id) t.id, t.number, t.subject
+        from ticket_message m join ticket t on t.id = m.ticket_id
+        where m.kind = 'public' and m.direction = 'outbound' and m.author_member_id is not null and t.deleted_at is null and t.status in ('solved', 'closed')
+          and m.created_at > ${nowIso}::timestamptz - interval '7 days' and md5(${NORM_BODY}) = ${key} order by t.id limit 9`);
+      await this.authoring.setSources(tx, ctx, a.id as string, { tickets });
+    });
     return { articleId: a.id as string, aiDrafted };
   }
 
