@@ -35,10 +35,20 @@ export const SegmentActivity = z.object({
   mode: z.enum(['has', 'lacks']).default('has'),
 });
 
+/** One AND-ed group of conditions. A segment with several groups is the union (OR) of them. */
+export const SegmentGroup = z.object({
+  filter: filterJson.default({}),
+  related: z.array(SegmentRelated).max(10).default([]),
+  activity: z.array(SegmentActivity).max(10).default([]),
+});
+export type SegmentGroup = z.infer<typeof SegmentGroup>;
+
 export const SegmentRules = z.object({
   filter: filterJson.default({}),
   related: z.array(SegmentRelated).max(10).default([]),
   activity: z.array(SegmentActivity).max(10).default([]),
+  /** When present the groups decide membership and the top-level filter, related and activity are ignored. */
+  groups: z.array(SegmentGroup).max(10).default([]),
   /** Channel used for the consent check that flags members as not contactable. */
   channel: z.enum(['email', 'whatsapp', 'sms']).default('email'),
 });

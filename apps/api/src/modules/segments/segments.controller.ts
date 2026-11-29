@@ -22,6 +22,27 @@ export class SegmentsController {
     return { data: this.svc.consentStatus() };
   }
 
+  @Get('overview')
+  @TenantRoute()
+  async overview(@Ctx() ctx: RequestContext) {
+    await this.permissions.assertObject(ctx, 'segment', 'read');
+    return { data: await this.svc.overview(ctx) };
+  }
+
+  @Get(':id/used-in')
+  @TenantRoute()
+  async usedIn(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) {
+    await this.permissions.assertObject(ctx, 'segment', 'read');
+    return { data: await this.svc.usedIn(ctx, id) };
+  }
+
+  @Get(':id/reach')
+  @TenantRoute()
+  async reach(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) {
+    await this.permissions.assertObject(ctx, 'segment', 'read');
+    return { data: await this.svc.reach(ctx, id) };
+  }
+
   @Post('preview')
   @TenantRoute()
   async preview(@Ctx() ctx: RequestContext, @Body() body: unknown) {

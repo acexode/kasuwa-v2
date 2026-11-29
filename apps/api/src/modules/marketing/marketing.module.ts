@@ -18,6 +18,7 @@ import { MarketingEventsService } from './events.service';
 import { JourneysService } from './journeys.service';
 import { FallbackLeadPort } from './lead-fallback';
 import { MarketingController } from './marketing.controller';
+import { MarketingOverviewService } from './overview.service';
 import { MarketingWorkers } from './marketing.workers';
 import { OptOutService } from './optout.service';
 import { MarketingRegistrations } from './registrations';
@@ -42,7 +43,7 @@ registerMarketingObjects();
     TrackingService,
     { provide: CAMPAIGN_SECRET, useFactory: () => process.env.CAMPAIGN_SECRET ?? process.env.ENCRYPTION_KEY ?? '' },
     FallbackLeadPort, ScoringService, JourneysService, ActivityService, AttributionService, VisitorsService, SegmentsService, SequencesService, FormsService,
-    AbTestService, BroadcastsService, OptOutService, MarketingEventsService, MarketingRegistrations, MarketingWorkers,
+    AbTestService, MarketingOverviewService, BroadcastsService, OptOutService, MarketingEventsService, MarketingRegistrations, MarketingWorkers,
   ],
   exports: [SegmentsService, JourneysService, SequencesService, ScoringService, OptOutService, BroadcastsService, ActivityService],
 })

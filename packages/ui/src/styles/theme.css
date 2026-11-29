@@ -94,6 +94,8 @@
   --color-money-pos: var(--k-money-pos);
   --color-money-neg: var(--k-money-neg);
   --color-money-neutral: var(--k-money-neutral);
+  --color-wa-wallpaper: var(--k-wa-wallpaper);
+  --color-wa-link: var(--k-wa-link);
   --color-funnel-1: var(--k-funnel-1);
   --color-funnel-2: var(--k-funnel-2);
   --color-funnel-3: var(--k-funnel-3);

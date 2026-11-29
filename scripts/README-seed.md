@@ -24,3 +24,5 @@ The API must already be running. Defaults: `http://127.0.0.1:4100/api/v1`, tenan
 - The fiscal calendar, payment provider key (`log`, demo secret) and forecast adjustment history are shared settings and are not removed by reset.
 
 **Call centre board data (W14-B).** After `--only callcentre,survey`, run `node scripts/seed-callcentre-board.mjs` (`--reset` removes it). It adds 24 demo agents, a month of calls and QA scores, today's queue traffic, callers waiting, flagged calls with transcripts and a QA scorecard for the Wallboard, QA review and Leaderboard screens. The API cannot create other agents, so it writes to the database directly with the tenant context set (it reads `DATABASE_OWNER_URL` from `.env`).
+
+**Marketing screens (W18-A).** After the main seed, `node scripts/seed-marketing-w18.mjs` adds consent grants and withdrawals, DND numbers, person segments with rule groups, four journeys with enrolments, SMS and WhatsApp broadcasts, approved WhatsApp templates, a USD to NGN rate and two finished WhatsApp broadcasts with delivery receipts and replies (SQL, because those come from provider webhooks). Safe to repeat.

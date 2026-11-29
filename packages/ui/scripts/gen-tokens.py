@@ -96,6 +96,9 @@ RAW = {
     # active marker
     "marker-edge": ("#0F766E", "#2DD4BF"),
     "marker-fill": ("#E7F3F1", "#0F2A2A"),
+    # WhatsApp message preview (marketing composer and journey step): chat wallpaper and the button link colour
+    "wa-wallpaper": ("#EFEAE2", "#1A2230"),
+    "wa-link": ("#027EB5", "#5BB8E0"),
     # skeleton shimmer
     "skeleton-from": ("#EEF0F3", "#1D2532"),
     "skeleton-to": ("#F7F8FA", "#232C3A"),

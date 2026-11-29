@@ -1,0 +1,849 @@
+{
+  "nav": {
+    "label": "Sections marketing",
+    "eyebrow": "Marketing",
+    "segments": "Segments",
+    "journeys": "Parcours",
+    "broadcasts": "Diffusions",
+    "sequences": "Séquences",
+    "forms": "Formulaires",
+    "events": "Événements",
+    "abTests": "Tests A/B",
+    "attribution": "Attribution"
+  },
+  "segments": {
+    "title": "Segments",
+    "subtitle": "Des audiences vivantes construites à partir de règles. Les contacts joignables se mettent à jour avec le consentement.",
+    "import": "Importer une liste",
+    "new": "Nouveau segment",
+    "consentOff": {
+      "title": "Le consentement n’est pas configuré",
+      "body": "Tant que le service de consentement n’est pas connecté, aucun contact n’est joignable pour le marketing."
+    },
+    "stat": {
+      "contacts": "Contacts dans les segments",
+      "unique": "{count, number} personnes uniques",
+      "whatsapp": "Joignables sur WhatsApp",
+      "optedIn": "{pct} % ont donné leur accord",
+      "sms": "Joignables par SMS",
+      "afterDnd": "Après la liste NCC DND",
+      "attention": "À surveiller",
+      "segments": "{count, plural, one {# segment} other {# segments}}",
+      "cannotMessage": "Impossibles à contacter sur un canal"
+    },
+    "notice": {
+      "whatsapp": {
+        "title": "{name} n’a aucun accord WhatsApp.",
+        "body": "Ses {count, number} contacts n’ont aucun consentement marketing WhatsApp enregistré. Envoyez d’abord un SMS de demande d’accord, ou diffusez par SMS."
+      },
+      "sms": {
+        "title": "{name} ne peut pas être joint par SMS.",
+        "body": "Ses {count, number} contacts sont sur la liste DND ou n’ont pas de numéro mobile."
+      },
+      "email": {
+        "title": "{name} ne peut pas être joint par e-mail.",
+        "body": "Ses {count, number} contacts n’ont pas d’adresse e-mail ou se sont désabonnés."
+      },
+      "optIn": "Envoyer la demande d’accord"
+    },
+    "search": "Rechercher des segments",
+    "filter": {
+      "type": "Type",
+      "usedIn": "Utilisé dans",
+      "owner": "Propriétaire",
+      "any": "Tous",
+      "journeys": "Parcours",
+      "broadcasts": "Diffusions",
+      "unused": "Non utilisé"
+    },
+    "type": {
+      "dynamic": "Dynamique",
+      "static": "Statique"
+    },
+    "col": {
+      "segment": "Segment",
+      "members": "Membres",
+      "reach": "Joignables · part WhatsApp",
+      "type": "Type",
+      "updated": "Mis à jour",
+      "usedIn": "Utilisé dans"
+    },
+    "reach": {
+      "whatsapp": "Joignables sur WhatsApp",
+      "sms": "Joignables par SMS",
+      "email": "Joignables par e-mail"
+    },
+    "blocked": {
+      "whatsapp": "Aucun accord WhatsApp enregistré",
+      "sms": "Personne de joignable par SMS",
+      "email": "Personne de joignable par e-mail"
+    },
+    "built": "{kind} construits à partir de règles",
+    "object": {
+      "person": "Contacts",
+      "lead": "Prospects"
+    },
+    "used": {
+      "journeys": "{count, plural, one {# parcours} other {# parcours}}",
+      "broadcasts": "{count, plural, one {# diffusion} other {# diffusions}}",
+      "draft": "{count, plural, one {# diffusion (brouillon)} other {# diffusions (brouillons)}}"
+    },
+    "ago": "{unit, select, min {il y a {n} min} h {il y a {n} h} other {il y a {n} j}}",
+    "actions": "Actions du segment",
+    "menu": {
+      "open": "Ouvrir",
+      "refresh": "Actualiser maintenant",
+      "broadcast": "Envoyer une diffusion",
+      "delete": "Supprimer"
+    },
+    "refreshed": "Segment actualisé",
+    "deleted": "Segment supprimé",
+    "empty": "Aucun segment pour l’instant. Créez-en un pour bâtir une audience à partir de règles.",
+    "noMatch": "Aucun segment ne correspond à ces filtres."
+  },
+  "builder": {
+    "untitled": "Nouveau segment",
+    "name": "Nom du segment",
+    "namePlaceholder": "Nommez ce segment",
+    "crumb": {
+      "marketing": "Marketing",
+      "segments": "Segments"
+    },
+    "dynamic": "Dynamique",
+    "static": "Statique",
+    "unsaved": "Modifications non enregistrées",
+    "sub": "Contacts · mis à jour toutes les {minutes} minutes · propriétaire {owner}",
+    "export": "Exporter",
+    "useIn": "Utiliser dans…",
+    "useInBroadcast": "Lui envoyer une diffusion",
+    "useInJourney": "Lancer un parcours depuis ce segment",
+    "save": "Enregistrer le segment",
+    "saved": "Segment enregistré",
+    "csv": {
+      "id": "Identifiant du contact",
+      "contactable": "Joignable",
+      "reason": "Raison de l’exclusion"
+    },
+    "whoTitle": "Qui en fait partie",
+    "whoNote": "L’aperçu se met à jour instantanément",
+    "plainLead": "En clair :",
+    "plainSentence": "les contacts {words}.",
+    "plainEmpty": "tout le monde. Ajoutez une condition pour affiner.",
+    "rawRules": "Ces règles ont été écrites hors du générateur et utilisent des conditions qu’il ne peut pas afficher. Elles continuent de fonctionner ; modifiez-les via l’API.",
+    "group": "Groupe {n} · toutes ces conditions",
+    "groupEmpty": "Aucune condition pour l’instant. Ajoutez-en une ci-dessous.",
+    "and": "ET",
+    "or": "OU",
+    "removeGroup": "Supprimer le groupe",
+    "removeCondition": "Supprimer la condition",
+    "addContact": "Champ du contact",
+    "addAccount": "Champ du compte ou de l’affaire",
+    "addEngagement": "Engagement",
+    "addGroup": "Ou un autre groupe",
+    "field": "Champ",
+    "pickField": "Choisir un champ",
+    "operator": "Opérateur",
+    "value": "Valeur",
+    "days": "Jours",
+    "inTheLast": "au cours des",
+    "nDays": "{count} jours",
+    "tag": {
+      "engagement": "Engagement",
+      "company": "Compte",
+      "opportunity": "Affaire"
+    },
+    "op": {
+      "eq": "est",
+      "neq": "n’est pas",
+      "contains": "contient",
+      "notContains": "ne contient pas",
+      "startsWith": "commence par",
+      "gt": "est supérieur à",
+      "gte": "est au moins",
+      "lt": "est inférieur à",
+      "lte": "est au plus",
+      "isEmpty": "est vide",
+      "isNotEmpty": "n’est pas vide",
+      "in": "est l’un de"
+    },
+    "event": {
+      "label": "Engagement",
+      "has": {
+        "email_opened": "A ouvert un e-mail",
+        "email_clicked": "A cliqué sur un lien d’e-mail",
+        "form_submitted": "A soumis un formulaire",
+        "page_visited": "A visité une page web",
+        "event_registered": "S’est inscrit à un événement"
+      },
+      "lacks": {
+        "email_opened": "N’a pas ouvert d’e-mail",
+        "email_clicked": "N’a pas cliqué sur un lien d’e-mail",
+        "form_submitted": "N’a pas soumis de formulaire",
+        "page_visited": "N’a pas visité de page web",
+        "event_registered": "Ne s’est pas inscrit à un événement"
+      }
+    },
+    "plain": {
+      "and": " et",
+      "or": ", ou ",
+      "has": "{event} au cours des {days} derniers jours",
+      "lacks": "{event} au cours des {days} derniers jours",
+      "op": {
+        "eq": "{field} est {value}",
+        "neq": "{field} n’est pas {value}",
+        "contains": "{field} contient {value}",
+        "notContains": "{field} ne contient pas {value}",
+        "startsWith": "{field} commence par {value}",
+        "gt": "{field} est supérieur à {value}",
+        "gte": "{field} est au moins {value}",
+        "lt": "{field} est inférieur à {value}",
+        "lte": "{field} est au plus {value}",
+        "isEmpty": "{field} est vide",
+        "isNotEmpty": "{field} n’est pas vide",
+        "in": "{field} est l’un de {value}"
+      }
+    },
+    "reach": {
+      "title": "Joignabilité par canal",
+      "estimated": "Estimé à partir d’un échantillon",
+      "exact": "Compté",
+      "none": "La joignabilité apparaît dès que les règles correspondent à quelqu’un.",
+      "channel": "Canal",
+      "reachable": "Joignables",
+      "excluded": "Exclus",
+      "noAddress": "Sans adresse",
+      "name": {
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "email": "E-mail"
+      },
+      "whatsapp": "Joignables sur WhatsApp",
+      "sms": "Joignables par SMS",
+      "email": "Joignables par e-mail",
+      "why": {
+        "noConsent": {
+          "title": "Aucun accord marketing {channel}",
+          "body": "Aucun consentement enregistré pour le marketing sur ce canal."
+        },
+        "optedOut": {
+          "title": "Désabonnés du marketing",
+          "body": "Ont retiré leur consentement ou répondu STOP."
+        },
+        "dnd": {
+          "title": "Sur la liste DND",
+          "body": "Le registre national de non-sollicitation bloque ces numéros."
+        },
+        "suppressed": {
+          "title": "Bloqués ou signalés",
+          "body": "Rebonds, signalés comme spam ou désactivés pour ce canal."
+        },
+        "quiet": {
+          "title": "En heures calmes",
+          "body": "Ils pourront être contactés plus tard, hors des heures calmes."
+        }
+      },
+      "plusNoAddress": "Plus {n} sans adresse {channel}, impossibles à joindre sur ce canal.",
+      "allReachable": "Tous ceux qui ont une adresse peuvent être joints.",
+      "note": "Les contacts exclus restent dans le segment ; ils sont ignorés uniquement sur les canaux qu’ils n’ont pas acceptés. Le consentement est revérifié à l’envoi."
+    },
+    "usedTitle": "Utilisé dans",
+    "usedEmpty": "Rien n’utilise encore ce segment.",
+    "usedNote": "L’enregistrement change les personnes visées dès leur prochaine étape.",
+    "status": {
+      "active": "Actif",
+      "paused": "En pause",
+      "draft": "Brouillon",
+      "archived": "Archivé",
+      "scheduled": "Planifié",
+      "sending": "En cours d’envoi",
+      "sent": "Envoyé",
+      "cancelled": "Annulé"
+    },
+    "live": {
+      "title": "Total en direct",
+      "updating": "Mise à jour…",
+      "contacts": "contacts",
+      "up": "{n} de plus que la version enregistrée",
+      "down": "{n} de moins que la version enregistrée",
+      "inSegment": "Dans le segment",
+      "optedIn": "Ont accepté WhatsApp",
+      "withoutConsent": "{n} sans consentement",
+      "notOptedOut": "Non désabonnés",
+      "optedOut": "{n} désabonnés",
+      "reachable": "Joignables sur WhatsApp",
+      "blocked": "{n} retenus",
+      "sms": "SMS {n} après DND",
+      "email": "E-mail {n}"
+    },
+    "sample": {
+      "title": "Échantillon",
+      "of": "{shown} sur {total}",
+      "refresh": "actualiser",
+      "empty": "Personne ne correspond encore à ces conditions.",
+      "noRules": "Ajoutez une condition pour voir qui correspond."
+    }
+  },
+  "journeys": {
+    "title": "Parcours",
+    "subtitle": "Des chemins automatisés qui inscrivent des contacts et les font avancer étape par étape vers un objectif.",
+    "templates": "Modèles",
+    "new": "Nouveau parcours",
+    "stat": {
+      "in": "Dans un parcours en ce moment",
+      "acrossActive": "{count, plural, one {Sur # parcours actif} other {Sur # parcours actifs}}",
+      "goal": "Ont atteint leur objectif",
+      "goalSub": "Ce mois-ci · {pct} % de {n} inscrits",
+      "sent": "Messages envoyés",
+      "sentSub": "Ce mois-ci · {failed} en échec",
+      "stuck": "Bloqués ou en échec",
+      "stuckNone": "Personne n’est bloqué"
+    },
+    "reason": {
+      "no_phone": "Numéro de téléphone manquant",
+      "no_email": "Adresse e-mail manquante",
+      "no_from_address": "Aucune adresse d’expédition définie",
+      "no_consent": "Aucun consentement enregistré",
+      "consent_withdrawn": "Consentement retiré",
+      "consent_expired": "Consentement expiré",
+      "dnd": "Sur la liste DND",
+      "suppressed": "Adresse supprimée",
+      "opted_out": "A répondu STOP",
+      "channel_not_configured": "Canal non connecté",
+      "missing_step": "Une étape a été supprimée",
+      "person_missing": "Le contact a été supprimé",
+      "update_field_misconfigured": "Une étape de champ est incomplète",
+      "no_address": "Aucune adresse"
+    },
+    "col": {
+      "journey": "Parcours",
+      "steps": "Étapes",
+      "status": "Statut",
+      "inNow": "En cours",
+      "enrolled": "Inscrits",
+      "goal": "Objectif · conversion",
+      "edited": "Modifié"
+    },
+    "status": {
+      "active": "Actif",
+      "paused": "En pause",
+      "draft": "Brouillon",
+      "archived": "Archivé"
+    },
+    "starts": {
+      "segment": "Démarre quand : rejoint {name}",
+      "form": "Démarre quand : soumet {name}",
+      "event": "Démarre quand : {event}",
+      "manual": "Démarre quand : vous inscrivez des personnes"
+    },
+    "event": {
+      "email_opened": "Ouvre un e-mail",
+      "email_clicked": "Clique sur un lien d’e-mail",
+      "form_submitted": "Soumet un formulaire",
+      "page_visited": "Visite une page web",
+      "event_registered": "S’inscrit à un événement"
+    },
+    "goal": {
+      "email_opened": "E-mail ouvert",
+      "email_clicked": "Lien cliqué",
+      "form_submitted": "Formulaire soumis",
+      "page_visited": "Page visitée",
+      "event_registered": "Événement inscrit",
+      "custom": "Objectif personnalisé"
+    },
+    "goalNotSet": "Non défini",
+    "ago": "{unit, select, min {il y a {n} min} h {il y a {n} h} other {il y a {n} j}}",
+    "actions": "Actions du parcours",
+    "menu": {
+      "open": "Ouvrir",
+      "pause": "Mettre en pause",
+      "activate": "Activer",
+      "archive": "Archiver"
+    },
+    "empty": "Aucun parcours pour l’instant. Partez d’un modèle ci-dessous ou créez-en un.",
+    "fromTemplate": "Partir d’un modèle",
+    "whatsappFirst": "Conçus d’abord pour WhatsApp",
+    "template": {
+      "abandonedPayment": {
+        "name": "Lien de paiement abandonné",
+        "body": "Relance WhatsApp, SMS un jour plus tard, puis une tâche pour le responsable."
+      },
+      "eventReminders": {
+        "name": "Rappels d’événement",
+        "body": "Confirmer, rappeler 2 jours avant, remercier les participants après."
+      },
+      "winBack": {
+        "name": "Reconquérir les clients inactifs",
+        "body": "Offre, attente d’une réponse, branche selon la réponse, passage aux ventes."
+      }
+    }
+  },
+  "journey": {
+    "untitled": "Nouveau parcours",
+    "name": "Nom du parcours",
+    "namePlaceholder": "Nommez ce parcours",
+    "crumb": {
+      "marketing": "Marketing",
+      "journeys": "Parcours"
+    },
+    "status": {
+      "active": "Actif",
+      "paused": "En pause",
+      "draft": "Brouillon",
+      "archived": "Archivé"
+    },
+    "unpublished": "Modifications non publiées",
+    "templates": {
+      "abandonedPayment": "Lien de paiement abandonné",
+      "eventReminders": "Rappels d’événement",
+      "winBack": "Reconquérir les clients inactifs"
+    },
+    "sub": {
+      "withGoal": "{active} en cours · {enrolled} inscrits · objectif : {goal} · {pct} % l’atteignent",
+      "noGoal": "{active} en cours · {enrolled} inscrits",
+      "template": "Modèle {name} · {category}",
+      "freeText": "Message en texte libre",
+      "noText": "Aucun message pour l’instant",
+      "fromEmail": "De {from}",
+      "holds": "Retient les messages {window}",
+      "timeout": "Jusqu’à {hours} h, ou jusqu’à ce que cela arrive"
+    },
+    "mode": {
+      "label": "Vue",
+      "build": "Construire",
+      "results": "Résultats"
+    },
+    "pause": "Mettre en pause",
+    "resume": "Reprendre",
+    "saveDraft": "Enregistrer le brouillon",
+    "activate": "Activer le parcours",
+    "publish": "Publier les modifications",
+    "saved": "Parcours enregistré",
+    "problems": "À corriger avant l’activation",
+    "strip": {
+      "quiet": "Heures calmes",
+      "quietBody": "les messages attendent le matin",
+      "exit": "Sortie en cas de désabonnement, répondre STOP",
+      "goal": "Objectif : {goal}"
+    },
+    "chip": {
+      "trigger": "Déclencheur",
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "email": "E-mail",
+      "wait": "Attente",
+      "branch": "Branche",
+      "task": "Tâche",
+      "update": "Mise à jour d’un champ",
+      "list": "Ajout à une liste",
+      "goal": "Objectif"
+    },
+    "untilEvent": "jusqu’à un événement",
+    "addStep": "Ajouter une étape",
+    "continuesAt": "Continue à {name}",
+    "endsHere": "S’arrête ici",
+    "end": "Terminer le parcours",
+    "edge": {
+      "yes": "Oui",
+      "no": "Non",
+      "timeout": "Délai dépassé"
+    },
+    "event": {
+      "email_opened": "a ouvert un e-mail",
+      "email_clicked": "a cliqué sur un lien d’e-mail",
+      "form_submitted": "a soumis un formulaire",
+      "page_visited": "a visité une page web",
+      "event_registered": "s’est inscrit à un événement"
+    },
+    "goalEvent": {
+      "email_opened": "E-mail ouvert",
+      "email_clicked": "Lien cliqué",
+      "form_submitted": "Formulaire soumis",
+      "page_visited": "Page visitée",
+      "event_registered": "Événement inscrit"
+    },
+    "goalSegment": "Rejoint un segment",
+    "goalCustom": "Objectif personnalisé",
+    "goalSub": "Les contacts quittent le parcours quand cela arrive",
+    "goalNone": "Aucun objectif défini",
+    "goalNoneSub": "Choisissez-en un pour voir combien de contacts l’atteignent",
+    "trigger": {
+      "segment": "Rejoint {name}",
+      "form": "Soumet {name}",
+      "event": "{event}",
+      "manual": "Vous inscrivez des personnes",
+      "segmentSub": "Uniquement les contacts joignables",
+      "manualSub": "Inscrivez des personnes depuis un segment ou un contact"
+    },
+    "def": {
+      "whatsapp": "Envoyer un message WhatsApp",
+      "sms": "Envoyer un SMS",
+      "email": "Envoyer un e-mail",
+      "waitDays": "{count, plural, one {Attendre # jour} other {Attendre # jours}}",
+      "waitHours": "{count, plural, one {Attendre # heure} other {Attendre # heures}}",
+      "waitEvent": "Attendre qu’ils {event}",
+      "didEvent": "Ont-ils {event} ?",
+      "scoreAtLeast": "Score du prospect d’au moins {min} ?",
+      "fieldMatches": "Le contact correspond-il ?",
+      "task": "Prévenir le responsable",
+      "setField": "Définir {field}",
+      "addToList": "Ajouter à une liste"
+    },
+    "category": {
+      "UTILITY": "Utilitaire",
+      "MARKETING": "Marketing",
+      "AUTHENTICATION": "Authentification",
+      "SERVICE": "Service"
+    },
+    "tplStatus": {
+      "APPROVED": "Approuvé",
+      "PENDING": "En attente",
+      "REJECTED": "Refusé",
+      "PAUSED": "En pause",
+      "DISABLED": "Désactivé"
+    },
+    "stats": {
+      "sent": "{sent} envoyés · {failed} en échec",
+      "checked": "{n} vérifiés",
+      "waiting": "{n} en attente · {reached} arrivés",
+      "reached": "{n} arrivés",
+      "entered": "{n} entrés",
+      "goalReached": "{n} atteints · {pct} %",
+      "enrolled": "Inscrits",
+      "inNow": "En cours",
+      "goal": "Ont atteint l’objectif",
+      "skipped": "Ignorés faute d’accord",
+      "thisWeek": "{n} cette semaine",
+      "reachedLabel": "Arrivés à cette étape",
+      "sentLabel": "Envoyés",
+      "failedLabel": "Échecs",
+      "waitingLabel": "En attente ici",
+      "costSoFar": "Coût à ce jour",
+      "listRate": "tarif public"
+    },
+    "panel": {
+      "buildTitle": "Construire",
+      "resultsTitle": "Résultats",
+      "pickStep": "Choisissez une étape pour la modifier, ou le plus entre deux étapes pour en ajouter une.",
+      "note": "Les chiffres se rafraîchissent chaque minute. Les modifications d’un parcours actif s’appliquent aux personnes encore à l’intérieur.",
+      "stepOf": "Étape · {type}",
+      "stepTitle": "Étape {type}",
+      "stepOf2": "Étape {n} sur {total}",
+      "stepName": "Nom de l’étape",
+      "approvedTemplate": "Modèle approuvé",
+      "pickTemplate": "Choisir un modèle",
+      "notApproved": "Seuls les modèles approuvés peuvent être envoyés. Soumettez celui-ci à Meta depuis Canaux d’abord.",
+      "fillBlanks": "Remplir les blancs",
+      "fillWith": "Remplir avec…",
+      "freeText": "Texte du message",
+      "smsText": "Texte du SMS",
+      "mergeHint": "Les champs de fusion s’écrivent entre doubles accolades autour d’un nom de champ, avec une valeur de repli facultative après une barre.",
+      "fromEmail": "Adresse d’expédition",
+      "subject": "Objet",
+      "html": "Corps (HTML)",
+      "days": "Jours",
+      "hours": "Heures",
+      "timeoutHours": "Abandonner après (heures)",
+      "onTimeout": "En cas de délai dépassé",
+      "condition": "Vérifier",
+      "condEngagement": "A fait quelque chose",
+      "condScore": "Score du prospect",
+      "minScore": "Score minimum",
+      "notifyTitle": "Titre de la notification",
+      "notifyBody": "Texte de la notification",
+      "fieldName": "Champ",
+      "fieldValue": "Valeur",
+      "listId": "Identifiant de liste",
+      "then": "Ensuite",
+      "costPer": "Coût par message",
+      "costValue": "{money} · {kind}",
+      "rateWhatsapp": "tarif public",
+      "rateSms": "tarif public",
+      "skippedNoOptin": "Ignorés faute d’accord",
+      "remove": "Supprimer cette étape"
+    },
+    "merge": {
+      "first": "Contact · prénom, sinon « vous »",
+      "last": "Contact · nom",
+      "full": "Contact · nom complet",
+      "job": "Contact · poste",
+      "city": "Contact · ville",
+      "journey": "Nom du parcours"
+    },
+    "entryKind": {
+      "segment": "Un contact rejoint un segment",
+      "form": "Un formulaire est soumis",
+      "event": "Un contact fait quelque chose",
+      "manual": "J’inscris les personnes"
+    },
+    "entry": {
+      "label": "Démarre quand",
+      "segment": "Segment",
+      "form": "Formulaire",
+      "event": "Événement",
+      "pick": "Choisir",
+      "note": "Les personnes entrent à leur prochaine étape. Seuls les contacts joignables sont inscrits."
+    },
+    "goalPanel": {
+      "kind": "Le parcours se termine pour un contact quand",
+      "none": "Il n’y a pas d’objectif",
+      "engagement": "Il fait quelque chose",
+      "segment": "Il rejoint un segment",
+      "segmentLabel": "Segment",
+      "note": "Vérifié avant chaque étape."
+    }
+  },
+  "broadcasts": {
+    "title": "Diffusions",
+    "subtitle": "Un message à tout un segment sur WhatsApp, SMS ou e-mail. Le consentement et les heures calmes sont vérifiés à l’envoi.",
+    "keywordsButton": "Mots de désabonnement",
+    "new": "Nouvelle diffusion",
+    "channelsOff": {
+      "title": "Les canaux de messagerie ne sont pas connectés",
+      "body": "Les diffusions peuvent être rédigées, mais rien n’est envoyé tant qu’un canal WhatsApp ou SMS n’est pas connecté."
+    },
+    "stat": {
+      "sent": "Envoyés ce mois-ci",
+      "broadcasts": "{count, plural, one {# diffusion} other {# diffusions}}",
+      "delivered": "Délivrés",
+      "deliveredSub": "WhatsApp {wa} · SMS {sms}",
+      "read": "Lus ou ouverts",
+      "readSub": "WhatsApp lus {wa}",
+      "spend": "Dépenses ce mois-ci",
+      "spendSub": "Estimées au tarif public, facturées à la livraison"
+    },
+    "search": "Rechercher des diffusions",
+    "filter": {
+      "channel": "Canal",
+      "status": "Statut",
+      "period": "Période",
+      "any": "Tous",
+      "allTime": "Depuis toujours",
+      "month": "Ce mois-ci",
+      "days30": "30 derniers jours"
+    },
+    "col": {
+      "broadcast": "Diffusion",
+      "channel": "Canal",
+      "audience": "Audience",
+      "status": "Statut",
+      "sendTime": "Heure d’envoi",
+      "recipients": "Destinataires",
+      "delivered": "Délivrés",
+      "read": "Lus",
+      "replied": "Réponses",
+      "cost": "Coût"
+    },
+    "status": {
+      "draft": "Brouillon",
+      "scheduled": "Planifiée",
+      "sending": "En cours d’envoi",
+      "sent": "Envoyée",
+      "cancelled": "Annulée"
+    },
+    "notScheduled": "Non planifiée",
+    "empty": "Aucune diffusion pour l’instant. Écrivez un message et envoyez-le à tout un segment.",
+    "noMatch": "Aucune diffusion ne correspond à ces filtres.",
+    "tip": {
+      "lead": "Meilleur moment d’envoi :",
+      "body": "vos diffusions WhatsApp sont lues surtout vers {from}–{to} {tz}."
+    },
+    "keywords": {
+      "title": "Mots de désabonnement",
+      "subtitle": "Mots qui désabonnent un contact du marketing lorsqu’il y répond.",
+      "new": "Nouveau mot",
+      "add": "Ajouter",
+      "remove": "Retirer le mot",
+      "note": "STOP et ses variantes courantes sont toujours actifs. Un contact qui répond l’un d’eux est retiré des parcours et n’est plus jamais contacté sur ce canal."
+    }
+  },
+  "composer": {
+    "untitled": "Nouvelle diffusion",
+    "name": "Nom de la diffusion",
+    "namePlaceholder": "Nommez cette diffusion",
+    "crumb": {
+      "marketing": "Marketing",
+      "broadcasts": "Diffusions"
+    },
+    "status": {
+      "draft": "Brouillon",
+      "scheduled": "Planifiée",
+      "sending": "En cours d’envoi",
+      "sent": "Envoyée",
+      "cancelled": "Annulée"
+    },
+    "saveDraft": "Enregistrer le brouillon",
+    "steps": "Étapes",
+    "step": {
+      "channel": "Canal",
+      "message": "Message",
+      "audience": "Audience",
+      "schedule": "Planification",
+      "review": "Vérifier et envoyer",
+      "channelTitle": "Canal",
+      "messageTitle": "Message",
+      "audienceTitle": "Qui le reçoit ?",
+      "scheduleTitle": "Quand l’envoyer ?",
+      "reviewTitle": "Vérification"
+    },
+    "stepOf": "Étape {n} sur {total}",
+    "done": "Fait",
+    "change": "Modifier",
+    "continue": "Continuer",
+    "review": "Vérifier",
+    "now": "Maintenant",
+    "channelNoteWa": "Le marketing WhatsApp exige un modèle approuvé et l’accord de chaque contact.",
+    "channelNoteSms": "Les SMS sont vérifiés par rapport à la liste NCC de non-sollicitation et aux heures calmes avant chaque message.",
+    "channelsOff": "Aucun canal de messagerie n’est connecté : la diffusion peut être rédigée mais pas envoyée.",
+    "template": "Modèle approuvé",
+    "pickTemplate": "Choisir un modèle approuvé",
+    "noTemplates": "Aucun modèle WhatsApp approuvé pour l’instant. Soumettez-en un depuis Canaux, il apparaîtra ici.",
+    "approved": "approuvé",
+    "category": {
+      "UTILITY": "Utilitaire",
+      "MARKETING": "Marketing",
+      "AUTHENTICATION": "Authentification",
+      "SERVICE": "Service"
+    },
+    "buttons": "{count, plural, one {# bouton} other {# boutons}}",
+    "merge": {
+      "first": "Contact · prénom, sinon « vous »",
+      "last": "Contact · nom",
+      "full": "Contact · nom complet",
+      "job": "Contact · poste",
+      "city": "Contact · ville"
+    },
+    "fallback": "Valeur de repli : « {text} »",
+    "noFallback": "Pas de valeur de repli : laissé vide s’il manque",
+    "smsBody": "Texte du SMS",
+    "smsHint": "{count} caractères. Ajoutez « Répondez STOP pour vous désabonner ».",
+    "smsChars": "SMS · {n} caractères",
+    "optInText": "Bonjour, nous aimerions vous envoyer des nouvelles sur WhatsApp. Répondez OUI pour accepter. Répondez STOP pour vous désabonner.",
+    "segment": "Segment",
+    "pickSegment": "Choisir un segment",
+    "audienceNote": "Les contacts sans consentement ou sur la liste DND restent dans le segment mais sont ignorés. Le panneau de droite montre qui et pourquoi.",
+    "sendNow": "Envoyer maintenant",
+    "sendNowSub": "Démarre dans la minute",
+    "pickTime": "Choisir une heure",
+    "pickTimeSub": "Choisissez une date et une heure",
+    "bestTime": "Meilleur moment par personne",
+    "bestTimeSub": "Pas encore disponible",
+    "date": "Date",
+    "time": "Heure",
+    "holdQuiet": "Retenir les messages des contacts pendant les heures calmes ({window})",
+    "batches": "Envoyer par lots de {n} par minute pour que les réponses n’inondent pas la boîte de réception",
+    "preview": {
+      "head": "Aperçu · tel que le voit {name}",
+      "someone": "Contact",
+      "noFirst": "Sans prénom",
+      "next": "Contact suivant",
+      "who": "Contact d’aperçu",
+      "business": "Votre entreprise",
+      "account": "Compte professionnel",
+      "sms": "Expéditeur SMS",
+      "empty": "Le message apparaît ici au fil de votre rédaction."
+    },
+    "before": {
+      "title": "Avant l’envoi",
+      "fill": "Choisissez un segment et un message pour voir qui le recevra et ce que cela coûte.",
+      "loading": "Vérification du consentement et du coût…",
+      "receive": "Le recevront",
+      "inSegment": "Dans {name}",
+      "excluded": "Exclus",
+      "cost": "Coût estimé",
+      "costNote": "{n} × {unit} tarif public de la destination, {parts, plural, one {une partie} other {# parties}} par message. Facturé uniquement à la livraison.",
+      "fxMissing": "Aucun taux de change n’est enregistré : le coût est affiché en dollars américains.",
+      "consent": "Le consentement, les heures calmes et les désabonnements sont revérifiés à l’envoi.",
+      "templateApproved": "Le modèle {name} est approuvé.",
+      "scheduleFor": "Planifier pour {when}",
+      "sendNow": "Envoyer maintenant",
+      "nobody": "Personne dans ce segment ne peut être contacté sur ce canal."
+    },
+    "reason": {
+      "no_consent": "Aucun accord marketing {channel}",
+      "consent_withdrawn": "Désabonnés du marketing",
+      "consent_expired": "Consentement expiré",
+      "dnd": "Sur la liste DND",
+      "suppressed": "Rebonds ou signalés",
+      "channel_disabled": "Désactivé pour ce canal",
+      "quiet_hours": "En heures calmes",
+      "no_address": "Aucun numéro {channel}",
+      "no_phone": "Aucun numéro de téléphone",
+      "opted_out": "A répondu STOP auparavant",
+      "duplicate_phone": "Numéros en double",
+      "not_contactable": "Ne peut pas être contacté",
+      "no_contact": "Aucune fiche contact",
+      "not_configured": "Consentement non configuré",
+      "person_not_found": "Contact supprimé"
+    },
+    "started": "La diffusion est en route"
+  },
+  "results": {
+    "crumb": {
+      "marketing": "Marketing",
+      "broadcasts": "Diffusions"
+    },
+    "eyebrow": "MARKETING · RÉSULTATS DE LA DIFFUSION",
+    "sub": "Envoyée {when} · {channel} · {template}",
+    "smsText": "texte brut",
+    "export": "Exporter",
+    "duplicate": "Dupliquer",
+    "copyName": "{name} (copie)",
+    "tabs": {
+      "label": "Sections",
+      "results": "Résultats",
+      "recipients": "Destinataires",
+      "replies": "Réponses"
+    },
+    "funnel": "Entonnoir",
+    "scaled": "barres à l’échelle des envois · taux comme indiqué",
+    "stage": {
+      "sent": "Envoyés",
+      "delivered": "Délivrés",
+      "read": "Lus",
+      "replied": "Réponses",
+      "optedOut": "Désabonnés"
+    },
+    "of": {
+      "sent": "des envoyés",
+      "delivered": "des délivrés"
+    },
+    "ofPrev": "{pct} {of}",
+    "latest": "Dernières réponses",
+    "openAll": "Ouvrir les {n} dans Conversations",
+    "noReplies": "Aucune réponse pour l’instant.",
+    "unknown": "Contact inconnu",
+    "cost": {
+      "title": "Coût et retour",
+      "charged": "Facturé par Meta",
+      "each": "{n} délivrés × {unit}",
+      "perReply": "Par réponse",
+      "note": "Estimé d’après le tarif public de la destination ; la facture de votre fournisseur fait foi."
+    },
+    "notDelivered": "Non délivrés · {n}",
+    "allDelivered": "Tout ce qui a été envoyé a été délivré.",
+    "reason": {
+      "opted_out": "Désabonnés avant l’envoi",
+      "no_consent": "Aucun consentement à l’envoi",
+      "dnd": "Sur la liste DND",
+      "quiet_hours": "Retenus pour les heures calmes",
+      "cancelled": "Annulés",
+      "failed": "Échec chez le fournisseur",
+      "skipped": "Ignorés",
+      "consent_withdrawn": "Consentement retiré",
+      "suppressed": "Adresse supprimée",
+      "channel_not_configured": "Canal non connecté"
+    },
+    "optOuts": "Désabonnements · {n}",
+    "optOutBody": "Pris en compte immédiatement. Ils ont été retirés des parcours et ne recevront plus de marketing sur aucun canal tant qu’ils ne se réabonnent pas.",
+    "recip": {
+      "recipients": "Destinataires",
+      "sent": "Envoyés",
+      "skipped": "Ignorés",
+      "failed": "Échecs"
+    },
+    "csv": {
+      "stage": "Étape",
+      "count": "Nombre"
+    }
+  }
+}
