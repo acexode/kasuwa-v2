@@ -6,6 +6,7 @@ import { Ctx, TenantRoute } from '../../core/auth/guards';
 import { parse } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
+import { SurveyThemesService } from './survey-themes.service';
 import { SurveysService } from './surveys.service';
 
 const survey = z.object({
@@ -16,7 +17,7 @@ const survey = z.object({
 @ApiTags('surveys')
 @Controller('surveys')
 export class SurveysController {
-  constructor(private readonly svc: SurveysService, private readonly perms: PermissionService) {}
+  constructor(private readonly svc: SurveysService, private readonly perms: PermissionService, private readonly themes: SurveyThemesService) {}
 
   @Get()
   @TenantRoute()
@@ -46,6 +47,15 @@ export class SurveysController {
     this.perms.assertFlag(ctx, PermissionFlag.SERVICE_ADMIN);
     await this.svc.remove(ctx, id);
     return { data: { id } };
+  }
+
+  /** Groups the survey's comments into themes with the AI gateway. Answers `not_configured` (and changes nothing) when no AI provider is set up. */
+  @Post(':id/themes')
+  @TenantRoute()
+  @HttpCode(200)
+  async group(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
+    const b = parse(z.object({ days: z.number().int().min(1).max(365).default(30) }), body ?? {});
+    return { data: await this.themes.group(ctx, id, b.days) };
   }
 
   @Get(':id/results')

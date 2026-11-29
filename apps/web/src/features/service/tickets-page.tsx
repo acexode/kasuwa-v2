@@ -3,20 +3,20 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  AssignIcon, Breadcrumb, Button, CallIcon, Card, CheckIcon, ClockIcon, ContactsIcon, ConversationsIcon, DropdownMenu, EmailIcon, Field, GroupIcon, Input, PlusIcon, QueuesIcon, SearchIcon,
-  SegmentsIcon, Select, Skeleton, SmsIcon, SortIcon, SplitButton, TableIcon, Textarea, UssdIcon, WebchatIcon, cn, type IconComponent,
+  Button, CallIcon, Checkbox, CheckIcon, ChevronDownIcon, ClockIcon, ConversationsIcon, DropdownMenu, EmailIcon, EmptyState, Field, GroupIcon, Input, PlusIcon, Select, Sheet, Skeleton, SmsIcon,
+  SortIcon, TableIcon, Textarea, UssdIcon, WebchatIcon, cn, type IconComponent,
 } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { AskAiButton } from '@/features/ai/ask-ai-button';
 import { useTitles } from '@/features/fields';
-import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { BodyRow, Crumbs, FilterChip, HeadRow, Pill, RelayHeader, RelayPage, RelayTabs, SearchBox, Surface, monoCls, relChip, relPrimary, relRowBtn, type PillTone } from '@/features/relay/relay-ui';
 import { countdown, TICKET_PRIORITIES, useServiceAction, useServiceQuery, type Ticket } from './hooks';
-import { DotTag, Disc, Eyebrow, PageHead, PriorityBars, ViewTabs, priorityLevel, statusTone } from './ui';
+import { initials, priorityLevel } from './ui';
 
-type FilterKey = 'open' | 'mine' | 'unassigned' | 'soon' | 'awaiting' | 'breached' | 'solved' | 'all';
+type FilterKey = 'open' | 'mine' | 'unassigned' | 'soon' | 'awaiting' | 'breached' | 'solved' | 'solvedToday' | 'all';
+const SOON_MS = 2 * 3600_000;
 
 /** Filter DSL for each tab. Kept next to the page so the tab list and the query cannot drift apart. */
 export function filterFor(key: FilterKey, memberId: string | null, now = Date.now()): Record<string, unknown> {
@@ -25,19 +25,27 @@ export function filterFor(key: FilterKey, memberId: string | null, now = Date.no
     case 'open': return open;
     case 'mine': return { and: [open, { assigneeId: { eq: memberId ?? '00000000-0000-0000-0000-000000000000' } }] };
     case 'unassigned': return { and: [open, { assigneeId: { isEmpty: true } }] };
-    case 'soon': return { and: [open, { resolutionDueAt: { lte: new Date(now + 3600_000).toISOString() } }] };
+    case 'soon': return { and: [open, { resolutionDueAt: { lte: new Date(now + SOON_MS).toISOString() } }] };
     case 'awaiting': return { status: { eq: 'pending' } };
     case 'breached': return { and: [open, { slaBreached: { eq: true } }] };
     case 'solved': return { status: { in: ['solved', 'closed'] } };
+    case 'solvedToday': {
+      const d = new Date(now);
+      d.setHours(0, 0, 0, 0);
+      return { and: [{ status: { in: ['solved', 'closed'] } }, { solvedAt: { gte: d.toISOString() } }] };
+    }
     default: return {};
   }
 }
 
-const TABS: FilterKey[] = ['mine', 'unassigned', 'soon', 'awaiting', 'solved'];
-const CH_ICON: Record<string, IconComponent> = { whatsapp: ConversationsIcon, sms: SmsIcon, email: EmailIcon, web: WebchatIcon, webchat: WebchatIcon, ussd: UssdIcon, voice: CallIcon, phone: CallIcon };
+const TABS: FilterKey[] = ['mine', 'unassigned', 'soon', 'awaiting', 'solvedToday'];
+const CH: Record<string, { Icon: IconComponent; key: string }> = {
+  whatsapp: { Icon: ConversationsIcon, key: 'whatsapp' }, sms: { Icon: SmsIcon, key: 'sms' }, email: { Icon: EmailIcon, key: 'email' }, web: { Icon: WebchatIcon, key: 'web' },
+  webchat: { Icon: WebchatIcon, key: 'web' }, ussd: { Icon: UssdIcon, key: 'ussd' }, voice: { Icon: CallIcon, key: 'voice' }, phone: { Icon: CallIcon, key: 'voice' },
+};
+const WEB = { Icon: WebchatIcon, key: 'web' };
 type ColKey = 'requester' | 'queue' | 'assignee' | 'sla' | 'status' | 'ch' | 'updated';
-const COL_W: Record<ColKey, string> = { requester: '176px', queue: '118px', assignee: '140px', sla: '112px', status: '132px', ch: '44px', updated: '92px' };
-const COL_ICON: Partial<Record<ColKey, IconComponent>> = { requester: ContactsIcon, queue: QueuesIcon, assignee: AssignIcon, sla: ClockIcon, status: SegmentsIcon };
+const COL_W: Record<ColKey, string> = { requester: 'minmax(0,1.1fr)', queue: '128px', assignee: '148px', sla: '148px', status: '148px', ch: '48px', updated: '80px' };
 const ALL_COLS: ColKey[] = ['requester', 'queue', 'assignee', 'sla', 'status', 'ch', 'updated'];
 type SortKey = 'sla' | 'updated' | 'priority' | 'number';
 type GroupKey = 'none' | 'status' | 'priority' | 'queue' | 'assignee';
@@ -49,73 +57,64 @@ export function ago(iso: string, now = Date.now()): string {
 }
 const TICKET_CODE = (n: number) => `TK-${n}`;
 
-/** SLA state for the resolution milestone: label, tone and how much of the window is used. */
-export function slaCell(tk: Ticket, now: number): { label: string; tone: 'ok' | 'risk' | 'breached'; pct: number } | null {
+/** SLA state of the resolution milestone: label and tone. "risk" means under two hours left (the pill turns champagne). */
+export function slaCell(tk: Ticket, now: number): { label: string; tone: 'ok' | 'risk' | 'breached' } | null {
   if (['solved', 'closed'].includes(tk.status) || !tk.resolutionDueAt) return null;
-  const due = new Date(tk.resolutionDueAt).getTime();
-  const start = new Date(tk.createdAt).getTime();
   const c = countdown(tk.resolutionDueAt, now);
   if (!c) return null;
-  const pct = Math.min(100, Math.max(0, ((now - start) / Math.max(1, due - start)) * 100));
-  if (tk.slaBreached || c.overdue) return { label: `${c.label}`, tone: 'breached', pct: 100 };
-  return { label: c.label, tone: pct >= 75 ? 'risk' : 'ok', pct };
+  if (tk.slaBreached || c.overdue) return { label: c.label, tone: 'breached' };
+  return { label: c.label, tone: new Date(tk.resolutionDueAt).getTime() - now <= SOON_MS ? 'risk' : 'ok' };
 }
 
-function Row({ tk, names, now, cols, grid }: { tk: Ticket; names: { contact?: string; queue?: string; assignee?: string }; now: number; cols: Set<ColKey>; grid: string }) {
-  const t = useTranslations('service');
-  const { tenant } = useParams<{ tenant: string }>();
-  const sla = slaCell(tk, now);
-  const Ch = CH_ICON[tk.channel?.toLowerCase()] ?? WebchatIcon;
+type Health = { queues: { queueId: string; name: string; waiting: number; atRisk: number; breached: number }[]; oldestBreachMinutes: number | null; medianFirstReplyMinutesToday: number | null };
+const minutesText = (m: number) => (m >= 1440 ? `${Math.floor(m / 1440)}d ${Math.floor((m % 1440) / 60)}h` : m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`);
+
+function PriorityMark({ priority, label, text }: { priority: string; label: string; text: string }) {
+  const level = priorityLevel(priority);
   return (
-    <div role="row" style={{ gridTemplateColumns: grid }} className="grid h-[var(--k-row-h,44px)] border-b border-divider bg-surface text-[14px]">
-      <div role="gridcell" className="flex min-w-0 items-center gap-2.5 pl-3.5 pr-3"><span className="w-4 flex-none" /><PriorityBars level={priorityLevel(tk.priority)} label={t('priorityLabel', { priority: t(`priority.${tk.priority}`) })} /></div>
-      <div role="gridcell" className="flex min-w-0 items-center gap-2 border-r border-ring-control px-3">
-        <Link href={`/${tenant}/service/${tk.id}`} className="flex min-w-0 items-baseline gap-2 text-ink no-underline">
-          <span className="flex-none font-mono text-[12px] text-slate">{TICKET_CODE(tk.number)}</span>
-          <span className="truncate font-semibold">{tk.subject}</span>
-        </Link>
-      </div>
-      {cols.has('requester') && <div role="gridcell" className="flex min-w-0 items-center gap-2 px-3">{names.contact && <><Disc name={names.contact} /><span className="truncate">{names.contact}</span></>}</div>}
-      {cols.has('queue') && <div role="gridcell" className="flex min-w-0 items-center px-3"><span className="truncate text-slate-strong">{names.queue}</span></div>}
-      {cols.has('assignee') && <div role="gridcell" className="flex min-w-0 items-center gap-2 px-3">{names.assignee && <><Disc name={names.assignee} /><span className="truncate">{names.assignee}</span></>}</div>}
-      {cols.has('sla') && (
-        <div role="gridcell" className="flex min-w-0 items-center px-3">
-          {sla && (
-            <span role="timer" className="flex w-full flex-col gap-1">
-              <span className={cn('whitespace-nowrap font-mono text-[12px] font-semibold tabular-nums', sla.tone === 'breached' ? 'text-status-critical-text' : sla.tone === 'risk' ? 'text-champagne-text' : 'text-slate-strong')}>
-                {sla.tone === 'breached' ? t('breachedFor', { time: sla.label }) : t('left', { time: sla.label })}
-              </span>
-              <span className="block h-0.5 bg-divider"><span style={{ width: `${sla.pct}%` }} className={cn('block h-0.5', sla.tone === 'breached' ? 'bg-status-critical' : sla.tone === 'risk' ? 'bg-champagne' : 'bg-jade')} /></span>
-            </span>
-          )}
-        </div>
-      )}
-      {cols.has('status') && <div role="gridcell" className="flex min-w-0 items-center px-3"><DotTag tone={statusTone(tk.status)}>{t(`status.${tk.status}`)}</DotTag></div>}
-      {cols.has('ch') && <div role="gridcell" className="flex min-w-0 items-center px-3"><span title={tk.channel} className="inline-flex text-slate-strong"><Ch size={16} aria-hidden /></span></div>}
-      {cols.has('updated') && <div role="gridcell" className="flex min-w-0 items-center px-3"><span className="whitespace-nowrap text-[13px] tabular-nums text-slate-strong">{ago(tk.updatedAt, now)}</span></div>}
-    </div>
+    <span title={label} className="inline-flex items-center gap-2">
+      <span aria-hidden className="inline-flex h-3.5 items-end gap-0.5">
+        {[4, 7, 10, 13].map((h, i) => <span key={h} style={{ height: h }} className={cn('w-[3px] rounded-[1px]', i < level ? (priority === 'urgent' ? 'bg-status-critical-text' : 'bg-ink') : 'bg-ring-control')} />)}
+      </span>
+      <span className="text-[13px] text-slate-strong">{text}</span>
+    </span>
   );
 }
 
-function NewTicket({ onCreated }: { onCreated: (id: string) => void }) {
-  const t = useTranslations('service.create');
+const Avatar = ({ name }: { name: string }) => (
+  <span aria-hidden className="inline-flex size-6 flex-none items-center justify-center rounded-full bg-divider text-[12px] font-semibold text-slate-strong">{initials(name)}</span>
+);
+
+function NewTicketSheet({ open, onOpenChange, onCreated }: { open: boolean; onOpenChange: (o: boolean) => void; onCreated: (id: string) => void }) {
+  const t = useTranslations('service');
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
   const [email, setEmail] = useState('');
   const [priority, setPriority] = useState('normal');
   const create = useServiceAction(
     () => api.post<{ data: Ticket }>('/tickets', { subject, description: description || undefined, requesterEmail: email || undefined, priority }),
-    { success: t('created'), onDone: (r) => { setSubject(''); setDescription(''); setEmail(''); onCreated(r.data.id); } },
+    { success: t('create.created'), onDone: (r) => { setSubject(''); setDescription(''); setEmail(''); onOpenChange(false); onCreated(r.data.id); } },
   );
   return (
-    <Card className="mx-6 mb-3 flex flex-col gap-3">
-      <h2 className="text-md font-semibold">{t('title')}</h2>
-      <Field label={t('subject')}>{(id) => <Input id={id} value={subject} onChange={(e) => setSubject(e.target.value)} />}</Field>
-      <Field label={t('requesterEmail')}>{(id) => <Input id={id} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
-      <Field label={t('priority')}>{(id) => <Select id={id} value={priority} onValueChange={setPriority} options={TICKET_PRIORITIES.map((p) => ({ value: p, label: p }))} />}</Field>
-      <Field label={t('description')}>{(id) => <Textarea id={id} rows={4} value={description} onChange={(e) => setDescription(e.target.value)} />}</Field>
-      <div><Button variant="primary" disabled={!subject.trim() || create.isPending} onClick={() => create.mutate(undefined)}>{t('submit')}</Button></div>
-    </Card>
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('create.title')}
+      subtitle={t('tix.newSubtitle')}
+      footer={
+        <div className="flex justify-end gap-2">
+          <button type="button" className={relRowBtn} onClick={() => onOpenChange(false)}>{t('tix.cancel')}</button>
+          <Button variant="primary" disabled={!subject.trim() || create.isPending} onClick={() => create.mutate(undefined)}>{t('create.submit')}</Button>
+        </div>
+      }
+    >
+      <div className="flex flex-col gap-4 p-6">
+        <Field label={t('create.subject')}>{(id) => <Input id={id} value={subject} onChange={(e) => setSubject(e.target.value)} />}</Field>
+        <Field label={t('create.requesterEmail')}>{(id) => <Input id={id} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
+        <Field label={t('create.priority')}>{(id) => <Select id={id} value={priority} onValueChange={setPriority} options={TICKET_PRIORITIES.map((p) => ({ value: p, label: t(`priority.${p}`) }))} />}</Field>
+        <Field label={t('create.description')}>{(id) => <Textarea id={id} rows={5} value={description} onChange={(e) => setDescription(e.target.value)} />}</Field>
+      </div>
+    </Sheet>
   );
 }
 
@@ -131,44 +130,62 @@ export function TicketsPage() {
   const [sort, setSort] = useState<SortKey>('sla');
   const [group, setGroup] = useState<GroupKey>('none');
   const [hidden, setHidden] = useState<Set<ColKey>>(new Set());
+  const [queueF, setQueueF] = useState('');
+  const [prioF, setPrioF] = useState('');
+  const [chF, setChF] = useState('');
+  const [slaF, setSlaF] = useState('');
+  const [picked, setPicked] = useState<Set<string>>(new Set());
   const now = Date.now();
-  const query = (k: FilterKey) => `/records/ticket?filter=${encodeURIComponent(JSON.stringify(filterFor(k, memberId, now - (now % 60_000))))}&sort=resolutionDueAt:asc&limit=100`;
-  const lists = { mine: useServiceQuery<Ticket[]>(query('mine'), 'mine'), unassigned: useServiceQuery<Ticket[]>(query('unassigned'), 'unassigned'), soon: useServiceQuery<Ticket[]>(query('soon'), 'soon'), awaiting: useServiceQuery<Ticket[]>(query('awaiting'), 'awaiting'), solved: useServiceQuery<Ticket[]>(query('solved'), 'solved') } as const;
+  const stamp = now - (now % 60_000);
+  const query = (k: FilterKey) => `/records/ticket?filter=${encodeURIComponent(JSON.stringify(filterFor(k, memberId, stamp)))}&sort=resolutionDueAt:asc&limit=100`;
+  const lists = {
+    mine: useServiceQuery<Ticket[]>(query('mine'), 'mine'), unassigned: useServiceQuery<Ticket[]>(query('unassigned'), 'unassigned'), soon: useServiceQuery<Ticket[]>(query('soon'), 'soon'),
+    awaiting: useServiceQuery<Ticket[]>(query('awaiting'), 'awaiting'), solvedToday: useServiceQuery<Ticket[]>(query('solvedToday'), 'solvedToday'),
+  } as const;
   const open = useServiceQuery<Ticket[]>(query('open'), 'open');
+  const health = useServiceQuery<Health>('/service/queue-health', 'health');
   const active = lists[tab as keyof typeof lists] ?? lists.mine;
+
+  // "C" opens the new-ticket panel unless a field has focus.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (e.key.toLowerCase() !== 'c' || e.metaKey || e.ctrlKey || e.altKey || el?.closest('input,textarea,select,[contenteditable],[role="dialog"]')) return;
+      e.preventDefault();
+      setCreating(true);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const rows = useMemo(() => {
-    const filtered = (active.data ?? []).filter((x) => !q || x.subject.toLowerCase().includes(q.toLowerCase()) || TICKET_CODE(x.number).toLowerCase().includes(q.toLowerCase()));
+    const needle = q.toLowerCase();
+    const filtered = (active.data ?? []).filter((x) => (!needle || x.subject.toLowerCase().includes(needle) || TICKET_CODE(x.number).toLowerCase().includes(needle))
+      && (!queueF || x.queueId === queueF) && (!prioF || x.priority === prioF) && (!chF || (CH[x.channel?.toLowerCase()] ?? WEB).key === chF)
+      && (!slaF || slaCell(x, stamp)?.tone === ({ onTrack: 'ok', atRisk: 'risk', breached: 'breached' } as const)[slaF as 'onTrack']));
     const due = (x: Ticket) => (x.resolutionDueAt ? new Date(x.resolutionDueAt).getTime() : Number.MAX_SAFE_INTEGER);
     const by: Record<SortKey, (a: Ticket, b: Ticket) => number> = {
       sla: (a, b) => due(a) - due(b), updated: (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
       priority: (a, b) => priorityLevel(b.priority) - priorityLevel(a.priority), number: (a, b) => b.number - a.number,
     };
     return [...filtered].sort(by[sort]);
-  }, [active.data, q, sort]);
+  }, [active.data, q, sort, queueF, prioF, chF, slaF, stamp]);
+
   const contacts = useTitles({ kind: 'record', object: 'person' }, [...new Set(rows.map((r) => r.contactId).filter((x): x is string => !!x))]);
-  const queues = useTitles({ kind: 'record', object: 'ticketQueue' }, [...new Set([...(open.data ?? []), ...rows].map((r) => r.queueId).filter((x): x is string => !!x))]);
   const members = useTitles({ kind: 'member' }, [...new Set(rows.map((r) => r.assigneeId).filter((x): x is string => !!x))]);
-  const health = useMemo(() => {
-    const by = new Map<string, { total: number; risk: number; breached: number }>();
-    for (const tk of open.data ?? []) {
-      if (!tk.queueId) continue;
-      const e = by.get(tk.queueId) ?? { total: 0, risk: 0, breached: 0 };
-      e.total++;
-      const s = slaCell(tk, now);
-      if (s?.tone === 'breached') e.breached++; else if (s?.tone === 'risk') e.risk++;
-      by.set(tk.queueId, e);
-    }
-    return [...by.entries()];
-  }, [open.data, now]);
-  const breached = rows.filter((r) => slaCell(r, now)?.tone === 'breached').length;
-  const atRisk = rows.filter((r) => slaCell(r, now)?.tone === 'risk').length;
-  const assignees = new Set(rows.map((r) => r.assigneeId).filter(Boolean)).size;
-  const cols = new Set(ALL_COLS.filter((c) => !hidden.has(c)));
-  const grid = `72px minmax(240px,1fr) ${ALL_COLS.filter((c) => cols.has(c)).map((c) => COL_W[c]).join(' ')}`;
+  const queueName = useMemo(() => new Map((health.data?.queues ?? []).map((x) => [x.queueId, x.name])), [health.data]);
+  const breached = rows.filter((r) => slaCell(r, stamp)?.tone === 'breached').length;
+
+  // The assignee column is dropped from "My open", where it is always you.
+  const hideAssignee = tab === 'mine';
+  const cols = ALL_COLS.filter((c) => !hidden.has(c) && !(c === 'assignee' && hideAssignee));
+  const grid = `40px 104px minmax(0,2fr) ${cols.map((c) => COL_W[c]).join(' ')}`;
+  const toggleCol = (c: ColKey) => setHidden((h) => { const n = new Set(h); if (n.has(c)) n.delete(c); else n.add(c); return n; });
+  const statusText = (s: string) => t(s === 'pending' ? 'tix.status.pending' : `status.${s}`);
   const groupLabel = (tk: Ticket): string => {
-    if (group === 'status') return t(`status.${tk.status}`);
+    if (group === 'status') return statusText(tk.status);
     if (group === 'priority') return t(`priority.${tk.priority}`);
-    if (group === 'queue') return (tk.queueId && queues.get(tk.queueId)) || t('none');
+    if (group === 'queue') return (tk.queueId && queueName.get(tk.queueId)) || t('none');
     if (group === 'assignee') return (tk.assigneeId && members.get(tk.assigneeId)) || t('unassigned');
     return '';
   };
@@ -177,96 +194,151 @@ export function TicketsPage() {
     const m = new Map<string, Ticket[]>();
     for (const r of rows) { const k = groupLabel(r); m.set(k, [...(m.get(k) ?? []), r]); }
     return [...m.entries()];
-  }, [rows, group, queues, members]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- groupLabel closes over the same inputs listed here
+  }, [rows, group, queueName, members]);
+
   const tick = <CheckIcon size={14} aria-hidden />;
-  const toolbarBtn = 'inline-flex h-[30px] items-center gap-1.5 whitespace-nowrap rounded-[8px] px-2 text-[13.5px] text-slate-strong hover:bg-surface-sunken';
-  const tabLabel = t(`filters.${tab}`);
+  const blank = <span className="size-3.5" />;
+  const slaTone = (tone: 'ok' | 'risk' | 'breached'): PillTone => (tone === 'breached' ? 'critical' : tone === 'risk' ? 'champagne' : 'neutral');
+  const statusTone = (s: string): PillTone => (s === 'pending' ? 'champagne' : s === 'solved' || s === 'closed' ? 'jade' : 'neutral');
+  const filtered = !!(q || queueF || prioF || chF || slaF);
+  const footerRight = [
+    health.data?.oldestBreachMinutes != null ? t('tix.oldestBreach', { time: minutesText(health.data.oldestBreachMinutes) }) : null,
+    health.data?.medianFirstReplyMinutesToday ? t('tix.medianReply', { minutes: health.data.medianFirstReplyMinutesToday }) : null,
+  ].filter(Boolean).join(' · ');
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <BreadcrumbSlot><Breadcrumb navLabel={t('title')} items={[{ label: t('service') }, { label: t('title') }, { label: tabLabel }]} /></BreadcrumbSlot>
-      <header className="flex flex-col px-6 pt-5">
-        <PageHead title={t('title')} count={open.data ? t('openCount', { count: open.data.length }) : undefined}>
-          <SplitButton onClick={() => setCreating((v) => !v)} menuLabel={t('moreWays')} className="!h-10 !rounded-[12px]">
-            <PlusIcon size={16} aria-hidden />{t('new')}<span className="font-mono text-[11px] font-medium opacity-70">C</span>
-          </SplitButton>
-          <AskAiButton />
-        </PageHead>
-      </header>
-      <div className="flex items-end gap-4 border-b border-divider px-6">
-        <ViewTabs
-          label={t('savedViews')}
-          value={tab}
-          onChange={(v) => setTab(v as FilterKey)}
-          tabs={TABS.map((k) => ({ id: k, label: t(`filters.${k}`), count: lists[k as keyof typeof lists].data?.length }))}
-        />
-        <div className="mb-[5px] ml-auto flex items-center gap-0.5">
-          <DropdownMenu
-            trigger={<button type="button" className={toolbarBtn}><SortIcon size={14} aria-hidden />{t('sort')}<span className="font-medium text-ink">{t(`sortBy.${sort}`)}</span></button>}
-            items={(['sla', 'updated', 'priority', 'number'] as SortKey[]).map((k) => ({ label: t(`sortBy.${k}`), icon: sort === k ? tick : undefined, onSelect: () => setSort(k) }))}
-          />
-          <DropdownMenu
-            trigger={<button type="button" className={toolbarBtn}><GroupIcon size={14} aria-hidden />{t('group')}<span className="font-medium text-ink">{t(`groupBy.${group}`)}</span></button>}
-            items={(['none', 'status', 'priority', 'queue', 'assignee'] as GroupKey[]).map((k) => ({ label: t(`groupBy.${k}`), icon: group === k ? tick : undefined, onSelect: () => setGroup(k) }))}
-          />
-          <DropdownMenu
-            trigger={<button type="button" className={toolbarBtn}><TableIcon size={14} aria-hidden />{t('fields')}</button>}
-            items={ALL_COLS.map((c) => ({ label: t(`col.${c}`), icon: cols.has(c) ? tick : undefined, onSelect: () => setHidden((h) => { const n = new Set(h); if (n.has(c)) n.delete(c); else n.add(c); return n; }) }))}
-          />
-        </div>
-      </div>
-      <div className="flex items-center gap-3 px-6 py-2.5">
-        <span className="flex-1" />
-        <label className="flex h-[30px] w-[210px] items-center gap-2 rounded-[8px] px-2.5 text-[13.5px] text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)]">
-          <SearchIcon size={14} aria-hidden />
-          <input aria-label={t('searchInView')} placeholder={t('searchInView')} value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-slate" />
-          <span className="font-mono text-[11px]">/</span>
-        </label>
-      </div>
-      {health.length > 0 && (
-        <div aria-label={t('queueHealth')} className="flex h-9 items-center gap-[22px] overflow-hidden border-t border-divider px-6 text-[13px]">
-          <Eyebrow className="flex-none">{t('queueHealth')}</Eyebrow>
-          {health.map(([id, h]) => (
-            <span key={id} className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
-              <span className="text-slate-strong">{queues.get(id) ?? '…'}</span>
-              <span className="font-semibold tabular-nums text-ink">{h.total}</span><span className="text-text-disabled">·</span>
-              <span className="font-semibold tabular-nums text-champagne-text">{h.risk}</span><span className="text-text-disabled">·</span>
-              <span className={cn('font-semibold tabular-nums', h.breached ? 'text-status-critical-text' : 'text-slate')}>{h.breached}</span>
-            </span>
+    <RelayPage>
+      <Crumbs items={[t('service'), t('title')]} />
+      <RelayHeader
+        title={t('title')}
+        count={open.data ? t('openCount', { count: open.data.length }) : undefined}
+        actions={
+          <>
+            <DropdownMenu
+              trigger={<button type="button" className={relChip}><SortIcon size={14} strokeWidth={2} aria-hidden />{t('tix.sortChip', { by: t(`tix.sortBy.${sort}`) })}<ChevronDownIcon size={12} aria-hidden /></button>}
+              items={(['sla', 'updated', 'priority', 'number'] as SortKey[]).map((k) => ({ label: t(`tix.sortBy.${k}`), icon: sort === k ? tick : blank, onSelect: () => setSort(k) }))}
+            />
+            <DropdownMenu
+              trigger={<button type="button" className={relChip}><GroupIcon size={14} strokeWidth={2} aria-hidden />{t('tix.groupChip', { by: t(`groupBy.${group}`).toLowerCase() })}<ChevronDownIcon size={12} aria-hidden /></button>}
+              items={(['none', 'status', 'priority', 'queue', 'assignee'] as GroupKey[]).map((k) => ({ label: t(`groupBy.${k}`), icon: group === k ? tick : blank, onSelect: () => setGroup(k) }))}
+            />
+            <DropdownMenu
+              trigger={<button type="button" className={relRowBtn}><TableIcon size={16} strokeWidth={2} aria-hidden />{t('fields')}</button>}
+              items={ALL_COLS.filter((c) => !(c === 'assignee' && hideAssignee)).map((c) => ({ label: t(`tix.col.${c}`), icon: hidden.has(c) ? blank : tick, onSelect: () => toggleCol(c) }))}
+            />
+            <button type="button" className={relPrimary} onClick={() => setCreating(true)}>
+              <PlusIcon size={16} strokeWidth={2} aria-hidden />{t('new')}<span className="font-mono text-[12px] font-normal opacity-[0.72]">C</span>
+            </button>
+          </>
+        }
+      />
+      <RelayTabs
+        label={t('savedViews')}
+        value={tab}
+        onChange={(v) => { setTab(v as FilterKey); setPicked(new Set()); }}
+        tabs={TABS.map((k) => ({ key: k, label: k === 'solvedToday' ? t('tix.solvedToday') : t(`filters.${k}`), count: lists[k as keyof typeof lists].data?.length }))}
+      />
+      {(health.data?.queues.length ?? 0) > 0 && (
+        <div aria-label={t('queueHealth')} className="flex gap-3 max-lg:flex-wrap">
+          {health.data!.queues.map((h) => (
+            <button
+              key={h.queueId}
+              type="button"
+              onClick={() => setQueueF((cur) => (cur === h.queueId ? '' : h.queueId))}
+              aria-pressed={queueF === h.queueId}
+              className={cn(
+                'flex min-w-0 flex-1 flex-col gap-2 rounded-card bg-surface px-4 py-3 text-left text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus max-lg:min-w-[calc(50%-6px)]',
+                queueF === h.queueId ? 'shadow-[0_0_0_2px_var(--k-jade)]' : h.breached > 0 ? 'shadow-[0_0_0_1px_var(--k-ring),inset_2px_0_0_var(--k-status-critical)]' : 'shadow-[0_0_0_1px_var(--k-ring)]',
+              )}
+            >
+              <span className="flex justify-between text-[14px] font-semibold"><span className="truncate">{h.name}</span><span className="text-[12px] font-medium text-slate">{t('tix.health.live')}</span></span>
+              <span className="flex gap-4 text-[13px] text-slate-strong tabular-nums">
+                <span><span className="text-[16px] font-semibold text-ink">{h.waiting}</span> {t('tix.health.waiting')}</span>
+                <span><span className="text-[16px] font-semibold text-ink">{h.atRisk}</span> {t('tix.health.atRisk')}</span>
+                <span><span className={cn('text-[16px] font-semibold', h.breached > 0 ? 'text-status-critical-text' : 'text-ink')}>{h.breached}</span> {t('tix.health.breached')}</span>
+              </span>
+            </button>
           ))}
-          <span className="ml-auto text-[12px] text-slate">{t('healthLegend')}</span>
         </div>
       )}
-      {creating && <NewTicket onCreated={(id) => router.push(`/${tenant}/service/${id}`)} />}
-      <div className="min-h-0 flex-1 overflow-auto">
-        {active.isLoading ? <Skeleton className="m-6 h-40" /> : (
-          <div role="grid" aria-label={t('title')} className="flex flex-col border-t border-ring">
-            <div role="row" style={{ gridTemplateColumns: grid }} className="grid border-b border-ring bg-surface-sunken">
-              <div role="columnheader" className="flex h-9 items-center gap-1.5 whitespace-nowrap py-0 pl-10 pr-3 text-[12px] font-medium uppercase tracking-[0.06em] text-slate">{t('col.pri')}</div>
-              <div role="columnheader" className="flex h-9 items-center gap-1.5 whitespace-nowrap border-r border-ring-control px-3 text-[12px] font-medium uppercase tracking-[0.06em] text-slate"><SmsIcon size={13} aria-hidden />{t('col.subject')}</div>
-              {ALL_COLS.filter((c) => cols.has(c)).map((c) => {
-                const Ic = COL_ICON[c];
-                return <div key={c} role="columnheader" className={cn('flex h-9 items-center gap-1.5 whitespace-nowrap px-3 text-[12px] font-medium uppercase tracking-[0.06em]', c === 'sla' ? 'text-ink' : 'text-slate')}>{Ic && <Ic size={13} aria-hidden />}{t(`col.${c}`)}</div>;
-              })}
-            </div>
-            {rows.length === 0 ? <p className="p-4 text-slate">{t('empty')}</p> : groups.map(([label, items]) => (
-              <div key={label} className="contents">
-                {group !== 'none' && <div className="flex h-8 items-center gap-2 border-b border-divider bg-surface-sunken px-3.5 text-[12.5px] font-semibold">{label}<span className="font-normal tabular-nums text-slate">{items.length}</span></div>}
-                {items.map((tk) => (
-                  <Row key={tk.id} tk={tk} now={now} cols={cols} grid={grid} names={{ contact: tk.contactId ? contacts.get(tk.contactId) : undefined, queue: tk.queueId ? queues.get(tk.queueId) : undefined, assignee: tk.assigneeId ? members.get(tk.assigneeId) : undefined }} />
-                ))}
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchBox value={q} onChange={setQ} placeholder={t('searchInView')} hint="/" />
+        <FilterChip label={t('tix.chip.queue')} anyLabel={t('tix.chip.any')} value={queueF} onChange={setQueueF} options={(health.data?.queues ?? []).map((x) => ({ value: x.queueId, label: x.name }))} />
+        <FilterChip label={t('tix.chip.priority')} anyLabel={t('tix.chip.any')} value={prioF} onChange={setPrioF} options={TICKET_PRIORITIES.map((p) => ({ value: p, label: t(`priority.${p}`) }))} />
+        <FilterChip label={t('tix.chip.channel')} anyLabel={t('tix.chip.any')} value={chF} onChange={setChF} options={['whatsapp', 'email', 'voice', 'web', 'ussd', 'sms'].map((k) => ({ value: k, label: t(`tix.ch.${k}`) }))} />
+        <FilterChip label={t('tix.chip.sla')} anyLabel={t('tix.chip.any')} value={slaF} onChange={setSlaF} options={['breached', 'atRisk', 'onTrack'].map((k) => ({ value: k, label: t(`tix.slaOpt.${k}`) }))} />
+        <span className="flex-1" />
+        <span className="text-[13px] text-slate tabular-nums">
+          {picked.size > 0 ? t('tix.selected', { count: picked.size }) : (
+            <>
+              {tab === 'mine' && <>{t('tix.assigned')} · </>}{t('ticketCount', { count: rows.length })} · <span className="font-semibold text-status-critical-text">{breached} {t('tix.health.breached')}</span>
+            </>
+          )}
+        </span>
+      </div>
+      {active.isLoading ? <Skeleton className="h-64 w-full" /> : rows.length === 0 ? (
+        <Surface className="p-6">
+          <EmptyState title={filtered ? t('tix.noMatch') : t('empty')} action={filtered ? <button type="button" className={relRowBtn} onClick={() => { setQ(''); setQueueF(''); setPrioF(''); setChF(''); setSlaF(''); }}>{t('tix.clear')}</button> : undefined} />
+        </Surface>
+      ) : (
+        <Surface>
+          <div role="grid" aria-label={t('title')} className="overflow-x-auto">
+            <div className="min-w-[1000px]">
+              <HeadRow cols={grid}>
+                <span />
+                <span role="columnheader">{t('tix.col.priority')}</span>
+                <span role="columnheader">{t('tix.col.ticket')}</span>
+                {cols.map((c) => <span key={c} role="columnheader">{t(`tix.col.${c}`)}</span>)}
+              </HeadRow>
+              {groups.map(([label, items]) => (
+                <div key={label} className="contents">
+                  {group !== 'none' && <div className="flex h-8 items-center gap-2 border-b border-divider bg-surface-sunken px-4 text-[12.5px] font-semibold">{label}<span className="font-normal tabular-nums text-slate">{items.length}</span></div>}
+                  {items.map((tk) => {
+                    const sla = slaCell(tk, stamp);
+                    const ch = CH[tk.channel?.toLowerCase()] ?? WEB;
+                    const chName = t(`tix.ch.${ch.key}`);
+                    const person = tk.contactId ? contacts.get(tk.contactId) : undefined;
+                    const owner = tk.assigneeId ? members.get(tk.assigneeId) : undefined;
+                    return (
+                      <BodyRow key={tk.id} cols={grid} min={52}>
+                        <span className="flex"><Checkbox look="table" aria-label={t('tix.selectRow', { name: tk.subject })} checked={picked.has(tk.id)} onCheckedChange={(c) => setPicked((cur) => { const n = new Set(cur); if (c === true) n.add(tk.id); else n.delete(tk.id); return n; })} /></span>
+                        <PriorityMark priority={tk.priority} label={t('priorityLabel', { priority: t(`priority.${tk.priority}`) })} text={t(`priority.${tk.priority}`)} />
+                        <span className="flex min-w-0 flex-col">
+                          <Link href={`/${tenant}/service/${tk.id}`} className="truncate font-semibold text-ink no-underline hover:underline">
+                            <span className={cn(monoCls, 'mr-2 font-normal text-slate')}>{TICKET_CODE(tk.number)}</span>{tk.subject}
+                          </Link>
+                        </span>
+                        {cols.map((c) => {
+                          switch (c) {
+                            case 'requester': return <span key={c} className="flex min-w-0 items-center gap-2">{person && <><Avatar name={person} /><span className="truncate">{person}</span></>}</span>;
+                            case 'queue': return <span key={c} className="truncate text-slate-strong">{tk.queueId ? queueName.get(tk.queueId) : ''}</span>;
+                            case 'assignee': return <span key={c} className="flex min-w-0 items-center gap-2">{owner && <><Avatar name={owner} /><span className="truncate">{owner}</span></>}</span>;
+                            case 'sla': return (
+                              <span key={c} role="timer">
+                                {sla && <Pill tone={slaTone(sla.tone)}><ClockIcon size={12} strokeWidth={2.2} aria-hidden />{sla.tone === 'breached' ? t('breachedFor', { time: sla.label }) : t('left', { time: sla.label })}</Pill>}
+                              </span>
+                            );
+                            case 'status': return <span key={c}><Pill tone={statusTone(tk.status)}>{statusText(tk.status)}</Pill></span>;
+                            case 'ch': return <span key={c} title={chName} aria-label={chName} className="inline-flex text-slate-strong"><ch.Icon size={16} strokeWidth={1.9} aria-hidden /></span>;
+                            default: return <span key={c} className="text-[13px] whitespace-nowrap text-slate tabular-nums">{ago(tk.updatedAt, stamp)}</span>;
+                          }
+                        })}
+                      </BodyRow>
+                    );
+                  })}
+                </div>
+              ))}
+              <div className="flex h-12 items-center gap-4 px-4 text-[13px] text-slate-strong tabular-nums">
+                <span><span className="font-semibold text-ink">{rows.length}</span> {t('tix.ticketsWord', { count: rows.length })}</span>
+                <span className="flex-1" />
+                <span>{footerRight}</span>
               </div>
-            ))}
-            <div style={{ gridTemplateColumns: grid }} className="grid h-[34px] border-t border-ring bg-surface-sunken text-[12px] text-slate">
-              <span className="col-span-2 flex items-center border-r border-ring-control pl-10">{t('count')}&nbsp;<strong className="font-semibold tabular-nums text-ink">{t('ticketCount', { count: rows.length })}</strong></span>
-              <span style={{ gridColumn: '3 / -1' }} className="flex items-center justify-end gap-6 px-3">
-                <span>{t('assigneeCount', { count: assignees })}</span>
-                <span className="whitespace-nowrap"><span className="font-semibold text-status-critical-text">{breached}</span>&nbsp;{t('breachedWord')} ·&nbsp;<span className="font-semibold text-champagne-text">{atRisk}</span>&nbsp;{t('atRiskWord')}</span>
-              </span>
             </div>
           </div>
-        )}
-      </div>
-    </div>
+        </Surface>
+      )}
+      <NewTicketSheet open={creating} onOpenChange={setCreating} onCreated={(id) => router.push(`/${tenant}/service/${id}`)} />
+    </RelayPage>
   );
 }

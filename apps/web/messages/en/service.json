@@ -123,7 +123,9 @@
     "today": "TODAY",
     "pausedFor": "Paused: {why}",
     "awaitingCustomer": "awaiting customer",
-    "onHold": "on hold"
+    "onHold": "on hold",
+    "linkArticle": "Link",
+    "linkedArticle": "Linked"
   },
   "admin": {
     "title": "Service settings",
@@ -264,5 +266,66 @@
     "priority": "Priority",
     "queue": "Queue",
     "assignee": "Assignee"
+  },
+  "tix": {
+    "sortChip": "Sort: {by}",
+    "groupChip": "Group: {by}",
+    "solvedToday": "Solved today",
+    "sortBy": {
+      "sla": "SLA due first",
+      "updated": "Recently updated",
+      "priority": "Highest priority",
+      "number": "Newest first"
+    },
+    "health": {
+      "waiting": "waiting",
+      "atRisk": "at risk",
+      "breached": "breached",
+      "live": "live"
+    },
+    "chip": {
+      "queue": "Queue",
+      "priority": "Priority",
+      "channel": "Channel",
+      "sla": "SLA",
+      "any": "Any"
+    },
+    "slaOpt": {
+      "breached": "Breached",
+      "atRisk": "Under 2 h left",
+      "onTrack": "On track"
+    },
+    "assigned": "Assigned to you",
+    "selected": "{count} selected",
+    "col": {
+      "priority": "Priority",
+      "ticket": "Ticket",
+      "requester": "Requester",
+      "queue": "Queue",
+      "assignee": "Assignee",
+      "sla": "SLA",
+      "status": "Status",
+      "ch": "Ch",
+      "updated": "Updated"
+    },
+    "status": {
+      "pending": "Awaiting customer"
+    },
+    "ch": {
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "voice": "Voice",
+      "web": "Web form",
+      "ussd": "USSD",
+      "sms": "SMS"
+    },
+    "oldestBreach": "Oldest breach {time}",
+    "medianReply": "median first reply today {minutes} min",
+    "selectRow": "Select {name}",
+    "newSubtitle": "Goes to the right queue and starts its SLA clock.",
+    "cancel": "Cancel",
+    "noMatch": "No tickets match these filters.",
+    "clear": "Clear filters",
+    "ticketsWord": "{count, plural, one {ticket} other {tickets}}"
   }
 }

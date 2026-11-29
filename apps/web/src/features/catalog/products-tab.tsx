@@ -4,11 +4,11 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Checkbox, ChevronDownIcon, CheckIcon, DropdownMenu, EmptyState, SearchIcon, Skeleton } from '@kasuwa/ui';
+import { Checkbox, EmptyState, SearchIcon, Skeleton } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { qk } from '@/lib/query-client';
-import { BodyRow, HeadRow, Pill, Surface, monoCls, relChip, relChipOn } from '@/features/relay/relay-ui';
+import { BodyRow, FilterChip, HeadRow, Pill, Surface, monoCls } from '@/features/relay/relay-ui';
 import { useCommerceAction, useRecords, type Money, type Row } from './commerce';
 
 export type Product = Row & { name: string; sku: string | null; description: string | null; unit: string | null; kind: string; taxCategory: string; billingPeriod: string; listPrice: Money | null; isActive: boolean };
@@ -21,22 +21,6 @@ const TAX = ['STANDARD', 'ZERO_RATED', 'EXEMPT'] as const;
 
 export function useProductStats() {
   return useQuery({ queryKey: qk(getTenant(), 'commerce', 'product-stats'), queryFn: async () => (await api.get<{ data: ProductStats }>('/catalog/product-stats')).data });
-}
-
-/** One filter chip: a closed list of choices; "Any" clears it. Active chips take the jade look and show the choice. */
-function FilterChip({ label, value, options, onChange, anyLabel }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void; anyLabel: string }) {
-  const chosen = options.find((o) => o.value === value);
-  return (
-    <DropdownMenu
-      trigger={
-        <button type="button" className={`${relChip} ${chosen ? relChipOn : ''}`}>
-          {chosen ? `${label}: ${chosen.label}` : label}
-          <ChevronDownIcon size={12} aria-hidden />
-        </button>
-      }
-      items={[{ label: anyLabel, icon: value === '' ? <CheckIcon size={14} /> : <span className="size-3.5" />, onSelect: () => onChange('') }, ...options.map((o) => ({ label: o.label, icon: o.value === value ? <CheckIcon size={14} /> : <span className="size-3.5" />, onSelect: () => onChange(o.value) }))]}
-    />
-  );
 }
 
 export function ProductsTab() {

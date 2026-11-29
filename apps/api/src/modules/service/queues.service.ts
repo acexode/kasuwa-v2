@@ -21,6 +21,37 @@ export class QueuesService {
     if (!(await row(tx, sql`select 1 from ticket_queue where id = ${id} and deleted_at is null`))) throw notFound('Queue not found');
   }
 
+  /**
+   * Per-queue health for the tickets page. "At risk" means not yet breached and due within two hours (the window the SLA
+   * pill turns amber); "waiting" is every open ticket in the queue.
+   */
+  async health(ctx: RequestContext, now = new Date()) {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const nowIso = now.toISOString();
+      const soon = new Date(now.getTime() + 2 * 3600_000).toISOString();
+      const open = sql`t.deleted_at is null and t.status in ('new', 'open', 'pending', 'on_hold') and t.merged_into_id is null`;
+      const late = sql`(t.sla_breached or t.resolution_due_at < ${nowIso}::timestamptz)`;
+      const qs = await rows<{ queue_id: string; name: string; waiting: number; at_risk: number; breached: number }>(tx, sql`
+        select q.id as queue_id, q.name,
+          count(t.id)::int as waiting,
+          count(t.id) filter (where not ${late} and t.resolution_due_at <= ${soon}::timestamptz)::int as at_risk,
+          count(t.id) filter (where ${late})::int as breached
+        from ticket_queue q left join ticket t on t.queue_id = q.id and ${open}
+        where q.deleted_at is null group by q.id, q.name, q.position, q.created_at order by q.position, q.created_at`);
+      const oldest = await row<{ minutes: number | null }>(tx, sql`
+        select floor(extract(epoch from (${nowIso}::timestamptz - min(t.resolution_due_at))) / 60)::int as minutes
+        from ticket t where ${open} and t.resolution_due_at < ${nowIso}::timestamptz`);
+      const median = await row<{ minutes: number | null }>(tx, sql`
+        select round(percentile_cont(0.5) within group (order by extract(epoch from (t.first_response_at - t.created_at)) / 60))::int as minutes
+        from ticket t where t.deleted_at is null and t.first_response_at is not null and t.first_response_at >= date_trunc('day', ${nowIso}::timestamptz)`);
+      return {
+        queues: qs.map((q) => ({ queueId: q.queue_id, name: q.name, waiting: q.waiting, atRisk: q.at_risk, breached: q.breached })),
+        oldestBreachMinutes: oldest?.minutes ?? null,
+        medianFirstReplyMinutesToday: median?.minutes ?? null,
+      };
+    });
+  }
+
   async listMembers(ctx: RequestContext, queueId: string) {
     return this.db.withTenantTx(ctx, async (tx) => {
       await this.assertQueue(tx, queueId);

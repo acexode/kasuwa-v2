@@ -82,6 +82,8 @@ export function TicketWorkspace({ id }: { id: string }) {
   const thread = useServiceQuery<Message[]>(`/tickets/${id}/thread`);
   const macros = useServiceQuery<Macro[]>('/macros?active=true');
   const suggestions = useServiceQuery<Hit[]>(`/tickets/${id}/suggested-articles`);
+  const linked = useServiceQuery<string[]>(`/tickets/${id}/articles`, 'linked');
+  const toggleLink = useServiceAction((v: { articleId: string; on: boolean }) => (v.on ? api.delete(`/tickets/${id}/articles/${v.articleId}`) : api.post(`/tickets/${id}/articles`, { articleId: v.articleId })));
   const children = useServiceQuery<Ticket[]>(`/tickets/${id}/children`);
   const [body, setBody] = useState('');
   const [kind, setKind] = useState<'public' | 'internal'>('public');
@@ -298,7 +300,10 @@ export function TicketWorkspace({ id }: { id: string }) {
           <section className="flex flex-col gap-1.5 px-4 py-3.5">
             <span className="flex items-center gap-2"><KnowledgeBaseIcon size={14} aria-hidden className="text-slate-strong" /><Eyebrow>{t('workspace.suggested')}</Eyebrow><span className="text-[12px] tabular-nums text-slate">{suggestions.data?.length ?? 0}</span></span>
             {suggestions.data?.length ? suggestions.data.map((h) => (
-              <Link key={h.articleId} href={`/${tenant}/objects/knowledgeArticle/${h.articleId}`} className="flex items-center gap-2 text-[13px] text-ink no-underline"><KnowledgeBaseIcon size={14} aria-hidden className="text-slate-strong" /><span className="min-w-0 flex-1 truncate">{h.title}</span></Link>
+              <div key={h.articleId} className="flex items-center gap-2 text-[13px]">
+                <Link href={`/${tenant}/objects/knowledgeArticle/${h.articleId}`} className="flex min-w-0 flex-1 items-center gap-2 text-ink no-underline"><KnowledgeBaseIcon size={14} aria-hidden className="text-slate-strong" /><span className="min-w-0 flex-1 truncate">{h.title}</span></Link>
+                <button type="button" aria-pressed={linked.data?.includes(h.articleId) ?? false} disabled={toggleLink.isPending} onClick={() => toggleLink.mutate({ articleId: h.articleId, on: linked.data?.includes(h.articleId) ?? false })} className="flex-none text-[12px] font-semibold text-jade-link disabled:opacity-50">{linked.data?.includes(h.articleId) ? t('workspace.linkedArticle') : t('workspace.linkArticle')}</button>
+              </div>
             )) : <p className="m-0 text-[13px] text-slate">{t('workspace.noSuggested')}</p>}
           </section>
         </aside>

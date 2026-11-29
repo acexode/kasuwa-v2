@@ -123,7 +123,9 @@
     "today": "AUJOURD’HUI",
     "pausedFor": "En pause : {why}",
     "awaitingCustomer": "en attente du client",
-    "onHold": "en suspens"
+    "onHold": "en suspens",
+    "linkArticle": "Lier",
+    "linkedArticle": "Lié"
   },
   "admin": {
     "title": "Paramètres du service client",
@@ -264,5 +266,66 @@
     "priority": "Priorité",
     "queue": "File",
     "assignee": "Assigné"
+  },
+  "tix": {
+    "sortChip": "Tri : {by}",
+    "groupChip": "Groupe : {by}",
+    "solvedToday": "Résolus aujourd’hui",
+    "sortBy": {
+      "sla": "Échéance SLA d’abord",
+      "updated": "Mis à jour récemment",
+      "priority": "Priorité la plus haute",
+      "number": "Plus récents d’abord"
+    },
+    "health": {
+      "waiting": "en attente",
+      "atRisk": "à risque",
+      "breached": "dépassés",
+      "live": "en direct"
+    },
+    "chip": {
+      "queue": "File",
+      "priority": "Priorité",
+      "channel": "Canal",
+      "sla": "SLA",
+      "any": "Tous"
+    },
+    "slaOpt": {
+      "breached": "Dépassé",
+      "atRisk": "Moins de 2 h restantes",
+      "onTrack": "Dans les temps"
+    },
+    "assigned": "Assignés à vous",
+    "selected": "{count} sélectionné(s)",
+    "col": {
+      "priority": "Priorité",
+      "ticket": "Ticket",
+      "requester": "Demandeur",
+      "queue": "File",
+      "assignee": "Assigné",
+      "sla": "SLA",
+      "status": "Statut",
+      "ch": "Can.",
+      "updated": "Mis à jour"
+    },
+    "status": {
+      "pending": "En attente du client"
+    },
+    "ch": {
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "voice": "Voix",
+      "web": "Formulaire web",
+      "ussd": "USSD",
+      "sms": "SMS"
+    },
+    "oldestBreach": "Plus ancien dépassement {time}",
+    "medianReply": "première réponse médiane aujourd’hui {minutes} min",
+    "selectRow": "Sélectionner {name}",
+    "newSubtitle": "Va dans la bonne file et lance son compte à rebours SLA.",
+    "cancel": "Annuler",
+    "noMatch": "Aucun ticket ne correspond à ces filtres.",
+    "clear": "Effacer les filtres",
+    "ticketsWord": "{count, plural, one {ticket} other {tickets}}"
   }
 }

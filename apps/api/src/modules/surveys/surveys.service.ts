@@ -6,7 +6,8 @@ import { RecordsService } from '../../core/records/records.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { MAILER, type Mailer } from '../messaging/mailer/mailer';
 import { CHANNEL_SEND_PORT, type ChannelSendPort } from '../service/ports';
-import { csatSummary, npsSummary, scoreRange } from '../service/rules';
+import { aiConfigured } from '../ai/gateway/configured';
+import { csatBands, csatSummary, npsSummary, scoreRange } from '../service/rules';
 import { signSurveyToken, verifySurveyToken } from './survey-token';
 
 export const SURVEY_SECRET = Symbol('W43_SURVEY_SECRET');
@@ -218,9 +219,15 @@ export class SurveysService {
     const days = Math.min(Math.max(opts.days ?? 30, 1), 365);
     return this.db.withTenantTx(ctx, async (tx) => {
       const since = new Date(Date.now() - days * 86_400_000).toISOString();
-      const rs = await rows<{ score: number; created_at: string; comment: string | null; ticket_id: string | null }>(tx, sql`select score, created_at, comment, ticket_id from survey_response where survey_id = ${surveyId} and deleted_at is null and created_at >= ${since} order by created_at desc`);
+      const before = new Date(Date.now() - 2 * days * 86_400_000).toISOString();
+      const rs = await rows<{ id: string; score: number; created_at: string; comment: string | null; ticket_id: string | null; ticket_number: number | null; channel: string | null; queue_id: string | null; queue_name: string | null; person_name: unknown }>(tx, sql`
+        select r.id, r.score, r.created_at, r.comment, r.ticket_id, t.number as ticket_number, t.channel, t.queue_id, q.name as queue_name, p.name as person_name
+        from survey_response r left join ticket t on t.id = r.ticket_id left join ticket_queue q on q.id = t.queue_id left join person p on p.id = coalesce(r.person_id, t.contact_id)
+        where r.survey_id = ${surveyId} and r.deleted_at is null and r.created_at >= ${since} order by r.created_at desc`);
+      const prev = await rows<{ score: number }>(tx, sql`select score from survey_response where survey_id = ${surveyId} and deleted_at is null and created_at >= ${before} and created_at < ${since}`);
       const scores = rs.map((r) => r.score);
       const invites = await row<{ sent: number; failed: number; responded: number }>(tx, sql`select count(*) filter (where status in ('sent', 'responded'))::int as sent, count(*) filter (where status = 'failed')::int as failed, count(*) filter (where status = 'responded')::int as responded from survey_invite where survey_id = ${surveyId}`);
+      const windowSent = await row<{ sent: number }>(tx, sql`select count(*)::int as sent from survey_invite where survey_id = ${surveyId} and status in ('sent', 'responded') and coalesce(sent_at, created_at) >= ${since}`);
       const byDay = new Map<string, number[]>();
       for (const r of rs) {
         const d = toIso(r.created_at).slice(0, 10);
@@ -228,11 +235,37 @@ export class SurveysService {
       }
       const distribution: Record<number, number> = {};
       for (const sc of scores) distribution[sc] = (distribution[sc] ?? 0) + 1;
+
+      const byQueue = new Map<string, { queueId: string; name: string; scores: number[] }>();
+      for (const r of rs) {
+        if (!r.queue_id) continue;
+        const e = byQueue.get(r.queue_id) ?? { queueId: r.queue_id, name: r.queue_name ?? '', scores: [] };
+        e.scores.push(r.score);
+        byQueue.set(r.queue_id, e);
+      }
+      const csat = csatBands(scores, prev.map((p) => p.score));
+      const run = await row<{ themes: { name: string; summary: string; responseIds: string[] }[]; comment_count: number; generated_at: string; provider: string | null }>(tx, sql`
+        select themes, comment_count, generated_at, provider from survey_theme_run where survey_id = ${surveyId} and days = ${days} order by generated_at desc limit 1`);
+      const themeOf = new Map<string, string>();
+      for (const th of run?.themes ?? []) for (const id of th.responseIds) themeOf.set(id, th.name);
+      const withComment = rs.filter((r) => r.comment);
+      const nameOf = (n: unknown): string => { const o = (n ?? {}) as { firstName?: string; lastName?: string }; return [o.firstName, o.lastName].filter(Boolean).join(' ').trim(); };
       return {
-        survey: s, days, summary: s.kind === 'nps' ? npsSummary(scores) : csatSummary(scores), distribution,
+        survey: s, days, summary: s.kind === 'nps' ? npsSummary(scores) : csatSummary(scores), distribution, csat,
         responseRate: invites && invites.sent ? Math.round((invites.responded / invites.sent) * 100) : null, invites,
+        window: { sent: windowSent?.sent ?? 0, responded: rs.length },
         trend: [...byDay.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, v]) => ({ date, responses: v.length, average: Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 100) / 100 })),
-        comments: rs.filter((r) => r.comment).slice(0, 20).map((r) => ({ score: r.score, comment: r.comment, ticketId: r.ticket_id, createdAt: toIso(r.created_at) })),
+        byQueue: [...byQueue.values()].map((q) => ({ queueId: q.queueId, name: q.name, responses: q.scores.length, satisfiedPct: Math.round((q.scores.filter((x) => x >= 4).length / q.scores.length) * 100) })).sort((a, b) => b.responses - a.responses),
+        comments: withComment.slice(0, 200).map((r) => ({
+          id: r.id, score: r.score, comment: r.comment, ticketId: r.ticket_id, ticketNumber: r.ticket_number, channel: r.channel, person: nameOf(r.person_name) || null,
+          createdAt: toIso(r.created_at), theme: themeOf.get(r.id) ?? null,
+        })),
+        commentCount: withComment.length,
+        aiAvailable: aiConfigured(),
+        themes: run ? {
+          generatedAt: toIso(run.generated_at), commentCount: run.comment_count, provider: run.provider, stale: run.comment_count !== withComment.length,
+          items: run.themes.map((t) => ({ name: t.name, summary: t.summary, count: t.responseIds.length })),
+        } : null,
       };
     });
   }

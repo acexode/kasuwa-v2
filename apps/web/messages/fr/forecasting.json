@@ -79,7 +79,7 @@
   },
   "chart": {
     "title": "Gagné par rapport au plan",
-    "note": "Cumulé · millions · le plan répartit l’objectif uniformément sur {weeks} semaines",
+    "note": "Cumulé · {symbol} millions · le plan répartit l’objectif uniformément sur {weeks} semaines",
     "plan": "Plan",
     "closed": "Gagné",
     "today": "Aujourd’hui",

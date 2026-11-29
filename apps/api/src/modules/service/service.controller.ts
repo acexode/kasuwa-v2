@@ -6,6 +6,7 @@ import { Ctx, TenantRoute } from '../../core/auth/guards';
 import { parse } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
+import { KnowledgeInsightsService } from '../knowledge/knowledge-insights.service';
 import { KnowledgeService } from '../knowledge/knowledge.service';
 import { SurveysService } from '../surveys/surveys.service';
 import { ServiceAdminService } from './admin.service';
@@ -52,6 +53,7 @@ export class ServiceController {
     private readonly admin: ServiceAdminService,
     private readonly sla: SlaService,
     private readonly kb: KnowledgeService,
+    private readonly kbInsights: KnowledgeInsightsService,
     private readonly surveys: SurveysService,
     private readonly perms: PermissionService,
   ) {}
@@ -132,6 +134,27 @@ export class ServiceController {
     return { data: await this.kb.suggestForText(ctx, `${t.subject as string} ${(t.description as string | null) ?? ''}`.slice(0, 2000)) };
   }
 
+  /** Articles an agent linked to this ticket; feeds the "tickets" figure on the knowledge base page. */
+  @Get('tickets/:id/articles')
+  @TenantRoute()
+  async linkedArticles(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) { return { data: await this.kbInsights.linkedArticles(ctx, id) }; }
+
+  @Post('tickets/:id/articles')
+  @TenantRoute()
+  @HttpCode(200)
+  async linkArticle(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
+    const b = parse(z.object({ articleId: uuid }), body);
+    await this.kbInsights.link(ctx, id, b.articleId);
+    return { data: { ticketId: id, articleId: b.articleId } };
+  }
+
+  @Delete('tickets/:id/articles/:articleId')
+  @TenantRoute()
+  async unlinkArticle(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Param('articleId', ParseUUIDPipe) articleId: string) {
+    await this.kbInsights.unlink(ctx, id, articleId);
+    return { data: { ticketId: id, articleId } };
+  }
+
   @Get('tickets/:id/survey')
   @TenantRoute()
   async ticketSurvey(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) {
@@ -147,6 +170,10 @@ export class ServiceController {
   }
 
   // ---- queues -------------------------------------------------------------------------------------------------
+
+  @Get('service/queue-health')
+  @TenantRoute()
+  async queueHealth(@Ctx() ctx: RequestContext) { return { data: await this.queues.health(ctx) }; }
 
   @Get('ticket-queues/:id/members')
   @TenantRoute()
