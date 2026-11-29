@@ -31,15 +31,15 @@ export function CreateButton({ label, onInline, onForm }: { label: string; onInl
   // record-index 000: one 40px pill, "New opportunity" with a quiet C hint, and a caret for the full form.
   return (
     <span className="inline-flex h-10 items-stretch overflow-hidden rounded-[12px] bg-jade text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)]">
-      <button type="button" onClick={onInline} title={t('createShortcut')} className="inline-flex items-center gap-2 pr-3 pl-3.5 text-md font-semibold outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white">
+      <button type="button" onClick={onInline} title={t('createShortcut')} className="inline-flex items-center gap-2 pr-3 pl-3.5 text-md font-semibold outline-none max-md:min-w-11 max-md:justify-center max-md:px-0 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white">
         <PlusIcon size={14} aria-hidden />
-        {t('create', { object: label.toLowerCase() })}
-        <KbdChip tone="onPrimary">C</KbdChip>
+        <span className="max-md:sr-only">{t('create', { object: label.toLowerCase() })}</span>
+        <KbdChip tone="onPrimary" className="max-md:hidden">C</KbdChip>
       </button>
-      <span aria-hidden className="my-[9px] w-px bg-white/30" />
+      <span aria-hidden className="my-[9px] w-px bg-white/30 max-md:hidden" />
       <DropdownMenu
         align="end"
-        trigger={<button type="button" aria-label={t('createOptions')} className="flex w-[34px] items-center justify-center outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"><ChevronDownIcon size={14} aria-hidden /></button>}
+        trigger={<button type="button" aria-label={t('createOptions')} className="flex w-[34px] items-center justify-center outline-none max-md:hidden hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"><ChevronDownIcon size={14} aria-hidden /></button>}
         items={[{ label: t('createWithForm'), icon: <PlusIcon size={14} aria-hidden />, onSelect: onForm }]}
       />
     </span>
