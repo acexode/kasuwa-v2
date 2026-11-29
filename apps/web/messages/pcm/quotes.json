@@ -5,9 +5,9 @@
   "draft": "Draft quote",
   "new": {
     "name": "Quote name",
-    "opportunity": "Opportunity",
+    "opportunity": "Deal",
     "opportunityHint": "Pick one make e carry im products and customer enter the quote.",
-    "none": "No opportunity",
+    "none": "No deal",
     "create": "Create quote"
   },
   "col": {
@@ -74,7 +74,7 @@
     "sendLocked": "E go dey available when dem approve di quote",
     "account": "Account",
     "contact": "Contact",
-    "opportunity": "Opportunity",
+    "opportunity": "Deal",
     "preparedBy": "Wey prepare am",
     "currency": "Currency",
     "priceBook": "Price book",

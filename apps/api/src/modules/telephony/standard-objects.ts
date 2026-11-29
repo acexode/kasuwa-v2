@@ -37,7 +37,7 @@ registerStandardObject({
     { apiName: 'provider', label: 'Platform', type: 'TEXT' },
     { apiName: 'personId', label: 'Contact', type: 'RELATION', relation: rel('person') },
     { apiName: 'companyId', label: 'Account', type: 'RELATION', relation: rel('company') },
-    { apiName: 'opportunityId', label: 'Opportunity', type: 'RELATION', relation: rel('opportunity') },
+    { apiName: 'opportunityId', label: 'Deal', type: 'RELATION', relation: rel('opportunity') },
     { apiName: 'leadId', label: 'Lead', type: 'UUID', description: 'Soft link: the lead object ships in another module.' },
     { apiName: 'ticketId', label: 'Ticket', type: 'UUID', description: 'Soft link: the ticket object ships in another module.' },
     { apiName: 'legalHold', label: 'Legal hold', type: 'BOOLEAN', isNullable: false, defaultValue: false },

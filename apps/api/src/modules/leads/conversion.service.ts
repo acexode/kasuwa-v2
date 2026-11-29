@@ -106,7 +106,7 @@ export class ConversionService {
       const maps = await this.mappings(tx);
       const person = this.build(lead, maps.person);
       const company = this.build(lead, maps.company);
-      const opportunity = { name: `${lead.companyName || fullName(lead.name)} - opportunity`, ...this.build(lead, maps.opportunity) };
+      const opportunity = { name: `${lead.companyName || fullName(lead.name)} - deal`, ...this.build(lead, maps.opportunity) };
       const defs = await this.defs.load(tx);
       const dupPerson = empty(person.emails) && empty(person.phones) && !fullName(person.name) ? [] : await this.dedup.findDuplicates(tx, defs, 'person', person, { limit: 5 });
       const dupCompany = empty(company.name) ? [] : await this.dedup.findDuplicates(tx, defs, 'company', company, { limit: 5 });
@@ -178,7 +178,7 @@ export class ConversionService {
     if (input.opportunity) {
       const o = input.opportunity;
       const values: Record<string, unknown> = {
-        name: o.name ?? `${lead.companyName || fullName(lead.name)} - opportunity`,
+        name: o.name ?? `${lead.companyName || fullName(lead.name)} - deal`,
         ...this.build(lead, maps.opportunity), ...(owner ? { ownerId: owner } : {}),
         ...(companyId ? { companyId } : {}), pointOfContactId: personId, sourceLeadId: leadId,
         ...(o.amount ? { amount: o.amount } : {}), ...(o.closeDate ? { closeDate: o.closeDate } : {}),

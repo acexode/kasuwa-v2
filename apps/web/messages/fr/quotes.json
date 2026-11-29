@@ -5,9 +5,9 @@
   "draft": "Devis brouillon",
   "new": {
     "name": "Nom du devis",
-    "opportunity": "Opportunité",
+    "opportunity": "Affaire",
     "opportunityHint": "Choisissez-en une pour copier ses produits et son client dans le devis.",
-    "none": "Aucune opportunité",
+    "none": "Aucune affaire",
     "create": "Créer le devis"
   },
   "col": {
@@ -74,7 +74,7 @@
     "sendLocked": "Disponible une fois le devis approuvé",
     "account": "Compte",
     "contact": "Contact",
-    "opportunity": "Opportunité",
+    "opportunity": "Affaire",
     "preparedBy": "Préparé par",
     "currency": "Devise",
     "priceBook": "Liste de prix",

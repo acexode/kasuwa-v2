@@ -110,8 +110,8 @@ export const COMMERCE_OBJECTS: StdObjectDef[] = [
     int('rateBps', 'Rate (basis points)', 750),
     bool('isActive', 'Active', true),
   ]),
-  def('opportunityProduct', 'Opportunity product', 'Opportunity products', 'shopping-cart', 'opportunity_product', 'description', [
-    rel('opportunityId', 'Opportunity', 'opportunity', true),
+  def('opportunityProduct', 'Deal product', 'Deal products', 'shopping-cart', 'opportunity_product', 'description', [
+    rel('opportunityId', 'Deal', 'opportunity', true),
     rel('productId', 'Product', 'product'),
     text('description', 'Description'),
     num('quantity', 'Quantity', '1'),
@@ -122,7 +122,7 @@ export const COMMERCE_OBJECTS: StdObjectDef[] = [
   def('quote', 'Quote', 'Quotes', 'file-text', 'quote', 'name', [
     reqText('name', 'Name'),
     text('quoteNumber', 'Quote number'),
-    rel('opportunityId', 'Opportunity', 'opportunity'),
+    rel('opportunityId', 'Deal', 'opportunity'),
     rel('companyId', 'Account', 'company'),
     rel('contactId', 'Contact', 'person'),
     sel('status', 'Status', QUOTE_STATUSES, 'DRAFT'),
@@ -149,7 +149,7 @@ export const COMMERCE_OBJECTS: StdObjectDef[] = [
   def('salesOrder', 'Sales order', 'Sales orders', 'clipboard-list', 'sales_order', 'orderNumber', [
     text('orderNumber', 'Order number'),
     rel('quoteId', 'Quote', 'quote'),
-    rel('opportunityId', 'Opportunity', 'opportunity'),
+    rel('opportunityId', 'Deal', 'opportunity'),
     rel('companyId', 'Account', 'company'),
     rel('contactId', 'Contact', 'person'),
     sel('status', 'Status', ORDER_STATUSES, 'DRAFT'),

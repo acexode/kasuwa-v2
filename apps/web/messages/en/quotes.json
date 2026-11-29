@@ -5,9 +5,9 @@
   "draft": "Draft quote",
   "new": {
     "name": "Quote name",
-    "opportunity": "Opportunity",
+    "opportunity": "Deal",
     "opportunityHint": "Pick one to copy its products and customer into the quote.",
-    "none": "No opportunity",
+    "none": "No deal",
     "create": "Create quote"
   },
   "col": {
@@ -74,7 +74,7 @@
     "sendLocked": "Available once the quote is approved",
     "account": "Account",
     "contact": "Contact",
-    "opportunity": "Opportunity",
+    "opportunity": "Deal",
     "preparedBy": "Prepared by",
     "currency": "Currency",
     "priceBook": "Price book",

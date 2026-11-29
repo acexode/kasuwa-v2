@@ -15,20 +15,20 @@ export const SEED_SKILLS: Array<Pick<Skill, 'name' | 'label' | 'description' | '
   {
     name: 'deal-review',
     label: 'Deal review',
-    description: 'Assess an opportunity: health, risks, next steps.',
-    body: '# Deal review\n1. Fetch the opportunity with get_record and its company and people.\n2. Use summarise_record for recent activity.\n3. Rate health (green, amber, red) with the evidence: stage age, last contact, open tasks, amount versus similar deals.\n4. List the top 3 risks and one concrete next step each.\n5. Offer to create tasks for the next steps (ask first).',
+    description: 'Assess a deal: health, risks, next steps.',
+    body: '# Deal review\n1. Fetch the deal with get_record and its company and people.\n2. Use summarise_record for recent activity.\n3. Rate health (green, amber, red) with the evidence: stage age, last contact, open tasks, amount versus similar deals.\n4. List the top 3 risks and one concrete next step each.\n5. Offer to create tasks for the next steps (ask first).',
   },
   {
     name: 'meeting-prep',
     label: 'Meeting prep',
     description: 'Brief me before a meeting with a person or company.',
-    body: '# Meeting prep\n1. Find the person or company with search_records.\n2. Summarise relationship history: last 5 interactions, open opportunities, open tasks.\n3. Note what changed since the last meeting.\n4. Suggest an agenda of 3 items and 3 questions to ask.',
+    body: '# Meeting prep\n1. Find the person or company with search_records.\n2. Summarise relationship history: last 5 interactions, open deals, open tasks.\n3. Note what changed since the last meeting.\n4. Suggest an agenda of 3 items and 3 questions to ask.',
   },
   {
     name: 'crm-hygiene',
     label: 'CRM hygiene',
     description: 'Find incomplete or stale records and propose fixes.',
-    body: '# CRM hygiene\n1. Use list_objects to see key fields.\n2. Use search_records with filters to find: records missing email or phone, opportunities with no activity in 30 days, tasks overdue by more than 7 days.\n3. Group findings by owner. Propose fixes as update_record calls and wait for approval.',
+    body: '# CRM hygiene\n1. Use list_objects to see key fields.\n2. Use search_records with filters to find: records missing email or phone, deals with no activity in 30 days, tasks overdue by more than 7 days.\n3. Group findings by owner. Propose fixes as update_record calls and wait for approval.',
   },
   {
     name: 'record-summary',

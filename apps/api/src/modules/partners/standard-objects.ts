@@ -44,7 +44,7 @@ registerStandardObject({
     { apiName: 'decisionReason', label: 'Decision reason', type: 'TEXT' },
     { apiName: 'decidedAt', label: 'Decided at', type: 'DATE_TIME' },
     { apiName: 'expiresAt', label: 'Protection ends', type: 'DATE_TIME' },
-    { apiName: 'opportunityId', label: 'Opportunity', type: 'RELATION', relation: { kind: 'MANY_TO_ONE', targetObject: 'opportunity' } },
+    { apiName: 'opportunityId', label: 'Deal', type: 'RELATION', relation: { kind: 'MANY_TO_ONE', targetObject: 'opportunity' } },
     { apiName: 'notes', label: 'Notes', type: 'TEXT' },
   ],
 });

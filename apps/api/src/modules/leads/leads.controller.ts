@@ -29,7 +29,7 @@ export class LeadsController {
     return { data: await this.conversion.preview(ctx, id) };
   }
 
-  @Post(':id/convert') @HttpCode(200) @ApiOperation({ summary: 'Convert a lead to contact, account and optional opportunity (one transaction)' })
+  @Post(':id/convert') @HttpCode(200) @ApiOperation({ summary: 'Convert a lead to contact, account and optional deal (one transaction)' })
   async convert(@Ctx() ctx: RequestContext, @Param('id', Uuid) id: string, @Body() body: unknown) {
     return { data: await this.conversion.convert(ctx, id, body) };
   }

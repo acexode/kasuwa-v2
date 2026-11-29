@@ -82,8 +82,8 @@
       "approvedDeals": "Approved deals",
       "pendingDeals": "Deals under review",
       "leadsWaiting": "Leads waiting",
-      "opportunities": "Your opportunities",
-      "noOpportunities": "No opportunities yet.",
+      "opportunities": "Your deals",
+      "noOpportunities": "No deals yet.",
       "quotesUnavailable": "Quote details are not available yet."
     }
   },
@@ -108,15 +108,15 @@
         "CONVERTED": "Converted"
       },
       "conflicts": "Possible conflicts",
-      "conflictOpp": "Open opportunity {name} ({stage})",
+      "conflictOpp": "Open deal {name} ({stage})",
       "conflictReg": "{partner} registered this customer ({status})",
       "inApproval": "Waiting in the approvals inbox.",
       "reason": "Reason",
       "approve": "Approve",
       "approveOverride": "Approve anyway",
       "reject": "Reject",
-      "convert": "Create opportunity",
-      "converted": "Opportunity created"
+      "convert": "Create deal",
+      "converted": "Deal created"
     },
     "mdf": {
       "empty": "No MDF requests.",

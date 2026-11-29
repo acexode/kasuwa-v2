@@ -118,7 +118,7 @@ const STANDARD_OBJECTS: StdObjectDef[] = [
     ],
   },
   {
-    apiName: 'opportunity', labelSingular: 'Opportunity', labelPlural: 'Opportunities', icon: 'target', tableName: 'opportunity', labelIdentifierField: 'name',
+    apiName: 'opportunity', labelSingular: 'Deal', labelPlural: 'Deals', icon: 'target', tableName: 'opportunity', labelIdentifierField: 'name',
     fields: [
       { apiName: 'name', label: 'Name', type: 'TEXT', isNullable: false, defaultValue: '' },
       { apiName: 'amount', label: 'Amount', type: 'CURRENCY' },

@@ -82,8 +82,8 @@
       "approvedDeals": "Approved deals",
       "pendingDeals": "Deals wey dem dey check",
       "leadsWaiting": "Leads wey dey wait",
-      "opportunities": "Your opportunities",
-      "noOpportunities": "No opportunity yet.",
+      "opportunities": "Your deals",
+      "noOpportunities": "No deal yet.",
       "quotesUnavailable": "Quote details never dey available."
     }
   },
@@ -108,15 +108,15 @@
         "CONVERTED": "Converted"
       },
       "conflicts": "Fit be conflict",
-      "conflictOpp": "Open opportunity {name} ({stage})",
+      "conflictOpp": "Open deal {name} ({stage})",
       "conflictReg": "{partner} don register dis customer ({status})",
       "inApproval": "E dey wait for approvals inbox.",
       "reason": "Reason",
       "approve": "Approve",
       "approveOverride": "Approve anyway",
       "reject": "Reject",
-      "convert": "Create opportunity",
-      "converted": "Opportunity don create"
+      "convert": "Create deal",
+      "converted": "Deal don create"
     },
     "mdf": {
       "empty": "No MDF request.",

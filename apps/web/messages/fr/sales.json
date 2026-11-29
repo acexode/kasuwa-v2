@@ -18,12 +18,12 @@
   "orgChart": { "unnamed": "Sans nom", "primary": "Principal", "empty": "Aucun contact cartographié", "influence": { "HIGH": "Forte influence", "MEDIUM": "Influence moyenne", "LOW": "Faible influence" } },
   "guidance": { "none": "Aucune liste de contrôle ni conseil pour cette étape.", "progress": "{stage} : {done} sur {total} terminés" },
   "convert": {
-    "title": "Convertir le prospect", "step1": "Vérifiez ce qui sera créé.", "step2": "Créez éventuellement une opportunité.", "close": "Fermer", "cancel": "Annuler", "next": "Suivant", "back": "Retour",
+    "title": "Convertir le prospect", "step1": "Vérifiez ce qui sera créé.", "step2": "Créez éventuellement une affaire.", "close": "Fermer", "cancel": "Annuler", "next": "Suivant", "back": "Retour",
     "convert": "Convertir", "already": "Ce prospect est déjà converti.", "contact": "Contact", "account": "Compte", "noAccount": "Aucun (prospect particulier)",
     "possibleContacts": "Contacts existants possibles", "possibleAccounts": "Comptes existants possibles", "linkTo": "Lier à",
-    "createOpportunity": "Créer une opportunité", "oppName": "Nom de l'opportunité", "amount": "Montant",
+    "createOpportunity": "Créer une affaire", "oppName": "Nom de l'affaire", "amount": "Montant",
     "linkedContact": "Contact existant lié", "createdContact": "Contact créé", "linkedAccount": "Compte existant lié", "createdAccount": "Compte créé",
-    "createdOpportunity": "Opportunité créée", "converted": "Converti"
+    "createdOpportunity": "Affaire créée", "converted": "Converti"
   },
   "pipelines": {
     "title": "Pipelines", "intro": "Étapes, probabilité de gain, durée maximale avant stagnation et listes de contrôle de vente guidée.", "default": "Par défaut", "inactive": "Inactif",
@@ -42,7 +42,7 @@
   },
   "mapping": {
     "title": "Correspondance de conversion des prospects", "intro": "Choisissez quels champs du prospect alimentent quels champs lors de la conversion. Les champs de base (nom, e-mail, téléphone, société) sont copiés automatiquement.",
-    "remove": "Retirer", "source": "Champ du prospect", "targetObject": "Copier vers", "targetField": "Champ", "contact": "Contact", "account": "Compte", "opportunity": "Opportunité", "add": "Ajouter la correspondance"
+    "remove": "Retirer", "source": "Champ du prospect", "targetObject": "Copier vers", "targetField": "Champ", "contact": "Contact", "account": "Compte", "opportunity": "Affaire", "add": "Ajouter la correspondance"
   },
-  "boardUi": {"open": "ouvert", "weightedShort": "pondéré", "deals": "affaires", "new": "Nouvelle opportunité", "more": "+ {count} de plus", "closedMonth": "Clôturées ce mois-ci", "closedWon": "Gagnées", "monthLost": "{month} · {count} perdues ({amount})", "closedNote": "Les affaires clôturées quittent le tableau à la fin du mois.", "closePassed": "Date de clôture dépassée", "quiet": "Aucune activité depuis 7 jours ou plus", "weighted": "{amount} pondéré"}
+  "boardUi": {"open": "ouvert", "weightedShort": "pondéré", "deals": "affaires", "new": "Nouvelle affaire", "more": "+ {count} de plus", "closedMonth": "Clôturées ce mois-ci", "closedWon": "Gagnées", "monthLost": "{month} · {count} perdues ({amount})", "closedNote": "Les affaires clôturées quittent le tableau à la fin du mois.", "closePassed": "Date de clôture dépassée", "quiet": "Aucune activité depuis 7 jours ou plus", "weighted": "{amount} pondéré"}
 }

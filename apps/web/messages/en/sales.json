@@ -18,12 +18,12 @@
   "orgChart": { "unnamed": "Unnamed", "primary": "Primary", "empty": "No contacts mapped yet", "influence": { "HIGH": "High influence", "MEDIUM": "Medium influence", "LOW": "Low influence" } },
   "guidance": { "none": "No checklist or tips for this stage.", "progress": "{stage}: {done} of {total} done" },
   "convert": {
-    "title": "Convert lead", "step1": "Review what will be created.", "step2": "Optionally create an opportunity.", "close": "Close", "cancel": "Cancel", "next": "Next", "back": "Back",
+    "title": "Convert lead", "step1": "Review what will be created.", "step2": "Optionally create a deal.", "close": "Close", "cancel": "Cancel", "next": "Next", "back": "Back",
     "convert": "Convert", "already": "This lead is already converted.", "contact": "Contact", "account": "Account", "noAccount": "None (consumer lead)",
     "possibleContacts": "Possible existing contacts", "possibleAccounts": "Possible existing accounts", "linkTo": "Link to",
-    "createOpportunity": "Create an opportunity", "oppName": "Opportunity name", "amount": "Amount",
+    "createOpportunity": "Create a deal", "oppName": "Deal name", "amount": "Amount",
     "linkedContact": "Linked existing contact", "createdContact": "Contact created", "linkedAccount": "Linked existing account", "createdAccount": "Account created",
-    "createdOpportunity": "Opportunity created", "converted": "Converted"
+    "createdOpportunity": "Deal created", "converted": "Converted"
   },
   "pipelines": {
     "title": "Pipelines", "intro": "Stages, win probability, how long a deal may sit before it rots, and guided-selling checklists.", "default": "Default", "inactive": "Inactive",
@@ -42,7 +42,7 @@
   },
   "mapping": {
     "title": "Lead conversion mapping", "intro": "Choose which lead fields fill which fields when a lead is converted. Unmapped basics (name, email, phone, company) are copied automatically.",
-    "remove": "Remove", "source": "Lead field", "targetObject": "Copy to", "targetField": "Field", "contact": "Contact", "account": "Account", "opportunity": "Opportunity", "add": "Add mapping"
+    "remove": "Remove", "source": "Lead field", "targetObject": "Copy to", "targetField": "Field", "contact": "Contact", "account": "Account", "opportunity": "Deal", "add": "Add mapping"
   },
-  "boardUi": {"open": "open", "weightedShort": "weighted", "deals": "deals", "new": "New opportunity", "more": "+ {count} more", "closedMonth": "Closed this month", "closedWon": "Closed won", "monthLost": "{month} · {count} lost ({amount})", "closedNote": "Closed deals leave the board after the month ends.", "closePassed": "Close date passed", "quiet": "Quiet for 7+ days", "weighted": "{amount} weighted"}
+  "boardUi": {"open": "open", "weightedShort": "weighted", "deals": "deals", "new": "New deal", "more": "+ {count} more", "closedMonth": "Closed this month", "closedWon": "Closed won", "monthLost": "{month} · {count} lost ({amount})", "closedNote": "Closed deals leave the board after the month ends.", "closePassed": "Close date passed", "quiet": "Quiet for 7+ days", "weighted": "{amount} weighted"}
 }

@@ -177,7 +177,7 @@ export class MarketingController {
   @Get('attribution/:object/:id')
   @TenantRoute()
   async touchSummary(@Ctx() ctx: RequestContext, @Param('object') object: string, @Param('id', uuid) id: string) {
-    if (object !== 'person' && object !== 'opportunity') throw badRequest('object must be person or opportunity');
+    if (object !== 'person' && object !== 'opportunity') throw badRequest('object must be person or deal (opportunity)');
     await this.permissions.assertObject(ctx, object, 'read');
     return { data: await this.attribution.summary(ctx, object, id) };
   }
