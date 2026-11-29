@@ -45,10 +45,10 @@ export function updatedLabel(iso: string, locale: string, now = new Date()): { k
   return { key: null, date: d.toLocaleDateString(locale === 'en' ? 'en-GB' : locale, { day: 'numeric', month: 'short' }) };
 }
 
-function Editing({ id, title, onClose }: { id: string | null; title?: string; onClose: () => void }) {
+function Editing({ id, title, onClose, onOpen }: { id: string | null; title?: string; onClose: () => void; onOpen: (id: string) => void }) {
   const q = useServiceQuery<Article>(id ? `/records/knowledgeArticle/${id}` : null, 'article');
   if (id && !q.data) return <Skeleton className="m-6 h-40" />;
-  return <ArticleEditor key={id ?? 'new'} article={q.data ?? null} initialTitle={title} onClose={onClose} />;
+  return <ArticleEditor key={id ?? 'new'} article={q.data ?? null} initialTitle={title} onClose={onClose} onOpenArticle={onOpen} />;
 }
 
 export function KnowledgePage() {
@@ -89,6 +89,10 @@ export function KnowledgePage() {
     onDone: (r) => { notify.success(r.data.aiDrafted ? t('drafted') : t('draftedPlain')); setEditing({ id: r.data.articleId }); },
   });
 
+  const draftSearch = useServiceAction((query: string) => api.post<{ data: { articleId: string; aiDrafted: boolean } }>('/knowledge/drafts/from-search', { query }), {
+    onDone: (r) => { notify.success(r.data.aiDrafted ? t('drafted') : t('gaps.drafted')); setEditing({ id: r.data.articleId }); },
+  });
+
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
     const list = (o?.articles ?? []).filter((a) => (tab === 'all' || a.status === tab) && (!collection || a.categoryId === collection)
@@ -113,7 +117,7 @@ export function KnowledgePage() {
   if (editing) {
     return (
       <div className="flex h-full min-h-0 flex-col">
-        <Editing id={editing.id} title={editing.title} onClose={() => setEditing(null)} />
+        <Editing id={editing.id} title={editing.title} onClose={() => setEditing(null)} onOpen={(id) => setEditing({ id })} />
       </div>
     );
   }
@@ -171,7 +175,7 @@ export function KnowledgePage() {
                 <div key={g.query} className="flex min-h-10 items-center gap-3 border-t border-divider text-md">
                   <span className="min-w-0 flex-1 truncate">“{g.query}”</span>
                   <span className="text-[13px] text-slate tabular-nums">{t('gaps.searches', { count: g.searches })}</span>
-                  <button type="button" className={linkBtn} onClick={() => setEditing({ id: null, title: g.query })}>{t('gaps.write')}</button>
+                  <button type="button" className={linkBtn} disabled={draftSearch.isPending} onClick={() => draftSearch.mutate(g.query)}>{t('gaps.write')}</button>
                 </div>
               ))}
             </InsightCard>

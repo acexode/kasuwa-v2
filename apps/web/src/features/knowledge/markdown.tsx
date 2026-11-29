@@ -1,9 +1,14 @@
 import { Fragment, type ReactNode } from 'react';
+import { videoEmbed } from './video-embed';
 
 /**
- * Small markdown view for article bodies: headings, paragraphs, bold, italic, code, links, quotes and lists.
+ * Small markdown view for article bodies: headings, paragraphs, bold, italic, code, links, quotes and lists,
+ * plus callouts (`> [!WARNING] ...`), images, GFM tables and video lines (`[video: caption](https://...)`).
  * It builds React elements (never HTML strings), and only http(s), mailto and relative links stay clickable.
  */
+
+/** Image sources: https, or a path on this site (uploaded article images). */
+export const safeImageSrc = (src: string): string | null => (/^(https:\/\/|\/(?!\/))/i.test(src) ? src : null);
 
 const safeHref = (href: string): string | null => (/^(https?:\/\/|mailto:|\/)/i.test(href) ? href : null);
 
@@ -37,7 +42,14 @@ type Block =
   | { kind: 'quote'; text: string }
   | { kind: 'ul'; items: string[] }
   | { kind: 'ol'; items: string[] }
-  | { kind: 'code'; text: string };
+  | { kind: 'code'; text: string }
+  | { kind: 'callout'; tone: 'warning' | 'note'; text: string }
+  | { kind: 'img'; alt: string; src: string }
+  | { kind: 'video'; title: string; src: string }
+  | { kind: 'table'; head: string[]; rows: string[][] };
+
+const cells = (line: string): string[] => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+const isRule = (line: string | undefined): boolean => !!line && /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/.test(line);
 
 export function parseBlocks(src: string): Block[] {
   const blocks: Block[] = [];
@@ -51,6 +63,27 @@ export function parseBlocks(src: string): Block[] {
       const code: string[] = [];
       while (++i < lines.length && !lines[i]!.startsWith('```')) code.push(lines[i]!);
       blocks.push({ kind: 'code', text: code.join('\n') });
+      continue;
+    }
+    const callout = /^\s{0,3}>\s*\[!(WARNING|NOTE|INFO)\]\s*(.*)$/i.exec(line);
+    if (callout) {
+      flush();
+      const text = [callout[2]!.trim()];
+      while (i + 1 < lines.length && /^\s{0,3}>(?!\s*\[!)/.test(lines[i + 1]!)) text.push(lines[++i]!.replace(/^\s{0,3}>\s?/, '').trim());
+      blocks.push({ kind: 'callout', tone: /^warning$/i.test(callout[1]!) ? 'warning' : 'note', text: text.filter(Boolean).join(' ') });
+      continue;
+    }
+    const img = /^\s*!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)\s*$/.exec(line);
+    if (img) { flush(); blocks.push({ kind: 'img', alt: img[1]!, src: img[2]! }); continue; }
+    const vid = /^\s*\[video:\s*([^\]]*)\]\((https:\/\/[^)\s]+)\)\s*$/i.exec(line);
+    if (vid) { flush(); blocks.push({ kind: 'video', title: vid[1]!.trim(), src: vid[2]! }); continue; }
+    if (/^\s*\|.*\|\s*$/.test(line) && isRule(lines[i + 1])) {
+      flush();
+      const head = cells(line);
+      const rows: string[][] = [];
+      i += 1;
+      while (i + 1 < lines.length && /^\s*\|.*\|\s*$/.test(lines[i + 1]!)) rows.push(cells(lines[++i]!));
+      blocks.push({ kind: 'table', head, rows });
       continue;
     }
     const h = /^(#{1,3})\s+(.*)$/.exec(line);
@@ -78,6 +111,40 @@ export function MarkdownView({ source, className = '' }: { source: string; class
         if (b.kind === 'h') {
           const cls = b.level === 1 ? 'text-2xl font-semibold tracking-[-0.02em]' : b.level === 2 ? 'text-xl font-semibold tracking-[-0.01em]' : 'text-lg font-semibold';
           return <p key={i} role="heading" aria-level={b.level} className={`m-0 mt-2 ${cls}`}>{inline(b.text, `${i}-`)}</p>;
+        }
+        if (b.kind === 'callout') {
+          const warn = b.tone === 'warning';
+          return (
+            <div key={i} role="note" className={`m-0 flex gap-3 rounded-[10px] px-4 py-3 text-[14px] leading-[1.6] text-ink ${warn ? 'bg-champagne-tint' : 'bg-jade-tint'}`}>
+              <span className={`flex-none pt-[3px] ${warn ? 'text-champagne-text' : 'text-jade-text'}`} aria-hidden>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d={warn ? 'M12 4 2.5 20h19zM12 10v4M12 17h.01' : 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8h.01M11 12h1v4h1'} />
+                </svg>
+              </span>
+              <span className="min-w-0 flex-1">{inline(b.text, `${i}-`)}</span>
+            </div>
+          );
+        }
+        if (b.kind === 'img') {
+          const src = safeImageSrc(b.src);
+          return src ? <img key={i} src={src} alt={b.alt} loading="lazy" className="m-0 h-auto max-w-full rounded-[10px]" /> : null;
+        }
+        if (b.kind === 'video') {
+          const v = videoEmbed(b.src);
+          if (!v) return null;
+          if (v.kind === 'frame') return <iframe key={i} src={v.src} title={b.title || v.host} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" className="m-0 aspect-video w-full rounded-[10px] border-0 bg-surface-sunken" />;
+          if (v.kind === 'file') return <video key={i} src={v.src} controls preload="metadata" aria-label={b.title || undefined} className="m-0 aspect-video w-full rounded-[10px] bg-surface-sunken" />;
+          return <p key={i} className="m-0"><a href={v.src} target="_blank" rel="noopener noreferrer" className="text-jade-link underline">{b.title || v.src}</a></p>;
+        }
+        if (b.kind === 'table') {
+          return (
+            <div key={i} className="overflow-x-auto">
+              <table className="w-full border-collapse text-[14px] leading-[1.5]">
+                <thead><tr>{b.head.map((c, j) => <th key={j} className="border border-ring-control bg-surface-sunken p-2 text-left font-semibold">{inline(c, `${i}-h${j}-`)}</th>)}</tr></thead>
+                <tbody>{b.rows.map((r, j) => <tr key={j}>{b.head.map((_, k) => <td key={k} className="border border-ring-control p-2 align-top">{inline(r[k] ?? '', `${i}-${j}-${k}-`)}</td>)}</tr>)}</tbody>
+              </table>
+            </div>
+          );
         }
         if (b.kind === 'quote') return <blockquote key={i} className="m-0 border-l-2 border-ring-control pl-3 text-slate-strong">{inline(b.text, `${i}-`)}</blockquote>;
         if (b.kind === 'code') return <pre key={i} className="m-0 overflow-x-auto rounded-[8px] bg-surface-sunken p-3 font-mono text-[13px] leading-normal">{b.text}</pre>;

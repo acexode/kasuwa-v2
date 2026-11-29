@@ -14,7 +14,7 @@ export type KbSources = {
 export type KbMeta = { searchTerms: string[]; factsChecked: boolean; reviewerId: string | null; sources: KbSources; aiAvailable: boolean };
 
 /** Languages a workspace can write articles in; the source language is whatever the article is written in. */
-export const KB_LANGUAGES = [{ code: 'en', name: 'English' }, { code: 'pcm', name: 'Nigerian Pidgin' }, { code: 'yo', name: 'Yorùbá' }, { code: 'ha', name: 'Hausa' }, { code: 'fr', name: 'Français' }] as const;
+export const KB_LANGUAGES = [{ code: 'en', name: 'English' }, { code: 'pcm', name: 'Nigerian Pidgin' }, { code: 'yo', name: 'Yorùbá' }, { code: 'ha', name: 'Hausa' }] as const;
 
 export const ASSIST_MODES = ['improve', 'extend', 'shorten', 'simplify'] as const;
 export type AssistMode = (typeof ASSIST_MODES)[number];
