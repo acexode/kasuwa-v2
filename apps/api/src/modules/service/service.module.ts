@@ -8,6 +8,8 @@ import { BusinessHoursController } from '../business-hours/business-hours.contro
 import { BusinessHoursService } from '../business-hours/business-hours.service';
 import { BUSINESS_HOURS_PORT } from '../business-hours/ports';
 import { AnswerBotService } from '../knowledge/answer-bot.service';
+import { KnowledgeInsightsService } from '../knowledge/knowledge-insights.service';
+import { SurveyThemesService } from '../surveys/survey-themes.service';
 import { KnowledgeController } from '../knowledge/knowledge.controller';
 import { KnowledgeService } from '../knowledge/knowledge.service';
 import { PublicSurveysController, SurveysController } from '../surveys/surveys.controller';
@@ -57,7 +59,7 @@ class ServiceMetadataBootstrap implements OnApplicationBootstrap {
   imports: [AiModule, WorkflowsModule],
   controllers: [BusinessHoursController, ServiceController, KnowledgeController, SurveysController, PublicSurveysController],
   providers: [
-    BusinessHoursService, QueuesService, ServiceAdminService, SlaService, TicketsService, KnowledgeService, AnswerBotService, SurveysService, PortalService, ServiceLifecycle, ServiceWorkers, ServiceMetadataBootstrap,
+    BusinessHoursService, QueuesService, ServiceAdminService, SlaService, TicketsService, KnowledgeService, KnowledgeInsightsService, AnswerBotService, SurveysService, SurveyThemesService, PortalService, ServiceLifecycle, ServiceWorkers, ServiceMetadataBootstrap,
     { provide: BUSINESS_HOURS_PORT, useExisting: BusinessHoursService },
     { provide: SERVICE_PORTAL_PORT, useExisting: PortalService },
     { provide: ANSWER_BOT_PORT, useExisting: AnswerBotService },

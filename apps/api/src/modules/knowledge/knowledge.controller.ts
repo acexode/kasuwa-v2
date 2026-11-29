@@ -7,6 +7,7 @@ import { parse } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { AnswerBotService } from './answer-bot.service';
+import { KnowledgeInsightsService } from './knowledge-insights.service';
 import { KnowledgeService } from './knowledge.service';
 
 const uuid = z.string().uuid();
@@ -19,7 +20,20 @@ const article = z.object({
 @ApiTags('knowledge')
 @Controller('knowledge')
 export class KnowledgeController {
-  constructor(private readonly kb: KnowledgeService, private readonly bot: AnswerBotService, private readonly perms: PermissionService) {}
+  constructor(private readonly kb: KnowledgeService, private readonly bot: AnswerBotService, private readonly perms: PermissionService, private readonly insights: KnowledgeInsightsService) {}
+
+  /** Everything the knowledge base page shows in one read: counts, articles with usage figures, gaps and reused replies. */
+  @Get('overview')
+  @TenantRoute()
+  async overview(@Ctx() ctx: RequestContext) { return { data: await this.insights.overview(ctx) }; }
+
+  /** Drafts an article from a reply agents keep reusing (AI rewrite when a provider is configured, the reply text otherwise). */
+  @Post('drafts/from-reply')
+  @TenantRoute()
+  @HttpCode(200)
+  async draftFromReply(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    return { data: await this.insights.draftFromReply(ctx, parse(z.object({ key: z.string().regex(/^[0-9a-f]{32}$/) }), body).key) };
+  }
 
   @Get('categories')
   @TenantRoute()
@@ -118,7 +132,7 @@ export class KnowledgeController {
   @TenantRoute()
   async search(@Ctx() ctx: RequestContext, @Query('q') q?: string, @Query('scope') scope?: string, @Query('locale') loc?: string, @Query('limit') limit?: string) {
     const b = parse(z.object({ q: z.string().min(1).max(500), scope: z.enum(['internal', 'public']).default('internal'), locale: locale.optional(), limit: z.coerce.number().int().min(1).max(25).default(8) }), { q, scope, locale: loc, limit });
-    return { data: await this.kb.searchFor(ctx, b.q, { scope: b.scope, locale: b.locale, limit: b.limit }) };
+    return { data: await this.kb.searchFor(ctx, b.q, { scope: b.scope, locale: b.locale, limit: b.limit, log: 'agent' }) };
   }
 
   /** RAG answer with citations. Agents get internal articles too (`includeInternal`). */

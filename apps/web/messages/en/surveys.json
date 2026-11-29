@@ -14,7 +14,7 @@
     "sms": "SMS"
   },
   "nps": "NPS",
-  "csat": "Satisfied",
+  "csat": "CSAT",
   "responses": "Responses",
   "responseRate": "Response rate",
   "average": "Average score",
@@ -61,6 +61,59 @@
     "all": "All",
     "detractors": "Detractors",
     "passives": "Passives",
-    "promoters": "Promoters"
-  }
+    "promoters": "Promoters",
+    "unsatisfied": "Unsatisfied",
+    "neutral": "Neutral",
+    "satisfied": "Satisfied"
+  },
+  "live": "Live",
+  "paused": "Paused",
+  "editSurvey": "Edit survey",
+  "save": "Save",
+  "cancel": "Cancel",
+  "question": "Question",
+  "sendOnSolve": "Send when a ticket is solved",
+  "newSubtitle": "A short survey sent after a ticket is solved.",
+  "range": "Period",
+  "days7": "7 days",
+  "days30": "30 days",
+  "quarter": "Quarter",
+  "sentOnSolve": "Sent on {channel} when a ticket is solved",
+  "sentManually": "Sent on {channel} when an agent sends it from a ticket",
+  "scaleCsat": "5-point scale",
+  "scaleNps": "0 to 10 scale",
+  "withComment": "With a comment",
+  "ratedFourFive": "{satisfied} of {total} rated 4 or 5",
+  "up": "up {points, plural, one {# point} other {# points}}",
+  "down": "down {points, plural, one {# point} other {# points}}",
+  "noResponses": "No responses yet",
+  "median": "Median {value}",
+  "ofSent": "{pct}% of {count} surveys sent",
+  "noneSent": "No surveys sent",
+  "ofResponses": "{pct}% of responses",
+  "rated": {
+    "title": "How people rated",
+    "note": "Satisfied is 4–5, neutral 3, unsatisfied 1–2."
+  },
+  "byQueue": {
+    "title": "By queue",
+    "resp": "{count} resp.",
+    "empty": "No rated tickets in a queue yet."
+  },
+  "comments": "Comments",
+  "showMore": "Show {count} more",
+  "yesterday": "yesterday",
+  "themes": {
+    "title": "What comments are about",
+    "comments": "{count, plural, one {# comment} other {# comments}}",
+    "grouped": "Grouped by Kasuwa AI from {count} comments · check before sharing",
+    "none": "No comments in this period to group.",
+    "notYet": "Comments have not been grouped yet.",
+    "notConfigured": "No AI provider is set up, so comments are not grouped. Connect one in Settings, AI.",
+    "failed": "The comments could not be grouped. Try again.",
+    "group": "Group comments with AI",
+    "regroup": "New comments since: group again"
+  },
+  "empty": "No surveys yet.",
+  "averageShort": "Average"
 }

@@ -1,177 +1,238 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
-import { KbdChip, Breadcrumb, ChevronLeftIcon, CloseIcon, DropdownMenu, LockIcon, PlusIcon, SearchIcon, Select, Skeleton, SortIcon, WebchatIcon, cn } from '@kasuwa/ui';
+import { useLocale, useTranslations } from 'next-intl';
+import { useParams, useRouter } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
+import { CheckIcon, ChevronDownIcon, DropdownMenu, GlobeTimezoneIcon, PlusIcon, SearchIcon, Skeleton, SortIcon, SparklesIcon, ViewedIcon, cn } from '@kasuwa/ui';
 import { api } from '@/lib/api';
-import { useFormat } from '@/lib/preferences';
-import { AskAiButton } from '@/features/ai/ask-ai-button';
+import { BodyRow, Crumbs, FilterChip, HeadRow, Initials, InsightCard, Meter, Pill, RelayHeader, RelayPage, RelayTabs, SearchBox, Surface, relChip, relPrimary, relRowBtn, type PillTone } from '@/features/relay/relay-ui';
 import { useServiceAction, useServiceQuery } from '@/features/service/hooks';
-import { Eyebrow, PageHead, ViewTabs } from '@/features/service/ui';
-import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { notify } from '@/shell/notify';
+import { ArticleEditor, type Article } from './article-editor';
 
-type Article = { id: string; title: string; summary: string | null; body: string; status: string; visibility: string; locale: string; version: number; reviewNote: string | null; viewCount: number; helpfulYes: number; helpfulNo: number; updatedAt?: string };
-type Version = { version: number; note: string | null; createdAt: string };
+export { actionsFor } from './article-editor';
 
-/** Which review actions the UI offers for a status. Mirrors the server's transition table; the server stays the authority. */
-export function actionsFor(status: string): ('submit' | 'approve' | 'reject' | 'archive' | 'restore')[] {
-  switch (status) {
-    case 'draft': return ['submit', 'archive'];
-    case 'in_review': return ['approve', 'reject'];
-    case 'published': return ['archive'];
-    case 'archived': return ['restore'];
-    default: return [];
-  }
+export type OverviewArticle = {
+  id: string; title: string; summary: string | null; status: string; visibility: string; locale: string; categoryId: string | null; categoryName: string | null;
+  updatedAt: string; languages: string[]; views30d: number; helpfulPct: number | null; helpfulVotes: number; tickets: number; owner: string | null;
+};
+export type Overview = {
+  counts: { all: number; published: number; in_review: number; draft: number; archived: number };
+  answeredThisMonth: number;
+  categories: { id: string; name: string; count: number }[];
+  articles: OverviewArticle[];
+  gaps: { query: string; searches: number }[];
+  reusedReplies: { key: string; topic: string; tickets: number }[];
+  aiAvailable: boolean;
+};
+
+type StatusTab = 'all' | 'published' | 'in_review' | 'draft' | 'archived';
+type SortKey = 'views' | 'updated' | 'helpful' | 'tickets';
+const COLS = 'minmax(0,2fr) 112px 152px 80px 112px 80px 96px';
+
+/** Helpfulness colour: jade from 80%, champagne from 65%, critical below. */
+export const helpfulTone = (pct: number): string => (pct >= 80 ? 'bg-jade' : pct >= 65 ? 'bg-champagne' : 'bg-status-critical');
+const statusTone = (s: string): PillTone => (s === 'published' ? 'jade' : s === 'in_review' ? 'champagne' : 'neutral');
+
+/** "today", "yesterday", otherwise "3 Nov". */
+export function updatedLabel(iso: string, locale: string, now = new Date()): { key: 'today' | 'yesterday' | null; date: string } {
+  const d = new Date(iso);
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 86_400_000);
+  if (diff <= 0) return { key: 'today', date: '' };
+  if (diff === 1) return { key: 'yesterday', date: '' };
+  // Day before month ("3 Nov") as in the design; English stays on the British order.
+  return { key: null, date: d.toLocaleDateString(locale === 'en' ? 'en-GB' : locale, { day: 'numeric', month: 'short' }) };
 }
 
-const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k` : String(n));
-const helpfulPct = (a: Article) => (a.helpfulYes + a.helpfulNo > 0 ? Math.round((a.helpfulYes / (a.helpfulYes + a.helpfulNo)) * 100) : null);
-const btn = 'inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-[10px] px-3.5 text-[14px] font-semibold';
-
-function Editor({ article, onClose }: { article: Article | null; onClose: () => void }) {
-  const t = useTranslations('knowledge');
-  const [title, setTitle] = useState(article?.title ?? '');
-  const [summary, setSummary] = useState(article?.summary ?? '');
-  const [body, setBody] = useState(article?.body ?? '');
-  const [visibility, setVisibility] = useState(article?.visibility ?? 'internal');
-  const [note, setNote] = useState('');
-  const versions = useServiceQuery<Version[]>(article ? `/knowledge/articles/${article.id}/versions` : null);
-  const save = useServiceAction(
-    () => (article ? api.patch(`/knowledge/articles/${article.id}`, { title, summary: summary || null, body, visibility }) : api.post('/knowledge/articles', { title, summary: summary || null, body, visibility })),
-    { success: t('saved'), onDone: onClose },
-  );
-  const act = useServiceAction((action: string) => api.post(`/knowledge/articles/${article!.id}/${action}`, action === 'reject' ? { note } : {}), { onDone: onClose });
-  const locked = article?.status === 'in_review';
-  const actions = article ? actionsFor(article.status) : [];
-  const primary = actions.includes('submit') ? 'submit' : actions.includes('approve') ? 'approve' : null;
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex h-12 items-center gap-2 border-b border-divider px-6">
-        <button type="button" aria-label={t('close')} onClick={onClose} className="flex size-8 items-center justify-center rounded-[8px] text-slate-strong hover:bg-surface-sunken"><ChevronLeftIcon size={16} aria-hidden /></button>
-        <span className="inline-flex h-[18px] items-center rounded-[3px] bg-divider px-[5px] font-mono text-[11px] font-medium text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)]">{article?.locale ?? 'en'}</span>
-        {article && <span className="text-[12.5px] text-slate">{t(`status.${article.status}`)} · v{article.version}</span>}
-        <span className="flex-1" />
-        {!locked && <button type="button" disabled={!title.trim() || save.isPending} onClick={() => save.mutate(undefined)} className={cn(btn, 'border border-ring-control bg-surface text-ink disabled:opacity-60')}>{t('save')}</button>}
-        {article && actions.filter((a) => a !== primary).map((a) => (
-          <button key={a} type="button" disabled={a === 'reject' && !note.trim()} onClick={() => act.mutate(a)} className={cn(btn, 'border border-ring-control bg-surface text-ink disabled:opacity-60')}>{t(`actions.${a}`)}</button>
-        ))}
-        {primary && <button type="button" onClick={() => act.mutate(primary)} className={cn(btn, 'bg-jade text-fg-on-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.18)]')}>{t(`actions.${primary}`)}<KbdChip tone="onPrimary">⌘↵</KbdChip></button>}
-      </div>
-      <div className="mx-auto flex w-full max-w-[760px] flex-col gap-3 px-6 py-8">
-        {article?.status === 'published' && <p className="m-0 text-[13px] text-champagne-text">{t('editPublishedWarning')}</p>}
-        {article?.reviewNote && article.status === 'draft' && <p className="m-0 text-[13px] text-slate">{t('reviewNote', { note: article.reviewNote })}</p>}
-        <input aria-label={t('articleTitle')} placeholder={t('articleTitle')} value={title} disabled={locked} onChange={(e) => setTitle(e.target.value)} className="border-0 bg-transparent p-0 text-[length:var(--k-type-title-size)] font-semibold leading-[1.15] tracking-[-0.025em] outline-none placeholder:text-text-disabled" />
-        <input aria-label={t('summary')} placeholder={t('summary')} value={summary} disabled={locked} onChange={(e) => setSummary(e.target.value)} className="border-0 bg-transparent p-0 text-[16px] leading-[1.5] text-slate-strong outline-none placeholder:text-text-disabled" />
-        <div className="flex items-center gap-3 text-[12.5px] text-slate">
-          <label className="flex items-center gap-2">{t('visibility')}
-            <Select aria-label={t('visibility')} value={visibility} disabled={locked} onValueChange={setVisibility} options={[{ value: 'internal', label: t('internal') }, { value: 'public', label: t('public') }]} />
-          </label>
-          {article && <span className="tabular-nums">{t('stats', { views: article.viewCount, yes: article.helpfulYes, no: article.helpfulNo })}</span>}
-        </div>
-        <textarea aria-label={t('body')} placeholder={t('body')} rows={16} value={body} disabled={locked} onChange={(e) => setBody(e.target.value)} className="resize-y border-0 bg-transparent p-0 text-[15px] leading-[1.65] outline-none placeholder:text-text-disabled" />
-        {article?.status === 'in_review' && <input aria-label={t('rejectNote')} placeholder={t('rejectNote')} value={note} onChange={(e) => setNote(e.target.value)} className="h-[34px] rounded-[8px] bg-transparent px-2.5 text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none" />}
-        {article && versions.data && (
-          <details>
-            <summary className="cursor-pointer text-[13px] text-slate">{t('versions', { count: versions.data.length })}</summary>
-            <ul className="mt-1 text-[13px]">{versions.data.map((v) => <li key={v.version}>v{v.version} · {v.note ?? ''} · <time>{new Date(v.createdAt).toLocaleString()}</time></li>)}</ul>
-          </details>
-        )}
-      </div>
-    </div>
-  );
+function Editing({ id, title, onClose }: { id: string | null; title?: string; onClose: () => void }) {
+  const q = useServiceQuery<Article>(id ? `/records/knowledgeArticle/${id}` : null, 'article');
+  if (id && !q.data) return <Skeleton className="m-6 h-40" />;
+  return <ArticleEditor key={id ?? 'new'} article={q.data ?? null} initialTitle={title} onClose={onClose} />;
 }
 
 export function KnowledgePage() {
   const t = useTranslations('knowledge');
-  const f = useFormat();
-  const [tab, setTab] = useState<'published' | 'draft' | 'in_review'>('published');
+  const locale = useLocale();
+  const router = useRouter();
+  const { tenant } = useParams<{ tenant: string }>();
+  const [tab, setTab] = useState<StatusTab>('all');
   const [q, setQ] = useState('');
-  const [audience, setAudience] = useState<'any' | 'public' | 'internal'>('any');
-  const [lang, setLang] = useState('any');
-  const [editing, setEditing] = useState<Article | 'new' | null>(null);
-  const list = (s: string) => `/records/knowledgeArticle?filter=${encodeURIComponent(JSON.stringify({ status: { eq: s } }))}&sort=viewCount:desc&limit=100`;
-  const lists = { published: useServiceQuery<Article[]>(list('published'), 'published'), draft: useServiceQuery<Article[]>(list('draft'), 'draft'), in_review: useServiceQuery<Article[]>(list('in_review'), 'in_review') };
-  const active = lists[tab];
-  const rows = useMemo(() => (active.data ?? []).filter((a) => (audience === 'any' || a.visibility === audience) && (lang === 'any' || a.locale === lang)).filter((a) => !q || a.title.toLowerCase().includes(q.toLowerCase()) || (a.summary ?? '').toLowerCase().includes(q.toLowerCase())), [active.data, q, audience, lang]);
+  const [audience, setAudience] = useState('');
+  const [lang, setLang] = useState('');
+  const [collection, setCollection] = useState('');
+  const [sort, setSort] = useState<SortKey>('views');
+  const [editing, setEditing] = useState<{ id: string | null; title?: string } | null>(null);
+  const [addingCollection, setAddingCollection] = useState(false);
+  const [collectionName, setCollectionName] = useState('');
+  const overview = useServiceQuery<Overview>('/knowledge/overview', 'overview');
+  const o = overview.data;
+
+  // "C" starts a new article unless a field has focus.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (e.key.toLowerCase() !== 'c' || e.metaKey || e.ctrlKey || e.altKey || el?.closest('input,textarea,select,[contenteditable],[role="dialog"]')) return;
+      e.preventDefault();
+      setEditing({ id: null });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const addCollection = useServiceAction(() => api.post('/knowledge/categories', { name: collectionName.trim() }), { onDone: () => { setCollectionName(''); setAddingCollection(false); } });
+  const draft = useServiceAction((key: string) => api.post<{ data: { articleId: string; aiDrafted: boolean } }>('/knowledge/drafts/from-reply', { key }), {
+    onDone: (r) => { notify.success(r.data.aiDrafted ? t('drafted') : t('draftedPlain')); setEditing({ id: r.data.articleId }); },
+  });
+
+  const rows = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    const list = (o?.articles ?? []).filter((a) => (tab === 'all' || a.status === tab) && (!collection || a.categoryId === collection)
+      && (!audience || a.visibility === audience) && (!lang || a.languages.includes(lang))
+      && (!needle || a.title.toLowerCase().includes(needle) || (a.summary ?? '').toLowerCase().includes(needle)));
+    const by: Record<SortKey, (a: OverviewArticle, b: OverviewArticle) => number> = {
+      views: (a, b) => b.views30d - a.views30d, updated: (a, b) => b.updatedAt.localeCompare(a.updatedAt),
+      helpful: (a, b) => (a.helpfulPct ?? 101) - (b.helpfulPct ?? 101), tickets: (a, b) => b.tickets - a.tickets,
+    };
+    return [...list].sort(by[sort]);
+  }, [o, tab, q, audience, lang, collection, sort]);
+
+  const preview = async () => {
+    try {
+      const portals = (await api.get<{ data: { slug: string; kind: string; status: string }[] }>('/portals')).data;
+      const p = portals.find((x) => x.kind === 'customer' && x.status === 'active') ?? portals.find((x) => x.kind === 'customer');
+      if (p) { window.open(`/portal/${tenant}/${p.slug}`, '_blank', 'noopener'); return; }
+    } catch { /* not allowed to list portals: send them to settings instead */ }
+    router.push(`/${tenant}/settings/portals`);
+  };
+
   if (editing) {
     return (
       <div className="flex h-full min-h-0 flex-col">
-        <BreadcrumbSlot><span className="font-medium">{t('title')}</span></BreadcrumbSlot>
-        <Editor key={editing === 'new' ? 'new' : editing.id} article={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />
+        <Editing id={editing.id} title={editing.title} onClose={() => setEditing(null)} />
       </div>
     );
   }
+
+  const languages = [...new Set((o?.articles ?? []).flatMap((a) => a.languages))];
+  const subtitle = o
+    ? [t('counts.published', { count: o.counts.published }), t('counts.drafts', { count: o.counts.draft }), t('counts.inReview', { count: o.counts.in_review }), o.answeredThisMonth > 0 ? t('counts.answered', { count: o.answeredThisMonth }) : null].filter(Boolean).join(' · ')
+    : ' ';
+  const when = (a: OverviewArticle) => { const u = updatedLabel(a.updatedAt, locale); return u.key ? t(`when.${u.key}`) : u.date; };
+  const side = (on: boolean) => cn('-mx-3 flex h-9 items-center justify-between rounded-r-[8px] px-3 text-left text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-focus', on ? 'bg-jade-tint font-semibold text-ink shadow-[inset_2px_0_0_var(--k-jade)]' : 'text-slate-strong');
+  const linkBtn = 'inline-flex h-8 flex-none items-center justify-center whitespace-nowrap rounded-[10px] px-3 text-md font-semibold text-jade-link outline-none hover:bg-surface-sunken focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50';
+
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <BreadcrumbSlot><Breadcrumb navLabel={t('title')} items={[{ label: t('service') }, { label: t('title') }, { label: t(`tabs.${tab === 'published' ? 'articles' : tab === 'draft' ? 'drafts' : 'inReview'}`) }]} /></BreadcrumbSlot>
-      <header className="flex flex-col px-6 pt-5">
-        <Eyebrow>{t('eyebrow')}</Eyebrow>
-        <PageHead title={t('title')} count={t('articleCount', { count: lists.published.data?.length ?? 0 })}>
-          <button type="button" onClick={() => setEditing('new')} className={cn(btn, 'h-10 rounded-[12px] bg-jade pl-3.5 pr-3 text-fg-on-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.18)]')}><PlusIcon size={16} aria-hidden />{t('new')}<KbdChip tone="onPrimary">C</KbdChip></button>
-          <AskAiButton />
-        </PageHead>
-      </header>
-      <div className="flex items-end gap-4 border-b border-divider px-6">
-        <ViewTabs
-          label={t('title')}
-          value={tab}
-          onChange={(v) => setTab(v as typeof tab)}
-          tabs={[
-            { id: 'published', label: t('tabs.articles'), count: lists.published.data?.length },
-            { id: 'draft', label: t('tabs.drafts'), count: lists.draft.data?.length },
-            { id: 'in_review', label: t('tabs.inReview'), count: lists.in_review.data?.length },
-          ]}
-        />
-      </div>
-      <div className="flex items-center gap-3 px-6 py-2.5">
-        <label className="flex h-[30px] max-w-[420px] flex-1 items-center gap-2 rounded-[8px] px-2.5 text-[13.5px] text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)]">
-          <SearchIcon size={14} aria-hidden />
-          <input aria-label={t('search')} placeholder={t('search')} value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-slate" />
-          <span className="font-mono text-[11px]">/</span>
-        </label>
-      </div>
-      <div className="flex flex-wrap items-center gap-1.5 px-6 pb-2.5">
-        <DropdownMenu
-          trigger={<button type="button" className="inline-flex h-[30px] items-center gap-1.5 rounded-[8px] border border-ring-control bg-surface px-2.5 text-[13.5px]"><span className="text-slate-strong">{t('audience')}</span><span className="text-slate">{t('is')}</span><span className="font-semibold">{t(`aud.${audience}`)}</span>{audience !== 'any' && <span role="button" aria-label={t('clearFilter')} onClick={(e) => { e.stopPropagation(); setAudience('any'); }}><CloseIcon size={12} aria-hidden /></span>}</button>}
-          items={(['any', 'public', 'internal'] as const).map((a) => ({ label: t(`aud.${a}`), onSelect: () => setAudience(a) }))}
-        />
-        <DropdownMenu
-          trigger={<button type="button" className="inline-flex h-[30px] items-center gap-1.5 rounded-[8px] border border-ring-control bg-surface px-2.5 text-[13.5px]"><span className="text-slate-strong">{t('language')}</span><span className="text-slate">{t('is')}</span><span className="font-semibold">{lang === 'any' ? t('aud.any') : lang}</span>{lang !== 'any' && <span role="button" aria-label={t('clearFilter')} onClick={(e) => { e.stopPropagation(); setLang('any'); }}><CloseIcon size={12} aria-hidden /></span>}</button>}
-          items={['any', ...new Set((active.data ?? []).map((a) => a.locale))].map((l) => ({ label: l === 'any' ? t('aud.any') : l, onSelect: () => setLang(l) }))}
-        />
-        <span className="flex-1" />
-        <span className="inline-flex h-[30px] items-center gap-1.5 px-2 text-[13.5px] text-slate-strong"><SortIcon size={14} aria-hidden />{t('sort')}<span className="font-medium text-ink">{t('mostViewed')}</span></span>
-      </div>
-      <div className="min-h-0 flex-1 overflow-auto px-6">
-        <div className="max-w-[880px]">
-          {active.isLoading ? <Skeleton className="h-24" /> : rows.length ? rows.map((a) => {
-            const pct = helpfulPct(a);
-            return (
-              <article key={a.id} className="grid grid-cols-[minmax(0,1fr)_90px_120px] items-center gap-6 border-b border-divider py-4">
-                <div className="flex min-w-0 flex-col gap-[5px]">
-                  <button type="button" onClick={() => setEditing(a)} className="text-left text-[16.5px] font-semibold tracking-[-0.01em] text-ink">{a.title}</button>
-                  {a.summary && <p className="m-0 truncate text-[14px] leading-[1.5] text-slate-strong">{a.summary}</p>}
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px] text-slate">
-                    <span className="inline-flex items-center gap-1">{a.visibility === 'public' ? <WebchatIcon size={12} aria-hidden /> : <LockIcon size={12} aria-hidden />}{a.visibility === 'public' ? t('portal') : t('internal')}</span>
-                    <span className="inline-flex h-[18px] items-center rounded-[3px] bg-divider px-[5px] font-mono text-[11px] font-medium text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)]">{a.locale}</span>
-                    {a.updatedAt && <span>{t('updated', { date: f.relative(a.updatedAt) })}</span>}
-                  </div>
+    <RelayPage>
+      <Crumbs items={[t('service'), t('title')]} />
+      <RelayHeader
+        title={t('title')}
+        subtitle={subtitle}
+        actions={
+          <>
+            <button type="button" className={relRowBtn} onClick={() => void preview()}><ViewedIcon size={16} strokeWidth={2} aria-hidden />{t('preview')}</button>
+            <button type="button" className={relPrimary} onClick={() => setEditing({ id: null })}><PlusIcon size={16} strokeWidth={2} aria-hidden />{t('new')}<span className="font-mono text-[12px] font-normal opacity-[0.72]">C</span></button>
+          </>
+        }
+      />
+      <div className="grid grid-cols-[240px_minmax(0,1fr)] items-start gap-5 max-lg:grid-cols-1">
+        <section className="flex min-w-0 flex-col gap-1 rounded-card bg-surface p-5 shadow-[0_0_0_1px_var(--k-ring)]">
+          <span className="text-[12px] font-semibold tracking-[0.06em] text-slate uppercase">{t('collections')}</span>
+          <button type="button" aria-current={collection === ''} onClick={() => setCollection('')} className={side(collection === '')}>
+            {t('allArticles')}<span className="text-[13px] font-medium text-slate tabular-nums">{o?.counts.all ?? ''}</span>
+          </button>
+          {(o?.categories ?? []).map((c) => (
+            <button key={c.id} type="button" aria-current={collection === c.id} onClick={() => setCollection(collection === c.id ? '' : c.id)} className={side(collection === c.id)}>
+              <span className="truncate">{c.name}</span><span className="text-[13px] font-medium text-slate tabular-nums">{c.count}</span>
+            </button>
+          ))}
+          {addingCollection ? (
+            <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (collectionName.trim()) addCollection.mutate(undefined); }}>
+              <input autoFocus aria-label={t('collectionName')} placeholder={t('collectionName')} value={collectionName} onChange={(e) => setCollectionName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setAddingCollection(false); }}
+                className="h-8 min-w-0 flex-1 rounded-[8px] bg-surface px-2.5 text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus:shadow-[inset_0_0_0_2px_var(--k-focus)]" />
+              <button type="submit" disabled={!collectionName.trim() || addCollection.isPending} className="h-8 rounded-[8px] px-2 text-[13px] font-semibold text-jade-link disabled:opacity-50">{t('add')}</button>
+            </form>
+          ) : (
+            <button type="button" onClick={() => setAddingCollection(true)} className="mt-2 inline-flex items-center gap-1.5 self-start text-[13px] font-semibold text-jade-link"><PlusIcon size={14} strokeWidth={2} aria-hidden />{t('newCollection')}</button>
+          )}
+        </section>
+
+        <div className="flex min-w-0 flex-col gap-5">
+          <div className="grid grid-cols-2 gap-5 max-xl:grid-cols-1">
+            <InsightCard icon={<SearchIcon size={16} strokeWidth={2} aria-hidden />} title={t('gaps.title')} aside={t('gaps.window')}>
+              {!o ? <Skeleton className="h-24" /> : o.gaps.length === 0 ? <p className="m-0 border-t border-divider pt-3 text-md text-slate">{t('gaps.empty')}</p> : o.gaps.map((g) => (
+                <div key={g.query} className="flex min-h-10 items-center gap-3 border-t border-divider text-md">
+                  <span className="min-w-0 flex-1 truncate">“{g.query}”</span>
+                  <span className="text-[13px] text-slate tabular-nums">{t('gaps.searches', { count: g.searches })}</span>
+                  <button type="button" className={linkBtn} onClick={() => setEditing({ id: null, title: g.query })}>{t('gaps.write')}</button>
                 </div>
-                <div className="flex flex-col items-end gap-0.5"><span className="text-[15px] font-semibold tabular-nums">{compact(a.viewCount)}</span><span className="text-[12px] text-slate">{t('views')}</span></div>
-                <div className="flex flex-col items-end gap-1">
-                  {pct !== null && (
-                    <span title={t('foundHelpful', { pct })} className="inline-flex items-center gap-2 tabular-nums">
-                      <span className="h-1 w-14 overflow-hidden rounded-[2px] bg-divider"><span style={{ width: `${pct}%` }} className="block h-full bg-slate-strong" /></span>
-                      <span className="text-[13px] font-medium">{pct}%</span>
-                    </span>
-                  )}
-                  <span className="text-[12px] text-slate">{t('helpful')}</span>
+              ))}
+            </InsightCard>
+            <InsightCard icon={<SparklesIcon size={16} strokeWidth={2} aria-hidden />} title={t('reused.title')} aside={t('reused.window')}>
+              {!o ? <Skeleton className="h-24" /> : o.reusedReplies.length === 0 ? <p className="m-0 border-t border-divider pt-3 text-md text-slate">{t('reused.empty')}</p> : o.reusedReplies.map((r) => (
+                <div key={r.key} className="flex min-h-10 items-center gap-3 border-t border-divider text-md">
+                  <span className="flex min-w-0 flex-1 flex-col"><span className="truncate">{r.topic}</span><span className="text-[12px] text-slate tabular-nums">{t('reused.tickets', { count: r.tickets })}</span></span>
+                  <button type="button" className={linkBtn} disabled={draft.isPending} onClick={() => draft.mutate(r.key)}>{o.aiAvailable ? t('reused.draftAi') : t('reused.draft')}</button>
                 </div>
-              </article>
-            );
-          }) : <p className="py-6 text-slate">{t('empty')}</p>}
+              ))}
+            </InsightCard>
+          </div>
+
+          <RelayTabs
+            label={t('title')}
+            value={tab}
+            onChange={(v) => setTab(v as StatusTab)}
+            tabs={[
+              { key: 'all', label: t('tabs.all'), count: o?.counts.all }, { key: 'published', label: t('tabs.published'), count: o?.counts.published }, { key: 'in_review', label: t('tabs.inReview'), count: o?.counts.in_review },
+              { key: 'draft', label: t('tabs.drafts'), count: o?.counts.draft }, { key: 'archived', label: t('tabs.archived'), count: o?.counts.archived },
+            ]}
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <SearchBox className="w-[320px]" value={q} onChange={setQ} placeholder={t('search')} hint="/" />
+            <FilterChip label={t('audience')} idle={t('audienceIdle')} value={audience} onChange={setAudience} options={[{ value: 'public', label: t('aud.public') }, { value: 'internal', label: t('aud.internal') }]} anyLabel={t('aud.any')} />
+            <FilterChip label={t('language')} idle={t('languageIdle')} icon={<GlobeTimezoneIcon size={14} strokeWidth={2} aria-hidden />} value={lang} onChange={setLang} options={languages.map((l) => ({ value: l, label: l.toUpperCase() }))} anyLabel={t('aud.any')} />
+            <span className="flex-1" />
+            <DropdownMenu
+              trigger={<button type="button" className={relChip}><SortIcon size={14} strokeWidth={2} aria-hidden />{t('sortChip', { by: t(`sortBy.${sort}`) })}<ChevronDownIcon size={12} aria-hidden /></button>}
+              items={(['views', 'updated', 'helpful', 'tickets'] as SortKey[]).map((k) => ({ label: t(`sortBy.${k}`), icon: sort === k ? <CheckIcon size={14} /> : <span className="size-3.5" />, onSelect: () => setSort(k) }))}
+            />
+          </div>
+
+          {!o ? <Skeleton className="h-64 w-full" /> : rows.length === 0 ? (
+            <Surface className="p-6"><p className="m-0 text-md text-slate">{o.counts.all === 0 ? t('empty') : t('noMatch')}</p></Surface>
+          ) : (
+            <Surface>
+              <div role="grid" aria-label={t('title')} className="overflow-x-auto">
+                <div className="min-w-[860px]">
+                  <HeadRow cols={COLS}>
+                    <span role="columnheader">{t('col.article')}</span><span role="columnheader">{t('col.status')}</span><span role="columnheader">{t('col.languages')}</span>
+                    <span role="columnheader" className="text-right">{t('col.views')}</span><span role="columnheader">{t('col.helpful')}</span><span role="columnheader" className="text-right">{t('col.tickets')}</span><span role="columnheader">{t('col.owner')}</span>
+                  </HeadRow>
+                  {rows.map((a) => (
+                    <BodyRow key={a.id} cols={COLS} min={56} className="cursor-pointer hover:bg-surface-sunken" onClick={() => setEditing({ id: a.id })}>
+                      <span className="flex min-w-0 flex-col">
+                        <button type="button" onClick={(e) => { e.stopPropagation(); setEditing({ id: a.id }); }} className="truncate text-left font-semibold text-ink outline-none focus-visible:underline">{a.title}</button>
+                        <span className="truncate text-[12px] text-slate">{[a.categoryName, t('updatedOn', { date: when(a) })].filter(Boolean).join(' · ')}</span>
+                      </span>
+                      <Pill tone={statusTone(a.status)}>{t(`status.${a.status}`)}</Pill>
+                      <span className="text-[13px] text-slate-strong">{a.languages.map((l) => l.toUpperCase()).join(' · ')}</span>
+                      <span className="text-right tabular-nums">{a.status === 'published' ? a.views30d.toLocaleString(locale) : '—'}</span>
+                      {a.helpfulPct === null ? <span className="text-slate">—</span> : (
+                        <span className="flex items-center gap-2" title={t('foundHelpful', { pct: a.helpfulPct })}>
+                          <Meter pct={a.helpfulPct} tone={helpfulTone(a.helpfulPct)} />
+                          <span className="w-8 text-right text-[13px] font-semibold tabular-nums">{a.helpfulPct}%</span>
+                        </span>
+                      )}
+                      <span className="text-right tabular-nums">{a.tickets > 0 ? a.tickets : '—'}</span>
+                      <span className="flex items-center gap-2">{a.owner && <Initials name={a.owner} />}</span>
+                    </BodyRow>
+                  ))}
+                </div>
+              </div>
+            </Surface>
+          )}
         </div>
       </div>
-    </div>
+    </RelayPage>
   );
 }

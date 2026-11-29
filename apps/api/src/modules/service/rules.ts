@@ -85,6 +85,20 @@ export function csatSummary(scores: number[]): { responses: number; average: num
   return { responses: scores.length, average: Math.round(avg * 100) / 100, satisfiedPct: Math.round((scores.filter((s) => s >= 4).length / scores.length) * 100) };
 }
 
+/** CSAT bands: satisfied 4-5, neutral 3, unsatisfied 1-2; median, and the change in the satisfied share against the previous period. */
+export function csatBands(scores: number[], previous: number[] = []) {
+  const share = (xs: number[]) => (xs.length ? Math.round((xs.filter((x) => x >= 4).length / xs.length) * 100) : null);
+  const sorted = [...scores].sort((a, b) => a - b);
+  const mid = sorted.length / 2;
+  const median = sorted.length ? (sorted.length % 2 ? sorted[Math.floor(mid)]! : (sorted[mid - 1]! + sorted[mid]!) / 2) : null;
+  const now = share(scores), before = share(previous);
+  return {
+    total: scores.length, satisfied: scores.filter((x) => x >= 4).length, neutral: scores.filter((x) => x === 3).length, unsatisfied: scores.filter((x) => x <= 2).length,
+    satisfiedPct: now, average: scores.length ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 100) / 100 : null, median,
+    previousSatisfiedPct: before, deltaPoints: now !== null && before !== null ? now - before : null,
+  };
+}
+
 // ---- email subject tokens -----------------------------------------------------------------------------------
 
 export const ticketToken = (n: number): string => `[#${n}]`;

@@ -14,7 +14,7 @@
     "sms": "SMS"
   },
   "nps": "NPS",
-  "csat": "Wey happy",
+  "csat": "CSAT",
   "responses": "Answers",
   "responseRate": "How many answer",
   "average": "Average score",
@@ -61,6 +61,59 @@
     "all": "All",
     "detractors": "Detractors",
     "passives": "Passives",
-    "promoters": "Promoters"
-  }
+    "promoters": "Promoters",
+    "unsatisfied": "Unsatisfied",
+    "neutral": "Neutral",
+    "satisfied": "Satisfied"
+  },
+  "live": "Live",
+  "paused": "Dey pause",
+  "editSurvey": "Edit survey",
+  "save": "Save",
+  "cancel": "Cancel",
+  "question": "Question",
+  "sendOnSolve": "Send when ticket solve",
+  "newSubtitle": "Short survey wey dem go send after ticket solve.",
+  "range": "Period",
+  "days7": "7 days",
+  "days30": "30 days",
+  "quarter": "Quarter",
+  "sentOnSolve": "Dem send am for {channel} when ticket solve",
+  "sentManually": "Agent dey send am for {channel} from ticket",
+  "scaleCsat": "5-point scale",
+  "scaleNps": "0 to 10 scale",
+  "withComment": "With comment",
+  "ratedFourFive": "{satisfied} of {total} rate 4 or 5",
+  "up": "up {points, plural, one {# point} other {# points}}",
+  "down": "down {points, plural, one {# point} other {# points}}",
+  "noResponses": "No response yet",
+  "median": "Median {value}",
+  "ofSent": "{pct}% of {count} surveys wey dem send",
+  "noneSent": "No survey don go",
+  "ofResponses": "{pct}% of responses",
+  "rated": {
+    "title": "How people rate",
+    "note": "Satisfied na 4–5, neutral 3, unsatisfied 1–2."
+  },
+  "byQueue": {
+    "title": "By queue",
+    "resp": "{count} resp.",
+    "empty": "No rated ticket for any queue yet."
+  },
+  "comments": "Comments",
+  "showMore": "Show {count} more",
+  "yesterday": "yesterday",
+  "themes": {
+    "title": "Wetin comments dey talk",
+    "comments": "{count, plural, one {# comment} other {# comments}}",
+    "grouped": "Kasuwa AI group am from {count} comments · check before you share",
+    "none": "No comment for this period to group.",
+    "notYet": "Dem never group the comments.",
+    "notConfigured": "No AI provider set up, so dem no group the comments. Connect one for Settings, AI.",
+    "failed": "We no fit group the comments. Try again.",
+    "group": "Group comments with AI",
+    "regroup": "New comments dey: group again"
+  },
+  "empty": "No survey yet.",
+  "averageShort": "Average"
 }

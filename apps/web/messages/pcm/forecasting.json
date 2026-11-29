@@ -79,7 +79,7 @@
   },
   "chart": {
     "title": "Closed won against plan",
-    "note": "Cumulative · millions · plan na quota spread equal for {weeks} weeks",
+    "note": "Cumulative · {symbol} millions · plan na quota spread equal for {weeks} weeks",
     "plan": "Plan",
     "closed": "Closed",
     "today": "Today",

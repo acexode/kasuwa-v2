@@ -7,8 +7,8 @@ import service from '../../../messages/en/service.json';
 import surveys from '../../../messages/en/surveys.json';
 import { server } from '@/test/msw';
 import { messages, renderApp } from '@/test/render';
-import { KnowledgePage } from '../knowledge/knowledge-page';
-import { SurveysPage } from '../surveys/surveys-page';
+import { KnowledgePage, helpfulTone, updatedLabel } from '../knowledge/knowledge-page';
+import { SurveysPage, bandOf, queueTone } from '../surveys/surveys-page';
 import { clock, remaining, dayLabel } from '../inbox/parts';
 import { windowState } from '../inbox/thread';
 import { TicketWorkspace } from './ticket-workspace';
@@ -53,7 +53,7 @@ describe('conversation helpers', () => {
 
 describe('ticket list helpers', () => {
   it('builds the breaching-soon and awaiting-customer filters', () => {
-    expect(JSON.stringify(filterFor('soon', null, now))).toContain('"resolutionDueAt":{"lte":"2026-12-01T11:00:00.000Z"}');
+    expect(JSON.stringify(filterFor('soon', null, now))).toContain('"resolutionDueAt":{"lte":"2026-12-01T12:00:00.000Z"}');
     expect(filterFor('awaiting', null)).toEqual({ status: { eq: 'pending' } });
   });
   it('classifies the SLA cell', () => {
@@ -65,15 +65,25 @@ describe('ticket list helpers', () => {
 });
 
 describe('tickets page', () => {
-  it('shows saved-view tabs with counts and the SLA column', async () => {
-    server.use(noRefresh, http.get('/api/v1/records/ticket', () => HttpResponse.json({ data: [tk({ resolutionDueAt: new Date(Date.now() + 20 * 60_000).toISOString() })] })));
+  it('shows saved-view tabs, queue health cards and SLA pills', async () => {
+    server.use(
+      noRefresh,
+      http.get('/api/v1/records/ticket', () => HttpResponse.json({ data: [tk({ queueId: 'q1', resolutionDueAt: new Date(Date.now() + 20 * 60_000).toISOString() }), tk({ id: 't2', number: 20434, subject: 'Late one', queueId: 'q1', resolutionDueAt: new Date(Date.now() - 5400_000).toISOString(), slaBreached: true })] })),
+      http.get('/api/v1/service/queue-health', () => HttpResponse.json({ data: { queues: [{ queueId: 'q1', name: 'Billing', waiting: 4, atRisk: 1, breached: 2 }], oldestBreachMinutes: 1500, medianFirstReplyMinutesToday: 42 } })),
+    );
     renderApp(<TicketsPage />, { msgs });
     expect(await screen.findByText('No network in Surulere')).toBeTruthy();
     expect(screen.getByRole('tab', { name: /^My open/ })).toBeTruthy();
     expect(screen.getByRole('tab', { name: /^Breaching soon/ })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /^Solved today/ })).toBeTruthy();
     expect(screen.getByRole('columnheader', { name: 'SLA' })).toBeTruthy();
     expect(screen.getByText('TK-20433')).toBeTruthy();
     expect(screen.getAllByRole('timer').length).toBeGreaterThan(0);
+    const card = await screen.findByRole('button', { name: /Billing/ });
+    expect(card.textContent).toContain('2 breached');
+    expect(screen.getAllByRole('timer').map((e) => e.textContent).join('|')).toMatch(/Breached 1h/);
+    expect(await screen.findByText(/Oldest breach 1d 1h · median first reply today 42 min/)).toBeTruthy();
+    expect(screen.queryByRole('columnheader', { name: 'Assignee' })).toBeNull();
   });
 });
 
@@ -99,23 +109,136 @@ describe('ticket record', () => {
   });
 });
 
-describe('knowledge list and survey results', () => {
-  it('lists articles with views and helpful share', async () => {
-    server.use(noRefresh, http.get('/api/v1/records/knowledgeArticle', () => HttpResponse.json({ data: [{ id: 'a1', title: 'Check your data balance', summary: 'Dial *323#', body: '', status: 'published', visibility: 'public', locale: 'en', version: 1, reviewNote: null, viewCount: 31800, helpfulYes: 94, helpfulNo: 6 }] })));
+describe('knowledge base', () => {
+  const overview = {
+    counts: { all: 3, published: 1, in_review: 1, draft: 1, archived: 0 }, answeredThisMonth: 412,
+    categories: [{ id: 'c1', name: 'Data and bundles', count: 2 }],
+    articles: [
+      { id: 'a1', title: 'Check your data balance', summary: null, status: 'published', visibility: 'public', locale: 'en', categoryId: 'c1', categoryName: 'Data and bundles', updatedAt: '2026-11-03T10:00:00Z', languages: ['en', 'yo'], views30d: 4812, helpfulPct: 92, helpfulVotes: 50, tickets: 31, owner: 'Qudus Adeyemi' },
+      { id: 'a2', title: 'Porting your number in', summary: null, status: 'in_review', visibility: 'public', locale: 'en', categoryId: null, categoryName: null, updatedAt: '2026-11-28T10:00:00Z', languages: ['en'], views30d: 0, helpfulPct: null, helpfulVotes: 0, tickets: 0, owner: 'Kemi Ade' },
+    ],
+    gaps: [{ query: 'how long does port in take', searches: 37 }],
+    reusedReplies: [{ key: 'k'.repeat(32), topic: 'Line barred after SIM swap', tickets: 9 }],
+    aiAvailable: false,
+  };
+  it('opens on All with the work in progress, the gaps and the reused replies', async () => {
+    server.use(noRefresh, http.get('/api/v1/knowledge/overview', () => HttpResponse.json({ data: overview })));
     renderApp(<KnowledgePage />, { msgs });
     expect(await screen.findByText('Check your data balance')).toBeTruthy();
-    expect(screen.getAllByText('31.8k').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('94%').length).toBeGreaterThan(0);
+    expect(screen.getByText('Porting your number in')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /^All/ })).toBeTruthy();
+    expect(screen.getByText(/1 published · 1 draft · 1 in review · answered 412 conversations/)).toBeTruthy();
+    expect(screen.getByText('EN · YO')).toBeTruthy();
+    expect(screen.getByText('4,812')).toBeTruthy();
+    expect(screen.getByText('92%')).toBeTruthy();
+    expect(screen.getByText(/how long does port in take/)).toBeTruthy();
+    expect(screen.getByText('37 searches')).toBeTruthy();
+    expect(screen.getByText('Line barred after SIM swap')).toBeTruthy();
+    // No AI provider: the action says what it really does.
+    expect(screen.getByRole('button', { name: 'Draft from reply' })).toBeTruthy();
   });
-  it('shows survey headline figures and customer comments', async () => {
+  it('filters by tab', async () => {
+    server.use(noRefresh, http.get('/api/v1/knowledge/overview', () => HttpResponse.json({ data: overview })));
+    renderApp(<KnowledgePage />, { msgs });
+    await screen.findByText('Check your data balance');
+    await userEvent.click(screen.getByRole('tab', { name: /^In review/ }));
+    expect(screen.queryByText('Check your data balance')).toBeNull();
+    expect(screen.getByText('Porting your number in')).toBeTruthy();
+  });
+  it('creates a draft from a reused reply and opens it', async () => {
+    const posted: unknown[] = [];
     server.use(
       noRefresh,
-      http.get('/api/v1/surveys', () => HttpResponse.json({ data: [{ id: 's1', name: 'Post-ticket NPS', kind: 'nps', channel: 'whatsapp', isActive: true }] })),
-      http.get('/api/v1/surveys/s1/results', () => HttpResponse.json({ data: { summary: { responses: 100, nps: 32, promoters: 50, passives: 32, detractors: 18 }, responseRate: 22, trend: [], comments: [{ score: 10, comment: 'Very good service', createdAt: new Date().toISOString() }] } })),
+      http.get('/api/v1/knowledge/overview', () => HttpResponse.json({ data: overview })),
+      http.post('/api/v1/knowledge/drafts/from-reply', async ({ request }) => { posted.push(await request.json()); return HttpResponse.json({ data: { articleId: 'a9', aiDrafted: false } }); }),
+      http.get('/api/v1/records/knowledgeArticle/a9', () => HttpResponse.json({ data: { id: 'a9', title: 'Line barred after SIM swap', summary: null, body: 'x', status: 'draft', visibility: 'internal', locale: 'en', version: 1, reviewNote: null, viewCount: 0, helpfulYes: 0, helpfulNo: 0 } })),
+    );
+    renderApp(<KnowledgePage />, { msgs });
+    await userEvent.click(await screen.findByRole('button', { name: 'Draft from reply' }));
+    await waitFor(() => expect(posted).toEqual([{ key: 'k'.repeat(32) }]));
+    expect(await screen.findByLabelText('Title')).toBeTruthy();
+  });
+});
+
+describe('knowledge helpers', () => {
+  it('colours helpfulness by band', () => {
+    expect(helpfulTone(92)).toBe('bg-jade');
+    expect(helpfulTone(71)).toBe('bg-champagne');
+    expect(helpfulTone(64)).toBe('bg-status-critical');
+  });
+  it('labels the update date like the design', () => {
+    const now = new Date('2026-12-01T12:00:00');
+    expect(updatedLabel('2026-12-01T01:00:00', 'en', now)).toEqual({ key: 'today', date: '' });
+    expect(updatedLabel('2026-11-30T23:00:00', 'en', now)).toEqual({ key: 'yesterday', date: '' });
+    expect(updatedLabel('2026-11-03T10:00:00', 'en', now).date).toBe('3 Nov');
+  });
+});
+
+describe('survey results', () => {
+  const results = (over: Record<string, unknown> = {}) => ({
+    summary: { responses: 24, average: 3.79, satisfiedPct: 75 },
+    distribution: { 1: 3, 2: 1, 3: 2, 4: 10, 5: 8 },
+    csat: { total: 24, satisfied: 18, neutral: 2, unsatisfied: 4, satisfiedPct: 75, average: 3.79, median: 4, previousSatisfiedPct: 69, deltaPoints: 6 },
+    window: { sent: 63, responded: 24 },
+    byQueue: [{ queueId: 'q1', name: 'Billing', responses: 8, satisfiedPct: 63 }],
+    comments: [
+      { id: 'r1', score: 1, comment: 'Waited too long for a reply.', ticketId: 't1', ticketNumber: 22, channel: 'whatsapp', person: 'Efua Mensah', createdAt: new Date().toISOString(), theme: 'Wait time' },
+      { id: 'r2', score: 3, comment: 'Fixed in the end.', ticketId: 't2', ticketNumber: 19, channel: 'voice', person: 'Halima Chukwu', createdAt: new Date().toISOString(), theme: null },
+      { id: 'r3', score: 5, comment: 'Fast and polite.', ticketId: 't3', ticketNumber: 17, channel: 'email', person: 'Adaeze Eze', createdAt: new Date().toISOString(), theme: 'Fast and polite' },
+    ],
+    commentCount: 3, themes: { generatedAt: new Date().toISOString(), commentCount: 3, provider: 'x', stale: false, items: [{ name: 'Wait time', summary: 'Customers waited.', count: 1 }] }, aiAvailable: true, ...over,
+  });
+  const survey = { id: 's1', name: 'After-resolution CSAT', kind: 'csat', channel: 'whatsapp', question: 'How?', sendOnSolve: true, isActive: true };
+  it('shows CSAT bands, the rating distribution, queues, comments and themes', async () => {
+    server.use(noRefresh, http.get('/api/v1/surveys', () => HttpResponse.json({ data: [survey] })), http.get('/api/v1/surveys/s1/results', () => HttpResponse.json({ data: results() })));
+    renderApp(<SurveysPage />, { msgs });
+    expect(await screen.findByText('75%')).toBeTruthy();
+    expect(screen.getByText('18 of 24 rated 4 or 5 · up 6 points')).toBeTruthy();
+    expect(screen.getByText('3.79 / 5')).toBeTruthy();
+    expect(screen.getByText('38% of 63 surveys sent')).toBeTruthy();
+    expect(screen.getByText('Live')).toBeTruthy();
+    expect(screen.getByText('How people rated')).toBeTruthy();
+    expect(screen.getByText('8 resp.')).toBeTruthy();
+    expect(screen.getAllByText('Wait time').length).toBe(2);
+    expect(screen.getByText('Grouped by Kasuwa AI from 3 comments · check before sharing')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Unsatisfied 1' })).toBeTruthy();
+    expect(screen.queryByText(/Detractors|Promoters|Passives/)).toBeNull();
+    await userEvent.click(screen.getByRole('tab', { name: 'Satisfied 1' }));
+    expect(screen.queryByText('Waited too long for a reply.')).toBeNull();
+    expect(screen.getByText('Fast and polite.')).toBeTruthy();
+  });
+  it('says so when no AI provider is set up instead of faking themes', async () => {
+    server.use(noRefresh, http.get('/api/v1/surveys', () => HttpResponse.json({ data: [survey] })), http.get('/api/v1/surveys/s1/results', () => HttpResponse.json({ data: results({ themes: null, aiAvailable: false }) })));
+    renderApp(<SurveysPage />, { msgs });
+    expect(await screen.findByText(/No AI provider is set up, so comments are not grouped/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Group comments with AI/ })).toBeNull();
+  });
+  it('groups comments on request when AI is set up', async () => {
+    const posted: unknown[] = [];
+    server.use(
+      noRefresh, http.get('/api/v1/surveys', () => HttpResponse.json({ data: [survey] })), http.get('/api/v1/surveys/s1/results', () => HttpResponse.json({ data: results({ themes: null }) })),
+      http.post('/api/v1/surveys/s1/themes', async ({ request }) => { posted.push(await request.json()); return HttpResponse.json({ data: { status: 'ok', themes: 2 } }); }),
+    );
+    renderApp(<SurveysPage />, { msgs });
+    await userEvent.click(await screen.findByRole('button', { name: 'Group comments with AI' }));
+    await waitFor(() => expect(posted).toEqual([{ days: 30 }]));
+  });
+  it('keeps NPS wording for NPS surveys', async () => {
+    server.use(
+      noRefresh,
+      http.get('/api/v1/surveys', () => HttpResponse.json({ data: [{ ...survey, kind: 'nps' }] })),
+      http.get('/api/v1/surveys/s1/results', () => HttpResponse.json({ data: results({ summary: { responses: 100, nps: 32, promoters: 50, passives: 32, detractors: 18 }, comments: [{ id: 'r1', score: 10, comment: 'Very good service', ticketId: null, ticketNumber: null, channel: null, person: null, createdAt: new Date().toISOString(), theme: null }], commentCount: 1 }) })),
     );
     renderApp(<SurveysPage />, { msgs });
     expect(await screen.findByText('+32')).toBeTruthy();
     expect(screen.getByText('Very good service')).toBeTruthy();
     expect(screen.getByRole('img', { name: /Detractors 18%/ })).toBeTruthy();
+  });
+  it('bands scores', () => {
+    expect([1, 2, 3, 4, 5].map((n) => bandOf(n, false))).toEqual(['low', 'low', 'mid', 'high', 'high']);
+    expect([0, 6, 7, 8, 9, 10].map((n) => bandOf(n, true))).toEqual(['low', 'low', 'mid', 'mid', 'high', 'high']);
+    expect(queueTone(75)).toBe('bg-jade');
+    expect(queueTone(63)).toBe('bg-champagne');
+    expect(queueTone(40)).toBe('bg-status-critical');
   });
 });

@@ -129,7 +129,7 @@ export function ForecastPage() {
               { key: 'gap', label: t('stat.gap'), value: M(Math.max(0, total.quota - total.commit)), attention: true, sub: t('stat.gapSub', { days: trend.data?.daysLeft ?? 0 }) },
             ]}
           />
-          <ForecastChart title={t('chart.title')} note={t('chart.note', { weeks: trend.data?.weeks ?? 13 })} quotaMinor={total.quota} trend={trend.data} fmtInt={(v) => `${symbol}${Math.round(v / 100 / 1_000_000)}m`} labels={{ plan: t('chart.plan'), closed: t('chart.closed'), today: t('chart.today'), week: (n: number) => t('chart.week', { n }) }} />
+          <ForecastChart title={t('chart.title')} note={t('chart.note', { weeks: trend.data?.weeks ?? 13, symbol })} quotaMinor={total.quota} trend={trend.data} fmtInt={(v) => `${symbol}${Math.round(v / 100 / 1_000_000)}m`} labels={{ plan: t('chart.plan'), closed: t('chart.closed'), today: t('chart.today'), week: (n: number) => t('chart.week', { n }) }} />
           {role.isPending ? <Skeleton className="h-40 w-full" /> : tab === 'role' ? (
             <>
               <Surface>

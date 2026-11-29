@@ -35,6 +35,13 @@ export class AnswerBotService implements AnswerBotPort {
   constructor(private readonly db: DbService, private readonly kb: KnowledgeService, private readonly gateway: AiGateway) {}
 
   async answerFor(ctx: RequestContext, question: string, opts: { locale?: string; includeInternal?: boolean; programmeId?: string | null } = {}): Promise<AnswerResult> {
+    const result = await this.compose(ctx, question, opts);
+    // Customer-facing questions only: an agent asking in the workspace is not a conversation answered before it became a ticket.
+    if (!opts.includeInternal) await this.db.withTenantTx(ctx, (tx) => this.kb.logSearch(tx, ctx.tenantId, question, 'bot', result.citations.length, !result.handoff)).catch(() => undefined);
+    return result;
+  }
+
+  private async compose(ctx: RequestContext, question: string, opts: { locale?: string; includeInternal?: boolean; programmeId?: string | null }): Promise<AnswerResult> {
     const q = question.trim().slice(0, 1000);
     if (!q) return { answer: '', citations: [], confidence: 'none', handoff: true };
     const { hits, bodies } = await this.db.withTenantTx(ctx, async (tx) => {

@@ -53,7 +53,7 @@ export class PortalService implements ServicePortalPort {
   }
 
   searchKnowledge(tenantId: string, query: string, opts: { locale?: string; limit?: number } = {}): Promise<KbSearchHit[]> {
-    return this.kb.searchFor(systemContext(tenantId), query, { scope: 'public', locale: opts.locale, limit: opts.limit });
+    return this.kb.searchFor(systemContext(tenantId), query, { scope: 'public', locale: opts.locale, limit: opts.limit, log: 'portal' });
   }
 
   getArticle(tenantId: string, idOrSlug: string, locale?: string): Promise<KbArticlePublic | null> {

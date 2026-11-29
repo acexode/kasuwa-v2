@@ -14,7 +14,7 @@
     "sms": "SMS"
   },
   "nps": "NPS",
-  "csat": "Satisfaits",
+  "csat": "CSAT",
   "responses": "Réponses",
   "responseRate": "Taux de réponse",
   "average": "Note moyenne",
@@ -61,6 +61,59 @@
     "all": "Toutes",
     "detractors": "Détracteurs",
     "passives": "Passifs",
-    "promoters": "Promoteurs"
-  }
+    "promoters": "Promoteurs",
+    "unsatisfied": "Insatisfaits",
+    "neutral": "Neutres",
+    "satisfied": "Satisfaits"
+  },
+  "live": "Actif",
+  "paused": "En pause",
+  "editSurvey": "Modifier l’enquête",
+  "save": "Enregistrer",
+  "cancel": "Annuler",
+  "question": "Question",
+  "sendOnSolve": "Envoyer quand un ticket est résolu",
+  "newSubtitle": "Une courte enquête envoyée après la résolution d’un ticket.",
+  "range": "Période",
+  "days7": "7 jours",
+  "days30": "30 jours",
+  "quarter": "Trimestre",
+  "sentOnSolve": "Envoyée par {channel} à la résolution d’un ticket",
+  "sentManually": "Envoyée par {channel} par un agent depuis un ticket",
+  "scaleCsat": "échelle de 5 points",
+  "scaleNps": "échelle de 0 à 10",
+  "withComment": "Avec un commentaire",
+  "ratedFourFive": "{satisfied} sur {total} ont noté 4 ou 5",
+  "up": "en hausse de {points, plural, one {# point} other {# points}}",
+  "down": "en baisse de {points, plural, one {# point} other {# points}}",
+  "noResponses": "Aucune réponse",
+  "median": "Médiane {value}",
+  "ofSent": "{pct} % de {count} enquêtes envoyées",
+  "noneSent": "Aucune enquête envoyée",
+  "ofResponses": "{pct} % des réponses",
+  "rated": {
+    "title": "Comment les clients ont noté",
+    "note": "Satisfait : 4–5, neutre : 3, insatisfait : 1–2."
+  },
+  "byQueue": {
+    "title": "Par file",
+    "resp": "{count} rép.",
+    "empty": "Aucun ticket noté dans une file."
+  },
+  "comments": "Commentaires",
+  "showMore": "Afficher {count} de plus",
+  "yesterday": "hier",
+  "themes": {
+    "title": "Sujets des commentaires",
+    "comments": "{count, plural, one {# commentaire} other {# commentaires}}",
+    "grouped": "Regroupés par l’IA Kasuwa à partir de {count} commentaires · à vérifier avant de partager",
+    "none": "Aucun commentaire à regrouper sur cette période.",
+    "notYet": "Les commentaires n’ont pas encore été regroupés.",
+    "notConfigured": "Aucun fournisseur d’IA n’est configuré : les commentaires ne sont pas regroupés. Connectez-en un dans Paramètres, IA.",
+    "failed": "Les commentaires n’ont pas pu être regroupés. Réessayez.",
+    "group": "Regrouper les commentaires avec l’IA",
+    "regroup": "Nouveaux commentaires : regrouper à nouveau"
+  },
+  "empty": "Aucune enquête.",
+  "averageShort": "Moyenne"
 }

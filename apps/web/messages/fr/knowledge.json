@@ -36,9 +36,12 @@
   "tabs": {
     "articles": "Articles",
     "drafts": "Brouillons",
-    "inReview": "En relecture"
+    "inReview": "En relecture",
+    "all": "Tous",
+    "published": "Publiés",
+    "archived": "Archivés"
   },
-  "search": "Rechercher par titre ou texte",
+  "search": "Rechercher dans les titres et les textes",
   "sort": "Trier",
   "mostViewed": "Plus consultés",
   "updated": "Mis à jour {date}",
@@ -54,8 +57,61 @@
   "clearFilter": "Retirer le filtre",
   "portal": "Portail",
   "aud": {
-    "any": "tous",
+    "any": "Tout le monde",
     "public": "Portail",
     "internal": "Interne"
-  }
+  },
+  "preview": "Aperçu du centre d’aide",
+  "collections": "Collections",
+  "allArticles": "Tous les articles",
+  "newCollection": "Nouvelle collection",
+  "collectionName": "Nom de la collection",
+  "add": "Ajouter",
+  "counts": {
+    "published": "{count} publiés",
+    "drafts": "{count, plural, one {# brouillon} other {# brouillons}}",
+    "inReview": "{count} en relecture",
+    "answered": "{count} conversations résolues avant de devenir des tickets ce mois-ci"
+  },
+  "gaps": {
+    "title": "Recherches sans bonne réponse",
+    "window": "30 derniers jours",
+    "searches": "{count} recherches",
+    "write": "Rédiger un article",
+    "empty": "Aucune recherche sans réponse ces 30 derniers jours."
+  },
+  "reused": {
+    "title": "Suggestions issues des tickets",
+    "window": "Cette semaine",
+    "tickets": "{count} tickets résolus avec la même réponse",
+    "draftAi": "Rédiger avec l’IA",
+    "draft": "Brouillon depuis la réponse",
+    "empty": "Aucune réponse n’a servi sur trois tickets résolus ou plus cette semaine."
+  },
+  "drafted": "Brouillon rédigé à partir de la réponse. Relisez-le avant de le soumettre.",
+  "draftedPlain": "Brouillon créé depuis le texte de la réponse (aucun fournisseur d’IA configuré). Modifiez-le avant de le soumettre.",
+  "audienceIdle": "Public : tout le monde",
+  "languageIdle": "Langue : toutes",
+  "sortChip": "Tri : {by}",
+  "sortBy": {
+    "views": "plus consultés",
+    "updated": "mis à jour récemment",
+    "helpful": "moins utiles",
+    "tickets": "plus de tickets"
+  },
+  "col": {
+    "article": "Article",
+    "status": "Statut",
+    "languages": "Langues",
+    "views": "Vues 30 j",
+    "helpful": "Utile",
+    "tickets": "Tickets",
+    "owner": "Responsable"
+  },
+  "updatedOn": "mis à jour {date}",
+  "when": {
+    "today": "aujourd’hui",
+    "yesterday": "hier"
+  },
+  "noMatch": "Aucun article ne correspond à ces filtres."
 }

@@ -47,7 +47,7 @@ export function ForecastChart({ title, note, quotaMinor, trend, fmtInt, labels }
         <span className="text-lg font-semibold">{title}</span>
         <span className="text-[13px] text-slate">{note}</span>
       </div>
-      <svg className="block" width="100%" height="220" viewBox="0 0 900 220" preserveAspectRatio="xMinYMin meet" role="img" aria-label={title}>
+      <svg className="block" width="100%" height="220" viewBox="0 0 900 220" role="img" aria-label={title}>
         {ticks.map((v) => (
           <g key={v}>
             <line x1={X0} x2={X1} y1={y(v)} y2={y(v)} stroke="var(--k-chart-grid)" strokeWidth="1" />

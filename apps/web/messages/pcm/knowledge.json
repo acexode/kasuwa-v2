@@ -36,9 +36,12 @@
   "tabs": {
     "articles": "Articles",
     "drafts": "Drafts",
-    "inReview": "Dem dey review"
+    "inReview": "Dey review",
+    "all": "All",
+    "published": "Published",
+    "archived": "Archived"
   },
-  "search": "Search articles by title or text",
+  "search": "Search titles and text",
   "sort": "Sort",
   "mostViewed": "Wey pass see",
   "updated": "Updated {date}",
@@ -54,8 +57,61 @@
   "clearFilter": "Remove filter",
   "portal": "Portal",
   "aud": {
-    "any": "any",
+    "any": "Everybody",
     "public": "Portal",
     "internal": "Internal"
-  }
+  },
+  "preview": "Preview of help centre",
+  "collections": "Collections",
+  "allArticles": "All articles",
+  "newCollection": "New collection",
+  "collectionName": "Collection name",
+  "add": "Add",
+  "counts": {
+    "published": "{count} don publish",
+    "drafts": "{count, plural, one {# draft} other {# drafts}}",
+    "inReview": "{count} dey review",
+    "answered": "answer {count} conversations before dem turn ticket this month"
+  },
+  "gaps": {
+    "title": "Searches wey no get good answer",
+    "window": "Last 30 days",
+    "searches": "{count} searches",
+    "write": "Write article",
+    "empty": "No search dey without answer for last 30 days."
+  },
+  "reused": {
+    "title": "Wetin ticket dey suggest",
+    "window": "This week",
+    "tickets": "{count} tickets solve with the same reply",
+    "draftAi": "Draft with AI",
+    "draft": "Draft from reply",
+    "empty": "No reply dey used for three or more solved tickets this week."
+  },
+  "drafted": "Draft don dey. Check am before you submit.",
+  "draftedPlain": "Draft don dey from the reply text (no AI provider set up). Edit am before you submit.",
+  "audienceIdle": "Audience: everybody",
+  "languageIdle": "Language: any",
+  "sortChip": "Sort: {by}",
+  "sortBy": {
+    "views": "most viewed",
+    "updated": "recently updated",
+    "helpful": "least helpful",
+    "tickets": "most tickets"
+  },
+  "col": {
+    "article": "Article",
+    "status": "Status",
+    "languages": "Languages",
+    "views": "Views 30d",
+    "helpful": "Helpful",
+    "tickets": "Tickets",
+    "owner": "Owner"
+  },
+  "updatedOn": "updated {date}",
+  "when": {
+    "today": "today",
+    "yesterday": "yesterday"
+  },
+  "noMatch": "No article match these filters."
 }

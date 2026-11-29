@@ -19,6 +19,8 @@ export type SearchOptions = {
   limit?: number;
   categoryId?: string;
   programmeId?: string | null;
+  /** Record this as a user search (agent search box, portal search) so empty results show up as knowledge gaps. */
+  log?: 'agent' | 'portal';
 };
 
 type CatRow = { id: string; parent_id: string | null; name: string; slug: string; position: number };
@@ -255,7 +257,25 @@ export class KnowledgeService implements OnModuleInit {
   }
 
   async searchFor(ctx: RequestContext, query: string, o: SearchOptions) {
-    return this.db.withTenantTx(ctx, (tx) => this.search(tx, query, o));
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const hits = await this.search(tx, query, o);
+      if (o.log) await this.logSearch(tx, ctx.tenantId, query, o.log, hits.length);
+      return hits;
+    });
+  }
+
+  /** Never lets a logging failure break a search. */
+  async logSearch(tx: Tx, tenantId: string, query: string, source: 'agent' | 'portal' | 'bot', resultCount: number, answered: boolean | null = null): Promise<void> {
+    const q = query.trim().slice(0, 300);
+    const key = q.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+    if (key.length < 3) return;
+    try {
+      await tx.execute(sql`savepoint kb_search_log`);
+      await tx.execute(sql`insert into kb_search_log (tenant_id, query, query_key, source, result_count, answered) values (${tenantId}, ${q}, ${key}, ${source}, ${resultCount}, ${answered})`);
+      await tx.execute(sql`release savepoint kb_search_log`);
+    } catch {
+      await tx.execute(sql`rollback to savepoint kb_search_log`).catch(() => undefined);
+    }
   }
 
   /** Published articles related to a ticket, for the agent sidebar. */
@@ -273,6 +293,7 @@ export class KnowledgeService implements OnModuleInit {
           : sql`select * from knowledge_article where slug = ${idOrSlug} and status = 'published' and visibility = 'public' and deleted_at is null ${locale ? sql`and locale = ${locale}` : sql``} order by (locale = ${locale ?? 'en'}) desc limit 1`);
       if (!a) return null;
       await tx.execute(sql`update knowledge_article set view_count = view_count + 1 where id = ${a.id}`);
+      await tx.execute(sql`insert into kb_article_view_day (tenant_id, article_id, day, views) values (${tenantId}, ${a.id}, current_date, 1) on conflict (article_id, day) do update set views = kb_article_view_day.views + 1`);
       const group = a.translation_group_id ?? a.id;
       const tr = await rows<{ id: string; locale: string; slug: string | null }>(tx, sql`select id, locale, slug from knowledge_article where deleted_at is null and status = 'published' and visibility = 'public'
         and (id = ${group} or translation_group_id = ${group}) and id <> ${a.id}`);

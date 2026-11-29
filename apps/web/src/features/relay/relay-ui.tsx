@@ -1,7 +1,7 @@
 'use client';
 
 import type { CSSProperties, ReactNode } from 'react';
-import { ChevronRightIcon, cn } from '@kasuwa/ui';
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, DropdownMenu, SearchIcon, cn } from '@kasuwa/ui';
 
 /**
  * Shared pieces of the redesigned working screens (payments, catalogue, forecast; the Relay "six screens" designs).
@@ -37,7 +37,7 @@ export function Crumbs({ items }: { items: string[] }) {
   );
 }
 
-export function RelayHeader({ title, count, subtitle, actions }: { title: string; count?: number | string; subtitle?: ReactNode; actions?: ReactNode }) {
+export function RelayHeader({ title, count, subtitle, actions }: { title: string; count?: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
     <header className="flex flex-wrap items-end gap-4">
       <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-1">
@@ -180,3 +180,63 @@ export function Seg<V extends string>({ options, value, onChange, label, size = 
 
 /** Mono token text such as SKUs and references. */
 export const monoCls = 'font-mono text-[13px]';
+
+export type ChipOption = { value: string; label: string };
+
+/** One filter chip: a closed list of choices; the "any" row clears it. A chosen chip takes the jade look and shows the choice. */
+export function FilterChip({ label, value, options, onChange, anyLabel, prefix, idle, icon }: { label: string; value: string; options: ChipOption[]; onChange: (v: string) => void; anyLabel?: string; prefix?: boolean; idle?: string; icon?: ReactNode }) {
+  const chosen = options.find((o) => o.value === value);
+  const mark = (on: boolean) => (on ? <CheckIcon size={14} /> : <span className="size-3.5" />);
+  return (
+    <DropdownMenu
+      trigger={
+        <button type="button" className={cn(relChip, chosen && relChipOn)}>
+          {icon}{chosen ? (prefix === false ? chosen.label : `${label}: ${chosen.label}`) : (idle ?? label)}
+          <ChevronDownIcon size={12} aria-hidden />
+        </button>
+      }
+      items={[...(anyLabel ? [{ label: anyLabel, icon: mark(value === ''), onSelect: () => onChange('') }] : []), ...options.map((o) => ({ label: o.label, icon: mark(o.value === value), onSelect: () => onChange(o.value) }))]}
+    />
+  );
+}
+
+/** 32px search field with the hint key on the right (the designs show "/"). */
+export function SearchBox({ value, onChange, placeholder, hint, className }: { value: string; onChange: (v: string) => void; placeholder: string; hint?: string; className?: string }) {
+  return (
+    <label className={cn('flex h-8 w-[280px] items-center gap-2 rounded-[8px] bg-surface px-3 text-[13px] text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)] focus-within:shadow-[inset_0_0_0_2px_var(--k-focus)] max-sm:w-full', className)}>
+      <SearchIcon size={14} aria-hidden />
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-slate" />
+      {hint && <span className={monoHint}>{hint}</span>}
+    </label>
+  );
+}
+const monoHint = 'font-mono text-[12px] text-slate';
+
+/** Card with an icon, a 16px title and a quiet note on the right; rows inside are divided by hairlines (the knowledge and survey designs). */
+export function InsightCard({ icon, title, aside, children, className }: { icon?: ReactNode; title: string; aside?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={cn('flex min-w-0 flex-col gap-2 rounded-card bg-surface p-5 shadow-[0_0_0_1px_var(--k-ring)]', className)}>
+      <div className="flex items-center gap-2">
+        {icon && <span className="text-slate-strong">{icon}</span>}
+        <h2 className="m-0 flex-1 text-lg font-semibold">{title}</h2>
+        {aside && <span className="text-[13px] text-slate">{aside}</span>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** 24px initials disc used for people in tables. */
+export function Initials({ name }: { name: string }) {
+  const letters = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => Array.from(w)[0]!.toUpperCase()).join('');
+  return <span aria-hidden title={name} className="inline-flex size-6 flex-none items-center justify-center rounded-full bg-divider text-[12px] font-semibold text-slate-strong">{letters}</span>;
+}
+
+/** Rounded track with a coloured fill; `pct` 0-100. */
+export function Meter({ pct, tone, height = 6, className }: { pct: number; tone: string; height?: 6 | 12; className?: string }) {
+  return (
+    <span className={cn('block flex-1 overflow-hidden rounded-[3px] bg-divider', className)} style={{ height }}>
+      <span className={cn('block h-full rounded-[3px]', tone)} style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} />
+    </span>
+  );
+}

@@ -36,9 +36,12 @@
   "tabs": {
     "articles": "Articles",
     "drafts": "Drafts",
-    "inReview": "In review"
+    "inReview": "In review",
+    "all": "All",
+    "published": "Published",
+    "archived": "Archived"
   },
-  "search": "Search articles by title or text",
+  "search": "Search titles and text",
   "sort": "Sort",
   "mostViewed": "Most viewed",
   "updated": "Updated {date}",
@@ -54,8 +57,61 @@
   "clearFilter": "Remove filter",
   "portal": "Portal",
   "aud": {
-    "any": "any",
+    "any": "Everyone",
     "public": "Portal",
     "internal": "Internal"
-  }
+  },
+  "preview": "Help centre preview",
+  "collections": "Collections",
+  "allArticles": "All articles",
+  "newCollection": "New collection",
+  "collectionName": "Collection name",
+  "add": "Add",
+  "counts": {
+    "published": "{count} published",
+    "drafts": "{count, plural, one {# draft} other {# drafts}}",
+    "inReview": "{count} in review",
+    "answered": "answered {count} conversations before they became tickets this month"
+  },
+  "gaps": {
+    "title": "Searches with no good answer",
+    "window": "Last 30 days",
+    "searches": "{count} searches",
+    "write": "Write article",
+    "empty": "No unanswered searches in the last 30 days."
+  },
+  "reused": {
+    "title": "Suggested from tickets",
+    "window": "This week",
+    "tickets": "{count} tickets solved with the same reply",
+    "draftAi": "Draft with AI",
+    "draft": "Draft from reply",
+    "empty": "No reply has been reused on three or more solved tickets this week."
+  },
+  "drafted": "Draft written from the reply. Check it before submitting.",
+  "draftedPlain": "Draft created from the reply text (no AI provider is set up). Edit it before submitting.",
+  "audienceIdle": "Audience: everyone",
+  "languageIdle": "Language: any",
+  "sortChip": "Sort: {by}",
+  "sortBy": {
+    "views": "most viewed",
+    "updated": "recently updated",
+    "helpful": "least helpful",
+    "tickets": "most tickets"
+  },
+  "col": {
+    "article": "Article",
+    "status": "Status",
+    "languages": "Languages",
+    "views": "Views 30d",
+    "helpful": "Helpful",
+    "tickets": "Tickets",
+    "owner": "Owner"
+  },
+  "updatedOn": "updated {date}",
+  "when": {
+    "today": "today",
+    "yesterday": "yesterday"
+  },
+  "noMatch": "No articles match these filters."
 }
