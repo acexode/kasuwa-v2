@@ -20,6 +20,7 @@ RAW = {
     "rail-active-ring": ("#222B3A", "#222B3A"),
     "rail-card": ("#121823", "#121823"),
     "rail-card-ring": ("#1E2633", "#1E2633"),
+    "rail-disc": ("#1F2937", "#1F2937"),  # initials disc on the obsidian podium card (call centre leaderboard)
     # undo/confirmation toast: obsidian bar, pale text, jade action link (patterns 05, same in both themes)
     "toast-bg": ("#0B0F17", "#0B0F17"),
     "toast-fg": ("#E8EBF0", "#E8EBF0"),
