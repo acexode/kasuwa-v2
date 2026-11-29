@@ -161,9 +161,6 @@
     "updatedOn": "updated {date}",
     "noRatings": "No ratings yet",
     "articleCard": "Article",
-    "mode": "Editor mode",
-    "write": "Write",
-    "previewTab": "Preview",
     "summaryHint": "One line that says what the article answers",
     "toolbar": "Formatting",
     "tool": {
@@ -177,9 +174,10 @@
       "code": "Code",
       "link": "Link"
     },
-    "bodyHint": "Write the article here. Use the toolbar to add headings, lists and links.",
-    "previewEmpty": "Nothing to preview yet.",
-    "formatHint": "Formatting is saved as plain text: **bold**, *italic*, ## heading, - list, [text](address).",
+    "bodyHint": "Start writing the article. Use the toolbar to add headings, lists and links.",
+    "linkAddress": "Link address",
+    "linkApply": "Apply",
+    "linkRemove": "Remove link",
     "reviewTitle": "Review",
     "reviewHint": "This article is waiting for a reviewer. Add a note if you send it back.",
     "performance": "Performance",

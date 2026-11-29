@@ -3,14 +3,14 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
-import { CheckIcon, ClockIcon, DropdownMenu, KbdChip, LinkIcon, PlusIcon, Select, SmsIcon, cn } from '@kasuwa/ui';
+import { useState } from 'react';
+import { CheckIcon, ClockIcon, DropdownMenu, KbdChip, PlusIcon, Select, SmsIcon, cn } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { useServiceAction, useServiceQuery } from '@/features/service/hooks';
-import { Crumbs, RelayPage, Seg, relBtn, relPrimary, type PillTone } from '@/features/relay/relay-ui';
+import { Crumbs, RelayPage, relBtn, relPrimary, type PillTone } from '@/features/relay/relay-ui';
 import { DCard, DetailGrid, Fact, FactGroup, FactsCard, FeedItem, HeadCard, linkBtn, StageStrip, type Stage } from '@/features/relay/detail-ui';
-import { applyFormat, MarkdownView, type Format } from './markdown';
+import { BodyEditor } from './body-editor';
 
 export type Article = {
   id: string; title: string; summary: string | null; body: string; status: string; visibility: string; locale: string; version: number; reviewNote: string | null; viewCount: number; helpfulYes: number; helpfulNo: number;
@@ -34,7 +34,6 @@ export function actionsFor(status: string): ('submit' | 'approve' | 'reject' | '
 
 const STATUS_PILL: Record<string, PillTone> = { draft: 'neutral', in_review: 'champagne', published: 'jade', archived: 'neutral' };
 const LOCALES = ['en', 'fr', 'pcm'] as const;
-const tool = 'inline-flex h-8 min-w-8 items-center justify-center rounded-[8px] px-2 text-[13px] font-semibold text-slate-strong outline-none hover:bg-surface-sunken focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-40';
 const field = 'flex min-h-9 items-center rounded-[8px] bg-surface px-2.5 text-md shadow-[inset_0_0_0_1px_var(--k-ring-control)] focus-within:shadow-[inset_0_0_0_2px_var(--k-focus)]';
 
 export function ArticleEditor({ article, initialTitle, onClose }: { article: Article | null; initialTitle?: string; onClose: () => void }) {
@@ -47,9 +46,7 @@ export function ArticleEditor({ article, initialTitle, onClose }: { article: Art
   const [body, setBody] = useState(article?.body ?? '');
   const [visibility, setVisibility] = useState(article?.visibility ?? 'internal');
   const [categoryId, setCategoryId] = useState(article?.categoryId ?? '');
-  const [mode, setMode] = useState<'write' | 'preview'>('write');
   const [note, setNote] = useState('');
-  const area = useRef<HTMLTextAreaElement>(null);
   const versions = useServiceQuery<Version[]>(article ? `/knowledge/articles/${article.id}/versions` : null);
   const categories = useServiceQuery<Category[]>('/knowledge/categories');
   const translations = useServiceQuery<Translation[]>(article ? `/knowledge/articles/${article.id}/translations` : null);
@@ -75,27 +72,12 @@ export function ArticleEditor({ article, initialTitle, onClose }: { article: Art
   const have = new Set((translations.data ?? []).map((x) => x.locale));
   const missing = LOCALES.filter((l) => !have.has(l) && l !== (article?.locale ?? 'en'));
 
-  const format = (fmt: Format) => {
-    const el = area.current;
-    if (!el || locked) return;
-    const r = applyFormat(body, el.selectionStart, el.selectionEnd, fmt);
-    setBody(r.text);
-    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(r.start, r.end); });
-  };
-  const onKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (!(e.metaKey || e.ctrlKey)) return;
-    const k = e.key.toLowerCase();
-    if (k === 'b') { e.preventDefault(); format('bold'); } else if (k === 'i') { e.preventDefault(); format('italic'); } else if (k === 'k') { e.preventDefault(); format('link'); }
-  };
-
   const stages: Stage[] = [
     { key: 'draft', label: te('stage.draft'), state: status === 'draft' ? 'current' : 'done', sub: article ? te('stage.version', { version: article.version }) : te('stage.unsaved') },
     { key: 'review', label: te('stage.review'), state: status === 'in_review' ? 'current' : status === 'published' || status === 'archived' ? 'done' : 'todo', sub: status === 'in_review' ? te('stage.waiting') : status === 'draft' ? te('stage.notSubmitted') : te('stage.approved') },
     { key: 'published', label: te('stage.published'), state: status === 'published' ? 'current' : status === 'archived' ? 'done' : 'todo', sub: status === 'published' ? (visibility === 'public' ? te('stage.livePortal') : te('stage.liveInternal')) : te('stage.notLive') },
     { key: 'archived', label: te('stage.archived'), state: status === 'archived' ? 'current' : 'todo', sub: status === 'archived' ? te('stage.retired') : ' ' },
   ];
-
-  const toolbar: [Format, string, string][] = [['h2', 'H2', te('tool.h2')], ['h3', 'H3', te('tool.h3')], ['bold', 'B', te('tool.bold')], ['italic', 'I', te('tool.italic')], ['ul', '•', te('tool.ul')], ['ol', '1.', te('tool.ol')], ['quote', '❝', te('tool.quote')], ['code', '</>', te('tool.code')]];
 
   return (
     <RelayPage>
@@ -109,7 +91,7 @@ export function ArticleEditor({ article, initialTitle, onClose }: { article: Art
         pill={{ tone: STATUS_PILL[status] ?? 'neutral', text: t(`status.${status}`) }}
         context={[collection, t(visibility === 'public' ? 'public' : 'internal'), article ? te('stage.version', { version: article.version }) : null, updated ? te('updatedOn', { date: updated }) : null].filter(Boolean).join(' · ')}
         figureLabel={te('helpfulLabel')}
-        figure={helpfulPct === null ? '—' : `${helpfulPct}%`}
+        figure={helpfulPct === null ? <span className="text-[13px] font-normal text-slate">{te('noRatings')}</span> : `${helpfulPct}%`}
         actions={
           <>
             {!locked && <button type="button" disabled={!title.trim() || save.isPending} onClick={() => save.mutate(undefined)} className={relBtn}>{t('save')}</button>}
@@ -164,28 +146,12 @@ export function ArticleEditor({ article, initialTitle, onClose }: { article: Art
                 {article.status === 'published' ? t('editPublishedWarning') : t('reviewNote', { note: article.reviewNote ?? '' })}
               </div>
             )}
-            <DCard
-              title={te('articleCard')}
-              action={<Seg size={28} label={te('mode')} value={mode} onChange={setMode} options={[{ value: 'write', label: te('write') }, { value: 'preview', label: te('previewTab') }]} />}
-            >
+            <DCard title={te('articleCard')}>
               <label className="flex flex-col gap-1">
                 <span className="text-[12px] font-medium text-slate">{t('summary')}</span>
                 <span className={field}><input aria-label={t('summary')} placeholder={te('summaryHint')} value={summary} disabled={locked} onChange={(e) => setSummary(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-text-disabled" /></span>
               </label>
-              {mode === 'write' ? (
-                <div className="flex flex-col overflow-hidden rounded-[10px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] focus-within:shadow-[inset_0_0_0_2px_var(--k-focus)]">
-                  <div role="toolbar" aria-label={te('toolbar')} className="flex flex-wrap items-center gap-0.5 border-b border-divider bg-surface-sunken px-1.5 py-1">
-                    {toolbar.map(([fmt, glyph, label]) => <button key={fmt} type="button" aria-label={label} title={label} disabled={locked} onClick={() => format(fmt)} className={cn(tool, fmt === 'italic' && 'italic', fmt === 'code' && 'font-mono text-[12px]')}>{glyph}</button>)}
-                    <button type="button" aria-label={te('tool.link')} title={`${te('tool.link')} · ⌘K`} disabled={locked} onClick={() => format('link')} className={tool}><LinkIcon size={14} strokeWidth={2} aria-hidden /></button>
-                  </div>
-                  <textarea ref={area} aria-label={t('body')} placeholder={te('bodyHint')} rows={18} value={body} disabled={locked} onChange={(e) => setBody(e.target.value)} onKeyDown={onKey} className="resize-y border-0 bg-transparent px-4 py-3 text-[15px] leading-[1.65] outline-none placeholder:text-text-disabled" />
-                </div>
-              ) : (
-                <div className="min-h-[200px] rounded-[10px] px-4 py-3 shadow-[inset_0_0_0_1px_var(--k-divider)]">
-                  {body.trim() ? <MarkdownView source={body} /> : <p className="m-0 text-md text-slate">{te('previewEmpty')}</p>}
-                </div>
-              )}
-              <span className="text-[12px] text-slate">{te('formatHint')}</span>
+              <BodyEditor value={article?.body ?? ''} onChange={setBody} disabled={locked} ariaLabel={t('body')} placeholder={te('bodyHint')} />
             </DCard>
             {locked && (
               <DCard title={te('reviewTitle')} gap={2}>
