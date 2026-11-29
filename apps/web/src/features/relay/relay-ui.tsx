@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, DropdownMenu, SearchIcon, cn } from '@kasuwa/ui';
 
@@ -24,15 +25,21 @@ export function RelayPage({ children }: { children: ReactNode }) {
   return <div className="flex min-h-full flex-col gap-5 px-8 pt-6 pb-8 leading-[normal] max-sm:gap-4 max-sm:px-4 max-sm:pt-4 max-sm:pb-6">{children}</div>;
 }
 
-export function Crumbs({ items }: { items: string[] }) {
+export type Crumb = string | { label: string; href: string };
+
+export function Crumbs({ items }: { items: Crumb[] }) {
   return (
     <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] text-slate">
-      {items.map((label, i) => (
-        <span key={label} className="flex items-center gap-2">
-          {i > 0 && <ChevronRightIcon size={12} aria-hidden />}
-          <span className={i === items.length - 1 ? 'font-medium text-ink' : ''}>{label}</span>
-        </span>
-      ))}
+      {items.map((item, i) => {
+        const label = typeof item === 'string' ? item : item.label;
+        const last = i === items.length - 1;
+        return (
+          <span key={label} className="flex items-center gap-2">
+            {i > 0 && <ChevronRightIcon size={12} aria-hidden />}
+            {typeof item !== 'string' && !last ? <Link href={item.href} className="text-slate no-underline hover:text-ink">{label}</Link> : <span aria-current={last ? 'page' : undefined} className={last ? 'font-medium text-ink' : ''}>{label}</span>}
+          </span>
+        );
+      })}
     </nav>
   );
 }

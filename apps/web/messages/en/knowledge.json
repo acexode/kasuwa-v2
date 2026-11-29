@@ -71,7 +71,8 @@
     "published": "{count} published",
     "drafts": "{count, plural, one {# draft} other {# drafts}}",
     "inReview": "{count} in review",
-    "answered": "answered {count} conversations before they became tickets this month"
+    "answered": "answered {count} conversations before they became tickets this month",
+    "answeredHint": "Counts only answers the answer bot gave to customers in the portal and chat. Suggestions to agents are not counted."
   },
   "gaps": {
     "title": "Searches with no good answer",
@@ -113,5 +114,82 @@
     "today": "today",
     "yesterday": "yesterday"
   },
-  "noMatch": "No articles match these filters."
+  "noMatch": "No articles match these filters.",
+  "editor": {
+    "newTitle": "New article",
+    "eyebrow": "KNOWLEDGE ARTICLE · {locale}",
+    "helpfulLabel": "Found helpful",
+    "back": "Back to articles",
+    "stages": "Article stages",
+    "details": "Details",
+    "stage": {
+      "draft": "Draft",
+      "review": "In review",
+      "published": "Published",
+      "archived": "Archived",
+      "version": "v{version}",
+      "unsaved": "Not saved yet",
+      "waiting": "Waiting for a reviewer",
+      "notSubmitted": "Not submitted",
+      "approved": "Approved",
+      "livePortal": "Live on the portal",
+      "liveInternal": "Live for agents",
+      "notLive": "Not live",
+      "retired": "Taken out of use"
+    },
+    "group": {
+      "article": "Article",
+      "languages": "Languages",
+      "record": "Record"
+    },
+    "fact": {
+      "status": "Status",
+      "collection": "Collection",
+      "language": "Language",
+      "translations": "Translations",
+      "author": "Author",
+      "updated": "Last updated",
+      "views": "Views",
+      "helpful": "Helpful",
+      "tickets": "Linked tickets"
+    },
+    "noCollection": "No collection",
+    "noTranslations": "No translations yet",
+    "addTranslation": "Add translation",
+    "translationAdded": "Translation draft created",
+    "restored": "Version restored",
+    "updatedOn": "updated {date}",
+    "noRatings": "No ratings yet",
+    "articleCard": "Article",
+    "mode": "Editor mode",
+    "write": "Write",
+    "previewTab": "Preview",
+    "summaryHint": "One line that says what the article answers",
+    "toolbar": "Formatting",
+    "tool": {
+      "h2": "Heading",
+      "h3": "Subheading",
+      "bold": "Bold · ⌘B",
+      "italic": "Italic · ⌘I",
+      "ul": "Bulleted list",
+      "ol": "Numbered list",
+      "quote": "Quote",
+      "code": "Code",
+      "link": "Link"
+    },
+    "bodyHint": "Write the article here. Use the toolbar to add headings, lists and links.",
+    "previewEmpty": "Nothing to preview yet.",
+    "formatHint": "Formatting is saved as plain text: **bold**, *italic*, ## heading, - list, [text](address).",
+    "reviewTitle": "Review",
+    "reviewHint": "This article is waiting for a reviewer. Add a note if you send it back.",
+    "performance": "Performance",
+    "performanceNew": "Views and ratings appear once the article is published.",
+    "helpfulYes": "Found helpful",
+    "helpfulNo": "Not helpful",
+    "ticketsTitle": "Tickets answered with this article",
+    "noTickets": "No tickets yet. A ticket is linked when an agent links the article or pastes its address in a reply.",
+    "historyTitle": "Version history",
+    "restore": "Restore",
+    "noHistory": "No versions yet."
+  }
 }

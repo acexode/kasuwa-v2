@@ -240,7 +240,7 @@ export class QuotesService {
   async revise(ctx: RequestContext, id: string) {
     return this.t(ctx, async (tx) => {
       const q = await this.quote(tx, id, true);
-      if (q.status === 'ACCEPTED') throw conflict('An accepted quote cannot be revised');
+      // An accepted quote stays as signed; duplicating it starts a v2 draft without touching the accepted record.
       const next = await this.records.create(tx, ctx, 'quote', {
         name: q.name, opportunityId: q.opportunity_id, companyId: q.company_id, contactId: q.contact_id, currency: q.currency, priceBookId: q.price_book_id,
         taxInclusive: q.tax_inclusive, applyWht: q.apply_wht, terms: q.terms,
@@ -315,6 +315,9 @@ export class QuotesService {
     return this.t(ctx, async (tx) => {
       const q = await this.byToken(tx, token);
       const expired = q.status === 'SENT' && isExpired(q.expiry_date, today());
+      // A view is logged at most every five minutes, so refreshes do not inflate the count.
+      const recent = await row<{ n: string }>(tx, sql`select count(*)::text as n from timeline_activity where target_object = 'quote' and target_id = ${q.id} and name = 'quote.viewed' and happened_at > now() - interval '5 minutes'`);
+      if (!Number(recent?.n ?? 0)) await writeTimeline(tx, { ...ctx, userName: 'Customer (public link)' }, { name: 'quote.viewed', targetObject: 'quote', targetId: q.id, properties: { number: q.quote_number } });
       const lines = await rows<Record<string, unknown>>(tx, sql`select description, quantity::text as quantity, unit_price as "unitPrice", discount_pct::text as "discountPct", line_total as "lineTotal", parent_line_id as "parentLineId" from quote_line where quote_id = ${q.id} and deleted_at is null order by position, created_at`);
       return {
         number: q.quote_number, name: q.name, status: expired ? 'EXPIRED' : q.status, version: q.version, currency: q.currency, expiryDate: q.expiry_date, terms: q.terms,

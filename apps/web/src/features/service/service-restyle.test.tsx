@@ -127,7 +127,8 @@ describe('knowledge base', () => {
     expect(await screen.findByText('Check your data balance')).toBeTruthy();
     expect(screen.getByText('Porting your number in')).toBeTruthy();
     expect(screen.getByRole('tab', { name: /^All/ })).toBeTruthy();
-    expect(screen.getByText(/1 published · 1 draft · 1 in review · answered 412 conversations/)).toBeTruthy();
+    expect(screen.getByText(/1 published · 1 draft · 1 in review/)).toBeTruthy();
+    expect(screen.getByText(/answered 412 conversations before they became tickets/).getAttribute('title')).toMatch(/answer bot gave to customers/);
     expect(screen.getByText('EN · YO')).toBeTruthy();
     expect(screen.getByText('4,812')).toBeTruthy();
     expect(screen.getByText('92%')).toBeTruthy();

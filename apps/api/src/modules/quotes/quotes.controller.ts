@@ -7,6 +7,7 @@ import { Ctx, TenantRoute } from '../../core/auth/guards';
 import { notFound, parse } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
+import { DocPagesService } from '../billing-docs/doc-pages.service';
 import { QuotesService } from './quotes.service';
 
 const Currency = z.string().regex(/^[A-Z]{3}$/);
@@ -36,6 +37,7 @@ const send = (res: Response, d: { filename: string; contentType: string; bytes: 
 export class QuotesController {
   constructor(
     private readonly quotes: QuotesService,
+    private readonly pages: DocPagesService,
     private readonly perms: PermissionService,
   ) {}
 
@@ -44,6 +46,18 @@ export class QuotesController {
   async price(@Ctx() ctx: RequestContext, @Body() body: unknown) {
     await this.perms.assertObject(ctx, 'quote', 'read');
     return { data: await this.quotes.price(ctx, parse(PriceBody, body)) };
+  }
+
+  @Get('overview')
+  async overview(@Ctx() ctx: RequestContext) {
+    await this.perms.assertObject(ctx, 'quote', 'read');
+    return { data: await this.pages.quoteOverview(ctx) };
+  }
+
+  @Get(':id/detail')
+  async detail(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) {
+    await this.perms.assertObject(ctx, 'quote', 'read');
+    return { data: await this.pages.quoteDetail(ctx, id) };
   }
 
   @Post('from-opportunity/:opportunityId')

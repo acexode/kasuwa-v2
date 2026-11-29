@@ -1,5 +1,6 @@
 'use client';
 
+import { MarkdownView } from '@/features/knowledge/markdown';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -24,7 +25,7 @@ function Help({ article }: { article?: string }) {
   const bot = useMutation({ mutationFn: () => p.send<{ data: { answer: string; citations: { articleId: string; title: string; slug: string | null }[] } }>('POST', '/portal/answer-bot', { question }) });
   if (article) {
     return art.isLoading ? <Skeleton className="h-48" /> : art.data ? (
-      <article className="flex flex-col gap-3"><Link href={p.href('/help')} className="text-sm text-fg-muted">{t('back')}</Link><h1 className="text-xl font-semibold">{art.data.title}</h1><div className="whitespace-pre-wrap">{art.data.body}</div></article>
+      <article className="flex flex-col gap-3"><Link href={p.href('/help')} className="text-sm text-fg-muted">{t('back')}</Link><h1 className="text-xl font-semibold">{art.data.title}</h1><MarkdownView source={art.data.body} /></article>
     ) : <EmptyState title={t('articleMissing')} />;
   }
   const unavailable = search.data?.meta?.available === false;

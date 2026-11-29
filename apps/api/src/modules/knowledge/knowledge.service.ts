@@ -204,6 +204,15 @@ export class KnowledgeService implements OnModuleInit {
     });
   }
 
+  /** Tickets an agent answered with this article (manual link or a link pasted in a reply). */
+  async linkedTickets(ctx: RequestContext, id: string) {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      await this.records.get(tx, ctx, 'knowledgeArticle', id);
+      return rows<{ id: string; number: number; subject: string; status: string }>(tx, sql`select t.id, t.number, t.subject, t.status from ticket_article_link l join ticket t on t.id = l.ticket_id
+        where l.article_id = ${id} and t.deleted_at is null order by l.created_at desc limit 50`);
+    });
+  }
+
   async translations(ctx: RequestContext, id: string) {
     return this.db.withTenantTx(ctx, async (tx) => {
       const a = await this.records.get(tx, ctx, 'knowledgeArticle', id);

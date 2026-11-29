@@ -700,6 +700,23 @@ step('bank-transfers', async () => {
   }
 });
 
+// ---- document activity: customer views of sent quotes, a reminder on the overdue invoice ---------------------------------
+step('doc-activity', async () => {
+  // One customer view on the quote that was sent to Ticketing for 9 cinemas (the public link logs it; refreshes within five minutes do not count twice).
+  const viewed = S.quote?.['Ticketing for 9 cinemas'];
+  if (viewed?.status === 'SENT') {
+    if (!(await api('GET', `/quotes/${viewed.id}/detail`).then((r) => data(r).views.count).catch(() => 0))) {
+      try { const link = data(await api('POST', `/quotes/${viewed.id}/public-link`)); await api('GET', link.publicPath, undefined, { auth: false }); bump('quote views', 'created'); } catch (e) { skip('quote view', e); }
+    }
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  const late = (await findAll('invoice', { status: { in: ['ISSUED'] } })).find((i) => i.dueDate && i.dueDate < today);
+  if (late) {
+    const have = data(await api('GET', `/invoices/${late.id}/detail`)).reminders.length;
+    if (!have) { await api('POST', `/invoices/${late.id}/reminders`, { channel: 'whatsapp' }); bump('invoice reminders', 'created'); } else bump('invoice reminders', 'existing');
+  }
+}, async () => { /* timeline entries stay with their records */ });
+
 // ---- service desk --------------------------------------------------------------------------------------------------
 step('service-setup', async () => {
   S.queue = {};

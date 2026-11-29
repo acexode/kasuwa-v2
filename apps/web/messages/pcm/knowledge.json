@@ -71,7 +71,8 @@
     "published": "{count} don publish",
     "drafts": "{count, plural, one {# draft} other {# drafts}}",
     "inReview": "{count} dey review",
-    "answered": "answer {count} conversations before dem turn ticket this month"
+    "answered": "answer {count} conversations before dem turn ticket this month",
+    "answeredHint": "E dey count only the answer wey the answer bot give customers for portal and chat. Suggestion wey dem give agents no dey count."
   },
   "gaps": {
     "title": "Searches wey no get good answer",
@@ -113,5 +114,82 @@
     "today": "today",
     "yesterday": "yesterday"
   },
-  "noMatch": "No article match these filters."
+  "noMatch": "No article match these filters.",
+  "editor": {
+    "newTitle": "New article",
+    "eyebrow": "KNOWLEDGE ARTICLE · {locale}",
+    "helpfulLabel": "Dem find am useful",
+    "back": "Go back to articles",
+    "stages": "Article stages",
+    "details": "Details",
+    "stage": {
+      "draft": "Draft",
+      "review": "Dem dey review",
+      "published": "Published",
+      "archived": "Archived",
+      "version": "v{version}",
+      "unsaved": "Neva save",
+      "waiting": "Dey wait for reviewer",
+      "notSubmitted": "Neva submit",
+      "approved": "Approved",
+      "livePortal": "Dey live for portal",
+      "liveInternal": "Dey live for agents",
+      "notLive": "No dey live",
+      "retired": "Dem don comot am"
+    },
+    "group": {
+      "article": "Article",
+      "languages": "Languages",
+      "record": "Record"
+    },
+    "fact": {
+      "status": "Status",
+      "collection": "Collection",
+      "language": "Language",
+      "translations": "Translations",
+      "author": "Author",
+      "updated": "Last update",
+      "views": "Views",
+      "helpful": "Useful",
+      "tickets": "Tickets wey link"
+    },
+    "noCollection": "No collection",
+    "noTranslations": "No translation yet",
+    "addTranslation": "Add translation",
+    "translationAdded": "Translation draft don create",
+    "restored": "Version don restore",
+    "updatedOn": "update {date}",
+    "noRatings": "No rating yet",
+    "articleCard": "Article",
+    "mode": "Editor mode",
+    "write": "Write",
+    "previewTab": "Preview",
+    "summaryHint": "One line wey talk wetin the article answer",
+    "toolbar": "Formatting",
+    "tool": {
+      "h2": "Heading",
+      "h3": "Subheading",
+      "bold": "Bold · ⌘B",
+      "italic": "Italic · ⌘I",
+      "ul": "Bullet list",
+      "ol": "Number list",
+      "quote": "Quote",
+      "code": "Code",
+      "link": "Link"
+    },
+    "bodyHint": "Write the article here. Use the toolbar for headings, lists and links.",
+    "previewEmpty": "Nothing to preview yet.",
+    "formatHint": "We save the formatting as plain text: **bold**, *italic*, ## heading, - list, [text](address).",
+    "reviewTitle": "Review",
+    "reviewHint": "This article dey wait for reviewer. Add note if you send am back.",
+    "performance": "Performance",
+    "performanceNew": "Views and ratings go show after dem publish the article.",
+    "helpfulYes": "Dem find am useful",
+    "helpfulNo": "No useful",
+    "ticketsTitle": "Tickets wey this article answer",
+    "noTickets": "No ticket yet. Ticket go link when agent link the article or paste im address for reply.",
+    "historyTitle": "Version history",
+    "restore": "Restore",
+    "noHistory": "No version yet."
+  }
 }

@@ -125,7 +125,17 @@
     "awaitingCustomer": "en attente du client",
     "onHold": "en suspens",
     "linkArticle": "Lier",
-    "linkedArticle": "Lié"
+    "linkedArticle": "Lié",
+    "detailsTitle": "Détails",
+    "descriptionTitle": "Description",
+    "requesterTitle": "Demandeur",
+    "linkedArticlesTitle": "Articles liés",
+    "noLinkedArticles": "Aucun article lié. Liez-en un depuis les suggestions ou collez son adresse dans une réponse.",
+    "article": "Article",
+    "resolutionFigure": "Résolution",
+    "stageNow": "depuis {time}",
+    "noMessages": "Aucun message pour le moment.",
+    "noRequester": "Aucun demandeur sur ce ticket."
   },
   "admin": {
     "title": "Paramètres du service client",

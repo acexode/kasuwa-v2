@@ -66,6 +66,12 @@ export const ISOLATION_CASES: IsolationCase[] = [
     '/records/ticket', '/records/ticketQueue', '/records/knowledgeArticle', '/records/surveyResponse'].map((p): IsolationCase => ({ name: `W4-3 list ${p}`, method: 'get', path: () => p, list: true })),
   { name: 'W4-3 thread of unknown ticket', method: 'get', path: () => '/tickets/00000000-0000-4000-8000-000000000001/thread' },
   { name: 'W4-3 reply to unknown ticket', method: 'post', path: () => '/tickets/00000000-0000-4000-8000-000000000001/reply', body: () => ({ body: 'x' }) },
+  // W15: page read models and the reminder log never cross tenants.
+  ...['/invoices/overview', '/quotes/overview'].map((p): IsolationCase => ({ name: 'W15 read ' + p, method: 'get', path: () => p, list: true })),
+  { name: 'W15 invoice detail of a victim id', method: 'get', path: (fx) => `/invoices/${fx.victim.companyId}/detail` },
+  { name: 'W15 quote detail of a victim id', method: 'get', path: (fx) => `/quotes/${fx.victim.companyId}/detail` },
+  { name: 'W15 reminder on a victim id', method: 'post', path: (fx) => `/invoices/${fx.victim.companyId}/reminders`, body: () => ({ channel: 'email' }) },
+  { name: 'W15 tickets linked to a victim id as article', method: 'get', path: (fx) => `/knowledge/articles/${fx.victim.companyId}/tickets` },
   ...['/service/queue-health', '/knowledge/overview'].map((p): IsolationCase => ({ name: 'W13-B read ' + p, method: 'get', path: () => p, list: true })),
   { name: 'W13-B group comments of unknown survey', method: 'post', path: () => '/surveys/00000000-0000-4000-8000-000000000001/themes', body: () => ({}) },
   { name: 'W13-C settlement account', method: 'get', path: () => '/payments/settlement', list: true },

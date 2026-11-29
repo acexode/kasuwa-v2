@@ -125,7 +125,17 @@
     "awaitingCustomer": "dey wait customer",
     "onHold": "on hold",
     "linkArticle": "Link",
-    "linkedArticle": "Don link"
+    "linkedArticle": "Don link",
+    "detailsTitle": "Details",
+    "descriptionTitle": "Description",
+    "requesterTitle": "Who ask",
+    "linkedArticlesTitle": "Articles wey link",
+    "noLinkedArticles": "We neva link any article. Link one from the suggestions, or paste im address for reply.",
+    "article": "Article",
+    "resolutionFigure": "Resolution",
+    "stageNow": "since {time}",
+    "noMessages": "No message yet.",
+    "noRequester": "No requester for this ticket."
   },
   "admin": {
     "title": "Customer service settings",

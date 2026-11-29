@@ -125,7 +125,17 @@
     "awaitingCustomer": "awaiting customer",
     "onHold": "on hold",
     "linkArticle": "Link",
-    "linkedArticle": "Linked"
+    "linkedArticle": "Linked",
+    "detailsTitle": "Details",
+    "descriptionTitle": "Description",
+    "requesterTitle": "Requester",
+    "linkedArticlesTitle": "Linked articles",
+    "noLinkedArticles": "No articles linked yet. Link one from the suggestions, or paste its address into a reply.",
+    "article": "Article",
+    "resolutionFigure": "Resolution",
+    "stageNow": "since {time}",
+    "noMessages": "No messages yet.",
+    "noRequester": "No requester on this ticket."
   },
   "admin": {
     "title": "Service settings",
