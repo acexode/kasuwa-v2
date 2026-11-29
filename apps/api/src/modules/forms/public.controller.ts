@@ -55,9 +55,10 @@ export class MarketingPublicController {
   @Throttle({ name: 'mk-form-def', capacity: 60, perMinute: 60 })
   @Header('content-type', 'application/javascript; charset=utf-8')
   @Header('cache-control', 'public, max-age=300')
-  async embed(@Param('tenant') tenant: string, @Param('slug') slug: string, @Res({ passthrough: true }) res: Response): Promise<string> {
+  async embed(@Param('tenant') tenant: string, @Param('slug') slug: string, @Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<string> {
     this.cors(res);
     const d = await this.forms.publicDefinition(tenant, slug);
+    void this.forms.recordView(d.tenantId, d.formId, 'embed', req.header('referer') ?? req.header('origin'));
     return embedScript(d.form, `${base()}${API}/forms/${encodeURIComponent(tenant)}/${encodeURIComponent(slug)}/submit`);
   }
 
@@ -66,6 +67,7 @@ export class MarketingPublicController {
   @Throttle({ name: 'mk-form-def', capacity: 60, perMinute: 60 })
   async hostedForm(@Param('tenant') tenant: string, @Param('slug') slug: string, @Res() res: Response): Promise<void> {
     const d = await this.forms.publicDefinition(tenant, slug);
+    void this.forms.recordView(d.tenantId, d.formId, 'hosted');
     const nonce = randomBytes(12).toString('base64');
     const endpoint = `${base()}${API}/forms/${encodeURIComponent(tenant)}/${encodeURIComponent(slug)}/submit`;
     const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(d.form.name)}</title><style nonce="${nonce}">body{margin:0;padding:24px;font-family:system-ui,sans-serif}${FORM_CSS}</style></head><body><h1>${esc(d.form.name)}</h1>${renderFormMarkup(d.form)}<script nonce="${nonce}">${formScript(endpoint, d.form.redirectUrl).replace('%ID%', JSON.stringify('kf'))}</script></body></html>`;

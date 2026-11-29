@@ -57,3 +57,22 @@ export function quietHoursEnd(at: Date, q: { start: string; end: string; timeZon
   const wait = (e - now + 1440) % 1440;
   return addMinutes(at, wait === 0 ? 1 : wait);
 }
+
+const weekdayIn = (at: Date, timeZone: string): number => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short' }).format(at));
+
+/** When `at` is outside a sending window (local hours, optionally weekdays only), returns the next moment it opens; else null. Steps in 15-minute hops, at most two weeks ahead. */
+export function sendWindowOpening(at: Date, w: { start: string; end: string; timeZone: string; weekdaysOnly: boolean } | undefined): Date | null {
+  if (!w) return null;
+  const [s, e] = [toMin(w.start), toMin(w.end)];
+  const open = (d: Date): boolean => {
+    const m = localMinutes(d, w.timeZone);
+    const day = weekdayIn(d, w.timeZone);
+    return (!w.weekdaysOnly || (day >= 1 && day <= 5)) && (s <= e ? m >= s && m < e : m >= s || m < e);
+  };
+  if (open(at)) return null;
+  for (let i = 1; i <= 14 * 96; i++) {
+    const d = addMinutes(at, i * 15);
+    if (open(d)) return d;
+  }
+  return null;
+}

@@ -12,6 +12,7 @@ import { BroadcastsService } from './broadcasts.service';
 import { MarketingEventsService } from './events.service';
 import { EnrolInput, JourneysService } from './journeys.service';
 import { OptOutService } from './optout.service';
+import { MarketingScreensService, ReminderInput } from './screens.service';
 import { MarketingOverviewService } from './overview.service';
 import { ScoringService } from './scoring.service';
 import { VisitorsService } from './visitors.service';
@@ -35,6 +36,7 @@ export class MarketingController {
     private readonly optouts: OptOutService,
     private readonly events: MarketingEventsService,
     private readonly overview: MarketingOverviewService,
+    private readonly screens: MarketingScreensService,
     private readonly visitors: VisitorsService,
     private readonly permissions: PermissionService,
   ) {}
@@ -353,6 +355,71 @@ export class MarketingController {
   async removeKeyword(@Ctx() ctx: RequestContext, @Param('keyword') keyword: string) {
     this.manage(ctx);
     await this.optouts.removeKeyword(ctx, keyword);
+    return { data: { ok: true } };
+  }
+
+  // ---- sequences, forms and events screens (read models) ---------------------------------------------------
+  @Get('sequences/overview')
+  @TenantRoute()
+  async sequencesOverview(@Ctx() ctx: RequestContext) {
+    await this.permissions.assertObject(ctx, 'sequence', 'read');
+    return { data: await this.screens.sequencesOverview(ctx) };
+  }
+
+  @Get('sequences/:id/detail')
+  @TenantRoute()
+  async sequenceDetail(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    await this.permissions.assertObject(ctx, 'sequence', 'read');
+    return { data: await this.screens.sequenceDetail(ctx, id) };
+  }
+
+  @Get('forms/overview')
+  @TenantRoute()
+  async formsOverview(@Ctx() ctx: RequestContext, @Query('days') days?: string) {
+    await this.permissions.assertObject(ctx, 'marketingForm', 'read');
+    return { data: await this.screens.formsOverview(ctx, days ? Number(days) || 30 : undefined) };
+  }
+
+  @Get('forms/:id/summary')
+  @TenantRoute()
+  async formSummary(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    await this.permissions.assertObject(ctx, 'marketingForm', 'read');
+    return { data: await this.screens.formSummary(ctx, id) };
+  }
+
+  @Get('events/overview')
+  @TenantRoute()
+  async eventsOverview(@Ctx() ctx: RequestContext) {
+    await this.permissions.assertObject(ctx, 'marketingEvent', 'read');
+    return { data: await this.screens.eventsOverview(ctx) };
+  }
+
+  @Get('events/:id/detail')
+  @TenantRoute()
+  async eventDetail(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    await this.permissions.assertObject(ctx, 'marketingEvent', 'read');
+    return { data: await this.screens.eventDetail(ctx, id) };
+  }
+
+  @Get('events/:id/attendees')
+  @TenantRoute()
+  async attendees(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Query('search') search?: string, @Query('status') status?: string, @Query('openDeal') openDeal?: string) {
+    await this.permissions.assertObject(ctx, 'eventRegistration', 'read');
+    return { data: await this.screens.attendees(ctx, id, { search, status, openDeal }) };
+  }
+
+  @Post('events/:id/reminders')
+  @TenantRoute()
+  async addReminder(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    await this.permissions.assertObject(ctx, 'marketingEvent', 'update');
+    return { data: await this.screens.addReminder(ctx, id, parse(ReminderInput, body)) };
+  }
+
+  @Delete('event-reminders/:id')
+  @TenantRoute()
+  async deleteReminder(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    await this.permissions.assertObject(ctx, 'marketingEvent', 'update');
+    await this.screens.deleteReminder(ctx, id);
     return { data: { ok: true } };
   }
 

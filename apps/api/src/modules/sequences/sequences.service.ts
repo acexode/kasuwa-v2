@@ -11,7 +11,7 @@ import { ComposerService } from '../messaging/composer.service';
 import { renderMergeFields } from '../messaging/merge-fields';
 import { writeTimeline } from '../workflows/timeline';
 import { CHANNEL_SEND_PORT, CONSENT_PORT, denyConsentFallback, unavailableChannelFallback, type ChannelSendPort, type ConsentPort } from '../marketing/ports';
-import { addMinutes, primaryEmail, primaryPhone, quietHoursEnd } from '../marketing/util';
+import { addMinutes, primaryEmail, primaryPhone, quietHoursEnd, sendWindowOpening } from '../marketing/util';
 
 export const SequenceEnrolInput = z.object({
   personIds: z.array(z.string().uuid()).min(1).max(500),
@@ -20,7 +20,7 @@ export const SequenceEnrolInput = z.object({
 });
 
 type SeqRow = { id: string; name: string; status: string; steps: unknown; settings: unknown };
-type EnrolRow = { id: string; sequence_id: string; person_id: string; owner_member_id: string | null; account_id: string | null; step_index: number; status: string };
+type EnrolRow = { id: string; sequence_id: string; person_id: string; owner_member_id: string | null; account_id: string | null; step_index: number; status: string; enrolled_at: string };
 
 const LEASE_MINUTES = 5;
 const startOfNextUtcDay = (d: Date): Date => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1, 0, 5));
@@ -64,6 +64,15 @@ export class SequencesService {
     });
   }
 
+  /** Pausing stops the clock: no step runs until the sequence is activated again. People stay enrolled. */
+  async pause(ctx: RequestContext, id: string): Promise<{ status: string }> {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const r = await tx.execute(sql`update sequence set status = 'paused', updated_at = now() where id = ${id} and status = 'active' and deleted_at is null`);
+      if (!r.rowCount) throw conflict('Only an active sequence can be paused');
+      return { status: 'paused' };
+    });
+  }
+
   /** Enrols people owned by the caller. Returns per-person outcomes so the UI can explain skips. */
   async enrol(ctx: RequestContext, sequenceId: string, input: z.infer<typeof SequenceEnrolInput>) {
     return this.db.withTenantTx(ctx, async (tx) => {
@@ -100,7 +109,8 @@ export class SequencesService {
     const ctx = systemContext(event.tenantId);
     await this.db.withTenantTx(ctx, async (tx) => {
       const hit = await rows<{ id: string; person_id: string; sequence_id: string }>(tx, sql`update sequence_enrolment set status = 'replied', stop_reason = 'reply', finished_at = now(), next_due_at = null
-        where status = 'active' and person_id in (select jsonb_array_elements_text(${JSON.stringify(personIds)}::jsonb)::uuid) returning id, person_id, sequence_id`);
+        where status = 'active' and person_id in (select jsonb_array_elements_text(${JSON.stringify(personIds)}::jsonb)::uuid)
+        and sequence_id in (select id from sequence where coalesce((settings->>'stopOnReply')::boolean, true)) returning id, person_id, sequence_id`);
       for (const h of hit) await writeTimeline(tx, ctx, { name: 'sequence.replied', targetObject: 'person', targetId: h.person_id, properties: { sequenceId: h.sequence_id, messageId: event.recordId } });
     });
   }
@@ -117,7 +127,7 @@ export class SequencesService {
       const due = await this.db.withTenantTx(sys, (tx) => rows<EnrolRow>(tx, sql`
         with picked as materialized (select id from sequence_enrolment where sequence_id = ${seq.id} and status = 'active' and next_due_at <= now() order by next_due_at limit ${settings.throttlePerMinute} for update skip locked)
         update sequence_enrolment set next_due_at = now() + make_interval(mins => ${LEASE_MINUTES}) where id in (select id from picked)
-        returning id, sequence_id, person_id, owner_member_id, account_id, step_index, status`));
+        returning id, sequence_id, person_id, owner_member_id, account_id, step_index, status, enrolled_at`));
       for (const e of due) {
         try {
           const r = await this.runStep(tenantId, seq, settings, e);
@@ -162,10 +172,15 @@ export class SequencesService {
       tx, sql`select p.id, p.name, p.emails, p.phones, p.job_title, p.city, c.name as company from person p left join company c on c.id = p.company_id where p.id = ${e.person_id} and p.deleted_at is null`));
     if (!person) return this.stop(tenantId, e.id, 'stopped', 'person_missing');
 
+    if (settings.stopOnDealClosed && await this.db.withTenantTx(sys, (tx) => row(tx, sql`select 1 from opportunity where deleted_at is null and point_of_contact_id = ${person.id} and stage in ('WON', 'LOST') and updated_at >= ${e.enrolled_at}`))) return this.stop(tenantId, e.id, 'stopped', 'deal_closed');
+    if (settings.stopOnMeeting && await this.db.withTenantTx(sys, (tx) => row(tx, sql`select 1 from calendar_event_participant cp join calendar_event ce on ce.id = cp.event_id where cp.person_id = ${person.id} and ce.created_at >= ${e.enrolled_at}`))) return this.stop(tenantId, e.id, 'stopped', 'meeting_booked');
+
     const isMessage = step.kind === 'email' || step.kind === 'whatsapp' || step.kind === 'sms';
     if (isMessage) {
       const quiet = quietHoursEnd(now, settings.quietHours);
       if (quiet) return this.defer(tenantId, e.id, quiet);
+      const opens = sendWindowOpening(now, settings.sendWindow);
+      if (opens) return this.defer(tenantId, e.id, opens);
       const d = await this.db.withTenantTx(sys, (tx) => this.consent.canContact(tx, tenantId, { personId: person.id, channel: step.kind as 'email' | 'whatsapp' | 'sms', purpose: 'sales', at: now }));
       if (!d.allowed) {
         if (d.reason === 'quiet_hours' && d.retryAt) return this.defer(tenantId, e.id, d.retryAt);
@@ -179,6 +194,8 @@ export class SequencesService {
     const ownerCtx: RequestContext = { ...sys, memberId: e.owner_member_id };
     const mergeContext = { person: { name: person.name, jobTitle: person.job_title, city: person.city }, company: { name: person.company } };
 
+    let messageId: string | null = null;
+    let providerMessageId: string | null = null;
     if (step.kind === 'email') {
       const email = primaryEmail(person.emails);
       if (!email) return this.stop(tenantId, e.id, 'stopped', 'no_email');
@@ -187,23 +204,25 @@ export class SequencesService {
       if (sent >= settings.dailyLimitPerMailbox) return this.defer(tenantId, e.id, startOfNextUtcDay(now));
       if (await this.db.withTenantTx(sys, (tx) => row(tx, sql`select 1 from email_suppression where tenant_id = ${tenantId} and email = ${email}`))) return this.stop(tenantId, e.id, 'stopped', 'suppressed');
       const body = renderMergeFields(step.body ?? '', mergeContext, { html: true }).replace(/\n/g, '<br>');
-      await this.composer.send(ownerCtx, { accountId: e.account_id, to: [email], subject: renderMergeFields(step.subject ?? '', mergeContext), html: `<div>${body}</div>`, trackOpens: true, trackClicks: true, links: [{ object: 'person', recordId: person.id }] });
+      const sentOut = await this.composer.send(ownerCtx, { accountId: e.account_id, to: [email], subject: renderMergeFields(step.subject ?? '', mergeContext), html: `<div>${body}</div>`, trackOpens: true, trackClicks: true, links: [{ object: 'person', recordId: person.id }] });
+      messageId = sentOut.messageId ?? null;
     } else if (step.kind === 'whatsapp' || step.kind === 'sms') {
       const phone = primaryPhone(person.phones);
       if (!phone) return this.stop(tenantId, e.id, 'stopped', 'no_phone');
       if (await this.db.withTenantTx(sys, (tx) => row(tx, sql`select 1 from marketing_optout where tenant_id = ${tenantId} and channel = ${step.kind} and phone = ${phone}`))) return this.stop(tenantId, e.id, 'stopped', 'opted_out');
       if (!this.channels.configured) return this.stop(tenantId, e.id, 'stopped', 'channel_not_configured');
-      await this.channels.send(tenantId, {
+      const out = await this.channels.send(tenantId, {
         channel: step.kind, to: phone, personId: person.id,
         ...(step.template ? { template: { ...step.template, params: step.template.params?.map((p) => renderMergeFields(p, mergeContext)) } } : { text: renderMergeFields(step.body ?? '', mergeContext) }),
       });
+      providerMessageId = out.messageId ?? null;
     }
 
     await this.db.withTenantTx(sys, async (tx) => {
       if (step.kind === 'call_task' || step.kind === 'manual_task') {
-        await tx.execute(sql`insert into sequence_task (tenant_id, enrolment_id, person_id, assignee_member_id, kind, title) values (${tenantId}, ${e.id}, ${person.id}, ${e.owner_member_id}, ${step.kind === 'call_task' ? 'call' : 'manual'}, ${renderMergeFields(step.title ?? '', mergeContext)})`);
+        await tx.execute(sql`insert into sequence_task (tenant_id, enrolment_id, person_id, assignee_member_id, kind, title, step_index) values (${tenantId}, ${e.id}, ${person.id}, ${e.owner_member_id}, ${step.kind === 'call_task' ? 'call' : 'manual'}, ${renderMergeFields(step.title ?? '', mergeContext)}, ${e.step_index})`);
       } else {
-        await tx.execute(sql`insert into sequence_send_log (tenant_id, enrolment_id, person_id, account_id, channel, step_index) values (${tenantId}, ${e.id}, ${person.id}, ${e.account_id}, ${step.kind}, ${e.step_index})`);
+        await tx.execute(sql`insert into sequence_send_log (tenant_id, enrolment_id, person_id, account_id, channel, step_index, message_id, provider_message_id) values (${tenantId}, ${e.id}, ${person.id}, ${e.account_id}, ${step.kind}, ${e.step_index}, ${messageId}, ${providerMessageId})`);
       }
       await writeTimeline(tx, sys, { name: 'sequence.step', targetObject: 'person', targetId: person.id, properties: { sequenceId: seq.id, sequence: seq.name, step: e.step_index + 1, kind: step.kind } });
       await this.advanceTo(tx, e, steps);
