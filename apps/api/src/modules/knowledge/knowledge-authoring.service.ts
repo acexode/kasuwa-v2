@@ -122,9 +122,9 @@ export class KnowledgeAuthoringService {
 
   /** Creates a translation draft with the article's text translated by the AI gateway. */
   async translateWithAi(ctx: RequestContext, id: string, locale: string) {
-    if (!aiConfigured()) throw conflict('AI is not set up for this workspace');
     const src = await this.db.withTenantTx(ctx, (tx) => row<{ title: string; summary: string | null; body: string }>(tx, sql`select title, summary, body from knowledge_article where id = ${id} and deleted_at is null`));
     if (!src) throw notFound('Article not found');
+    if (!aiConfigured()) throw conflict('AI is not set up for this workspace');
     const name = KB_LANGUAGES.find((l) => l.code === locale)?.name ?? locale;
     const res = await this.gateway.complete({
       ctx, purpose: 'kb.translate', tier: 'fast', system: `${TRANSLATE_SYSTEM}\nTranslate into ${name} (${locale}).`,
