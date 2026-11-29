@@ -1,5 +1,5 @@
-import { EvaluationsPage } from '@/features/qa/evaluations-page';
+import { QaReviewPage } from '@/features/qa/qa-review-page';
 
 export default function Page() {
-  return <EvaluationsPage />;
+  return <QaReviewPage />;
 }

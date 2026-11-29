@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 
-const TABS = [['', 'evaluations'], ['/scorecards', 'scorecards'], ['/calibrations', 'calibrations'], ['/disputes', 'disputes'], ['/sampling', 'sampling']] as const;
+const TABS = [['/evaluations', 'evaluations'], ['/scorecards', 'scorecards'], ['/calibrations', 'calibrations'], ['/disputes', 'disputes'], ['/sampling', 'sampling']] as const;
 
 export function QaNav() {
   const t = useTranslations('qa.nav');

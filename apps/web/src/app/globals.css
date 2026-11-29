@@ -9,6 +9,11 @@
 /* Today: the done-strike draws left to right (reduced motion skips it in code). */
 @keyframes today-strike { from { transform: scaleX(0) } to { transform: scaleX(1) } }
 
+/* The pulsing dot on live indicators (the wallboard's Live pill). */
+@keyframes kpulse { 0%, 100% { opacity: 0.35 } 50% { opacity: 1 } }
+.k-dot { animation: kpulse 1.2s ease-in-out infinite }
+@media (prefers-reduced-motion: reduce) { .k-dot { animation: none } }
+
 /* Customer-facing pages: a tenant swaps one brand colour; the rest of the family stays Kasuwa's. A portal can override --t-brand inline. */
 .tenant-theme {
   --t-brand: var(--k-primary);

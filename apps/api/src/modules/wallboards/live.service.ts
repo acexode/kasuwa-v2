@@ -38,7 +38,7 @@ export function floorState(tel: TelState | null, presence: 'ONLINE' | 'AWAY' | '
 
 const ORDER: Record<FloorState, number> = { ON_CALL: 0, BREAK: 1, WRAP_UP: 2, AVAILABLE: 3, OFFLINE: 4 };
 
-export type FloorAgent = { memberId: string; name: string; state: FloorState; sinceSeconds: number; queue: string | null; callsToday: number; ahtSeconds: number | null };
+export type FloorAgent = { memberId: string; name: string; state: FloorState; sinceSeconds: number; queue: string | null; callsToday: number; ahtSeconds: number | null; contact: string | null };
 export type AttentionItem = {
   kind: 'queue_under_target' | 'break_over' | 'long_call';
   severity: 'critical' | 'warning';
@@ -74,7 +74,7 @@ export function attentionItems(
   }
   for (const a of agents) {
     if (a.state === 'ON_CALL' && a.sinceSeconds > LONG_CALL_SECONDS) {
-      out.push({ kind: 'long_call', severity: 'warning', data: { name: a.name, seconds: a.sinceSeconds, queue: a.queue }, action: { kind: 'listen_in' } });
+      out.push({ kind: 'long_call', severity: 'warning', data: { name: a.name, seconds: a.sinceSeconds, queue: a.queue, contact: a.contact }, action: { kind: 'listen_in' } });
     }
   }
   return out;
@@ -127,18 +127,21 @@ export class WallboardLiveService {
         left join lateral (select state, since, campaign from telephony_agent a where a.member_id = tm.id order by since desc limit 1) ta on true
         left join agent_routing_profile p on p.member_id = tm.id
         where tm.status = 'active' and (ta.state is not null or exists (select 1 from routing_queue_member m where m.member_id = tm.id))`);
-      return { today: today!, lastAht: last?.aht ?? null, spark, stats, people };
+      const active = await rows<{ agent_id: string; contact: string | null }>(tx, sql`select distinct on (c.agent_id) c.agent_id, nullif(concat_ws(' ', p.name->>'firstName', p.name->>'lastName'), '') as contact
+        from call_record c left join person p on p.id = c.person_id where c.agent_id is not null and c.ended_at is null and c.answered_at is not null and c.deleted_at is null order by c.agent_id, c.started_at desc`);
+      return { today: today!, lastAht: last?.aht ?? null, spark, stats, people, active };
     });
 
     const now = Date.now();
     const statBy = new Map(data.stats.map((s) => [s.agent_id, s]));
+    const contactBy = new Map(data.active.map((a) => [a.agent_id, a.contact]));
     let agents: FloorAgent[] = data.people.map((p) => {
       const state = floorState(p.t_state, p.presence);
       const since = state === 'BREAK' ? p.presence_at : p.t_since ?? p.presence_at;
       const st = statBy.get(p.member_id);
       return {
         memberId: p.member_id, name: p.name, state, sinceSeconds: since ? Math.max(0, Math.round((now - new Date(toIso(since)).getTime()) / 1000)) : 0,
-        queue: p.queue, callsToday: num(st?.calls), ahtSeconds: st?.aht == null ? null : Math.round(num(st.aht)),
+        queue: p.queue, callsToday: num(st?.calls), ahtSeconds: st?.aht == null ? null : Math.round(num(st.aht)), contact: contactBy.get(p.member_id) ?? null,
       };
     });
     if (queueId) agents = agents.filter((a) => a.queue && names.includes(a.queue));

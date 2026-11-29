@@ -52,7 +52,7 @@ export function GamificationPage() {
   return (
     <div className="p-4">
       <BreadcrumbSlot><Breadcrumb navLabel={t('breadcrumb')} items={[{ label: t('title') }]} /></BreadcrumbSlot>
-      <PageActions><Link href={`/tv/${tenant}/leaderboard`}><Button size="sm" variant="secondary">{t('openTv')}</Button></Link></PageActions>
+      <PageActions><Link href={`/tv/${tenant}/leaderboard?board=sales`}><Button size="sm" variant="secondary">{t('openTv')}</Button></Link></PageActions>
       <div className="grid gap-4 lg:grid-cols-3">
         <section className="lg:col-span-2">
           <div className="mb-3 flex flex-wrap gap-2">

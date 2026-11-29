@@ -1,5 +1,5 @@
-import { GamificationPage } from '@/features/gamification/gamification-page';
+import { CallCentreLeaderboardPage } from '@/features/gamification/call-centre-leaderboard-page';
 
 export default function Page() {
-  return <GamificationPage />;
+  return <CallCentreLeaderboardPage />;
 }

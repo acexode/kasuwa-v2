@@ -100,6 +100,14 @@ try {
     }
   }
 
+  // The call each on-call agent is on right now (it has not ended).
+  const livePersons = (await q('select id from person where deleted_at is null order by id limit 12')).rows.map((r) => r.id);
+  for (const a of A.filter((x) => x.state === 'ON_CALL')) {
+    await q(`insert into call_record (tenant_id, direction, status, from_number, to_number, started_at, answered_at, campaign, agent_id, external_call_id, provider, person_id)
+      values ($1, 'INBOUND', 'ANSWERED', '+2348034444444', '+2341700550', now() - ($2 || ' seconds')::interval, now() - ($2 || ' seconds')::interval + interval '8 seconds', $3, $4, $5, 'demo', $6)`,
+      [T, String(a.since + 8), a.queue, a.id, `demo-w14b-live-${a.key}`, livePersons[a.key.length % Math.max(1, livePersons.length)] ?? null]);
+  }
+
   // ---- calls: this month and last month per agent --------------------------------------------------------------------
   const persons = (await q('select id from person where deleted_at is null order by id limit 12')).rows.map((r) => r.id);
   for (const a of A) {
@@ -158,9 +166,10 @@ try {
         select $1, c.id, $2, $3, $4, 'SUBMITTED', $5::jsonb, $6::numeric, $6::numeric >= 80, least(c.started_at + interval '2 hours', now() - interval '1 hour'), least(c.started_at + interval '2 hours', now() - interval '1 hour')
         from (select id, started_at from call_record where agent_id = $4 and external_call_id like $7 order by started_at desc limit 6) c`, [T, card.id, me.id, a.id, ans, score, `demo-w14b-${a.key}-${period}-%`]);
       if (csatSurvey) {
-        // Ten CSAT answers averaging about `csat`: mostly the rounded value, a few one above or below.
-        const base = Math.round(csat);
-        const scores = [base, base, base, Math.min(5, base + 1), Math.max(1, base - 1), base, Math.min(5, base + 1), base, base, Math.max(1, base - 1)];
+        // Ten CSAT answers averaging `csat`: some at the next whole score up, the rest one below.
+        const hi = Math.ceil(csat);
+        const nHi = Math.round((csat - (hi - 1)) * 10) || 10;
+        const scores = Array.from({ length: 10 }, (_, i) => (i < nHi ? hi : hi - 1));
         const calls = (await q(`select id, started_at from call_record where agent_id = $1 and external_call_id like $2 order by started_at desc limit 10`, [a.id, `demo-w14b-${a.key}-${period}-%`])).rows;
         for (let i = 0; i < calls.length; i++) {
           await q(`insert into survey_response (tenant_id, survey_id, kind, channel, score, call_id, created_at) values ($1, $2, 'csat', 'sms', $3, $4, $5)`, [T, csatSurvey.id, scores[i], calls[i].id, calls[i].started_at]);
@@ -186,7 +195,7 @@ try {
   for (const f of FEATURED) {
     const a = A.find((x) => x.key === f.key);
     const call = await one(`insert into call_record (tenant_id, direction, status, from_number, to_number, started_at, answered_at, ended_at, duration_seconds, talk_seconds, wait_seconds, campaign, agent_id, external_call_id, provider, disposition_label, recording_ref, mos, jitter_ms, packet_loss_pct, person_id)
-      values ($1, 'INBOUND', 'ENDED', '+2348033333333', '+2341700550', (${f.when}) at time zone 'Africa/Lagos', (${f.when}) at time zone 'Africa/Lagos' + interval '15 seconds', (${f.when}) at time zone 'Africa/Lagos' + ($2 || ' seconds')::interval, $2::int + 15, $2::int, 15, $3, $4, $5, 'demo', 'Resolved', $6, $7, $8, $9, $10) returning id`,
+      values ($1, 'INBOUND', 'ENDED', '+2348033333333', '+2341700550', (${f.when}) at time zone 'Africa/Lagos', (${f.when}) at time zone 'Africa/Lagos' + interval '15 seconds', (${f.when}) at time zone 'Africa/Lagos' + ($2 || ' seconds')::interval, $2::int, $2::int - 15, 15, $3, $4, $5, 'demo', 'Resolved', $6, $7, $8, $9, $10) returning id`,
       [T, String(f.secs), f.queue, a.id, `demo-w14b-featured-${f.key}`, `rec-demo-w14b-${f.key}`, f.mos, f.jit, f.loss, persons[n % persons.length] ?? null]);
     n++;
     await q(`insert into call_transcript (tenant_id, call_id, lines) values ($1, $2, $3::jsonb) on conflict (call_id) do update set lines = excluded.lines`,
