@@ -28,6 +28,12 @@ export type IsolationCase = {
 const rec = (object: string, key: keyof IsolationFixture['victim']) => (fx: IsolationFixture) => `/records/${object}/${fx.victim[key]}`;
 
 export const ISOLATION_CASES: IsolationCase[] = [
+  // ---- W12-B: following records, the contact header facts and the AI sentiment of a record (all keyed on a victim record)
+  { name: 'W12-B GET follow status of victim person', method: 'get', path: (fx) => `/records/person/${fx.victim.personId}/follow` },
+  { name: 'W12-B follow victim person', method: 'put', path: (fx) => `/records/person/${fx.victim.personId}/follow` },
+  { name: 'W12-B unfollow victim person', method: 'delete', path: (fx) => `/records/person/${fx.victim.personId}/follow` },
+  { name: 'W12-B profile of victim person', method: 'get', path: (fx) => `/contacts/${fx.victim.personId}/profile` },
+  { name: 'W12-B AI sentiment of victim person', method: 'post', path: () => '/ai/sentiment', body: (fx) => ({ object: 'person', id: fx.victim.personId }) },
   // ---- W5-B: effective object access of the caller (own tenant only)
   { name: 'W5-B GET object-access', method: 'get', path: () => '/tenant/object-access', list: true, skip: ['otherProgramme'] },
   // ---- W5-C: the caller's own profile; it is keyed on the principal, so it must never mention victim data

@@ -19,7 +19,7 @@ export type Comment = { id: string; parentId: string | null; authorMemberId: str
 export type Member = { id: string; name: string; email: string };
 export type StoredFile = { id: string; name: string; mimeType: string; size: number; createdAt: string; attachmentId: string | null };
 export type TimelineEntry = {
-  id: string; name: string; happenedAt: string; properties: { diff?: Record<string, { before: unknown; after: unknown }>; label?: string | null; title?: string | null } | null;
+  id: string; name: string; happenedAt: string; properties: { diff?: Record<string, { before: unknown; after: unknown }>; label?: string | null; title?: string | null; callId?: string; direction?: string; durationSeconds?: number | null } | null;
   linkedObject: string | null; linkedId: string | null; linkedName: string | null; actor: { name?: string; id?: string } | null;
 };
 

@@ -15,8 +15,8 @@ export const sortParam = (sorts: SortSpec[] | undefined): string | undefined =>
 // ---- views ----
 const viewsKey = (object: string) => qk(getTenant(), 'views', object);
 
-export function useViews(object: string) {
-  return useQuery({ queryKey: viewsKey(object), queryFn: async () => (await api.get<ListResponse<ViewDto>>('/views', { query: { object } })).data });
+export function useViews(object: string, enabled = true) {
+  return useQuery({ queryKey: viewsKey(object), enabled, queryFn: async () => (await api.get<ListResponse<ViewDto>>('/views', { query: { object } })).data });
 }
 
 export function useViewMutations(object: string) {

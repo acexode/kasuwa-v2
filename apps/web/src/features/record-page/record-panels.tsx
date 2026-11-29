@@ -39,7 +39,7 @@ export function RecordPreviewPanel({ object, id }: RecordPreviewProps) {
   const go = (to: string | null) => to && replaceSidePanel('record.preview', { object, id: to });
   useShortcut('j', () => go(nb.next), { description: t('panel.next'), scope: 'global', enabled: nb.index >= 0 });
   useShortcut('k', () => go(nb.prev), { description: t('panel.previous'), scope: 'global', enabled: nb.index >= 0 });
-  const openFull = () => { closeSidePanel(); router.push(`/${tenant}/objects/${object}/${id}`); };
+  const openFull = () => { closeSidePanel(); router.push(`/${tenant}/objects/${object}/${id}${nb.carry}`); };
   useShortcut('shift+enter', openFull, { description: t('panel.openFull'), scope: 'global' });
 
   const iconBtn = 'grid size-8 place-items-center rounded-lg text-slate-strong hover:bg-seg-track';

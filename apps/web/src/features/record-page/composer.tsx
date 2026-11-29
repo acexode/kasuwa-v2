@@ -23,8 +23,9 @@ const TAB_ORDER: ComposerMode[] = ['whatsapp', 'sms', 'email', 'note', 'call', '
 const MODE_ICON = { whatsapp: ConversationsIcon, sms: SmsIcon, email: EmailIcon, note: NoteIcon, call: CallIcon, task: AddTaskIcon } as const;
 
 /** Header shortcuts (log, task, WhatsApp) ask the composer to switch mode and take focus. */
-const request = createStore<{ mode: ComposerMode; n: number } | null>(null);
-export const focusComposer = (mode: ComposerMode) => request.set((p) => ({ mode, n: (p?.n ?? 0) + 1 }));
+const request = createStore<{ mode: ComposerMode; n: number; text?: string } | null>(null);
+/** `text` pre-fills the box (a payment link, say) without sending anything. */
+export const focusComposer = (mode: ComposerMode, text?: string) => request.set((p) => ({ mode, n: (p?.n ?? 0) + 1, text }));
 
 type Conversation = { id: string; channel: string; status: string; lastInboundAt: string | null };
 type Account = { id: string; handle: string };
@@ -99,6 +100,7 @@ export function Composer({ object, recordId, record, fields, recordLabel, flat }
   useEffect(() => {
     if (!req) return;
     if (!ch.reasons[req.mode]) setMode(req.mode);
+    if (req.text && !ch.reasons[req.mode]) setText(req.text);
     box.current?.focus();
     // `n` changes on every request even for the same mode.
   }, [req, ch.reasons]);

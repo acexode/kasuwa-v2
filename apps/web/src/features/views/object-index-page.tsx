@@ -20,7 +20,7 @@ import { SelectionBar } from '@/features/actions/selection-bar';
 import { useActionCommands } from '@/features/actions/use-action-commands';
 import { useRecordActions } from '@/features/actions/use-record-actions';
 import { recordLabel } from '@/features/record-page/record-label';
-import { setRecordNavContext } from '@/features/record-page/record-nav';
+import { setRecordNavContext, viewQuery } from '@/features/record-page/record-nav';
 import { useShortcut } from '@/shell/shortcuts';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { openSidePanel } from '@/shell/registry/side-panels';
@@ -240,8 +240,10 @@ export function ObjectIndexPage({ object }: { object: string }) {
   // Hand the record page / side panel the ids in the order this view shows them (its sort and filter).
   const rowIdsKey = rows.map((r) => r.id).join(',');
   useEffect(() => {
-    if (!trash && rows.length) setRecordNavContext(object, rows.map((r) => r.id), total);
-  }, [object, rowIdsKey, total, trash]);
+    if (!trash && rows.length) setRecordNavContext(object, rows.map((r) => r.id), total, view ? { id: view.id, name: view.name } : undefined);
+  }, [object, rowIdsKey, total, trash, view?.id, view?.name]);
+  // Records opened in full carry the view (and an unsaved filter) in the URL, so the page can say "3 of 120 in <view>".
+  const recordHref = useCallback((id: string) => `/${tenant}/objects/${object}/${id}${viewQuery(view, search.get('filter'))}`, [tenant, object, view?.id, search]);
 
   const open = useCallback((r: { id: string }) => openSidePanel('record.preview', { object, id: r.id, tenant }), [object, tenant]);
   const editPatch = useCallback((r: { id: string; updatedAt?: string }, p: Record<string, unknown>) => {
@@ -457,7 +459,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
             <section className="flex min-h-0 flex-col overflow-hidden rounded-card bg-surface shadow-[0_0_0_1px_var(--k-ring)]">
               <RowContextMenu
                 enabled={!state.groupBy.length} rowIds={pageRows.map((r) => r.id)} selection={selection} items={recordActions.menuItems}
-                onSelectOnly={(id) => { setSelection(new Set([id])); setAllMatching(false); }} onOpen={(id) => open({ id })} onOpenFull={(id) => router.push(`/${tenant}/objects/${object}/${id}`)}
+                onSelectOnly={(id) => { setSelection(new Set([id])); setAllMatching(false); }} onOpen={(id) => open({ id })} onOpenFull={(id) => router.push(recordHref(id))}
               >
                 <TableView
                   object={object} titleIcon={objectIcon}

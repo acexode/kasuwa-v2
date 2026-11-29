@@ -1,10 +1,26 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { z } from 'zod';
 import type { RequestContext } from '../../core/request-context/request-context';
+import { notFound } from '../../core/http/problem';
 import { AgentService } from './agents/agent.service';
 import { AiGateway } from './gateway/gateway.service';
 import { maskSensitiveFields } from './gateway/redact';
 import { PERMISSION_PORT, PermissionPort, RECORD_GATEWAY, RecordGateway } from './ports';
+
+export type Sentiment = 'positive' | 'neutral' | 'negative';
+export type SentimentResult = { items: { at: string; kind: string; label: Sentiment }[]; note: string | null; model: string; credits: number };
+
+/** Pure: reads the model's JSON answer. Anything that is not exactly one valid label per interaction is rejected, never patched up. */
+export function parseSentiment(text: string, count: number): { labels: Sentiment[]; note: string | null } | null {
+  const body = text.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+  let v: unknown;
+  try { v = JSON.parse(body); } catch { return null; }
+  const o = v as { labels?: unknown; note?: unknown };
+  if (!o || !Array.isArray(o.labels) || o.labels.length !== count) return null;
+  const labels = o.labels.map((l) => String(l).toLowerCase());
+  if (!labels.every((l): l is Sentiment => l === 'positive' || l === 'neutral' || l === 'negative')) return null;
+  return { labels: labels as Sentiment[], note: typeof o.note === 'string' && o.note.trim() ? o.note.trim().slice(0, 400) : null };
+}
 
 /**
  * Single-shot AI helpers used by the UI ("Summarise" on a record header, reply drafting) and by workflow
@@ -32,6 +48,19 @@ export class AiAssistService {
     const context = await this.context(ctx, object, id);
     const r = await this.gateway.complete({ ctx, purpose: 'record_summary', tier: 'fast', prompt: { template: 'record.summary', vars: { object, context } } });
     return { summary: r.text, model: r.model, credits: r.credits };
+  }
+
+  /** Mood of the customer in the last interactions on a record (at most 8, oldest first). Empty when there is nothing to rate or the model answers off-format. */
+  async sentimentForRecord(ctx: RequestContext, object: string, id: string): Promise<SentimentResult> {
+    await this.permissions?.assertObject(ctx, object, 'read');
+    const rec = await this.records.get(ctx, object, id).catch(() => null);
+    if (!rec) throw notFound('Record not found');
+    const recent = (await this.records.timeline(ctx, object, id)).filter((t) => t.text.trim().length > 0).slice(0, 8).reverse();
+    if (!recent.length) return { items: [], note: null, model: '', credits: 0 };
+    const masked = recent.map((t, i) => `${i + 1}. [${t.kind}] ${t.text.slice(0, 600)}`).join('\n');
+    const r = await this.gateway.complete({ ctx, purpose: 'record_sentiment', tier: 'fast', prompt: { template: 'record.sentiment', vars: { context: masked } } });
+    const parsed = parseSentiment(r.text, recent.length);
+    return { items: parsed ? recent.map((t, i) => ({ at: t.at, kind: t.kind, label: parsed.labels[i]! })) : [], note: parsed?.note ?? null, model: r.model, credits: r.credits };
   }
 
   async draftReply(ctx: RequestContext, input: { message: string; tone?: 'friendly' | 'formal' | 'concise'; target?: { object: string; id: string } }) {

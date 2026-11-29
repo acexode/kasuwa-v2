@@ -1,0 +1,107 @@
+{
+  "follow": {
+    "follow": "Follow",
+    "unfollow": "Unfollow",
+    "followAria": "Follow this record",
+    "unfollowAria": "Unfollow this record",
+    "followers": "{count, plural, one {# follower} other {# followers}}",
+    "nowFollowing": "You will be notified of activity on this record.",
+    "stopped": "You stopped following this record.",
+    "failed": "Could not update following"
+  },
+  "chips": {
+    "label": "Contact status",
+    "vip": "VIP",
+    "customerSince": "Customer since {year}",
+    "dnd": "DND",
+    "dndHint": "This number is on a do-not-disturb list",
+    "whatsappOptIn": "WhatsApp opt-in",
+    "language": "Prefers {language}"
+  },
+  "nav": {
+    "inView": "{index} of {total} in {view}"
+  },
+  "payLink": {
+    "action": "Send payment link",
+    "title": "Send payment link",
+    "description": "Create a hosted payment link for an open invoice of {name}.",
+    "invoice": "Invoice",
+    "pick": "Choose an invoice",
+    "none": "{name} has no open invoices to collect on.",
+    "email": "Send to email",
+    "create": "Create link",
+    "created": "Payment link created",
+    "url": "Payment link",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "whatsapp": "Send on WhatsApp",
+    "message": "Hello {name}, you can pay {amount} for {invoice} here: {url}",
+    "close": "Close",
+    "done": "Done",
+    "loadFailed": "Could not load the invoices"
+  },
+  "ai": {
+    "title": "AI summary",
+    "generatedAt": "Generated at {time}",
+    "happened": "What’s happened",
+    "sentiment": "Sentiment · last {count} contacts",
+    "refresh": "Refresh summary",
+    "empty": "There is nothing to summarise yet.",
+    "failed": "The summary could not be generated.",
+    "retry": "Try again",
+    "disabledTitle": "AI is not set up",
+    "disabledBody": "Connect an AI provider to get a summary and the sentiment of this contact.",
+    "setUp": "Set up in Settings › AI",
+    "adminOnly": "Ask an administrator to connect an AI provider.",
+    "creditsOut": "AI credits are used up. Top up to get summaries.",
+    "positive": "Positive",
+    "neutral": "Neutral",
+    "negative": "Negative",
+    "sentimentChart": "Sentiment of the last {count} contacts, oldest first",
+    "sentimentNone": "No interactions to rate yet.",
+    "sentimentUnavailable": "Sentiment could not be read for these interactions.",
+    "bar": "{kind} on {date}: {label}"
+  },
+  "consent": {
+    "title": "Consent history",
+    "empty": "No consent has been recorded for this contact.",
+    "optedIn": "{channel} · opted in",
+    "optedOut": "{channel} · opted out",
+    "expired": "{channel} · expired",
+    "pending": "{channel} · {status}",
+    "detail": "{source} · {date}",
+    "purposeOnly": "{purpose} · {date}",
+    "more": "Show all {count}",
+    "less": "Show fewer",
+    "loadFailed": "Could not load the consent history",
+    "channels": {
+      "EMAIL": "Email",
+      "SMS": "SMS",
+      "WHATSAPP": "WhatsApp",
+      "VOICE": "Voice calls",
+      "PUSH": "Push",
+      "ALL": "All channels"
+    },
+    "purposes": {
+      "marketing": "Marketing",
+      "service": "Service",
+      "transactional": "Transactional"
+    }
+  },
+  "recording": {
+    "play": "Play recording",
+    "pause": "Pause recording",
+    "loading": "Loading recording",
+    "unavailable": "The recording is not available.",
+    "forbidden": "You do not have access to call recordings.",
+    "title": "{direction} call · {duration}",
+    "inbound": "Inbound",
+    "outbound": "Outbound",
+    "call": "Call",
+    "player": "Call recording",
+    "at": "{time} · {actor}",
+    "progress": "{played} / {total}",
+    "seek": "Seek in the recording",
+    "missed": "Missed call"
+  }
+}

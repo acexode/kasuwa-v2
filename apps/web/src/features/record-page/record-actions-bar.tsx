@@ -2,8 +2,9 @@
 
 import { CircleCheck, FilePenLine, LayoutPanelLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
-import { KbdChip, IconButton, type MenuItem, AddTaskIcon, CallIcon, ConversationsIcon, EmailIcon, LogActivityIcon, OpportunitiesIcon, SmsIcon, SparklesIcon } from '@kasuwa/ui';
+import { useState, type ReactNode } from 'react';
+import { KbdChip, IconButton, type MenuItem, AddTaskIcon, CallIcon, PaymentsIcon, ConversationsIcon, EmailIcon, LogActivityIcon, OpportunitiesIcon, SmsIcon, SparklesIcon } from '@kasuwa/ui';
+import { useAccess } from '@/features/actions/access';
 import { AskAiButton } from '@/features/ai/ask-ai-button';
 import { emailsToList, phonesToList } from '@/features/fields/codec';
 import { post, useAct } from '@/features/telephony/hooks';
@@ -14,6 +15,7 @@ import { openSidePanel } from '@/shell/registry/side-panels';
 import { focusComposer } from './composer';
 import { RecordHeaderActions } from './record-header-actions';
 import { rpBtn, rpBtnPrimary } from './rp-ui';
+import { SendPaymentLinkButton, SendPaymentLinkDialog } from './send-payment-link';
 
 const iconBtn = '!size-9 !rounded-[10px]';
 
@@ -42,6 +44,10 @@ export function RecordActionsBar({ object, id, label, record, fields, deleted, o
   const t = useTranslations('recordPage.ws');
   const tl = useTranslations('recordPage.layout');
   const ta = useTranslations('ai');
+  const tp = useTranslations('contact360.payLink');
+  const { has } = useAccess();
+  const canLink = has('PAYMENT_LINK_CREATE');
+  const [linking, setLinking] = useState(false);
   const phoneField = fields.find((f) => f.type === 'PHONES');
   const emailField = fields.find((f) => f.type === 'EMAILS');
   const phone = phoneField ? phonesToList(record[phoneField.apiName])[0] : undefined;
@@ -87,6 +93,7 @@ export function RecordActionsBar({ object, id, label, record, fields, deleted, o
       {enabled && lbtn(t('actions.log'), <LogActivityIcon size={16} strokeWidth={2} />, () => focusComposer('note'), 'log')}
       {enabled && object === 'person' && lbtn(t('actions.newDeal'), <OpportunitiesIcon size={16} strokeWidth={2} />, () => openSidePanel('record.create', { object: 'opportunity' }), 'deal')}
       {enabled && object === 'person' && lbtn(t('actions.newTicket'), <SmsIcon size={16} strokeWidth={2} />, () => openSidePanel('record.create', { object: 'ticket' }), 'ticket')}
+      {enabled && object === 'person' && canLink && <SendPaymentLinkButton personId={id} name={label} email={email} />}
       {enabled && lbtn(t('actions.addTask'), <AddTaskIcon size={16} strokeWidth={2} />, () => focusComposer('task'), 'task')}
       <AskAiButton record={{ object, id, label }} />
       {enabled && <RecordHeaderActions object={object} id={id} label={label} extraItems={extra} />}
@@ -104,6 +111,8 @@ export function RecordActionsBar({ object, id, label, record, fields, deleted, o
       {enabled && email && btn(t('actions.email'), <EmailIcon size={16} />, () => openSidePanel('email.composer', { links: [{ object, recordId: id }], to: [email] }))}
       {enabled && btn(`${t('actions.log')} · L`, <FilePenLine size={16} />, () => focusComposer('note'))}
       {enabled && btn(`${t('actions.addTask')} · T`, <CircleCheck size={16} />, () => focusComposer('task'))}
+      {enabled && object === 'person' && canLink && btn(tp('action'), <PaymentsIcon size={16} />, () => setLinking(true))}
+      {linking && <SendPaymentLinkDialog open onOpenChange={setLinking} personId={id} name={label} email={email} />}
       {enabled && <RecordHeaderActions object={object} id={id} label={label} extraItems={extra} />}
     </div>
     )

@@ -38,11 +38,15 @@ export type RecordHeaderProps = {
   actions?: ReactNode;
   /** Prev / next controls, shown at the right of the kicker row. */
   nav?: ReactNode;
+  /** Badge beside the title (VIP). */
+  badge?: ReactNode;
+  /** Status chips under the summary line. */
+  chips?: ReactNode;
   deleted?: boolean;
 };
 
 /** Kicker row, avatar or object tile, 32px title (click to edit), one-line summary, then the actions. */
-export function RecordHeader({ object, objectMeta, recordId, record, variant = 'page', actions, nav, deleted }: RecordHeaderProps) {
+export function RecordHeader({ object, objectMeta, recordId, record, variant = 'page', actions, nav, badge, chips, deleted }: RecordHeaderProps) {
   const t = useTranslations('fields');
   const tw = useTranslations('recordPage.ws');
   const router = useRouter();
@@ -90,6 +94,7 @@ export function RecordHeader({ object, objectMeta, recordId, record, variant = '
           ) : (
             <div className="group flex items-center gap-1">
               <Heading className={variant === 'page' ? 'm-0 truncate rounded-md text-[32px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink max-md:text-[21px] max-md:tracking-[-0.01em] md:text-[24px] md:leading-[1.25] md:tracking-[-0.02em]' : 'm-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.015em] text-ink'}>{label}</Heading>
+              {badge}
               {canEdit && (
                 <button type="button" aria-label={t('edit', { field: labelField!.label })} onClick={() => setEditing(true)} className="shrink-0 rounded p-1 text-fg-subtle opacity-0 hover:bg-surface-active hover:text-fg focus-visible:opacity-100 group-hover:opacity-100">
                   <EditIcon size={12} aria-hidden />
@@ -102,6 +107,7 @@ export function RecordHeader({ object, objectMeta, recordId, record, variant = '
               {parts.map((p, i) => <span key={i} className="inline-flex items-center">{i > 0 && <span aria-hidden className="text-slate-strong">&nbsp;·&nbsp;</span>}{p}</span>)}
             </p>
           )}
+          {chips}
         </div>
         {actions && (variant === 'page' ? <div className="min-w-0 md:basis-full md:order-last">{actions}</div> : actions)}
       </div>

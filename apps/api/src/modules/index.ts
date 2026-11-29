@@ -30,6 +30,7 @@ import { CommunityModule } from './community/community.module';
 import { ChatOpsModule } from './chatops/chatops.module';
 import { MarketingModule } from './marketing/marketing.module';
 import { OmnichannelModule } from './channels/omnichannel.module';
+import { Contact360Module } from './contact360/contact360.module';
 
 /**
  * Feature modules. Each stream adds its module here (one line each) and keeps its code in `modules/<name>/`.
@@ -67,4 +68,5 @@ export const FEATURE_MODULES: Type<unknown>[] = [
   MarketingModule, // W4-4: marketing automation
   OmnichannelModule, // W4-5: channels, inbox, routing, chatbots, USSD
   CommerceModule, // W4-2: catalog, quotes, billing-docs, payments
+  Contact360Module, // W12-B: record follow, contact profile
 ];

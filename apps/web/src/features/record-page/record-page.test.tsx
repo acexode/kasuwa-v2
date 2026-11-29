@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { PageChromeProvider, BreadcrumbTarget, ActionsTarget } from '@/shell/page-chrome';
 import { server } from '@/test/msw';
 import { ShortcutHost } from '@/shell/shortcuts';
-import { router } from '@/test/navigation-mock';
+import { router, search } from '@/test/navigation-mock';
 import '@/features/layouts/register';
 import { RecordPage } from './record-page';
 import { setRecordNavContext, clearRecordNavContext } from './record-nav';
@@ -99,24 +99,44 @@ describe('RecordPage', () => {
     expect(patched).toEqual([]);
   });
 
+  const inView = { id: 'v1', name: 'Big accounts' };
+  const viewsApi = () => server.use(http.get('*/views', () => HttpResponse.json({ data: [{ id: 'v1', name: 'Big accounts', filter: {}, sorts: [] }] })));
+  afterEach(() => search.delete('view'));
+
   it('steps through the current view with previous and next', async () => {
     mockApi();
-    setRecordNavContext('company', ['rec-1', 'rec-2', 'rec-3']);
+    viewsApi();
+    search.set('view', 'v1');
+    setRecordNavContext('company', ['rec-1', 'rec-2', 'rec-3'], undefined, inView);
     page();
     await screen.findByRole('heading', { name: 'Acme Ltd' });
-    expect(screen.getByTestId('record-position')).toHaveTextContent('2 of 3');
+    expect(screen.getByTestId('record-position')).toHaveTextContent('2 of 3 in Big accounts');
     await userEvent.click(screen.getByRole('button', { name: 'Next record' }));
-    expect(router.push).toHaveBeenCalledWith('/acme/objects/company/rec-3');
+    // The view travels in the URL so the next record knows where it came from.
+    expect(router.push).toHaveBeenCalledWith('/acme/objects/company/rec-3?view=v1');
     await userEvent.click(screen.getByRole('button', { name: 'Previous record' }));
-    expect(router.push).toHaveBeenCalledWith('/acme/objects/company/rec-1');
+    expect(router.push).toHaveBeenCalledWith('/acme/objects/company/rec-1?view=v1');
+    expect(screen.getByTestId('record-breadcrumb-view')).toHaveTextContent('Big accounts');
   });
 
   it('reports the view size, not just the loaded page, in the position', async () => {
     mockApi();
-    setRecordNavContext('company', ['rec-1', 'rec-2'], 120);
+    viewsApi();
+    search.set('view', 'v1');
+    setRecordNavContext('company', ['rec-1', 'rec-2'], 120, inView);
     page();
     await screen.findByRole('heading', { name: 'Acme Ltd' });
-    expect(screen.getByTestId('record-position')).toHaveTextContent('2 of 120');
+    expect(screen.getByTestId('record-position')).toHaveTextContent('2 of 120 in Big accounts');
+  });
+
+  it('hides the position label without a view in the URL, but still steps', async () => {
+    mockApi();
+    setRecordNavContext('company', ['rec-1', 'rec-2', 'rec-3'], undefined, inView);
+    page();
+    await screen.findByRole('heading', { name: 'Acme Ltd' });
+    expect(screen.queryByTestId('record-position')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Next record' }));
+    expect(router.push).toHaveBeenCalledWith('/acme/objects/company/rec-3');
   });
 
   it('steps with the j and k shortcuts', async () => {
