@@ -125,3 +125,11 @@ registerSettingsPage({
 - A legacy `registerNavItem({ section: 'settings' | 'workspace', href: .../settings/x })` is bridged into the
   "Workspace" group automatically (deduplicated by href), and is hidden from the main sidebar.
 - The layout is `app/(app)/[tenant]/settings/layout.tsx`; pages need no chrome of their own beyond `BreadcrumbSlot`.
+
+### Settings page layout and attention dots (W20-A)
+
+- Page frame: `SettingsPage` (breadcrumb, 32px title, description, optional `actions`, optional `aside` column of 296px).
+  Put the rows in a `SettingsCard` with `SettingsBlock` children (220px label column, 24px padding, hairline between rows);
+  side cards come from `settings/you-ui.tsx` (`AsideCard`, `AsideNote`, `AttentionBar`, `ToggleRow`, `LabelledSelect`).
+- A page that needs the user's attention gets an amber dot in the sidebar (and on its collapsed group):
+  `setSettingsAttention('my-page-id', true)` from `settings/nav/registry.ts`. The You pages are set by `nav/attention.tsx`.

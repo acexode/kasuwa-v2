@@ -21,7 +21,7 @@ type CalChannel = { id: string; handle: string; is_sync_enabled: boolean; last_s
 type Folder = { id: string; name: string; is_synced: boolean };
 type Block = { id: string; kind: string; value: string };
 
-const PROVIDER_TILE: Record<string, string> = { google: 'bg-tag-sky-dot', microsoft: 'bg-slate-strong', imap: 'bg-ink' };
+const PROVIDER_TILE: Record<string, string> = { google: 'bg-tag-sky-dot', microsoft: 'bg-rail-disc', imap: 'bg-rail' };
 const providerKey = (p: string) => (p === 'google' || p === 'microsoft' ? p : 'imap');
 
 /** The rounded provider mark: a letter on a solid tile (the designs draw them as lettered tiles). */

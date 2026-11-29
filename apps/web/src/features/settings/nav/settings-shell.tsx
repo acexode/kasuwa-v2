@@ -135,7 +135,7 @@ export function SettingsShell({ tenant, children }: { tenant: string; children: 
         <div className="border-b border-border p-3 md:hidden">
           <Select
             aria-label={t('title')}
-            value={current?.id ?? ''}
+            value={current?.id ?? ''} placeholder={t('title')}
             onValueChange={(id) => { const p = groups.flatMap((g) => g.pages).find((x) => x.id === id); if (p) router.push(p.href(tenant)); }}
             options={groups.flatMap((g) => g.pages.map((p) => ({ value: p.id, label: `${tr(g.labelKey)} / ${label(p)}` })))}
           />

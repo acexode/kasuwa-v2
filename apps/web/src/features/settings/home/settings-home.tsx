@@ -104,7 +104,7 @@ export function SettingsHome() {
     <SettingsPage title={t('title')} description={t('homeSub', { workspace, count, groups: groups.length })} wide>
       <div className="flex flex-col gap-5">
         <section className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-card bg-surface p-6 shadow-[0_0_0_1px_var(--k-ring)]">
-          <span aria-hidden className="flex size-14 flex-none items-center justify-center rounded-nav bg-ink text-[20px] font-bold text-fg-on-primary">
+          <span aria-hidden className="flex size-14 flex-none items-center justify-center rounded-nav bg-rail text-[20px] font-bold text-fg-on-primary">
             {workspace.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
           </span>
           <span className="flex min-w-0 flex-[1_1_240px] flex-col gap-1">
