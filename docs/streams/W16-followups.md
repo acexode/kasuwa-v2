@@ -58,3 +58,14 @@ All are additions to screens already built in W13–W15 and W14-A. Keep each scr
 13. **Queue, network and wrap time on the call record page.**
     - Make `queue`, `carrier` and `wrapSeconds` read-only standard fields on the call object, so they show in the call record layout and the record detail view.
     - Writes still come only from the ingest path.
+14. **TV leaderboard matches the reference exactly.**
+    - Reference image (1920×1080, from the user): `C:\dev\ideas\kasuwa-design-src\call-center\tv-leaderboard\tv-leaderboard.png`.
+    - Today's `/tv/[tenant]/leaderboard` (`call-centre-tv-page.tsx`) is a plain table. Rebuild it to the reference:
+      - **Header:** a logo tile, "Demo Workspace · Call centre", "Leaderboard · November", the score-weights line, and a "Live 10:21" pill.
+      - **Top 3:** three podium cards. Rank, initials disc, name and team, a big overall score, and a QA / CSAT / CALLS / ADHERENCE row. #1 has the jade border and tint.
+      - **Ranks 4–10:** a table with rank movement (▲/▼ n, or —), initials discs, team, QA, CSAT, calls, an overall bar and the score.
+      - **Right column "Team, this month":** calls handled, CSAT with its response count, service level against target, and Most improved.
+      - **Footer:** "Top 10 of N agents · refreshes every 60 s" and "Coaching notes and the support list never show on TV".
+    - Match the reference pixel for pixel at 1920×1080: type sizes, weights, spacing, colours (existing dark/rail tokens), radii and dividers. Compare with `scripts/screenshot.mjs --app /tv/demo-workspace/leaderboard --width 1920 --height 1080` against the image.
+    - Adherence shows "—" until WFM supplies history, as on the in-app board.
+    - The `?board=sales` view (item 7) uses the same layout with sales metrics.
