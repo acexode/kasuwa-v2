@@ -59,6 +59,14 @@ describe('pure helpers', () => {
     expect(['company.created', 'person.updated', 'linked-note.created', 'comment.added', 'email.received'].map(entryKind)).toEqual(['created', 'updated', 'linked', 'comment', 'other']);
     expect(diffSummary({ properties: { diff: { stage: { before: 'NEW', after: 'WON' }, amount: { before: null, after: 5 } } } })).toBe('stage: NEW → WON, amount: – → 5');
     expect(diffSummary({ properties: null })).toBe('');
+    const fields = [
+      { apiName: 'preferredLanguage', label: 'Preferred language', options: [{ value: 'yo', label: 'Yorùbá' }] },
+      { apiName: 'address', label: 'Address', options: null },
+    ] as unknown as Parameters<typeof diffSummary>[2];
+    expect(diffSummary({ properties: { diff: {
+      preferredLanguage: { before: null, after: 'yo' },
+      address: { before: null, after: { lga: 'Ikeja LGA', city: 'Lagos', street1: '14 Allen Avenue' } },
+    } } }, 3, fields)).toBe('Preferred language: – → Yorùbá, Address: – → 14 Allen Avenue, Lagos, Ikeja LGA');
   });
 
   it('formats sizes and picks preview kinds', () => {

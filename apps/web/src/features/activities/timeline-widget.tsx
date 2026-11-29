@@ -6,6 +6,8 @@ import { useState } from 'react';
 import { cn, Skeleton, AttachIcon, CallHistoryIcon, CallIcon, EmailIcon, IconComponent, LinkIcon, PlusIcon, RotateCcwIcon, TrashIcon } from '@kasuwa/ui';
 import type { WidgetProps } from '@/features/layouts/types';
 import { useFormat } from '@/lib/preferences';
+import type { FieldMetadata } from '@/lib/contracts';
+import { useObjectMeta } from '@/features/objects/use-object';
 import { ActivityEmpty } from './activity-empty';
 import { useTimeline, type TimelineEntry } from './api';
 import { CommentsThread } from './comments-widget';
@@ -62,13 +64,32 @@ export function entryCategory(name: string): Exclude<TimelineFilter, 'all'> {
   return 'changes';
 }
 
-const show = (v: unknown): string => (v === null || v === undefined || v === '' ? '–' : typeof v === 'object' ? JSON.stringify(v) : String(v));
+/** Field facts a diff line needs: its label, and option labels for selects. */
+export type DiffField = Pick<FieldMetadata, 'apiName' | 'label' | 'options'>;
 
-/** Pure: one-line summary of an update's diff, e.g. `stage: NEW → WON, amount: 1 → 2`. */
-export function diffSummary(entry: Pick<TimelineEntry, 'properties'>, max = 3): string {
+/** Composite values (address, full name, money …) read best in this key order; other keys follow as stored. */
+const PART_ORDER = ['firstName', 'lastName', 'street1', 'street2', 'landmark', 'city', 'lga', 'state', 'postcode', 'country', 'amountMicros', 'currencyCode'];
+
+const show = (v: unknown, field?: DiffField): string => {
+  if (v === null || v === undefined || v === '') return '–';
+  if (Array.isArray(v)) return v.length ? v.map((x) => show(x, field)).join(', ') : '–';
+  if (typeof v === 'object') {
+    const entries = Object.entries(v as Record<string, unknown>).filter(([, x]) => x !== null && x !== undefined && x !== '' && typeof x !== 'object');
+    entries.sort(([a], [b]) => (PART_ORDER.indexOf(a) + 1 || 99) - (PART_ORDER.indexOf(b) + 1 || 99));
+    return entries.length ? entries.map(([, x]) => String(x)).join(', ') : '–';
+  }
+  const opt = field?.options?.find((o) => o.value === v);
+  return opt ? opt.label : String(v);
+};
+
+/** Pure: one-line summary of an update's diff, e.g. `Stage: New → Won, Amount: – → 5`. Without field metadata it falls back to api names. */
+export function diffSummary(entry: Pick<TimelineEntry, 'properties'>, max = 3, fields?: readonly DiffField[]): string {
   const diff = entry.properties?.diff;
   if (!diff) return '';
-  const parts = Object.entries(diff).map(([f, d]) => `${f}: ${show(d.before)} → ${show(d.after)}`);
+  const parts = Object.entries(diff).map(([f, d]) => {
+    const field = fields?.find((x) => x.apiName === f);
+    return `${field?.label ?? f}: ${show(d.before, field)} → ${show(d.after, field)}`;
+  });
   return parts.slice(0, max).join(', ') + (parts.length > max ? ` +${parts.length - max}` : '');
 }
 
@@ -95,7 +116,8 @@ export function iconFor(name: string): IconComponent {
 /** A call that ended or was missed, with the id of its call record. */
 export const isCallEntry = (e: Pick<TimelineEntry, 'name' | 'properties'>): boolean => (e.name === 'call.ended' || e.name === 'call.missed') && typeof e.properties?.callId === 'string';
 
-function Entry({ e, call }: { e: TimelineEntry; call?: CallBrief }) {
+function Entry({ e, call, object }: { e: TimelineEntry; call?: CallBrief; object: string }) {
+  const meta = useObjectMeta(object);
   const t = useTranslations('recordPage.timeline');
   const tr = useTranslations('contact360.recording');
   const fmt = useFormat();
@@ -127,7 +149,7 @@ function Entry({ e, call }: { e: TimelineEntry; call?: CallBrief }) {
       <span className="relative z-[1] grid size-8 place-items-center rounded-full bg-surface-sunken text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring)]"><Icon size={16} strokeWidth={1.9} aria-hidden /></span>
       <div className="flex min-w-0 flex-col gap-1 pt-[3px]">
         <div className="text-[14px] leading-[1.45] text-ink"><strong className="font-semibold">{actor}</strong> <span className="text-slate">{what}</span></div>
-        {kind === 'updated' && e.properties?.diff && <span className="text-[13px] text-slate">{diffSummary(e)}</span>}
+        {kind === 'updated' && e.properties?.diff && <span className="text-[13px] text-slate">{diffSummary(e, 3, meta.data?.fields)}</span>}
         {e.linkedObject && e.linkedId && !ACTIVITY_OBJECTS.has(e.linkedObject) ? <span><RelChip object={e.linkedObject} id={e.linkedId} size="md" /></span> : kind === 'linked' && e.linkedName ? <span className="text-[13px] text-slate">{e.linkedName}</span> : null}
       </div>
       <time className="pt-1 font-mono text-[11px] text-slate" dateTime={e.happenedAt} title={fmt.dateTime(e.happenedAt)}>{hhmm}</time>
@@ -174,7 +196,7 @@ export function TimelineWidget({ object, recordId, editing }: WidgetProps) {
               <section key={g.key} aria-label={label} className="flex flex-col">
                 <h3 className="sticky top-0 z-[1] flex items-center gap-2.5 bg-surface pb-1.5 pt-3.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-slate">{label}</h3>
                 <ol className="relative flex flex-col before:absolute before:bottom-0 before:left-[15px] before:top-0 before:w-px before:bg-divider">
-                  {g.entries.map((e) => <Entry key={e.id} e={e} call={isCallEntry(e) ? callById.get(e.properties!.callId!) : undefined} />)}
+                  {g.entries.map((e) => <Entry key={e.id} e={e} object={object} call={isCallEntry(e) ? callById.get(e.properties!.callId!) : undefined} />)}
                 </ol>
               </section>
             );

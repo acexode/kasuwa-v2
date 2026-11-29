@@ -12,6 +12,7 @@ import { useAiStatus } from '@/features/ai/api';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { useFormat } from '@/lib/preferences';
+import { useObjectMeta } from '@/features/objects/use-object';
 import { LoadError } from '@/shell/load-error';
 import { CallRecording, clock } from './call-recording';
 import { buildFeed, feedCounts, FEED_FILTERS, groupByDayIn, inFilter, zoneLabel, type FeedFilter, type FeedItem } from './contact-feed';
@@ -146,6 +147,7 @@ function CallRow({ e, call, personId, ai, last }: { e: TimelineEntry; call?: Cal
 
 /** Any other record activity (a change, a link, an email) as a plain row. */
 function PlainRow({ e, last }: { e: TimelineEntry; last?: boolean }) {
+  const meta = useObjectMeta('person');
   const t = useTranslations('recordPage.timeline');
   const fmt = useFormat();
   const kind = entryKind(e.name);
@@ -155,7 +157,7 @@ function PlainRow({ e, last }: { e: TimelineEntry; last?: boolean }) {
   const Icon = e.name.toLowerCase().startsWith('email') || e.name.startsWith('linked-email') ? EmailIcon : iconFor(e.name);
   return (
     <TimelineRow icon={Icon} last={last} testId="plain-entry" title={<><strong className="font-semibold">{actor}</strong> <span className="font-normal text-slate">{what}</span></>} meta={fmt.time(e.happenedAt)}>
-      {kind === 'updated' && e.properties?.diff && <span className="text-[13px] text-slate">{diffSummary(e)}</span>}
+      {kind === 'updated' && e.properties?.diff && <span className="text-[13px] text-slate">{diffSummary(e, 3, meta.data?.fields)}</span>}
       {e.linkedObject && e.linkedId && !['note', 'task', 'attachment', 'comment', 'file'].includes(e.linkedObject) && <span><RelChip object={e.linkedObject} id={e.linkedId} size="md" /></span>}
     </TimelineRow>
   );
