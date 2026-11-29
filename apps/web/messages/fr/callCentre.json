@@ -1,0 +1,178 @@
+{
+  "nav": {
+    "label": "Centre d'appels",
+    "eyebrow": "Centre d'appels",
+    "calls": "Appels",
+    "scripts": "Scripts",
+    "queues": "Files d'attente",
+    "wallboard": "Tableau mural",
+    "qa": "Qualité",
+    "leaderboard": "Classement"
+  },
+  "calls": {
+    "title": "Appels",
+    "subtitleDay": "{when}, {date}",
+    "subtitleSpan": "{when}, {from} – {to}",
+    "mainLine": "ligne principale {number}",
+    "allQueues": "toutes les files",
+    "dialPlaceholder": "Numéro ou nom du contact",
+    "from": "Depuis : {line}",
+    "mainLineName": "Ligne principale",
+    "call": "Appeler",
+    "placed": "Appel en cours…",
+    "h": "h",
+    "min": "min",
+    "stat": {
+      "calls": "Appels",
+      "callsSub": "{inbound} entrants · {outbound} sortants",
+      "answered": "Décrochés",
+      "answeredSub": "{answered} sur {total} entrants",
+      "missed": "Manqués à rappeler",
+      "missedSub": "Le plus ancien il y a {age}",
+      "missedNone": "Aucun rappel en attente",
+      "handle": "Durée moy. de traitement",
+      "handleSub": "Conversation {talk}",
+      "wait": "Attente moy.",
+      "waitSub": "Niveau de service {pct} % en {seconds} s",
+      "noCalls": "Aucun appel sur la période"
+    },
+    "tabsLabel": "Filtres d'appels",
+    "tabs": {
+      "all": "Tous",
+      "missed": "Manqués",
+      "voicemail": "Messagerie",
+      "outbound": "Sortants",
+      "recorded": "Enregistrés"
+    },
+    "search": "Rechercher un numéro ou un nom",
+    "range": {
+      "label": "Période",
+      "today": "Aujourd'hui",
+      "yesterday": "Hier",
+      "7d": "7 derniers jours",
+      "30d": "30 derniers jours"
+    },
+    "filter": {
+      "queue": "File",
+      "agent": "Agent",
+      "outcome": "Résultat",
+      "duration": "Durée",
+      "anyQueue": "Toutes les files",
+      "anyAgent": "Tous les agents",
+      "anyOutcome": "Tous les résultats",
+      "anyDuration": "Toute durée"
+    },
+    "duration": {
+      "short": "Moins de 2 min",
+      "medium": "2 à 8 min",
+      "long": "Plus de 8 min"
+    },
+    "export": "Exporter",
+    "col": {
+      "time": "Heure",
+      "caller": "Appelant",
+      "result": "Statut",
+      "agent": "Agent",
+      "queue": "File",
+      "talk": "Conv.",
+      "wait": "Attente",
+      "outcome": "Résultat"
+    },
+    "result": {
+      "ANSWERED": "Décroché",
+      "MISSED": "Manqué",
+      "VOICEMAIL": "Messagerie",
+      "NO_ANSWER": "Sans réponse",
+      "RINGING": "Sonnerie"
+    },
+    "inbound": "Entrant",
+    "outbound": "Sortant",
+    "direction": "Sens",
+    "contact": "Contact",
+    "unknown": "Numéro inconnu",
+    "notContact": "Pas un contact",
+    "play": "Écouter l'enregistrement",
+    "callBack": "Rappeler",
+    "qa": "Qualité {score}",
+    "showing": "Affichage {from}–{to} sur {total}",
+    "footerNote": "Heures en WAT",
+    "empty": "Aucun appel ne correspond.",
+    "detail": "Appel"
+  },
+  "ago": {
+    "now": "à l'instant",
+    "min": "min",
+    "h": "h",
+    "d": "j",
+    "wk": "sem.",
+    "ago": "il y a {n} {unit}"
+  },
+  "scripts": {
+    "title": "Scripts",
+    "subtitle": "{published} publiés · {unpublished} avec modifications non publiées · {drafts} brouillon",
+    "subtitleEmpty": "Aucun script",
+    "import": "Importer",
+    "new": "Nouveau script",
+    "search": "Rechercher des scripts",
+    "filterStatus": "Statut",
+    "anyStatus": "Tous les statuts",
+    "statusOption": {
+      "published": "Publié",
+      "unpublished": "Modifications non publiées",
+      "draft": "Brouillon"
+    },
+    "filterRunsOn": "Utilisé sur",
+    "anyRunsOn": "Partout",
+    "filterLanguage": "Langue",
+    "anyLanguage": "Toutes les langues",
+    "col": {
+      "script": "Script",
+      "status": "Statut",
+      "languages": "Langues",
+      "steps": "Étapes",
+      "calls": "Appels 30 j",
+      "completed": "Terminés",
+      "edited": "Dernière modification"
+    },
+    "direction": {
+      "INBOUND": "entrants",
+      "OUTBOUND": "sortants",
+      "BOTH": "entrants et sortants"
+    },
+    "campaign": "Campagne",
+    "unassigned": "Non affecté à une file ou une campagne",
+    "published": "Publié v{v}",
+    "draft": "Brouillon",
+    "unpublishedChanges": "Modifications non publiées",
+    "translated": "{code} traduit à {pct} %",
+    "actions": "Actions du script",
+    "open": "Ouvrir",
+    "export": "Exporter",
+    "delete": "Supprimer",
+    "confirmDelete": "Supprimer « {name} » et toutes ses versions ?",
+    "deleted": "Script supprimé",
+    "imported": "Script importé",
+    "importBad": "Ce fichier n'est pas un script exporté.",
+    "empty": "Aucun script",
+    "emptyHint": "Rédigez le premier script que les agents suivent pendant les appels.",
+    "noMatch": "Aucun script ne correspond à ces filtres.",
+    "noteTerm": "Terminés",
+    "noteBody": "est la part des appels où l'agent a atteint l'étape Fin sans sauter une étape de conformité ou de consentement. En dessous de 90 %, une étape est souvent trop longue ou mal placée.",
+    "create": {
+      "title": "Nouveau script",
+      "name": "Nom du script",
+      "runsOn": "Utilisé sur",
+      "noQueue": "Pas encore de file",
+      "direction": "Appels",
+      "dir": {
+        "INBOUND": "Entrants",
+        "OUTBOUND": "Sortants",
+        "BOTH": "Entrants et sortants"
+      },
+      "cancel": "Annuler",
+      "submit": "Créer le script",
+      "firstLine": "Merci de votre appel. Comment puis-je vous aider ?",
+      "lastLine": "Fin de l'appel"
+    }
+  }
+}

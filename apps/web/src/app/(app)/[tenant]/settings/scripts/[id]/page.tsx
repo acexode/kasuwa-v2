@@ -1,6 +1,6 @@
-import { ScriptBuilderPage } from '@/features/scripting/script-builder';
+import { redirect } from 'next/navigation';
 
 export default async function Page({ params }: { params: Promise<{ tenant: string; id: string }> }) {
-  const { id } = await params;
-  return <ScriptBuilderPage id={id} />;
+  const { tenant, id } = await params;
+  redirect(`/${tenant}/scripts/${id}`);
 }

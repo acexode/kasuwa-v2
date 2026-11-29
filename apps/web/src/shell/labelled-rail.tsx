@@ -15,7 +15,7 @@ import { isActive, RailNav, useRailModel } from './sidebar';
 import { useMinWidth } from './use-min-width';
 
 /** One rail destination. `navId` borrows the registered nav item's count, so badges stay in one place. */
-export type RailDestination = { id: string; labelKey: string; icon: IconComponent; href: (t: string) => string; match?: NavItem['match']; navId?: string };
+export type RailDestination = { id: string; labelKey: string; icon: IconComponent; href: (t: string) => string; match?: NavItem['match']; navId?: string; /** Other places that keep this destination lit (the call centre tabs keep Calls lit). */ also?: (t: string) => string[] };
 
 const D = {
   home: { id: 'home', labelKey: 'shell.rail.home', icon: HomeIcon, href: (t) => `/${t}`, match: 'exact', navId: 'home' },
@@ -24,10 +24,10 @@ const D = {
   accounts: { id: 'accounts', labelKey: 'shell.rail.accounts', icon: AccountsIcon, href: (t) => `/${t}/objects/company`, navId: 'object.company' },
   deals: { id: 'deals', labelKey: 'shell.rail.deals', icon: OpportunitiesIcon, href: (t) => `/${t}/objects/opportunity`, navId: 'object.opportunity' },
   tickets: { id: 'tickets', labelKey: 'shell.rail.tickets', icon: SmsIcon, href: (t) => `/${t}/service`, navId: 'service' },
-  calls: { id: 'calls', labelKey: 'shell.rail.calls', icon: CallIcon, href: (t) => `/${t}/calls`, navId: 'calls' },
+  calls: { id: 'calls', labelKey: 'shell.rail.calls', icon: CallIcon, href: (t) => `/${t}/calls`, navId: 'calls', also: (t) => [`/${t}/scripts`, `/${t}/queues`, `/${t}/wallboards`, `/${t}/qa`, `/${t}/revenue/gamification`] },
   reports: { id: 'reports', labelKey: 'shell.rail.reports', icon: InsightsBarsIcon, href: (t) => `/${t}/reports`, navId: 'reports' },
-  scripts: { id: 'scripts', labelKey: 'shell.rail.scripts', icon: ScriptsIcon, href: (t) => `/${t}/settings/scripts` },
-  queues: { id: 'queues', labelKey: 'shell.rail.queues', icon: QueuesIcon, href: (t) => `/${t}/campaigns`, navId: 'campaigns' },
+  scripts: { id: 'scripts', labelKey: 'shell.rail.scripts', icon: ScriptsIcon, href: (t) => `/${t}/scripts` },
+  queues: { id: 'queues', labelKey: 'shell.rail.queues', icon: QueuesIcon, href: (t) => `/${t}/queues` },
   wallboard: { id: 'wallboard', labelKey: 'shell.rail.wallboard', icon: WallboardIcon, href: (t) => `/${t}/wallboards`, navId: 'wallboards' },
   qa: { id: 'qa', labelKey: 'shell.rail.qa', icon: QaInspectIcon, href: (t) => `/${t}/qa`, navId: 'qa' },
   agents: { id: 'agents', labelKey: 'shell.rail.agents', icon: ContactsIcon, href: (t) => `/${t}/settings/members` },
@@ -99,7 +99,7 @@ export function LabelledRail({ tenant }: { tenant: string }) {
   // Deepest match wins, so Deals stays lit on a deal's page and Home only on the home page.
   const settingsHref = `/${tenant}/settings`;
   const best = items
-    .filter((d) => isActive(pathname, d.href(tenant), d.match))
+    .filter((d) => isActive(pathname, d.href(tenant), d.match) || (d.also?.(tenant) ?? []).some((h) => isActive(pathname, h, undefined)))
     .sort((a, b) => b.href(tenant).length - a.href(tenant).length)[0];
   const inSettings = !best && isActive(pathname, settingsHref, undefined);
   const moreCurrent = moreOpen || (!best && !inSettings);

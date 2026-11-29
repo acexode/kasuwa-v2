@@ -27,17 +27,25 @@ export const QueueInput = z.object({
   isDefault: z.boolean().default(false),
   programmeId: z.string().uuid().nullish(),
   memberIds: z.array(z.string().uuid()).optional(),
+  routingStrategy: z.enum(['LONGEST_IDLE', 'SKILLS_FIRST', 'ROUND_ROBIN', 'ACCOUNT_OWNER']).default('LONGEST_IDLE'),
+  callbackAfterSeconds: z.number().int().min(0).max(86_400).nullish(),
+  voicemailAfterSeconds: z.number().int().min(0).max(86_400).nullish(),
+  slTargetPct: z.number().int().min(1).max(100).default(80),
+  slTargetSeconds: z.number().int().min(1).max(3_600).default(20),
+  menuKey: z.string().regex(/^[0-9*#]$/).nullish(),
 });
 
 type QueueRow = {
   id: string; programme_id: string | null; name: string; mode: 'PUSH' | 'PULL'; required_skills: string[]; channels: string[]; overflow_queue_id: string | null;
   overflow_after_minutes: number | null; first_response_minutes: number | null; next_response_minutes: number | null; business_calendar_id: string | null; is_default: boolean; created_at: string;
+  routing_strategy: string; callback_after_seconds: number | null; voicemail_after_seconds: number | null; sl_target_pct: number; sl_target_seconds: number; menu_key: string | null;
 };
 
 const presentQueue = (q: QueueRow, memberIds?: string[]) => ({
   id: q.id, name: q.name, mode: q.mode, requiredSkills: q.required_skills, channels: q.channels, overflowQueueId: q.overflow_queue_id, overflowAfterMinutes: q.overflow_after_minutes,
   firstResponseMinutes: q.first_response_minutes, nextResponseMinutes: q.next_response_minutes, businessCalendarId: q.business_calendar_id, isDefault: q.is_default,
-  programmeId: q.programme_id, createdAt: toIso(q.created_at), ...(memberIds ? { memberIds } : {}),
+  programmeId: q.programme_id, createdAt: toIso(q.created_at),
+  routingStrategy: q.routing_strategy, callbackAfterSeconds: q.callback_after_seconds, voicemailAfterSeconds: q.voicemail_after_seconds, slTargetPct: q.sl_target_pct, slTargetSeconds: q.sl_target_seconds, menuKey: q.menu_key, ...(memberIds ? { memberIds } : {}),
 });
 
 export type Presence = 'ONLINE' | 'AWAY' | 'OFFLINE';
@@ -81,9 +89,10 @@ export class RoutingService {
     const i = QueueInput.parse(raw);
     return this.db.withTenantTx(ctx, async (tx) => {
       if (i.isDefault) await tx.execute(sql`update routing_queue set is_default = false where is_default`);
-      const q = await row<QueueRow>(tx, sql`insert into routing_queue (id, tenant_id, programme_id, name, mode, required_skills, channels, overflow_queue_id, overflow_after_minutes, first_response_minutes, next_response_minutes, business_calendar_id, is_default)
+      const q = await row<QueueRow>(tx, sql`insert into routing_queue (id, tenant_id, programme_id, name, mode, required_skills, channels, overflow_queue_id, overflow_after_minutes, first_response_minutes, next_response_minutes, business_calendar_id, is_default, routing_strategy, callback_after_seconds, voicemail_after_seconds, sl_target_pct, sl_target_seconds, menu_key)
         values (${uuidv7()}, ${ctx.tenantId}, ${i.programmeId ?? null}, ${i.name}, ${i.mode}, ${JSON.stringify(i.requiredSkills)}::jsonb, ${JSON.stringify(i.channels)}::jsonb, ${i.overflowQueueId ?? null},
-                ${i.overflowAfterMinutes ?? null}, ${i.firstResponseMinutes ?? null}, ${i.nextResponseMinutes ?? null}, ${i.businessCalendarId ?? null}, ${i.isDefault}) returning *`);
+                ${i.overflowAfterMinutes ?? null}, ${i.firstResponseMinutes ?? null}, ${i.nextResponseMinutes ?? null}, ${i.businessCalendarId ?? null}, ${i.isDefault},
+                ${i.routingStrategy}, ${i.callbackAfterSeconds ?? null}, ${i.voicemailAfterSeconds ?? null}, ${i.slTargetPct}, ${i.slTargetSeconds}, ${i.menuKey ?? null}) returning *`);
       if (i.memberIds) await this.setMembersTx(tx, ctx.tenantId, q!.id, i.memberIds);
       return presentQueue(q!, i.memberIds ?? []);
     });
@@ -101,7 +110,9 @@ export class RoutingService {
       const q = await row<QueueRow>(tx, sql`update routing_queue set name = ${pick(i.name, cur.name)}, mode = ${pick(i.mode, cur.mode)}, required_skills = ${JSON.stringify(pick(i.requiredSkills, cur.required_skills))}::jsonb,
           channels = ${JSON.stringify(pick(i.channels, cur.channels))}::jsonb, overflow_queue_id = ${pick(i.overflowQueueId, cur.overflow_queue_id)}, overflow_after_minutes = ${pick(i.overflowAfterMinutes, cur.overflow_after_minutes)},
           first_response_minutes = ${pick(i.firstResponseMinutes, cur.first_response_minutes)}, next_response_minutes = ${pick(i.nextResponseMinutes, cur.next_response_minutes)},
-          business_calendar_id = ${pick(i.businessCalendarId, cur.business_calendar_id)}, is_default = ${pick(i.isDefault, cur.is_default)} where id = ${id} returning *`);
+          business_calendar_id = ${pick(i.businessCalendarId, cur.business_calendar_id)}, is_default = ${pick(i.isDefault, cur.is_default)},
+          routing_strategy = ${pick(i.routingStrategy, cur.routing_strategy)}, callback_after_seconds = ${pick(i.callbackAfterSeconds, cur.callback_after_seconds)}, voicemail_after_seconds = ${pick(i.voicemailAfterSeconds, cur.voicemail_after_seconds)},
+          sl_target_pct = ${pick(i.slTargetPct, cur.sl_target_pct)}, sl_target_seconds = ${pick(i.slTargetSeconds, cur.sl_target_seconds)}, menu_key = ${pick(i.menuKey, cur.menu_key)} where id = ${id} returning *`);
       if (i.memberIds) await this.setMembersTx(tx, ctx.tenantId, id, i.memberIds);
       const ms = await rows<{ member_id: string }>(tx, sql`select member_id from routing_queue_member where queue_id = ${id}`);
       return presentQueue(q!, ms.map((m) => m.member_id));

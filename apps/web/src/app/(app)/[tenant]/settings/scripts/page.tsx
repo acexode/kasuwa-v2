@@ -1,5 +1,7 @@
-import { ScriptsPage } from '@/features/scripting/scripts-page';
+import { redirect } from 'next/navigation';
 
-export default function Page() {
-  return <ScriptsPage />;
+/** The scripts moved out of Settings into the call centre; old links keep working. */
+export default async function Page({ params }: { params: Promise<{ tenant: string }> }) {
+  const { tenant } = await params;
+  redirect(`/${tenant}/scripts`);
 }

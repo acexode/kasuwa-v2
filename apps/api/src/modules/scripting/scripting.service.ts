@@ -13,6 +13,7 @@ import { chooseBranch, pickVariant, renderTemplate, ScriptGraph, validateGraph, 
 
 type ScriptRow = {
   id: string; programme_id: string | null; name: string; description: string | null; campaign: string | null; active: boolean; created_at: string;
+  queue: string | null; direction: 'INBOUND' | 'OUTBOUND' | 'BOTH' | null; updated_by_name: string | null; updated_at: string;
   client_approval_required: boolean; client_approval_status: string; client_approval_version: number | null; client_approval_submitted_at: string | null;
   client_approval_decided_at: string | null; client_approval_comment: string | null;
 };
@@ -22,7 +23,19 @@ const approvalOf = (r: ScriptRow): ClientApproval => ({
   required: r.client_approval_required, status: r.client_approval_status, version: r.client_approval_version,
   submittedAt: r.client_approval_submitted_at ? toIso(r.client_approval_submitted_at) : null, decidedAt: r.client_approval_decided_at ? toIso(r.client_approval_decided_at) : null, comment: r.client_approval_comment,
 });
-type VersionRow = { id: string; script_id: string; version: number; variant: string; weight: number; status: string; graph: ScriptGraphT; published_at: string | null };
+type VersionRow = { id: string; script_id: string; version: number; variant: string; weight: number; status: string; graph: ScriptGraphT; published_at: string | null; updated_at: string };
+
+/** Pure: language coverage of a script graph. The base language is always 100%; a translation counts the steps that carry text. */
+export function languageCoverage(graph: ScriptGraphT | null | undefined): { code: string; pct: number }[] {
+  if (!graph) return [];
+  const texty = graph.nodes.filter((n) => n.type === 'form' || ('text' in n && typeof n.text === 'string' && n.text.length > 0));
+  const out = [{ code: 'en', pct: 100 }];
+  for (const [code, map] of Object.entries(graph.translations ?? {})) {
+    const done = texty.filter((n) => (map[n.id] ?? '').trim().length > 0).length;
+    out.push({ code, pct: texty.length ? Math.round((done / texty.length) * 100) : 0 });
+  }
+  return out;
+}
 type RunRow = {
   id: string; call_id: string | null; script_version_id: string; member_id: string | null; current_node: string | null; path: string[]; answers: Record<string, string>;
   acknowledged: string[]; completed: boolean;
@@ -58,25 +71,46 @@ export class ScriptingService implements OnModuleInit {
   // ---- scripts and versions -------------------------------------------------------------------------------------------
 
   async list(ctx: RequestContext, status?: string) {
-    const rs = await this.db.withTenantTx(ctx, (tx) => rows<ScriptRow & { published: number; drafts: number }>(tx, sql`
-      select s.*, (select count(*)::int from call_script_version v where v.script_id = s.id and v.status = 'PUBLISHED') as published,
-                  (select count(*)::int from call_script_version v where v.script_id = s.id and v.status = 'DRAFT') as drafts
+    type ListRow = ScriptRow & {
+      published: number; drafts: number; live_version: number | null; latest_version: number | null; latest_status: string | null; latest_graph: ScriptGraphT | null;
+      runs30: number; completed30: number; edited_at: string;
+    };
+    const rs = await this.db.withTenantTx(ctx, (tx) => rows<ListRow>(tx, sql`
+      select s.*,
+        (select count(*)::int from call_script_version v where v.script_id = s.id and v.status = 'PUBLISHED') as published,
+        (select count(*)::int from call_script_version v where v.script_id = s.id and v.status = 'DRAFT') as drafts,
+        (select max(v.version) from call_script_version v where v.script_id = s.id and v.status = 'PUBLISHED') as live_version,
+        (select v.version from call_script_version v where v.script_id = s.id order by v.version desc limit 1) as latest_version,
+        (select v.status from call_script_version v where v.script_id = s.id order by v.version desc limit 1) as latest_status,
+        (select v.graph from call_script_version v where v.script_id = s.id order by v.version desc limit 1) as latest_graph,
+        (select count(*)::int from script_run r join call_script_version v on v.id = r.script_version_id where v.script_id = s.id and r.started_at > now() - interval '30 days') as runs30,
+        (select count(*)::int from script_run r join call_script_version v on v.id = r.script_version_id where v.script_id = s.id and r.started_at > now() - interval '30 days' and r.completed) as completed30,
+        greatest(s.updated_at, coalesce((select max(v.updated_at) from call_script_version v where v.script_id = s.id), s.updated_at)) as edited_at
       from call_script s ${status === 'DRAFT' ? sql`where exists (select 1 from call_script_version v where v.script_id = s.id and v.status = 'DRAFT')` : sql``} order by s.name`));
-    return rs.map((r) => ({ id: r.id, name: r.name, description: r.description, campaign: r.campaign, programmeId: r.programme_id, active: r.active, publishedVersions: r.published, draftVersions: r.drafts, clientApproval: approvalOf(r) }));
+    return rs.map((r) => ({
+      id: r.id, name: r.name, description: r.description, campaign: r.campaign, queue: r.queue, direction: r.direction, programmeId: r.programme_id, active: r.active,
+      publishedVersions: r.published, draftVersions: r.drafts, clientApproval: approvalOf(r),
+      liveVersion: r.live_version, latestVersion: r.latest_version,
+      hasUnpublishedChanges: r.live_version !== null && r.latest_status === 'DRAFT', draftOnly: r.live_version === null && r.latest_version !== null,
+      steps: r.latest_graph?.nodes?.length ?? 0, languages: languageCoverage(r.latest_graph),
+      calls30d: r.runs30, completedPct: r.runs30 ? Math.round((r.completed30 / r.runs30) * 100) : null,
+      editedBy: r.updated_by_name, editedAt: toIso(r.edited_at),
+    }));
   }
 
-  async create(ctx: RequestContext, input: { name: string; description?: string | null; campaign?: string | null; programmeId?: string | null }) {
+  async create(ctx: RequestContext, input: { name: string; description?: string | null; campaign?: string | null; queue?: string | null; direction?: 'INBOUND' | 'OUTBOUND' | 'BOTH' | null; programmeId?: string | null }) {
     this.assertEdit(ctx);
-    const r = await this.db.withTenantTx(ctx, (tx) => row<ScriptRow>(tx, sql`insert into call_script (tenant_id, programme_id, name, description, campaign)
-      values (${ctx.tenantId}, ${input.programmeId ?? null}, ${input.name}, ${input.description ?? null}, ${input.campaign ?? null}) returning *`));
+    const r = await this.db.withTenantTx(ctx, (tx) => row<ScriptRow>(tx, sql`insert into call_script (tenant_id, programme_id, name, description, campaign, queue, direction, updated_by_name)
+      values (${ctx.tenantId}, ${input.programmeId ?? null}, ${input.name}, ${input.description ?? null}, ${input.campaign ?? null}, ${input.queue ?? null}, ${input.direction ?? null}, ${ctx.userName ?? null}) returning *`));
     return { id: r!.id, name: r!.name };
   }
 
-  async update(ctx: RequestContext, id: string, patch: { name?: string; description?: string | null; campaign?: string | null; active?: boolean }) {
+  async update(ctx: RequestContext, id: string, patch: { name?: string; description?: string | null; campaign?: string | null; queue?: string | null; direction?: 'INBOUND' | 'OUTBOUND' | 'BOTH' | null; active?: boolean }) {
     this.assertEdit(ctx);
     const r = await this.db.withTenantTx(ctx, (tx) => row<ScriptRow>(tx, sql`update call_script set name = coalesce(${patch.name ?? null}, name),
       description = ${patch.description === undefined ? sql`description` : patch.description}, campaign = ${patch.campaign === undefined ? sql`campaign` : patch.campaign},
-      active = coalesce(${patch.active ?? null}, active), updated_at = now() where id = ${id} returning *`));
+      queue = ${patch.queue === undefined ? sql`queue` : patch.queue}, direction = ${patch.direction === undefined ? sql`direction` : patch.direction},
+      active = coalesce(${patch.active ?? null}, active), updated_at = now(), updated_by_name = ${ctx.userName ?? null} where id = ${id} returning *`));
     if (!r) throw notFound('Script not found');
     return { id: r.id, name: r.name, active: r.active };
   }
@@ -93,8 +127,9 @@ export class ScriptingService implements OnModuleInit {
       if (!s) throw notFound('Script not found');
       const vs = await rows<VersionRow>(tx, sql`select * from call_script_version where script_id = ${id} order by version desc`);
       return {
-        id: s.id, name: s.name, description: s.description, campaign: s.campaign, programmeId: s.programme_id, active: s.active, clientApproval: approvalOf(s),
-        versions: vs.map((v) => ({ id: v.id, version: v.version, variant: v.variant, weight: v.weight, status: v.status, graph: v.graph, publishedAt: v.published_at ? toIso(v.published_at) : null })),
+        id: s.id, name: s.name, description: s.description, campaign: s.campaign, queue: s.queue, direction: s.direction, programmeId: s.programme_id, active: s.active, clientApproval: approvalOf(s),
+        editedBy: s.updated_by_name, editedAt: toIso(s.updated_at),
+        versions: vs.map((v) => ({ id: v.id, version: v.version, variant: v.variant, weight: v.weight, status: v.status, graph: v.graph, publishedAt: v.published_at ? toIso(v.published_at) : null, updatedAt: toIso(v.updated_at) })),
       };
     });
   }
@@ -113,6 +148,7 @@ export class ScriptingService implements OnModuleInit {
       const n = (await row<{ n: number }>(tx, sql`select coalesce(max(version), 0) + 1 as n from call_script_version where script_id = ${scriptId}`))!.n;
       const v = await row<VersionRow>(tx, sql`insert into call_script_version (tenant_id, script_id, version, variant, weight, graph)
         values (${ctx.tenantId}, ${scriptId}, ${n}, ${input.variant ?? 'A'}, ${input.weight ?? 100}, ${JSON.stringify(graph)}::jsonb) returning *`);
+      await tx.execute(sql`update call_script set updated_at = now(), updated_by_name = ${ctx.userName ?? null} where id = ${scriptId}`);
       return { id: v!.id, version: v!.version, variant: v!.variant, status: v!.status };
     });
   }
@@ -124,7 +160,8 @@ export class ScriptingService implements OnModuleInit {
       const cur = await row<VersionRow>(tx, sql`select * from call_script_version where id = ${versionId} for update`);
       if (!cur) throw notFound('Version not found');
       if (cur.status !== 'DRAFT') throw conflict('Only a draft can be edited; create a new version instead');
-      await tx.execute(sql`update call_script_version set graph = ${JSON.stringify(graph ?? cur.graph)}::jsonb, variant = ${input.variant ?? cur.variant}, weight = ${input.weight ?? cur.weight} where id = ${versionId}`);
+      await tx.execute(sql`update call_script_version set graph = ${JSON.stringify(graph ?? cur.graph)}::jsonb, variant = ${input.variant ?? cur.variant}, weight = ${input.weight ?? cur.weight}, updated_at = now() where id = ${versionId}`);
+      await tx.execute(sql`update call_script set updated_at = now(), updated_by_name = ${ctx.userName ?? null} where id = ${cur.script_id}`);
       return { id: versionId };
     });
   }
@@ -240,17 +277,19 @@ export class ScriptingService implements OnModuleInit {
     const vars: Record<string, unknown> = { answers: run.answers, ...run.answers };
     const call = run.call_id ? await row<CallRow>(tx, sql`select * from call_record where id = ${run.call_id}`) : undefined;
     if (call) {
-      vars.call = { number: call.direction === 'INBOUND' ? call.from_number : call.to_number, direction: call.direction.toLowerCase(), campaign: call.campaign };
+      vars.call = { number: call.direction === 'INBOUND' ? call.from_number : call.to_number, direction: call.direction.toLowerCase(), campaign: call.campaign, queue: call.campaign ?? '' };
       if (call.person_id) {
         const p = await row<{ name: { firstName?: string; lastName?: string }; emails: { primaryEmail?: string } | null; phones: { primaryPhoneNumber?: string } | null; job_title: string | null; city: string | null }>(tx, sql`select name, emails, phones, job_title, city from person where id = ${call.person_id}`);
+        if (p) vars.customer = { first: p.name?.firstName ?? '', last: p.name?.lastName ?? '', name: [p.name?.firstName, p.name?.lastName].filter(Boolean).join(' '), phone: p.phones?.primaryPhoneNumber ?? '', email: p.emails?.primaryEmail ?? '' };
         if (p) vars.contact = { firstName: p.name?.firstName ?? '', lastName: p.name?.lastName ?? '', name: [p.name?.firstName, p.name?.lastName].filter(Boolean).join(' '), email: p.emails?.primaryEmail ?? '', phone: p.phones?.primaryPhoneNumber ?? '', jobTitle: p.job_title ?? '', city: p.city ?? '' };
       }
       if (call.company_id) {
         const c = await row<{ name: string }>(tx, sql`select name from company where id = ${call.company_id}`);
-        if (c) vars.account = { name: c.name };
+        if (c) { vars.account = { name: c.name }; vars.company = { name: c.name }; }
       }
     }
-    vars.agent = { name: ctx.userName ?? '' };
+    vars.agent = { name: ctx.userName ?? '', first: (ctx.userName ?? '').split(' ')[0] ?? '' };
+    if (!vars.company) vars.company = { name: '' };
     return vars;
   }
 
@@ -273,7 +312,7 @@ export class ScriptingService implements OnModuleInit {
       if (n.type !== 'branch') {
         run.current_node = n.id;
         run.path.push(n.id);
-        if (n.type === 'end') run.completed = true;
+        if (n.type === 'end' || n.type === 'transfer') run.completed = true;
         return;
       }
       cur = chooseBranch(n, vars);
@@ -357,6 +396,14 @@ export class ScriptingService implements OnModuleInit {
           target = node.next;
           break;
         }
+        case 'consent': {
+          const a = (input.answer ?? '').trim().toLowerCase();
+          if (a !== 'yes' && a !== 'no') throw unprocessable('Record whether the caller consented', [{ field: 'answer', message: 'Yes or no' }]);
+          run.answers[node.id] = a;
+          target = node.next;
+          break;
+        }
+        case 'callback': target = node.next; break;
         default: throw conflict('This step cannot be advanced');
       }
       const vars = await this.variables(tx, ctx, run);

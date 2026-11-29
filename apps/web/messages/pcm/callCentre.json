@@ -1,0 +1,178 @@
+{
+  "nav": {
+    "label": "Call centre",
+    "eyebrow": "Call centre",
+    "calls": "Calls",
+    "scripts": "Scripts",
+    "queues": "Queues",
+    "wallboard": "Wallboard",
+    "qa": "QA",
+    "leaderboard": "Leaderboard"
+  },
+  "calls": {
+    "title": "Calls",
+    "subtitleDay": "{when}, {date}",
+    "subtitleSpan": "{when}, {from} – {to}",
+    "mainLine": "main line {number}",
+    "allQueues": "all di queues",
+    "dialPlaceholder": "Number or contact name",
+    "from": "From: {line}",
+    "mainLineName": "Main line",
+    "call": "Call",
+    "placed": "Dey call…",
+    "h": "h",
+    "min": "min",
+    "stat": {
+      "calls": "Calls",
+      "callsSub": "{inbound} in · {outbound} out",
+      "answered": "Answered",
+      "answeredSub": "{answered} for {total} wey enter",
+      "missed": "Missed wey dey wait callback",
+      "missedSub": "Oldest na {age} ago",
+      "missedNone": "No callback dey wait",
+      "handle": "Avg handle",
+      "handleSub": "Talk {talk}",
+      "wait": "Avg wait",
+      "waitSub": "Service level {pct}% for {seconds} s",
+      "noCalls": "No call for dis period"
+    },
+    "tabsLabel": "Call filters",
+    "tabs": {
+      "all": "All",
+      "missed": "Missed",
+      "voicemail": "Voicemail",
+      "outbound": "Outbound",
+      "recorded": "Recorded"
+    },
+    "search": "Search number or name",
+    "range": {
+      "label": "Period",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "7d": "Last 7 days",
+      "30d": "Last 30 days"
+    },
+    "filter": {
+      "queue": "Queue",
+      "agent": "Agent",
+      "outcome": "Outcome",
+      "duration": "Duration",
+      "anyQueue": "All queues",
+      "anyAgent": "All agents",
+      "anyOutcome": "All outcomes",
+      "anyDuration": "Any length"
+    },
+    "duration": {
+      "short": "Under 2 min",
+      "medium": "2 to 8 min",
+      "long": "Over 8 min"
+    },
+    "export": "Export",
+    "col": {
+      "time": "Time",
+      "caller": "Caller",
+      "result": "Result",
+      "agent": "Agent",
+      "queue": "Queue",
+      "talk": "Talk",
+      "wait": "Wait",
+      "outcome": "Outcome"
+    },
+    "result": {
+      "ANSWERED": "Answered",
+      "MISSED": "Missed",
+      "VOICEMAIL": "Voicemail",
+      "NO_ANSWER": "No answer",
+      "RINGING": "Dey ring"
+    },
+    "inbound": "Inbound",
+    "outbound": "Outbound",
+    "direction": "Direction",
+    "contact": "Contact",
+    "unknown": "Number wey we no know",
+    "notContact": "E no be contact",
+    "play": "Play recording",
+    "callBack": "Call back",
+    "qa": "QA {score}",
+    "showing": "Dey show {from}–{to} for {total}",
+    "footerNote": "Time na WAT",
+    "empty": "No call match.",
+    "detail": "Call"
+  },
+  "ago": {
+    "now": "just now",
+    "min": "min",
+    "h": "h",
+    "d": "d",
+    "wk": "wk",
+    "ago": "{n} {unit} ago"
+  },
+  "scripts": {
+    "title": "Scripts",
+    "subtitle": "{published} don publish · {unpublished} get change wey no publish · {drafts} draft",
+    "subtitleEmpty": "No script yet",
+    "import": "Import",
+    "new": "New script",
+    "search": "Search scripts",
+    "filterStatus": "Status",
+    "anyStatus": "Any status",
+    "statusOption": {
+      "published": "Published",
+      "unpublished": "Change wey no publish",
+      "draft": "Draft"
+    },
+    "filterRunsOn": "Runs on",
+    "anyRunsOn": "Anywhere",
+    "filterLanguage": "Language",
+    "anyLanguage": "Any language",
+    "col": {
+      "script": "Script",
+      "status": "Status",
+      "languages": "Languages",
+      "steps": "Steps",
+      "calls": "Calls 30d",
+      "completed": "Completed",
+      "edited": "Last edited"
+    },
+    "direction": {
+      "INBOUND": "inbound",
+      "OUTBOUND": "outbound",
+      "BOTH": "inbound and outbound"
+    },
+    "campaign": "Campaign",
+    "unassigned": "E no dey any queue or campaign",
+    "published": "Published v{v}",
+    "draft": "Draft",
+    "unpublishedChanges": "Change wey no publish",
+    "translated": "{code} {pct}% don translate",
+    "actions": "Script actions",
+    "open": "Open",
+    "export": "Export",
+    "delete": "Delete",
+    "confirmDelete": "Delete \"{name}\" and all im versions?",
+    "deleted": "Script don delete",
+    "imported": "Script don import",
+    "importBad": "Dat file no be exported script.",
+    "empty": "No script yet",
+    "emptyHint": "Write di first script wey agents go read for call.",
+    "noMatch": "No script match dis filters.",
+    "noteTerm": "Completed",
+    "noteBody": "na di share of calls wey agent reach di End step without skip compliance or consent step. If e dey under 90%, step too long or e no dey correct order.",
+    "create": {
+      "title": "New script",
+      "name": "Script name",
+      "runsOn": "Runs on",
+      "noQueue": "No queue yet",
+      "direction": "Calls",
+      "dir": {
+        "INBOUND": "Inbound",
+        "OUTBOUND": "Outbound",
+        "BOTH": "Inbound and outbound"
+      },
+      "cancel": "Cancel",
+      "submit": "Create script",
+      "firstLine": "Thank you for calling. How I fit help?",
+      "lastLine": "End of call"
+    }
+  }
+}

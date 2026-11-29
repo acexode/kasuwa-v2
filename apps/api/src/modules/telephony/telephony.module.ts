@@ -1,6 +1,8 @@
 import { Global, Module } from '@nestjs/common';
 import { S4Module } from '../common/s4.module';
 import { WorkflowsModule } from '../workflows/workflows.module';
+import { CallsOverviewService } from './calls-overview.service';
+import { CcQueuesService } from './cc-queues.service';
 import { CallsService } from './calls.service';
 import { CampaignControlService } from './campaign-control.service';
 import { CcHub } from './cc-hub';
@@ -28,7 +30,7 @@ import { WfmService } from './wfm.service';
   controllers: [TelephonyController, TelephonyWebhookController, PortalRecordingController],
   providers: [
     { provide: TELEPHONY_PROVIDERS, useFactory: (): Map<string, TelephonyProvider> => new Map<string, TelephonyProvider>([['dialler', new DiallerDriver()], ['fake', new FakeTelephonyDriver()]]) },
-    ConnectionsService, CallsService, ScreenPopService, RecordingsService, CampaignControlService, TranscriptsService, WfmService, CcHub, TelephonyRegistrations,
+    ConnectionsService, CallsService, CallsOverviewService, CcQueuesService, ScreenPopService, RecordingsService, CampaignControlService, TranscriptsService, WfmService, CcHub, TelephonyRegistrations,
     TelephonyPortService, { provide: TELEPHONY_PORT, useExisting: TelephonyPortService },
     RecordsTicketLookup, { provide: OPEN_TICKETS_PORT, useExisting: RecordsTicketLookup },
   ],
