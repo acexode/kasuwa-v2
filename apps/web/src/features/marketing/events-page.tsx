@@ -91,6 +91,7 @@ export function EventsPage() {
   const footer = (e: EventRow): { text: string; hot: boolean } => {
     if (!e.reminders) return { text: t('card.notSent'), hot: false };
     const days = e.startsAt ? Math.ceil((new Date(e.startsAt).getTime() - now) / 86_400_000) : null;
+    if (days !== null && days <= 0) return { text: t('card.today'), hot: true };
     if (days !== null && days <= 7) return { text: t('card.inDays', { count: days }), hot: true };
     return { text: e.nextReminderAt ? t('card.nextReminder', { date: times.short(e.nextReminderAt) }) : t('card.notSent'), hot: false };
   };

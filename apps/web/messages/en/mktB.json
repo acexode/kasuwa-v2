@@ -144,7 +144,7 @@
       "taskTitle": "Task title",
       "taskNote": "What to do",
       "message": "Message",
-      "mergeHint": "Merge fields such as '{first_name}' are filled in for each person.",
+      "mergeHint": "Personal merge fields are filled in for each person.",
       "template": "WhatsApp template",
       "templateHint": "Needed to message someone who has not written to you in 24 hours.",
       "cancel": "Cancel",
@@ -157,7 +157,7 @@
       "search": "Search people",
       "mailbox": "Mailbox that sends the emails",
       "pickMailbox": "Pick a mailbox",
-      "submit": "{count, plural, =0 {Enrol} one {Enrol # person} other {Enrol # people}}",
+      "submit": "{count, plural, =0 {Enrol people} one {Enrol # person} other {Enrol # people}}",
       "cancel": "Cancel",
       "done": "People enrolled",
       "inactive": "The sequence is not active",
@@ -181,7 +181,6 @@
     "copyLink": "Copy link",
     "stat": {
       "submissions": "Submissions",
-      "submissionsSub": "Last {days} days · {dir, select, up {up} other {down}} {n}%",
       "lastDays": "Last {days} days",
       "newContacts": "New contacts created",
       "matched": "{n} matched existing contacts",
@@ -190,7 +189,9 @@
       "noViews": "No views counted yet",
       "withoutConsent": "Without consent",
       "noField": "{name} has no consent field",
-      "allConsent": "Every form with submissions asks for consent"
+      "allConsent": "Every form with submissions asks for consent",
+      "submissionsUp": "Last {days} days · up {n}%",
+      "submissionsDown": "Last {days} days · down {n}%"
     },
     "filter": {
       "type": "Type",
@@ -456,8 +457,9 @@
       "registered": "registered",
       "confirmed": "{n} confirmed",
       "notSent": "Invitations not sent yet",
-      "inDays": "{count, plural, =0 {Today} one {In # day} other {In # days}} · reminders scheduled",
-      "nextReminder": "Reminder sends {date}"
+      "inDays": "{count, plural, one {In # day} other {In # days}} · reminders scheduled",
+      "nextReminder": "Reminder sends {date}",
+      "today": "Today · reminders scheduled"
     },
     "past": {
       "title": "Past events · what they produced",

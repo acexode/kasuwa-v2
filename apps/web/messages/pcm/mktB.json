@@ -1,41 +1,41 @@
 {
   "seq": {
     "title": "Sequences",
-    "subtitle": "Personal follow-up cadences for one rep: emails, WhatsApp messages and tasks. A reply stops it.",
-    "myTasks": "My tasks · {count} due",
+    "subtitle": "Personal follow-up for one rep: email, WhatsApp message and tasks. Once dem reply, e stop.",
+    "myTasks": "My tasks · {count} dey due",
     "myTasksNone": "My tasks",
     "new": "New sequence",
     "newTitle": "New sequence",
-    "newSubtitle": "A personal cadence for one rep. You add the steps next.",
+    "newSubtitle": "Personal cadence for one rep. You go add di steps next.",
     "name": "Name",
     "namePlaceholder": "New logistics leads, 14 days",
     "create": "Create sequence",
     "cancel": "Cancel",
     "search": "Search sequences",
-    "empty": "No sequences yet. Create one to start a follow-up cadence.",
-    "noMatch": "No sequence matches.",
-    "dueToday": "{n} due today",
+    "empty": "No sequence yet. Create one to start follow-up.",
+    "noMatch": "No sequence match.",
+    "dueToday": "{n} dey due today",
     "crumb": {
       "marketing": "Marketing",
       "sequences": "Sequences"
     },
     "stat": {
-      "people": "People in sequences",
+      "people": "People inside sequences",
       "peopleSub": "{count, plural, one {Across # active sequence} other {Across # active sequences}}",
       "reply": "Reply rate",
-      "replyUp": "Up {n} points on last month",
-      "replyDown": "Down {n} points on last month",
+      "replyUp": "Up {n} points from last month",
+      "replyDown": "Down {n} points from last month",
       "replyFlat": "Same as last month",
-      "replyNone": "People enrolled in 30 days",
+      "replyNone": "People wey enter for 30 days",
       "meetings": "Meetings booked",
       "meetingsSub": "From sequence replies, 30 days",
       "due": "Tasks due today",
       "dueSub": "{calls, plural, one {# call} other {# calls}} and {manual, plural, one {# other task} other {# other tasks}}",
-      "dueNone": "Nothing due"
+      "dueNone": "Nothing dey due"
     },
     "filter": {
       "owner": "Owner",
-      "ownerAny": "Owner: anyone",
+      "ownerAny": "Owner: anybody",
       "status": "Status",
       "statusAny": "Any status"
     },
@@ -64,116 +64,116 @@
     },
     "tasks": {
       "title": "My sequence tasks",
-      "subtitle": "Calls and tasks your sequences have created for you, due first.",
+      "subtitle": "Calls and tasks wey your sequences create for you, di most urgent first.",
       "task": "Task",
       "person": "Person",
       "due": "Due"
     },
-    "noTasks": "No open tasks. Sequences add one when a call or task step comes due.",
+    "noTasks": "No open task. Sequence go add one when call or task step reach.",
     "markDone": "Mark done",
     "skip": "Skip",
-    "taskDone": "Task updated"
+    "taskDone": "Task don update"
   },
   "seqPage": {
     "pause": "Pause",
     "resume": "Resume",
     "activate": "Activate",
-    "paused": "Sequence paused",
-    "activated": "Sequence is active",
+    "paused": "Sequence don pause",
+    "activated": "Sequence dey active",
     "day": "DAY {n}",
     "sub": {
       "steps": "{count, plural, one {# step} other {# steps}} over {days, plural, one {# day} other {# days}}",
-      "people": "{count, plural, one {# person} other {# people}} in it",
-      "replied": "{pct}% replied"
+      "people": "{count, plural, one {# person} other {# people}} dey inside",
+      "replied": "{pct}% don reply"
     },
-    "untitledStep": "Untitled step",
+    "untitledStep": "Step wey no get title",
     "stepActions": "Step actions",
     "edit": "Edit",
     "moveUp": "Move up",
     "moveDown": "Move down",
     "remove": "Remove",
-    "addStep": "Add a step",
-    "notReached": "Not reached yet",
-    "sent": "{n} sent",
-    "opened": "{pct}% opened",
-    "read": "{pct}% read",
-    "replied": "{pct}% replied",
-    "created": "{n} created",
-    "done": "{n} done",
-    "dueToday": "{n} due today",
+    "addStep": "Add one step",
+    "notReached": "Never reach yet",
+    "sent": "{n} don go",
+    "opened": "{pct}% don open",
+    "read": "{pct}% don read",
+    "replied": "{pct}% don reply",
+    "created": "{n} don create",
+    "done": "{n} don do",
+    "dueToday": "{n} dey due today",
     "rules": {
       "title": "Sending rules",
       "weekdays": "Weekdays only, {from}–{to} {tz}",
-      "weekdaysOff": "Send on any day, at any hour",
+      "weekdaysOff": "Send any day, any hour",
       "weekdaysShort": "Weekdays only",
-      "quiet": "Hold during quiet hours {from}–{to}",
+      "quiet": "Hold for quiet hours {from}–{to}",
       "quietOff": "No quiet hours",
       "quietShort": "Quiet hours",
-      "reply": "Stop when they reply on any channel",
-      "meeting": "Stop when a meeting is booked",
-      "deal": "Stop if the deal is won or lost",
+      "reply": "Stop when dem reply for any channel",
+      "meeting": "Stop when meeting don book",
+      "deal": "Stop if di deal win or lose",
       "daily": "Daily limit per mailbox",
       "perMinute": "Messages per minute"
     },
     "people": {
-      "title": "In this sequence",
+      "title": "Inside dis sequence",
       "count": "{count, plural, one {# person} other {# people}}",
-      "empty": "Nobody is in this sequence yet.",
+      "empty": "Nobody dey inside dis sequence yet.",
       "callDue": "Call due",
       "taskDue": "Task due",
-      "emailOpened": "Email opened",
+      "emailOpened": "Email open",
       "whatsappRead": "WhatsApp read",
-      "sent": "{channel} sent",
-      "waiting": "Waiting",
-      "stoppedReplied": "Stopped · replied",
-      "completed": "Completed",
+      "sent": "{channel} don go",
+      "waiting": "Dey wait",
+      "stoppedReplied": "Stopped · don reply",
+      "completed": "Don finish",
       "stopped": "Stopped · {reason}",
       "dayLine": "{company} · day {n}",
       "dayOnly": "Day {n}",
-      "repliedLine": "{company} · replied",
-      "repliedOnly": "Replied"
+      "repliedLine": "{company} · don reply",
+      "repliedOnly": "Don reply"
     },
     "step": {
       "title": "Step",
-      "subtitle": "What goes out, and how long after the step before.",
+      "subtitle": "Wetin go out, and how long after di step before.",
       "kind": "Type",
       "wait": "Wait (days)",
-      "waitHint": "After the step before. On the first step, after enrolment.",
+      "waitHint": "After di step before. For first step, after enrolment.",
       "subject": "Subject",
       "name": "Step name",
       "taskTitle": "Task title",
-      "taskNote": "What to do",
+      "taskNote": "Wetin to do",
       "message": "Message",
-      "mergeHint": "Merge fields such as '{first_name}' are filled in for each person.",
+      "mergeHint": "Personal merge fields dey fill for each person.",
       "template": "WhatsApp template",
-      "templateHint": "Needed to message someone who has not written to you in 24 hours.",
+      "templateHint": "E dey needed to message person wey no write you for 24 hours.",
       "cancel": "Cancel",
       "save": "Save step"
     },
     "enrol": {
       "button": "Enrol people",
       "title": "Enrol people",
-      "subtitle": "They start at the first step. Consent and do-not-disturb are checked before every message.",
+      "subtitle": "Dem go start for first step. We go check consent and do-not-disturb before every message.",
       "search": "Search people",
-      "mailbox": "Mailbox that sends the emails",
-      "pickMailbox": "Pick a mailbox",
-      "submit": "{count, plural, =0 {Enrol} one {Enrol # person} other {Enrol # people}}",
+      "mailbox": "Mailbox wey dey send di emails",
+      "pickMailbox": "Pick mailbox",
+      "submit": "{count, plural, =0 {Enrol people} one {Enrol # person} other {Enrol # people}}",
       "cancel": "Cancel",
-      "done": "People enrolled",
-      "inactive": "The sequence is not active",
-      "inactiveBody": "Activate it first. People can only be enrolled in an active sequence."
+      "done": "People don enrol",
+      "inactive": "Sequence no dey active",
+      "inactiveBody": "Activate am first. Na only active sequence fit enrol people."
     }
   },
   "forms": {
     "title": "Forms",
-    "subtitle": "Capture leads, registrations and consent. Every submission creates or updates a contact.",
+    "subtitle": "Capture leads, registrations and consent. Every submission dey create or update contact.",
     "templates": "Templates",
     "new": "New form",
     "search": "Search forms",
-    "empty": "No forms yet. Start from a template or build one from scratch.",
-    "noMatch": "No form matches.",
-    "published": "Form published",
-    "unpublished": "Form unpublished",
+    "empty": "No form yet. Start from template or build one from scratch.",
+    "noMatch": "No form match.",
+    "published": "Form don publish",
+    "unpublished": "Form don unpublish",
     "actions": "Form actions",
     "open": "Open",
     "publish": "Publish",
@@ -181,16 +181,17 @@
     "copyLink": "Copy link",
     "stat": {
       "submissions": "Submissions",
-      "submissionsSub": "Last {days} days · {dir, select, up {up} other {down}} {n}%",
       "lastDays": "Last {days} days",
-      "newContacts": "New contacts created",
-      "matched": "{n} matched existing contacts",
+      "newContacts": "New contacts wey dem create",
+      "matched": "{n} match contacts wey dey before",
       "viewToSubmit": "View to submit",
       "best": "Best: {name} {pct}%",
-      "noViews": "No views counted yet",
+      "noViews": "No view count yet",
       "withoutConsent": "Without consent",
-      "noField": "{name} has no consent field",
-      "allConsent": "Every form with submissions asks for consent"
+      "noField": "{name} no get consent field",
+      "allConsent": "Every form wey get submissions dey ask for consent",
+      "submissionsUp": "Last {days} days · up {n}%",
+      "submissionsDown": "Last {days} days · down {n}%"
     },
     "filter": {
       "type": "Type",
@@ -201,7 +202,7 @@
     "col": {
       "form": "Form",
       "type": "Type",
-      "where": "Where it lives",
+      "where": "Where e dey",
       "views": "Views",
       "submits": "Submits",
       "conversion": "Conversion",
@@ -214,7 +215,7 @@
       "survey": "Survey"
     },
     "where": {
-      "none": "Not published",
+      "none": "Never publish",
       "hosted": "Hosted page",
       "both": "Hosted page + website",
       "embedded": "Embedded · {host}"
@@ -231,25 +232,25 @@
     },
     "templatesSheet": {
       "title": "Form templates",
-      "subtitle": "Pick a starting point. It opens as a draft you can change before publishing.",
+      "subtitle": "Pick where to start. E go open as draft wey you fit change before you publish.",
       "names": {
         "lead": "Lead capture",
         "event": "Event registration",
         "survey": "Survey"
       },
       "about": {
-        "lead": "Name, WhatsApp number, email and company, with a WhatsApp consent box.",
-        "event": "Name, email and phone, with a reminder consent box. Link it to an event in Settings.",
-        "survey": "A rating and the caller's phone number."
+        "lead": "Name, WhatsApp number, email and company, with WhatsApp consent box.",
+        "event": "Name, email and phone, with reminder consent box. Link am to event for Settings.",
+        "survey": "Rating and di caller phone number."
       },
       "field": {
         "fullName": "Full name",
         "whatsapp": "WhatsApp number",
         "email": "Work email",
         "company": "Company",
-        "consentWhatsapp": "I agree to be messaged on WhatsApp. I can reply STOP at any time.",
-        "consentReminders": "Send me reminders on WhatsApp.",
-        "rating": "How was your call?",
+        "consentWhatsapp": "I agree make una message me for WhatsApp. I fit reply STOP anytime.",
+        "consentReminders": "Send me reminders for WhatsApp.",
+        "rating": "How your call be?",
         "great": "Great",
         "fine": "Fine",
         "poor": "Poor",
@@ -262,20 +263,20 @@
       "marketing": "Marketing",
       "forms": "Forms"
     },
-    "untitled": "Untitled form",
+    "untitled": "Form wey no get title",
     "namePlaceholder": "Form name",
-    "notFound": "This form does not exist or was deleted.",
+    "notFound": "Dis form no dey or dem don delete am.",
     "active": "Active",
     "draft": "Draft",
-    "unpublished": "Unpublished changes",
-    "saved": "Form saved",
+    "unpublished": "Changes wey never publish",
+    "saved": "Form don save",
     "saveDraft": "Save draft",
     "publish": "Publish",
     "publishChanges": "Publish changes",
     "copied": "Copied",
     "copyLink": "Copy link",
     "embedCode": "Embed code",
-    "publishToEmbed": "Publish the form to use its link and embed code.",
+    "publishToEmbed": "Publish di form to use im link and embed code.",
     "tabs": {
       "label": "Form sections",
       "build": "Build",
@@ -285,21 +286,21 @@
     "sub": {
       "submissions": "{count} submissions",
       "ofViews": "{pct}% of views",
-      "startsJourney": "creates {creates} and starts “{name}”",
-      "registers": "creates {creates} and registers for “{name}”"
+      "startsJourney": "e dey create {creates} and start “{name}”",
+      "registers": "e dey create {creates} and register for “{name}”"
     },
     "creates": {
-      "lead": "a lead",
-      "contact": "a contact",
-      "lead_and_contact": "a lead and a contact"
+      "lead": "one lead",
+      "contact": "one contact",
+      "lead_and_contact": "one lead and one contact"
     },
     "fields": {
       "title": "Fields",
       "count": "{count, plural, one {# field} other {# fields}}",
-      "empty": "No fields yet. Add one below.",
+      "empty": "No field yet. Add one below.",
       "saves": "→ {to}",
       "optional": "optional",
-      "add": "Add a field"
+      "add": "Add field"
     },
     "add": {
       "text": "Text",
@@ -329,8 +330,8 @@
       "companyShort": "Account · name (match or create)",
       "jobTitle": "Contact · job title",
       "city": "Contact · city",
-      "custom": "Kept on the submission",
-      "hidden": "Attribution · kept on the submission",
+      "custom": "Dem keep am with di submission",
+      "hidden": "Attribution · dem keep am with di submission",
       "consent": "Contact · {channel} opt-in",
       "channel": {
         "email": "email",
@@ -347,40 +348,40 @@
       "submit": "Submit"
     },
     "panel": {
-      "none": "No field selected",
-      "pick": "Pick a field on the left or in the preview to change it.",
+      "none": "No field select",
+      "pick": "Pick field for left or for di preview to change am.",
       "selected": "Selected field",
-      "untitled": "Untitled field",
+      "untitled": "Field wey no get title",
       "label": "Label",
-      "savesTo": "Saves to",
+      "savesTo": "Dem go save am for",
       "consentFor": "Consent for",
       "options": "Options",
-      "optionsHint": "Separate with commas.",
+      "optionsHint": "Separate with comma.",
       "validation": "Validation",
       "helper": "Helper text",
       "validate": {
         "text": "Free text",
         "email": "Email address",
         "phone": "Mobile number · Nigeria, Ghana, Kenya",
-        "textarea": "Free text, several lines",
-        "select": "One of the options",
+        "textarea": "Free text, many lines",
+        "select": "One of di options",
         "checkbox": "Ticked or not",
-        "hidden": "Not shown",
+        "hidden": "E no show",
         "consent": "Ticked"
       },
       "validateHint": {
-        "phone": "Formats to +234 803 000 0000 and rejects landlines",
-        "email": "Lower-cased and checked for a valid address"
+        "phone": "E dey format am to +234 803 000 0000 and e dey reject landline",
+        "email": "Dem go lower-case am and check say e correct"
       },
       "required": "Required",
-      "match": "Match to an existing contact",
-      "matchPhone": "Match to an existing contact by this number",
-      "matchEmail": "Match to an existing contact by this email",
-      "verify": "Send a code to verify the number",
-      "remove": "Remove this field"
+      "match": "Match to contact wey dey before",
+      "matchPhone": "Match to contact wey dey before by dis number",
+      "matchEmail": "Match to contact wey dey before by dis email",
+      "verify": "Send code to verify di number",
+      "remove": "Remove dis field"
     },
     "after": {
-      "title": "After someone submits",
+      "title": "After person submit",
       "create": "Create or update",
       "owner": "owner by {method}",
       "journey": "Start journey",
@@ -405,19 +406,19 @@
         "lead_and_contact": "Leads and contacts"
       },
       "audienceHint": {
-        "lead": "Each submission becomes a lead (matched to an existing contact when it can be).",
-        "contact": "Each submission creates or updates a contact.",
-        "lead_and_contact": "Each submission updates the contact and adds a lead."
+        "lead": "Each submission go become lead (match am to contact wey dey before if e fit).",
+        "contact": "Each submission dey create or update contact.",
+        "lead_and_contact": "Each submission dey update di contact and add lead."
       },
-      "purpose": "What it is for",
+      "purpose": "Wetin e be for",
       "event": "Registration event",
-      "noEvent": "Not an event form",
-      "eventHint": "Submissions register the person for this event.",
-      "eventLinked": "Event linked",
-      "success": "Message after submitting",
-      "redirect": "Redirect to this address instead",
+      "noEvent": "No be event form",
+      "eventHint": "Submissions go register di person for dis event.",
+      "eventLinked": "Event don link",
+      "success": "Message after submit",
+      "redirect": "Redirect to dis address instead",
       "notice": "Privacy notice",
-      "noticeHint": "The notice records why we may process the data. Only a consent box lets us message people.",
+      "noticeHint": "Di notice dey record why we fit process di data. Na only consent box dey allow us message people.",
       "basisLabel": "Lawful basis",
       "noNotice": "No notice",
       "noticeVersion": "Notice version",
@@ -436,17 +437,17 @@
       "brandColor": "Brand colour"
     },
     "subs": {
-      "saveFirst": "Save the form first. Submissions show here.",
-      "empty": "No submissions yet."
+      "saveFirst": "Save di form first. Submissions go show here.",
+      "empty": "No submission yet."
     }
   },
   "events": {
     "title": "Events",
-    "subtitle": "Meetups, webinars and demo days. Registrations become contacts; attendance feeds lead score.",
+    "subtitle": "Meetups, webinars and demo days. Registrations dey become contacts; attendance dey add to lead score.",
     "calendar": "Calendar",
     "newEvent": "New event",
     "upcoming": "Upcoming",
-    "noUpcoming": "No upcoming events. Create one to open registration.",
+    "noUpcoming": "No upcoming event. Create one to open registration.",
     "kind": {
       "in_person": "In person",
       "online": "Webinar"
@@ -454,14 +455,15 @@
     "card": {
       "ofRegistered": "of {capacity} registered",
       "registered": "registered",
-      "confirmed": "{n} confirmed",
-      "notSent": "Invitations not sent yet",
-      "inDays": "{count, plural, =0 {Today} one {In # day} other {In # days}} · reminders scheduled",
-      "nextReminder": "Reminder sends {date}"
+      "confirmed": "{n} don confirm",
+      "notSent": "Invitations never go yet",
+      "inDays": "{count, plural, one {In # day} other {In # days}} · reminders don schedule",
+      "nextReminder": "Reminder go go {date}",
+      "today": "Today · reminders don schedule"
     },
     "past": {
-      "title": "Past events · what they produced",
-      "note": "Pipeline from deals created within 30 days of attending",
+      "title": "Past events · wetin dem produce",
+      "note": "Pipeline from deals wey dem create within 30 days after dem attend",
       "event": "Event",
       "type": "Type",
       "registered": "Registered",
@@ -469,11 +471,11 @@
       "showRate": "Show rate",
       "newLeads": "New leads",
       "influenced": "Influenced",
-      "empty": "No past events yet."
+      "empty": "No past event yet."
     },
     "new": {
       "title": "New event",
-      "subtitle": "Registrations come in through a form you link to the event.",
+      "subtitle": "Registrations dey come through form wey you link to di event.",
       "name": "Name",
       "kind": "Type",
       "inPerson": "In person",
@@ -485,8 +487,8 @@
       "capacity": "Seats",
       "host": "Host",
       "closes": "Registration closes",
-      "closesHint": "Leave empty to keep registration open until the event.",
-      "formNote": "After creating the event, link a published form in the form's Settings tab so registrations land here.",
+      "closesHint": "Leave am empty to keep registration open till di event.",
+      "formNote": "After you create di event, link published form for di form Settings tab so registrations go land here.",
       "cancel": "Cancel",
       "create": "Create event"
     },
@@ -497,25 +499,25 @@
     "eventStatus": {
       "planned": "Planned",
       "open": "Registration open",
-      "closed": "Registration closed",
-      "completed": "Completed",
+      "closed": "Registration don close",
+      "completed": "Don finish",
       "cancelled": "Cancelled"
     },
     "hostedBy": "host {host}",
     "checkInMode": "Check-in mode",
-    "checkedIn": "Checked in",
+    "checkedIn": "Don check in",
     "message": "Message attendees",
     "stat": {
       "registered": "Registered",
-      "seatsLeft": "{count, plural, one {# seat left} other {# seats left}}",
+      "seatsLeft": "{count, plural, one {# seat remain} other {# seats remain}}",
       "noCap": "No seat limit",
-      "closes": "closes {date}",
+      "closes": "e go close {date}",
       "confirmed": "Confirmed on WhatsApp",
       "confirmedSub": "{pct}% of registered",
       "waitlist": "Waitlist",
-      "waitlistSub": "Opens automatically at {capacity}",
+      "waitlistSub": "E go open by itself at {capacity}",
       "pipeline": "Open pipeline",
-      "pipelineSub": "{count, plural, one {From # registrant’s account} other {From # registrants’ accounts}}"
+      "pipelineSub": "{count, plural, one {From # registrant account} other {From # registrants accounts}}"
     },
     "attendees": {
       "title": "Attendees",
@@ -525,7 +527,7 @@
       "anyStatus": "Any status",
       "deal": "Has open deal",
       "anyDeal": "Any deal",
-      "withDeal": "With an open deal",
+      "withDeal": "With open deal",
       "noDeal": "Without one",
       "person": "Person",
       "company": "Company",
@@ -534,7 +536,7 @@
       "score": "Lead score",
       "openDeal": "Open deal",
       "checkIn": "Check in",
-      "empty": "No attendees match."
+      "empty": "No attendee match."
     },
     "status": {
       "registered": "Registered",
@@ -554,20 +556,20 @@
       "title": "Reminders",
       "edit": "Edit",
       "done": "Done",
-      "empty": "No reminders yet.",
-      "add": "Add a reminder",
+      "empty": "No reminder yet.",
+      "add": "Add reminder",
       "remove": "Remove reminder",
       "onRegistration": "On registration",
-      "sent": "{n} sent",
-      "read": "{pct}% read",
+      "sent": "{n} don go",
+      "read": "{pct}% don read",
       "scheduledLabel": "Scheduled",
       "people": "{n} people",
       "onlyCheckedIn": "Only to checked-in attendees",
-      "addTitle": "Add a reminder",
-      "addSubtitle": "A message that goes to the people who registered. Consent and do-not-disturb apply.",
+      "addTitle": "Add reminder",
+      "addSubtitle": "Message wey go go to people wey register. Consent and do-not-disturb dey apply.",
       "name": "Message name",
       "channel": "Channel",
-      "audience": "Who gets it",
+      "audience": "Who go get am",
       "when": "When",
       "channels": {
         "whatsapp": "WhatsApp",
@@ -575,18 +577,18 @@
         "email": "Email"
       },
       "audiences": {
-        "registered": "Everyone registered",
+        "registered": "Everybody wey register",
         "confirmed": "Confirmed attendees",
         "checked_in": "Checked-in attendees"
       },
-      "scheduled": "At a set time",
+      "scheduled": "At set time",
       "sendAt": "Send at",
       "cancel": "Cancel",
-      "added": "Reminder added"
+      "added": "Reminder don add"
     },
     "sources": {
-      "title": "Where registrations came from",
-      "empty": "No registrations yet.",
+      "title": "Where registrations come from",
+      "empty": "No registration yet.",
       "direct": "Direct"
     }
   }

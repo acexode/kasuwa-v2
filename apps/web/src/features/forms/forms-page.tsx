@@ -59,7 +59,7 @@ export function FormsPage() {
       />
       <StatCards
         items={[
-          { key: 'subs', label: t('stat.submissions'), value: tot ? f.number(tot.submissions) : '—', sub: tot ? (tot.submissionsDelta == null ? t('stat.lastDays', { days }) : t('stat.submissionsSub', { days, delta: tot.submissionsDelta, dir: tot.submissionsDelta >= 0 ? 'up' : 'down', n: Math.abs(tot.submissionsDelta) })) : '' },
+          { key: 'subs', label: t('stat.submissions'), value: tot ? f.number(tot.submissions) : '—', sub: tot ? (tot.submissionsDelta == null ? t('stat.lastDays', { days }) : t(tot.submissionsDelta >= 0 ? 'stat.submissionsUp' : 'stat.submissionsDown', { days, n: Math.abs(tot.submissionsDelta) })) : '' },
           { key: 'new', label: t('stat.newContacts'), value: tot ? f.number(tot.newContacts) : '—', sub: tot ? t('stat.matched', { n: f.number(tot.matched) }) : '' },
           { key: 'v2s', label: t('stat.viewToSubmit'), value: tot?.viewToSubmit != null ? `${tot.viewToSubmit}%` : '—', sub: tot?.best ? t('stat.best', { name: tot.best.name, pct: tot.best.conversion }) : t('stat.noViews') },
           { key: 'consent', label: t('stat.withoutConsent'), value: tot ? f.number(tot.withoutConsent) : '—', sub: tot ? (tot.withoutConsentForm ? t('stat.noField', { name: tot.withoutConsentForm }) : t('stat.allConsent')) : '', attention: !!tot?.withoutConsent },

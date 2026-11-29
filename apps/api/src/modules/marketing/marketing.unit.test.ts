@@ -7,7 +7,7 @@ import { creditFor, touchFromParams } from './attribution.service';
 import { callingCodeOf, smsSegments } from './broadcasts.service';
 import { isOptOut, DEFAULT_OPTOUT_KEYWORDS } from './optout.service';
 import { decayWeight, gradeFor, ScoringService } from './scoring.service';
-import { normalisePhone, primaryEmail, primaryPhone, quietHoursEnd } from './util';
+import { normalisePhone, primaryEmail, primaryPhone, quietHoursEnd, sendWindowOpening } from './util';
 import { signLinkToken, verifyLinkToken } from './visitors.service';
 
 describe('phones and quiet hours', () => {
@@ -215,5 +215,21 @@ describe('form validation and rendering', () => {
   it('serves scripts that point at the given endpoints', () => {
     expect(embedScript(pub, 'https://api.test/submit')).toContain('https://api.test/submit');
     expect(trackerScript('https://api.test/pv')).toContain('https://api.test/pv');
+  });
+});
+
+describe('sending window (W18-B)', () => {
+  const w = { start: '08:00', end: '18:00', timeZone: 'Africa/Lagos', weekdaysOnly: true }; // Lagos is UTC+1 all year
+  it('lets a weekday inside the window through', () => {
+    expect(sendWindowOpening(new Date('2026-12-02T10:00:00Z'), w)).toBeNull(); // Wed 11:00 in Lagos
+    expect(sendWindowOpening(new Date('2026-12-02T10:00:00Z'), undefined)).toBeNull();
+  });
+  it('waits until the window opens the same morning or the next one', () => {
+    expect(sendWindowOpening(new Date('2026-12-02T05:00:00Z'), w)!.toISOString()).toBe('2026-12-02T07:00:00.000Z'); // Wed 06:00 -> 08:00 Lagos
+    expect(sendWindowOpening(new Date('2026-12-02T18:30:00Z'), w)!.toISOString()).toBe('2026-12-03T07:00:00.000Z'); // Wed 19:30 -> Thu 08:00
+  });
+  it('skips the weekend when weekdays only, and not otherwise', () => {
+    expect(sendWindowOpening(new Date('2026-12-05T10:00:00Z'), w)!.toISOString()).toBe('2026-12-07T07:00:00.000Z'); // Sat 11:00 -> Mon 08:00
+    expect(sendWindowOpening(new Date('2026-12-05T10:00:00Z'), { ...w, weekdaysOnly: false })).toBeNull();
   });
 });
