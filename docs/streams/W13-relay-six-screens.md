@@ -27,3 +27,15 @@ Each folder's `_template_markup.html` holds the screen's markup and inline style
 
 ## W13-A: Payments, Match a payment, Product catalogue, New product, Forecast
 ## W13-B: Tickets, Knowledge base, Surveys/CSAT
+
+## W13-C: payout figures and forecast lock (approved 2026-11-29, runs after W13-B)
+1. **Provider fees and settlement account.**
+   - Each payment provider connection gets its fee terms, and each payment stores the fee the provider charged. Take the fee from the provider's webhook or settlement report when it supplies one; otherwise calculate it from the configured terms.
+   - Admins set the settlement bank account (bank name and the last 4 digits only, never full account details) and the payout schedule in Settings → Payments.
+   - The Payments screen's Next payout card then shows what the design shows: gross, provider fees, net "To <Bank> ••1234" and the arrival time. The page subtitle reads "… settles to <Bank> ••1234 daily at 06:00".
+   - Refunds and their fees are included.
+2. **Forecast lock date.**
+   - Each forecast period has a submission lock (default: the period's configured weekday and time; admins set it in Settings → Forecasting).
+   - After the lock, rep submissions and adjustments for that period are rejected by the API, unless a manager reopens the period. Every reopen is audited.
+   - The Forecast subtitle shows "locks Fri 4 Dec, 17:00", or "locked" once past it.
+   - Reps who haven't submitted get a reminder notification before the lock, and the Forecast screen shows "Reminder sent today" as in the design.
