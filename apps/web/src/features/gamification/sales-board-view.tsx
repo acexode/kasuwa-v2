@@ -18,18 +18,29 @@ type Me = { progress: TargetProgress[] };
 
 const COLS = '72px minmax(0,1.8fr) 72px 104px 168px 168px';
 
+/** Quota attainment: the bar stops at 100% and turns jade (met) from there; the figure carries any overshoot. */
+function QuotaCell({ pct }: { pct: number | null }) {
+  const met = pct !== null && pct >= 100;
+  return (
+    <span className="flex items-center gap-2">
+      <span className="h-2 flex-1 overflow-hidden rounded-[3px] bg-divider"><span className={`block h-full rounded-[3px] ${met ? 'bg-jade' : 'bg-slate'}`} style={{ width: `${Math.min(100, Math.max(0, pct ?? 0))}%` }} /></span>
+      <span className={`w-11 text-right tabular-nums ${met ? 'font-semibold text-jade-text' : ''}`}>{pct === null ? '—' : `${pct}%`}</span>
+    </span>
+  );
+}
+
 /** The Sales view of the Leaderboard: same podium, table, rank movement and side cards as the call centre view, with sales figures. */
 export function SalesView({ board }: { board: SalesBoard }) {
   const t = useTranslations('callCentre.board');
   const s = useTranslations('callCentre.board.sales');
-  const { format, compact } = useMetricFormat();
+  const { short, full } = useMetricFormat();
   const me = useGet<Me>('/gamification/me');
   const rows = board.rows;
   if (rows.length === 0) return <Surface className="p-6"><EmptyState title={s('empty')} description={s('emptyHint')} /></Surface>;
   const quota = (v: number | null) => (v === null ? '—' : `${v}%`);
   return (
     <>
-      <Podium items={rows.slice(0, 3).map((r) => ({ rank: r.rank, memberId: r.memberId, name: r.name, big: compact(r.wonAmount), sub: s('podiumSub', { deals: r.wonCount, quota: quota(r.quotaPct) }) }))} />
+      <Podium items={rows.slice(0, 3).map((r) => ({ rank: r.rank, memberId: r.memberId, name: r.name, big: short(r.wonAmount), bigTitle: full(r.wonAmount), team: r.team ?? '', sub: s('podiumSub', { deals: r.wonCount, quota: quota(r.quotaPct) }) }))} />
       <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-5 max-lg:grid-cols-1">
         <Surface>
           <div className="overflow-x-auto">
@@ -42,12 +53,9 @@ export function SalesView({ board }: { board: SalesBoard }) {
                   <span className="flex items-center gap-2"><span className="w-5 text-[14px] font-semibold tabular-nums">{r.rank}</span><RankChange change={r.rankChange} /></span>
                   <span className="flex min-w-0 items-center gap-3"><Disc name={r.name} /><span className="truncate font-semibold">{r.name}</span><BadgeChips badges={r.badges} />{r.memberId === board.viewerMemberId && <span className="text-[12px] font-medium text-slate">{t('you')}</span>}</span>
                   <span className="text-right tabular-nums">{r.wonCount}</span>
-                  <span className="text-right tabular-nums">{compact(r.pipeline)}</span>
-                  <span className="flex items-center gap-2">
-                    <span className="h-2 flex-1 overflow-hidden rounded-[3px] bg-divider"><span className="block h-full rounded-[3px] bg-jade" style={{ width: `${Math.min(100, r.quotaPct ?? 0)}%` }} /></span>
-                    <span className="w-10 text-right tabular-nums">{quota(r.quotaPct)}</span>
-                  </span>
-                  <span className="text-right font-semibold tabular-nums">{format('won_amount', r.wonAmount)}</span>
+                  <span className="text-right tabular-nums" title={full(r.pipeline)}>{short(r.pipeline)}</span>
+                  <QuotaCell pct={r.quotaPct} />
+                  <span className="text-right font-semibold tabular-nums" title={full(r.wonAmount)}>{short(r.wonAmount)}</span>
                 </BodyRow>
               ))}
               <div className="flex h-11 items-center px-4 text-[13px] text-slate">{t('showing', { shown: rows.length, total: board.agentCount })}</div>

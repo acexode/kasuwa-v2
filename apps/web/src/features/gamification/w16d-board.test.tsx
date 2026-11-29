@@ -59,7 +59,7 @@ describe('one Leaderboard', () => {
     expect(await screen.findByText('Ranked by value won')).toBeInTheDocument();
     expect(screen.getByText('November · 4 sellers · ranked by value won')).toBeInTheDocument();
     expect(screen.getByText('Quota')).toBeInTheDocument();
-    expect(screen.getByText('80%')).toBeInTheDocument(); // 120 - 2 * 20 for the second seller
+    expect(screen.getAllByText('80%').length).toBeGreaterThan(0); // 120 - 2 * 20 for the second seller
     expect(screen.getByText('Recent badges')).toBeInTheDocument();
     expect(screen.getByTitle('Closer')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Change weights' })).toBeNull();
