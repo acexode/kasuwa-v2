@@ -57,7 +57,7 @@ export function SettingsSearchDialog({ tenant, groups, open, onClose }: { tenant
   const go = (h: Hit | undefined) => { if (h) { onClose(); router.push(h.page.href(tenant)); } };
   return (
     <>
-      <div aria-hidden className="fixed inset-0 z-[60] bg-ink/25 md:left-[248px]" onClick={onClose} />
+      <div aria-hidden className="fixed inset-0 z-[60] bg-ink/25 md:left-[280px]" onClick={onClose} />
       <div
         role="dialog"
         aria-label={t('search')}

@@ -81,3 +81,14 @@ export const useSettingsPages = (tenant: string) => {
   return useMemo(() => collectSettingsPages(reg.values(), [...nav.sources.values()].flat(), tenant), [reg, nav, tenant]);
 };
 export const getSettingsPages = (tenant: string) => collectSettingsPages(pages.get().values(), [...getNavState().sources.values()].flat(), tenant);
+
+/**
+ * Pages that need the user's attention get an amber dot in the sidebar (and their group does while collapsed).
+ * A page, or a headless component mounted by the shell, calls `setSettingsAttention('security', true)`.
+ */
+const attention = createStore<ReadonlySet<string>>(new Set());
+export function setSettingsAttention(id: string, on: boolean): void {
+  if (attention.get().has(id) === on) return;
+  attention.set((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; });
+}
+export const useSettingsAttention = (): ReadonlySet<string> => attention.use();

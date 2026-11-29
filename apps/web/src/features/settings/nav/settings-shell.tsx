@@ -7,7 +7,8 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, cn, SearchIcon, Select } from '@kasuwa/ui';
 import { useAuth } from '@/lib/auth';
 import { isActive } from '@/shell/sidebar';
-import { groupSettingsPages, useSettingsPages, type SettingsGroupView, type SettingsPage } from './registry';
+import { YouAttention } from './attention';
+import { groupSettingsPages, useSettingsAttention, useSettingsPages, type SettingsGroupView, type SettingsPage } from './registry';
 import { SettingsSearchDialog } from './settings-search';
 import { useSettingsFlags } from './use-flags';
 
@@ -20,50 +21,54 @@ type Ctx = { groups: SettingsGroupView[]; current: SettingsPage | undefined; ope
 const SettingsCtx = createContext<Ctx | null>(null);
 export const useSettingsNav = () => useContext(SettingsCtx);
 
-const kbd = 'rounded-[5px] border border-rail-kbd-ring px-[5px] font-mono text-[11px] text-rail-kbd-fg';
+const kbd = 'flex h-5 items-center rounded-[6px] px-1.5 font-mono text-[12px] leading-5 text-rail-kbd-fg shadow-[inset_0_0_0_1px_var(--k-rail-kbd-ring)]';
+const dot = <span aria-hidden className="size-1.5 flex-none rounded-full bg-rail-attention-fg" />;
 
-/** The settings sidebar replaces the app rail inside Settings: back link, search, nine collapsible groups, workspace line. */
+/** The settings sidebar replaces the app rail inside Settings: back link, search, collapsible groups with counts, workspace line. */
 function SettingsAside({ tenant, groups, current, openSearch }: { tenant: string; groups: SettingsGroupView[]; current: SettingsPage | undefined; openSearch: () => void }) {
   const t = useTranslations('settingsNav');
   const tr = useTranslations();
   const label = usePageLabel();
   const { state } = useAuth();
-  const workspace = state.me?.memberships.find((m) => m.slug === tenant)?.name ?? tenant;
+  const attention = useSettingsAttention();
+  const membership = state.me?.memberships.find((m) => m.slug === tenant);
+  const workspace = membership?.name ?? tenant;
+  const who = [state.me?.user.name, membership?.role].filter(Boolean).join(' · ');
   const currentGroup = groups.find((g) => g.pages.some((p) => p.id === current?.id))?.group;
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const isOpen = (g: string) => open[g] ?? g === currentGroup;
-  const initials = workspace.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const initials = workspace.split(/s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   return (
-    <aside aria-label={t('title')} className="hidden w-[248px] shrink-0 flex-col gap-2 overflow-y-auto border-r border-rail-border bg-rail px-2.5 py-3 text-rail-text md:flex">
-      <Link href={`/${tenant}`} className="flex h-8 items-center gap-2 rounded-menu px-2 text-[13.5px] font-semibold text-rail-text-strong no-underline hover:bg-rail-active-bg">
+    <aside aria-label={t('title')} className="hidden w-[280px] shrink-0 flex-col gap-3 overflow-y-auto border-r border-rail-border bg-rail px-3 py-4 text-rail-text md:flex">
+      <Link href={`/${tenant}`} className="flex h-8 items-center gap-2 rounded-menu px-2 text-[14px] font-semibold text-rail-text-strong no-underline hover:bg-rail-active-bg">
         <ChevronLeftIcon size={16} />
         {t('back')}
         <span className={cn('ml-auto', kbd)}>esc</span>
       </Link>
-      <div className="px-2.5 pt-0.5 text-[15px] font-semibold text-fg-on-primary">{t('title')}</div>
-      <button type="button" onClick={openSearch} className="flex h-8 items-center gap-2 rounded-menu bg-rail-card pl-2.5 pr-2 text-left text-[13.5px] text-rail-label shadow-[inset_0_0_0_1px_var(--k-rail-card-ring)]">
-        <SearchIcon size={15} />
+      <div className="px-2 text-[16px] font-semibold text-fg-on-primary">{t('title')}</div>
+      <button type="button" onClick={openSearch} className="flex h-9 items-center gap-2 rounded-nav bg-rail-card pl-2.5 pr-2 text-left text-[14px] text-rail-label shadow-[inset_0_0_0_1px_var(--k-rail-card-ring)]">
+        <SearchIcon size={16} />
         <span className="flex-1">{t('search')}</span>
         <span className={kbd}>/</span>
       </button>
-      <nav aria-label={t('title')} className="flex flex-1 flex-col gap-px">
+      <nav aria-label={t('title')} className="flex flex-1 flex-col gap-0.5">
         {groups.map((g) => {
           const expanded = isOpen(g.group);
+          const needs = g.pages.some((p) => attention.has(p.id));
           return (
-            <div key={g.group} data-group={g.group} className="flex flex-col gap-px">
+            <div key={g.group} data-group={g.group} className="flex flex-col gap-0.5">
               <button
                 type="button"
                 aria-expanded={expanded}
                 onClick={() => setOpen((o) => ({ ...o, [g.group]: !expanded }))}
-                className={cn('mt-1.5 flex h-7 w-full items-center gap-1.5 pl-2.5 pr-2 text-left text-[11px] font-semibold uppercase tracking-[0.08em]', expanded ? 'text-rail-text' : 'text-rail-label')}
+                className={cn('flex h-9 w-full items-center gap-2.5 rounded-menu pl-2.5 pr-2 text-left text-[12px] font-semibold uppercase tracking-[0.04em] hover:bg-rail-active-bg', expanded ? 'text-rail-text-strong' : 'text-rail-text')}
               >
-                {tr(g.labelKey)}
-                <span className="ml-auto inline-flex items-center gap-1.5 font-medium tracking-normal">
-                  {!expanded && g.pages.length}
-                  {expanded ? <ChevronDownIcon size={14} /> : <ChevronRightIcon size={14} />}
-                </span>
+                <span className="flex-1 truncate">{tr(g.labelKey)}</span>
+                {!expanded && needs && dot}
+                {!expanded && <span className="font-medium tracking-normal text-rail-label tabular-nums">{g.pages.length}</span>}
+                {expanded ? <ChevronDownIcon size={12} className="flex-none text-rail-label" /> : <ChevronRightIcon size={12} className="flex-none text-rail-label" />}
               </button>
-              <div hidden={!expanded} className="flex flex-col gap-px">
+              <div hidden={!expanded} className="flex flex-col gap-0.5">
                 {g.pages.map((p) => {
                   const active = current?.id === p.id;
                   return (
@@ -72,11 +77,12 @@ function SettingsAside({ tenant, groups, current, openSearch }: { tenant: string
                       href={p.href(tenant)}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'flex h-[30px] items-center gap-2.5 rounded-menu pl-[42px] pr-2 text-[13.5px] no-underline hover:bg-rail-active-bg hover:text-rail-text-strong',
-                        active ? 'bg-rail-active-bg font-semibold text-fg-on-primary shadow-[inset_0_0_0_1px_var(--k-rail-active-ring)]' : 'font-medium text-rail-text',
+                        'ml-[18px] flex h-8 items-center gap-2 rounded-menu pl-4 pr-2.5 text-[14px] no-underline hover:bg-rail-active-bg hover:text-fg-on-primary',
+                        active ? 'bg-rail-active-bg font-semibold text-fg-on-primary' : 'font-medium text-rail-text',
                       )}
                     >
-                      <span className="truncate">{label(p)}</span>
+                      <span className="flex-1 truncate">{label(p)}</span>
+                      {attention.has(p.id) && dot}
                     </Link>
                   );
                 })}
@@ -85,9 +91,12 @@ function SettingsAside({ tenant, groups, current, openSearch }: { tenant: string
           );
         })}
       </nav>
-      <div className="flex items-center gap-2 border-t border-rail-border p-2 text-[12.5px] text-rail-label">
-        <span className="flex size-6 items-center justify-center rounded-[7px] bg-rail-card text-[10px] font-bold text-rail-text-strong">{initials}</span>
-        <span className="truncate">{workspace}</span>
+      <div className="flex items-center gap-2.5 border-t border-rail-border px-2 pb-1 pt-3">
+        <span className="flex size-8 flex-none items-center justify-center rounded-menu bg-rail-card text-[11px] font-bold text-rail-text-strong">{initials}</span>
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-[13px] font-semibold text-rail-text-strong">{workspace}</span>
+          {who ? <span className="truncate text-[12px] text-rail-label">{who}</span> : null}
+        </span>
       </div>
     </aside>
   );
@@ -131,6 +140,7 @@ export function SettingsShell({ tenant, children }: { tenant: string; children: 
             options={groups.flatMap((g) => g.pages.map((p) => ({ value: p.id, label: `${tr(g.labelKey)} / ${label(p)}` })))}
           />
         </div>
+        <YouAttention />
         <SettingsAside tenant={tenant} groups={groups} current={current} openSearch={() => setSearching(true)} />
         <div className="min-w-0 flex-1 overflow-auto">{children}</div>
       </div>

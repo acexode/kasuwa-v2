@@ -171,7 +171,16 @@ export class ProfileSecurityController {
     private readonly twoFactor: TwoFactorService,
     private readonly passkeys: PasskeysService,
     private readonly sessions: SessionsService,
+    private readonly loginGuard: LoginGuardService,
+    private readonly profile: UserProfileService,
   ) {}
+
+  /** The last few sign-in attempts on the signed-in user's own email (successes and failures). */
+  @Get('activity') @RequireFlags()
+  async activity() {
+    const me = await this.profile.get(currentCtx());
+    return data(await this.loginGuard.recentAttempts(me.email, 8));
+  }
 
   @Get('2fa') @RequireFlags()
   async status() { return data(await this.twoFactor.status(currentCtx().userId)); }

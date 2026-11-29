@@ -15,14 +15,13 @@ export const isUrgentType = (type: string): boolean => type.startsWith('approval
 export function isQuietNow(q: QuietSettings | undefined, timeZone: string, type: string, now: Date = new Date()): boolean {
   if (!q?.on) return false;
   if (q.urgent !== false && isUrgentType(type)) return false;
-  let weekday = 'Mon';
-  let minute = 0;
+  let parts: Intl.DateTimeFormatPart[];
   try {
-    const parts = new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now);
-    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
-    weekday = get('weekday');
-    minute = Number(get('hour')) * 60 + Number(get('minute'));
+    parts = new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now);
   } catch { return false; }
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  const weekday = get('weekday');
+  const minute = Number(get('hour')) * 60 + Number(get('minute'));
   if (q.weekends && (weekday === 'Sat' || weekday === 'Sun')) return true;
   const from = minutes(q.from, 21 * 60);
   const to = minutes(q.to, 7 * 60);

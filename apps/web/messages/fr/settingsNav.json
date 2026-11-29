@@ -128,5 +128,9 @@
   "openPage": "ouvrir la page",
   "close": "fermer",
   "homeTitle": "Paramètres",
-  "workspaceOf": "{workspace} dans son ensemble"
+  "workspaceOf": "{workspace} dans son ensemble",
+  "meta": {
+    "emailNotVerified": "E-mail non vérifié",
+    "tfaOff": "2FA désactivée"
+  }
 }

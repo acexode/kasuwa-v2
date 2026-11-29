@@ -57,7 +57,15 @@ export type UserPreferenceValues = {
   theme?: 'light' | 'dark' | 'system'; density?: 'compact' | 'default' | 'comfortable'; densityVersion?: 2;
   dateFormat?: 'auto' | 'dmy' | 'mdy' | 'ymd'; timeFormat?: 'auto' | '12h' | '24h';
   numberFormat?: 'auto' | 'comma-dot' | 'dot-comma' | 'space-comma' | 'apostrophe-dot';
-  firstDayOfWeek?: 'auto' | '0' | '1' | '6'; currency?: string; openRecordsIn?: 'panel' | 'page'; labs?: Record<string, boolean>;
+  firstDayOfWeek?: 'auto' | '0' | '1' | '6'; currency?: string; openRecordsIn?: 'panel' | 'page' | 'split'; labs?: Record<string, boolean>;
+  /** App preferences (settings > You > App preferences). */
+  newTabOnModClick?: boolean; startPage?: 'home' | 'deals' | 'inbox' | 'contacts' | 'tasks'; rowsPerPage?: 25 | 50 | 100;
+  dealsView?: 'board' | 'list'; inboxView?: 'assigned' | 'all' | 'unassigned'; clickToCall?: 'softphone' | 'whatsapp' | 'device';
+  openCallerRecord?: boolean; confirmTemplate?: boolean; confirmBulk?: boolean; confirmLeave?: boolean;
+  reduceMotion?: boolean; largerText?: boolean; underlineLinks?: boolean; keyboardShortcuts?: boolean;
+  /** What teammates see on the profile card. */
+  profile?: { jobTitle?: string; pronunciation?: string; languages?: string[]; workingHours?: { days?: 'weekdays' | 'everyday' | 'weekends'; from?: string; to?: string } };
+  notifications?: { quiet?: { on?: boolean; from?: string; to?: string; weekends?: boolean; urgent?: boolean } };
 };
 export type TenantSummary = {
   id: string; slug: string; name: string; region?: string; defaultLocale?: string; defaultCurrency?: string; defaultTimeZone?: string; status?: string;

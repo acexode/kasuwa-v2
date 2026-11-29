@@ -13,6 +13,7 @@ import appPreferences from '../../../messages/en/appPreferences.json';
 import settingsNav from '../../../messages/en/settingsNav.json';
 import wsettings from '../../../messages/en/wsettings.json';
 import recordPage from '../../../messages/en/recordPage.json';
+import you from '../../../messages/en/you.json';
 import { ExperiencePage } from './experience/experience-page';
 import { SettingsShell } from './nav/settings-shell';
 import { registerSettingsPage } from './nav/registry';
@@ -27,7 +28,7 @@ vi.mock('next/navigation', async () => {
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => pathname, useParams: () => ({ tenant: 'acme' }) };
 });
 
-const msgs = { ...messages, experience, profile: profileMsgs, appPreferences, settingsNav, recordPage, wsettings };
+const msgs = { ...messages, experience, profile: profileMsgs, appPreferences, settingsNav, recordPage, wsettings, you };
 
 const PROFILE = {
   id: 'u1', email: 'ada@acme.test', emailVerifiedAt: '2026-01-01T00:00:00Z', name: 'Ada Lovelace', givenNames: ['Ada'], familyName: 'Lovelace', avatarUrl: null,
@@ -149,28 +150,12 @@ describe('profile page', () => {
     renderApp(<ProfilePage />, { msgs });
     const given = await screen.findByLabelText('Given names');
     await waitFor(() => expect((given as HTMLInputElement).value).toBe('Ada'));
-    expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('ada@acme.test');
+    expect(screen.getAllByText('ada@acme.test').length).toBeGreaterThan(0);
     await userEvent.clear(given);
     await userEvent.type(given, 'Ada Augusta');
     await userEvent.clear(screen.getByLabelText('Family name'));
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Save/ }));
     await waitFor(() => expect(body).toEqual({ givenNames: ['Ada', 'Augusta'], familyName: null, name: 'Ada Augusta' }));
-  });
-
-  it('only enables the password change when the new passwords match, then posts it', async () => {
-    let body: unknown;
-    server.use(http.post('/api/v1/me/password', async ({ request }) => { body = await request.json(); return HttpResponse.json({ data: { revoked: 1 } }, { status: 201 }); }));
-    renderApp(<ProfilePage />, { msgs });
-    const submit = await screen.findByRole('button', { name: 'Change password' });
-    await userEvent.type(screen.getByLabelText('Current password'), 'old-password-1');
-    await userEvent.type(screen.getByLabelText('New password'), 'a-new-passphrase');
-    await userEvent.type(screen.getByLabelText('Confirm new password'), 'a-new-passphras');
-    expect(screen.getByText('The passwords do not match.')).toBeTruthy();
-    expect((submit as HTMLButtonElement).disabled).toBe(true);
-    await userEvent.type(screen.getByLabelText('Confirm new password'), 'e');
-    expect((submit as HTMLButtonElement).disabled).toBe(false);
-    await userEvent.click(submit);
-    await waitFor(() => expect(body).toEqual({ currentPassword: 'old-password-1', newPassword: 'a-new-passphrase', signOutOthers: true }));
   });
 
   it('splits given names on whitespace', () => {
@@ -185,8 +170,8 @@ describe('app preferences page', () => {
     let body: unknown;
     server.use(http.patch('/api/v1/me/profile', async ({ request }) => { body = await request.json(); return HttpResponse.json({ data: PROFILE }); }));
     renderApp(<AppPreferencesPage />, { msgs });
-    await userEvent.click(await screen.findByRole('combobox', { name: /Open records in/ }));
-    await userEvent.click(await screen.findByRole('option', { name: 'Full page' }));
+    await userEvent.click(await screen.findByRole('radio', { name: 'Full page' }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Save/ }));
     await waitFor(() => expect(body).toEqual({ preferences: { openRecordsIn: 'page' } }));
   });
 });

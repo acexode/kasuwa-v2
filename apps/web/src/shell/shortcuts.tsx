@@ -88,6 +88,8 @@ export function ShortcutHost() {
       const combo = eventToCombo(e);
       const hasMod = combo.includes('mod') || combo.includes('alt');
       const typing = isTyping(e.target);
+      // App preferences > Keyboard shortcuts off: only shortcuts with Cmd/Ctrl/Alt keep working.
+      if (!hasMod && document.documentElement.dataset.keyboardShortcuts === 'false') return;
       const scopes = getActiveScopes();
 
       const candidates: { combo: string; allowInInput?: boolean; preventDefault?: boolean; fire: (e: KeyboardEvent) => void }[] = [

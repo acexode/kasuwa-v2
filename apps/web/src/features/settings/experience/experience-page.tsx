@@ -8,7 +8,8 @@ import { formatDate, formatDateTime, formatMoney, formatNumber } from '@/lib/for
 import { useFormat, usePreferences, type Density, type Prefs } from '@/lib/preferences';
 import { useTheme, type ThemeChoice } from '@/lib/theme';
 import { notify } from '@/shell/notify';
-import { SaveBar, SettingsBlock, SettingsPage } from '../chrome';
+import { SaveBar, SettingsBlock, SettingsCard, SettingsPage } from '../chrome';
+import { AsideCard, ToggleRow } from '../you-ui';
 
 /** Every IANA zone the runtime knows, with the common Nigerian default first. */
 export function timeZoneOptions(): string[] {
@@ -20,7 +21,7 @@ const NUMBER_SAMPLE = 1234567.891;
 const THEMES: ThemeChoice[] = ['light', 'dark', 'system'];
 const DENSITIES: Density[] = ['comfortable', 'default', 'compact'];
 
-type Draft = { theme: ThemeChoice; density: Density; locale: Locale; dateFormat: Prefs['dateFormat']; timeFormat: Prefs['timeFormat']; numberFormat: Prefs['numberFormat']; timeZoneSetting: string; firstDay: Prefs['firstDay'] };
+type Draft = { theme: ThemeChoice; density: Density; locale: Locale; dateFormat: Prefs['dateFormat']; timeFormat: Prefs['timeFormat']; numberFormat: Prefs['numberFormat']; timeZoneSetting: string; firstDay: Prefs['firstDay']; reduceMotion: boolean; largerText: boolean; underlineLinks: boolean; keyboardShortcuts: boolean };
 
 const label = 'text-[13px] font-semibold';
 const selectCls = '!min-h-[38px] !rounded-menu !bg-surface !px-3 !text-sm';
@@ -40,30 +41,28 @@ function Radio({ on }: { on: boolean }) {
 }
 
 /** The draft theme and density applied to a small sample, so the choice can be judged before saving. */
-function Preview({ draft, sample }: { draft: Draft; sample: ReactNode }) {
+function Preview({ draft, dtm, money }: { draft: Draft; dtm: ReactNode; money: ReactNode }) {
   const t = useTranslations('experience');
   const f = useFormat();
-  const deals: [string, string, string][] = [[t('preview.deal1'), '1845480000', '11 Dec'], [t('preview.deal2'), '1290000000', '14 Dec']];
+  const deals: [string, string, string][] = [[t('preview.deal1'), '1845000000', '11 Dec'], [t('preview.deal2'), '1290000000', '14 Dec']];
+  const row = 'grid grid-cols-[1fr_auto_auto] items-center gap-3 border-b border-divider text-[13px] last:border-b-0';
   return (
-    <aside aria-label={t('preview.title')} className="flex w-[340px] shrink-0 flex-col gap-3 pt-[38px] max-xl:hidden">
-      <span className="text-[11px] font-semibold tracking-[0.08em] text-slate">{t('preview.title')}</span>
-      <div data-theme={draft.theme === 'system' ? undefined : draft.theme} data-density={draft.density} className="flex flex-col gap-2 rounded-card bg-field p-2 text-fg shadow-[inset_0_0_0_1px_var(--k-ring)]">
-        <div className="overflow-hidden rounded-menu bg-surface shadow-[inset_0_0_0_1px_var(--k-ring)]">
-          <div className="grid grid-cols-[1fr_auto_auto] gap-3 border-b border-divider px-3 py-1.5 text-[11px] tracking-[0.04em] text-slate"><span>{t('preview.deal')}</span><span>{t('preview.value')}</span><span>{t('preview.close')}</span></div>
-          {deals.map(([name, minor, date]) => (
-            <div key={name} className="grid grid-cols-[1fr_auto_auto] items-center gap-3 border-b border-divider px-3 text-[13px] last:border-b-0" style={{ height: 'var(--k-row-h)' }}>
-              <span className="truncate font-medium">{name}</span>
-              <span className="font-semibold tabular-nums">{formatMoney({ amountMinor: minor, currencyCode: f.currency }, { locale: f.locale, timeZone: f.timeZone })}</span>
-              <span className="text-slate">{date}</span>
-            </div>
-          ))}
-        </div>
-        <div className="flex flex-col gap-0.5 rounded-menu bg-surface px-3 py-2 shadow-[inset_0_0_0_1px_var(--k-ring)]">
-          <span className="text-[11px] tracking-[0.04em] text-slate">{t('preview.dtm')}</span>
-          <span className="text-sm font-medium">{sample}</span>
-        </div>
+    <AsideCard title={t('preview.title')}>
+      <div data-theme={draft.theme === 'system' ? undefined : draft.theme} data-density={draft.density} className="flex flex-col text-fg">
+        <div className={`${row} pb-1.5 text-[11px] tracking-[0.04em] text-slate uppercase`}><span>{t('preview.deal')}</span><span>{t('preview.value')}</span><span>{t('preview.close')}</span></div>
+        {deals.map(([name, minor, date]) => (
+          <div key={name} className={row} style={{ minHeight: 'var(--k-row-h)' }}>
+            <span className="truncate font-medium">{name}</span>
+            <span className="font-semibold tabular-nums">{formatMoney({ amountMinor: minor, currencyCode: f.currency }, { locale: f.locale, timeZone: f.timeZone })}</span>
+            <span className="text-slate">{date}</span>
+          </div>
+        ))}
+        <div className="flex items-baseline justify-between gap-3 pt-3 text-[13px]"><span className="text-slate">{t('preview.dateTime')}</span><span className="text-[14px] font-medium">{dtm}</span></div>
+        <div className="flex items-baseline justify-between gap-3 pt-2 text-[13px]"><span className="text-slate">{t('preview.onRecord')}</span><span className="text-[14px] font-medium">{money}</span></div>
+        <div className="flex items-baseline justify-between gap-3 pt-2 text-[13px]"><span className="text-slate">{t('preview.duration')}</span><span className="text-[14px] font-medium">{t('preview.durationValue')}</span></div>
       </div>
-    </aside>
+      <p className="m-0 text-[12px] leading-normal text-slate">{t('preview.currencyNote')}</p>
+    </AsideCard>
   );
 }
 
@@ -76,7 +75,7 @@ export function ExperiencePage() {
   const fmt = useFormat();
   const zones = useMemo(timeZoneOptions, []);
   const now = new Date();
-  const saved: Draft = { theme, density: prefs.density, locale, dateFormat: prefs.dateFormat, timeFormat: prefs.timeFormat, numberFormat: prefs.numberFormat, timeZoneSetting: prefs.timeZoneSetting, firstDay: prefs.firstDay };
+  const saved: Draft = { theme, density: prefs.density, locale, dateFormat: prefs.dateFormat, timeFormat: prefs.timeFormat, numberFormat: prefs.numberFormat, timeZoneSetting: prefs.timeZoneSetting, firstDay: prefs.firstDay, reduceMotion: prefs.reduceMotion, largerText: prefs.largerText, underlineLinks: prefs.underlineLinks, keyboardShortcuts: prefs.keyboardShortcuts };
   const [edits, setEdits] = useState<Partial<Draft>>({});
   const [busy, setBusy] = useState(false);
   const d: Draft = { ...saved, ...edits };
@@ -102,9 +101,19 @@ export function ExperiencePage() {
 
   const numberExample = formatNumber(NUMBER_SAMPLE, { ...sampleOpts, maximumFractionDigits: 2 });
   return (
-    <SettingsPage title={t('title')} description={t('subtitle')} wide>
-      <div className="-mt-4 flex gap-8">
-        <div className="min-w-0 max-w-[720px] flex-1">
+    <SettingsPage
+      title={t('title')}
+      description={t('subtitle')}
+      aside={
+        <Preview
+          draft={d}
+          dtm={<span data-testid="preview-date">{formatDateTime(now, sampleOpts)}</span>}
+          money={<><span className="sr-only" data-testid="preview-number">{numberExample}</span><span data-testid="preview-money">{formatMoney({ amountMinor: '125000000', currencyCode: prefs.currency }, sampleOpts)}</span></>}
+        />
+      }
+    >
+      <SettingsCard>
+        <>
           <SettingsBlock title={t('appearance.title')} description={t('appearance.hint')}>
             <span className={label}>{t('appearance.theme')}</span>
             <div role="radiogroup" aria-label={t('appearance.theme')} className="grid grid-cols-3 gap-2.5">
@@ -141,7 +150,7 @@ export function ExperiencePage() {
             <span className="text-[12.5px] leading-normal text-slate">{t('appearance.densityHint')}</span>
           </SettingsBlock>
 
-          <SettingsBlock title={t('language.title')} description={t('language.hint')} last>
+          <SettingsBlock title={t('language.title')} description={t('language.hint')}>
             <div className="flex flex-col gap-1.5">
               <label className={label} htmlFor="exp-language">{t('language.language')}</label>
               <Select id="exp-language" className={selectCls} value={d.locale} options={LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l] }))} onValueChange={(l) => set('locale')(l as Locale)} />
@@ -206,19 +215,14 @@ export function ExperiencePage() {
               </div>
             </div>
           </SettingsBlock>
-        </div>
-        <Preview
-          draft={d}
-          sample={
-            <>
-              <span data-testid="preview-date">{formatDateTime(now, sampleOpts)}</span>
-              <span className="sr-only" data-testid="preview-number">{numberExample}</span>
-              {' · '}
-              <span data-testid="preview-money">{formatMoney({ amountMinor: '125000000', currencyCode: prefs.currency }, sampleOpts)}</span>
-            </>
-          }
-        />
-      </div>
+          <SettingsBlock title={t('access.title')} description={t('access.hint')}>
+            <ToggleRow title={t('access.reduceMotion')} hint={t('access.reduceMotionHint')} checked={d.reduceMotion} onChange={set('reduceMotion')} />
+            <ToggleRow title={t('access.largerText')} hint={t('access.largerTextHint')} checked={d.largerText} onChange={set('largerText')} />
+            <ToggleRow title={t('access.underlineLinks')} hint={t('access.underlineLinksHint')} checked={d.underlineLinks} onChange={set('underlineLinks')} />
+            <ToggleRow title={t('access.keyboardShortcuts')} hint={t('access.keyboardShortcutsHint')} checked={d.keyboardShortcuts} onChange={set('keyboardShortcuts')} />
+          </SettingsBlock>
+        </>
+      </SettingsCard>
       <p className="m-0 text-[12.5px] text-slate">{t('preview.before', { zone: fmt.timeZone })}</p>
       <SaveBar dirty={changed.length > 0} saving={busy} onSave={() => void save()} onDiscard={() => setEdits({})} summary={changed.map((k) => t(`fields.${k}`)).join(', ')} />
     </SettingsPage>
