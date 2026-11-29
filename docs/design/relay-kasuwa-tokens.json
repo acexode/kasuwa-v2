@@ -227,6 +227,13 @@
           "why": "Jade-coloured text and links per theme."
         },
         {
+          "token": "--k-jade-link",
+          "light": "#0F766E",
+          "dark": "#5FD3C2",
+          "source": "relay",
+          "why": "Inline links on cards (Update deal, View all): jade on light, the jade text colour on dark."
+        },
+        {
           "token": "--k-jade-glow",
           "light": "—",
           "dark": "#2DD4BF",

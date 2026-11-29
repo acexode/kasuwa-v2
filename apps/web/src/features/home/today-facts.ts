@@ -35,7 +35,7 @@ export function buildFacts(i: FactInput): Fact[] {
   if (breach) out.push({ rank: 1, kind: 'breach', key: 'breach', values: { count: breach }, href: '#needs' });
   if (risk) out.push({ rank: 2, kind: 'risk', key: 'risk', values: { count: risk }, href: '#needs' });
 
-  if (i.layout === 'sales' || i.layout === 'shift') {
+  if (i.layout === 'sales' || i.layout === 'manager' || i.layout === 'shift') {
     const closing = closingThisWeek(i.deals, i.now);
     const total = sumMoney(closing);
     if (closing.length && total) out.push({ rank: 3, kind: 'money', key: 'closing', values: { count: closing.length, amount: compactMoney(total.amountMinor, total.currencyCode, i.locale) }, href: `${base}/objects/opportunity` });

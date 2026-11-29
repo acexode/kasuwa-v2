@@ -67,6 +67,7 @@
   --k-jade: #0F766E;
   --k-jade-deep: #0B5A54;
   --k-jade-text: #0B5A54;
+  --k-jade-link: #0F766E;
   --k-jade-glow: #2DD4BF;
   --k-jade-tint: #E7F3F1;
   --k-live: #14B8A6;
@@ -240,6 +241,7 @@
   --k-jade: #0F766E;
   --k-jade-deep: #0B5A54;
   --k-jade-text: #0B5A54;
+  --k-jade-link: #0F766E;
   --k-jade-glow: #2DD4BF;
   --k-jade-tint: #E7F3F1;
   --k-live: #14B8A6;
@@ -414,6 +416,7 @@
     --k-jade: #0F766E;
     --k-jade-deep: #0B5A54;
     --k-jade-text: #5FD3C2;
+    --k-jade-link: #5FD3C2;
     --k-jade-glow: #2DD4BF;
     --k-jade-tint: #0F2A2A;
     --k-live: #14B8A6;
@@ -588,6 +591,7 @@
   --k-jade: #0F766E;
   --k-jade-deep: #0B5A54;
   --k-jade-text: #5FD3C2;
+  --k-jade-link: #5FD3C2;
   --k-jade-glow: #2DD4BF;
   --k-jade-tint: #0F2A2A;
   --k-live: #14B8A6;

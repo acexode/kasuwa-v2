@@ -46,6 +46,7 @@ RAW = {
     "jade": ("#0F766E", "#0F766E"),
     "jade-deep": ("#0B5A54", "#0B5A54"),
     "jade-text": ("#0B5A54", "#5FD3C2"),
+    "jade-link": ("#0F766E", "#5FD3C2"),  # inline links on cards: jade on light, jade text on dark (Home and record-page designs)
     "jade-glow": ("#2DD4BF", "#2DD4BF"),  # JSON has no light value; the rail is dark in the light theme too, so reuse the dark one
     "jade-tint": ("#E7F3F1", "#0F2A2A"),
     "live": ("#14B8A6", "#14B8A6"),
