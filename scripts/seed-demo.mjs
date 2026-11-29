@@ -824,6 +824,27 @@ step('kb', async () => {
 });
 
 // ---- marketing -----------------------------------------------------------------------------------------------------
+// Knowledge base signals: searches the help centre could not answer, and one reply reused on several solved tickets
+// (these feed "Searches with no good answer" and "Suggested from tickets").
+const KB_GAPS = [['how long does port in take', 5], ['esim pixel', 3], ['reverse wrong recharge', 2]];
+const REUSED_REPLY = 'Please restart your phone, then dial *123# and choose option 2 to re-activate your line. It can take up to 10 minutes to show.';
+step('kb-insights', async () => {
+  for (const [text, n] of KB_GAPS) {
+    // Agent searches are logged; each query returns nothing because no article covers it.
+    for (let i = 0; i < n; i++) { try { await api('GET', `/knowledge/search?q=${encodeURIComponent(text + ' zzqx')}`); } catch (e) { vlog('kb search', e.message); break; } }
+    bump('KB searches', 'created');
+  }
+  const solved = Object.values(S.ticket ?? {}).filter((t) => t.status === 'solved').slice(0, 3);
+  for (const t of solved) {
+    try {
+      const thread = data(await api('GET', `/tickets/${t.id}/thread`));
+      if (thread.some((m) => m.bodyText === REUSED_REPLY)) { bump('reused replies', 'existing'); continue; }
+      await api('POST', `/tickets/${t.id}/reply`, { body: REUSED_REPLY, kind: 'public', sendEmail: false });
+      bump('reused replies', 'created');
+    } catch (e) { skip('reused replies', e); }
+  }
+}, async () => { /* searches and replies are history; nothing to remove */ });
+
 step('marketing', async () => {
   S.segment = {};
   for (const [name, description, objectType, rules] of SEGMENTS) {

@@ -194,7 +194,6 @@ export function TicketsPage() {
     const m = new Map<string, Ticket[]>();
     for (const r of rows) { const k = groupLabel(r); m.set(k, [...(m.get(k) ?? []), r]); }
     return [...m.entries()];
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- groupLabel closes over the same inputs listed here
   }, [rows, group, queueName, members]);
 
   const tick = <CheckIcon size={14} aria-hidden />;

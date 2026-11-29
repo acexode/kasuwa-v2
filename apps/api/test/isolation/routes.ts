@@ -66,6 +66,8 @@ export const ISOLATION_CASES: IsolationCase[] = [
     '/records/ticket', '/records/ticketQueue', '/records/knowledgeArticle', '/records/surveyResponse'].map((p): IsolationCase => ({ name: `W4-3 list ${p}`, method: 'get', path: () => p, list: true })),
   { name: 'W4-3 thread of unknown ticket', method: 'get', path: () => '/tickets/00000000-0000-4000-8000-000000000001/thread' },
   { name: 'W4-3 reply to unknown ticket', method: 'post', path: () => '/tickets/00000000-0000-4000-8000-000000000001/reply', body: () => ({ body: 'x' }) },
+  ...['/service/queue-health', '/knowledge/overview'].map((p): IsolationCase => ({ name: 'W13-B read ' + p, method: 'get', path: () => p, list: true })),
+  { name: 'W13-B group comments of unknown survey', method: 'post', path: () => '/surveys/00000000-0000-4000-8000-000000000001/themes', body: () => ({}) },
   { name: 'W4-3 survey results of unknown survey', method: 'get', path: () => '/surveys/00000000-0000-4000-8000-000000000001/results' },
   // ---- S6: email, calendar, campaigns (list routes must never leak victim ids; id routes must not resolve)
   ...['/connected-accounts', '/message-channels', '/email-drafts', '/email-templates', '/email-snippets', '/email-blocklist', '/sending-domains', '/campaigns', '/campaigns/lists', '/campaigns/topics',
