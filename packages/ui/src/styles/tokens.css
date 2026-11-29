@@ -112,6 +112,8 @@
   --k-money-neutral: #0B1220;
   --k-marker-edge: #0F766E;
   --k-marker-fill: #E7F3F1;
+  --k-wa-wallpaper: #EFEAE2;
+  --k-wa-link: #027EB5;
   --k-skeleton-from: #EEF0F3;
   --k-skeleton-to: #F7F8FA;
   --k-seq-1: #86C2B9;
@@ -287,6 +289,8 @@
   --k-money-neutral: #0B1220;
   --k-marker-edge: #0F766E;
   --k-marker-fill: #E7F3F1;
+  --k-wa-wallpaper: #EFEAE2;
+  --k-wa-link: #027EB5;
   --k-skeleton-from: #EEF0F3;
   --k-skeleton-to: #F7F8FA;
   --k-seq-1: #86C2B9;
@@ -463,6 +467,8 @@
     --k-money-neutral: #E8EBF0;
     --k-marker-edge: #2DD4BF;
     --k-marker-fill: #0F2A2A;
+    --k-wa-wallpaper: #1A2230;
+    --k-wa-link: #5BB8E0;
     --k-skeleton-from: #1D2532;
     --k-skeleton-to: #232C3A;
     --k-seq-1: #1F7067;
@@ -639,6 +645,8 @@
   --k-money-neutral: #E8EBF0;
   --k-marker-edge: #2DD4BF;
   --k-marker-fill: #0F2A2A;
+  --k-wa-wallpaper: #1A2230;
+  --k-wa-link: #5BB8E0;
   --k-skeleton-from: #1D2532;
   --k-skeleton-to: #232C3A;
   --k-seq-1: #1F7067;

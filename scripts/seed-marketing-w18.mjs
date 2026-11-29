@@ -82,7 +82,7 @@ async function journey(name, description, status, entry, definition, goal) {
   let j = journeys.find((x) => x.name === name);
   if (!j) { j = (await api('POST', '/records/journey', { name, description, status: 'draft', entry, definition, goal, allowReenrol: false })).data; say(`journey: ${name}`); }
   if (status === 'active' && j.status !== 'active') await api('POST', `/marketing/journeys/${j.id}/activate`);
-  if (status === 'paused' && j.status === 'active') await api('POST', `/marketing/journeys/${j.id}/pause`);
+  if (status === 'paused' && j.status !== 'paused') { if (j.status !== 'active') await api('POST', `/marketing/journeys/${j.id}/activate`); await api('POST', `/marketing/journeys/${j.id}/pause`); }
   return j;
 }
 const followUp = await journey('Order Hub demo follow-up', 'Thank the lead on WhatsApp, wait for a reply, then hand over or nudge by SMS.', 'active', { kind: 'segment', segmentId: deciders.id }, {
@@ -139,6 +139,21 @@ try {
   const t = (await db.query('select id from tenant where slug = $1', [TENANT])).rows[0];
   await db.query(`select set_config('app.tenant_id', $1, true), set_config('app.programme_ids', '*', true)`, [t.id]);
   const acct = (await db.query(`select id from channel_account where kind = 'WHATSAPP' and deleted_at is null limit 1`)).rows[0];
+  // Message prices are list prices in US dollars; this rate (the design uses 1,540) lets the cost read in naira.
+  await db.query(`insert into fx_rate (tenant_id, rate_date, base, quote, rate, source) values ($1, current_date, 'USD', 'NGN', 1540, 'demo-w18a') on conflict do nothing`, [t.id]);
+  // Approved WhatsApp templates the journeys and broadcasts can pick (a real tenant syncs these from Meta).
+  const templates = [
+    ['demo_followup_v2', 'UTILITY', 'Hi {{1}}, thanks for asking about Order Hub. {{2}} from our team will call you within a day to set up your demo. Reply here with a good time.', ['Pick a time']],
+    ['december_prices', 'MARKETING', 'Hi {{1}}, from 1 December contact centre seats are ₦85,000 a month, locked for 12 months if you sign by {{2}}.', ['See the new prices', 'Stop promotions']],
+    ['orderhub_launch_ng', 'MARKETING', 'Hello {{1}}, your customers can now order from {{2}} on WhatsApp, any time, even after you close. Order Hub costs ₦5,000 a month per outlet, and your first month is free. Reply STOP to opt out.', ['Book a demo', 'See how it works']],
+    ['demo_bundles', 'MARKETING', 'Hi {{1}}, our data bundles are on offer this weekend only.', ['Buy now']],
+  ];
+  for (const [name, category, text, buttons] of templates) {
+    if (!acct || (await db.query('select 1 from channel_template where channel_account_id = $1 and name = $2 and language = $3', [acct.id, name, 'en'])).rowCount) continue;
+    await db.query(`insert into channel_template (tenant_id, channel_account_id, name, language, category, status, components) values ($1, $2, $3, 'en', $4, 'APPROVED', $5::jsonb)`,
+      [t.id, acct.id, name, category, JSON.stringify([{ type: 'BODY', text }, { type: 'BUTTONS', buttons: buttons.map((b) => ({ type: 'QUICK_REPLY', text: b })) }])]);
+    say(`template: ${name}`);
+  }
   const history = [
     { name: 'Black Friday data bundles', segment: ghana.id, at: '2026-11-27 10:00+00', n: 42, deliveredPct: 0.96, readPct: 0.71, replyPct: 0.09, cost: 17623840 },
     { name: 'Ghana roaming offer', segment: ghana.id, at: '2026-11-14 11:00+00', n: 30, deliveredPct: 0.94, readPct: 0.66, replyPct: 0.07, cost: 1274156 },

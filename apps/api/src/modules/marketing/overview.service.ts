@@ -22,7 +22,7 @@ export class MarketingOverviewService {
       const counts = await rows<{ journey_id: string; enrolled: number; active: number; goal: number }>(tx, sql`select journey_id, count(*)::int enrolled, count(*) filter (where status = 'active')::int active, count(*) filter (where status = 'goal_reached')::int goal from journey_enrolment group by journey_id`);
       const names = await rows<{ id: string; name: string; kind: string }>(tx, sql`select id, name, 'segment' kind from segment where deleted_at is null union all select id, name, 'form' from marketing_form where deleted_at is null`);
       const sends = await row<{ sent: number; failed: number }>(tx, sql`select count(*) filter (where status = 'sent')::int sent, count(*) filter (where status = 'failed')::int failed from journey_send where sent_at >= date_trunc('month', now())`);
-      const stuck = await rows<{ reason: string; n: number }>(tx, sql`select exit_reason reason, count(*)::int n from journey_enrolment where status = 'exited' and exit_reason = any(${STUCK_REASONS}::text[]) group by exit_reason order by n desc`);
+      const stuck = await rows<{ reason: string; n: number }>(tx, sql`select exit_reason reason, count(*)::int n from journey_enrolment where status = 'exited' and exit_reason in (select jsonb_array_elements_text(${JSON.stringify(STUCK_REASONS)}::jsonb)) group by exit_reason order by n desc`);
       const month = await row<{ goal: number; enrolled: number }>(tx, sql`select count(*) filter (where status = 'goal_reached')::int goal, count(*)::int enrolled from journey_enrolment where entered_at >= date_trunc('month', now())`);
       const nameOf = (id: string | undefined) => names.find((n) => n.id === id)?.name ?? null;
       const data = js.map((j) => {
@@ -67,8 +67,9 @@ export class MarketingOverviewService {
       for (const s of sends) { if (s.status === 'sent') at(s.step_id).sent += s.n; else at(s.step_id).failed += s.n; }
       const total = enrol.length;
       const exited = await rows<{ reason: string | null; n: number }>(tx, sql`select exit_reason reason, count(*)::int n from journey_enrolment where journey_id = ${id} and status = 'exited' group by exit_reason`);
+      const skipped = await row<{ n: number }>(tx, sql`select count(*)::int n from journey_enrolment where journey_id = ${id} and status = 'exited' and exit_reason in (select jsonb_array_elements_text(${JSON.stringify(STUCK_REASONS)}::jsonb)) and finished_at >= now() - interval '7 days'`);
       return {
-        enrolled: total, active: enrol.filter((e) => e.status === 'active').length, goalReached: enrol.filter((e) => e.status === 'goal_reached').length,
+        skippedWeek: skipped?.n ?? 0, enrolled: total, active: enrol.filter((e) => e.status === 'active').length, goalReached: enrol.filter((e) => e.status === 'goal_reached').length,
         steps, exits: exited, sends: sends.reduce((n, s) => (s.status === 'sent' ? n + s.n : n), 0),
         status: j.status,
       };
@@ -96,6 +97,13 @@ export class MarketingOverviewService {
         recipients: b.status === 'draft' || b.status === 'scheduled' ? (b.recipients || b.estimate?.recipients || 0) : b.recipients, sent: b.sent, skipped: b.skipped, failed: b.failed, delivered: b.delivered, read: b.read, replied: b.replied,
         costMinor: b.estimate?.totalMinor ?? null, currencyCode: b.estimate?.currencyCode ?? t?.default_currency ?? 'NGN',
       }));
+      const tzRow = await row<{ tz: string | null }>(tx, sql`select default_timezone as tz from compliance_settings where tenant_id = ${ctx.tenantId}`).catch(() => null);
+      const timeZone = tzRow?.tz ?? 'Africa/Lagos';
+      // The local hour in which WhatsApp broadcast messages are read most (needs a handful of reads before it means anything).
+      const hours = await rows<{ h: number; n: number }>(tx, sql`select extract(hour from m.read_at at time zone ${timeZone})::int h, count(*)::int n from broadcast_delivery d
+        join broadcast b on b.id = d.broadcast_id and b.channel = 'whatsapp'
+        join chat_message m on m.external_id = d.provider_message_id and m.direction = 'OUT' and m.tenant_id = d.tenant_id where m.read_at is not null and d.tenant_id = ${ctx.tenantId} group by 1 order by n desc, h limit 1`);
+      const reads = await row<{ n: number }>(tx, sql`select count(*)::int n from broadcast_delivery d join chat_message m on m.external_id = d.provider_message_id and m.direction = 'OUT' and m.tenant_id = d.tenant_id where m.read_at is not null and d.tenant_id = ${ctx.tenantId}`);
       const month = new Date(); month.setUTCDate(1); month.setUTCHours(0, 0, 0, 0);
       const inMonth = data.filter((b) => b.status !== 'draft' && b.status !== 'cancelled' && new Date(b.scheduledAt ?? b.createdAt) >= month);
       const sentMonth = inMonth.filter((b) => b.sent > 0);
@@ -110,6 +118,7 @@ export class MarketingOverviewService {
           sent: sentMonth.reduce((n, b) => n + b.sent, 0), broadcasts: sentMonth.length,
           delivered: rate((b) => b.delivered, (b) => b.sent), deliveredWhatsapp: rate((b) => b.delivered, (b) => b.sent, by('whatsapp')), deliveredSms: rate((b) => b.delivered, (b) => b.sent, by('sms')),
           read: rate((b) => b.read, (b) => b.delivered), readWhatsapp: rate((b) => b.read, (b) => b.delivered, by('whatsapp')),
+          bestReadHour: (reads?.n ?? 0) >= 5 ? (hours[0]?.h ?? null) : null, timeZone,
           spendMinor: String(inMonth.reduce((n, b) => n + Number(b.costMinor ?? 0), 0)), currencyCode: t?.default_currency ?? 'NGN',
         },
       };

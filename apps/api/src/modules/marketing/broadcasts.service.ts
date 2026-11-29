@@ -180,6 +180,20 @@ export class BroadcastsService {
     });
   }
 
+  /** Price of one message on a channel for Nigerian numbers, in the tenant's currency (tenant override first, then the list price). */
+  async unitRate(ctx: RequestContext, channel: 'whatsapp' | 'sms', callingCode = '234') {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const t = await row<{ default_currency: string }>(tx, sql`select default_currency from tenant where id = ${ctx.tenantId}`);
+      const currency = t!.default_currency;
+      const o = await row<{ amount_minor: string; currency: string }>(tx, sql`select amount_minor::text, currency from broadcast_rate where tenant_id = ${ctx.tenantId} and channel = ${channel} and calling_code = ${callingCode}`);
+      if (o) return { unitMinor: Number(o.amount_minor), currencyCode: o.currency };
+      const fxRow = await row<{ rate: string | null }>(tx, sql`select kasuwa_fx_rate('USD', ${currency}, current_date)::text as rate`).catch(() => null);
+      const fx = fxRow?.rate ? Number(fxRow.rate) : currency === 'USD' ? 1 : null;
+      const usd = DEFAULT_RATES_USD[channel][callingCode in DEFAULT_RATES_USD[channel] ? callingCode : 'default']!;
+      return fx === null ? { unitMinor: usd * 100, currencyCode: 'USD' } : { unitMinor: Math.round(usd * fx * 100 * 100) / 100, currencyCode: currency };
+    });
+  }
+
   async setRate(ctx: RequestContext, body: unknown) {
     const b = parse(z.object({ channel: z.enum(['whatsapp', 'sms']), callingCode: z.string().regex(/^(\d{1,4}|default)$/), amountMinor: z.string().regex(/^\d+$/), currency: z.string().length(3) }), body);
     await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`insert into broadcast_rate (tenant_id, channel, calling_code, amount_minor, currency) values (${ctx.tenantId}, ${b.channel}, ${b.callingCode}, ${b.amountMinor}, ${b.currency.toUpperCase()})

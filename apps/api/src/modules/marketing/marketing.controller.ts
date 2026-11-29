@@ -249,6 +249,13 @@ export class MarketingController {
     return { data: await this.overview.broadcastsOverview(ctx) };
   }
 
+  @Get('broadcasts/rate/:channel')
+  @TenantRoute()
+  async broadcastRate(@Ctx() ctx: RequestContext, @Param('channel') channel: string) {
+    this.manage(ctx);
+    return { data: await this.broadcasts.unitRate(ctx, channel === 'sms' ? 'sms' : 'whatsapp') };
+  }
+
   @Get('broadcasts/:id/results')
   @TenantRoute()
   async broadcastResults(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
