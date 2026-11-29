@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { PermissionFlag } from '@kasuwa/shared';
 import { z } from 'zod';
@@ -7,6 +7,8 @@ import { badRequest, parse } from '../../core/http/problem';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { requireFlag } from '../insights/access';
 import { METRICS, PERIODS } from './gamification.logic';
+import { BOARD_PERIODS } from './call-centre-board.logic';
+import { CallCentreBoardService } from './call-centre-board.service';
 import { GamificationService } from './gamification.service';
 
 const Metric = z.enum(METRICS);
@@ -16,7 +18,24 @@ const Date10 = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 @Controller()
 @TenantRoute()
 export class GamificationController {
-  constructor(private readonly svc: GamificationService) {}
+  constructor(private readonly svc: GamificationService, private readonly board: CallCentreBoardService) {}
+
+  /** The call centre leaderboard: agents ranked on QA, CSAT, calls against target and adherence. */
+  @Get('call-centre/leaderboard')
+  async callCentreBoard(@Ctx() ctx: RequestContext, @Query('period') period = 'month', @Query('team') team?: string, @Query('all') all?: string) {
+    return { data: await this.board.leaderboard(ctx, { period: parse(z.enum(BOARD_PERIODS), period, 'period'), team: team?.slice(0, 120) || undefined, all: all === 'true' }) };
+  }
+
+  @Get('call-centre/scoring')
+  async scoring(@Ctx() ctx: RequestContext) {
+    return { data: await this.board.scoring(ctx) };
+  }
+
+  @Put('call-centre/scoring')
+  async setScoring(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    const w = z.object({ qa: z.number().int(), csat: z.number().int(), calls: z.number().int(), adherence: z.number().int() });
+    return { data: await this.board.setScoring(ctx, parse(z.object({ weights: w, callsPerDay: z.number().int().min(1).max(1000) }), body)) };
+  }
 
   @Get('gamification/leaderboard')
   async leaderboard(@Ctx() ctx: RequestContext, @Query('metric') metric = 'won_amount', @Query('period') period = 'month', @Query('limit') limit?: string) {
