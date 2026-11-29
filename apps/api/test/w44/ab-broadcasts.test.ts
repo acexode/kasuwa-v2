@@ -188,14 +188,15 @@ describe('WhatsApp and SMS broadcasts', () => {
     channel.failFor.add('2348030000001');
     channel.sent.length = 0;
     const start = (await A.post(`/marketing/broadcasts/${id}/start`)).body.data;
-    expect(start).toMatchObject({ status: 'sending', recipients: 3 }); // the opted-out number is not even queued
-    expect(start.excluded).toMatchObject({ opted_out: 1, no_phone: 1 });
+    // Opted-out and do-not-disturb numbers are left out when the broadcast starts (W18-A shows them as excluded), so they are never queued.
+    expect(start).toMatchObject({ status: 'sending', recipients: 2 });
+    expect(start.excluded).toMatchObject({ opted_out: 1, no_phone: 1, dnd: 1 });
 
     const bc = app.get(BroadcastsService);
-    expect(await bc.sendTick(t.tenantId)).toEqual({ sent: 1, skipped: 1, failed: 1, deferred: 0 });
+    expect(await bc.sendTick(t.tenantId)).toEqual({ sent: 1, skipped: 0, failed: 1, deferred: 0 });
     expect(channel.sent).toHaveLength(1);
     expect(channel.sent[0]).toMatchObject({ channel: 'whatsapp', to: '2348030000004', template: { name: 'promo_v1', params: ['B3'] } });
-    expect((await A.get(`/marketing/broadcasts/${id}/stats`)).body.data).toMatchObject({ recipients: 3, sent: 1, skipped: 1, failed: 1, queued: 0 });
+    expect((await A.get(`/marketing/broadcasts/${id}/stats`)).body.data).toMatchObject({ recipients: 2, sent: 1, skipped: 0, failed: 1, queued: 0 });
     const list = (await A.get('/marketing/broadcasts')).body.data as { id: string; status: string; sent: number }[];
     expect(list.find((b) => b.id === id)).toMatchObject({ status: 'sent', sent: 1 });
     expect((await A.post(`/marketing/broadcasts/${id}/start`)).status).toBe(409);

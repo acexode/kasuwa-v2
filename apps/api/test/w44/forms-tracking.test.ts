@@ -248,16 +248,18 @@ describe('attribution and campaign influence', () => {
 });
 
 describe('events', () => {
-  it('registers through a form up to capacity, checks people in and closes out no-shows', async () => {
+  it('registers through a form up to capacity (then waitlists), checks people in and closes out no-shows', async () => {
     const ev = await A.post('/records/marketingEvent', { name: 'Launch night', kind: 'in_person', status: 'open', capacity: 2, location: 'Lagos' });
     expect(ev.status, JSON.stringify(ev.body)).toBe(201);
     const eventId = ev.body.data.id as string;
     await mkForm('launch-night', { settings: { eventId, successMessage: 'You are registered' } });
     for (const [name, email] of [['Reg One', 'reg1@x.com'], ['Reg Two', 'reg2@x.com'], ['Reg Three', 'reg3@x.com']] as const) {
       const r = await post(`/forms/${t.slug}/launch-night/submit`, { data: { name, email } });
-      expect(r.status, `${email}: ${JSON.stringify(r.body)}`).toBe(email === 'reg3@x.com' ? 409 : 200);
+      expect(r.status, `${email}: ${JSON.stringify(r.body)}`).toBe(200); // the third lands on the waitlist (W18-B) instead of being refused
     }
-    const regs = (await A.get(`/marketing/events/${eventId}/registrations`)).body.data as { id: string; email: string; status: string }[];
+    const all = (await A.get(`/marketing/events/${eventId}/registrations`)).body.data as { id: string; email: string; status: string }[];
+    expect(all.find((r) => r.email === 'reg3@x.com')!.status).toBe('waitlist');
+    const regs = all.filter((r) => r.status !== 'waitlist');
     expect(regs.map((r) => r.email)).toEqual(['reg1@x.com', 'reg2@x.com']);
     expect((await A.get(`/marketing/events/${eventId}/stats`)).body.data).toMatchObject({ registered: 2, attended: 0, capacity: 2 });
 
@@ -268,7 +270,7 @@ describe('events', () => {
 
     // duplicate registration for the same email does not add a seat
     await post(`/forms/${t.slug}/launch-night/submit`, { data: { name: 'Reg One', email: 'reg1@x.com' } }).expect(200);
-    expect(((await A.get(`/marketing/events/${eventId}/registrations`)).body.data as unknown[]).length).toBe(2);
+    expect(((await A.get(`/marketing/events/${eventId}/registrations`)).body.data as unknown[]).length).toBe(3);
 
     expect((await A.post(`/marketing/events/${eventId}/close-out`)).body.data).toEqual({ noShows: 1 });
     expect((await A.get(`/marketing/events/${eventId}/registrations?status=no_show`)).body.data).toHaveLength(1);

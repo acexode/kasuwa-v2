@@ -67,8 +67,10 @@ export class SequencesService {
   /** Pausing stops the clock: no step runs until the sequence is activated again. People stay enrolled. */
   async pause(ctx: RequestContext, id: string): Promise<{ status: string }> {
     return this.db.withTenantTx(ctx, async (tx) => {
-      const r = await tx.execute(sql`update sequence set status = 'paused', updated_at = now() where id = ${id} and status = 'active' and deleted_at is null`);
-      if (!r.rowCount) throw conflict('Only an active sequence can be paused');
+      const s = await row<{ status: string }>(tx, sql`select status from sequence where id = ${id} and deleted_at is null for update`);
+      if (!s) throw notFound('Sequence not found');
+      if (s.status !== 'active') throw conflict('Only an active sequence can be paused');
+      await tx.execute(sql`update sequence set status = 'paused', updated_at = now() where id = ${id}`);
       return { status: 'paused' };
     });
   }
