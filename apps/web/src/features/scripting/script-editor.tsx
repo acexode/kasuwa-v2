@@ -395,7 +395,7 @@ function Inspector({ node, graph, index, total, lang, langName, t, onPatch, onTr
           <label className="flex flex-col gap-1"><span className="text-[13px] font-medium">{t('inspector.variable')}</span><input className={cn(control, 'font-mono text-[13px]')} value={node.variable ?? ''} onChange={(e) => onPatch({ variable: e.target.value.replace(/[^A-Za-z0-9_]/g, '') })} /></label>
           <label className="flex flex-col gap-1">
             <span className="text-[13px] font-medium">{t('inspector.answerType')}</span>
-            <Select value={node.answerType ?? 'text'} onValueChange={(v) => onPatch({ answerType: v as EditNode['answerType'] })} options={(['text', 'choice', 'yesno'] as const).map((v) => ({ value: v, label: t(`answer.${v}`) }))} />
+            <Select className="bg-surface" value={node.answerType ?? 'text'} onValueChange={(v) => onPatch({ answerType: v as EditNode['answerType'] })} options={(['text', 'choice', 'yesno'] as const).map((v) => ({ value: v, label: t(`answer.${v}`) }))} />
           </label>
           {node.answerType === 'choice' && <label className="flex flex-col gap-1"><span className="text-[13px] font-medium">{t('inspector.options')}</span><input className={control} value={(node.options ?? []).join(', ')} onChange={(e) => onPatch({ options: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} placeholder={t('inspector.optionsHint')} /></label>}
           <div className="flex items-center justify-between text-[14px]">{t('inspector.required')}<Switch checked={node.required !== false} onCheckedChange={(v) => onPatch({ required: v })} aria-label={t('inspector.required')} /></div>
@@ -414,14 +414,14 @@ function Inspector({ node, graph, index, total, lang, langName, t, onPatch, onTr
                   <input className={cn(control, 'h-8 text-[13px]')} aria-label={t('inspector.caseEquals')} placeholder={t('inspector.caseEquals')} value={c.equals ?? ''} onChange={(e) => onPatch({ cases: (node.cases ?? []).map((x, j) => (j === i ? { ...x, equals: e.target.value } : x)) })} />
                 </div>
                 <div className="flex items-center gap-2">
-                  <Select aria-label={t('inspector.thenGo')} value={c.next || '__end'} onValueChange={(v) => onPatch({ cases: (node.cases ?? []).map((x, j) => (j === i ? { ...x, next: v === '__end' ? '' : v } : x)) })} options={options} className="h-8 flex-1" />
+                  <Select aria-label={t('inspector.thenGo')} value={c.next || '__end'} onValueChange={(v) => onPatch({ cases: (node.cases ?? []).map((x, j) => (j === i ? { ...x, next: v === '__end' ? '' : v } : x)) })} options={options} className="h-8 flex-1 bg-surface" />
                   <button type="button" aria-label={t('inspector.removeCase')} className="border-0 bg-transparent px-1 text-[12px] text-slate hover:text-ink" onClick={() => onPatch({ cases: (node.cases ?? []).filter((_, j) => j !== i) })}>×</button>
                 </div>
               </div>
             ))}
             <div className="flex items-center justify-between gap-2 text-[14px]">
               {t('inspector.otherwise')}
-              <Select aria-label={t('inspector.otherwise')} value={node.default ?? '__end'} onValueChange={(v) => onPatch({ default: v === '__end' ? undefined : v })} options={options} className="h-8 w-[200px]" />
+              <Select aria-label={t('inspector.otherwise')} value={node.default ?? '__end'} onValueChange={(v) => onPatch({ default: v === '__end' ? undefined : v })} options={options} className="h-8 w-[200px] bg-surface" />
             </div>
           </div>
         </div>
@@ -443,11 +443,11 @@ function Inspector({ node, graph, index, total, lang, langName, t, onPatch, onTr
                 <div className="flex flex-col gap-2 border-t border-divider p-2">
                   <input className={cn(control, 'h-8 text-[13px]')} aria-label={t('inspector.fieldLabel')} placeholder={t('inspector.fieldLabel')} value={f.label} onChange={(e) => setField(i, { label: e.target.value })} />
                   <div className="flex gap-2">
-                    <Select aria-label={t('inspector.fieldObject')} value={f.object} onValueChange={(v) => setField(i, { object: v })} options={FIELD_OBJECTS.map((o) => ({ value: o, label: t(`objects.${o}`) }))} className="h-8 flex-1" />
+                    <Select aria-label={t('inspector.fieldObject')} value={f.object} onValueChange={(v) => setField(i, { object: v })} options={FIELD_OBJECTS.map((o) => ({ value: o, label: t(`objects.${o}`) }))} className="h-8 flex-1 bg-surface" />
                     <input className={cn(control, 'h-8 flex-1 font-mono text-[13px]')} aria-label={t('inspector.fieldKey')} placeholder="city" value={f.field} onChange={(e) => setField(i, { field: e.target.value.replace(/[^A-Za-z0-9]/g, '') })} />
                   </div>
                   <div className="flex items-center gap-2">
-                    <Select aria-label={t('inspector.fieldKind')} value={f.kind ?? 'text'} onValueChange={(v) => setField(i, { kind: v as FieldKind })} options={(['text', 'number', 'date', 'money'] as const).map((k) => ({ value: k, label: t(`kinds.${k}`) }))} className="h-8 flex-1" />
+                    <Select aria-label={t('inspector.fieldKind')} value={f.kind ?? 'text'} onValueChange={(v) => setField(i, { kind: v as FieldKind })} options={(['text', 'number', 'date', 'money'] as const).map((k) => ({ value: k, label: t(`kinds.${k}`) }))} className="h-8 flex-1 bg-surface" />
                     <label className="flex items-center gap-2 text-[13px]">{t('inspector.requiredShort')}<Switch checked={f.required} onCheckedChange={(v) => setField(i, { required: v })} aria-label={t('inspector.requiredShort')} /></label>
                     <button type="button" aria-label={t('inspector.removeField')} className="border-0 bg-transparent px-1 text-slate hover:text-ink" onClick={() => { onPatch({ fields: (node.fields ?? []).filter((_, j) => j !== i) }); setOpen(null); }}>×</button>
                   </div>
@@ -468,7 +468,7 @@ function Inspector({ node, graph, index, total, lang, langName, t, onPatch, onTr
           {!isTerminal(node.type) && (
             <div className="flex items-center justify-between gap-2 text-[14px]">
               {t('inspector.thenGo')}
-              <Select aria-label={t('inspector.thenGo')} value={node.next ?? '__end'} onValueChange={(v) => onPatch({ next: v === '__end' ? undefined : v })} options={options} className="h-8 w-[200px]" />
+              <Select aria-label={t('inspector.thenGo')} value={node.next ?? '__end'} onValueChange={(v) => onPatch({ next: v === '__end' ? undefined : v })} options={options} className="h-8 w-[200px] bg-surface" />
             </div>
           )}
         </div>

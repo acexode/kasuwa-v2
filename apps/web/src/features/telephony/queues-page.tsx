@@ -266,7 +266,7 @@ function Inspector({ cfg, queues, edits, sel, setSel, change, setEdits, t }: { c
         <div className="flex flex-1 flex-col gap-1"><span className={lbl}>{t('inspect.after')}</span><Stepper label={t('inspect.after')} value={cfg.noKey.afterSeconds} unit="s" min={1} max={60} onChange={(v) => change({ ...cfg, noKey: { ...cfg.noKey, afterSeconds: v } })} /></div>
         <div className="flex flex-1 flex-col gap-1"><span className={lbl}>{t('inspect.times')}</span><Stepper label={t('inspect.times')} value={cfg.noKey.times} unit="×" min={1} max={5} onChange={(v) => change({ ...cfg, noKey: { ...cfg.noKey, times: v } })} /></div>
       </div>
-      <label className="flex flex-col gap-1"><span className={lbl}>{t('inspect.thenDo')}</span><Select value={cfg.noKey.then} onValueChange={(v) => change({ ...cfg, noKey: { ...cfg.noKey, then: v as Ivr['noKey']['then'] } })} options={(['ANY_AGENT', 'VOICEMAIL', 'HANGUP'] as const).map((v) => ({ value: v, label: t(`noKeyOption.${v}`) }))} /></label>
+      <label className="flex flex-col gap-1"><span className={lbl}>{t('inspect.thenDo')}</span><Select className="bg-surface" value={cfg.noKey.then} onValueChange={(v) => change({ ...cfg, noKey: { ...cfg.noKey, then: v as Ivr['noKey']['then'] } })} options={(['ANY_AGENT', 'VOICEMAIL', 'HANGUP'] as const).map((v) => ({ value: v, label: t(`noKeyOption.${v}`) }))} /></label>
     </>);
   }
   if (sel.kind === 'hold') {
@@ -338,7 +338,7 @@ function Inspector({ cfg, queues, edits, sel, setSel, change, setEdits, t }: { c
     {(k.action === 'QUEUE' || (k.action === 'MESSAGE' && k.thenQueue)) && (
       <label className="flex flex-col gap-1">
         <span className={lbl}>{t('inspect.whichQueue')}</span>
-        <Select value={k.queueId ?? undefined} onValueChange={(v) => setK({ queueId: v })} placeholder={t('inspect.pickQueue')} options={queues.map((q) => ({ value: q.id, label: t('inspect.queueOption', { name: q.name, signedIn: q.signedIn, free: q.free }) }))} />
+        <Select className="bg-surface" value={k.queueId ?? undefined} onValueChange={(v) => setK({ queueId: v })} placeholder={t('inspect.pickQueue')} options={queues.map((q) => ({ value: q.id, label: t('inspect.queueOption', { name: q.name, signedIn: q.signedIn, free: q.free }) }))} />
         {queue && <span className="text-[12px] text-slate">{t('inspect.waitsHint', { name: queue.name })}</span>}
       </label>
     )}
@@ -482,7 +482,7 @@ function HoursCard({ cfg, change, t }: { cfg: Ivr; change: (c: Ivr) => void; t: 
   return (
     <section className="flex max-w-xl flex-col gap-4 rounded-card bg-surface p-5 shadow-[0_0_0_1px_var(--k-ring)]">
       <div className="flex flex-col gap-1"><span className="text-lg font-semibold">{t('hoursCard.title')}</span><span className="text-[13px] text-slate">{t('hoursCard.sub')}</span></div>
-      <label className="flex flex-col gap-1"><span className={lbl}>{t('hoursCard.days')}</span><Select value={cfg.hours.days} onValueChange={(v) => set({ days: v as Ivr['hours']['days'] })} options={(['EVERY_DAY', 'WEEKDAYS'] as const).map((v) => ({ value: v, label: t(`hours.${v}`) }))} /></label>
+      <label className="flex flex-col gap-1"><span className={lbl}>{t('hoursCard.days')}</span><Select className="bg-surface" value={cfg.hours.days} onValueChange={(v) => set({ days: v as Ivr['hours']['days'] })} options={(['EVERY_DAY', 'WEEKDAYS'] as const).map((v) => ({ value: v, label: t(`hours.${v}`) }))} /></label>
       <div className="flex gap-3">
         <label className="flex flex-1 flex-col gap-1"><span className={lbl}>{t('hoursCard.opens')}</span><input type="time" className={inputCls} value={cfg.hours.open} onChange={(e) => e.target.value && set({ open: e.target.value })} /></label>
         <label className="flex flex-1 flex-col gap-1"><span className={lbl}>{t('hoursCard.closes')}</span><input type="time" className={inputCls} value={cfg.hours.close} onChange={(e) => e.target.value && set({ close: e.target.value })} /></label>

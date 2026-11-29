@@ -91,7 +91,7 @@ export function CallsPage() {
     const days = r === '7d' ? 6 : 29;
     return t('subtitleSpan', { when: t(`range.${r}`), from: day(new Date(now.getTime() - days * 86_400_000)), to: day(now) });
   };
-  const subtitle = [rangeLabel(range), o?.line.number ? t('mainLine', { number: prettyNumber(o.line.number) }) : null, queue || t('allQueues')].filter(Boolean).join(' · ');
+  const subtitle = [rangeLabel(range), o?.line.number ? t('mainLine', { number: prettyNumber(o.line.number) ?? '' }) : null, queue || t('allQueues')].filter(Boolean).join(' · ');
   const oldestMin = s?.oldestMissedAt ? (Date.now() - new Date(s.oldestMissedAt).getTime()) / 60_000 : null;
 
   const rangeOptions = (['today', 'yesterday', '7d', '30d'] as const).map((r) => ({ value: r, label: t(`range.${r}`) }));
