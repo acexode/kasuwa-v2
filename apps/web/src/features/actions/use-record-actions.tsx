@@ -43,6 +43,7 @@ export type RecordActionsOptions = {
 /** One definition of the record/selection actions, rendered by the action bar, the context menu and the header menu. */
 export function useRecordActions(o: RecordActionsOptions): { actions: ActionDef[]; dialogs: ReactNode; menuItems: MenuItem[] } {
   const t = useTranslations('actions');
+  const tc = useTranslations('common');
   const confirm = useConfirm();
   const qc = useQueryClient();
   const bulk = useBulk(o.object);
@@ -71,10 +72,18 @@ export function useRecordActions(o: RecordActionsOptions): { actions: ActionDef[
       notify.success(t('favourited', { count: o.ids.length }));
     },
     delete: async () => {
-      if (!(await confirm({ title: t('deleteTitle', { count }), description: t('deleteBody'), confirmLabel: t('delete'), danger: true }))) return;
+      // Patterns 05: up to 50 records go to Trash with an undo toast; more (or "all matching") asks first.
+      const needsConfirm = !!o.target || o.allMatching || o.ids.length > 50;
+      if (needsConfirm && !(await confirm({ title: t('deleteTitle', { count }), description: t('deleteBody'), confirmLabel: t('delete'), danger: true }))) return;
       try {
         const r = await bulk.remove.mutateAsync(o.target ?? { ids: o.ids });
-        notify.success(t('deleted', { count: r.succeeded }));
+        if (needsConfirm) notify.success(t('deleted', { count: r.succeeded }));
+        else {
+          const ids = o.ids;
+          notify.undoable(t('deleted', { count: r.succeeded }), async () => {
+            try { const back = await bulk.restore.mutateAsync(ids); notify.success(t('restored', { count: back.succeeded })); } catch (e) { notify.error(e); }
+          }, tc('undo'));
+        }
         done();
       } catch (e) {
         notify.error(e);

@@ -5,6 +5,8 @@
   "cancel": "Cancel",
   "confirm": "Confirm",
   "delete": "Delete",
+  "undo": "Undo",
+  "toastMore": "+{count} more",
   "close": "Close",
   "back": "Back",
   "search": "Search",

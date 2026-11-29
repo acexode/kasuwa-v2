@@ -9,10 +9,13 @@ import { PreferencesProvider, PreferencesSync } from '@/lib/preferences';
 import { makeQueryClient } from '@/lib/query-client';
 import { ThemeProvider } from '@/lib/theme';
 import { ConfirmProvider } from '@/shell/confirm';
+import { runLastUndo } from '@/shell/notify';
+import { useShortcut } from '@/shell/shortcuts';
 
 function ToasterWithI18n() {
   const t = useTranslations('common');
-  return <Toaster dismissLabel={t('close')} />;
+  useShortcut('mod+z', () => void runLastUndo(), { description: t('undo'), scope: 'global' });
+  return <Toaster dismissLabel={t('close')} moreLabel={(count) => t('toastMore', { count })} />;
 }
 
 export function Providers({ children }: { children: ReactNode }) {

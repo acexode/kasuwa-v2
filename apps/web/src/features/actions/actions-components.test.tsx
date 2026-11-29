@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { TrashIcon } from '@kasuwa/ui';
+import { Toaster, TrashIcon } from '@kasuwa/ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import actions from '../../../messages/en/actions.json';
 import recordPage from '../../../messages/en/recordPage.json';
@@ -69,7 +69,7 @@ describe('InlineNewRow', () => {
     await userEvent.type(input, ' Acme {Enter}');
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(body).toEqual({ name: 'Acme' });
-    expect(getSidePanelStack().at(-1)).toMatchObject({ pageId: 'record', props: { object: 'company', id: 'new-1' } });
+    expect(getSidePanelStack().at(-1)).toMatchObject({ pageId: 'record.preview', props: { object: 'company', id: 'new-1' } });
   });
 
   it('sends a full-name title as first and last name', async () => {
@@ -145,26 +145,26 @@ function Harness(props: Partial<RecordActionsOptions> & { ids: string[] }) {
 }
 
 describe('useRecordActions', () => {
-  it('soft-deletes the selection after confirmation', async () => {
+  it('soft-deletes up to 50 records at once and offers Undo that restores them', async () => {
     let body: unknown;
-    server.use(...baseHandlers(), http.post('/api/v1/bulk/company/delete', async ({ request }) => {
-      body = await request.json();
-      return HttpResponse.json({ data: { matched: 2, succeeded: 2, failed: [] } });
-    }));
+    let restored: unknown;
+    server.use(...baseHandlers(),
+      http.post('/api/v1/bulk/company/delete', async ({ request }) => { body = await request.json(); return HttpResponse.json({ data: { matched: 2, succeeded: 2, failed: [] } }); }),
+      http.post('/api/v1/bulk/company/restore', async ({ request }) => { restored = await request.json(); return HttpResponse.json({ data: { matched: 2, succeeded: 2, failed: [] } }); }));
     const onDone = vi.fn();
-    render(<Harness ids={['a', 'b']} onDone={onDone} />);
+    render(<><Harness ids={['a', 'b']} onDone={onDone} /><Toaster /></>);
     await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
-    const dialog = await screen.findByRole('alertdialog');
-    expect(dialog).toHaveTextContent('Delete 2 records?');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     expect(body).toEqual({ ids: ['a', 'b'] });
+    await userEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(restored).toEqual({ ids: ['a', 'b'] }));
   });
 
-  it('does not delete when the confirmation is cancelled', async () => {
+  it('asks first above 50 records and does nothing when cancelled', async () => {
     const del = vi.fn();
     server.use(...baseHandlers(), http.post('/api/v1/bulk/company/delete', () => { del(); return HttpResponse.json({ data: {} }); }));
-    render(<Harness ids={['a']} />);
+    render(<Harness ids={Array.from({ length: 51 }, (_, i) => `r${i}`)} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
     await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Cancel' }));
     expect(del).not.toHaveBeenCalled();
@@ -220,7 +220,7 @@ describe('useRecordActions', () => {
     await userEvent.click(await within(dialog).findByRole('radio', { name: 'Beta' }));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Merge' }));
     await waitFor(() => expect(body).toEqual({ survivorId: 'b', mergeIds: ['a'] }));
-    await waitFor(() => expect(getSidePanelStack().at(-1)).toMatchObject({ pageId: 'record', props: { id: 'b' } }));
+    await waitFor(() => expect(getSidePanelStack().at(-1)).toMatchObject({ pageId: 'record.preview', props: { id: 'b' } }));
   });
 
   it('assigns an owner picked from the member directory', async () => {

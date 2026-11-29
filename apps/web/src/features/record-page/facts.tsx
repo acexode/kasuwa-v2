@@ -160,8 +160,8 @@ export function Facts({ object, objectMeta, recordId, record, only, sections, sh
     ? [{ id: 'only', title: null, fields }]
     : groupFacts(fields, { about: t('sections.about'), contact: t('sections.contact'), commercial: t('sections.commercial') }, sections);
   const [expanded, setExpanded] = useState(false);
-  if (compact && !only) {
-    const flat = groups.flatMap((g) => g.fields);
+  const flat = groups.flatMap((g) => g.fields);
+  if (compact && !only && flat.length > 6) {
     const head = flat.slice(0, 6);
     return (
       <div role="group" aria-label={t('factsLabel')} className="flex min-w-0 flex-col gap-3">
@@ -179,7 +179,7 @@ export function Facts({ object, objectMeta, recordId, record, only, sections, sh
             {head.map((f) => <FactRow key={f.id} object={object} recordId={recordId} field={f} value={record[f.apiName]} readOnly={readOnly} />)}
           </dl>
         )}
-        {flat.length > head.length && (
+        {(
           <button type="button" aria-expanded={expanded} onClick={() => setExpanded((e) => !e)} className="self-start rounded-chip text-[14px] font-semibold text-jade-text hover:underline">
             {expanded ? t('showFewerFields') : t('showAllFields', { count: flat.length })}
           </button>

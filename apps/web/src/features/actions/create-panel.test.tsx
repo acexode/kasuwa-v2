@@ -39,7 +39,7 @@ describe('CreateRecordPanel', () => {
     await userEvent.type(employees, '12');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(body).toMatchObject({ name: 'Prefilled', employees: 12 }));
-    await waitFor(() => expect(getSidePanelStack().at(-1)).toMatchObject({ pageId: 'record', props: { object: 'company', id: 'c-9' } }));
+    await waitFor(() => expect(getSidePanelStack().at(-1)).toMatchObject({ pageId: 'record.preview', props: { object: 'company', id: 'c-9' } }));
   });
 
   it('shows server-side field errors and keeps the form open', async () => {

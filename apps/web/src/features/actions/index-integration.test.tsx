@@ -87,7 +87,7 @@ describe('ObjectIndexPage creation and options', () => {
     await userEvent.type(input, 'Initech{Enter}');
     await waitFor(() => expect(body).toEqual({ name: 'Initech' }));
     await waitFor(() => expect(screen.queryByTestId('inline-new-row')).not.toBeInTheDocument());
-    expect(getSidePanelStack().at(-1)).toMatchObject({ pageId: 'record', props: { object: 'company', id: 'new-1' } });
+    expect(getSidePanelStack().at(-1)).toMatchObject({ pageId: 'record.preview', props: { object: 'company', id: 'new-1' } });
   });
 
   it('opens the side-panel form from the caret menu', async () => {
