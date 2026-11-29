@@ -13,8 +13,8 @@ import { eyebrow } from '@/features/relay/detail-ui';
 import { Crumbs, Initials, RelayPage, RelayTabs, relBtn } from '@/features/relay/relay-ui';
 
 type Results = {
-  id: string; name: string; channel: 'whatsapp' | 'sms'; status: string; scheduledAt: string | null; completedAt: string | null; templateName: string | null; segmentName: string | null;
-  funnel: { recipients: number; sent: number; delivered: number; read: number; replied: number; optedOut: number; failed: number; skipped: number };
+  id: string; name: string; channel: 'whatsapp' | 'sms' | 'email'; status: string; scheduledAt: string | null; completedAt: string | null; templateName: string | null; segmentName: string | null;
+  funnel: { recipients: number; sent: number; delivered: number; read: number; clicked?: number; replied: number; optedOut: number; failed: number; skipped: number };
   cost: { chargedMinor: string | null; unitMinor: number | null; currencyCode: string };
   notDelivered: { reason: string | null; status: string; n: number }[];
   latestReplies: { id: string; body: string | null; at: string; name: string | null }[];
@@ -30,18 +30,21 @@ export function BroadcastResultsPage({ id }: { id: string }) {
   const q = useMk<Results>(`/marketing/broadcasts/${id}/results`);
   const [tab, setTab] = useState('results');
   const dup = useMkAction(async () => {
-    const d = (await api.get<{ data: { name: string; channel: string; segmentId: string; template: unknown } }>(`/marketing/broadcasts/${id}`)).data;
-    return api.post<{ data: { id: string } }>('/marketing/broadcasts', { name: t('copyName', { name: d.name }), channel: d.channel, segmentId: d.segmentId, template: d.template });
+    const d = (await api.get<{ data: { name: string; channel: string; segmentId: string | null; eventAudience?: unknown; template: unknown } }>(`/marketing/broadcasts/${id}`)).data;
+    return api.post<{ data: { id: string } }>('/marketing/broadcasts', { name: t('copyName', { name: d.name }), channel: d.channel, segmentId: d.segmentId, eventAudience: d.eventAudience ?? null, template: d.template });
   }, { onDone: (r) => router.push(`/${tenant}/marketing/broadcasts/${r.data.id}`) });
   const r = q.data;
   if (!r) return <RelayPage><MarketingNav current="broadcasts" /><Skeleton className="h-64" /></RelayPage>;
   const fu = r.funnel;
   const n = (x: number) => f.number(x);
   const pct = (x: number, d: number) => (d > 0 ? `${Math.round((x / d) * 1000) / 10}%` : '—');
+  const email = r.channel === 'email';
   const stages: { key: string; n: number; of: number; ofKey: 'sent' | 'delivered'; bar: string; crit?: boolean }[] = [
     { key: 'sent', n: fu.sent, of: fu.recipients, ofKey: 'sent', bar: 'bg-slate-strong' },
     { key: 'delivered', n: fu.delivered, of: fu.sent, ofKey: 'sent', bar: 'bg-slate-strong' },
-    { key: 'read', n: fu.read, of: fu.delivered, ofKey: 'delivered', bar: 'bg-slate-strong' },
+    // Email has no read receipts: the label says what we know, that the link was opened.
+    { key: email ? 'opened' : 'read', n: fu.read, of: fu.delivered, ofKey: 'delivered', bar: 'bg-slate-strong' },
+    ...(email ? [{ key: 'clicked', n: fu.clicked ?? 0, of: fu.delivered, ofKey: 'delivered' as const, bar: 'bg-slate-strong' }] : []),
     { key: 'replied', n: fu.replied, of: fu.delivered, ofKey: 'delivered', bar: 'bg-slate-strong' },
     { key: 'optedOut', n: fu.optedOut, of: fu.delivered, ofKey: 'delivered', bar: 'bg-status-critical', crit: true },
   ];
@@ -65,7 +68,7 @@ export function BroadcastResultsPage({ id }: { id: string }) {
           <Crumbs items={[{ label: t('crumb.marketing'), href: `/${tenant}/marketing/broadcasts` }, { label: t('crumb.broadcasts'), href: `/${tenant}/marketing/broadcasts` }, r.name]} />
           <span className={eyebrow + ' !font-semibold !text-champagne-text'}>{t('eyebrow')}</span>
           <h1 className="m-0 text-2xl leading-[1.25] font-semibold tracking-[-0.02em]">{r.name}</h1>
-          <span className="text-md text-slate">{t('sub', { when: when ? f.dateTime(when) : '—', channel: r.channel === 'whatsapp' ? 'WhatsApp' : 'SMS', template: r.templateName ?? t('smsText') })}</span>
+          <span className="text-md text-slate">{t('sub', { when: when ? f.dateTime(when) : '—', channel: r.channel === 'whatsapp' ? 'WhatsApp' : r.channel === 'email' ? t('emailLabel') : 'SMS', template: r.templateName ?? t(email ? 'emailText' : 'smsText') })}</span>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={relBtn} onClick={exportCsv}>{t('export')}</button>
@@ -110,12 +113,12 @@ export function BroadcastResultsPage({ id }: { id: string }) {
           </section>
         )}
         <div className="flex flex-col gap-4">
-          <section className={side}>
+          {!email && <section className={side}>
             <span className={eyebrow + ' !font-semibold'}>{t('cost.title')}</span>
             <div className="flex justify-between gap-3 text-[14px]"><span>{t('cost.charged')}</span><span className="flex flex-col items-end"><b className="font-semibold tabular-nums">{r.cost.chargedMinor === null ? '—' : f.money({ amountMinor: r.cost.chargedMinor, currencyCode: r.cost.currencyCode })}</b><span className="text-[12px] text-slate tabular-nums">{r.cost.unitMinor !== null && t('cost.each', { n: n(fu.delivered), unit: f.money({ amountMinor: String(Math.round(r.cost.unitMinor)), currencyCode: r.cost.currencyCode }) })}</span></span></div>
             {r.cost.chargedMinor !== null && fu.replied > 0 && <div className="flex justify-between border-t border-divider pt-2 text-[14px]"><span>{t('cost.perReply')}</span><b className="font-semibold tabular-nums">{f.money({ amountMinor: String(Math.round(Number(r.cost.chargedMinor) / fu.replied)), currencyCode: r.cost.currencyCode })}</b></div>}
             <p className="m-0 text-[12px] text-slate">{t('cost.note')}</p>
-          </section>
+          </section>}
           <section className={side}>
             <span className={eyebrow + ' !font-semibold'}>{t('notDelivered', { n: n(notDelivered) }).toUpperCase()}</span>
             {r.notDelivered.length === 0 ? <p className="m-0 text-[14px] text-slate">{t('allDelivered')}</p> : r.notDelivered.map((x) => <div key={`${x.status}${x.reason}`} className="flex justify-between gap-3 border-b border-divider py-1.5 text-[14px] last:border-b-0"><span>{reasonLabel(x)}</span><b className="font-semibold tabular-nums">{n(x.n)}</b></div>)}

@@ -584,12 +584,38 @@
       "scheduled": "At set time",
       "sendAt": "Send at",
       "cancel": "Cancel",
-      "added": "Reminder don add"
+      "added": "Reminder don add",
+      "template": "WhatsApp template",
+      "templateHint": "Optional. If no template dey, we go send the message text wey dey below.",
+      "noTemplate": "No template, send the text",
+      "subject": "Email subject",
+      "message": "Message",
+      "messageHint": "You fit use {{person.name.firstName|there}}, {{event.name}}, {{event.when}} and {{event.place}}. Leave am blank make we send the reminder name with the event details.",
+      "skipped": "{n} skipped"
     },
     "sources": {
       "title": "Where registrations come from",
       "empty": "No registration yet.",
       "direct": "Direct"
+    },
+    "cost": {
+      "title": "Cost",
+      "edit": "Edit",
+      "done": "Done",
+      "empty": "No cost yet.",
+      "remove": "Remove cost",
+      "total": "Total",
+      "add": "Add cost",
+      "footnote": "Venue, catering, ads and so on. Attribution and Campaign influence go count these as this event spend.",
+      "addTitle": "Add cost",
+      "addSubtitle": "Money wey you spend for this event.",
+      "label": "Wetin e be for",
+      "labelHint": "For example Venue, Catering or Ads.",
+      "amount": "Amount ({currency})",
+      "note": "Note",
+      "cancel": "Cancel",
+      "add2": "Add",
+      "added": "Cost don add"
     }
   }
 }

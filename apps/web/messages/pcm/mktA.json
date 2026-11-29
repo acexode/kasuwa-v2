@@ -731,7 +731,7 @@
     "pickTime": "Pick time",
     "pickTimeSub": "Choose date and time",
     "bestTime": "Best time per person",
-    "bestTimeSub": "No dey available yet",
+    "bestTimeSub": "Each person for their own best hour, inside 24 h",
     "date": "Date",
     "time": "Time",
     "holdQuiet": "Hold messages for contacts wey dey quiet hours ({window})",
@@ -761,7 +761,20 @@
       "templateApproved": "Template {name} don approve.",
       "scheduleFor": "Schedule for {when}",
       "sendNow": "Send now",
-      "nobody": "Nobody for dis segment fit receive message for dis channel."
+      "nobody": "Nobody for dis segment fit receive message for dis channel.",
+      "inEvent": "Attendees for {name}",
+      "emailCost": "Email no get charge per message.",
+      "capApplied": "Frequency cap don work",
+      "capBody": "{n, plural, one {# person don already get} other {# people don already get}} {max, plural, one {# marketing message} other {# marketing messages}} this week",
+      "capOff": "Frequency cap don off",
+      "budget": "Budget",
+      "budgetThisSend": "This send {send} · {left} remain this month",
+      "budgetUses": "E use {pct}% of {month} {channel} budget of {budget}",
+      "budgetOver": "E pass this month {channel} budget. You fit still send.",
+      "overTitle": "This send pass budget",
+      "overBody": "E carry you {over} pass this month {channel} budget of {budget}. Send am anyway? We go record am for audit log.",
+      "sendAnyway": "Send anyway",
+      "nobodyEvent": "Nobody for this group fit receive message for this channel."
     },
     "reason": {
       "no_consent": "No {channel} marketing opt-in",
@@ -778,9 +791,31 @@
       "not_contactable": "Dem no fit contact am",
       "no_contact": "No contact record",
       "not_configured": "Dem neva set up consent",
-      "person_not_found": "Dem remove di contact"
+      "person_not_found": "Dem remove di contact",
+      "frequency_cap": "Dem don reach frequency cap",
+      "no_email": "No email address",
+      "duplicate_email": "Duplicate addresses"
     },
-    "started": "Broadcast dey go"
+    "started": "Broadcast dey go",
+    "channelNoteEmail": "Email dey go through your connected sending domain, with link wey we fit track and unsubscribe link for every message.",
+    "emailSubject": "Subject",
+    "emailBody": "Email text",
+    "emailHint": "Plain text. Links go dey clickable and tracked. Use {{person.name.firstName|there}} to put person name.",
+    "emailFrom": "From address",
+    "emailFromHint": "Leave am blank make e use the workspace sender address.",
+    "bestTimeNote": "Each person go get am for the hour wey dem de read pass (after at least 3 reads); people wey read less go get the audience best hour. E dey always inside 24 hours, and quiet hours still dey work.",
+    "event": {
+      "label": "Event",
+      "attendees": "Event attendees",
+      "useSegment": "Use segment instead",
+      "who": "Which attendees",
+      "status": {
+        "registered": "Everybody wey register",
+        "confirmed": "Confirmed attendees",
+        "checked_in": "Checked-in attendees",
+        "no_show": "No-shows"
+      }
+    }
   },
   "results": {
     "crumb": {
@@ -806,7 +841,9 @@
       "delivered": "Delivered",
       "read": "Read",
       "replied": "Replied",
-      "optedOut": "Opt out"
+      "optedOut": "Opt out",
+      "opened": "Opened the link",
+      "clicked": "Clicked"
     },
     "of": {
       "sent": "of sent",
@@ -836,7 +873,9 @@
       "skipped": "Skipped",
       "consent_withdrawn": "Consent withdrawn",
       "suppressed": "Address suppressed",
-      "channel_not_configured": "Channel no connect"
+      "channel_not_configured": "Channel no connect",
+      "frequency_cap": "Frequency cap hold dem back",
+      "no_email": "No email address"
     },
     "optOuts": "Opt-outs · {n}",
     "optOutBody": "Dem honour am sharp sharp. Dem remove dem from journeys and dem no go get marketing for any channel until dem opt back in.",
@@ -849,6 +888,8 @@
     "csv": {
       "stage": "Stage",
       "count": "Count"
-    }
+    },
+    "emailLabel": "Email",
+    "emailText": "email"
   }
 }

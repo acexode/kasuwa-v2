@@ -13,6 +13,7 @@ import { MarketingNav } from './marketing-nav';
 import { useMk, useMkAction, useRecords } from './hooks';
 import { JourneyTree, STEP_CHIP, type Slot, type StepLive } from './journey-tree';
 import { JOURNEY_TEMPLATES } from './journey-templates';
+import { TestSendButton } from './test-send-button';
 import { eyebrow } from '@/features/relay/detail-ui';
 import { Crumbs, Pill, RelayPage, Seg, relBtn, relPrimary, type PillTone } from '@/features/relay/relay-ui';
 
@@ -329,9 +330,15 @@ function StepPanel({ step, steps, index, total, onChange, onRemove, templates, r
             </div>
           ))}
           {!template?.name && <Field label={t('panel.freeText')}>{(fid) => <Textarea id={fid} rows={3} value={str(step, 'text')} onChange={(e) => set('text', e.target.value)} />}</Field>}
+          <TestSendButton payload={template?.name ? { channel: 'whatsapp', template: { name: template.name, language: template.language ?? 'en', params: blanks.map((b) => template.params?.[b - 1] ?? MERGE[0].value) } } : str(step, 'text').trim() ? { channel: 'whatsapp', text: str(step, 'text') } : null} />
         </>
       )}
-      {step.type === 'send_sms' && <Field label={t('panel.smsText')} hint={t('panel.mergeHint')}>{(fid) => <Textarea id={fid} rows={4} value={str(step, 'text')} onChange={(e) => set('text', e.target.value)} />}</Field>}
+      {step.type === 'send_sms' && (
+        <>
+          <Field label={t('panel.smsText')} hint={t('panel.mergeHint')}>{(fid) => <Textarea id={fid} rows={4} value={str(step, 'text')} onChange={(e) => set('text', e.target.value)} />}</Field>
+          <TestSendButton payload={str(step, 'text').trim() ? { channel: 'sms', text: str(step, 'text') } : null} />
+        </>
+      )}
       {step.type === 'send_email' && (
         <>
           <Field label={t('panel.fromEmail')}>{(fid) => <Input id={fid} value={str(step, 'fromEmail')} onChange={(e) => set('fromEmail', e.target.value)} />}</Field>

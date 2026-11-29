@@ -12,7 +12,10 @@ import { placeLabel, useEventTimes } from './events-page';
 import { compactMoney } from './mkt-b-ui';
 import { BodyRow, Crumbs, FilterChip, HeadRow, Pill, RelayPage, SearchBox, StatCards, Surface, relBtn, relPrimary, type PillTone } from '@/features/relay/relay-ui';
 
-type Reminder = { id: string; title: string; channel: 'whatsapp' | 'sms' | 'email'; audience: string; trigger: string; sendAt: string | null; sentCount: number; readCount: number; status: string };
+type Reminder = { id: string; title: string; channel: 'whatsapp' | 'sms' | 'email'; audience: string; trigger: string; sendAt: string | null; sentCount: number; readCount: number; skippedCount?: number; status: string };
+type CostLine = { id: string; label: string; note: string | null; amountMinor: string; currency: string };
+type Costs = { lines: CostLine[]; totalMinor: string; currencyCode: string };
+type Template = { name: string; language: string; status: string };
 type Detail = {
   event: { id: string; name: string; kind: string; status: string; startsAt: string | null; endsAt: string | null; place: string | null; capacity: number | null; host: string | null; closesAt: string | null };
   totals: { registered: number; confirmed: number; waitlist: number; total: number; pipelineMinor: string; pipelineAccounts: number; currencyCode: string | null };
@@ -35,8 +38,14 @@ function ChannelLabel({ channel }: { channel: string | null }) {
 function ReminderSheet({ eventId, onClose }: { eventId: string; onClose: () => void }) {
   const t = useTranslations('mktB.events.reminders');
   const f = useFormat();
-  const [v, setV] = useState({ title: '', channel: 'whatsapp', audience: 'registered', trigger: 'scheduled', sendAt: null as string | null });
-  const add = useMkAction(() => api.post(`/marketing/events/${eventId}/reminders`, { title: v.title.trim(), channel: v.channel, audience: v.audience, trigger: v.trigger, sendAt: v.trigger === 'scheduled' ? v.sendAt : null }), { onDone: onClose, success: t('added') });
+  const [v, setV] = useState({ title: '', channel: 'whatsapp', audience: 'registered', trigger: 'scheduled', sendAt: null as string | null, subject: '', body: '', template: '' });
+  const templates = useMk<Template[]>('/channels/templates?channel=WHATSAPP');
+  const approved = (templates.data ?? []).filter((x) => x.status === 'APPROVED');
+  const add = useMkAction(() => api.post(`/marketing/events/${eventId}/reminders`, {
+    title: v.title.trim(), channel: v.channel, audience: v.audience, trigger: v.trigger, sendAt: v.trigger === 'scheduled' ? v.sendAt : null,
+    subject: v.channel === 'email' && v.subject.trim() ? v.subject.trim() : null, body: v.body.trim() || null,
+    ...(v.channel === 'whatsapp' && v.template ? { templateName: v.template.split('|')[0], templateLanguage: v.template.split('|')[1] } : {}),
+  }), { onDone: onClose, success: t('added') });
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()} title={t('addTitle')} subtitle={t('addSubtitle')}
       footer={<div className="flex justify-end gap-2 px-6 py-4"><Button variant="ghost" onClick={onClose}>{t('cancel')}</Button><Button variant="primary" disabled={!v.title.trim() || (v.trigger === 'scheduled' && !v.sendAt) || add.isPending} onClick={() => add.mutate(undefined)}>{t('add')}</Button></div>}>
@@ -46,6 +55,28 @@ function ReminderSheet({ eventId, onClose }: { eventId: string; onClose: () => v
         <Field label={t('audience')}>{(id) => <Select id={id} value={v.audience} onValueChange={(audience) => setV({ ...v, audience })} options={(['registered', 'confirmed', 'checked_in'] as const).map((c) => ({ value: c, label: t(`audiences.${c}`) }))} />}</Field>
         <Field label={t('when')}>{(id) => <Select id={id} value={v.trigger} onValueChange={(trigger) => setV({ ...v, trigger })} options={[{ value: 'on_registration', label: t('onRegistration') }, { value: 'scheduled', label: t('scheduled') }]} />}</Field>
         {v.trigger === 'scheduled' && <Field label={t('sendAt')}>{(id) => <DateTimePicker id={id} value={v.sendAt} onValueChange={(sendAt) => setV({ ...v, sendAt })} locale={f.locale} />}</Field>}
+        {v.channel === 'whatsapp' && <Field label={t('template')} hint={t('templateHint')}>{(id) => <Select id={id} value={v.template || undefined} placeholder={t('noTemplate')} onValueChange={(template) => setV({ ...v, template })} options={approved.map((x) => ({ value: `${x.name}|${x.language}`, label: `${x.name} · ${x.language}` }))} />}</Field>}
+        {v.channel === 'email' && <Field label={t('subject')}>{(id) => <Input id={id} value={v.subject} onChange={(e) => setV({ ...v, subject: e.target.value })} />}</Field>}
+        <Field label={t('message')} hint={t('messageHint')}>{(id) => <textarea id={id} rows={4} value={v.body} onChange={(e) => setV({ ...v, body: e.target.value })} className="min-h-[96px] rounded-[10px] bg-surface px-3 py-2.5 text-[14px] leading-[1.55] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus:shadow-[inset_0_0_0_2px_var(--k-jade)]" />}</Field>
+      </div>
+    </Sheet>
+  );
+}
+
+/** One cost line on the event: what it was for, a note and the amount (entered in whole currency units, stored in minor units). */
+function CostSheet({ eventId, currency, onClose }: { eventId: string; currency: string; onClose: () => void }) {
+  const t = useTranslations('mktB.events.cost');
+  const [v, setV] = useState({ label: '', note: '', amount: '' });
+  const minor = Math.round(Number(v.amount.replace(/,/g, '')) * 100);
+  const valid = !!v.label.trim() && Number.isFinite(minor) && minor > 0;
+  const add = useMkAction(() => api.post(`/marketing/events/${eventId}/costs`, { label: v.label.trim(), note: v.note.trim() || null, amountMinor: String(minor) }), { onDone: onClose, success: t('added') });
+  return (
+    <Sheet open onOpenChange={(o) => !o && onClose()} title={t('addTitle')} subtitle={t('addSubtitle')}
+      footer={<div className="flex justify-end gap-2 px-6 py-4"><Button variant="ghost" onClick={onClose}>{t('cancel')}</Button><Button variant="primary" disabled={!valid || add.isPending} onClick={() => add.mutate(undefined)}>{t('add2')}</Button></div>}>
+      <div className="flex flex-col gap-4 p-6">
+        <Field label={t('label')} hint={t('labelHint')}>{(id) => <Input id={id} autoFocus value={v.label} onChange={(e) => setV({ ...v, label: e.target.value })} />}</Field>
+        <Field label={t('amount', { currency })}>{(id) => <Input id={id} inputMode="decimal" value={v.amount} onChange={(e) => setV({ ...v, amount: e.target.value.replace(/[^\d.,]/g, '') })} />}</Field>
+        <Field label={t('note')}>{(id) => <Input id={id} value={v.note} onChange={(e) => setV({ ...v, note: e.target.value })} />}</Field>
       </div>
     </Sheet>
   );
@@ -63,6 +94,10 @@ export function EventPage({ id }: { id: string }) {
   const [checkIn, setCheckIn] = useState(false);
   const [editRem, setEditRem] = useState(false);
   const [addRem, setAddRem] = useState(false);
+  const [editCost, setEditCost] = useState(false);
+  const [addCost, setAddCost] = useState(false);
+  const costs = useMk<Costs>(`/marketing/events/${id}/costs`);
+  const delCost = useMkAction((cid: string) => api.delete(`/marketing/events/${id}/costs/${cid}`));
   const att = useMk<Attendee[]>(`/marketing/events/${id}/attendees?${new URLSearchParams({ ...(search ? { search } : {}), ...(status ? { status } : {}), ...(deal ? { openDeal: deal } : {}) })}`);
   const door = useMkAction((rid: string) => api.post(`/marketing/registrations/${rid}/check-in`), { success: t('checkedIn') });
   const delRem = useMkAction((rid: string) => api.delete(`/marketing/event-reminders/${rid}`));
@@ -89,7 +124,7 @@ export function EventPage({ id }: { id: string }) {
   };
   const remSub = (r: Reminder): string => {
     const when = r.trigger === 'on_registration' ? t('reminders.onRegistration') : r.sendAt ? `${times.long(r.sendAt).replace(/ \d{4}$/, '')}, ${times.hm(r.sendAt)}` : '';
-    if (r.status === 'sent') return [when, t('reminders.sent', { n: f.number(r.sentCount) }), r.sentCount ? t('reminders.read', { pct: Math.round((r.readCount / r.sentCount) * 100) }) : null].filter(Boolean).join(' · ');
+    if (r.status === 'sent') return [when, t('reminders.sent', { n: f.number(r.sentCount) }), r.skippedCount ? t('reminders.skipped', { n: f.number(r.skippedCount) }) : null, r.sentCount ? t('reminders.read', { pct: Math.round((r.readCount / r.sentCount) * 100) }) : null].filter(Boolean).join(' · ');
     const who = r.audience === 'checked_in' ? t('reminders.onlyCheckedIn') : t('reminders.people', { n: f.number(r.audience === 'confirmed' ? tot.confirmed : tot.registered) });
     return `${when} · ${r.audience === 'checked_in' ? who : `${t('reminders.scheduledLabel')} · ${who}`}`;
   };
@@ -105,7 +140,7 @@ export function EventPage({ id }: { id: string }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" aria-pressed={checkIn} className={cn(relBtn, checkIn && 'bg-jade-tint font-semibold text-jade-text')} onClick={() => setCheckIn(!checkIn)}><TasksIcon size={16} aria-hidden />{t('checkInMode')}</button>
-          <Link href={`/${tenant}/marketing/broadcasts/new`} className={`${relPrimary} no-underline`}><PaperPlaneIcon size={16} aria-hidden />{t('message')}</Link>
+          <Link href={`/${tenant}/marketing/broadcasts/new?event=${id}&status=${tot.confirmed > 0 ? 'confirmed' : 'registered'}`} className={`${relPrimary} no-underline`}><PaperPlaneIcon size={16} aria-hidden />{t('message')}</Link>
         </div>
       </div>
       <StatCards
@@ -159,6 +194,20 @@ export function EventPage({ id }: { id: string }) {
             })}
             {editRem && <div className="border-t border-divider pt-3"><button type="button" className={relBtn} onClick={() => setAddRem(true)}>{t('reminders.add')}</button></div>}
           </section>
+          <section aria-label={t('cost.title')} className="flex min-w-0 flex-col rounded-card bg-surface p-5 shadow-[0_0_0_1px_var(--k-ring)]">
+            <div className="flex items-baseline justify-between gap-3 pb-3"><h2 className="m-0 text-lg font-semibold">{t('cost.title')}</h2><button type="button" onClick={() => setEditCost(!editCost)} className="border-0 bg-transparent p-0 text-[13px] text-slate outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-focus">{editCost ? t('cost.done') : t('cost.edit')}</button></div>
+            {(costs.data?.lines.length ?? 0) === 0 && <p className="m-0 border-t border-divider py-3 text-[13px] text-slate">{t('cost.empty')}</p>}
+            {costs.data?.lines.map((c) => (
+              <div key={c.id} className="flex gap-3 border-t border-divider py-3">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5"><span className="text-[14px] font-medium">{c.label}</span>{c.note && <span className="text-[12px] text-slate">{c.note}</span>}</span>
+                <span className="text-[14px] font-semibold tabular-nums">{f.money({ amountMinor: c.amountMinor, currencyCode: c.currency })}</span>
+                {editCost && <button type="button" aria-label={t('cost.remove')} title={t('cost.remove')} onClick={() => delCost.mutate(c.id)} className="flex size-7 flex-none items-center justify-center rounded-[10px] border-0 bg-transparent text-slate-strong outline-none hover:bg-seg-track focus-visible:ring-2 focus-visible:ring-focus"><TrashIcon size={16} aria-hidden /></button>}
+              </div>
+            ))}
+            {costs.data && costs.data.lines.length > 0 && <div className="flex justify-between gap-3 border-t border-divider pt-3 text-[14px]"><span className="text-slate-strong">{t('cost.total')}</span><b className="font-semibold tabular-nums">{f.money({ amountMinor: costs.data.totalMinor, currencyCode: costs.data.currencyCode })}</b></div>}
+            <div className="border-t border-divider pt-3"><button type="button" className={relBtn} onClick={() => setAddCost(true)}>{t('cost.add')}</button></div>
+            <p className="m-0 pt-2 text-[12px] leading-normal text-slate">{t('cost.footnote')}</p>
+          </section>
           <section className="flex min-w-0 flex-col gap-3 rounded-card bg-surface p-5 shadow-[0_0_0_1px_var(--k-ring)]">
             <h2 className="m-0 text-lg font-semibold">{t('sources.title')}</h2>
             {d.sources.length === 0 && <p className="m-0 text-[13px] text-slate">{t('sources.empty')}</p>}
@@ -172,6 +221,7 @@ export function EventPage({ id }: { id: string }) {
         </div>
       </div>
       {addRem && <ReminderSheet eventId={id} onClose={() => setAddRem(false)} />}
+      {addCost && <CostSheet eventId={id} currency={costs.data?.currencyCode ?? ''} onClose={() => setAddCost(false)} />}
     </RelayPage>
   );
 }

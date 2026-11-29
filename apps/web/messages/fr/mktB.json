@@ -584,12 +584,38 @@
       "scheduled": "À une heure précise",
       "sendAt": "Envoyer à",
       "cancel": "Annuler",
-      "added": "Rappel ajouté"
+      "added": "Rappel ajouté",
+      "template": "Modèle WhatsApp",
+      "templateHint": "Facultatif. Sans modèle, le texte ci-dessous est envoyé.",
+      "noTemplate": "Aucun modèle, envoyer le texte",
+      "subject": "Objet de l’e-mail",
+      "message": "Message",
+      "messageHint": "Vous pouvez utiliser {{person.name.firstName|there}}, {{event.name}}, {{event.when}} et {{event.place}}. Laissez vide pour envoyer le nom du rappel avec les détails de l’événement.",
+      "skipped": "{n} ignorés"
     },
     "sources": {
       "title": "D’où viennent les inscriptions",
       "empty": "Aucune inscription pour l’instant.",
       "direct": "Direct"
+    },
+    "cost": {
+      "title": "Coûts",
+      "edit": "Modifier",
+      "done": "Terminé",
+      "empty": "Aucun coût pour l’instant.",
+      "remove": "Retirer le coût",
+      "total": "Total",
+      "add": "Ajouter un coût",
+      "footnote": "Lieu, restauration, publicité, etc. L’attribution et l’influence des campagnes les comptent comme dépenses de cet événement.",
+      "addTitle": "Ajouter un coût",
+      "addSubtitle": "De l’argent dépensé pour cet événement.",
+      "label": "À quoi servait-il",
+      "labelHint": "Par exemple Lieu, Restauration ou Publicité.",
+      "amount": "Montant ({currency})",
+      "note": "Note",
+      "cancel": "Annuler",
+      "add2": "Ajouter",
+      "added": "Coût ajouté"
     }
   }
 }

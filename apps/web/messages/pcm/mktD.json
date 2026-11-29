@@ -1,0 +1,42 @@
+{
+  "testSend": {
+    "buttonWhatsapp": "Send test to my WhatsApp",
+    "buttonSms": "Send test to my phone",
+    "sent": "Test don go {to}. We no count am inside results.",
+    "addPhone": "Add your phone number make you fit get test messages",
+    "addPhoneLink": "Add your number"
+  },
+  "settings": {
+    "nav": "Marketing",
+    "crumb": "Settings",
+    "title": "Marketing",
+    "hint": "How often we fit message one person, and how much each channel fit spend for one month.",
+    "adminOnly": "Only marketing admins fit change these settings.",
+    "saved": "Marketing settings don save",
+    "save": "Save",
+    "reset": "Reset",
+    "cap": {
+      "title": "Frequency cap",
+      "enabled": "Frequency cap on",
+      "hint": "The most marketing messages one person fit get across broadcasts, journeys and sequences. People wey reach the cap no go dey broadcasts, and journeys and sequences go wait for the next free slot.",
+      "max": "Messages per person",
+      "invalid": "Enter number from 1 to 50",
+      "window": "for any rolling 7 days",
+      "off": "The cap don off. We fit message anybody as often as your journeys and broadcasts want.",
+      "transactional": "Invoices, reminders, tickets and notifications no dey count and dem no dey hold dem back."
+    },
+    "budget": {
+      "title": "Monthly budget",
+      "hint": "Optional. Set amount ({currency}) for each channel. Before you send, composer go show wetin this send cost and wetin remain. If you pass am e go warn you but e no go block the send.",
+      "none": "No budget",
+      "spent": "{amount} don spend this month",
+      "note": "Spend na messages wey don go times the list rate, plus any cost wey you record for events and campaigns. Email no get price per message.",
+      "channel": {
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "email": "Email",
+        "events_ads": "Events and ads"
+      }
+    }
+  }
+}

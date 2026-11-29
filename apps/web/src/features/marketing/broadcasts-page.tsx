@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, CalendarIcon, ConversationsIcon, Input, PlusIcon, Sheet, SettingsIcon, Skeleton, SmsIcon, SparklesIcon, Tag, Button, cn } from '@kasuwa/ui';
+import { Banner, CalendarIcon, ConversationsIcon, EmailIcon, Input, PlusIcon, Sheet, SettingsIcon, Skeleton, SmsIcon, SparklesIcon, Tag, Button, cn } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { MarketingNav } from './marketing-nav';
@@ -12,7 +12,7 @@ import { useMk, useMkAction, type IntegrationStatus } from './hooks';
 import { BodyRow, FilterChip, HeadRow, Pill, RelayHeader, RelayPage, SearchBox, StatCards, Surface, relBtn, relPrimary, type PillTone } from '@/features/relay/relay-ui';
 
 export type BroadcastRow = {
-  id: string; name: string; channel: 'whatsapp' | 'sms'; status: string; segmentId: string | null; segmentName: string | null; scheduledAt: string | null; completedAt: string | null; createdAt: string;
+  id: string; name: string; channel: 'whatsapp' | 'sms' | 'email'; status: string; segmentId: string | null; segmentName: string | null; scheduledAt: string | null; completedAt: string | null; createdAt: string;
   recipients: number; sent: number; skipped: number; failed: number; delivered: number; read: number; replied: number; costMinor: string | null; currencyCode: string;
 };
 type Overview = {
@@ -91,7 +91,7 @@ export function BroadcastsPage() {
       />
       <div className="flex flex-wrap items-center gap-2">
         <SearchBox value={search} onChange={setSearch} placeholder={t('search')} />
-        <FilterChip label={t('filter.channel')} value={channel} onChange={setChannel} anyLabel={t('filter.any')} options={[{ value: 'whatsapp', label: 'WhatsApp' }, { value: 'sms', label: 'SMS' }]} />
+        <FilterChip label={t('filter.channel')} value={channel} onChange={setChannel} anyLabel={t('filter.any')} options={[{ value: 'whatsapp', label: 'WhatsApp' }, { value: 'sms', label: 'SMS' }, { value: 'email', label: 'Email' }]} />
         <FilterChip label={t('filter.status')} value={st} onChange={setSt} anyLabel={t('filter.any')} options={['draft', 'scheduled', 'sending', 'sent', 'cancelled'].map((s) => ({ value: s, label: t(`status.${s}`) }))} />
         <FilterChip label={t('filter.period')} value={period} onChange={setPeriod} prefix={false} icon={<CalendarIcon size={14} aria-hidden />} idle={t('filter.allTime')} options={[{ value: 'month', label: t('filter.month') }, { value: '30', label: t('filter.days30') }]} anyLabel={t('filter.allTime')} />
       </div>
@@ -108,7 +108,7 @@ export function BroadcastsPage() {
           return (
             <BodyRow key={b.id} cols={COLS} min={60}>
               <Link href={href} className="truncate font-semibold text-ink no-underline hover:underline">{b.name}</Link>
-              <span className="inline-flex items-center gap-1.5 text-[13px] text-slate-strong">{b.channel === 'whatsapp' ? <ConversationsIcon size={14} aria-hidden /> : <SmsIcon size={14} aria-hidden />}{b.channel === 'whatsapp' ? 'WhatsApp' : 'SMS'}</span>
+              <span className="inline-flex items-center gap-1.5 text-[13px] text-slate-strong">{b.channel === 'whatsapp' ? <ConversationsIcon size={14} aria-hidden /> : b.channel === 'email' ? <EmailIcon size={14} aria-hidden /> : <SmsIcon size={14} aria-hidden />}{b.channel === 'whatsapp' ? 'WhatsApp' : b.channel === 'email' ? 'Email' : 'SMS'}</span>
               <span className="truncate text-[13px] text-slate-strong">{b.segmentName ?? '—'}</span>
               <Pill tone={TONE[b.status] ?? 'neutral'} className={cn(b.status === 'scheduled' && SCHEDULED)}>{t(`status.${b.status}`)}</Pill>
               <span className="text-[13px] text-slate-strong tabular-nums">{when ? f.dateTime(when) : t('notScheduled')}</span>
