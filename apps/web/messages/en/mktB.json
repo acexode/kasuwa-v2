@@ -590,7 +590,7 @@
       "noTemplate": "No template, send the text",
       "subject": "Email subject",
       "message": "Message",
-      "messageHint": "You can use {{person.name.firstName|there}}, {{event.name}}, {{event.when}} and {{event.place}}. Leave blank to send the reminder name with the event details.",
+      "messageHint": "You can use {tokens}. Leave blank to send the reminder name with the event details.",
       "skipped": "{n} skipped"
     },
     "sources": {

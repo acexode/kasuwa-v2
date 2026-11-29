@@ -800,7 +800,7 @@
     "channelNoteEmail": "L’e-mail part par votre domaine d’envoi connecté, avec un lien suivi et un lien de désabonnement dans chaque message.",
     "emailSubject": "Objet",
     "emailBody": "Texte de l’e-mail",
-    "emailHint": "Texte brut. Les liens deviennent cliquables et suivis. Utilisez {{person.name.firstName|there}} pour personnaliser.",
+    "emailHint": "Texte brut. Les liens deviennent cliquables et suivis. Utilisez {merge} pour personnaliser.",
     "emailFrom": "Adresse d’expédition",
     "emailFromHint": "Laissez vide pour utiliser l’adresse d’expédition de l’espace de travail.",
     "bestTimeNote": "Chaque personne le reçoit à l’heure où elle lit le plus (à partir de 3 lectures) ; les autres reçoivent la meilleure heure de l’audience. Toujours sous 24 heures, et les heures calmes s’appliquent.",

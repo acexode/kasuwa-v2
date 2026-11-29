@@ -800,7 +800,7 @@
     "channelNoteEmail": "Email dey go through your connected sending domain, with link wey we fit track and unsubscribe link for every message.",
     "emailSubject": "Subject",
     "emailBody": "Email text",
-    "emailHint": "Plain text. Links go dey clickable and tracked. Use {{person.name.firstName|there}} to put person name.",
+    "emailHint": "Plain text. Links go dey clickable and tracked. Use {merge} to put person name.",
     "emailFrom": "From address",
     "emailFromHint": "Leave am blank make e use the workspace sender address.",
     "bestTimeNote": "Each person go get am for the hour wey dem de read pass (after at least 3 reads); people wey read less go get the audience best hour. E dey always inside 24 hours, and quiet hours still dey work.",

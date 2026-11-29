@@ -31,4 +31,4 @@ for (const [id, label, path, keywords] of COMMANDS) registerCommand({ id: `marke
 // Usable in any record layout as a CUSTOM widget with config { component: 'marketing-summary' }.
 registerCustomWidget('marketing-summary', MarketingSummaryWidget);
 
-registerSettingsPage({ group: 'integrations', id: 'marketing', labelKey: 'mktD.settings.nav', icon: 'broadcasts', flag: 'MARKETING_MANAGE', href: (t) => `/${t}/settings/marketing`, order: 37 });
+registerSettingsPage({ group: 'integrations', id: 'marketing', labelKey: 'mktD.settings.nav', icon: 'target', flag: 'MARKETING_MANAGE', href: (t) => `/${t}/settings/marketing`, order: 37 });

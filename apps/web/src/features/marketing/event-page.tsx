@@ -57,7 +57,7 @@ function ReminderSheet({ eventId, onClose }: { eventId: string; onClose: () => v
         {v.trigger === 'scheduled' && <Field label={t('sendAt')}>{(id) => <DateTimePicker id={id} value={v.sendAt} onValueChange={(sendAt) => setV({ ...v, sendAt })} locale={f.locale} />}</Field>}
         {v.channel === 'whatsapp' && <Field label={t('template')} hint={t('templateHint')}>{(id) => <Select id={id} value={v.template || undefined} placeholder={t('noTemplate')} onValueChange={(template) => setV({ ...v, template })} options={approved.map((x) => ({ value: `${x.name}|${x.language}`, label: `${x.name} · ${x.language}` }))} />}</Field>}
         {v.channel === 'email' && <Field label={t('subject')}>{(id) => <Input id={id} value={v.subject} onChange={(e) => setV({ ...v, subject: e.target.value })} />}</Field>}
-        <Field label={t('message')} hint={t('messageHint')}>{(id) => <textarea id={id} rows={4} value={v.body} onChange={(e) => setV({ ...v, body: e.target.value })} className="min-h-[96px] rounded-[10px] bg-surface px-3 py-2.5 text-[14px] leading-[1.55] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus:shadow-[inset_0_0_0_2px_var(--k-jade)]" />}</Field>
+        <Field label={t('message')} hint={t('messageHint', { tokens: '{{person.name.firstName|there}}, {{event.name}}, {{event.when}}, {{event.place}}' })}>{(id) => <textarea id={id} rows={4} value={v.body} onChange={(e) => setV({ ...v, body: e.target.value })} className="min-h-[96px] rounded-[10px] bg-surface px-3 py-2.5 text-[14px] leading-[1.55] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus:shadow-[inset_0_0_0_2px_var(--k-jade)]" />}</Field>
       </div>
     </Sheet>
   );

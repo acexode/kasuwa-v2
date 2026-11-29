@@ -590,7 +590,7 @@
       "noTemplate": "Aucun modèle, envoyer le texte",
       "subject": "Objet de l’e-mail",
       "message": "Message",
-      "messageHint": "Vous pouvez utiliser {{person.name.firstName|there}}, {{event.name}}, {{event.when}} et {{event.place}}. Laissez vide pour envoyer le nom du rappel avec les détails de l’événement.",
+      "messageHint": "Vous pouvez utiliser {tokens}. Laissez vide pour envoyer le nom du rappel avec les détails de l’événement.",
       "skipped": "{n} ignorés"
     },
     "sources": {

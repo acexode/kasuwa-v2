@@ -800,7 +800,7 @@
     "channelNoteEmail": "Email goes out through your connected sending domain, with a tracked link and an unsubscribe link on every message.",
     "emailSubject": "Subject",
     "emailBody": "Email text",
-    "emailHint": "Plain text. Links become clickable and tracked. Use {{person.name.firstName|there}} to personalise.",
+    "emailHint": "Plain text. Links become clickable and tracked. Use {merge} to personalise.",
     "emailFrom": "From address",
     "emailFromHint": "Leave blank to use the workspace sender address.",
     "bestTimeNote": "Each person gets it at the hour they read most (from at least 3 reads); people with fewer reads get the audience’s best hour. Always within 24 hours, and quiet hours still apply.",

@@ -287,7 +287,7 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
                   <label className="flex flex-col gap-1"><span className="text-[13px] font-medium">{t('emailSubject')}</span><input value={emailSubject} onChange={(e) => setEmailSubject(e.target.value)} className={box} /></label>
                   <label className="flex flex-col gap-1"><span className="text-[13px] font-medium">{t('emailBody')}</span>
                     <textarea rows={8} value={body} onChange={(e) => setBody(e.target.value)} className="min-h-[160px] rounded-[10px] bg-surface px-3 py-2.5 text-[14px] leading-[1.55] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus:shadow-[inset_0_0_0_2px_var(--k-jade)]" />
-                    <span className="text-[12px] text-slate">{t('emailHint')}</span>
+                    <span className="text-[12px] text-slate">{t('emailHint', { merge: MERGE[0].value })}</span>
                   </label>
                   <label className="flex flex-col gap-1"><span className="text-[13px] font-medium">{t('emailFrom')}</span><input type="email" value={fromEmail} onChange={(e) => setFromEmail(e.target.value)} placeholder="news@yourcompany.com" className={box} /><span className="text-[12px] text-slate">{t('emailFromHint')}</span></label>
                 </>
