@@ -75,7 +75,7 @@ export function diffSummary(entry: Pick<TimelineEntry, 'properties'>, max = 3): 
 /** Activity records have no record page of their own, so they stay plain text. */
 const ACTIVITY_OBJECTS = new Set(['note', 'task', 'attachment', 'comment', 'file']);
 
-function iconFor(name: string): IconComponent {
+export function iconFor(name: string): IconComponent {
   const n = name.toLowerCase();
   if (n === 'comment.added') return MessageSquareText;
   if (n.startsWith('email') || n.startsWith('linked-email')) return EmailIcon;

@@ -21,7 +21,7 @@ const OWNER = /owner|assign/i;
 /** Pure: the fields that make up the one-line summary under the title (max `limit`, label field and long text excluded). */
 export function summaryFields(objectMeta: { fields: FieldMetadata[]; labelIdentifierField?: string | null }, record: RecordRow, limit = 5, skipContact = false): FieldMetadata[] {
   return objectMeta.fields
-    .filter((f) => !(skipContact && (f.type === 'PHONES' || f.type === 'EMAILS')))
+    .filter((f) => !(skipContact && (f.type === 'PHONES' || f.type === 'EMAILS' || f.type === 'ADDRESS' || f.apiName === 'preferredLanguage')))
     .filter((f) => f.isActive && !f.isSystem && f.apiName !== objectMeta.labelIdentifierField && f.apiName !== 'programmeId' && SUMMARY_TYPES.has(f.type) && !isEmptyValue(record[f.apiName]))
     .sort((a, b) => a.position - b.position)
     .slice(0, limit);

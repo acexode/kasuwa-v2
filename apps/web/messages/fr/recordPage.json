@@ -390,7 +390,8 @@
       "notes": "Notes",
       "files": "Fichiers",
       "emails": "E-mails",
-      "calendar": "Calendrier"
+      "calendar": "Calendrier",
+      "comments": "Commentaires"
     },
     "empty": {
       "tasks": {
@@ -454,6 +455,15 @@
     "windowClosedChip": "Fenêtre fermée",
     "details": "Détails",
     "timelineTitle": "Chronologie",
-    "timesIn": "Toutes les heures en {zone}"
+    "timesIn": "Toutes les heures en {zone}",
+    "moreModes": "Autres façons de consigner",
+    "attach": "Joindre un fichier",
+    "attached": "Fichier joint",
+    "templates": "Modèles",
+    "noTemplates": "Aucune réponse type pour l’instant",
+    "paymentLink": "Lien de paiement",
+    "draftReply": "Rédiger la réponse",
+    "draftHint": "Rédiger une réponse avec l’IA",
+    "draftOff": "Connectez un fournisseur d’IA dans les paramètres pour rédiger des réponses"
   }
 }

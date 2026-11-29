@@ -91,12 +91,11 @@ describe('follow and unfollow', () => {
 describe('contact profile', () => {
   it('is empty for a plain contact', async () => {
     const id = await person(A);
-    expect((await A.get(`/contacts/${id}/profile`)).body.data).toEqual({ vip: false, customerSince: null, dnd: false, language: null });
+    expect((await A.get(`/contacts/${id}/profile`)).body.data).toMatchObject({ vip: false, customerSince: null, dnd: false, language: null, languageSource: null, carrier: null, preferredChannel: null, lifetimeValue: [] });
   });
 
   it('reports VIP, customer since, DND and language where the data exists', async () => {
-    const tag = (await A.post('/records/tag', { name: ' vip ' })).body.data.id as string;
-    const id = await person(A, { tagIds: [tag], phones: { primaryPhoneNumber: '803 555 0190', primaryPhoneCountryCode: 'NG' } });
+    const id = await person(A, { vip: true, phones: { primaryPhoneNumber: '803 555 0190', primaryPhoneCountryCode: 'NG' } });
     const o1 = await A.post('/records/opportunity', { name: 'First order', stage: 'WON', winLossReason: 'PRICE', closeDate: '2019-04-02', pointOfContactId: id });
     expect(o1.status, JSON.stringify(o1.body)).toBe(201);
     await A.post('/records/opportunity', { name: 'Later order', stage: 'WON', winLossReason: 'PRICE', closeDate: '2023-01-10', pointOfContactId: id });
@@ -104,7 +103,7 @@ describe('contact profile', () => {
     await A.post('/consent/dnd', { numbers: ['+2348035550190'], source: 'TENANT' });
     await db.withTenantTx(systemContext(t.tenantId), (tx) => tx.execute(sql`insert into conversation (tenant_id, person_id, language, channel, last_message_at) values (${t.tenantId}, ${id}, 'yo', 'WHATSAPP', now())`));
     const p = (await A.get(`/contacts/${id}/profile`)).body.data;
-    expect(p).toEqual({ vip: true, customerSince: '2019-04-02', dnd: true, language: 'yo' });
+    expect(p).toMatchObject({ vip: true, customerSince: '2019-04-02', dnd: true, language: 'yo', languageSource: 'conversation', carrier: 'MTN' });
   });
 
   it('is not readable across tenants', async () => {

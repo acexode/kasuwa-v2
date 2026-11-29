@@ -71,6 +71,20 @@ export const WIN_LOSS_REASONS: SelectOption[] = [
 const TAG_DESC = 'Ids of tenant-wide tag records.';
 const TAG_SETTINGS = { itemType: 'UUID', targetObject: 'tag' };
 
+/** Languages a contact can prefer. Codes are BCP 47 primary subtags, the same ones the workspace languages use. */
+export const PREFERRED_LANGUAGES: SelectOption[] = [
+  { value: 'en', label: 'English', color: 'blue', position: 0 },
+  { value: 'fr', label: 'French', color: 'purple', position: 1 },
+  { value: 'pcm', label: 'Nigerian Pidgin', color: 'green', position: 2 },
+  { value: 'yo', label: 'Yoruba', color: 'orange', position: 3 },
+  { value: 'ha', label: 'Hausa', color: 'yellow', position: 4 },
+  { value: 'ig', label: 'Igbo', color: 'red', position: 5 },
+  { value: 'ar', label: 'Arabic', color: 'gray', position: 6 },
+  { value: 'pt', label: 'Portuguese', color: 'pink', position: 7 },
+  { value: 'es', label: 'Spanish', color: 'turquoise', position: 8 },
+  { value: 'sw', label: 'Swahili', color: 'sky', position: 9 },
+];
+
 export const TASK_STATUSES: SelectOption[] = [
   { value: 'TODO', label: 'To do', color: 'gray', position: 0 },
   { value: 'IN_PROGRESS', label: 'In progress', color: 'blue', position: 1 },
@@ -114,6 +128,9 @@ const STANDARD_OBJECTS: StdObjectDef[] = [
       { apiName: 'companyId', label: 'Account', type: 'RELATION', relation: { kind: 'MANY_TO_ONE', targetObject: 'company' } },
       owner(),
       { apiName: 'householdId', label: 'Household', type: 'RELATION', relation: { kind: 'MANY_TO_ONE', targetObject: 'household' } },
+      { apiName: 'vip', label: 'VIP', type: 'BOOLEAN', isNullable: false, defaultValue: false },
+      { apiName: 'preferredLanguage', label: 'Preferred language', type: 'SELECT', options: PREFERRED_LANGUAGES },
+      { apiName: 'address', label: 'Address', type: 'ADDRESS' },
       { apiName: 'tagIds', label: 'Tags', type: 'ARRAY', description: TAG_DESC, settings: TAG_SETTINGS },
     ],
   },

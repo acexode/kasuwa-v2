@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { activityLine, eventTargets } from './follow.service';
-import { earliest, isVipTag } from './profile.service';
+import { earliest } from './profile.service';
 import { parseSentiment } from '../ai/assist.service';
 
 const A = '0b6b2a1e-6a1e-4a52-9f9a-0b6b2a1e6a1e';
@@ -31,11 +31,6 @@ describe('activityLine', () => {
 });
 
 describe('profile helpers', () => {
-  it('recognises a VIP tag in any case', () => {
-    expect(isVipTag(['Lagos', ' VIP '])).toBe(true);
-    expect(isVipTag(['vipers'])).toBe(false);
-    expect(isVipTag([])).toBe(false);
-  });
   it('picks the earliest valid date', () => {
     expect(earliest('2023-01-10', '2019-04-02', null)).toBe('2019-04-02');
     expect(earliest(null, 'garbage')).toBeNull();

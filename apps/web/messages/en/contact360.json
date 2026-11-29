@@ -103,5 +103,116 @@
     "progress": "{played} / {total}",
     "seek": "Seek in the recording",
     "missed": "Missed call"
+  },
+  "timeline": {
+    "thread": {
+      "WHATSAPP": "WhatsApp conversation",
+      "SMS": "SMS conversation",
+      "WEBCHAT": "Web chat conversation"
+    },
+    "withAgent": "{span} · with {name}",
+    "customer": "Customer",
+    "agent": "Agent",
+    "paymentReceived": "Payment received",
+    "paid": "Paid",
+    "viaLink": "{time} · via payment link",
+    "methods": {
+      "bank_transfer": "Bank transfer",
+      "card": "Card",
+      "ussd": "USSD",
+      "qr": "QR",
+      "mobile_money": "Mobile money"
+    },
+    "internalNote": "Internal note",
+    "internalNoteBy": "Internal note · {name}",
+    "notVisible": "Not visible to customer",
+    "aiCallSummary": "AI call summary",
+    "fromTranscript": "From the transcript · check before sharing",
+    "transcript": "Transcript",
+    "allTimes": "All times {zone}",
+    "moreViews": "More views",
+    "backToTimeline": "Back to timeline",
+    "loadOlder": "Load older activity",
+    "filter": {
+      "all": "All",
+      "calls": "Calls",
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "email": "Email",
+      "payments": "Payments",
+      "notes": "Notes"
+    }
+  },
+  "nba": {
+    "title": "Next best action",
+    "draft": "Draft the message",
+    "notNow": "Not now",
+    "promise": {
+      "title": "Keep your promise from the call",
+      "reason": "You said on the call: “{quote}”",
+      "draft": "Hello {name}, following up on what we discussed on our call. "
+    },
+    "reply_owed": {
+      "title": "Reply to {name} on {channel}",
+      "reason": "{name} wrote {ago} ago and the 24-hour window is open for {left}, so a reply is free to send.",
+      "reasonSms": "{name} texted {ago} ago and is waiting for a reply.",
+      "draft": "Hello {name}, thanks for your message. "
+    },
+    "invoice_overdue": {
+      "title": "Chase invoice {number}",
+      "reason": "{amount} was due on {date} and is still unpaid.",
+      "draft": "Hello {name}, a reminder that invoice {number} for {amount} was due on {date}. "
+    }
+  },
+  "aside": {
+    "viewAll": "View all",
+    "none": "Nothing here yet.",
+    "deals": "Deals",
+    "tickets": "Tickets",
+    "invoices": "Invoices",
+    "closes": "closes {date}",
+    "overdueBy": "{time} overdue",
+    "left": "{time} left",
+    "paidOn": "Paid {date}",
+    "paid": "Paid",
+    "due": "Due {date}",
+    "overdueSince": "Overdue · was due {date}",
+    "draft": "Draft",
+    "showEmpty": "Show empty sections",
+    "hideEmpty": "Hide empty sections"
+  },
+  "details": {
+    "layout": "Layout · {name}",
+    "defaultLayout": "Default",
+    "contact": "Contact",
+    "addresses": "Addresses",
+    "commercial": "Commercial",
+    "about": "About",
+    "mobile": "Mobile",
+    "workEmail": "Work email",
+    "preferredChannel": "Preferred channel",
+    "channelUsually": "{channel}, usually around {time} {zone}",
+    "channels": {
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "webchat": "Web chat",
+      "email": "Email",
+      "voice": "Voice"
+    },
+    "language": "Language",
+    "fromConversations": "from conversations",
+    "noContact": "No contact details yet.",
+    "add": "Add",
+    "edit": "Edit",
+    "done": "Done",
+    "noAddress": "No address yet.",
+    "addressLabel": "Address",
+    "primary": "Primary",
+    "landmark": "Landmark:",
+    "lifetimeValue": "Lifetime value",
+    "paymentTerms": "Payment terms",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "calculated": "Calculated from paid invoices",
+    "fromInvoices": "Taken from the latest invoice"
   }
 }

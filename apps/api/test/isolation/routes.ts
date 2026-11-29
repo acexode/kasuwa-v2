@@ -34,6 +34,13 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'W12-B unfollow victim person', method: 'delete', path: (fx) => `/records/person/${fx.victim.personId}/follow` },
   { name: 'W12-B profile of victim person', method: 'get', path: (fx) => `/contacts/${fx.victim.personId}/profile` },
   { name: 'W12-B AI sentiment of victim person', method: 'post', path: () => '/ai/sentiment', body: (fx) => ({ object: 'person', id: fx.victim.personId }) },
+  // ---- W12-C: the rest of the contact page (threads, payments, next best action, call summary), all keyed on a victim person
+  { name: 'W12-C conversation threads of victim person', method: 'get', path: (fx) => `/contacts/${fx.victim.personId}/conversations` },
+  { name: 'W12-C payments of victim person', method: 'get', path: (fx) => `/contacts/${fx.victim.personId}/payments` },
+  { name: 'W12-C next best action of victim person', method: 'get', path: (fx) => `/contacts/${fx.victim.personId}/next-best-action` },
+  { name: 'W12-C dismiss next best action of victim person', method: 'post', path: (fx) => `/contacts/${fx.victim.personId}/next-best-action/dismiss`, body: () => ({ key: 'invoice_overdue:x' }) },
+  { name: 'W12-C draft next best action of victim person', method: 'post', path: (fx) => `/contacts/${fx.victim.personId}/next-best-action/draft`, body: () => ({ key: 'invoice_overdue:x' }) },
+  { name: 'W12-C call summary of victim person', method: 'post', path: (fx) => `/contacts/${fx.victim.personId}/calls/${fx.victim.callId}/summary` },
   // ---- W5-B: effective object access of the caller (own tenant only)
   { name: 'W5-B GET object-access', method: 'get', path: () => '/tenant/object-access', list: true, skip: ['otherProgramme'] },
   // ---- W5-C: the caller's own profile; it is keyed on the principal, so it must never mention victim data
