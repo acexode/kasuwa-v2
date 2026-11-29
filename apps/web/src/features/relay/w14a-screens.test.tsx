@@ -155,11 +155,11 @@ describe('call centre nav', () => {
 
 const callsOverview = {
   range: 'today', line: { name: 'Main line', number: '+234 1 700 0550' },
-  stats: { total: 214, inbound: 188, outbound: 26, inboundAnswered: 172, answeredPct: 91.5, missedToReturn: 6, oldestMissedAt: new Date(Date.now() - 134 * 60_000).toISOString(), avgTalkSeconds: 298, avgWaitSeconds: 31, serviceLevelPct: 84, serviceLevelSeconds: 20 },
+  stats: { total: 214, inbound: 188, outbound: 26, inboundAnswered: 172, answeredPct: 91.5, missedToReturn: 6, oldestMissedAt: new Date(Date.now() - 134 * 60_000).toISOString(), avgTalkSeconds: 298, avgWrapSeconds: 44, avgWaitSeconds: 31, serviceLevelPct: 84, serviceLevelSeconds: 20 },
   tabs: { all: 214, missed: 16, voicemail: 4, outbound: 26, recorded: 198 }, total: 214, queues: ['Billing'], outcomes: ['Resolved'], agents: [{ id: 'm1', name: 'Chidinma Okeke' }],
   rows: [
-    { id: 'c1', direction: 'INBOUND', result: 'ANSWERED', startedAt: '2026-11-29T22:56:00Z', number: '+2348111007919', contactName: 'Adaeze Eze', agentId: 'm1', agentName: 'Chidinma Okeke', queue: 'Billing', talkSeconds: 168, waitSeconds: 12, outcome: 'Refund raised', hasRecording: true, qaScore: 86 },
-    { id: 'c2', direction: 'INBOUND', result: 'MISSED', startedAt: '2026-11-29T21:14:00Z', number: '+2349011055433', contactName: null, agentId: null, agentName: null, queue: 'Network faults', talkSeconds: null, waitSeconds: 41, outcome: 'Abandoned in queue', hasRecording: false, qaScore: null },
+    { id: 'c1', direction: 'INBOUND', result: 'ANSWERED', startedAt: '2026-11-29T22:56:00Z', number: '+2348111007919', contactName: 'Adaeze Eze', agentId: 'm1', agentName: 'Chidinma Okeke', queue: 'Billing', carrier: 'MTN', talkSeconds: 168, wrapSeconds: 30, waitSeconds: 12, outcome: 'Refund raised', hasRecording: true, qaScore: 86 },
+    { id: 'c2', direction: 'INBOUND', result: 'MISSED', startedAt: '2026-11-29T21:14:00Z', number: '+2349011055433', contactName: null, agentId: null, agentName: null, queue: 'Network faults', carrier: null, talkSeconds: null, wrapSeconds: null, waitSeconds: 41, outcome: 'Abandoned in queue', hasRecording: false, qaScore: null },
   ],
 };
 
@@ -182,6 +182,9 @@ describe('Calls screen', () => {
     expect(screen.getByText('Service level 84% in 20 s')).toBeInTheDocument();
     expect(screen.getByText('+234 901 105 5433')).toBeInTheDocument();
     expect(screen.getByText('Not a contact')).toBeInTheDocument();
+    expect(screen.getByText('+234 811 100 7919 · MTN')).toBeInTheDocument();
+    expect(screen.getByText('Talk 4:58 · wrap 0:44')).toBeInTheDocument();
+    expect(screen.getByText('5:42')).toBeInTheDocument();
     expect(screen.getByText('QA 86')).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /Missed/ })).toHaveTextContent('16');
     expect(seen).toContain('range=today');

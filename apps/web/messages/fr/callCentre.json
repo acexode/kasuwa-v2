@@ -32,6 +32,7 @@
       "missedNone": "Aucun rappel en attente",
       "handle": "Durée moy. de traitement",
       "handleSub": "Conversation {talk}",
+      "handleWrapSub": "Conversation {talk} · finalisation {wrap}",
       "wait": "Attente moy.",
       "waitSub": "Niveau de service {pct} % en {seconds} s",
       "noCalls": "Aucun appel sur la période"

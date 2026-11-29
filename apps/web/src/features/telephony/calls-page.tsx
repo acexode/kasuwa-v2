@@ -17,13 +17,13 @@ type Tab = 'all' | 'missed' | 'voicemail' | 'outbound' | 'recorded';
 type Result = 'ANSWERED' | 'MISSED' | 'VOICEMAIL' | 'NO_ANSWER' | 'RINGING';
 type OverviewRow = {
   id: string; direction: 'INBOUND' | 'OUTBOUND'; result: Result; startedAt: string | null; number: string | null; contactName: string | null; agentId: string | null; agentName: string | null;
-  queue: string | null; talkSeconds: number | null; waitSeconds: number | null; outcome: string | null; hasRecording: boolean; qaScore: number | null;
+  queue: string | null; carrier: string | null; talkSeconds: number | null; wrapSeconds: number | null; waitSeconds: number | null; outcome: string | null; hasRecording: boolean; qaScore: number | null;
 };
 type Overview = {
   range: Range; line: { name: string; number: string | null };
   stats: {
     total: number; inbound: number; outbound: number; inboundAnswered: number; answeredPct: number | null; missedToReturn: number; oldestMissedAt: string | null;
-    avgTalkSeconds: number | null; avgWaitSeconds: number | null; serviceLevelPct: number | null; serviceLevelSeconds: number;
+    avgTalkSeconds: number | null; avgWrapSeconds?: number | null; avgWaitSeconds: number | null; serviceLevelPct: number | null; serviceLevelSeconds: number;
   };
   tabs: Record<Tab, number>; total: number; queues: string[]; outcomes: string[]; agents: { id: string; name: string }[]; rows: OverviewRow[];
 };
@@ -141,7 +141,10 @@ export function CallsPage() {
             key: 'missed', label: t('stat.missed'), value: s ? s.missedToReturn : '—', attention: !!s?.missedToReturn,
             sub: oldestMin === null ? t('stat.missedNone') : t('stat.missedSub', { age: ageText(oldestMin, t('h'), t('min')) }),
           },
-          { key: 'handle', label: t('stat.handle'), value: mss(s?.avgTalkSeconds ?? null), sub: s?.avgTalkSeconds == null ? t('stat.noCalls') : t('stat.handleSub', { talk: mss(s.avgTalkSeconds) }) },
+          {
+            key: 'handle', label: t('stat.handle'), value: mss(s?.avgTalkSeconds == null ? null : s.avgTalkSeconds + (s.avgWrapSeconds ?? 0)),
+            sub: s?.avgTalkSeconds == null ? t('stat.noCalls') : s.avgWrapSeconds == null ? t('stat.handleSub', { talk: mss(s.avgTalkSeconds) }) : t('stat.handleWrapSub', { talk: mss(s.avgTalkSeconds), wrap: mss(s.avgWrapSeconds) }),
+          },
           { key: 'wait', label: t('stat.wait'), value: mss(s?.avgWaitSeconds ?? null), sub: s?.serviceLevelPct == null ? t('stat.noCalls') : t('stat.waitSub', { pct: s.serviceLevelPct, seconds: s.serviceLevelSeconds }) },
         ]}
       />
@@ -180,7 +183,7 @@ export function CallsPage() {
                   </span>
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate font-semibold">{r.contactName ?? prettyNumber(r.number) ?? t('unknown')}</span>
-                    <span className="truncate text-[12px] text-slate">{r.contactName ? prettyNumber(r.number) : t('notContact')}</span>
+                    <span className="truncate text-[12px] text-slate">{r.contactName ? [prettyNumber(r.number), r.carrier].filter(Boolean).join(' · ') : r.carrier ? `${r.carrier} · ${t('notContact').toLocaleLowerCase(locale)}` : t('notContact')}</span>
                   </span>
                   <Pill tone={RESULT_TONE[r.result]}>{t(`result.${r.result}`)}</Pill>
                   <span className="flex min-w-0 items-center gap-2">{r.agentName ? (<><Initials name={r.agentName} /><span className="truncate">{r.agentName}</span></>) : <span className="text-slate">—</span>}</span>

@@ -32,6 +32,7 @@
       "missedNone": "Nothing waiting for a call back",
       "handle": "Avg handle",
       "handleSub": "Talk {talk}",
+      "handleWrapSub": "Talk {talk} · wrap {wrap}",
       "wait": "Avg wait",
       "waitSub": "Service level {pct}% in {seconds} s",
       "noCalls": "No calls in this period"
