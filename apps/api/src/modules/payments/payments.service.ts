@@ -11,6 +11,7 @@ import { BillingService } from '../billing-docs/billing.service';
 import { CommerceSettingsService } from '../catalog/commerce-settings.service';
 import { minorOf, money } from '../catalog/money';
 import { writeTimeline } from '../workflows/timeline';
+import { NO_FEE_TERMS, resolveFee, type FeeTerms } from './fees';
 import { PAYMENT_HTTP, PAYMENT_PROVIDERS, type HttpClient, type PaymentProvider } from './provider';
 
 type LinkRow = { id: string; invoice_id: string | null; quote_id: string | null; amount: { amountMinor: string; currencyCode: string }; provider: string; reference: string; url: string | null; status: string; programme_id: string | null };
@@ -50,7 +51,22 @@ export class PaymentsService {
   }
 
   async listConfigs(ctx: RequestContext) {
-    return this.t(ctx, (tx) => rows(tx, sql`select provider, public_key as "publicKey", is_active as "isActive", (secret_enc is not null) as configured, updated_at as "updatedAt" from payment_provider_config order by provider`));
+    return this.t(ctx, (tx) => rows(tx, sql`select provider, public_key as "publicKey", is_active as "isActive", (secret_enc is not null) as configured, updated_at as "updatedAt",
+      fee_percent_bps as "feePercentBps", fee_flat_minor::text as "feeFlatMinor", fee_cap_minor::text as "feeCapMinor" from payment_provider_config order by provider`));
+  }
+
+  /** Fee terms are kept apart from the keys, so changing them never needs the secret again. */
+  async saveFeeTerms(ctx: RequestContext, provider: string, terms: { percentBps: number; flatMinor: string; capMinor: string | null }) {
+    this.provider(provider);
+    await this.t(ctx, (tx) => tx.execute(sql`insert into payment_provider_config (tenant_id, provider, fee_percent_bps, fee_flat_minor, fee_cap_minor)
+      values (${ctx.tenantId}, ${provider}, ${terms.percentBps}, ${terms.flatMinor}::bigint, ${terms.capMinor}::bigint)
+      on conflict (tenant_id, provider) do update set fee_percent_bps = excluded.fee_percent_bps, fee_flat_minor = excluded.fee_flat_minor, fee_cap_minor = excluded.fee_cap_minor, updated_at = now()`));
+    return { provider, ...terms };
+  }
+
+  private async feeTermsOf(tx: Tx, provider: string): Promise<FeeTerms> {
+    const r = await row<{ bps: number; flat: string; cap: string | null }>(tx, sql`select fee_percent_bps as bps, fee_flat_minor::text as flat, fee_cap_minor::text as cap from payment_provider_config where provider = ${provider}`);
+    return r ? { percentBps: r.bps, flatMinor: BigInt(r.flat), capMinor: r.cap === null ? null : BigInt(r.cap) } : NO_FEE_TERMS;
   }
 
   private async secretOf(tx: Tx, provider: string): Promise<string | null> {
@@ -151,19 +167,20 @@ export class PaymentsService {
       if (ev.kind === 'payment.failed') return finish('failed_payment');
       const amount = ev.amountMinor ?? BigInt(link.amount.amountMinor);
       const currency = ev.currency ?? link.amount.currencyCode;
+      const fee = resolveFee(ev.feeMinor, await this.feeTermsOf(tx, providerName), amount);
       if (link.invoice_id) {
         const invoiceId = link.invoice_id;
         try {
           // Savepoint: a rejected payment (say, wrong currency) must not roll back the recorded event, or the gateway would retry forever.
-          await tx.transaction((sp) => this.billing.applyPayment(sp, ctx, { invoiceId, amountMinor: amount, currency, provider: providerName, reference: ev.reference!, method: ev.method, payerEmail: ev.payerEmail, raw: ev.raw, paymentLinkId: link.id }));
+          await tx.transaction((sp) => this.billing.applyPayment(sp, ctx, { invoiceId, amountMinor: amount, currency, provider: providerName, reference: ev.reference!, method: ev.method, payerEmail: ev.payerEmail, raw: ev.raw, paymentLinkId: link.id, feeMinor: fee.feeMinor, feeSource: fee.source }));
         } catch {
           return finish('rejected');
         }
       } else {
         // A quote deposit: there is no invoice yet, so the payment is recorded on its own and announced to workflows.
         const id = uuidv7();
-        const ins = await row<{ id: string }>(tx, sql`insert into payment (id, tenant_id, programme_id, amount, provider, reference, status, method, paid_at, payer_email, raw, payment_link_id)
-          values (${id}, ${tenantId}, ${link.programme_id}, ${JSON.stringify(money(amount, currency))}::jsonb, ${providerName}, ${ev.reference}, 'SUCCEEDED', ${ev.method}, now(), ${ev.payerEmail}, ${JSON.stringify(ev.raw)}::jsonb, ${link.id})
+        const ins = await row<{ id: string }>(tx, sql`insert into payment (id, tenant_id, programme_id, amount, provider, reference, status, method, paid_at, payer_email, raw, payment_link_id, fee_minor, fee_source)
+          values (${id}, ${tenantId}, ${link.programme_id}, ${JSON.stringify(money(amount, currency))}::jsonb, ${providerName}, ${ev.reference}, 'SUCCEEDED', ${ev.method}, now(), ${ev.payerEmail}, ${JSON.stringify(ev.raw)}::jsonb, ${link.id}, ${fee.feeMinor === null ? null : fee.feeMinor.toString()}::bigint, ${fee.source})
           on conflict (tenant_id, provider, reference) where reference is not null do nothing returning id`);
         if (ins) {
           await writeTimeline(tx, ctx, { name: 'payment.received', targetObject: 'quote', targetId: link.quote_id!, properties: { paymentId: id, amountMinor: amount.toString(), currency } });

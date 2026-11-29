@@ -30,3 +30,14 @@ export function reasonText(reasons: Reason[], t: T, fmt: (minor: string) => stri
   const s = parts.join('; ');
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
+
+/** "Sat 28 Nov, 06:00 WAT": the moment in the payout's own time zone, with its short name. Nigerian English names the zone WAT where plain English says GMT+1. */
+export function arrivalText(iso: string, timeZone: string, locale: string): string {
+  const parts = (loc: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(loc, { timeZone, ...o }).formatToParts(new Date(iso));
+  const pick = (ps: Intl.DateTimeFormatPart[], type: string) => ps.find((p) => p.type === type)?.value ?? '';
+  const day = parts(locale, { weekday: 'short', day: 'numeric', month: 'short' });
+  const time = parts(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const zoneLocale = locale.split('-')[0] === 'en' ? 'en-NG' : locale;
+  const zone = pick(parts(zoneLocale, { timeZoneName: 'short' }), 'timeZoneName');
+  return `${pick(day, 'weekday')} ${pick(day, 'day')} ${pick(day, 'month')}, ${pick(time, 'hour')}:${pick(time, 'minute')} ${zone}`;
+}

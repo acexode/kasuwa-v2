@@ -648,7 +648,7 @@ step('deposits', async () => {
       const made = data(await api('POST', '/payment-links', { quoteId: q.id, amountMinor: minor(amt * 1_000_000), provider: 'log', email: payer }));
       link = await findOne('paymentLink', { id: { eq: made.id ?? made.linkId } }) ?? (await findAll('paymentLink', {})).find((l) => l.quoteId === q.id);
       bump('payment links', 'created');
-      const body = JSON.stringify({ eventId: `demo-dep-${q.id}`, reference: link.reference, status: 'success', amountMinor: minor(amt * 1_000_000), currency: 'NGN', email: payer });
+      const body = JSON.stringify({ eventId: `demo-dep-${q.id}`, reference: link.reference, status: 'success', amountMinor: minor(amt * 1_000_000), currency: 'NGN', email: payer, feeMinor: String(BigInt(minor(amt * 1_000_000)) * 15n / 1000n) });
       const sig = createHmac('sha256', secret).update(body).digest('hex');
       const r = await raw('POST', `/payments/webhooks/log/${TENANT}`, body, { auth: false, headers: { 'content-type': 'application/json', 'x-log-signature': sig } });
       vlog('webhook', oppName, r.status, JSON.stringify(r.body));
@@ -665,6 +665,20 @@ step('deposits', async () => {
       try { await api('POST', `/payment-links/${l.id}/cancel`); } catch { /* already paid */ }
     }
   }
+});
+
+step('payout-setup', async () => {
+  // Fee terms (1.5% of the amount, capped) for when a gateway does not report the fee, and where payouts land: bank name and last 4 digits only.
+  // Demo keys (not real gateways) so both providers show as connected.
+  for (const provider of ['paystack', 'flutterwave']) {
+    try { await api('PUT', `/payments/providers/${provider}`, { secret: `demo-${provider}-secret`, isActive: true }); bump('payment providers', 'created'); } catch (e) { skip(`provider ${provider}`, e); }
+  }
+  for (const provider of ['paystack', 'flutterwave', 'log']) {
+    try { await api('PUT', `/payments/providers/${provider}/fees`, { percentBps: 150, flatMinor: '0', capMinor: minor(200_000) }); bump('provider fee terms', 'created'); } catch (e) { skip(`fee terms ${provider}`, e); }
+  }
+  try { await api('PUT', '/payments/settlement', { bankName: 'GTBank', accountLast4: '4471', payoutTime: '06:00', payoutDays: 'DAILY' }); bump('settlement account', 'created'); } catch (e) { skip('settlement account', e); }
+}, async () => {
+  kept.push('provider fee terms and the settlement account are left in place (shared settings, no delete endpoint)');
 });
 
 step('bank-transfers', async () => {
@@ -1003,6 +1017,8 @@ step('forecast', async () => {
   const name = `${current.name ?? 'Current quarter'} quota (demo)`;
   await ensure('quota', { name: { eq: name } }, { name, ownerType: 'USER', ownerId: S.me, periodId: current.id, amountMinor: Number(minor(360_000_000)), currencyCode: 'NGN' }, 'quotas');
   const note = 'Demo call: Bayview and Ikeja kept out of commit.';
+  // Nudge reps who have not submitted, so the screen shows the reminder line.
+  try { await api('POST', `/forecast/periods/${current.id}/remind`); bump('forecast reminders', 'created'); } catch (e) { vlog('forecast reminder', e.message); }
   const hist = data(await api('GET', `/forecast/adjustments?periodId=${current.id}&memberId=${S.me}`));
   if (Array.isArray(hist) && hist.some((h) => h.note === note)) bump('forecast adjustments', 'existing');
   else try { await api('POST', '/forecast/adjustments', { periodId: current.id, memberId: S.me, category: 'COMMIT', amountMinor: Number(minor(245_000_000)), note }); bump('forecast adjustments', 'created'); } catch (e) { skip('forecast adjustment', e); }

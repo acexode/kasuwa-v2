@@ -6,6 +6,10 @@ export type PayRow = {
   suggestion?: { invoiceId: string; number: string | null; customer: string | null; balanceMinor: string; score: number; reasons: Reason[] } | null;
 };
 
+export type Settlement = { bankName: string; accountLast4: string; payoutTime: string; payoutDays: 'DAILY' | 'WEEKDAYS' };
+/** Today's money in minor units; `arrivesAt` is null until a settlement account is set. `feesUnknown` flags payments whose fee neither the provider nor the terms could give. */
+export type Payout = { grossMinor: string; refundsMinor: string; feesMinor: string; netMinor: string; feesUnknown: boolean; arrivesAt: string | null; timeZone: string | null };
+
 export type Overview = {
   currency: string;
   summary: {
@@ -16,6 +20,8 @@ export type Overview = {
   };
   tabs: { needs: number; today: number; month: number; refunds: number; failed: number };
   providers: { provider: string; connected: boolean }[];
+  settlement: Settlement | null;
+  payout: Payout;
   needsMatching: PayRow[];
   matchedToday: PayRow[];
 };

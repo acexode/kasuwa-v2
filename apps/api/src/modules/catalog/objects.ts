@@ -209,6 +209,8 @@ export const COMMERCE_OBJECTS: StdObjectDef[] = [
     text('payerEmail', 'Payer email'),
     text('payerName', 'Payer name'),
     text('narration', 'Narration'),
+    { apiName: 'feeMinor', label: 'Provider fee (minor units)', type: 'NUMBER', settings: { kind: 'bigint' } },
+    { apiName: 'feeSource', label: 'Fee source', type: 'SELECT', options: opts(['PROVIDER'], ['CALCULATED']) },
     json('raw', 'Provider payload'),
     uuid('paymentLinkId', 'Payment link'),
   ]),

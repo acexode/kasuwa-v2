@@ -84,5 +84,32 @@
     "closed": "Gagné",
     "today": "Aujourd’hui",
     "week": "S{n}"
+  },
+  "locksAt": "verrouillage {when}",
+  "locked": "verrouillé",
+  "reopenedUntil": "rouvert jusqu’au {when}",
+  "reminderToday": "Rappel envoyé aujourd’hui",
+  "reminderSent": "Rappel envoyé {when}",
+  "reopen": "Rouvrir",
+  "reopenTitle": "Rouvrir {period}",
+  "reopenHint": "Les commerciaux et managers peuvent à nouveau soumettre et ajuster jusqu’à la fermeture. La réouverture est consignée dans le journal d’audit.",
+  "reopenHours": "Ouvert pendant",
+  "reopenReason": "Motif",
+  "reopenConfirm": "Rouvrir la prévision",
+  "reopened": "Prévision rouverte",
+  "hours": "{count, plural, one {# heure} other {# heures}}",
+  "settings": {
+    "title": "Prévisions",
+    "crumb": "Paramètres",
+    "hint": "Quand chaque période de prévision se verrouille et quand les commerciaux sont relancés.",
+    "adminOnly": "Seuls les admins revenus peuvent modifier les paramètres de prévision.",
+    "weekday": "Jour de verrouillage",
+    "time": "Heure de verrouillage",
+    "weeksBefore": "Semaines avant la fin de la période",
+    "reminder": "Relancer les commerciaux ce nombre d’heures avant",
+    "explain": "Chaque période se verrouille au jour et à l’heure choisis, à compter de {weeks, plural, one {# semaine} other {# semaines}} avant sa fin. Les managers peuvent rouvrir une période verrouillée ; chaque réouverture est auditée.",
+    "save": "Enregistrer",
+    "saved": "Paramètres de prévision enregistrés",
+    "lockTitle": "Règle de verrouillage"
   }
 }

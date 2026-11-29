@@ -105,6 +105,8 @@ describe('forecast submissions and trend', () => {
     expect((await A.raw('put', '/fiscal/calendar').send({ kind: 'STANDARD', startMonth: 1, years: [year] })).status).toBe(200);
     const q = (await A.get('/fiscal/current?kind=QUARTER')).body.data.id as string;
     await A.post('/records/quota', { name: 'Q', ownerType: 'USER', ownerId: t.memberId, periodId: q, amountMinor: 9_000_000 });
+    // The default lock depends on the calendar date; pin it so this test does not.
+    expect((await A.put(`/forecast/periods/${q}/lock`, { lockAt: '2099-01-01T00:00:00Z' })).status).toBe(200);
     const today = new Date().toISOString().slice(0, 10);
     expect((await A.post('/records/opportunity', { name: 'Won', stage: 'WON', winLossReason: 'OTHER', amount: money(1_000_000), closeDate: today, ownerId: t.memberId })).status).toBe(201);
     expect((await A.get(`/forecast?periodId=${q}`)).body.data.submissions).toEqual([]);

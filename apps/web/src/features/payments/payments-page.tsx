@@ -14,7 +14,7 @@ import { BodyRow, Crumbs, HeadRow, Pill, RelayHeader, RelayPage, RelayTabs, Side
 import { MatchPanel } from './match-panel';
 import { PaymentLinkDialog, RecordPaymentDialog } from './payment-dialogs';
 import type { Overview, PayRow } from './types';
-import { methodLabel, minorToNumber, providerLabel, reasonText, useHm, useMoney } from './util';
+import { arrivalText, methodLabel, minorToNumber, providerLabel, reasonText, useHm, useMoney } from './util';
 
 const NEEDS_COLS = 'minmax(0,1.2fr) 140px 72px minmax(0,1.5fr) 180px';
 const LIST_COLS = '64px minmax(0,1.3fr) 96px 132px 104px 112px 132px 96px';
@@ -53,7 +53,9 @@ export function PaymentsPage() {
   const needs = o?.needsMatching ?? [];
 
   const connected = (o?.providers ?? []).filter((p) => p.connected).map((p) => providerLabel(p.provider));
-  const subtitle = !o ? ' ' : connected.length ? t('subtitle', { providers: new Intl.ListFormat(f.locale, { style: 'long', type: 'conjunction' }).format(connected), count: connected.length }) : t('subtitleNone');
+  const bank = o?.settlement ?? null;
+  const settles = bank ? t('settles', { bank: bank.bankName, last4: bank.accountLast4, schedule: t(bank.payoutDays === 'WEEKDAYS' ? 'schedule.weekdays' : 'schedule.daily', { time: bank.payoutTime }) }) : null;
+  const subtitle = !o ? ' ' : [connected.length ? t('subtitle', { providers: new Intl.ListFormat(f.locale, { style: 'long', type: 'conjunction' }).format(connected), count: connected.length }) : t('subtitleNone'), settles].filter(Boolean).join(' · ');
 
   const ago = (iso: string | null) => {
     if (!iso) return '';
@@ -61,6 +63,7 @@ export function PaymentsPage() {
     return mins < 60 ? t('ago.min', { n: mins }) : mins < 2880 ? t('ago.hour', { n: Math.round(mins / 60) }) : t('ago.day', { n: Math.round(mins / 1440) });
   };
   const s = o?.summary;
+  const po = o?.payout;
   const delta = s ? BigInt(s.receivedToday.amountMinor) - BigInt(s.receivedToday.yesterdayMinor) : 0n;
   const yDay = new Intl.DateTimeFormat(f.locale, { weekday: 'long', timeZone: f.timeZone }).format(new Date(Date.now() - 86_400_000));
   const receivedSub = s
@@ -191,8 +194,18 @@ export function PaymentsPage() {
 
         <div className="flex flex-col gap-5">
           <SideCard title={t('payout.title')}>
-            <div className="flex justify-between text-md"><span className="text-slate-strong">{t('payout.gross')}</span><span className="tabular-nums">{s ? money(s.receivedToday.amountMinor) : '–'}</span></div>
-            <span className="text-[13px] text-slate">{t('payout.note')}</span>
+            <div className="flex justify-between text-md"><span className="text-slate-strong">{t('payout.gross')}</span><span className="tabular-nums">{po ? money(po.grossMinor) : '–'}</span></div>
+            {po && BigInt(po.refundsMinor) > 0n && <div className="flex justify-between text-md"><span className="text-slate-strong">{t('payout.refunds')}</span><span className="tabular-nums">{`−${money(po.refundsMinor)}`}</span></div>}
+            <div className="flex justify-between text-md"><span className="text-slate-strong">{t('payout.fees')}</span><span className="tabular-nums">{po ? `${BigInt(po.feesMinor) > 0n ? '−' : ''}${money(po.feesMinor)}` : '–'}</span></div>
+            {bank && po ? (
+              <>
+                <div className="flex justify-between border-t border-divider pt-2 text-md font-semibold"><span className="text-ink">{t('payout.to', { bank: bank.bankName, last4: bank.accountLast4 })}</span><span className="tabular-nums">{money(po.netMinor)}</span></div>
+                {po.arrivesAt && po.timeZone && <span className="text-[13px] text-slate">{t('payout.arrives', { when: arrivalText(po.arrivesAt, po.timeZone, f.locale) })}</span>}
+                {po.feesUnknown && <span className="text-[13px] text-slate">{t('payout.feesUnknown')}</span>}
+              </>
+            ) : (
+              <span className="text-[13px] text-slate">{isAdmin ? t('payout.setupAdmin') : t('payout.setup')}</span>
+            )}
           </SideCard>
           <SideCard title={t('providers.title')} action={isAdmin ? <Link href={`/${tenant}/settings/payments`} className="text-[13px] font-semibold text-jade-link">{t('providers.manage')}</Link> : undefined}>
             {(o?.providers ?? []).map((p) => (

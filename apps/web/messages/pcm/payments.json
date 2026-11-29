@@ -79,7 +79,13 @@
   "payout": {
     "title": "Next payout",
     "gross": "Gross today",
-    "note": "Provider fees and payout date go show here once provider report settlement."
+    "refunds": "Refunds",
+    "fees": "Provider fees",
+    "to": "To {bank} ••{last4}",
+    "arrives": "Go reach {when}",
+    "feesUnknown": "Some payments no get fee yet: set fee terms for Settings → Payments.",
+    "setup": "Ask admin make e add the settlement bank account.",
+    "setupAdmin": "Add the settlement bank account for Settings → Payments to see wetin go reach your bank."
   },
   "providers": {
     "title": "Providers",
@@ -147,6 +153,28 @@
     "save": "Save provider",
     "webhook": "Webhook address",
     "adminOnly": "Na only admin fit manage payment providers.",
-    "connected": "Don connect"
+    "connected": "Don connect",
+    "feesTitle": "Provider fees",
+    "feesHint": "We go use am when provider no report the fee for payment. Percent of the amount, plus flat fee, with cap if you want. Put amount for major units, like 100 for ₦100.",
+    "feePercent": "Percent (%)",
+    "feeFlat": "Flat fee",
+    "feeCap": "Cap (if you want)",
+    "saveFees": "Save fee terms",
+    "feesSaved": "Fee terms don save",
+    "settlementTitle": "Settlement account",
+    "settlementHint": "Where payout dey land. Put the bank name and the last 4 digits only. Kasuwa no dey keep the full account number.",
+    "bankName": "Bank name",
+    "last4": "Last 4 digits",
+    "payoutTime": "Payout time",
+    "payoutDays": "Payout days",
+    "daily": "Every day",
+    "weekdays": "Weekdays only",
+    "saveSettlement": "Save settlement account",
+    "settlementSaved": "Settlement account don save"
+  },
+  "settles": "dey enter {bank} ••{last4} {schedule}",
+  "schedule": {
+    "daily": "every day by {time}",
+    "weekdays": "for weekdays by {time}"
   }
 }

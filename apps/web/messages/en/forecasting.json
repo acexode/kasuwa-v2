@@ -84,5 +84,32 @@
     "closed": "Closed",
     "today": "Today",
     "week": "W{n}"
+  },
+  "locksAt": "locks {when}",
+  "locked": "locked",
+  "reopenedUntil": "reopened until {when}",
+  "reminderToday": "Reminder sent today",
+  "reminderSent": "Reminder sent {when}",
+  "reopen": "Reopen",
+  "reopenTitle": "Reopen {period}",
+  "reopenHint": "Reps and managers can submit and adjust again until it closes. The reopening is recorded in the audit log.",
+  "reopenHours": "Open for",
+  "reopenReason": "Reason",
+  "reopenConfirm": "Reopen forecast",
+  "reopened": "Forecast reopened",
+  "hours": "{count, plural, one {# hour} other {# hours}}",
+  "settings": {
+    "title": "Forecasting",
+    "crumb": "Settings",
+    "hint": "When each forecast period locks for submissions, and when reps are reminded.",
+    "adminOnly": "Only revenue admins can change forecast settings.",
+    "weekday": "Lock day",
+    "time": "Lock time",
+    "weeksBefore": "Weeks before the period ends",
+    "reminder": "Remind reps this many hours before",
+    "explain": "Each period locks on the chosen day and time, counted from {weeks, plural, one {# week} other {# weeks}} before it ends. Managers can reopen a locked period; every reopening is audited.",
+    "save": "Save",
+    "saved": "Forecast settings saved",
+    "lockTitle": "Lock rule"
   }
 }

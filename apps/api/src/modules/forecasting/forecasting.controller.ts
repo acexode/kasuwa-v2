@@ -3,10 +3,11 @@ import { ApiTags } from '@nestjs/swagger';
 import { PermissionFlag } from '@kasuwa/shared';
 import { z } from 'zod';
 import { Ctx, TenantRoute } from '../../core/auth/guards';
-import { badRequest, parse } from '../../core/http/problem';
+import { badRequest, forbidden, parse } from '../../core/http/problem';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { requireFlag } from '../insights/access';
 import { FiscalService } from './fiscal.service';
+import { ForecastRemindersService } from './forecast-reminders.service';
 import { WEEK_PATTERNS } from './fiscal.logic';
 import { FORECAST_CATEGORIES } from './forecast.logic';
 import { ForecastService } from './forecast.service';
@@ -28,13 +29,20 @@ const SettingsSchema = z.object({
   stageMap: z.record(z.string(), z.enum([...FORECAST_CATEGORIES, 'OMITTED'])).optional(),
   amountField: z.string().min(1).optional(), dateField: z.string().min(1).optional(), ownerField: z.string().min(1).optional(),
   periodKind: z.enum(['QUARTER', 'PERIOD']).optional(),
+  lockWeekday: z.number().int().min(0).max(6).optional(), lockTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:MM').optional(),
+  lockWeeksBeforeEnd: z.number().int().min(0).max(52).optional(), reminderHours: z.number().int().min(1).max(336).optional(),
+  lockTimeZone: z.string().max(64).refine((tz) => { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch { return false; } }, 'Unknown time zone').optional(),
 });
+
+function requireManager(ctx: RequestContext): void {
+  if (!ctx.permissionFlags.has(PermissionFlag.FORECAST_ADJUST) && !ctx.permissionFlags.has(PermissionFlag.REVENUE_ADMIN)) throw forbidden('FORECAST_ADJUST permission required');
+}
 
 @ApiTags('forecasting')
 @Controller()
 @TenantRoute()
 export class ForecastingController {
-  constructor(private readonly fiscal: FiscalService, private readonly forecast: ForecastService, private readonly home: HomeFiguresService) {}
+  constructor(private readonly fiscal: FiscalService, private readonly forecast: ForecastService, private readonly home: HomeFiguresService, private readonly reminders: ForecastRemindersService) {}
 
   // ---- fiscal calendar ----
   @Get('fiscal/calendar')
@@ -110,6 +118,35 @@ export class ForecastingController {
   async submit(@Ctx() ctx: RequestContext, @Body() body: unknown) {
     const b = parse(z.object({ periodId: z.string().uuid(), memberId: z.string().uuid().optional() }), body, 'Submission');
     return { data: await this.forecast.submit(ctx, b.periodId, b.memberId) };
+  }
+
+  @Get('forecast/periods/:periodId/lock')
+  async lock(@Ctx() ctx: RequestContext, @Param('periodId', ParseUUIDPipe) periodId: string) {
+    return { data: await this.forecast.lockOf(ctx, await this.fiscal.get(ctx, periodId)) };
+  }
+
+  /** A manager reopens a locked period for up to a week (default 48 hours). */
+  @Post('forecast/periods/:periodId/reopen') @HttpCode(200)
+  async reopen(@Ctx() ctx: RequestContext, @Param('periodId', ParseUUIDPipe) periodId: string, @Body() body: unknown) {
+    const b = parse(z.object({ hours: z.number().int().min(1).max(168).default(48), reason: z.string().trim().min(1).max(300).optional() }), body ?? {}, 'Reopen');
+    return { data: await this.forecast.reopen(ctx, periodId, b) };
+  }
+
+  /** A manager nudges reps who have not submitted, ahead of the automatic reminder. Nobody is reminded twice in a day. */
+  @Post('forecast/periods/:periodId/remind') @HttpCode(200)
+  async remind(@Ctx() ctx: RequestContext, @Param('periodId', ParseUUIDPipe) periodId: string) {
+    requireManager(ctx);
+    const period = await this.fiscal.get(ctx, periodId);
+    const lock = await this.forecast.lockOf(ctx, period);
+    if (lock.locked) throw badRequest('This period is locked');
+    return { data: { reminded: await this.reminders.remind(ctx, period, (await this.forecast.getSettings(ctx)).lockTimeZone, lock.lockAt) } };
+  }
+
+  /** `lockAt: null` goes back to the default rule. */
+  @Put('forecast/periods/:periodId/lock')
+  async setLock(@Ctx() ctx: RequestContext, @Param('periodId', ParseUUIDPipe) periodId: string, @Body() body: unknown) {
+    const b = parse(z.object({ lockAt: z.string().datetime({ offset: true }).nullable() }), body, 'Lock');
+    return { data: await this.forecast.setLockAt(ctx, periodId, b.lockAt) };
   }
 
   @Post('forecast/adjustments')
