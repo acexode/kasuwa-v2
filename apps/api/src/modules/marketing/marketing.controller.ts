@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { PermissionFlag } from '@kasuwa/shared';
 import { z } from 'zod';
@@ -12,6 +12,7 @@ import { BroadcastsService } from './broadcasts.service';
 import { MarketingEventsService } from './events.service';
 import { EnrolInput, JourneysService } from './journeys.service';
 import { OptOutService } from './optout.service';
+import { MarketingOverviewService } from './overview.service';
 import { ScoringService } from './scoring.service';
 import { VisitorsService } from './visitors.service';
 
@@ -33,6 +34,7 @@ export class MarketingController {
     private readonly broadcasts: BroadcastsService,
     private readonly optouts: OptOutService,
     private readonly events: MarketingEventsService,
+    private readonly overview: MarketingOverviewService,
     private readonly visitors: VisitorsService,
     private readonly permissions: PermissionService,
   ) {}
@@ -47,6 +49,20 @@ export class MarketingController {
   }
 
   // ---- journeys ------------------------------------------------------------------------------------------
+  @Get('journeys/overview')
+  @TenantRoute()
+  async journeysOverview(@Ctx() ctx: RequestContext) {
+    await this.permissions.assertObject(ctx, 'journey', 'read');
+    return { data: await this.overview.journeysOverview(ctx) };
+  }
+
+  @Get('journeys/:id/live')
+  @TenantRoute()
+  async journeyLive(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    await this.permissions.assertObject(ctx, 'journey', 'read');
+    return { data: await this.overview.journeyLive(ctx, id) };
+  }
+
   @Post('journeys/validate')
   @TenantRoute()
   async validate(@Ctx() ctx: RequestContext, @Body() body: unknown) {
@@ -224,6 +240,35 @@ export class MarketingController {
   async broadcastList(@Ctx() ctx: RequestContext) {
     this.manage(ctx);
     return { data: await this.broadcasts.list(ctx) };
+  }
+
+  @Get('broadcasts/overview')
+  @TenantRoute()
+  async broadcastsOverview(@Ctx() ctx: RequestContext) {
+    this.manage(ctx);
+    return { data: await this.overview.broadcastsOverview(ctx) };
+  }
+
+  @Get('broadcasts/:id/results')
+  @TenantRoute()
+  async broadcastResults(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    this.manage(ctx);
+    return { data: await this.overview.broadcastResults(ctx, id) };
+  }
+
+  @Get('broadcasts/:id')
+  @TenantRoute()
+  async broadcastGet(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    this.manage(ctx);
+    return { data: await this.broadcasts.detail(ctx, id) };
+  }
+
+  @Patch('broadcasts/:id')
+  @TenantRoute()
+  async broadcastUpdate(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    this.manage(ctx);
+    await this.permissions.assertObject(ctx, 'segment', 'read');
+    return { data: await this.broadcasts.update(ctx, id, body) };
   }
 
   @Post('broadcasts')

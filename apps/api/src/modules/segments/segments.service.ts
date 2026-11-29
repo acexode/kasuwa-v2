@@ -1,6 +1,6 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
-import { SegmentRules, type Filter } from '@kasuwa/shared';
+import { SegmentRules, type Filter, type SegmentGroup } from '@kasuwa/shared';
 import { DbService, row, rows, type Tx } from '../../core/db/db.service';
 import { badRequest, notFound, parse } from '../../core/http/problem';
 import { RecordsService } from '../../core/records/records.service';
@@ -13,6 +13,12 @@ const MAX_MEMBERS = 50_000;
 const PAGE = 200;
 
 export type SegmentRow = { id: string; name: string; object_type: string; rules: unknown; mode: string; refresh_minutes: number; last_materialised_at: string | null };
+export const REACH_CHANNELS = ['whatsapp', 'sms', 'email'] as const;
+export type ReachChannel = (typeof REACH_CHANNELS)[number];
+export type ChannelReach = { reachable: number; reasons: Record<string, number> };
+/** Who a segment can be messaged on, per channel, with the consent module's reason for everyone it cannot. Large segments are sampled and scaled. */
+export type Reach = { total: number; sampled: boolean; channels: Record<ReachChannel, ChannelReach> };
+const REACH_SAMPLE = 200;
 export type MaterialiseResult = { total: number; contactable: number; joined: string[]; left: string[] };
 
 @Injectable()
@@ -49,14 +55,13 @@ export class SegmentsService {
     return out;
   }
 
-  /** Ids of the records matching the rules: main filter, related-object conditions and engagement conditions, all AND-ed. */
-  async resolve(tx: Tx, ctx: RequestContext, objectType: string, rawRules: unknown): Promise<string[]> {
-    const rules = parse(SegmentRules, rawRules ?? {});
-    if (rules.activity.length && objectType !== 'person') throw badRequest('Engagement conditions only apply to contact segments');
+  /** Ids matching one group: its filter, related-object conditions and engagement conditions, all AND-ed. */
+  private async resolveGroup(tx: Tx, ctx: RequestContext, objectType: string, g: { filter: Record<string, unknown>; related: SegmentGroup['related']; activity: SegmentGroup['activity'] }): Promise<string[]> {
+    if (g.activity.length && objectType !== 'person') throw badRequest('Engagement conditions only apply to contact segments');
     const and: Filter[] = [];
-    if (Object.keys(rules.filter).length) and.push(rules.filter as Filter);
+    if (Object.keys(g.filter).length) and.push(g.filter as Filter);
 
-    for (const rel of rules.related) {
+    for (const rel of g.related) {
       if (rel.direction === 'forward') {
         const relatedIds = await this.pageIds(tx, ctx, rel.object, rel.filter as Filter);
         and.push({ [rel.via]: { [rel.match === 'any' ? 'in' : 'nin']: relatedIds } } as Filter);
@@ -67,7 +72,7 @@ export class SegmentsService {
     }
 
     let ids = await this.pageIds(tx, ctx, objectType, and.length ? ({ and } as Filter) : undefined);
-    for (const a of rules.activity) {
+    for (const a of g.activity) {
       const since = new Date(Date.now() - a.withinDays * 86_400_000).toISOString();
       const hits = new Set((await rows<{ person_id: string }>(tx, sql`select person_id from marketing_activity where tenant_id = ${ctx.tenantId} and kind = ${a.kind} and occurred_at >= ${since} group by person_id having count(*) >= ${a.min}`)).map((r) => r.person_id));
       ids = ids.filter((id) => (a.mode === 'has' ? hits.has(id) : !hits.has(id)));
@@ -75,11 +80,25 @@ export class SegmentsService {
     return ids;
   }
 
-  async preview(ctx: RequestContext, input: { object: string; rules: unknown }): Promise<{ count: number; sample: Record<string, unknown>[] }> {
+  /** Ids of the records matching the rules. With groups, a record matches when any group matches. */
+  async resolve(tx: Tx, ctx: RequestContext, objectType: string, rawRules: unknown): Promise<string[]> {
+    const rules = parse(SegmentRules, rawRules ?? {});
+    if (!rules.groups.length) return this.resolveGroup(tx, ctx, objectType, rules);
+    const union = new Set<string>();
+    for (const g of rules.groups) for (const id of await this.resolveGroup(tx, ctx, objectType, g)) union.add(id);
+    return [...union];
+  }
+
+  async preview(ctx: RequestContext, input: { object: string; rules: unknown }): Promise<{ count: number; sample: Record<string, unknown>[]; reach: Reach | null }> {
     return this.db.withTenantTx(ctx, async (tx) => {
       const ids = await this.resolve(tx, ctx, input.object, input.rules);
       const sample = ids.length ? (await this.records.list(tx, ctx, input.object, { filter: { id: { in: ids.slice(0, 10) } } as Filter, limit: 10, skipCount: true })).data : [];
-      return { count: ids.length, sample };
+      if (input.object !== 'person') return { count: ids.length, sample, reach: null };
+      const reach = await this.reachOf(tx, ctx.tenantId, input.object, ids, undefined, 120);
+      // Each sample person's own channel flags, for the dots beside their name.
+      const shown = sample.slice(0, 6);
+      const flags = await Promise.all(REACH_CHANNELS.map((ch) => this.contactable(tx, ctx.tenantId, input.object, shown.map((p) => String(p.id)), ch)));
+      return { count: ids.length, reach, sample: sample.map((p, i) => (i < 6 ? { ...p, reach: Object.fromEntries(REACH_CHANNELS.map((ch, k) => [ch, flags[k]!.get(String(p.id)) === null])) } : p)) };
     });
   }
 
@@ -103,6 +122,28 @@ export class SegmentsService {
       out.set(id, d.allowed ? null : (d.reason ?? 'no_consent'));
     }
     return out;
+  }
+
+  /** Per-channel reachability of `ids`. `exact` reuses flags already computed for one channel; the others are sampled. */
+  async reachOf(tx: Tx, tenantId: string, objectType: string, ids: string[], exact?: { channel: ReachChannel; flags: Map<string, string | null> }, sample = REACH_SAMPLE): Promise<Reach> {
+    const pick = ids.length <= sample ? ids : Array.from({ length: sample }, (_, i) => ids[Math.floor((i * ids.length) / sample)]!);
+    const scale = pick.length ? ids.length / pick.length : 0;
+    const channels = {} as Record<ReachChannel, ChannelReach>;
+    for (const ch of REACH_CHANNELS) {
+      const useExact = exact?.channel === ch;
+      const flags = useExact ? exact!.flags : await this.contactable(tx, tenantId, objectType, pick, ch);
+      const f = useExact ? 1 : scale;
+      const reasons: Record<string, number> = {};
+      let ok = 0;
+      for (const id of useExact ? ids : pick) {
+        const r = flags.get(id);
+        if (r === null) ok++;
+        else reasons[r ?? 'no_consent'] = (reasons[r ?? 'no_consent'] ?? 0) + 1;
+      }
+      for (const k of Object.keys(reasons)) reasons[k] = Math.round(reasons[k]! * f);
+      channels[ch] = { reachable: Math.round(ok * f), reasons };
+    }
+    return { total: ids.length, sampled: ids.length > sample, channels };
   }
 
   /** Recomputes membership, records joins/leaves, flags members that cannot be contacted, then offers joiners to journeys. */
@@ -133,7 +174,8 @@ export class SegmentsService {
         await tx.execute(sql`insert into segment_membership_event (tenant_id, segment_id, record_id, kind, reason) select ${tenantId}, ${segmentId}, x::uuid, 'join', 'rules' from jsonb_array_elements_text(${JSON.stringify(joined)}::jsonb) x`);
       }
       const contactable = ids.filter((id) => flags.get(id) === null).length;
-      await tx.execute(sql`update segment set member_count = ${ids.length}, contactable_count = ${contactable}, last_materialised_at = now() where id = ${segmentId}`);
+      const reach = seg.object_type === 'person' ? await this.reachOf(tx, tenantId, seg.object_type, ids, { channel: rules.channel, flags }) : {};
+      await tx.execute(sql`update segment set member_count = ${ids.length}, contactable_count = ${contactable}, reach = ${JSON.stringify(reach)}::jsonb, last_materialised_at = now() where id = ${segmentId}`);
       return { total: ids.length, contactable, joined, left, objectType: seg.object_type, flags };
     });
     // Journey entry happens after commit, for people who can be contacted only.
@@ -147,7 +189,7 @@ export class SegmentsService {
   /** Cron: refreshes live segments every run and scheduled ones when their interval has elapsed. */
   async refreshDue(tenantId: string): Promise<number> {
     const due = await this.db.withTenantTx(systemContext(tenantId), (tx) =>
-      rows<{ id: string }>(tx, sql`select id from segment where deleted_at is null and (mode = 'live' or last_materialised_at is null or last_materialised_at <= now() - make_interval(mins => refresh_minutes))`),
+      rows<{ id: string }>(tx, sql`select id from segment where deleted_at is null and (last_materialised_at is null or (mode <> 'static' and (mode = 'live' or last_materialised_at <= now() - make_interval(mins => refresh_minutes))))`),
     );
     let n = 0;
     for (const s of due) {
@@ -160,6 +202,58 @@ export class SegmentsService {
   async assertVisible(ctx: RequestContext, id: string): Promise<void> {
     await this.db.withTenantTx(ctx, async (tx) => {
       if (!(await row(tx, sql`select 1 from segment where id = ${id} and deleted_at is null`))) throw notFound('Segment not found');
+    });
+  }
+
+  /** Everything the Segments list shows: counts, reach per channel, where each segment is used and why it may need attention. */
+  async overview(ctx: RequestContext) {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const segs = await rows<{ id: string; name: string; description: string | null; object_type: string; mode: string; rules: unknown; member_count: number; contactable_count: number; reach: Reach | Record<string, never>; last_materialised_at: string | null; updated_at: string; created_by: { name?: string } }>(
+        tx, sql`select id, name, description, object_type, mode, rules, member_count, contactable_count, reach, last_materialised_at, updated_at, created_by from segment where deleted_at is null order by updated_at desc`);
+      const used = await rows<{ segment_id: string; kind: string; status: string }>(tx, sql`
+        select (entry->>'segmentId') as segment_id, 'journey' as kind, status from journey where deleted_at is null and entry->>'segmentId' is not null
+        union all select segment_id::text, 'broadcast', status from broadcast where segment_id is not null`);
+      const uniq = await row<{ n: number }>(tx, sql`select count(distinct record_id)::int n from segment_member m join segment s on s.id = m.segment_id and s.deleted_at is null`);
+      const data = segs.map((x) => {
+        const reach = 'channels' in x.reach ? x.reach : null;
+        const usedIn = { journeys: 0, broadcasts: 0, broadcastDrafts: 0 };
+        for (const u of used.filter((u) => u.segment_id === x.id)) {
+          if (u.kind === 'journey') usedIn.journeys++;
+          else if (u.status === 'draft') usedIn.broadcastDrafts++;
+          else usedIn.broadcasts++;
+        }
+        const blocked = x.object_type === 'person' && x.member_count > 0 && reach ? REACH_CHANNELS.filter((ch) => reach.channels[ch].reachable === 0) : [];
+        return {
+          id: x.id, name: x.name, description: x.description, objectType: x.object_type, mode: x.mode, rules: x.rules, members: x.member_count, contactable: x.contactable_count,
+          reach: reach ? Object.fromEntries(REACH_CHANNELS.map((ch) => [ch, reach.channels[ch].reachable])) : null,
+          lastMaterialisedAt: x.last_materialised_at, updatedAt: x.updated_at, owner: x.created_by?.name ?? null, usedIn, blockedChannels: blocked,
+        };
+      });
+      const people = data.filter((d) => d.objectType === 'person');
+      const sum = (ch: ReachChannel) => people.reduce((n, d) => n + (d.reach?.[ch] ?? 0), 0);
+      return {
+        segments: data,
+        totals: { contacts: people.reduce((n, d) => n + d.members, 0), unique: uniq?.n ?? 0, whatsapp: sum('whatsapp'), sms: sum('sms'), email: sum('email'), attention: data.filter((d) => d.blockedChannels.length > 0).length },
+      };
+    });
+  }
+
+  /** Journeys and broadcasts that use the segment, for the builder's "Used in" card. */
+  async usedIn(ctx: RequestContext, id: string) {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      if (!(await row(tx, sql`select 1 from segment where id = ${id} and deleted_at is null`))) throw notFound('Segment not found');
+      return rows<{ kind: string; id: string; name: string; status: string }>(tx, sql`
+        select 'journey' as kind, id, name, status from journey where deleted_at is null and entry->>'segmentId' = ${id}
+        union all select 'broadcast', id, name, status from broadcast where segment_id = ${id} order by kind, name`);
+    });
+  }
+
+  /** One segment's stored reach, for the builder's reachability table. */
+  async reach(ctx: RequestContext, id: string) {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const s = await row<{ reach: Reach | Record<string, never>; member_count: number; contactable_count: number; last_materialised_at: string | null }>(tx, sql`select reach, member_count, contactable_count, last_materialised_at from segment where id = ${id} and deleted_at is null`);
+      if (!s) throw notFound('Segment not found');
+      return { members: s.member_count, lastMaterialisedAt: s.last_materialised_at, reach: 'channels' in s.reach ? s.reach : null };
     });
   }
 

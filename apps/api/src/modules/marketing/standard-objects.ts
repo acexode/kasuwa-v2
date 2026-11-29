@@ -19,7 +19,7 @@ export function registerMarketingObjects(): void {
       name(), text('description', 'Description'),
       { apiName: 'objectType', label: 'Object', type: 'SELECT', isNullable: false, defaultValue: 'person', options: opts(['person', 'Contact', 'blue'], ['lead', 'Lead', 'purple']) },
       { apiName: 'rules', label: 'Rules', type: 'RAW_JSON' },
-      { apiName: 'mode', label: 'Refresh mode', type: 'SELECT', isNullable: false, defaultValue: 'live', options: opts(['live', 'Live', 'green'], ['scheduled', 'Scheduled', 'blue']) },
+      { apiName: 'mode', label: 'Refresh mode', type: 'SELECT', isNullable: false, defaultValue: 'live', options: opts(['live', 'Live', 'green'], ['scheduled', 'Scheduled', 'blue'], ['static', 'Static', 'gray']) },
       { apiName: 'refreshMinutes', label: 'Refresh every (minutes)', type: 'NUMBER', settings: { kind: 'int' }, defaultValue: 60 },
       { apiName: 'lastMaterialisedAt', label: 'Last refreshed', type: 'DATE_TIME' },
       { apiName: 'memberCount', label: 'Members', type: 'NUMBER', settings: { kind: 'int' }, defaultValue: 0 },

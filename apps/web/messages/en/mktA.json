@@ -1,0 +1,286 @@
+{
+  "nav": {
+    "label": "Marketing sections",
+    "eyebrow": "Marketing",
+    "segments": "Segments",
+    "journeys": "Journeys",
+    "broadcasts": "Broadcasts",
+    "sequences": "Sequences",
+    "forms": "Forms",
+    "events": "Events",
+    "abTests": "A/B tests",
+    "attribution": "Attribution"
+  },
+  "segments": {
+    "title": "Segments",
+    "subtitle": "Live audiences built from rules. Reachable counts update as consent changes.",
+    "import": "Import list",
+    "new": "New segment",
+    "consentOff": {
+      "title": "Consent is not configured",
+      "body": "Until the consent service is connected, no contact counts as reachable for marketing."
+    },
+    "stat": {
+      "contacts": "Contacts in segments",
+      "unique": "{count, number} unique people",
+      "whatsapp": "Reachable on WhatsApp",
+      "optedIn": "{pct}% have opted in",
+      "sms": "Reachable by SMS",
+      "afterDnd": "After the NCC DND list",
+      "attention": "Need attention",
+      "segments": "{count, plural, one {# segment} other {# segments}}",
+      "cannotMessage": "Can’t be messaged on a channel"
+    },
+    "notice": {
+      "whatsapp": {
+        "title": "{name} has no WhatsApp opt-ins.",
+        "body": "Its {count, number} contacts have no WhatsApp marketing consent on record. Send an opt-in SMS first, or broadcast by SMS."
+      },
+      "sms": {
+        "title": "{name} cannot be reached by SMS.",
+        "body": "Its {count, number} contacts are on the DND list or have no mobile number."
+      },
+      "email": {
+        "title": "{name} cannot be reached by email.",
+        "body": "Its {count, number} contacts have no email address or have opted out."
+      },
+      "optIn": "Send opt-in request"
+    },
+    "search": "Search segments",
+    "filter": {
+      "type": "Type",
+      "usedIn": "Used in",
+      "owner": "Owner",
+      "any": "Any",
+      "journeys": "Journeys",
+      "broadcasts": "Broadcasts",
+      "unused": "Not used"
+    },
+    "type": {
+      "dynamic": "Dynamic",
+      "static": "Static"
+    },
+    "col": {
+      "segment": "Segment",
+      "members": "Members",
+      "reach": "Reachable · WhatsApp share",
+      "type": "Type",
+      "updated": "Updated",
+      "usedIn": "Used in"
+    },
+    "reach": {
+      "whatsapp": "Reachable on WhatsApp",
+      "sms": "Reachable by SMS",
+      "email": "Reachable by email"
+    },
+    "blocked": {
+      "whatsapp": "No WhatsApp opt-ins recorded",
+      "sms": "Nobody reachable by SMS",
+      "email": "Nobody reachable by email"
+    },
+    "built": "{kind} built from rules",
+    "object": {
+      "person": "Contacts",
+      "lead": "Leads"
+    },
+    "used": {
+      "journeys": "{count, plural, one {# journey} other {# journeys}}",
+      "broadcasts": "{count, plural, one {# broadcast} other {# broadcasts}}",
+      "draft": "{count, plural, one {# broadcast (draft)} other {# broadcasts (draft)}}"
+    },
+    "ago": "{unit, select, min {{n} min ago} h {{n} h ago} other {{n} d ago}}",
+    "actions": "Segment actions",
+    "menu": {
+      "open": "Open",
+      "refresh": "Refresh now",
+      "broadcast": "Send a broadcast",
+      "delete": "Delete"
+    },
+    "refreshed": "Segment refreshed",
+    "deleted": "Segment deleted",
+    "empty": "No segments yet. Create one to build an audience from rules.",
+    "noMatch": "No segment matches those filters."
+  },
+  "builder": {
+    "untitled": "New segment",
+    "name": "Segment name",
+    "namePlaceholder": "Name this segment",
+    "crumb": {
+      "marketing": "Marketing",
+      "segments": "Segments"
+    },
+    "dynamic": "Dynamic",
+    "static": "Static",
+    "unsaved": "Unsaved changes",
+    "sub": "Contacts · updates every {minutes} minutes · owner {owner}",
+    "export": "Export",
+    "useIn": "Use in…",
+    "useInBroadcast": "Send a broadcast to it",
+    "useInJourney": "Start a journey from it",
+    "save": "Save segment",
+    "saved": "Segment saved",
+    "csv": {
+      "id": "Contact id",
+      "contactable": "Contactable",
+      "reason": "Reason held back"
+    },
+    "whoTitle": "Who’s in it",
+    "whoNote": "Changes preview instantly",
+    "plainLead": "In plain words:",
+    "plainSentence": "contacts {words}.",
+    "plainEmpty": "everyone. Add a condition to narrow it down.",
+    "rawRules": "These rules were written outside the builder and use conditions it cannot show. They keep working; edit them through the API.",
+    "group": "Group {n} · all of these",
+    "groupEmpty": "No conditions yet. Add one below.",
+    "and": "AND",
+    "or": "OR",
+    "removeGroup": "Remove group",
+    "removeCondition": "Remove condition",
+    "addContact": "Contact field",
+    "addAccount": "Account or deal field",
+    "addEngagement": "Engagement",
+    "addGroup": "Or another group",
+    "field": "Field",
+    "pickField": "Pick a field",
+    "operator": "Operator",
+    "value": "Value",
+    "days": "Days",
+    "inTheLast": "in the last",
+    "nDays": "{count} days",
+    "tag": {
+      "engagement": "Engagement",
+      "company": "Account",
+      "opportunity": "Deal"
+    },
+    "op": {
+      "eq": "is",
+      "neq": "is not",
+      "contains": "contains",
+      "notContains": "doesn’t contain",
+      "startsWith": "starts with",
+      "gt": "is more than",
+      "gte": "is at least",
+      "lt": "is less than",
+      "lte": "is at most",
+      "isEmpty": "is empty",
+      "isNotEmpty": "is not empty",
+      "in": "is any of"
+    },
+    "event": {
+      "label": "Engagement",
+      "has": {
+        "email_opened": "Opened an email",
+        "email_clicked": "Clicked an email link",
+        "form_submitted": "Submitted a form",
+        "page_visited": "Visited a web page",
+        "event_registered": "Registered for an event"
+      },
+      "lacks": {
+        "email_opened": "Didn’t open an email",
+        "email_clicked": "Didn’t click an email link",
+        "form_submitted": "Didn’t submit a form",
+        "page_visited": "Didn’t visit a web page",
+        "event_registered": "Didn’t register for an event"
+      }
+    },
+    "plain": {
+      "and": " and ",
+      "or": ", or ",
+      "has": "{event} in the last {days} days",
+      "lacks": "{event} in the last {days} days",
+      "op": {
+        "eq": "{field} is {value}",
+        "neq": "{field} is not {value}",
+        "contains": "{field} contains {value}",
+        "notContains": "{field} doesn’t contain {value}",
+        "startsWith": "{field} starts with {value}",
+        "gt": "{field} is more than {value}",
+        "gte": "{field} is at least {value}",
+        "lt": "{field} is less than {value}",
+        "lte": "{field} is at most {value}",
+        "isEmpty": "{field} is empty",
+        "isNotEmpty": "{field} is not empty",
+        "in": "{field} is any of {value}"
+      }
+    },
+    "reach": {
+      "title": "Reachability by channel",
+      "estimated": "Estimated from a sample",
+      "exact": "Counted",
+      "none": "Reach appears once the rules match someone.",
+      "channel": "Channel",
+      "reachable": "Reachable",
+      "excluded": "Excluded",
+      "noAddress": "No address",
+      "name": {
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "email": "Email"
+      },
+      "whatsapp": "Reachable on WhatsApp",
+      "sms": "Reachable by SMS",
+      "email": "Reachable by email",
+      "why": {
+        "noConsent": {
+          "title": "No {channel} marketing opt-in",
+          "body": "No consent on record for marketing on this channel."
+        },
+        "optedOut": {
+          "title": "Opted out of marketing",
+          "body": "Withdrew consent or replied STOP."
+        },
+        "dnd": {
+          "title": "On the DND list",
+          "body": "The NCC do-not-disturb registry blocks these numbers."
+        },
+        "suppressed": {
+          "title": "Blocked or reported",
+          "body": "Bounced, reported as spam or switched off for this channel."
+        },
+        "quiet": {
+          "title": "In quiet hours",
+          "body": "They can be messaged later, outside quiet hours."
+        }
+      },
+      "plusNoAddress": "Plus {n} with no {channel} address, who can’t be reached on this channel at all.",
+      "allReachable": "Everyone with an address can be reached.",
+      "note": "Excluded contacts stay in the segment; they’re skipped only on channels they haven’t agreed to. Consent is checked again at send time."
+    },
+    "usedTitle": "Used in",
+    "usedEmpty": "Nothing uses this segment yet.",
+    "usedNote": "Saving changes who these reach from their next step.",
+    "status": {
+      "active": "Active",
+      "paused": "Paused",
+      "draft": "Draft",
+      "archived": "Archived",
+      "scheduled": "Scheduled",
+      "sending": "Sending",
+      "sent": "Sent",
+      "cancelled": "Cancelled"
+    },
+    "live": {
+      "title": "Live count",
+      "updating": "Updating…",
+      "contacts": "contacts",
+      "up": "up {n} from saved version",
+      "down": "down {n} from saved version",
+      "inSegment": "In the segment",
+      "optedIn": "Opted in to WhatsApp",
+      "withoutConsent": "{n} without consent",
+      "notOptedOut": "Not opted out",
+      "optedOut": "{n} opted out",
+      "reachable": "Reachable on WhatsApp",
+      "blocked": "{n} held back",
+      "sms": "SMS {n} after DND",
+      "email": "Email {n}"
+    },
+    "sample": {
+      "title": "Sample",
+      "of": "{shown} of {total}",
+      "refresh": "refresh",
+      "empty": "Nobody matches these conditions yet.",
+      "noRules": "Add a condition to see who it matches."
+    }
+  }
+}

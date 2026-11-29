@@ -10,10 +10,20 @@ import { primaryPhone } from './util';
 
 const BATCH = 100;
 
+export const BroadcastSchedule = z.object({
+  mode: z.enum(['now', 'at']).default('now'),
+  /** Quiet hours are enforced by the consent layer whatever this says; the flag records what the sender asked for. */
+  holdQuietHours: z.boolean().default(true),
+  perMinute: z.number().int().min(10).max(1000).default(100),
+});
+
 export const BroadcastInput = z.object({
   name: z.string().min(1).max(120),
   channel: z.enum(['whatsapp', 'sms']),
   segmentId: z.string().uuid(),
+  schedule: BroadcastSchedule.default({ mode: 'now', holdQuietHours: true, perMinute: 100 }),
+  variables: z.record(z.string(), z.string()).default({}),
+  scheduledAt: z.string().datetime().nullable().optional(),
   template: z.object({
     /** WhatsApp approved template name (required for WhatsApp). */
     name: z.string().optional(),
@@ -47,7 +57,7 @@ export function smsSegments(body: string): number {
   return body.length <= single ? 1 : Math.ceil(body.length / multi);
 }
 
-type BroadcastRow = { id: string; name: string; channel: 'whatsapp' | 'sms'; segment_id: string | null; template: { name?: string; language?: string; params?: string[]; body?: string }; status: string; scheduled_at: string | null };
+type BroadcastRow = { id: string; name: string; channel: 'whatsapp' | 'sms'; segment_id: string | null; template: { name?: string; language?: string; params?: string[]; body?: string }; status: string; scheduled_at: string | null; schedule?: z.infer<typeof BroadcastSchedule>; variables?: Record<string, string> };
 type Audience = { personId: string; phone: string }[];
 
 @Injectable()
@@ -69,8 +79,28 @@ export class BroadcastsService {
     const b = parse(BroadcastInput, body);
     return this.db.withTenantTx(ctx, async (tx) => {
       if (!(await row(tx, sql`select 1 from segment where id = ${b.segmentId} and deleted_at is null and object_type = 'person'`))) throw badRequest('Pick a contact segment', [{ field: 'segmentId', message: 'Unknown segment' }]);
-      return (await row<{ id: string }>(tx, sql`insert into broadcast (tenant_id, name, channel, segment_id, template, created_by) values (${ctx.tenantId}, ${b.name}, ${b.channel}, ${b.segmentId}, ${JSON.stringify(b.template)}::jsonb, ${ctx.memberId}) returning id`))!;
+      return (await row<{ id: string }>(tx, sql`insert into broadcast (tenant_id, name, channel, segment_id, template, schedule, variables, scheduled_at, created_by) values (${ctx.tenantId}, ${b.name}, ${b.channel}, ${b.segmentId}, ${JSON.stringify(b.template)}::jsonb, ${JSON.stringify(b.schedule)}::jsonb, ${JSON.stringify(b.variables)}::jsonb, ${b.scheduledAt ?? null}, ${ctx.memberId}) returning id`))!;
     });
+  }
+
+  /** Edits a draft in place (the composer's "Save draft"). */
+  async update(ctx: RequestContext, id: string, body: unknown) {
+    const b = parse(BroadcastInput, body);
+    return this.db.withTenantTx(ctx, async (tx) => {
+      if (!(await row(tx, sql`select 1 from segment where id = ${b.segmentId} and deleted_at is null and object_type = 'person'`))) throw badRequest('Pick a contact segment', [{ field: 'segmentId', message: 'Unknown segment' }]);
+      const r = await tx.execute(sql`update broadcast set name = ${b.name}, channel = ${b.channel}, segment_id = ${b.segmentId}, template = ${JSON.stringify(b.template)}::jsonb, schedule = ${JSON.stringify(b.schedule)}::jsonb,
+        variables = ${JSON.stringify(b.variables)}::jsonb, scheduled_at = ${b.scheduledAt ?? null}, updated_at = now() where id = ${id} and tenant_id = ${ctx.tenantId} and status = 'draft'`);
+      if (!r.rowCount) throw conflict('Only a draft can be edited');
+      return { id };
+    });
+  }
+
+  /** One broadcast with its audience's name and size, for the composer. */
+  async detail(ctx: RequestContext, id: string) {
+    const b = await this.db.withTenantTx(ctx, (tx) => row<Record<string, unknown>>(tx, sql`select b.id, b.name, b.channel, b.status, b.template, b.schedule, b.variables, b.scheduled_at as "scheduledAt", b.updated_at as "updatedAt", b.segment_id as "segmentId", s.name as "segmentName", s.member_count as "segmentMembers"
+      from broadcast b left join segment s on s.id = b.segment_id where b.id = ${id} and b.tenant_id = ${ctx.tenantId}`));
+    if (!b) throw notFound('Broadcast not found');
+    return b;
   }
 
   list(ctx: RequestContext) {
@@ -94,6 +124,15 @@ export class BroadcastsService {
     const bump = (k: string) => { excluded[k] = (excluded[k] ?? 0) + 1; };
     const members = await rows<{ id: string; phones: Record<string, unknown> | null; contactable: boolean; exclusion_reason: string | null }>(tx, sql`select p.id, p.phones, m.contactable, m.exclusion_reason from segment_member m join person p on p.id = m.record_id
       where m.segment_id = ${b.segment_id} and m.tenant_id = ${tenantId} and p.deleted_at is null`);
+    // The stored flag was computed for the segment's own channel; this send is on another, so ask the consent layer again.
+    const segChannel = (await row<{ channel: string | null }>(tx, sql`select rules->>'channel' as channel from segment where id = ${b.segment_id}`))?.channel ?? 'email';
+    if (segChannel !== b.channel) {
+      for (const m of members) {
+        const d = await this.consent.canContact(tx, tenantId, { personId: m.id, channel: b.channel, purpose: 'marketing' });
+        m.contactable = d.allowed;
+        m.exclusion_reason = d.allowed ? null : (d.reason ?? 'no_consent');
+      }
+    }
     const optedOut = new Set((await rows<{ phone: string }>(tx, sql`select phone from marketing_optout where tenant_id = ${tenantId} and channel = ${b.channel}`)).map((o) => o.phone));
     const audience: Audience = [];
     const seen = new Set<string>();
@@ -131,8 +170,9 @@ export class BroadcastsService {
         totalMinor += sub;
         return { callingCode: code, recipients: count, unitMinor: Math.round(unitMinor * 10000) / 10000, subtotalMinor: String(sub) };
       });
+      const inSegment = (await row<{ n: number }>(tx, sql`select count(*)::int n from segment_member where segment_id = ${b.segment_id} and tenant_id = ${ctx.tenantId}`))?.n ?? 0;
       const est = {
-        recipients: audience.length, excluded, messageParts: parts, currencyCode: fx === null && !overrides.length ? 'USD' : currency, totalMinor: String(totalMinor), breakdown,
+        recipients: audience.length, inSegment, excluded, messageParts: parts, currencyCode: fx === null && !overrides.length ? 'USD' : currency, totalMinor: String(totalMinor), breakdown,
         approximate: true, fxMissing: fx === null && currency !== 'USD', ...this.integrationStatus(),
       };
       await tx.execute(sql`update broadcast set estimate = ${JSON.stringify(est)}::jsonb where id = ${id}`);
@@ -180,7 +220,7 @@ export class BroadcastsService {
     const live = await this.db.withTenantTx(ctx, (tx) => rows<BroadcastRow>(tx, sql`select * from broadcast where tenant_id = ${tenantId} and status = 'sending'`));
     for (const b of live) {
       const batch = await this.db.withTenantTx(ctx, (tx) => rows<{ id: string; person_id: string; phone: string }>(tx, sql`select id, person_id, phone from broadcast_delivery
-        where broadcast_id = ${b.id} and status = 'queued' and (not_before is null or not_before <= now()) order by id limit ${BATCH} for update skip locked`));
+        where broadcast_id = ${b.id} and status = 'queued' and (not_before is null or not_before <= now()) order by id limit ${Math.max(10, b.schedule?.perMinute ?? BATCH)} for update skip locked`));
       for (const d of batch) {
         const set = (status: string, reason: string | null, extra: { messageId?: string; notBefore?: Date } = {}) => this.db.withTenantTx(ctx, (tx) => tx.execute(sql`update broadcast_delivery set status = ${status}, reason = ${reason}, provider_message_id = ${extra.messageId ?? null}, not_before = ${extra.notBefore?.toISOString() ?? null}, sent_at = ${status === 'sent' ? sql`now()` : sql`null`} where id = ${d.id} and status = 'queued'`));
         try {
