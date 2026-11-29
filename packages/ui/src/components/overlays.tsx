@@ -38,6 +38,9 @@ export function Tooltip({ content, children, side = 'top' }: TooltipProps) {
 
 /* ---------- Popover ---------- */
 export type PopoverProps = {
+  /** Which side of the trigger the panel opens on (default below). */
+  side?: 'top' | 'right' | 'bottom' | 'left';
+  sideOffset?: number;
   trigger: ReactNode;
   children: ReactNode;
   open?: boolean;
@@ -46,12 +49,12 @@ export type PopoverProps = {
   className?: string;
 };
 
-export function Popover({ trigger, children, open, onOpenChange, align = 'start', className }: PopoverProps) {
+export function Popover({ trigger, children, open, onOpenChange, align = 'start', className, side, sideOffset = 4 }: PopoverProps) {
   return (
     <RPopover.Root open={open} onOpenChange={onOpenChange}>
       <RPopover.Trigger asChild>{trigger}</RPopover.Trigger>
       <RPopover.Portal>
-        <RPopover.Content align={align} sideOffset={4} className={cn('z-popover p-2', panel, className)}>
+        <RPopover.Content side={side} align={align} sideOffset={sideOffset} className={cn('z-popover p-2', panel, className)}>
           {children}
         </RPopover.Content>
       </RPopover.Portal>

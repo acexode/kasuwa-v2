@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Coffee, Keyboard, Moon, Rows3, UserCheck, Timer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 import { cn, Skeleton, ExitIcon, MyWorkIcon, TransferIcon, WebchatIcon } from '@kasuwa/ui';
 import { api, setTenant } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -15,7 +15,7 @@ import { useLocale } from 'next-intl';
 import { LOCALES, LOCALE_NAMES } from '@/i18n/config';
 import { usePreferences, type Density } from '@/lib/preferences';
 import { objectNavItems } from '@/navigation/records';
-import { isThreePanePath, loadFolded, loadRail, resolveRailCollapsed, setAgentState, setRailCollapsed, useRailChoice } from '@/navigation/shell-prefs';
+import { loadFolded, setAgentState } from '@/navigation/shell-prefs';
 import '@/features';
 import { useS4Shell } from '@/features/navigation/use-s4-shell';
 import { CommandMenu } from './command-menu';
@@ -31,7 +31,7 @@ import { useCommands, useCommandScope, type Command } from './registry/commands'
 import { groupNav, registerNavItem, setNavSource, useNavState } from './registry/nav';
 import { SidePanelHost } from './side-panel-host';
 import { ShortcutHost, useShortcut } from './shortcuts';
-import { Sidebar } from './sidebar';
+import { LabelledRail } from './labelled-rail';
 import { Topbar } from './topbar';
 
 // Built-in nav. Feature streams add theirs in features/<x>/register.ts.
@@ -105,24 +105,13 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
   const t = useTranslations('shell');
   const router = useRouter();
   const { state } = useAuth();
-  const choice = useRailChoice();
-  const [width, setWidth] = useState(1440);
   const pathname = usePathname();
-  // The three-pane conversations screens are drawn with the 56px rail; a manual choice still wins.
-  const collapsed = resolveRailCollapsed(choice, width, isThreePanePath(pathname));
-  const toggleCollapsed = () => setRailCollapsed(!collapsed);
   registerShellNav();
   // Set during render so child queries (which fire in effects) always carry the right header.
   setTenant(tenant);
 
-  useEffect(() => {
-    loadRail();
-    loadFolded();
-    const onResize = () => setWidth(window.innerWidth);
-    onResize();
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
+  // The 72px labelled rail never collapses (app frame rebuild); hub folding still applies inside More.
+  useEffect(() => { loadFolded(); }, []);
 
   const authed = state.status === 'authenticated';
   const member = authed && state.me.memberships.some((m) => m.slug === tenant);
@@ -142,17 +131,13 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
   useCommandScope('global');
   useShortcut('mod+k', toggleCommandMenu, { description: t('shortcuts.openCommandMenu'), allowInInput: true });
   useShortcut('?', () => setHelpOpen(true), { description: t('shortcuts.showHelp') });
-  useShortcut('mod+b', toggleCollapsed, { description: t('shortcuts.toggleSidebar') });
-  useShortcut('mod+\\', toggleCollapsed, { description: t('shortcuts.toggleSidebar'), allowInInput: true });
 
   if (!member) {
     return (
       <div className="flex min-h-dvh" aria-busy>
-        <div className="hidden w-60 shrink-0 flex-col gap-3 border-r border-border bg-bg-subtle p-3 md:flex">
-          <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-6 w-3/4" />
-          <Skeleton className="h-6 w-2/3" />
-          <Skeleton className="h-6 w-4/5" />
+        <div className="hidden w-[72px] shrink-0 flex-col items-center gap-3 border-r border-rail-border bg-rail py-3 md:flex">
+          <span className="size-9 rounded-[10px] bg-rail-card" />
+          {[0, 1, 2, 3, 4].map((i) => <span key={i} className="h-14 w-16 rounded-[10px] bg-rail-card/50" />)}
         </div>
         <div className="flex-1 p-6"><Skeleton className="h-6 w-48" /></div>
       </div>
@@ -166,8 +151,8 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
   return (
     <PageChromeProvider>
       <a href="#main" className="sr-only z-tooltip rounded-control bg-surface px-4 py-2 text-base font-semibold text-ink shadow-[var(--k-shadow-overlay)] focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{tsk('skipToMain')}</a>
-      <div className="flex h-dvh overflow-hidden bg-bg">
-        <div className={inSettings ? 'contents md:hidden' : 'contents'}><Sidebar tenant={tenant} collapsed={collapsed} onToggle={toggleCollapsed} /></div>
+      <div className="flex h-dvh overflow-hidden bg-canvas">
+        {!inSettings && <LabelledRail tenant={tenant} />}
         <div className="flex min-w-0 flex-1 flex-col">
           <ImpersonationBanner />
           <div className={cn(inSettings && 'md:hidden', onRecord && 'max-md:hidden')}><Topbar tenant={tenant} /></div>

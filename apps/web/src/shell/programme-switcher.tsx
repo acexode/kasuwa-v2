@@ -183,3 +183,23 @@ export function ProgrammeChip({ tenant }: { tenant: string }) {
     </button>
   );
 }
+
+/** Desktop top bar, left edge (app frame rebuild): workspace tile and name; opens the same programme switcher. */
+export function WorkspaceSwitcher({ tenant }: { tenant: string }) {
+  const t = useTranslations('shell.programme');
+  const { state } = useAuth();
+  const isOpen = useProgrammeSwitcherOpen();
+  const ws = state.me?.memberships.find((m) => m.slug === tenant)?.name ?? tenant;
+  const initials = ws.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  return (
+    <Popover open={isOpen} onOpenChange={open.set} className="border-0 bg-transparent p-0 shadow-none" trigger={
+      <button type="button" aria-haspopup="dialog" aria-expanded={isOpen} aria-label={t('switch')} className="inline-flex h-9 shrink-0 items-center gap-2 rounded-[10px] pr-2 pl-1 text-[14px] font-semibold text-ink outline-none hover:bg-surface-sunken focus-visible:ring-2 focus-visible:ring-focus">
+        <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-rail text-[12px] font-bold text-rail-text-strong">{initials}</span>
+        <span className="max-w-56 truncate">{ws}</span>
+        <ChevronsUpDownIcon size={14} className="shrink-0 text-slate" aria-hidden />
+      </button>
+    }>
+      <ProgrammeList tenant={tenant} onDone={() => open.set(false)} />
+    </Popover>
+  );
+}

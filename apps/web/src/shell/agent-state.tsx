@@ -42,7 +42,7 @@ export function useAgentLabel(state: AgentState) {
  * Agent-state chip for the top bar. The state is kept on this device; pushing it to the dialler needs an API that
  * does not exist yet (the telephony module only receives agent.state events), so the menu is honest about being local.
  */
-export function AgentStateMenu({ tenant, compact = false }: { tenant: string; compact?: boolean }) {
+export function AgentStateMenu({ tenant, compact = false, pill = false }: { tenant: string; compact?: boolean; pill?: boolean }) {
   const t = useTranslations('shell.agent');
   const rec = useAgentState(tenant);
   const { current } = useCurrentProgramme(tenant);
@@ -77,12 +77,19 @@ export function AgentStateMenu({ tenant, compact = false }: { tenant: string; co
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label={t('aria', { state: label, time: elapsed })}
-          className={cn('inline-flex h-[30px] items-center gap-2 rounded-full pr-2 pl-2.5 text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-jade-glow', c.box, 'max-md:!bg-rail-card max-md:!text-rail-text max-md:shadow-[inset_0_0_0_1px_var(--k-rail-active-ring)]')}
+          className={cn(
+            pill
+              // App-frame rebuild: a quiet 32px presence pill, state name only; the time in state is in the label and the menu.
+              ? 'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-focus'
+              : 'inline-flex h-[30px] items-center gap-2 rounded-full pr-2 pl-2.5 text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-jade-glow',
+            c.box,
+            !pill && 'max-md:!bg-rail-card max-md:!text-rail-text max-md:shadow-[inset_0_0_0_1px_var(--k-rail-active-ring)]',
+          )}
         >
-          <span aria-hidden className={cn('size-[7px] rounded-full', c.dot, rec.state === 'available' && 'shadow-[0_0_0_3px_color-mix(in_oklab,var(--k-status-available)_20%,transparent)]')} />
+          <span aria-hidden className={cn(pill ? 'size-2 rounded-full' : 'size-[7px] rounded-full', c.dot, !pill && rec.state === 'available' && 'shadow-[0_0_0_3px_color-mix(in_oklab,var(--k-status-available)_20%,transparent)]')} />
           {!compact && <span>{label}</span>}
-          {!compact && <span className="font-mono text-sm font-medium tabular-nums">{elapsed}</span>}
-          <ChevronDownIcon size={14} aria-hidden />
+          {!compact && !pill && <span className="font-mono text-sm font-medium tabular-nums">{elapsed}</span>}
+          {!pill && <ChevronDownIcon size={14} aria-hidden />}
         </button>
       }
     >

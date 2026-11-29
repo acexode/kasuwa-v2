@@ -124,7 +124,28 @@
     "formsPages": "Forms and pages",
     "events": "Events",
     "experiments": "Experiments",
-    "attribution": "Attribution"
+    "attribution": "Attribution",
+    "logo": "Kasuwa home",
+    "home": "Home",
+    "inbox": "Inbox",
+    "contacts": "Contacts",
+    "accounts": "Accounts",
+    "deals": "Deals",
+    "tickets": "Tickets",
+    "calls": "Calls",
+    "reports": "Reports",
+    "wallboard": "Wallboard",
+    "agents": "Agents",
+    "customers": "Customers",
+    "sales": "Sales",
+    "payments": "Payments",
+    "users": "Users",
+    "data": "Data",
+    "automation": "Automation",
+    "billing": "Billing",
+    "audit": "Audit",
+    "more": "More",
+    "settings": "Settings"
   },
   "railLabel": "Kasuwa navigation",
   "railCollapsed": "Kasuwa navigation, e don small",
@@ -222,5 +243,7 @@
     "contactHint": "Add person to your contacts",
     "visit": "Log visit",
     "visitHint": "E go check you in where you dey"
-  }
+  },
+  "liteMode": "Light mode",
+  "searchPlaceholder": "Find contacts, deals, tickets, numbers…"
 }

@@ -124,7 +124,28 @@
     "formsPages": "Formulaires et pages",
     "events": "Événements",
     "experiments": "Expériences",
-    "attribution": "Attribution"
+    "attribution": "Attribution",
+    "logo": "Accueil Kasuwa",
+    "home": "Accueil",
+    "inbox": "Boîte",
+    "contacts": "Contacts",
+    "accounts": "Comptes",
+    "deals": "Affaires",
+    "tickets": "Tickets",
+    "calls": "Appels",
+    "reports": "Rapports",
+    "wallboard": "Mur",
+    "agents": "Agents",
+    "customers": "Clients",
+    "sales": "Ventes",
+    "payments": "Paiements",
+    "users": "Utilisateurs",
+    "data": "Données",
+    "automation": "Automatisation",
+    "billing": "Facturation",
+    "audit": "Audit",
+    "more": "Plus",
+    "settings": "Réglages"
   },
   "railLabel": "Navigation Kasuwa",
   "railCollapsed": "Navigation Kasuwa, réduite",
@@ -222,5 +243,7 @@
     "contactHint": "Ajouter une personne à vos contacts",
     "visit": "Enregistrer une visite",
     "visitHint": "Vous pointe là où vous êtes"
-  }
+  },
+  "liteMode": "Mode léger",
+  "searchPlaceholder": "Rechercher contacts, affaires, tickets, numéros…"
 }
