@@ -6,7 +6,9 @@ import { badRequest, conflict, notFound, parse } from '../../core/http/problem';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { renderMergeFields } from '../messaging/merge-fields';
 import { verdict, wilson, type Verdict } from './ab-stats';
+import { AbTestService } from './ab-tests.service';
 import { BroadcastsService } from './broadcasts.service';
+import { STAGE_TYPE } from './opportunity-stage';
 import { CHANNEL_SEND_PORT, CONSENT_PORT, denyConsentFallback, unavailableChannelFallback, type ChannelSendPort, type ConsentPort } from './ports';
 
 const BATCH = 200;
@@ -41,6 +43,19 @@ type TestRow = {
 type VariantRow = { id: string; label: string; name: string; body: string; template_name: string | null; template_language: string };
 type Obs = { variant_id: string; sent_at: Date; read_at: Date | null; replied_at: Date | null; bought_at: Date | null; revenue: string };
 
+type Series = { label: string; points: { at: string; rate: number }[] }[];
+export type AbDetail = {
+  legacy: boolean; id: string; name: string; channel: 'whatsapp' | 'sms' | 'email'; variable: string; status: 'draft' | 'testing' | 'done'; segmentId: string | null; segmentName: string | null;
+  testPercent: number; metric: 'reply' | 'read' | 'bought' | 'open' | 'click'; measureHours: number; confidenceThreshold: number; autoSendAt: string | null; startedAt: string | null; endedAt: string | null;
+  winnerSentAt: string | null; measureEndsAt: string | null; measureElapsed: boolean; createdAt: string; winnerVariantId: string | null; phase: 'draft' | 'running' | 'pick' | 'done';
+  counts: { tested: number; sent: number; waiting: number; skipped: number; perVariant: Record<string, number> };
+  variants: VariantResult[];
+  verdict: Verdict & { thresholdPct: number; leaderLabel: string | null; runnerUpLabel: string | null; confidencePct: number; extraEvents: number | null; extraRevenueMinor: string | null };
+  series: Series;
+  cost: { unitMinor: number; currencyCode: string; soFarMinor: string; winnerSendMinor: string };
+  draft: { audience: number | null; excluded: Record<string, number> } | null;
+  consent: boolean;
+};
 export type VariantResult = { id: string; label: string; name: string; body: string; sent: number; read: number | null; replied: number; bought: number; revenueMinor: string; x: number; rate: number; low: number; high: number };
 
 /** When each metric counts: replies and reads inside the measure window, purchases inside 14 days of the send. */
@@ -61,6 +76,7 @@ export class AbExperimentsService {
   constructor(
     private readonly db: DbService,
     private readonly broadcasts: BroadcastsService,
+    private readonly legacy: AbTestService,
     @Optional() @Inject(CONSENT_PORT) private readonly consentPort?: ConsentPort,
     @Optional() @Inject(CHANNEL_SEND_PORT) private readonly channelPort?: ChannelSendPort,
   ) {}
@@ -114,6 +130,7 @@ export class AbExperimentsService {
   // ---- running --------------------------------------------------------------------------------------------
   /** Freezes the audience: the test group is split evenly across the versions and queued, everyone else is held for the winner. */
   async start(ctx: RequestContext, id: string) {
+    if (!(await this.db.withTenantTx(ctx, (tx) => row(tx, sql`select 1 from ab_test where id = ${id} and tenant_id = ${ctx.tenantId}`)))) return this.legacy.start(ctx, id);
     if (!this.channels.configured) throw conflict('The messaging channel layer is not configured yet, so tests cannot be sent');
     return this.db.withTenantTx(ctx, async (tx) => {
       const t = await row<TestRow>(tx, sql`select * from ab_test where id = ${id} and tenant_id = ${ctx.tenantId} for update`);
@@ -143,6 +160,7 @@ export class AbExperimentsService {
     if (d.status !== 'testing') throw conflict('The test is not running');
     if (!d.variants.some((v) => v.id === b.variantId)) throw notFound('Version not found');
     if (!b.force && !(d.verdict.significant && d.verdict.leaderId === b.variantId)) throw conflict(`No version has cleared ${d.confidenceThreshold}% confidence yet; send one anyway to override`);
+    if (d.legacy) return this.legacy.pickWinner(ctx, id, b.variantId);
     return this.db.withTenantTx(ctx, async (tx) => {
       const t = await row<{ status: string }>(tx, sql`select status from ab_test where id = ${id} and tenant_id = ${ctx.tenantId} for update`);
       if (t?.status !== 'testing') throw conflict('The test is not running');
@@ -159,6 +177,10 @@ export class AbExperimentsService {
 
   /** Ends the test without sending anything to the people who were held. */
   async end(ctx: RequestContext, id: string) {
+    if (!(await this.db.withTenantTx(ctx, (tx) => row(tx, sql`select 1 from ab_test where id = ${id} and tenant_id = ${ctx.tenantId}`)))) {
+      if (await this.db.withTenantTx(ctx, (tx) => row(tx, sql`select 1 from campaign_ab_test where campaign_id = ${id} and tenant_id = ${ctx.tenantId}`))) throw conflict('Email tests end by sending a version');
+      throw notFound('A/B test not found');
+    }
     await this.db.withTenantTx(ctx, async (tx) => {
       const r = await tx.execute(sql`update ab_test set status = 'done', ended_at = now(), updated_at = now() where id = ${id} and tenant_id = ${ctx.tenantId} and status = 'testing'`);
       if (!r.rowCount) throw conflict('The test is not running');
@@ -242,8 +264,8 @@ export class AbExperimentsService {
         w.bought_at, coalesce(w.revenue, 0)::text as revenue
       from ab_test_delivery d
       left join lateral (select min(coalesce(o.close_date::timestamptz, o.updated_at)) as bought_at, sum((o.amount->>'amountMinor')::bigint) as revenue from opportunity o
-        where o.point_of_contact_id = d.person_id and o.tenant_id = d.tenant_id and o.deleted_at is null and o.stage = 'WON'
-          and coalesce(o.close_date::timestamptz, o.updated_at) >= d.sent_at and coalesce(o.close_date::timestamptz, o.updated_at) <= d.sent_at + interval '14 days') w on true
+        where o.point_of_contact_id = d.person_id and o.tenant_id = d.tenant_id and o.deleted_at is null and ${STAGE_TYPE} = 'WON'
+          and coalesce(o.close_date::timestamptz, o.updated_at) >= date_trunc('day', d.sent_at) and coalesce(o.close_date::timestamptz, o.updated_at) <= d.sent_at + interval '14 days') w on true
       where d.test_id = ${testId} and d.phase = 'test' and d.status = 'sent' and d.variant_id is not null and d.sent_at is not null`);
   }
 
@@ -281,18 +303,55 @@ export class AbExperimentsService {
     return this.broadcasts.unitRate(ctx, channel);
   }
 
-  async detail(ctx: RequestContext, id: string) {
+  /** Email tests set up on a campaign (the older A/B tool) shown in the same shape; the campaign id is the test id. */
+  private async legacyDetail(ctx: RequestContext, id: string): Promise<AbDetail | null> {
+    const c = await this.db.withTenantTx(ctx, (tx) => row<{ name: string; status: string; created_at: string }>(tx, sql`select name, status, created_at from message_campaign where id = ${id} and tenant_id = ${ctx.tenantId}`));
+    const t = c ? await this.legacy.get(ctx, id) : null;
+    if (!c || !t) return null;
+    const measureEndsAt = t.startedAt ? new Date(+new Date(t.startedAt) + t.winnerAfterHours * HOUR).toISOString() : null;
+    const elapsed = !!measureEndsAt && +new Date(measureEndsAt) <= Date.now();
+    const metric = t.winnerMetric;
+    const results: VariantResult[] = t.variants.map((v) => {
+      const x = metric === 'click' ? v.clicked : v.opened;
+      const [rate, low, high] = wilson(x, v.sent);
+      return { id: v.id, label: v.label, name: v.subject, body: '', sent: v.sent, read: v.opened, replied: 0, bought: 0, revenueMinor: '0', x, rate, low, high };
+    });
+    const threshold = 95;
+    const v = verdict(results.map((r) => ({ id: r.id, label: r.label, n: r.sent, x: r.x })), threshold);
+    const leader = results.find((r) => r.id === v.leaderId);
+    const runner = results.find((r) => r.id === v.runnerUpId);
+    const waiting = (await this.db.withTenantTx(ctx, (tx) => row<{ n: number }>(tx, sql`select count(*)::int n from campaign_delivery where campaign_id = ${id} and held`)))?.n ?? 0;
+    return {
+      id, name: c.name, channel: 'email', legacy: true, variable: 'subject', status: t.status === 'decided' ? 'done' : (t.status as 'draft' | 'testing'), segmentId: null, segmentName: null,
+      testPercent: t.testPercent, metric, measureHours: t.winnerAfterHours, confidenceThreshold: threshold, autoSendAt: measureEndsAt,
+      startedAt: t.startedAt, endedAt: null, winnerSentAt: null, measureEndsAt, measureElapsed: elapsed, createdAt: c.created_at, winnerVariantId: t.winnerVariantId,
+      phase: t.status === 'draft' ? 'draft' : t.status === 'decided' ? 'done' : elapsed ? 'pick' : 'running',
+      counts: { tested: results.reduce((n, r) => n + r.sent, 0), sent: results.reduce((n, r) => n + r.sent, 0), waiting, skipped: 0, perVariant: Object.fromEntries(results.map((r) => [r.id, r.sent])) },
+      variants: results,
+      verdict: { ...v, thresholdPct: threshold, leaderLabel: leader?.label ?? null, runnerUpLabel: runner?.label ?? null, confidencePct: Math.round(v.confidence * 100), extraEvents: v.significant ? Math.round(waiting * (v.upliftPts / 100)) : null, extraRevenueMinor: null },
+      series: [],
+      cost: { unitMinor: 0, currencyCode: '', soFarMinor: '0', winnerSendMinor: '0' },
+      draft: null, consent: true,
+    };
+  }
+
+  async detail(ctx: RequestContext, id: string): Promise<AbDetail> {
     const base = await this.db.withTenantTx(ctx, async (tx) => {
       const t = await row<TestRow & { segment_name: string | null }>(tx, sql`select t.*, s.name as segment_name from ab_test t left join segment s on s.id = t.segment_id where t.id = ${id} and t.tenant_id = ${ctx.tenantId}`);
-      if (!t) throw notFound('A/B test not found');
+      if (!t) return null;
       const vs = await rows<VariantRow>(tx, sql`select * from ab_test_variant where test_id = ${id} order by label`);
-      const counts = await row<{ tested: number; sent: number; waiting: number; skipped: number; sent_all: number }>(tx, sql`select count(*) filter (where phase = 'test')::int tested, count(*) filter (where phase = 'test' and status = 'sent')::int sent,
-        count(*) filter (where held)::int waiting, count(*) filter (where status = 'skipped')::int skipped, count(*) filter (where status = 'sent')::int sent_all from ab_test_delivery where test_id = ${id}`);
+      const counts = await row<{ tested: number; sent: number; waiting: number; skipped: number; sent_all: number; released: number }>(tx, sql`select count(*) filter (where phase = 'test')::int tested, count(*) filter (where phase = 'test' and status = 'sent')::int sent,
+        count(*) filter (where held)::int waiting, count(*) filter (where phase = 'rest' and not held and status <> 'skipped')::int released, count(*) filter (where status = 'skipped')::int skipped, count(*) filter (where status = 'sent')::int sent_all from ab_test_delivery where test_id = ${id}`);
       const perVariant = await rows<{ variant_id: string; n: number }>(tx, sql`select variant_id, count(*)::int n from ab_test_delivery where test_id = ${id} and phase = 'test' and variant_id is not null group by 1`);
       const obs = t.status === 'draft' ? [] : await this.observations(tx, id);
       const audience = t.status === 'draft' && t.segment_id ? await this.broadcasts.audienceFor(tx, ctx.tenantId, t.segment_id, t.channel).catch(() => null) : null;
       return { t, vs, counts: counts!, perVariant, obs, audience };
     });
+    if (!base) {
+      const l = await this.legacyDetail(ctx, id);
+      if (!l) throw notFound('A/B test not found');
+      return l;
+    }
     const { t, vs, counts, perVariant, obs, audience } = base;
     const results = this.results(t, vs, obs);
     const v: Verdict = verdict(results.map((r) => ({ id: r.id, label: r.label, n: r.sent, x: r.x })), t.confidence_threshold);
@@ -303,8 +362,9 @@ export class AbExperimentsService {
     const elapsed = !!measureEndsAt && +new Date(measureEndsAt) <= Date.now();
     const perSend = (r?: VariantResult) => (r && r.sent ? Number(r.revenueMinor) / r.sent : 0);
     const uplift = v.upliftPts / 100;
+    const restN = counts.waiting || counts.released;
     return {
-      id: t.id, name: t.name, channel: t.channel, variable: t.variable, status: t.status, segmentId: t.segment_id, segmentName: t.segment_name,
+      legacy: false, id: t.id, name: t.name, channel: t.channel, variable: t.variable, status: t.status, segmentId: t.segment_id, segmentName: t.segment_name,
       testPercent: t.test_percent, metric: t.metric, measureHours: t.measure_hours, confidenceThreshold: t.confidence_threshold, autoSendAt: t.auto_send_at,
       startedAt: t.started_at, endedAt: t.ended_at, winnerSentAt: t.winner_sent_at, measureEndsAt, measureElapsed: elapsed, createdAt: t.created_at,
       winnerVariantId: t.winner_variant_id,
@@ -313,8 +373,8 @@ export class AbExperimentsService {
       variants: results,
       verdict: {
         ...v, thresholdPct: t.confidence_threshold, leaderLabel: leader?.label ?? null, runnerUpLabel: runner?.label ?? null, confidencePct: Math.round(v.confidence * 100),
-        extraEvents: v.significant ? Math.round(counts.waiting * uplift) : null,
-        extraRevenueMinor: v.significant && leader ? String(Math.max(0, Math.round(counts.waiting * (perSend(leader) - perSend(runner))))) : null,
+        extraEvents: v.significant ? Math.round(restN * uplift) : null,
+        extraRevenueMinor: v.significant && leader ? String(Math.max(0, Math.round(restN * (perSend(leader) - perSend(runner))))) : null,
       },
       series: this.series(t, vs, obs),
       cost: { unitMinor: unit.unitMinor, currencyCode: unit.currencyCode, soFarMinor: String(Math.round(unit.unitMinor * counts.sent_all)), winnerSendMinor: String(Math.round(unit.unitMinor * counts.waiting)) },
@@ -325,11 +385,11 @@ export class AbExperimentsService {
 
   /** The list page: one row per test, the four totals and what the finished tests taught. */
   async overview(ctx: RequestContext) {
-    const ids = await this.db.withTenantTx(ctx, (tx) => rows<{ id: string }>(tx, sql`select id from ab_test where tenant_id = ${ctx.tenantId} order by created_at desc, id`));
+    const ids = await this.db.withTenantTx(ctx, (tx) => rows<{ id: string }>(tx, sql`select id from (select id, created_at from ab_test where tenant_id = ${ctx.tenantId} union all select campaign_id, coalesce(started_at, now()) from campaign_ab_test where tenant_id = ${ctx.tenantId}) x order by created_at desc, id`));
     const details: Awaited<ReturnType<AbExperimentsService['detail']>>[] = [];
     for (const { id } of ids) details.push(await this.detail(ctx, id));
     const clear = (d: (typeof details)[number]) => d.status !== 'draft' && d.verdict.significant;
-    const reply = details.filter((d) => d.metric === 'reply');
+    const reply = details.filter((d) => d.metric === 'reply' || d.metric === 'open');
     const winners = reply.filter((d) => clear(d));
     const quarterStart = new Date(Date.UTC(new Date().getUTCFullYear(), Math.floor(new Date().getUTCMonth() / 3) * 3, 1));
     const thisQ = details.filter((d) => d.status !== 'draft' && +new Date(d.startedAt ?? d.createdAt) >= +quarterStart);
@@ -338,7 +398,7 @@ export class AbExperimentsService {
       tests: details.map((d) => {
         const leader = d.variants.find((x) => x.id === d.verdict.leaderId);
         return {
-          id: d.id, name: d.name, channel: d.channel, variable: d.variable, metric: d.metric, status: d.status, phase: d.phase, segmentName: d.segmentName, testPercent: d.testPercent,
+          id: d.id, legacy: d.legacy, name: d.name, channel: d.channel, variable: d.variable, metric: d.metric, status: d.status, phase: d.phase, segmentName: d.segmentName, testPercent: d.testPercent,
           variants: d.variants.map((x) => ({ label: x.label, name: x.name, rate: x.rate, sent: x.sent })),
           confidencePct: d.status === 'draft' ? null : d.verdict.confidencePct, significant: d.verdict.significant,
           leaderLabel: d.verdict.leaderLabel, upliftPts: d.verdict.upliftPts, winnerLabel: d.variants.find((x) => x.id === d.winnerVariantId)?.label ?? null, leaderName: leader?.name ?? null,

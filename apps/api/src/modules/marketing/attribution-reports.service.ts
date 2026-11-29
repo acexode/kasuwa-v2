@@ -6,6 +6,7 @@ import { badRequest, notFound, parse } from '../../core/http/problem';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { ATTRIBUTION_MODELS, creditFor, type AttributionModel } from './attribution.service';
 import { BroadcastsService } from './broadcasts.service';
+import { STAGE_TYPE } from './opportunity-stage';
 
 export const PERIODS = ['q0', 'q1', 'ytd', 'd30', 'd90'] as const;
 export const ReportQuery = z.object({ period: z.enum(PERIODS).default('q0') });
@@ -92,7 +93,7 @@ export class AttributionReportsService {
       select o.id, o.name, o.point_of_contact_id as person_id, ${PERSON_NAME} as person_name, coalesce(o.amount->>'amountMinor', '0') as minor, coalesce(o.amount->>'currencyCode', ${cur}) as cur,
              coalesce(o.close_date::timestamptz, o.updated_at) as close, o.created_at as created
       from opportunity o left join person p on p.id = o.point_of_contact_id
-      where o.tenant_id = ${tenantId} and o.deleted_at is null and o.stage = 'WON'
+      where o.tenant_id = ${tenantId} and o.deleted_at is null and ${STAGE_TYPE} = 'WON'
         and coalesce(o.close_date::timestamptz, o.updated_at) >= ${from.toISOString()} and coalesce(o.close_date::timestamptz, o.updated_at) < ${to.toISOString()}`);
     return { deals: all.filter((d) => d.cur === cur), otherCurrency: all.filter((d) => d.cur !== cur).length };
   }
@@ -223,9 +224,9 @@ export class AttributionReportsService {
   /** Opportunities created in the period, credited like won deals (touches up to now for open ones, up to the close for won ones). */
   private async createdOpps(tx: Tx, tenantId: string, cur: string, from: Date, to: Date) {
     const os = await rows<{ id: string; person_id: string; minor: string; cur: string; close: Date }>(tx, sql`
-      select id, point_of_contact_id as person_id, coalesce(amount->>'amountMinor', '0') as minor, coalesce(amount->>'currencyCode', ${cur}) as cur,
-             case when stage = 'WON' then coalesce(close_date::timestamptz, updated_at) else now() end as close
-      from opportunity where tenant_id = ${tenantId} and deleted_at is null and point_of_contact_id is not null and stage <> 'LOST' and created_at >= ${from.toISOString()} and created_at < ${to.toISOString()}`);
+      select o.id, o.point_of_contact_id as person_id, coalesce(o.amount->>'amountMinor', '0') as minor, coalesce(o.amount->>'currencyCode', ${cur}) as cur,
+             case when ${STAGE_TYPE} = 'WON' then coalesce(o.close_date::timestamptz, o.updated_at) else now() end as close
+      from opportunity o where o.tenant_id = ${tenantId} and o.deleted_at is null and o.point_of_contact_id is not null and ${STAGE_TYPE} <> 'LOST' and o.created_at >= ${from.toISOString()} and o.created_at < ${to.toISOString()}`);
     const byChannel = new Map<string, { count: Credits; amount: Credits }>();
     const touchMap = await this.touchesFor(tx, [...new Set(os.map((o) => o.person_id))], new Date(from.getTime() - LOOKBACK_DAYS * DAY), new Date(to.getTime() + DAY));
     for (const o of os) {

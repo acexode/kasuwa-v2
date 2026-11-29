@@ -154,6 +154,22 @@ describe('running a test', () => {
     const mine = o.tests[0].id as string;
     expect((await B.get(`/marketing/ab-tests/${mine}`)).status).toBe(404);
     expect((await B.get('/marketing/ab-tests/overview')).body.data.tests).toEqual([]);
-    expect((await B.post(`/marketing/ab-tests/${mine}/end`)).status).toBe(409);
+    expect((await B.post(`/marketing/ab-tests/${mine}/end`)).status).toBe(404);
+  });
+});
+
+describe('email tests set up on a campaign', () => {
+  it('appear in the same list and detail shape', async () => {
+    const list = (await A.post('/campaigns/lists', { name: 'Legacy list' })).body.data.id as string;
+    await A.post(`/campaigns/lists/${list}/members`, { members: [{ email: 'l1@x.com' }, { email: 'l2@x.com' }, { email: 'l3@x.com' }, { email: 'l4@x.com' }] });
+    const c = (await A.post('/campaigns', { name: 'Newsletter', subject: 'Base', bodyHtml: '<p>Base</p>', fromEmail: 'news@acme.com', listId: list })).body.data.id as string;
+    const put = await A.raw('put', `/marketing/campaigns/${c}/ab-test`).send({ variants: [{ label: 'A', subject: 'Subject A', bodyHtml: '<p>A</p>', percent: 50 }, { label: 'B', subject: 'Subject B', bodyHtml: '<p>B</p>', percent: 50 }], testPercent: 50, winnerMetric: 'open', winnerAfterHours: 2 });
+    expect(put.status).toBe(200);
+    const d = (await A.get(`/marketing/ab-tests/${c}`)).body.data;
+    expect(d).toMatchObject({ legacy: true, channel: 'email', name: 'Newsletter', phase: 'draft', metric: 'open' });
+    expect(d.variants.map((v: { name: string }) => v.name)).toEqual(['Subject A', 'Subject B']);
+    const o = (await A.get('/marketing/ab-tests/overview')).body.data;
+    expect(o.tests.find((t: { id: string }) => t.id === c)).toMatchObject({ legacy: true, channel: 'email' });
+    expect((await A.post(`/marketing/ab-tests/${c}/end`)).status).toBe(409);
   });
 });
