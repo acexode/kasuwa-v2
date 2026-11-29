@@ -362,6 +362,12 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'W18-C end unknown ab test', method: 'post', path: () => '/marketing/ab-tests/00000000-0000-4000-8000-000000000001/end' },
   { name: 'W18-C attribution overview', method: 'get', path: () => '/marketing/attribution/overview', list: true },
   { name: 'W18-C attribution costs', method: 'get', path: () => '/marketing/attribution/costs', list: true },
+  // ---- W19-A: sending controls (settings are keyed on the caller's workspace; costs on a victim event; test sends go to the caller's own phone)
+  { name: 'W19-A marketing settings', method: 'get', path: () => '/marketing/settings', list: true },
+  { name: 'W19-A test send never echoes a victim contact', method: 'post', path: () => '/marketing/test-send', body: (fx) => ({ channel: 'whatsapp', text: 'Hello {{person.name.firstName}}', personId: fx.victim.personId }), list: true },
+  { name: 'W19-A victim event costs', method: 'get', path: (fx) => `/marketing/events/${fx.victim.eventId}/costs` },
+  { name: 'W19-A add cost to victim event', method: 'post', path: (fx) => `/marketing/events/${fx.victim.eventId}/costs`, body: () => ({ label: 'x', amountMinor: '100' }) },
+  { name: 'W19-A delete cost of victim event', method: 'delete', path: (fx) => `/marketing/events/${fx.victim.eventId}/costs/00000000-0000-4000-8000-000000000001` },
   { name: 'W18-C victim campaign attribution', method: 'get', path: (fx) => `/marketing/attribution/campaigns/${encodeURIComponent(`journey:${fx.victim.journeyId}`)}` },
   { name: 'W4-4 activate victim sequence', method: 'post', path: (fx) => `/sequences/${fx.victim.sequenceId}/activate` },
   { name: 'W4-4 enrol into victim sequence', method: 'post', path: (fx) => `/sequences/${fx.victim.sequenceId}/enrol`, body: (fx) => ({ personIds: [fx.victim.personId] }) },
