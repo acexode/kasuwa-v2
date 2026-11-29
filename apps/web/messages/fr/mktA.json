@@ -481,7 +481,7 @@
       "waitDays": "{count, plural, one {Attendre # jour} other {Attendre # jours}}",
       "waitHours": "{count, plural, one {Attendre # heure} other {Attendre # heures}}",
       "waitEvent": "Attendre qu’ils {event}",
-      "didEvent": "Ont-ils {event} ?",
+      "didEvent": "Le contact {event} ?",
       "scoreAtLeast": "Score du prospect d’au moins {min} ?",
       "fieldMatches": "Le contact correspond-il ?",
       "task": "Prévenir le responsable",

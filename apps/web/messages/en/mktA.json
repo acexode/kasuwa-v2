@@ -481,7 +481,7 @@
       "waitDays": "{count, plural, one {Wait # day} other {Wait # days}}",
       "waitHours": "{count, plural, one {Wait # hour} other {Wait # hours}}",
       "waitEvent": "Wait until they {event}",
-      "didEvent": "Did they {event}?",
+      "didEvent": "Has the contact {event}?",
       "scoreAtLeast": "Lead score at least {min}?",
       "fieldMatches": "Does the contact match?",
       "task": "Tell the owner",
