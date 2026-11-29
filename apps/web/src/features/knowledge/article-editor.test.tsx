@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { Editor } from '@tiptap/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import knowledge from '../../../messages/en/knowledge.json';
@@ -7,6 +8,7 @@ import service from '../../../messages/en/service.json';
 import { server } from '@/test/msw';
 import { messages, renderApp } from '@/test/render';
 import { ArticleEditor, type Article } from './article-editor';
+import { BodyEditor, roundTripMarkdown } from './body-editor';
 import { applyFormat, MarkdownView, parseBlocks } from './markdown';
 
 vi.mock('next/navigation', async () => {
@@ -60,8 +62,48 @@ describe('article editor', () => {
     expect(screen.getByText('Demo Admin')).toBeTruthy();
     expect(screen.getAllByText('90% found this helpful').length).toBe(2);
     expect(screen.getByRole('button', { name: /Submit for review/ })).toBeTruthy();
-    await userEvent.click(screen.getByRole('tab', { name: 'Preview' }));
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Steps' })).toBeTruthy());
     expect(screen.getByText('Dial the code')).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: 'Preview' })).toBeNull();
+    expect(screen.queryByText(/##/)).toBeNull();
+  });
+
+  it('shows bold, active states and markdown output while editing', async () => {
+    server.use(noRefresh);
+    let body = '';
+    renderApp(<BodyEditor value={'Hello world'} onChange={(m) => { body = m; }} ariaLabel="Body" placeholder="Start" />, { msgs });
+    const box = await screen.findByRole('textbox', { name: 'Body' });
+    (box as unknown as { editor: Editor }).editor.commands.selectAll();
+    await userEvent.click(screen.getByRole('button', { name: /^Bold/ }));
+    await waitFor(() => expect(body).toBe('**Hello world**'));
+    expect(screen.getByRole('button', { name: /^Bold/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(box.querySelector('strong')?.textContent).toBe('Hello world');
+  });
+
+  it('shows a muted note instead of a bare dash when nothing is rated', async () => {
+    server.use(noRefresh);
+    renderApp(<ArticleEditor article={{ ...article, helpfulYes: 0, helpfulNo: 0 }} onClose={() => {}} />, { msgs });
+    expect((await screen.findAllByText('No ratings yet')).length).toBeGreaterThan(0);
+  });
+});
+
+describe('markdown round trip through the editor', () => {
+  const cases: [string, string][] = [
+    ['heading', '## Steps'],
+    ['h1 and h3', '# One\n\n### Three'],
+    ['paragraphs', 'First paragraph.\n\nSecond paragraph.'],
+    ['bold and italic', 'A **bold** and *italic* word.'],
+    ['inline code', 'Run `ping` now.'],
+    ['code block', '```\nline one\nline two\n```'],
+    ['bullet list', '- one\n- two\n- three'],
+    ['numbered list', '1. dial\n2. press\n3. wait'],
+    ['blockquote', '> Keep this safe.'],
+    ['link', 'See [the guide](https://a.test/x) now.'],
+    ['mixed', '## Steps\n\n1. Dial **#123#**\n2. Open [menu](/help)\n\n> Note\n\n- a\n- b'],
+  ];
+  it.each(cases)('is stable for %s', (_name, md) => {
+    const once = roundTripMarkdown(md);
+    expect(once).toBe(md);
+    expect(roundTripMarkdown(once)).toBe(once);
   });
 });

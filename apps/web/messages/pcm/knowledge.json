@@ -161,9 +161,6 @@
     "updatedOn": "update {date}",
     "noRatings": "No rating yet",
     "articleCard": "Article",
-    "mode": "Editor mode",
-    "write": "Write",
-    "previewTab": "Preview",
     "summaryHint": "One line wey talk wetin the article answer",
     "toolbar": "Formatting",
     "tool": {
@@ -178,8 +175,9 @@
       "link": "Link"
     },
     "bodyHint": "Write the article here. Use the toolbar for headings, lists and links.",
-    "previewEmpty": "Nothing to preview yet.",
-    "formatHint": "We save the formatting as plain text: **bold**, *italic*, ## heading, - list, [text](address).",
+    "linkAddress": "Link address",
+    "linkApply": "Apply",
+    "linkRemove": "Comot link",
     "reviewTitle": "Review",
     "reviewHint": "This article dey wait for reviewer. Add note if you send am back.",
     "performance": "Performance",

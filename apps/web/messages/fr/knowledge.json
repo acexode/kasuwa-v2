@@ -161,9 +161,6 @@
     "updatedOn": "mis à jour le {date}",
     "noRatings": "Pas encore d’évaluation",
     "articleCard": "Article",
-    "mode": "Mode d’édition",
-    "write": "Rédiger",
-    "previewTab": "Aperçu",
     "summaryHint": "Une ligne qui dit à quoi répond l’article",
     "toolbar": "Mise en forme",
     "tool": {
@@ -178,8 +175,9 @@
       "link": "Lien"
     },
     "bodyHint": "Rédigez l’article ici. Utilisez la barre d’outils pour les titres, listes et liens.",
-    "previewEmpty": "Rien à prévisualiser pour le moment.",
-    "formatHint": "La mise en forme est enregistrée en texte brut : **gras**, *italique*, ## titre, - liste, [texte](adresse).",
+    "linkAddress": "Adresse du lien",
+    "linkApply": "Appliquer",
+    "linkRemove": "Retirer le lien",
     "reviewTitle": "Relecture",
     "reviewHint": "Cet article attend un relecteur. Ajoutez une note si vous le renvoyez.",
     "performance": "Performance",
