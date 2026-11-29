@@ -164,6 +164,9 @@ try {
   await enrol(trial, Math.min(22, Math.max(0, people.length - 10)), 10);
   await enrol(quiet, Math.min(8, people.length), 4);
 
+  // New leads are shared out round robin (the forms list says so under "Then").
+  if (!(await db.query('select 1 from lead_assignment_rule where tenant_id = $1 and deleted_at is null limit 1', [t.id])).rowCount) await db.query(`insert into lead_assignment_rule (tenant_id, name, method) values ($1, 'Round robin', 'ROUND_ROBIN')`, [t.id]);
+
   // Form views and submissions over the last 30 days.
   async function traffic(f, views, submits, createdShare, hosted, embedHost) {
     if ((await db.query('select 1 from form_view where form_id = $1 limit 1', [f.id])).rowCount) return;
@@ -182,6 +185,8 @@ try {
 
   // Event registrations.
     const channels = ['whatsapp', 'email', 'whatsapp', 'email', 'sms', 'whatsapp'];
+  const GUEST_FIRST = ['Adaeze', 'Yaw', 'Fúnmi', 'Wanjiru', 'Ibrahim', 'Chiamaka', 'Kwame', 'Amina', 'Tunde', 'Nneka', 'Kofi', 'Zainab', 'Emeka', 'Abena', 'Musa', 'Ngozi'];
+  const GUEST_LAST = ['Okafor', 'Asante', 'Balógun', 'Kamau', 'Abubakar', 'Nnaji', 'Mensah', 'Bello', 'Eze', 'Owusu', 'Danjuma', 'Okeke', 'Adéyẹmí', 'Boateng'];
   const sources = ['Hot and warm leads broadcast', 'Lagos CX meetup invite (email)', 'Shared links and LinkedIn', 'Added by sales reps'];
   async function registrations(ev, n, mix = true, attended = 0) {
     if ((await db.query('select 1 from event_registration where event_id = $1 limit 1', [ev.id])).rowCount) return;
@@ -190,7 +195,7 @@ try {
       const email = `${String(p.emails?.primaryEmail ?? `guest${i}@example.com`).replace('@', `+${ev.id.slice(0, 4)}-${i}@`)}`;
       const status = attended ? (i < attended ? 'attended' : 'no_show') : mix ? (i % 24 === 5 ? 'declined' : i % 6 === 2 ? 'registered' : 'confirmed') : 'confirmed';
       await db.query(`insert into event_registration (tenant_id, event_id, person_id, email, full_name, status, channel, source, checked_in_at, created_at) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, now() - ($10 || ' days')::interval)
-        on conflict do nothing`, [t.id, ev.id, i < people.length ? p.id : null, email, `${p.name?.firstName ?? ''} ${p.name?.lastName ?? ''}`.trim() || `Guest ${i}`, status, channels[i % channels.length], sources[i % sources.length], status === 'attended' ? new Date().toISOString() : null, String((i % 20) + 1)]);
+        on conflict do nothing`, [t.id, ev.id, i < people.length ? p.id : null, email, i < people.length ? `${p.name?.firstName ?? ''} ${p.name?.lastName ?? ''}`.trim() : `${GUEST_FIRST[i % GUEST_FIRST.length]} ${GUEST_LAST[Math.floor(i / GUEST_FIRST.length) % GUEST_LAST.length]}`, status, channels[i % channels.length], sources[i % sources.length], status === 'attended' ? new Date().toISOString() : null, String((i % 20) + 1)]);
     }
     say(`registrations: ${ev.name} (${n})`);
   }
@@ -200,6 +205,8 @@ try {
   await registrations(accra, 48, true, 31);
   await registrations(webinar, 120, true, 56);
   await registrations(nairobi, 36, true, 30);
+  // Lead scores the attendee table shows.
+  for (const [i, p] of people.entries()) await db.query(`insert into lead_score (tenant_id, person_id, score, grade) values ($1, $2, $3, 'B') on conflict (tenant_id, person_id) do nothing`, [t.id, p.id, 35 + ((i * 17) % 60)]);
   const reminders = [
     [meetup, 'Confirmation with map pin', 'whatsapp', 'registered', 'on_registration', null, 'sent', 142, 139],
     [meetup, '2 days to go · reply YES to confirm', 'whatsapp', 'registered', 'scheduled', inDays(2, 10), 'sent', 118, 98],

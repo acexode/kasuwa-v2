@@ -29,7 +29,7 @@ export class MarketingScreensService {
   // ---- sequences ------------------------------------------------------------------------------------------
   async sequencesOverview(ctx: RequestContext) {
     return this.db.withTenantTx(ctx, async (tx) => {
-      const seqs = await rows<{ id: string; name: string; status: string; steps: unknown; owner: string | null; created_at: string }>(tx, sql`select id, name, status, steps, created_by->>'name' as owner, created_at from sequence where deleted_at is null order by created_at desc`);
+      const seqs = await rows<{ id: string; name: string; status: string; steps: unknown; owner: string | null; created_at: string }>(tx, sql`select id, name, status, steps, created_by->>'name' as owner, created_at from sequence where deleted_at is null order by created_at, id`);
       const per = await rows<{ sequence_id: string; enrolled: number; active: number; replied: number }>(tx, sql`select sequence_id, count(*)::int enrolled, count(*) filter (where status = 'active')::int active, count(*) filter (where status = 'replied')::int replied from sequence_enrolment group by sequence_id`);
       const meet = await rows<{ sequence_id: string; n: number }>(tx, sql`select en.sequence_id, count(distinct en.person_id)::int n from sequence_enrolment en
         where exists (select 1 from calendar_event_participant cp join calendar_event ce on ce.id = cp.event_id where cp.person_id = en.person_id and ce.created_at >= en.enrolled_at) group by en.sequence_id`);
@@ -84,7 +84,7 @@ export class MarketingScreensService {
           exists (select 1 from sequence_send_log l join email_event ee on (ee.message_id = l.message_id or ee.delivery_id = l.id) and ee.kind = 'open' and not ee.is_bot where l.enrolment_id = en.id and l.step_index = en.step_index - 1) as last_opened,
           exists (select 1 from sequence_send_log l join chat_message m on m.external_id = l.provider_message_id and m.read_at is not null where l.enrolment_id = en.id and l.step_index = en.step_index - 1) as last_read
         from sequence_enrolment en join person p on p.id = en.person_id left join company c on c.id = p.company_id
-        where en.sequence_id = ${id} order by (en.status = 'active') desc, en.enrolled_at desc limit 8`);
+        where en.sequence_id = ${id} order by (en.status = 'active') desc, en.enrolled_at desc limit 4`);
       let day = 0;
       return {
         sequence: { id: s.id, name: s.name, status: s.status, owner: s.owner ?? '', settings: s.settings ?? {}, steps: steps.map((st) => ({ ...st })) },
@@ -103,13 +103,14 @@ export class MarketingScreensService {
   async formsOverview(ctx: RequestContext, daysIn?: number) {
     const days = Math.min(Math.max(daysIn ?? 30, 1), 365);
     return this.db.withTenantTx(ctx, async (tx) => {
-      const forms = await rows<{ id: string; name: string; slug: string; status: string; fields: unknown; settings: unknown }>(tx, sql`select id, name, slug, status, fields, settings from marketing_form where deleted_at is null order by created_at desc`);
+      const forms = await rows<{ id: string; name: string; slug: string; status: string; fields: unknown; settings: unknown }>(tx, sql`select id, name, slug, status, fields, settings from marketing_form where deleted_at is null order by created_at, id`);
       const views = await rows<{ form_id: string; n: number; hosted: number; embed: number }>(tx, sql`select form_id, count(*)::int n, count(*) filter (where source = 'hosted')::int hosted, count(*) filter (where source = 'embed')::int embed from form_view where viewed_at >= now() - make_interval(days => ${days}) group by form_id`);
       const origins = await rows<{ form_id: string; origin: string }>(tx, sql`select distinct form_id, origin from form_view where source = 'embed' and origin is not null and viewed_at >= now() - make_interval(days => ${days})`);
       const subs = await rows<{ form_id: string; n: number; created: number }>(tx, sql`select form_id, count(*)::int n, count(*) filter (where outcome->>'created' = 'true')::int created from form_submission where created_at >= now() - make_interval(days => ${days}) group by form_id`);
       const prevSubs = await row<{ n: number }>(tx, sql`select count(*)::int n from form_submission where created_at >= now() - make_interval(days => ${days * 2}) and created_at < now() - make_interval(days => ${days})`);
       const journeys = await rows<{ form_id: string; name: string }>(tx, sql`select entry->>'formId' as form_id, name from journey where deleted_at is null and entry->>'kind' = 'form' and entry->>'formId' is not null order by created_at`);
       const events = await rows<{ id: string; name: string }>(tx, sql`select id, name from marketing_event where deleted_at is null`);
+      const rule = await row<{ method: string }>(tx, sql`select method from lead_assignment_rule where is_active and deleted_at is null order by position, created_at limit 1`);
       const V = new Map(views.map((x) => [x.form_id, x])), S = new Map(subs.map((x) => [x.form_id, x]));
       const eventName = new Map(events.map((e) => [e.id, e.name]));
       const rowsOut = forms.map((f) => {
@@ -118,7 +119,8 @@ export class MarketingScreensService {
         const fields = (() => { try { return parseFields(f.fields); } catch { return []; } })();
         const v = V.get(f.id), s = S.get(f.id);
         const hosts = origins.filter((o) => o.form_id === f.id).map((o) => o.origin);
-        const next = [...journeys.filter((j) => j.form_id === f.id).map((j) => ({ kind: 'journey' as const, name: j.name })), ...(st.eventId && eventName.get(st.eventId) ? [{ kind: 'event' as const, name: eventName.get(st.eventId)! }] : [])];
+        const next: { kind: 'journey' | 'event' | 'assign'; name: string }[] = [...journeys.filter((j) => j.form_id === f.id).map((j) => ({ kind: 'journey' as const, name: j.name })), ...(st.eventId && eventName.get(st.eventId) ? [{ kind: 'event' as const, name: eventName.get(st.eventId)! }] : [])];
+        if (!next.length && rule && f.status === 'published' && (st.audience ?? 'lead') !== 'contact' && st.purpose !== 'survey') next.push({ kind: 'assign', name: rule.method.toLowerCase().replace(/_/g, ' ') });
         return {
           id: f.id, name: f.name, slug: f.slug, status: f.status, type: st.eventId ? 'event' : (st.purpose ?? 'lead_capture'),
           views: v?.n ?? 0, submits: s?.n ?? 0, conversion: v?.n ? Math.round(((s?.n ?? 0) / v.n) * 1000) / 10 : null,
@@ -149,7 +151,8 @@ export class MarketingScreensService {
       const j = await rows<{ id: string; name: string }>(tx, sql`select id, name from journey where deleted_at is null and entry->>'kind' = 'form' and entry->>'formId' = ${id}`);
       const st = FormSettings.safeParse(f.settings ?? {});
       const ev = st.success && st.data.eventId ? await row<{ name: string }>(tx, sql`select name from marketing_event where id = ${st.data.eventId} and deleted_at is null`) : null;
-      return { views: v!.n, submissions: s!.n, conversion: v!.n ? Math.round((s!.n / v!.n) * 1000) / 10 : null, journeys: j, eventName: ev?.name ?? null };
+      const rule = await row<{ method: string }>(tx, sql`select method from lead_assignment_rule where is_active and deleted_at is null order by position, created_at limit 1`);
+      return { views: v!.n, submissions: s!.n, conversion: v!.n ? Math.round((s!.n / v!.n) * 1000) / 10 : null, journeys: j, eventName: ev?.name ?? null, assignment: rule ? rule.method.toLowerCase().replace(/_/g, ' ') : null };
     });
   }
 
@@ -201,7 +204,7 @@ export class MarketingScreensService {
     return this.db.withTenantTx(ctx, async (tx) => {
       if (!(await row(tx, sql`select 1 from marketing_event where id = ${eventId} and deleted_at is null`))) throw notFound('Event not found');
       const search = q.search?.trim() ? `%${q.search.trim().replace(/[%_]/g, '')}%` : null;
-      return rows(tx, sql`select * from (select r.id, r.person_id as "personId", coalesce(nullif(${PERSON_NAME}, ''), r.full_name, r.email) as name, p.job_title as "jobTitle", c.name as company, r.channel, r.status, r.email,
+      return rows(tx, sql`select * from (select r.created_at as "registeredAt", r.id, r.person_id as "personId", coalesce(nullif(${PERSON_NAME}, ''), r.full_name, r.email) as name, p.job_title as "jobTitle", c.name as company, r.channel, r.status, r.email,
           ls.score as "leadScore",
           (select jsonb_build_object('name', o.name, 'stage', o.stage, 'amount', o.amount) from opportunity o where o.deleted_at is null and o.stage not in ('WON', 'LOST') and (o.point_of_contact_id = r.person_id or (p.company_id is not null and o.company_id = p.company_id)) order by (o.amount->>'amountMinor')::numeric desc nulls last limit 1) as deal
         from event_registration r left join person p on p.id = r.person_id left join company c on c.id = p.company_id left join lead_score ls on ls.person_id = r.person_id
@@ -209,7 +212,7 @@ export class MarketingScreensService {
         where (${search}::text is null or x.name ilike ${search} or x.company ilike ${search} or x.email ilike ${search})
           and (${q.status ?? null}::text is null or x.status = ${q.status ?? null})
           and (${q.openDeal ?? null}::text is null or (${q.openDeal ?? null} = 'yes' and x.deal is not null) or (${q.openDeal ?? null} = 'no' and x.deal is null))
-        order by x.name limit 500`);
+        order by x."registeredAt" desc, x.name limit 500`);
     });
   }
 

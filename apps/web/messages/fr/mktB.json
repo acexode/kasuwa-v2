@@ -1,0 +1,593 @@
+{
+  "seq": {
+    "title": "Sequences",
+    "subtitle": "Personal follow-up cadences for one rep: emails, WhatsApp messages and tasks. A reply stops it.",
+    "myTasks": "My tasks · {count} due",
+    "myTasksNone": "My tasks",
+    "new": "New sequence",
+    "newTitle": "New sequence",
+    "newSubtitle": "A personal cadence for one rep. You add the steps next.",
+    "name": "Name",
+    "namePlaceholder": "New logistics leads, 14 days",
+    "create": "Create sequence",
+    "cancel": "Cancel",
+    "search": "Search sequences",
+    "empty": "No sequences yet. Create one to start a follow-up cadence.",
+    "noMatch": "No sequence matches.",
+    "dueToday": "{n} due today",
+    "crumb": {
+      "marketing": "Marketing",
+      "sequences": "Sequences"
+    },
+    "stat": {
+      "people": "People in sequences",
+      "peopleSub": "{count, plural, one {Across # active sequence} other {Across # active sequences}}",
+      "reply": "Reply rate",
+      "replyUp": "Up {n} points on last month",
+      "replyDown": "Down {n} points on last month",
+      "replyFlat": "Same as last month",
+      "replyNone": "People enrolled in 30 days",
+      "meetings": "Meetings booked",
+      "meetingsSub": "From sequence replies, 30 days",
+      "due": "Tasks due today",
+      "dueSub": "{calls, plural, one {# call} other {# calls}} and {manual, plural, one {# other task} other {# other tasks}}",
+      "dueNone": "Nothing due"
+    },
+    "filter": {
+      "owner": "Owner",
+      "ownerAny": "Owner: anyone",
+      "status": "Status",
+      "statusAny": "Any status"
+    },
+    "col": {
+      "sequence": "Sequence",
+      "owner": "Owner",
+      "steps": "Steps",
+      "status": "Status",
+      "active": "Active",
+      "replyRate": "Reply rate",
+      "meetings": "Meetings",
+      "tasks": "Tasks"
+    },
+    "status": {
+      "draft": "Draft",
+      "active": "Active",
+      "paused": "Paused",
+      "archived": "Archived"
+    },
+    "kind": {
+      "email": "Email",
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "call_task": "Call task",
+      "manual_task": "Task"
+    },
+    "tasks": {
+      "title": "My sequence tasks",
+      "subtitle": "Calls and tasks your sequences have created for you, due first.",
+      "task": "Task",
+      "person": "Person",
+      "due": "Due"
+    },
+    "noTasks": "No open tasks. Sequences add one when a call or task step comes due.",
+    "markDone": "Mark done",
+    "skip": "Skip",
+    "taskDone": "Task updated"
+  },
+  "seqPage": {
+    "pause": "Pause",
+    "resume": "Resume",
+    "activate": "Activate",
+    "paused": "Sequence paused",
+    "activated": "Sequence is active",
+    "day": "DAY {n}",
+    "sub": {
+      "steps": "{count, plural, one {# step} other {# steps}} over {days, plural, one {# day} other {# days}}",
+      "people": "{count, plural, one {# person} other {# people}} in it",
+      "replied": "{pct}% replied"
+    },
+    "untitledStep": "Untitled step",
+    "stepActions": "Step actions",
+    "edit": "Edit",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove",
+    "addStep": "Add a step",
+    "notReached": "Not reached yet",
+    "sent": "{n} sent",
+    "opened": "{pct}% opened",
+    "read": "{pct}% read",
+    "replied": "{pct}% replied",
+    "created": "{n} created",
+    "done": "{n} done",
+    "dueToday": "{n} due today",
+    "rules": {
+      "title": "Sending rules",
+      "weekdays": "Weekdays only, {from}–{to} {tz}",
+      "weekdaysOff": "Send on any day, at any hour",
+      "weekdaysShort": "Weekdays only",
+      "quiet": "Hold during quiet hours {from}–{to}",
+      "quietOff": "No quiet hours",
+      "quietShort": "Quiet hours",
+      "reply": "Stop when they reply on any channel",
+      "meeting": "Stop when a meeting is booked",
+      "deal": "Stop if the deal is won or lost",
+      "daily": "Daily limit per mailbox",
+      "perMinute": "Messages per minute"
+    },
+    "people": {
+      "title": "In this sequence",
+      "count": "{count, plural, one {# person} other {# people}}",
+      "empty": "Nobody is in this sequence yet.",
+      "callDue": "Call due",
+      "taskDue": "Task due",
+      "emailOpened": "Email opened",
+      "whatsappRead": "WhatsApp read",
+      "sent": "{channel} sent",
+      "waiting": "Waiting",
+      "stoppedReplied": "Stopped · replied",
+      "completed": "Completed",
+      "stopped": "Stopped · {reason}",
+      "dayLine": "{company} · day {n}",
+      "dayOnly": "Day {n}",
+      "repliedLine": "{company} · replied",
+      "repliedOnly": "Replied"
+    },
+    "step": {
+      "title": "Step",
+      "subtitle": "What goes out, and how long after the step before.",
+      "kind": "Type",
+      "wait": "Wait (days)",
+      "waitHint": "After the step before. On the first step, after enrolment.",
+      "subject": "Subject",
+      "name": "Step name",
+      "taskTitle": "Task title",
+      "taskNote": "What to do",
+      "message": "Message",
+      "mergeHint": "Merge fields such as '{first_name}' are filled in for each person.",
+      "template": "WhatsApp template",
+      "templateHint": "Needed to message someone who has not written to you in 24 hours.",
+      "cancel": "Cancel",
+      "save": "Save step"
+    },
+    "enrol": {
+      "button": "Enrol people",
+      "title": "Enrol people",
+      "subtitle": "They start at the first step. Consent and do-not-disturb are checked before every message.",
+      "search": "Search people",
+      "mailbox": "Mailbox that sends the emails",
+      "pickMailbox": "Pick a mailbox",
+      "submit": "{count, plural, =0 {Enrol} one {Enrol # person} other {Enrol # people}}",
+      "cancel": "Cancel",
+      "done": "People enrolled",
+      "inactive": "The sequence is not active",
+      "inactiveBody": "Activate it first. People can only be enrolled in an active sequence."
+    }
+  },
+  "forms": {
+    "title": "Forms",
+    "subtitle": "Capture leads, registrations and consent. Every submission creates or updates a contact.",
+    "templates": "Templates",
+    "new": "New form",
+    "search": "Search forms",
+    "empty": "No forms yet. Start from a template or build one from scratch.",
+    "noMatch": "No form matches.",
+    "published": "Form published",
+    "unpublished": "Form unpublished",
+    "actions": "Form actions",
+    "open": "Open",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "copyLink": "Copy link",
+    "stat": {
+      "submissions": "Submissions",
+      "submissionsSub": "Last {days} days · {dir, select, up {up} other {down}} {n}%",
+      "lastDays": "Last {days} days",
+      "newContacts": "New contacts created",
+      "matched": "{n} matched existing contacts",
+      "viewToSubmit": "View to submit",
+      "best": "Best: {name} {pct}%",
+      "noViews": "No views counted yet",
+      "withoutConsent": "Without consent",
+      "noField": "{name} has no consent field",
+      "allConsent": "Every form with submissions asks for consent"
+    },
+    "filter": {
+      "type": "Type",
+      "any": "Any type",
+      "period": "Period",
+      "days": "Last {days} days"
+    },
+    "col": {
+      "form": "Form",
+      "type": "Type",
+      "where": "Where it lives",
+      "views": "Views",
+      "submits": "Submits",
+      "conversion": "Conversion",
+      "then": "Then",
+      "consent": "Consent"
+    },
+    "type": {
+      "lead_capture": "Lead capture",
+      "event": "Event registration",
+      "survey": "Survey"
+    },
+    "where": {
+      "none": "Not published",
+      "hosted": "Hosted page",
+      "both": "Hosted page + website",
+      "embedded": "Embedded · {host}"
+    },
+    "then": {
+      "assign": "Assign {method}"
+    },
+    "consent": {
+      "captured": "Captured",
+      "missing": "Missing"
+    },
+    "status": {
+      "draft": "Draft"
+    },
+    "templatesSheet": {
+      "title": "Form templates",
+      "subtitle": "Pick a starting point. It opens as a draft you can change before publishing.",
+      "names": {
+        "lead": "Lead capture",
+        "event": "Event registration",
+        "survey": "Survey"
+      },
+      "about": {
+        "lead": "Name, WhatsApp number, email and company, with a WhatsApp consent box.",
+        "event": "Name, email and phone, with a reminder consent box. Link it to an event in Settings.",
+        "survey": "A rating and the caller's phone number."
+      },
+      "field": {
+        "fullName": "Full name",
+        "whatsapp": "WhatsApp number",
+        "email": "Work email",
+        "company": "Company",
+        "consentWhatsapp": "I agree to be messaged on WhatsApp. I can reply STOP at any time.",
+        "consentReminders": "Send me reminders on WhatsApp.",
+        "rating": "How was your call?",
+        "great": "Great",
+        "fine": "Fine",
+        "poor": "Poor",
+        "phone": "Phone"
+      }
+    }
+  },
+  "builder": {
+    "crumb": {
+      "marketing": "Marketing",
+      "forms": "Forms"
+    },
+    "untitled": "Untitled form",
+    "namePlaceholder": "Form name",
+    "notFound": "This form does not exist or was deleted.",
+    "active": "Active",
+    "draft": "Draft",
+    "unpublished": "Unpublished changes",
+    "saved": "Form saved",
+    "saveDraft": "Save draft",
+    "publish": "Publish",
+    "publishChanges": "Publish changes",
+    "copied": "Copied",
+    "copyLink": "Copy link",
+    "embedCode": "Embed code",
+    "publishToEmbed": "Publish the form to use its link and embed code.",
+    "tabs": {
+      "label": "Form sections",
+      "build": "Build",
+      "settings": "Settings",
+      "submissions": "Submissions"
+    },
+    "sub": {
+      "submissions": "{count} submissions",
+      "ofViews": "{pct}% of views",
+      "startsJourney": "creates {creates} and starts “{name}”",
+      "registers": "creates {creates} and registers for “{name}”"
+    },
+    "creates": {
+      "lead": "a lead",
+      "contact": "a contact",
+      "lead_and_contact": "a lead and a contact"
+    },
+    "fields": {
+      "title": "Fields",
+      "count": "{count, plural, one {# field} other {# fields}}",
+      "empty": "No fields yet. Add one below.",
+      "saves": "→ {to}",
+      "optional": "optional",
+      "add": "Add a field"
+    },
+    "add": {
+      "text": "Text",
+      "phone": "Phone number",
+      "email": "Email",
+      "dropdown": "Dropdown",
+      "longText": "Long text",
+      "consent": "Consent",
+      "utm": "utm_source"
+    },
+    "addChip": {
+      "text": "Text",
+      "phone": "Phone",
+      "email": "Email",
+      "dropdown": "Dropdown",
+      "longText": "Long text",
+      "consent": "Consent",
+      "utm": "Hidden UTM"
+    },
+    "map": {
+      "firstName": "Contact · first name",
+      "lastName": "Contact · last name",
+      "fullName": "Contact · name",
+      "email": "Contact · email",
+      "phone": "Contact · mobile",
+      "company": "Account · name",
+      "companyShort": "Account · name (match or create)",
+      "jobTitle": "Contact · job title",
+      "city": "Contact · city",
+      "custom": "Kept on the submission",
+      "hidden": "Attribution · kept on the submission",
+      "consent": "Contact · {channel} opt-in",
+      "channel": {
+        "email": "email",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS"
+      }
+    },
+    "preview": {
+      "title": "Live preview · your brand",
+      "desktop": "Desktop",
+      "mobile": "Mobile",
+      "choose": "Choose…",
+      "privacy": "Privacy notice",
+      "submit": "Submit"
+    },
+    "panel": {
+      "none": "No field selected",
+      "pick": "Pick a field on the left or in the preview to change it.",
+      "selected": "Selected field",
+      "untitled": "Untitled field",
+      "label": "Label",
+      "savesTo": "Saves to",
+      "consentFor": "Consent for",
+      "options": "Options",
+      "optionsHint": "Separate with commas.",
+      "validation": "Validation",
+      "helper": "Helper text",
+      "validate": {
+        "text": "Free text",
+        "email": "Email address",
+        "phone": "Mobile number · Nigeria, Ghana, Kenya",
+        "textarea": "Free text, several lines",
+        "select": "One of the options",
+        "checkbox": "Ticked or not",
+        "hidden": "Not shown",
+        "consent": "Ticked"
+      },
+      "validateHint": {
+        "phone": "Formats to +234 803 000 0000 and rejects landlines",
+        "email": "Lower-cased and checked for a valid address"
+      },
+      "required": "Required",
+      "match": "Match to an existing contact",
+      "matchPhone": "Match to an existing contact by this number",
+      "matchEmail": "Match to an existing contact by this email",
+      "verify": "Send a code to verify the number",
+      "remove": "Remove this field"
+    },
+    "after": {
+      "title": "After someone submits",
+      "create": "Create or update",
+      "owner": "owner by {method}",
+      "journey": "Start journey",
+      "none": "None",
+      "event": "Register for event",
+      "basis": "Lawful basis",
+      "notice": "notice {version}",
+      "noNotice": "No notice set",
+      "audience": {
+        "lead": "Lead",
+        "contact": "Contact",
+        "lead_and_contact": "Lead and contact"
+      }
+    },
+    "settings": {
+      "name": "Form name",
+      "slug": "Web address name",
+      "audience": "Submissions create",
+      "audiences": {
+        "lead": "Leads",
+        "contact": "Contacts",
+        "lead_and_contact": "Leads and contacts"
+      },
+      "audienceHint": {
+        "lead": "Each submission becomes a lead (matched to an existing contact when it can be).",
+        "contact": "Each submission creates or updates a contact.",
+        "lead_and_contact": "Each submission updates the contact and adds a lead."
+      },
+      "purpose": "What it is for",
+      "event": "Registration event",
+      "noEvent": "Not an event form",
+      "eventHint": "Submissions register the person for this event.",
+      "eventLinked": "Event linked",
+      "success": "Message after submitting",
+      "redirect": "Redirect to this address instead",
+      "notice": "Privacy notice",
+      "noticeHint": "The notice records why we may process the data. Only a consent box lets us message people.",
+      "basisLabel": "Lawful basis",
+      "noNotice": "No notice",
+      "noticeVersion": "Notice version",
+      "noticeText": "Notice text",
+      "basis": {
+        "CONSENT": "Consent",
+        "CONTRACT": "Contract",
+        "LEGAL_OBLIGATION": "Legal obligation",
+        "VITAL_INTERESTS": "Vital interests",
+        "PUBLIC_TASK": "Public task",
+        "LEGITIMATE_INTEREST": "Legitimate interest"
+      },
+      "brandEyebrow": "Page eyebrow",
+      "brandHeadline": "Page headline",
+      "brandButton": "Button text",
+      "brandColor": "Brand colour"
+    },
+    "subs": {
+      "saveFirst": "Save the form first. Submissions show here.",
+      "empty": "No submissions yet."
+    }
+  },
+  "events": {
+    "title": "Events",
+    "subtitle": "Meetups, webinars and demo days. Registrations become contacts; attendance feeds lead score.",
+    "calendar": "Calendar",
+    "newEvent": "New event",
+    "upcoming": "Upcoming",
+    "noUpcoming": "No upcoming events. Create one to open registration.",
+    "kind": {
+      "in_person": "In person",
+      "online": "Webinar"
+    },
+    "card": {
+      "ofRegistered": "of {capacity} registered",
+      "registered": "registered",
+      "confirmed": "{n} confirmed",
+      "notSent": "Invitations not sent yet",
+      "inDays": "{count, plural, =0 {Today} one {In # day} other {In # days}} · reminders scheduled",
+      "nextReminder": "Reminder sends {date}"
+    },
+    "past": {
+      "title": "Past events · what they produced",
+      "note": "Pipeline from deals created within 30 days of attending",
+      "event": "Event",
+      "type": "Type",
+      "registered": "Registered",
+      "attended": "Attended",
+      "showRate": "Show rate",
+      "newLeads": "New leads",
+      "influenced": "Influenced",
+      "empty": "No past events yet."
+    },
+    "new": {
+      "title": "New event",
+      "subtitle": "Registrations come in through a form you link to the event.",
+      "name": "Name",
+      "kind": "Type",
+      "inPerson": "In person",
+      "webinar": "Webinar",
+      "starts": "Starts",
+      "ends": "Ends",
+      "location": "Place",
+      "joinUrl": "Join link",
+      "capacity": "Seats",
+      "host": "Host",
+      "closes": "Registration closes",
+      "closesHint": "Leave empty to keep registration open until the event.",
+      "formNote": "After creating the event, link a published form in the form's Settings tab so registrations land here.",
+      "cancel": "Cancel",
+      "create": "Create event"
+    },
+    "crumb": {
+      "marketing": "Marketing",
+      "events": "Events"
+    },
+    "eventStatus": {
+      "planned": "Planned",
+      "open": "Registration open",
+      "closed": "Registration closed",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "hostedBy": "host {host}",
+    "checkInMode": "Check-in mode",
+    "checkedIn": "Checked in",
+    "message": "Message attendees",
+    "stat": {
+      "registered": "Registered",
+      "seatsLeft": "{count, plural, one {# seat left} other {# seats left}}",
+      "noCap": "No seat limit",
+      "closes": "closes {date}",
+      "confirmed": "Confirmed on WhatsApp",
+      "confirmedSub": "{pct}% of registered",
+      "waitlist": "Waitlist",
+      "waitlistSub": "Opens automatically at {capacity}",
+      "pipeline": "Open pipeline",
+      "pipelineSub": "{count, plural, one {From # registrant’s account} other {From # registrants’ accounts}}"
+    },
+    "attendees": {
+      "title": "Attendees",
+      "export": "Export",
+      "search": "Search {count} attendees",
+      "status": "Status",
+      "anyStatus": "Any status",
+      "deal": "Has open deal",
+      "anyDeal": "Any deal",
+      "withDeal": "With an open deal",
+      "noDeal": "Without one",
+      "person": "Person",
+      "company": "Company",
+      "via": "Registered via",
+      "statusCol": "Status",
+      "score": "Lead score",
+      "openDeal": "Open deal",
+      "checkIn": "Check in",
+      "empty": "No attendees match."
+    },
+    "status": {
+      "registered": "Registered",
+      "confirmed": "Confirmed",
+      "attended": "Attended",
+      "no_show": "No-show",
+      "declined": "Can’t make it",
+      "cancelled": "Cancelled"
+    },
+    "channel": {
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "email": "Email",
+      "web": "Web"
+    },
+    "reminders": {
+      "title": "Reminders",
+      "edit": "Edit",
+      "done": "Done",
+      "empty": "No reminders yet.",
+      "add": "Add a reminder",
+      "remove": "Remove reminder",
+      "onRegistration": "On registration",
+      "sent": "{n} sent",
+      "read": "{pct}% read",
+      "scheduledLabel": "Scheduled",
+      "people": "{n} people",
+      "onlyCheckedIn": "Only to checked-in attendees",
+      "addTitle": "Add a reminder",
+      "addSubtitle": "A message that goes to the people who registered. Consent and do-not-disturb apply.",
+      "name": "Message name",
+      "channel": "Channel",
+      "audience": "Who gets it",
+      "when": "When",
+      "channels": {
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "email": "Email"
+      },
+      "audiences": {
+        "registered": "Everyone registered",
+        "confirmed": "Confirmed attendees",
+        "checked_in": "Checked-in attendees"
+      },
+      "scheduled": "At a set time",
+      "sendAt": "Send at",
+      "cancel": "Cancel",
+      "added": "Reminder added"
+    },
+    "sources": {
+      "title": "Where registrations came from",
+      "empty": "No registrations yet.",
+      "direct": "Direct"
+    }
+  }
+}
