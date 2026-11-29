@@ -4,6 +4,7 @@ import { S2CommonModule } from '../common/s2-common.module';
 import { FiscalService } from './fiscal.service';
 import { ForecastingController } from './forecasting.controller';
 import { ForecastService } from './forecast.service';
+import { HomeFiguresService } from './home-figures.service';
 
 registerStandardObject({
   apiName: 'quota', labelSingular: 'Quota', labelPlural: 'Quotas', icon: 'target', tableName: 'quota', labelIdentifierField: 'name', programmeScoped: true,
@@ -26,7 +27,7 @@ registerStandardObject({
 @Module({
   imports: [S2CommonModule],
   controllers: [ForecastingController],
-  providers: [FiscalService, ForecastService],
+  providers: [FiscalService, ForecastService, HomeFiguresService],
   exports: [FiscalService, ForecastService],
 })
 export class ForecastingModule {}

@@ -10,6 +10,8 @@ import { FiscalService } from './fiscal.service';
 import { WEEK_PATTERNS } from './fiscal.logic';
 import { FORECAST_CATEGORIES } from './forecast.logic';
 import { ForecastService } from './forecast.service';
+import { HOME_RANGES } from './home-figures.logic';
+import { HomeFiguresService } from './home-figures.service';
 
 const Date10 = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const PeriodDefSchema = z.object({
@@ -32,7 +34,7 @@ const SettingsSchema = z.object({
 @Controller()
 @TenantRoute()
 export class ForecastingController {
-  constructor(private readonly fiscal: FiscalService, private readonly forecast: ForecastService) {}
+  constructor(private readonly fiscal: FiscalService, private readonly forecast: ForecastService, private readonly home: HomeFiguresService) {}
 
   // ---- fiscal calendar ----
   @Get('fiscal/calendar')
@@ -67,6 +69,13 @@ export class ForecastingController {
   async setSettings(@Ctx() ctx: RequestContext, @Body() body: unknown) {
     requireFlag(ctx, PermissionFlag.REVENUE_ADMIN);
     return { data: await this.forecast.setSettings(ctx, parse(SettingsSchema, body, 'Settings')) };
+  }
+
+  /** Figures behind the Home dashboards: one period, one currency (converted with the stored FX rates). `noRate` lists currencies that could not be converted. */
+  @Get('forecast/home')
+  async homeFigures(@Ctx() ctx: RequestContext, @Query('range') range = '7d', @Query('currency') currency?: string, @Query('scope') scope = 'me') {
+    const q = parse(z.object({ range: z.enum(HOME_RANGES), currency: z.string().regex(/^[A-Z]{3}$/, 'ISO 4217 code').optional(), scope: z.enum(['me', 'team']) }), { range, currency, scope }, 'Query');
+    return { data: await this.home.figures(ctx, q) };
   }
 
   @Get('forecast')
