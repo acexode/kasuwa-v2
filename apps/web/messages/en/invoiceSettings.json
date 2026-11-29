@@ -36,5 +36,11 @@
     "add": "Add a reminder",
     "none": "No reminders. Invoices will not be chased automatically.",
     "template": "WhatsApp reminders use the approved message template \"invoice_reminder\", so they reach customers outside the 24-hour reply window. Submit it for approval on your WhatsApp number, then sync templates under Channels."
+  },
+  "autoSend": {
+    "title": "Send on issue",
+    "enabled": "Send invoices when issued",
+    "hint": "Send invoices to the customer when issued. Off by default. It uses the same message as Send to customer, so issuing an invoice also delivers it.",
+    "channels": "Send on"
   }
 }

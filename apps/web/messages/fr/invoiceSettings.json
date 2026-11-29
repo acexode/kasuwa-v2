@@ -36,5 +36,11 @@
     "add": "Ajouter un rappel",
     "none": "Aucun rappel. Les factures ne seront pas relancées automatiquement.",
     "template": "Les rappels WhatsApp utilisent le modèle de message approuvé « invoice_reminder », afin d’atteindre les clients hors de la fenêtre de réponse de 24 heures. Soumettez-le pour approbation sur votre numéro WhatsApp, puis synchronisez les modèles dans Canaux."
+  },
+  "autoSend": {
+    "title": "Envoi à l'émission",
+    "enabled": "Envoyer les factures à l'émission",
+    "hint": "Envoyer les factures au client dès leur émission. Désactivé par défaut. Le message est le même que « Envoyer au client » : émettre une facture la remet aussi.",
+    "channels": "Envoyer par"
   }
 }

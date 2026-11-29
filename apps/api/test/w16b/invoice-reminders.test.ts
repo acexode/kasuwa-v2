@@ -153,3 +153,33 @@ describe('automatic reminders', () => {
     expect(d.reminders[0]).toMatchObject({ channel: 'whatsapp', state: 'failed' });
   });
 });
+
+describe('send on issue (W16-C)', () => {
+  const issue = async () => {
+    const inv = (await A.post('/invoices', { companyId, contactId, lines })).body.data;
+    const r = await A.post(`/invoices/${inv.id}/issue`);
+    return { id: inv.id as string, body: r.body };
+  };
+
+  it('is off by default, and sends through the chosen channels when on', async () => {
+    expect((await A.get('/commerce/settings')).body.data.autoSendInvoices).toEqual({ enabled: false, channels: ['whatsapp', 'email'] });
+    const off = await issue();
+    expect(off.body.autoSend).toBeNull();
+    expect((await A.get(`/invoices/${off.id}/detail`)).body.data.sentVia ?? []).toEqual([]);
+
+    expect((await A.put('/commerce/settings', { autoSendInvoices: { enabled: true, channels: ['email'] } })).status).toBe(200);
+    const on = await issue();
+    expect(on.body.autoSend).toEqual({ sent: ['email'], failed: [] });
+    expect((await A.get(`/invoices/${on.id}/detail`)).body.data.sentVia).toEqual(['email']);
+    expect((await A.put('/commerce/settings', { autoSendInvoices: { enabled: true, channels: [] } })).status).toBe(400);
+  });
+
+  it('reports a delivery problem without undoing the issue', async () => {
+    await A.put('/commerce/settings', { autoSendInvoices: { enabled: true, channels: ['whatsapp'] } });
+    const r = await issue();
+    expect(r.body.data.status).toBe('ISSUED');
+    expect(r.body.autoSend.sent).toEqual([]);
+    expect(r.body.autoSend.failed[0].channel).toBe('whatsapp');
+    await A.put('/commerce/settings', { autoSendInvoices: { enabled: false, channels: ['email'] } });
+  });
+});

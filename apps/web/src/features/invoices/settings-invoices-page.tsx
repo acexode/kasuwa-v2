@@ -11,7 +11,8 @@ import { daysOf, TERM_CODES, termsFromDays, type TermCode } from './payment-term
 
 type Step = { id: string; offsetDays: number; channel: 'whatsapp' | 'email' };
 type Schedule = { enabled: boolean; sendHour: number; steps: Step[] };
-type Settings = { paymentTermsDays: number; invoiceReminders: Schedule };
+type AutoSend = { enabled: boolean; channels: Step['channel'][] };
+type Settings = { paymentTermsDays: number; invoiceReminders: Schedule; autoSendInvoices?: AutoSend };
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 const newId = () => `step-${Math.random().toString(36).slice(2, 8)}`;
@@ -25,18 +26,20 @@ export function SettingsInvoicesPage() {
   const isAdmin = profile.data?.permissionFlags.includes('COMMERCE_ADMIN') ?? false;
   const settings = useCommerceGet<Settings>('/commerce/settings', isAdmin);
   const [schedule, setSchedule] = useState<Schedule | null>(null);
+  const [autoSend, setAutoSend] = useState<AutoSend>({ enabled: false, channels: ['whatsapp', 'email'] });
   const [terms, setTerms] = useState<{ code: TermCode; custom: string } | null>(null);
 
   useEffect(() => {
     if (!settings.data) return;
     setSchedule(settings.data.invoiceReminders);
+    if (settings.data.autoSendInvoices) setAutoSend(settings.data.autoSendInvoices);
     const tf = termsFromDays(settings.data.paymentTermsDays);
     setTerms({ code: tf.code, custom: tf.customDays });
   }, [settings.data]);
 
   const termDays = terms ? daysOf({ code: terms.code, customDays: terms.custom }) : null;
-  const valid = !!schedule && termDays !== null && schedule.steps.every((s) => Number.isInteger(s.offsetDays) && s.offsetDays >= -60 && s.offsetDays <= 180);
-  const save = useCommerceAction(() => api.put('/commerce/settings', { paymentTermsDays: termDays, invoiceReminders: schedule }), { success: t('saved') });
+  const valid = (!autoSend.enabled || autoSend.channels.length > 0) && !!schedule && termDays !== null && schedule.steps.every((s) => Number.isInteger(s.offsetDays) && s.offsetDays >= -60 && s.offsetDays <= 180);
+  const save = useCommerceAction(() => api.put('/commerce/settings', { paymentTermsDays: termDays, invoiceReminders: schedule, autoSendInvoices: autoSend }), { success: t('saved') });
   const setStep = (id: string, patch: Partial<Step>) => setSchedule((s) => (s ? { ...s, steps: s.steps.map((x) => (x.id === id ? { ...x, ...patch } : x)) } : s));
   const sorted = schedule ? [...schedule.steps].sort((a, b) => a.offsetDays - b.offsetDays) : [];
 
@@ -54,6 +57,19 @@ export function SettingsInvoicesPage() {
               <Field label={t('terms.default')}>{(id) => <Select id={id} value={terms?.code ?? 'NET_14'} onValueChange={(v) => setTerms((x) => ({ code: v as TermCode, custom: x?.custom ?? '' }))} options={TERM_CODES.map((c) => ({ value: c, label: t(`terms.${c}`) }))} />}</Field>
               {terms?.code === 'CUSTOM' && <div className="w-24"><Field label={t('terms.days')}>{(id) => <Input id={id} inputMode="numeric" value={terms.custom} onChange={(e) => setTerms({ code: 'CUSTOM', custom: e.target.value.replace(/\D/g, '').slice(0, 3) })} />}</Field></div>}
             </div>
+          </SideCard>
+          <SideCard title={t('autoSend.title')} action={<Switch aria-label={t('autoSend.enabled')} checked={autoSend.enabled} onCheckedChange={(c) => setAutoSend({ ...autoSend, enabled: c })} />}>
+            <span className="text-[13px] leading-normal text-slate">{t('autoSend.hint')}</span>
+            {autoSend.enabled && (
+              <div className="flex flex-wrap gap-4" role="group" aria-label={t('autoSend.channels')}>
+                {(['whatsapp', 'email'] as const).map((c) => (
+                  <label key={c} className="flex items-center gap-2 text-md text-ink">
+                    <input type="checkbox" checked={autoSend.channels.includes(c)} onChange={(e) => setAutoSend({ ...autoSend, channels: e.target.checked ? [...autoSend.channels, c] : autoSend.channels.filter((x) => x !== c) })} />
+                    {t(`reminders.${c}`)}
+                  </label>
+                ))}
+              </div>
+            )}
           </SideCard>
           <SideCard title={t('reminders.title')} action={schedule && <Switch aria-label={t('reminders.enabled')} checked={schedule.enabled} onCheckedChange={(c) => setSchedule({ ...schedule, enabled: c })} />}>
             <span className="text-[13px] leading-normal text-slate">{t('reminders.hint')}</span>
