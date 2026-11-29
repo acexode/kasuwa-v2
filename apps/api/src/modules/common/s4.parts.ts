@@ -3,7 +3,7 @@ import { CommentsService } from '../activities/comments.service';
 import { MentionsService } from '../activities/mentions.service';
 import { NotesService } from '../activities/notes.service';
 import { TasksService } from '../activities/tasks.service';
-import { FileDownloadController, FilesController } from '../files/files.controller';
+import { ArticleImageController, FileDownloadController, FilesController } from '../files/files.controller';
 import { FilesService } from '../files/files.service';
 import { StorageSweepService } from '../files/storage-sweep.service';
 import { LayoutsController } from '../layouts/layouts.controller';
@@ -18,7 +18,7 @@ import { TimelineActivityService } from '../timeline/timeline.service';
 
 export const ActivitiesModuleControllers = [
   LayoutsController, NavigationController, CommandsController, NotesController, TasksController, CommentsController,
-  FilesController, FileDownloadController, MembersController, NotificationsController, TimelineController,
+  FilesController, FileDownloadController, ArticleImageController, MembersController, NotificationsController, TimelineController,
 ];
 
 export const ActivitiesProviders = [

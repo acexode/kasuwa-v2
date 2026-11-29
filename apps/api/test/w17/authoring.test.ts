@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- tests read untyped JSON response bodies */
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { sql } from 'drizzle-orm';
+import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DbService } from '../../src/core/db/db.service';
 import { systemContext } from '../../src/core/request-context/request-context';
@@ -115,5 +116,29 @@ describe('drafts from searches', () => {
   it('lists the workspace languages including Pidgin', async () => {
     const langs = (await A.get('/knowledge/languages')).body.data as { code: string }[];
     expect(langs.map((l) => l.code)).toEqual(expect.arrayContaining(['en', 'pcm', 'yo', 'ha']));
+  });
+});
+
+describe('article images', () => {
+  // 1x1 transparent PNG.
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+  const upload = async (name: string, mimeType: string, data: Buffer, targetId: string, object = 'knowledgeArticle') => {
+    const s = (await A.post('/uploads', { name, mimeType, size: data.length, target: { object, id: targetId } })).body.data;
+    const done = await request(app.getHttpServer()).put(`/api/v1/uploads/${s.id}`).set('Authorization', `Bearer ${t.token}`).set('X-Kasuwa-Tenant', t.slug).set('Upload-Offset', '0').set('Content-Type', 'application/octet-stream').send(data);
+    expect(done.status, JSON.stringify(done.body)).toBeLessThan(300);
+    return done.body.data.fileId as string;
+  };
+
+  it('serves an article image at a stable public URL, and nothing else', async () => {
+    const a = await article({ title: 'With a picture' });
+    const id = await upload('step.png', 'image/png', png, a.id);
+    const ok = await request(app.getHttpServer()).get(`/api/v1/knowledge-images/${t.tenantId}/${id}`);
+    expect(ok.status).toBe(200);
+    expect(ok.headers['content-type']).toMatch(/image\/png/);
+    const pdf = await upload('guide.pdf', 'application/pdf', Buffer.from('%PDF-1.4 test'), a.id);
+    expect((await request(app.getHttpServer()).get(`/api/v1/knowledge-images/${t.tenantId}/${pdf}`)).status).toBe(404);
+    const task = await A.post('/records/task', { title: 'x' });
+    const onTask = await upload('t.png', 'image/png', png, task.body.data.id, 'task');
+    expect((await request(app.getHttpServer()).get(`/api/v1/knowledge-images/${t.tenantId}/${onTask}`)).status).toBe(404);
   });
 });
