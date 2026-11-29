@@ -3,7 +3,8 @@ import { ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { PermissionFlag } from '@kasuwa/shared';
 import { Ctx, TenantRoute } from '../../core/auth/guards';
-import { DbService } from '../../core/db/db.service';
+import { sql } from 'drizzle-orm';
+import { DbService, row, rows } from '../../core/db/db.service';
 import { parse } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
@@ -55,6 +56,24 @@ export class CatalogController {
   @Get('commerce/tax-rules')
   async taxRules(@Ctx() ctx: RequestContext) {
     return { data: await this.dbs.withTenantTx(ctx, (tx) => this.settings.taxRules(tx)) };
+  }
+
+  /** Catalogue table figures: price books each product is listed in, and quotes that used it this calendar quarter. */
+  @Get('catalog/product-stats')
+  async productStats(@Ctx() ctx: RequestContext) {
+    await this.perms.assertObject(ctx, 'product', 'read');
+    return {
+      data: await this.dbs.withTenantTx(ctx, async (tx) => {
+        const books = await row<{ n: string }>(tx, sql`select count(*)::text as n from price_book where deleted_at is null and is_active`);
+        const perProduct = await rows<{ productId: string; priceBooks: number; quotes: number }>(tx, sql`
+          select p.id as "productId",
+            (select count(distinct e.price_book_id)::int from price_book_entry e join price_book b on b.id = e.price_book_id where e.product_id = p.id and e.deleted_at is null and b.deleted_at is null and b.is_active) as "priceBooks",
+            (select count(distinct l.quote_id)::int from quote_line l join quote q on q.id = l.quote_id where l.product_id = p.id and l.deleted_at is null and q.deleted_at is null and q.created_at >= date_trunc('quarter', now())) as quotes
+          from product p where p.deleted_at is null`);
+        const q = await row<{ q: number }>(tx, sql`select extract(quarter from now())::int as q`);
+        return { priceBookCount: Number(books?.n ?? 0), quarter: q?.q ?? 1, products: perProduct };
+      }),
+    };
   }
 
   @Get('catalog/price')

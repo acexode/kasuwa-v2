@@ -8,7 +8,7 @@ import * as RTooltip from '@radix-ui/react-tooltip';
 import { ChevronRightIcon, CloseIcon } from '../icons';
 import { type ReactNode } from 'react';
 import { cn } from '../lib/cn';
-import { Button, IconButton, type ButtonVariant } from './actions';
+import { Button, focusRing, IconButton, type ButtonVariant } from './actions';
 
 // Patterns 13: menus/popovers/command menu fade and rise 4 px in 120 ms (enter), fade out in 96 ms (exit); dialogs scale from 98% in 180 ms.
 const exitFade = 'data-[state=closed]:animate-[k-fade-out_var(--k-dur-micro-exit)_var(--k-ease-exit)_forwards]';
@@ -263,9 +263,13 @@ export type SheetProps = {
   className?: string;
   modal?: boolean;
   closeLabel?: string;
+  /** Second header line. Gives the roomier Relay form-panel header (20/24px padding, 36px close). */
+  subtitle?: ReactNode;
+  /** Pinned bar under the body (Cancel / Save). */
+  footer?: ReactNode;
 };
 
-export function Sheet({ open, onOpenChange, title, children, side = 'right', headerActions, className, modal = true, closeLabel = 'Close' }: SheetProps) {
+export function Sheet({ open, onOpenChange, title, children, side = 'right', headerActions, className, modal = true, closeLabel = 'Close', subtitle, footer }: SheetProps) {
   return (
     <RDialog.Root open={open} onOpenChange={onOpenChange} modal={modal}>
       <RDialog.Portal>
@@ -279,14 +283,30 @@ export function Sheet({ open, onOpenChange, title, children, side = 'right', hea
             className,
           )}
         >
-          <div className="flex h-12 shrink-0 items-center gap-1 border-b border-divider px-4">
-            <RDialog.Title className="flex-1 truncate text-lg font-semibold text-ink">{title}</RDialog.Title>
-            {headerActions}
-            <RDialog.Close asChild>
-              <IconButton label={closeLabel} size="sm" icon={<CloseIcon size={14} />} />
-            </RDialog.Close>
-          </div>
+          {subtitle ? (
+            <div className="flex shrink-0 items-start gap-3 border-b border-ring px-6 py-5">
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <RDialog.Title className="truncate text-lg font-semibold text-ink">{title}</RDialog.Title>
+                <span className="text-[13px] text-slate">{subtitle}</span>
+              </div>
+              {headerActions}
+              <RDialog.Close asChild>
+                <button type="button" aria-label={closeLabel} title={closeLabel} className={cn('flex size-9 flex-none items-center justify-center rounded-[10px] text-slate-strong hover:bg-seg-track', focusRing)}>
+                  <CloseIcon size={18} />
+                </button>
+              </RDialog.Close>
+            </div>
+          ) : (
+            <div className="flex h-12 shrink-0 items-center gap-1 border-b border-divider px-4">
+              <RDialog.Title className="flex-1 truncate text-lg font-semibold text-ink">{title}</RDialog.Title>
+              {headerActions}
+              <RDialog.Close asChild>
+                <IconButton label={closeLabel} size="sm" icon={<CloseIcon size={14} />} />
+              </RDialog.Close>
+            </div>
+          )}
           <div className="min-h-0 flex-1 overflow-auto">{children}</div>
+          {footer && <div className="flex shrink-0 justify-end gap-2 border-t border-ring px-6 py-4">{footer}</div>}
         </RDialog.Content>
       </RDialog.Portal>
     </RDialog.Root>

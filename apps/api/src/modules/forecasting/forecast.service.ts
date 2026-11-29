@@ -127,7 +127,8 @@ export class ForecastService {
       };
     }).filter((r) => r.quota !== null || Object.values(r.rollup).some((v) => v !== 0) || r.adjustedCategories.length > 0);
 
-    return { period, settings: s, rows: result, tree: roots, unassigned, truncated: opps.length >= MAX_OPPS };
+    const submissions = await this.db.withTenantTx(ctx, (tx) => rows<{ memberId: string; submittedAt: string }>(tx, sql`select member_id as "memberId", submitted_at::text as "submittedAt" from forecast_submission where period_id = ${periodId}`));
+    return { period, settings: s, rows: result, tree: roots, unassigned, truncated: opps.length >= MAX_OPPS, submissions };
   }
 
   /** Territory view: opportunities assigned to each territory of the active model, rolled up the hierarchy. */
@@ -171,6 +172,41 @@ export class ForecastService {
         return { territoryId: t.id, name: t.name, parentId: t.parentId, own: own.get(t.id) ?? zero(), rollup: r, forecast: cumulative(r), quota: q, attainmentPct: attainment(r.CLOSED, q) };
       }),
     };
+  }
+
+  /** A member (or a manager, for someone below them) marks their forecast for the period as submitted. Re-submitting refreshes the time. */
+  async submit(ctx: RequestContext, periodId: string, memberId?: string) {
+    await this.fiscal.get(ctx, periodId);
+    const target = memberId ?? ctx.memberId;
+    if (!target) throw badRequest('No member to submit for');
+    if (target !== ctx.memberId && !ctx.permissionFlags.has(PermissionFlag.FORECAST_ADJUST) && !ctx.permissionFlags.has(PermissionFlag.REVENUE_ADMIN)) throw forbidden('You can only submit your own forecast');
+    return this.db.withTenantTx(ctx, async (tx) => (await row<{ memberId: string; submittedAt: string }>(tx, sql`insert into forecast_submission (tenant_id, period_id, member_id, submitted_by)
+      values (${ctx.tenantId}, ${periodId}, ${target}, ${ctx.memberId})
+      on conflict (tenant_id, period_id, member_id) do update set submitted_at = now(), submitted_by = excluded.submitted_by
+      returning member_id as "memberId", submitted_at::text as "submittedAt"`))!);
+  }
+
+  /** Cumulative closed-won by week of the period (week 1 = first 7 days), up to the current week. */
+  async trend(ctx: RequestContext, periodId: string) {
+    const period = await this.fiscal.get(ctx, periodId);
+    const s = await this.getSettings(ctx);
+    const opps = await this.opportunities(ctx, period, s);
+    const start = Date.parse(`${period.startsOn}T00:00:00Z`);
+    const end = Date.parse(`${period.endsOn}T00:00:00Z`);
+    const weeks = Math.max(1, Math.ceil(((end - start) / 86_400_000 + 1) / 7));
+    const now = Date.now();
+    const upTo = Math.min(weeks, Math.max(1, Math.floor((now - start) / (7 * 86_400_000)) + 1));
+    const perWeek = new Array<number>(weeks).fill(0);
+    for (const o of opps) {
+      if (categoryOf(o.stage, s.stageMap) !== 'CLOSED') continue;
+      const d = Date.parse(`${String(o[s.dateField]).slice(0, 10)}T00:00:00Z`);
+      if (Number.isNaN(d)) continue;
+      const w = Math.min(weeks - 1, Math.max(0, Math.floor((d - start) / (7 * 86_400_000))));
+      perWeek[w]! += numericValue(o[s.amountField]) ?? 0;
+    }
+    let run = 0;
+    const closed = perWeek.slice(0, upTo).map((v) => (run += v));
+    return { weeks, currentWeek: upTo, closed, daysLeft: Math.max(0, Math.ceil((end - now) / 86_400_000)) };
   }
 
   /** Opportunities behind a number. `includeTeam` widens a member to everyone in roles below theirs. */

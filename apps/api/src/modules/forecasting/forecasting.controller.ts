@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { PermissionFlag } from '@kasuwa/shared';
 import { z } from 'zod';
@@ -94,6 +94,17 @@ export class ForecastingController {
     @Query('includeTeam') includeTeam?: string,
   ) {
     return { data: await this.forecast.drilldown(ctx, { periodId, memberId, category: category ? parse(Category, category, 'category') : undefined, includeTeam: includeTeam === 'true' }) };
+  }
+
+  @Get('forecast/trend')
+  async trend(@Ctx() ctx: RequestContext, @Query('periodId', ParseUUIDPipe) periodId: string) {
+    return { data: await this.forecast.trend(ctx, periodId) };
+  }
+
+  @Post('forecast/submissions') @HttpCode(200)
+  async submit(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    const b = parse(z.object({ periodId: z.string().uuid(), memberId: z.string().uuid().optional() }), body, 'Submission');
+    return { data: await this.forecast.submit(ctx, b.periodId, b.memberId) };
   }
 
   @Post('forecast/adjustments')

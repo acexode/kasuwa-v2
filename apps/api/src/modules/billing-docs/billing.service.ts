@@ -220,6 +220,28 @@ export class BillingService {
     return { paymentId: id, duplicate: false, invoiceStatus: after.status };
   }
 
+  /** Settles an already recorded, unmatched payment against an invoice (reconciliation). Overpayment is refused; part payment is fine. */
+  async attachPayment(tx: Tx, ctx: Pick<RequestContext, 'tenantId' | 'actor' | 'userName'>, paymentId: string, invoiceId: string): Promise<{ invoiceStatus: string; companyId: string | null; number: string | null }> {
+    const inv = await this.invoice(tx, invoiceId, true);
+    if (inv.kind !== 'INVOICE') throw unprocessable('Payments cannot be applied to a credit note');
+    if (!['ISSUED', 'PARTIALLY_PAID'].includes(inv.status)) throw conflict('Payments can only be matched to issued, unpaid invoices');
+    const pay = await row<{ id: string; invoice_id: string | null; status: string; amount: { amountMinor?: string; currencyCode?: string } | null; provider: string; reference: string | null }>(tx, sql`select id, invoice_id, status, amount, provider, reference from payment where id = ${paymentId} and deleted_at is null for update`);
+    if (!pay) throw notFound('Payment not found');
+    if (pay.invoice_id) throw conflict('This payment is already matched to an invoice');
+    if (pay.status !== 'SUCCEEDED') throw conflict('Only received payments can be matched');
+    const amount = BigInt(pay.amount?.amountMinor ?? '0');
+    if (pay.amount?.currencyCode !== inv.currency) throw unprocessable(`Payment currency ${pay.amount?.currencyCode} does not match the invoice currency ${inv.currency}`);
+    if (amount > minorOf(inv.balance_due)) throw unprocessable('The payment is larger than the balance due', [{ field: 'invoiceId', message: `Balance due is ${minorOf(inv.balance_due)}` }]);
+    await tx.execute(sql`update payment set invoice_id = ${invoiceId}, programme_id = ${inv.programme_id}, updated_at = now() where id = ${paymentId}`);
+    await this.docs.recomputeBalance(tx, invoiceId);
+    const after = await this.invoice(tx, invoiceId);
+    await writeTimeline(tx, ctx, { name: 'payment.received', targetObject: 'invoice', targetId: invoiceId, properties: { paymentId, amountMinor: amount.toString(), currency: inv.currency, provider: pay.provider, reference: pay.reference } });
+    if (inv.company_id) await writeTimeline(tx, ctx, { name: 'payment.received', targetObject: 'company', targetId: inv.company_id, properties: { invoiceId, amountMinor: amount.toString(), currency: inv.currency } });
+    await this.outbox.emitFor(tx, ctx.tenantId, ctx.actor, { type: 'payment.matched', object: 'payment', recordId: paymentId, payload: { invoiceId, amountMinor: amount.toString(), currency: inv.currency } });
+    if (after.status === 'PAID' && inv.status !== 'PAID') await this.outbox.emitFor(tx, ctx.tenantId, ctx.actor, { type: 'invoice.paid', object: 'invoice', recordId: invoiceId, payload: { number: inv.invoice_number } });
+    return { invoiceStatus: after.status, companyId: inv.company_id, number: inv.invoice_number };
+  }
+
   async recordManualPayment(ctx: RequestContext, invoiceId: string, input: { amountMinor: string; method?: string; reference?: string; paidAt?: string }) {
     return this.t(ctx, async (tx) => {
       const inv = await this.invoice(tx, invoiceId);
