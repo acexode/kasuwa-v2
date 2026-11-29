@@ -68,6 +68,11 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'W4-3 reply to unknown ticket', method: 'post', path: () => '/tickets/00000000-0000-4000-8000-000000000001/reply', body: () => ({ body: 'x' }) },
   ...['/service/queue-health', '/knowledge/overview'].map((p): IsolationCase => ({ name: 'W13-B read ' + p, method: 'get', path: () => p, list: true })),
   { name: 'W13-B group comments of unknown survey', method: 'post', path: () => '/surveys/00000000-0000-4000-8000-000000000001/themes', body: () => ({}) },
+  { name: 'W13-C settlement account', method: 'get', path: () => '/payments/settlement', list: true },
+  { name: 'W13-C overwrite settlement account', method: 'put', path: () => '/payments/settlement', body: () => ({ bankName: 'Evil Bank', accountLast4: '0000', payoutTime: '06:00' }), skip: ['foreignTenantOwnHeader', 'foreignTenantVictimHeader'] },
+  { name: 'W13-C lock of unknown period', method: 'get', path: () => '/forecast/periods/00000000-0000-4000-8000-000000000001/lock' },
+  { name: 'W13-C reopen unknown period', method: 'post', path: () => '/forecast/periods/00000000-0000-4000-8000-000000000001/reopen', body: () => ({ hours: 24 }) },
+  { name: 'W13-C fix lock of unknown period', method: 'put', path: () => '/forecast/periods/00000000-0000-4000-8000-000000000001/lock', body: () => ({ lockAt: null }) },
   { name: 'W4-3 survey results of unknown survey', method: 'get', path: () => '/surveys/00000000-0000-4000-8000-000000000001/results' },
   // ---- S6: email, calendar, campaigns (list routes must never leak victim ids; id routes must not resolve)
   ...['/connected-accounts', '/message-channels', '/email-drafts', '/email-templates', '/email-snippets', '/email-blocklist', '/sending-domains', '/campaigns', '/campaigns/lists', '/campaigns/topics',

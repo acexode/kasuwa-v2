@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { registerStandardObject } from '../../core/metadata/standard-objects';
 import { S2CommonModule } from '../common/s2-common.module';
+import { S4Module } from '../common/s4.module';
+import { ForecastRemindersService } from './forecast-reminders.service';
 import { FiscalService } from './fiscal.service';
 import { ForecastingController } from './forecasting.controller';
 import { ForecastService } from './forecast.service';
@@ -25,9 +27,9 @@ registerStandardObject({
 });
 
 @Module({
-  imports: [S2CommonModule],
+  imports: [S2CommonModule, S4Module],
   controllers: [ForecastingController],
-  providers: [FiscalService, ForecastService, HomeFiguresService],
+  providers: [FiscalService, ForecastService, HomeFiguresService, ForecastRemindersService],
   exports: [FiscalService, ForecastService],
 })
 export class ForecastingModule {}

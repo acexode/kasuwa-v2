@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { decimalToMinor } from './fees';
 
 /**
  * Payment gateway SPI. Drivers hold no state; credentials are passed in per call (they are stored encrypted per tenant).
@@ -26,6 +27,8 @@ export type WebhookEvent = {
   currency: string | null;
   method: string | null;
   payerEmail: string | null;
+  /** The fee the gateway says it charged, in minor units, when the payload carries one. */
+  feeMinor: bigint | null;
   raw: Record<string, unknown>;
 };
 
@@ -48,6 +51,11 @@ export function safeEqual(a: string, b: string): boolean {
 
 const asRecord = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? (v as Record<string, unknown>) : {});
 const str = (v: unknown): string | null => (typeof v === 'string' && v ? v : typeof v === 'number' ? String(v) : null);
+
+const wholeMinor = (v: unknown): bigint | null => {
+  const s = str(v);
+  return s && /^\d+$/.test(s) ? BigInt(s) : null;
+};
 
 /** Paystack: amounts in the currency's minor unit; the signature is HMAC-SHA512 of the body keyed with the secret key. */
 export class PaystackProvider implements PaymentProvider {
@@ -79,7 +87,7 @@ export class PaystackProvider implements PaymentProvider {
       eventId: `${event}:${str(d.id) ?? str(d.reference) ?? 'unknown'}`,
       kind: event === 'charge.success' ? 'payment.succeeded' : event === 'charge.failed' ? 'payment.failed' : 'other',
       reference: str(d.reference), amountMinor: amount && /^\d+$/.test(amount) ? BigInt(amount) : null, currency: str(d.currency), method: str(d.channel),
-      payerEmail: str(asRecord(d.customer).email), raw: body,
+      payerEmail: str(asRecord(d.customer).email), feeMinor: wholeMinor(d.fees), raw: body,
     };
   }
 }
@@ -117,7 +125,9 @@ export class FlutterwaveProvider implements PaymentProvider {
     return {
       eventId: `${event}:${str(d.id) ?? str(d.tx_ref) ?? 'unknown'}`,
       kind: status === 'successful' ? 'payment.succeeded' : status === 'failed' ? 'payment.failed' : 'other',
-      reference: str(d.tx_ref), amountMinor: minor, currency: str(d.currency), method: str(d.payment_type), payerEmail: str(asRecord(d.customer).email), raw: body,
+      reference: str(d.tx_ref), amountMinor: minor, currency: str(d.currency), method: str(d.payment_type), payerEmail: str(asRecord(d.customer).email),
+      // Flutterwave reports app_fee in major units; the amount parsing above uses the same two-decimal convention.
+      feeMinor: decimalToMinor(d.app_fee), raw: body,
     };
   }
 }
@@ -145,7 +155,7 @@ export class LogPaymentProvider implements PaymentProvider {
     return {
       eventId: str(body.eventId) ?? `log:${str(body.reference) ?? 'unknown'}`,
       kind: body.status === 'success' ? 'payment.succeeded' : body.status === 'failed' ? 'payment.failed' : 'other',
-      reference: str(body.reference), amountMinor: amount && /^\d+$/.test(amount) ? BigInt(amount) : null, currency: str(body.currency), method: 'log', payerEmail: str(body.email), raw: body,
+      reference: str(body.reference), amountMinor: amount && /^\d+$/.test(amount) ? BigInt(amount) : null, currency: str(body.currency), method: 'log', payerEmail: str(body.email), feeMinor: wholeMinor(body.feeMinor), raw: body,
     };
   }
 }

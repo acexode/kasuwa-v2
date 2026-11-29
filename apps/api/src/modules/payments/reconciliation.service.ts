@@ -7,6 +7,8 @@ import type { RequestContext } from '../../core/request-context/request-context'
 import { BillingService } from '../billing-docs/billing.service';
 import { CommerceSettingsService } from '../catalog/commerce-settings.service';
 import { money } from '../catalog/money';
+import { netPayout, nextPayoutAt } from './payout.logic';
+import { SettlementService } from './settlement.service';
 import { rankInvoices, SUGGESTION_FLOOR, type MatchInvoice, type MatchPayment, type MatchReason } from './match-suggestions';
 
 type PayRow = {
@@ -29,7 +31,7 @@ const aliasKey = (name: string): string => name.trim().toLowerCase();
 /** Reconciliation view of payments: totals, what needs a match (with a suggested invoice), and matching itself. */
 @Injectable()
 export class ReconciliationService {
-  constructor(private readonly dbs: DbService, private readonly billing: BillingService, private readonly settings: CommerceSettingsService) {}
+  constructor(private readonly dbs: DbService, private readonly billing: BillingService, private readonly settings: CommerceSettingsService, private readonly settlement: SettlementService) {}
 
   private t<T>(ctx: RequestContext, fn: (tx: Tx) => Promise<T>): Promise<T> {
     return this.dbs.withTenantTx(ctx, fn);
@@ -91,6 +93,11 @@ export class ReconciliationService {
       const month = await agg(sql`p.status = 'SUCCEEDED' and ${WHEN} >= date_trunc('month', now())`);
       const failed = await agg(sql`p.status = 'FAILED'`);
       const todayAll = await agg(sql`${WHEN} >= date_trunc('day', now())`);
+      const feeRow = await row<{ fees: string; refunds: string; unknown: string }>(tx, sql`select coalesce(sum(p.fee_minor), 0)::text as fees,
+          coalesce(sum(case when p.status = 'REFUNDED' then (p.amount->>'amountMinor')::bigint end), 0)::text as refunds,
+          count(*) filter (where p.status = 'SUCCEEDED' and p.fee_minor is null and p.provider not in ('manual'))::text as unknown
+        from payment p where p.deleted_at is null and p.status in ('SUCCEEDED', 'REFUNDED') and p.amount->>'currencyCode' = ${currency} and ${WHEN} >= date_trunc('day', now())`);
+      const bank = await this.settlement.getIn(tx);
       const needing = await rows<PayRow>(tx, sql`${SELECT} where p.deleted_at is null and p.status = 'SUCCEEDED' and p.invoice_id is null order by ${WHEN} desc limit 50`);
       const matchedRows = await rows<PayRow>(tx, sql`${SELECT} where p.deleted_at is null and p.status = 'SUCCEEDED' and p.invoice_id is not null and ${WHEN} >= date_trunc('day', now()) order by ${WHEN} desc limit 8`);
       const configured = await rows<{ provider: string; connected: boolean }>(tx, sql`select provider, (secret_enc is not null and is_active) as connected from payment_provider_config`);
@@ -114,11 +121,24 @@ export class ReconciliationService {
           refundsMonth: { amountMinor: refunds.s, count: n(refunds) },
         },
         tabs: { needs: n(needs), today: n(todayAll), month: n(month), refunds: n(refunds), failed: n(failed) },
+        settlement: bank ? { bankName: bank.bankName, accountLast4: bank.accountLast4, payoutTime: bank.payoutTime, payoutDays: bank.payoutDays } : null,
+        payout: this.payout(today.s, feeRow!, bank),
         providers: PROVIDERS.map((provider) => ({ provider, connected: configured.some((c) => c.provider === provider && c.connected) })),
         needsMatching: withSuggestion,
         matchedToday: matchedRows.map((p) => this.shape(p)),
       };
     });
+  }
+
+  /** Next payout: money received today, less refunds and every provider fee, arriving when the settlement schedule next fires. Null until a settlement account is set. */
+  private payout(grossToday: string, m: { fees: string; refunds: string; unknown: string }, bank: Awaited<ReturnType<SettlementService['getIn']>>) {
+    const figures = { grossMinor: BigInt(grossToday), refundsMinor: BigInt(m.refunds), feesMinor: BigInt(m.fees) };
+    return {
+      grossMinor: figures.grossMinor.toString(), refundsMinor: figures.refundsMinor.toString(), feesMinor: figures.feesMinor.toString(), netMinor: netPayout(figures).toString(),
+      feesUnknown: Number(m.unknown) > 0,
+      arrivesAt: bank ? nextPayoutAt(new Date(), { time: bank.payoutTime, days: bank.payoutDays, timeZone: bank.timeZone }).toISOString() : null,
+      timeZone: bank?.timeZone ?? null,
+    };
   }
 
   async list(ctx: RequestContext, tab: PaymentTab) {

@@ -38,6 +38,9 @@ export type PaymentApplication = {
   payerEmail?: string | null;
   raw?: Record<string, unknown>;
   paymentLinkId?: string | null;
+  /** Provider fee in minor units and where it came from; null when unknown (manual payments). */
+  feeMinor?: bigint | null;
+  feeSource?: 'PROVIDER' | 'CALCULATED' | null;
 };
 
 @Injectable()
@@ -203,9 +206,9 @@ export class BillingService {
     if (p.amountMinor <= 0n) throw unprocessable('Payment amount must be positive');
     const id = uuidv7();
     const actor = JSON.stringify({ source: ctx.actor.type === 'user' ? 'MANUAL' : 'SYSTEM', id: ctx.actor.id, name: ctx.userName ?? '' });
-    const ins = await row<{ id: string }>(tx, sql`insert into payment (id, tenant_id, programme_id, created_by, updated_by, invoice_id, amount, provider, reference, status, method, paid_at, payer_email, raw, payment_link_id)
+    const ins = await row<{ id: string }>(tx, sql`insert into payment (id, tenant_id, programme_id, created_by, updated_by, invoice_id, amount, provider, reference, status, method, paid_at, payer_email, raw, payment_link_id, fee_minor, fee_source)
       values (${id}, ${ctx.tenantId}, ${inv.programme_id}, ${actor}::jsonb, ${actor}::jsonb, ${p.invoiceId}, ${JSON.stringify(money(p.amountMinor, p.currency))}::jsonb, ${p.provider}, ${p.reference}, 'SUCCEEDED',
-        ${p.method ?? null}, ${(p.paidAt ?? new Date()).toISOString()}::timestamptz, ${p.payerEmail ?? null}, ${JSON.stringify(p.raw ?? {})}::jsonb, ${p.paymentLinkId ?? null})
+        ${p.method ?? null}, ${(p.paidAt ?? new Date()).toISOString()}::timestamptz, ${p.payerEmail ?? null}, ${JSON.stringify(p.raw ?? {})}::jsonb, ${p.paymentLinkId ?? null}, ${p.feeMinor === undefined || p.feeMinor === null ? null : p.feeMinor.toString()}::bigint, ${p.feeSource ?? null})
       on conflict (tenant_id, provider, reference) where reference is not null do nothing returning id`);
     if (!ins) {
       const prev = await row<{ id: string }>(tx, sql`select id from payment where provider = ${p.provider} and reference = ${p.reference}`);

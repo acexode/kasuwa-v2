@@ -28,6 +28,9 @@ const SettingsSchema = z.object({
   stageMap: z.record(z.string(), z.enum([...FORECAST_CATEGORIES, 'OMITTED'])).optional(),
   amountField: z.string().min(1).optional(), dateField: z.string().min(1).optional(), ownerField: z.string().min(1).optional(),
   periodKind: z.enum(['QUARTER', 'PERIOD']).optional(),
+  lockWeekday: z.number().int().min(0).max(6).optional(), lockTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:MM').optional(),
+  lockWeeksBeforeEnd: z.number().int().min(0).max(52).optional(), reminderHours: z.number().int().min(1).max(336).optional(),
+  lockTimeZone: z.string().max(64).refine((tz) => { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch { return false; } }, 'Unknown time zone').optional(),
 });
 
 @ApiTags('forecasting')
@@ -110,6 +113,25 @@ export class ForecastingController {
   async submit(@Ctx() ctx: RequestContext, @Body() body: unknown) {
     const b = parse(z.object({ periodId: z.string().uuid(), memberId: z.string().uuid().optional() }), body, 'Submission');
     return { data: await this.forecast.submit(ctx, b.periodId, b.memberId) };
+  }
+
+  @Get('forecast/periods/:periodId/lock')
+  async lock(@Ctx() ctx: RequestContext, @Param('periodId', ParseUUIDPipe) periodId: string) {
+    return { data: await this.forecast.lockOf(ctx, await this.fiscal.get(ctx, periodId)) };
+  }
+
+  /** A manager reopens a locked period for up to a week (default 48 hours). */
+  @Post('forecast/periods/:periodId/reopen') @HttpCode(200)
+  async reopen(@Ctx() ctx: RequestContext, @Param('periodId', ParseUUIDPipe) periodId: string, @Body() body: unknown) {
+    const b = parse(z.object({ hours: z.number().int().min(1).max(168).default(48), reason: z.string().trim().min(1).max(300).optional() }), body ?? {}, 'Reopen');
+    return { data: await this.forecast.reopen(ctx, periodId, b) };
+  }
+
+  /** `lockAt: null` goes back to the default rule. */
+  @Put('forecast/periods/:periodId/lock')
+  async setLock(@Ctx() ctx: RequestContext, @Param('periodId', ParseUUIDPipe) periodId: string, @Body() body: unknown) {
+    const b = parse(z.object({ lockAt: z.string().datetime({ offset: true }).nullable() }), body, 'Lock');
+    return { data: await this.forecast.setLockAt(ctx, periodId, b.lockAt) };
   }
 
   @Post('forecast/adjustments')
