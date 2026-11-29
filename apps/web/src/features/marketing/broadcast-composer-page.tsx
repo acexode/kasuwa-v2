@@ -74,7 +74,7 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
   const [time, setTime] = useState('10:00');
   const [hold, setHold] = useState(true);
   const [perMinute, setPerMinute] = useState(200);
-  const [step, setStep] = useState<Step>('channel');
+  const [step, setStep] = useState<Step>((STEPS as readonly string[]).includes(search.get('step') ?? '') ? (search.get('step') as Step) : 'channel');
   const [loaded, setLoaded] = useState(!id);
   const [est, setEst] = useState<Estimate | null>(null);
   const [previewWho, setPreviewWho] = useState<'a' | 'none' | 'b'>('a');
@@ -87,7 +87,7 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
     setName(d.name); setChannel(d.channel); setSegmentId(d.segmentId ?? undefined); setTpl({ name: d.template.name, language: d.template.language, params: d.template.params ?? [] }); setBody(d.template.body ?? '');
     setMode(d.schedule?.mode ?? 'now'); setHold(d.schedule?.holdQuietHours ?? true); setPerMinute(d.schedule?.perMinute ?? 200);
     if (d.scheduledAt) { const dt = new Date(d.scheduledAt); setDate(`${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`); setTime(`${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`); }
-    setStep(d.segmentId ? 'schedule' : 'channel');
+    if (!search.get('step')) setStep(d.segmentId ? 'schedule' : 'channel');
     setLoaded(true);
   }, [saved.data, loaded]);
 
@@ -125,7 +125,6 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
       } catch { /* the panel keeps its last numbers; the toast already says why */ }
     }, 700);
     return () => clearTimeout(h);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` captures every input
   }, [key, loaded, ready]);
 
   // Sample contacts for the "as X sees it" preview.

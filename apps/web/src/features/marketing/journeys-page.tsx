@@ -92,7 +92,8 @@ export function JourneysPage() {
           { key: 'stuck', label: t('stat.stuck'), value: tot ? num(tot.stuck) : '—', sub: tot?.stuckTopReason ? t(`reason.${tot.stuckTopReason}`) : t('stat.stuckNone'), attention: !!tot?.stuck },
         ]}
       />
-      <Surface>
+      <Surface className="overflow-x-auto">
+        <div style={{ minWidth: 1000 }}>
         <HeadRow cols={COLS}>
           <span>{t('col.journey')}</span><span>{t('col.steps')}</span><span>{t('col.status')}</span><span className="text-right">{t('col.inNow')}</span><span className="text-right">{t('col.enrolled')}</span><span>{t('col.goal')}</span><span>{t('col.edited')}</span><span />
         </HeadRow>
@@ -123,6 +124,7 @@ export function JourneysPage() {
             />
           </BodyRow>
         ))}
+        </div>
       </Surface>
       <section ref={templatesRef} className="flex min-w-0 flex-col gap-3 rounded-card bg-surface p-5 shadow-[0_0_0_1px_var(--k-ring)]">
         <div className="flex items-baseline justify-between gap-3"><h2 className="m-0 text-lg font-semibold">{t('fromTemplate')}</h2><span className="text-[13px] text-slate">{t('whatsappFirst')}</span></div>

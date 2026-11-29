@@ -97,7 +97,8 @@ export function SegmentsPage() {
         <FilterChip label={t('filter.usedIn')} value={usedIn} onChange={setUsedIn} anyLabel={t('filter.any')} options={[{ value: 'journeys', label: t('filter.journeys') }, { value: 'broadcasts', label: t('filter.broadcasts') }, { value: 'none', label: t('filter.unused') }]} />
         <FilterChip label={t('filter.owner')} value={owner} onChange={setOwner} anyLabel={t('filter.any')} options={owners.map((o) => ({ value: o, label: o }))} />
       </div>
-      <Surface>
+      <Surface className="overflow-x-auto">
+        <div style={{ minWidth: 980 }}>
         <HeadRow cols={COLS}>
           <span>{t('col.segment')}</span><span className="text-right">{t('col.members')}</span><span>{t('col.reach')}</span><span>{t('col.type')}</span><span>{t('col.updated')}</span><span>{t('col.usedIn')}</span><span />
         </HeadRow>
@@ -138,6 +139,7 @@ export function SegmentsPage() {
             </BodyRow>
           );
         })}
+        </div>
       </Surface>
     </RelayPage>
   );

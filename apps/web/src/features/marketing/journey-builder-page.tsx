@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { JourneyDefinition, validateJourney, type JourneyStep } from '@kasuwa/shared';
 import { Banner, ClockIcon, ExitIcon, Field, Input, PauseIcon, Select, Skeleton, Textarea, CheckIcon, cn } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
@@ -12,7 +12,7 @@ import { qk } from '@/lib/query-client';
 import { MarketingNav } from './marketing-nav';
 import { useMk, useMkAction, useRecords } from './hooks';
 import { JourneyTree, STEP_CHIP, type Slot, type StepLive } from './journey-tree';
-import { JOURNEY_TEMPLATES, templateDefinition } from './journey-templates';
+import { JOURNEY_TEMPLATES } from './journey-templates';
 import { eyebrow } from '@/features/relay/detail-ui';
 import { Crumbs, Pill, RelayPage, Seg, relBtn, relPrimary, type PillTone } from '@/features/relay/relay-ui';
 
@@ -74,8 +74,8 @@ export function JourneyBuilderPage({ id }: { id?: string }) {
   const [steps, setSteps] = useState<JourneyStep[]>([]);
   const [start, setStart] = useState<string | null>(null);
   const [goal, setGoal] = useState<Goal>(null);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [mode, setMode] = useState<'build' | 'results'>('build');
+  const [selected, setSelected] = useState<string | null>(search.get('step'));
+  const [mode, setMode] = useState<'build' | 'results'>(search.get('view') === 'results' ? 'results' : 'build');
   const [initial, setInitial] = useState('');
   const [loaded, setLoaded] = useState(!id);
   const snapshot = JSON.stringify([name, entry, start, steps, goal]);
@@ -99,7 +99,6 @@ export function JourneyBuilderPage({ id }: { id?: string }) {
     setEntry(e); setSteps(st); setStart(st[0]?.id ?? null); setName(tpl ? t(`templates.${tpl.key}`) : '');
     setInitial(JSON.stringify([tpl ? t(`templates.${tpl.key}`) : '', e, st[0]?.id ?? null, st, null]));
     setLoaded(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per journey
   }, [id, saved.data]);
 
   const definition: JourneyDefinition = { start: start ?? steps[0]?.id ?? null, steps };
@@ -385,6 +384,3 @@ function StepPanel({ step, steps, index, total, onChange, onRemove, templates, r
   );
 }
 
-void useMemo;
-void JOURNEY_TEMPLATES;
-void templateDefinition;

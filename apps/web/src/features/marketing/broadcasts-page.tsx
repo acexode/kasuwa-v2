@@ -95,7 +95,8 @@ export function BroadcastsPage() {
         <FilterChip label={t('filter.status')} value={st} onChange={setSt} anyLabel={t('filter.any')} options={['draft', 'scheduled', 'sending', 'sent', 'cancelled'].map((s) => ({ value: s, label: t(`status.${s}`) }))} />
         <FilterChip label={t('filter.period')} value={period} onChange={setPeriod} prefix={false} icon={<CalendarIcon size={14} aria-hidden />} idle={t('filter.allTime')} options={[{ value: 'month', label: t('filter.month') }, { value: '30', label: t('filter.days30') }]} anyLabel={t('filter.allTime')} />
       </div>
-      <Surface>
+      <Surface className="overflow-x-auto">
+        <div style={{ minWidth: 1240 }}>
         <HeadRow cols={COLS}>
           <span>{t('col.broadcast')}</span><span>{t('col.channel')}</span><span>{t('col.audience')}</span><span>{t('col.status')}</span><span>{t('col.sendTime')}</span>
           <span className="text-right">{t('col.recipients')}</span><span className="text-right">{t('col.delivered')}</span><span className="text-right">{t('col.read')}</span><span className="text-right">{t('col.replied')}</span><span className="text-right">{t('col.cost')}</span>
@@ -119,6 +120,7 @@ export function BroadcastsPage() {
             </BodyRow>
           );
         })}
+        </div>
       </Surface>
       {tot?.bestReadHour != null && (
         <div className="flex gap-3 rounded-[12px] bg-surface-sunken px-4 py-3 text-[13px] leading-normal text-slate-strong">
