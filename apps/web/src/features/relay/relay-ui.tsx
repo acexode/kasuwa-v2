@@ -14,9 +14,10 @@ export const relBtn =
 export const relPrimary =
   'inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-jade px-3 text-md font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 disabled:opacity-50';
 /** 32px outlined control (filters, period picker, small row buttons). */
-export const relChip =
-  'inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] bg-surface px-3 text-[13px] font-medium text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none hover:bg-surface-sunken focus-visible:ring-2 focus-visible:ring-focus';
-export const relChipOn = 'bg-jade-tint font-semibold text-jade-text shadow-[inset_0_0_0_1px_var(--k-jade)] hover:bg-jade-tint';
+const relChipBase = 'inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-focus';
+export const relChip = `${relChipBase} bg-surface font-medium text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] hover:bg-surface-sunken`;
+/** The chosen/active chip. A full class list: `cn` does not resolve Tailwind conflicts, so it must not be layered on relChip. */
+export const relChipOn = `${relChipBase} bg-jade-tint font-semibold text-jade-text shadow-[inset_0_0_0_1px_var(--k-jade)] hover:bg-jade-tint`;
 export const relRowBtn =
   'inline-flex h-8 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-ring-control bg-surface px-3 text-md font-medium text-ink outline-none hover:bg-surface-sunken focus-visible:ring-2 focus-visible:ring-focus';
 
@@ -197,7 +198,7 @@ export function FilterChip({ label, value, options, onChange, anyLabel, prefix, 
   return (
     <DropdownMenu
       trigger={
-        <button type="button" className={cn(relChip, chosen && relChipOn)}>
+        <button type="button" className={chosen ? relChipOn : relChip}>
           {icon}{chosen ? (prefix === false ? chosen.label : `${label}: ${chosen.label}`) : (idle ?? label)}
           <ChevronDownIcon size={12} aria-hidden />
         </button>

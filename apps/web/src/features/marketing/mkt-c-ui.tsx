@@ -11,9 +11,9 @@ export function ChannelLabel({ channel, label }: { channel: string; label: strin
   return <span title={label} className="inline-flex items-center gap-1.5 text-[13px] text-slate-strong"><Icon size={14} aria-hidden />{label}</span>;
 }
 
-/** "₦35,247.68" or "₦38,500": whole numbers lose their decimals, fractions keep up to two. */
-export function moneyText(minor: string | number, currency: string, locale: string): string {
-  const major = Number(minor) / 100;
+/** "₦35,247.68" or "₦38,500": whole numbers lose their decimals, fractions keep up to two. `whole` rounds to the unit (attribution shows ₦701,630). */
+export function moneyText(minor: string | number, currency: string, locale: string, whole = false): string {
+  const major = whole ? Math.round(Number(minor) / 100) : Number(minor) / 100;
   try {
     return new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: Number.isInteger(major) ? 0 : 2, maximumFractionDigits: 2 }).format(major);
   } catch {

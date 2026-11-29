@@ -61,7 +61,7 @@ export function AttributionCampaignPage({ keyParam }: { keyParam: string }) {
             <h1 className="m-0 text-2xl leading-[1.25] font-semibold tracking-[-0.02em]">{r.name}</h1>
             <TypeChip>{t(typeLabelKey(r) as never)}</TypeChip>
           </div>
-          <span className="text-md text-slate tabular-nums">{c('subtitle', { since: r.firstTouchAt ? c('since', { date: shortDay(r.firstTouchAt, f.locale, f.timeZone) }) : '', contacts: f.number(r.contacts), deals: f.number(total), cost: moneyText(r.costMinor, cur, f.locale) })}</span>
+          <span className="text-md text-slate tabular-nums">{c('subtitle', { since: r.firstTouchAt ? c('since', { date: shortDay(r.firstTouchAt, f.locale, f.timeZone) }) : '', contacts: f.number(r.contacts), deals: f.number(total), cost: moneyText(r.costMinor, cur, f.locale, true) })}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <FilterChip label={a('period')} prefix={false} icon={<CalendarIcon size={14} aria-hidden />} value={period} onChange={(v) => v && setPeriod(v as PeriodKey)} options={PERIOD_KEYS.map((k) => ({ value: k, label: periodLabel(k) }))} />

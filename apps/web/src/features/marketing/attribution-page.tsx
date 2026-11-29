@@ -65,7 +65,7 @@ export function AttributionPage() {
   const r = q.data;
   const cur = r?.currencyCode ?? 'NGN';
   const compact = (minor: number) => compactMoney(minor, cur, f.locale);
-  const full = (minor: number) => moneyText(minor, cur, f.locale);
+  const full = (minor: number) => moneyText(minor, cur, f.locale, true);
   const chName = (c: string) => t(`channel.${c}` as never);
   const periodLabel = (k: PeriodKey) => a(`periods.${k}`, k === 'q0' || k === 'q1' ? periodArgs(k) : {});
   const tot = r?.totals;
