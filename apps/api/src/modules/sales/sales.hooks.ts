@@ -2,10 +2,11 @@ import { pgArray } from './pg';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { row, rows, type Tx } from '../../core/db/db.service';
-import { unprocessable } from '../../core/http/problem';
+import { ProblemException, unprocessable } from '../../core/http/problem';
 import { RecordWriteHookRegistry, type RecordWriteHookInput } from '../../core/records/write-hooks';
 import { isMoney, weigh } from './money';
 import { PipelinesService, type Stage } from './pipelines.service';
+import { missingRequiredFields, movePolicy } from './stage-requirements';
 
 const str = (v: unknown): string | null => (typeof v === 'string' && v ? v : null);
 const MAX_HIERARCHY_DEPTH = 12;
@@ -68,9 +69,14 @@ export class SalesHooks implements OnModuleInit {
       sys.rottingSince = null;
     }
 
+    if (stageChanged && stage.requiredFields.length && movePolicy({ stages, from: pipelineChanged ? null : beforeStage, to: stage, pipelineChanged, isCreate: op === 'create' }) === 'enforce') {
+      const missing = missingRequiredFields(stage, { ...(before ?? {}), ...patch, ...sys });
+      if (missing.length) await this.rejectMissing(tx, stage, missing);
+    }
+
     if (stage.type !== 'OPEN') {
       const reason = patch.winLossReason !== undefined ? str(patch.winLossReason) : str(before?.winLossReason);
-      if (!reason) throw unprocessable('A win/loss reason is required to close an opportunity', [{ field: 'winLossReason', message: 'Required when the stage is closed' }]);
+      if (!reason) throw unprocessable('A win/loss reason is required to close a deal', [{ field: 'winLossReason', message: 'Required when the stage is closed' }]);
     }
 
     const amount = 'amount' in patch ? patch.amount : before?.amount;
@@ -79,6 +85,15 @@ export class SalesHooks implements OnModuleInit {
       sys.weightedAmount = isMoney(amount) ? weigh(amount, prob) : null;
     }
     Object.assign(system ?? {}, sys);
+  }
+
+  /** One 422 for every write path (REST, GraphQL, batch, import, kanban, workflows): the records layer runs this hook for all of them. */
+  private async rejectMissing(tx: Tx, stage: Stage, missing: string[]): Promise<never> {
+    const labels = await rows<{ api_name: string; label: string }>(tx, sql`select f.api_name, f.label from field_metadata f join object_metadata o on o.id = f.object_id
+      where o.api_name = 'opportunity' and f.api_name = any(${pgArray(missing)}::text[])`);
+    const label = (n: string) => labels.find((l) => l.api_name === n)?.label ?? n;
+    throw new ProblemException(422, 'Unprocessable Entity', `Complete ${missing.map(label).join(', ')} before moving to ${stage.name}`,
+      missing.map((field) => ({ field, message: `Required to enter ${stage.name}` })), 'stage-requirements');
   }
 
   private async hierarchy({ id, patch, tx }: RecordWriteHookInput): Promise<void> {
@@ -143,7 +158,7 @@ export class SalesHooks implements OnModuleInit {
   private async contactRole({ id, patch, before }: RecordWriteHookInput): Promise<void> {
     const company = patch.companyId !== undefined ? str(patch.companyId) : str(before?.companyId);
     const opp = patch.opportunityId !== undefined ? str(patch.opportunityId) : str(before?.opportunityId);
-    if (!company && !opp) throw unprocessable('A contact role needs an account or an opportunity', [{ field: 'companyId', message: 'Provide an account or an opportunity' }]);
+    if (!company && !opp) throw unprocessable('A contact role needs an account or a deal', [{ field: 'companyId', message: 'Provide an account or a deal' }]);
     const person = str(patch.personId) ?? str(before?.personId);
     const boss = patch.reportsToPersonId !== undefined ? str(patch.reportsToPersonId) : str(before?.reportsToPersonId);
     if (person && boss && person === boss) throw unprocessable('A contact cannot report to themselves', [{ field: 'reportsToPersonId', message: 'Pick someone else' }]);
