@@ -6,7 +6,7 @@ import type { JourneyStep } from '@kasuwa/shared';
 import { AddTaskIcon, ClockIcon, ConditionIcon, ConversationsIcon, DropdownMenu, EditIcon, EmailIcon, PlusIcon, SmsIcon, TriggerIcon, CheckIcon, cn, type IconComponent } from '@kasuwa/ui';
 
 export type Slot = 'next' | 'yes' | 'no' | 'timeoutNext';
-export type StepLive = { reached: number; waiting: number; yes: number; no: number; sent: number; failed: number };
+export type StepLive = { reached: number; waiting: number; yes: number; no: number; sent: number; failed: number; delivered?: number; read?: number; opened?: number; clicked?: number };
 
 export const STEP_ICON: Record<JourneyStep['type'], IconComponent> = {
   send_email: EmailIcon, send_whatsapp: ConversationsIcon, send_sms: SmsIcon, wait: ClockIcon, wait_until_event: ClockIcon, branch: ConditionIcon, update_field: EditIcon, add_to_list: PlusIcon, notify_owner: AddTaskIcon,

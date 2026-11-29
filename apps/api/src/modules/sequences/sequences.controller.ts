@@ -45,6 +45,13 @@ export class SequencesController {
     return { data: await this.svc.activate(ctx, id) };
   }
 
+  @Post(':id/pause')
+  @TenantRoute()
+  async pause(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) {
+    await this.permissions.assertObject(ctx, 'sequence', 'update');
+    return { data: await this.svc.pause(ctx, id) };
+  }
+
   @Post(':id/enrol')
   @TenantRoute()
   async enrol(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {

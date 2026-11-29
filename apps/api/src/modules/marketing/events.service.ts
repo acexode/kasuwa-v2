@@ -22,7 +22,7 @@ export class MarketingEventsService {
     return this.db.withTenantTx(ctx, async (tx) => {
       const ev = await row<{ capacity: number | null }>(tx, sql`select capacity from marketing_event where id = ${eventId} and deleted_at is null`);
       if (!ev) throw notFound('Event not found');
-      const r = await row<Record<string, number>>(tx, sql`select count(*) filter (where status <> 'cancelled')::int registered, count(*) filter (where status = 'attended')::int attended,
+      const r = await row<Record<string, number>>(tx, sql`select count(*) filter (where status not in ('cancelled', 'declined', 'waitlist'))::int registered, count(*) filter (where status = 'attended')::int attended,
         count(*) filter (where status = 'no_show')::int "noShow", count(*) filter (where status = 'cancelled')::int cancelled from event_registration where event_id = ${eventId} and deleted_at is null`);
       const attendanceRate = r!.registered ? Math.round((r!.attended! / r!.registered) * 100) : 0;
       return { ...r!, capacity: ev.capacity, attendanceRate };
@@ -44,7 +44,7 @@ export class MarketingEventsService {
 
   async cancel(ctx: RequestContext, registrationId: string): Promise<void> {
     await this.db.withTenantTx(ctx, async (tx) => {
-      const x = await tx.execute(sql`update event_registration set status = 'cancelled', updated_at = now() where id = ${registrationId} and deleted_at is null and status = 'registered'`);
+      const x = await tx.execute(sql`update event_registration set status = 'cancelled', updated_at = now() where id = ${registrationId} and deleted_at is null and status in ('registered', 'confirmed')`);
       if (!x.rowCount) throw conflict('Only registered attendees can be cancelled');
     });
   }

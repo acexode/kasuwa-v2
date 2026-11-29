@@ -1,4 +1,8 @@
-import { Module } from '@nestjs/common';
+import { Injectable, Logger, Module, type OnApplicationBootstrap } from '@nestjs/common';
+import { sql } from 'drizzle-orm';
+import { DbService, rows } from '../../core/db/db.service';
+import { MetadataService } from '../../core/metadata/metadata.service';
+import { systemContext } from '../../core/request-context/request-context';
 import { CAMPAIGN_SECRET } from '../campaigns/campaigns.service';
 import { S4Module } from '../common/s4.module';
 import { FormsController } from '../forms/forms.controller';
@@ -19,6 +23,7 @@ import { JourneysService } from './journeys.service';
 import { FallbackLeadPort } from './lead-fallback';
 import { MarketingController } from './marketing.controller';
 import { MarketingOverviewService } from './overview.service';
+import { MarketingScreensService } from './screens.service';
 import { MarketingWorkers } from './marketing.workers';
 import { OptOutService } from './optout.service';
 import { MarketingRegistrations } from './registrations';
@@ -27,6 +32,29 @@ import { registerMarketingObjects } from './standard-objects';
 import { VisitorsService } from './visitors.service';
 
 registerMarketingObjects();
+
+/** W18-B added fields to the event objects: register them once for tenants that predate them (idempotent upsert). */
+@Injectable()
+class MarketingMetadataBootstrap implements OnApplicationBootstrap {
+  private readonly log = new Logger('MarketingMetadataBootstrap');
+  constructor(private readonly db: DbService, private readonly metadata: MetadataService) {}
+
+  onApplicationBootstrap(): void {
+    // Background, and skipped under tests (test databases hold hundreds of tenants).
+    if (process.env.VITEST) return;
+    void this.sync();
+  }
+
+  private async sync(): Promise<void> {
+    try {
+      const stale = await rows<{ id: string }>(this.db.ownerDb, sql`select t.id from tenant t where t.status = 'active' and exists (select 1 from object_metadata o where o.tenant_id = t.id and o.api_name = 'marketingEvent')
+        and not exists (select 1 from field_metadata f join object_metadata o on o.id = f.object_id where o.tenant_id = t.id and o.api_name = 'marketingEvent' and f.api_name = 'hostName')`);
+      for (const t of stale) await this.db.withTenantTx(systemContext(t.id), (tx) => this.metadata.syncStandardObjects(tx, t.id));
+    } catch (e) {
+      this.log.warn(`could not sync marketing objects for existing tenants: ${(e as Error).message}`);
+    }
+  }
+}
 
 /**
  * W4-4 marketing automation: segments, journeys, sequences, lead scoring, forms and landing pages, attribution, A/B tests,
@@ -43,7 +71,7 @@ registerMarketingObjects();
     TrackingService,
     { provide: CAMPAIGN_SECRET, useFactory: () => process.env.CAMPAIGN_SECRET ?? process.env.ENCRYPTION_KEY ?? '' },
     FallbackLeadPort, ScoringService, JourneysService, ActivityService, AttributionService, VisitorsService, SegmentsService, SequencesService, FormsService,
-    AbTestService, MarketingOverviewService, BroadcastsService, OptOutService, MarketingEventsService, MarketingRegistrations, MarketingWorkers,
+    AbTestService, MarketingOverviewService, MarketingScreensService, BroadcastsService, OptOutService, MarketingEventsService, MarketingRegistrations, MarketingWorkers, MarketingMetadataBootstrap,
   ],
   exports: [SegmentsService, JourneysService, SequencesService, ScoringService, OptOutService, BroadcastsService, ActivityService],
 })

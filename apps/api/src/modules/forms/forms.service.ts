@@ -56,6 +56,13 @@ export class FormsService {
     return { tenantId: t.id, formId: f.id, form: { name: f.name, slug: f.slug, fields: publicFields(parseFields(f.fields)), successMessage: s.successMessage, redirectUrl: s.redirectUrl, captchaProvider: s.captcha?.provider } };
   }
 
+  /** One row per page load of the hosted page or the embed script, so the forms list can show views and conversion. Never blocks the page. */
+  async recordView(tenantId: string, formId: string, source: 'hosted' | 'embed', origin?: string): Promise<void> {
+    let host: string | null = null;
+    try { host = origin ? new URL(origin).hostname.slice(0, 200) : null; } catch { host = null; }
+    await this.db.withTenantTx(systemContext(tenantId), (tx) => tx.execute(sql`insert into form_view (tenant_id, form_id, source, origin) values (${tenantId}, ${formId}, ${source}, ${host})`)).catch(() => undefined);
+  }
+
   /** Rejects a bad slug or duplicate before the record write; used by the controller on create/update via the generic API hook. */
   validateDefinition(fields: unknown, settings: unknown): string[] {
     const problems: string[] = [];
@@ -153,7 +160,7 @@ export class FormsService {
         if (touch) await this.attribution.recordTouch(tx, t.id, personId, touch);
         await this.activity.record(tx, t.id, personId, 'form_submitted', { refType: 'form_submission', refId: s!.id, detail: { formId: form.id } });
         await writeTimeline(tx, ctx, { name: 'marketing.form-submitted', targetObject: 'person', targetId: personId, properties: { formId: form.id, form: form.name, submissionId: s!.id } });
-        if (settings.eventId) await this.register(tx, t.id, settings.eventId, personId, checked.lead);
+        if (settings.eventId) await this.register(tx, t.id, settings.eventId, personId, checked.lead, utm.utm_campaign ?? utm.utm_source);
       }
       await emitMarketing(tx, t.id, ctx.actor, 'marketing.form.submitted', 'marketing_form', form.id, { formId: form.id, personId, submissionId: s!.id });
       return s!.id;
@@ -169,16 +176,18 @@ export class FormsService {
   }
 
   /** Registration forms: the submission also registers the person for the event (full events reject). */
-  private async register(tx: Parameters<Parameters<DbService['withTenantTx']>[1]>[0], tenantId: string, eventId: string, personId: string, lead: { email?: string; firstName?: string; lastName?: string }): Promise<void> {
+  private async register(tx: Parameters<Parameters<DbService['withTenantTx']>[1]>[0], tenantId: string, eventId: string, personId: string, lead: { email?: string; firstName?: string; lastName?: string }, source?: string): Promise<void> {
+    let status = 'registered';
     const ev = await row<{ capacity: number | null; status: string }>(tx, sql`select capacity, status from marketing_event where id = ${eventId} and deleted_at is null for update`);
     if (!ev || !['planned', 'open'].includes(ev.status)) return;
     const email = lead.email ?? `person-${personId}@unknown.invalid`;
     if (await row(tx, sql`select 1 from event_registration where event_id = ${eventId} and email = ${email} and deleted_at is null`)) return; // already registered: no extra seat
     if (ev.capacity !== null) {
-      const n = await row<{ n: number }>(tx, sql`select count(*)::int n from event_registration where event_id = ${eventId} and deleted_at is null and status <> 'cancelled'`);
-      if (n!.n >= ev.capacity) throw new ProblemException(409, 'Conflict', 'This event is full', undefined, 'conflict');
+      const n = await row<{ n: number }>(tx, sql`select count(*)::int n from event_registration where event_id = ${eventId} and deleted_at is null and status not in ('cancelled', 'declined', 'waitlist')`);
+      // A full event keeps taking names: they wait on the list until a seat frees up.
+      status = n!.n >= ev.capacity ? 'waitlist' : 'registered';
     }
-    await tx.execute(sql`insert into event_registration (tenant_id, event_id, person_id, email, full_name) values (${tenantId}, ${eventId}, ${personId}, ${email}, ${`${lead.firstName ?? ''} ${lead.lastName ?? ''}`.trim()}) on conflict (event_id, email) where deleted_at is null do nothing`);
+    await tx.execute(sql`insert into event_registration (tenant_id, event_id, person_id, email, full_name, status, channel, source) values (${tenantId}, ${eventId}, ${personId}, ${email}, ${`${lead.firstName ?? ''} ${lead.lastName ?? ''}`.trim()}, ${status}, 'web', ${source ?? null}) on conflict (event_id, email) where deleted_at is null do nothing`);
   }
 
   // ---- landing pages ---------------------------------------------------------------------------------------

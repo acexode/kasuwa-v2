@@ -109,6 +109,8 @@ export const SequenceStep = z.object({
   body: z.string().optional(),
   template: z.object({ name: z.string(), language: z.string().default('en'), params: z.array(z.string()).optional() }).optional(),
   title: z.string().optional(),
+  /** A short name for the step card (WhatsApp and SMS steps have no subject). */
+  name: z.string().max(120).optional(),
 });
 export type SequenceStep = z.infer<typeof SequenceStep>;
 
@@ -119,6 +121,14 @@ export const SequenceSettings = z.object({
   dailyLimitPerMailbox: z.number().int().min(1).max(10000).default(100),
   /** Local quiet hours, e.g. 21:00-07:00 in the given time zone. */
   quietHours: z.object({ start: z.string().regex(/^\d{2}:\d{2}$/), end: z.string().regex(/^\d{2}:\d{2}$/), timeZone: z.string().default('Africa/Lagos') }).optional(),
+  /** Only send inside this local window (e.g. 08:00-18:00, weekdays). Steps outside it wait for the next opening. */
+  sendWindow: z.object({ start: z.string().regex(/^\d{2}:\d{2}$/), end: z.string().regex(/^\d{2}:\d{2}$/), timeZone: z.string().default('Africa/Lagos'), weekdaysOnly: z.boolean().default(true) }).optional(),
+  /** A reply on any channel stops the cadence (default on). */
+  stopOnReply: z.boolean().default(true),
+  /** Stop when the person books a meeting after being enrolled. */
+  stopOnMeeting: z.boolean().default(false),
+  /** Stop when the person's deal is won or lost. */
+  stopOnDealClosed: z.boolean().default(false),
 });
 export type SequenceSettings = z.infer<typeof SequenceSettings>;
 
@@ -133,6 +143,9 @@ export const FormField = z.object({
   options: z.array(z.string()).optional(),
   /** consent fields: what the box grants. */
   consent: z.object({ channel: z.enum(['email', 'whatsapp', 'sms']), purpose: z.string().default('marketing') }).optional(),
+  /** Short note under the field on the page, and the greyed example inside it. */
+  helper: z.string().max(300).optional(),
+  placeholder: z.string().max(120).optional(),
 });
 export type FormField = z.infer<typeof FormField>;
 
@@ -158,6 +171,15 @@ export const FormSettings = z.object({
   /** Registration forms: the marketing event the submission registers for. */
   eventId: z.string().uuid().optional(),
   captcha: z.object({ provider: z.enum(['turnstile', 'hcaptcha', 'recaptcha']) }).optional(),
+  /** What the form is for, shown in the forms list. A form with an `eventId` is always an event registration. */
+  purpose: z.enum(['lead_capture', 'survey']).optional(),
+  /** The page's own look in the live preview (the form's brand, not the workspace's). */
+  brand: z.object({
+    eyebrow: z.string().max(80).optional(),
+    headline: z.string().max(120).optional(),
+    button: z.string().max(60).optional(),
+    color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  }).optional(),
 });
 export type FormSettings = z.infer<typeof FormSettings>;
 

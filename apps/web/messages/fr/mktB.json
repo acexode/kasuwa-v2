@@ -1,0 +1,595 @@
+{
+  "seq": {
+    "title": "Séquences",
+    "subtitle": "Relances personnelles pour un commercial : e-mails, messages WhatsApp et tâches. Une réponse l’arrête.",
+    "myTasks": "Mes tâches · {count} à faire",
+    "myTasksNone": "Mes tâches",
+    "new": "Nouvelle séquence",
+    "newTitle": "Nouvelle séquence",
+    "newSubtitle": "Une cadence personnelle pour un commercial. Vous ajoutez les étapes ensuite.",
+    "name": "Nom",
+    "namePlaceholder": "Nouveaux prospects logistique, 14 jours",
+    "create": "Créer la séquence",
+    "cancel": "Annuler",
+    "search": "Rechercher une séquence",
+    "empty": "Aucune séquence pour l’instant. Créez-en une pour lancer une relance.",
+    "noMatch": "Aucune séquence ne correspond.",
+    "dueToday": "{n} à faire aujourd’hui",
+    "crumb": {
+      "marketing": "Marketing",
+      "sequences": "Séquences"
+    },
+    "stat": {
+      "people": "Personnes en séquence",
+      "peopleSub": "{count, plural, one {Dans # séquence active} other {Dans # séquences actives}}",
+      "reply": "Taux de réponse",
+      "replyUp": "+{n} points par rapport au mois dernier",
+      "replyDown": "−{n} points par rapport au mois dernier",
+      "replyFlat": "Identique au mois dernier",
+      "replyNone": "Personnes inscrites en 30 jours",
+      "meetings": "Rendez-vous pris",
+      "meetingsSub": "Issus des réponses aux séquences, 30 jours",
+      "due": "Tâches à faire aujourd’hui",
+      "dueSub": "{calls, plural, one {# appel} other {# appels}} et {manual, plural, one {# autre tâche} other {# autres tâches}}",
+      "dueNone": "Rien à faire"
+    },
+    "filter": {
+      "owner": "Propriétaire",
+      "ownerAny": "Propriétaire : tous",
+      "status": "Statut",
+      "statusAny": "Tous les statuts"
+    },
+    "col": {
+      "sequence": "Séquence",
+      "owner": "Propriétaire",
+      "steps": "Étapes",
+      "status": "Statut",
+      "active": "Active",
+      "replyRate": "Taux de réponse",
+      "meetings": "Rendez-vous",
+      "tasks": "Tâches"
+    },
+    "status": {
+      "draft": "Brouillon",
+      "active": "Active",
+      "paused": "En pause",
+      "archived": "Archivée"
+    },
+    "kind": {
+      "email": "E-mail",
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "call_task": "Tâche d’appel",
+      "manual_task": "Tâche"
+    },
+    "tasks": {
+      "title": "Mes tâches de séquence",
+      "subtitle": "Les appels et tâches que vos séquences ont créés pour vous, les plus urgents d’abord.",
+      "task": "Tâche",
+      "person": "Personne",
+      "due": "Échéance"
+    },
+    "noTasks": "Aucune tâche ouverte. Une séquence en ajoute une quand un appel ou une tâche arrive à échéance.",
+    "markDone": "Marquer fait",
+    "skip": "Passer",
+    "taskDone": "Tâche mise à jour"
+  },
+  "seqPage": {
+    "pause": "Mettre en pause",
+    "resume": "Reprendre",
+    "activate": "Activer",
+    "paused": "Séquence mise en pause",
+    "activated": "La séquence est active",
+    "day": "JOUR {n}",
+    "sub": {
+      "steps": "{count, plural, one {# étape} other {# étapes}} sur {days, plural, one {# jour} other {# jours}}",
+      "people": "{count, plural, one {# personne} other {# personnes}} dedans",
+      "replied": "{pct} % ont répondu"
+    },
+    "untitledStep": "Étape sans titre",
+    "stepActions": "Actions de l’étape",
+    "edit": "Modifier",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "remove": "Retirer",
+    "addStep": "Ajouter une étape",
+    "notReached": "Pas encore atteinte",
+    "sent": "{n} envoyés",
+    "opened": "{pct} % ouverts",
+    "read": "{pct} % lus",
+    "replied": "{pct} % ont répondu",
+    "created": "{n} créées",
+    "done": "{n} faites",
+    "dueToday": "{n} à faire aujourd’hui",
+    "rules": {
+      "title": "Règles d’envoi",
+      "weekdays": "Jours ouvrés uniquement, {from}–{to} {tz}",
+      "weekdaysOff": "Envoyer tous les jours, à toute heure",
+      "weekdaysShort": "Jours ouvrés uniquement",
+      "quiet": "Suspendre pendant les heures calmes {from}–{to}",
+      "quietOff": "Pas d’heures calmes",
+      "quietShort": "Heures calmes",
+      "reply": "Arrêter dès qu’ils répondent, sur n’importe quel canal",
+      "meeting": "Arrêter quand un rendez-vous est pris",
+      "deal": "Arrêter si l’affaire est gagnée ou perdue",
+      "daily": "Limite quotidienne par boîte mail",
+      "perMinute": "Messages par minute"
+    },
+    "people": {
+      "title": "Dans cette séquence",
+      "count": "{count, plural, one {# personne} other {# personnes}}",
+      "empty": "Personne n’est encore dans cette séquence.",
+      "callDue": "Appel à faire",
+      "taskDue": "Tâche à faire",
+      "emailOpened": "E-mail ouvert",
+      "whatsappRead": "WhatsApp lu",
+      "sent": "{channel} envoyé",
+      "waiting": "En attente",
+      "stoppedReplied": "Arrêtée · a répondu",
+      "completed": "Terminée",
+      "stopped": "Arrêtée · {reason}",
+      "dayLine": "{company} · jour {n}",
+      "dayOnly": "Jour {n}",
+      "repliedLine": "{company} · a répondu",
+      "repliedOnly": "A répondu"
+    },
+    "step": {
+      "title": "Étape",
+      "subtitle": "Ce qui part, et combien de temps après l’étape précédente.",
+      "kind": "Type",
+      "wait": "Attente (jours)",
+      "waitHint": "Après l’étape précédente. Pour la première étape, après l’inscription.",
+      "subject": "Objet",
+      "name": "Nom de l’étape",
+      "taskTitle": "Titre de la tâche",
+      "taskNote": "À faire",
+      "message": "Message",
+      "mergeHint": "Les champs de fusion personnels sont remplis pour chaque personne.",
+      "template": "Modèle WhatsApp",
+      "templateHint": "Nécessaire pour écrire à quelqu’un qui ne vous a pas écrit depuis 24 heures.",
+      "cancel": "Annuler",
+      "save": "Enregistrer l’étape"
+    },
+    "enrol": {
+      "button": "Inscrire des personnes",
+      "title": "Inscrire des personnes",
+      "subtitle": "Elles commencent à la première étape. Le consentement et le ne-pas-déranger sont vérifiés avant chaque message.",
+      "search": "Rechercher des personnes",
+      "mailbox": "Boîte mail qui envoie les e-mails",
+      "pickMailbox": "Choisir une boîte mail",
+      "submit": "{count, plural, =0 {Inscrire des personnes} one {Inscrire # personne} other {Inscrire # personnes}}",
+      "cancel": "Annuler",
+      "done": "Personnes inscrites",
+      "inactive": "La séquence n’est pas active",
+      "inactiveBody": "Activez-la d’abord. On ne peut inscrire des personnes que dans une séquence active."
+    }
+  },
+  "forms": {
+    "title": "Formulaires",
+    "subtitle": "Captez des prospects, des inscriptions et des consentements. Chaque envoi crée ou met à jour un contact.",
+    "templates": "Modèles",
+    "new": "Nouveau formulaire",
+    "search": "Rechercher un formulaire",
+    "empty": "Aucun formulaire pour l’instant. Partez d’un modèle ou créez-en un de zéro.",
+    "noMatch": "Aucun formulaire ne correspond.",
+    "published": "Formulaire publié",
+    "unpublished": "Formulaire dépublié",
+    "actions": "Actions du formulaire",
+    "open": "Ouvrir",
+    "publish": "Publier",
+    "unpublish": "Dépublier",
+    "copyLink": "Copier le lien",
+    "stat": {
+      "submissions": "Envois",
+      "lastDays": "{days} derniers jours",
+      "newContacts": "Nouveaux contacts créés",
+      "matched": "{n} déjà connus",
+      "viewToSubmit": "Vues vers envois",
+      "best": "Meilleur : {name} {pct} %",
+      "noViews": "Aucune vue comptée pour l’instant",
+      "withoutConsent": "Sans consentement",
+      "noField": "{name} n’a pas de champ de consentement",
+      "allConsent": "Chaque formulaire avec des envois demande le consentement",
+      "submissionsUp": "{days} derniers jours · +{n} %",
+      "submissionsDown": "{days} derniers jours · −{n} %"
+    },
+    "filter": {
+      "type": "Type",
+      "any": "Tous les types",
+      "period": "Période",
+      "days": "{days} derniers jours"
+    },
+    "col": {
+      "form": "Formulaire",
+      "type": "Type",
+      "where": "Où il vit",
+      "views": "Vues",
+      "submits": "Envois",
+      "conversion": "Conversion",
+      "then": "Ensuite",
+      "consent": "Consentement"
+    },
+    "type": {
+      "lead_capture": "Capture de prospects",
+      "event": "Inscription à un événement",
+      "survey": "Enquête"
+    },
+    "where": {
+      "none": "Non publié",
+      "hosted": "Page hébergée",
+      "both": "Page hébergée + site web",
+      "embedded": "Intégré · {host}"
+    },
+    "then": {
+      "assign": "Attribuer {method}"
+    },
+    "consent": {
+      "captured": "Recueilli",
+      "missing": "Manquant"
+    },
+    "status": {
+      "draft": "Brouillon"
+    },
+    "templatesSheet": {
+      "title": "Modèles de formulaire",
+      "subtitle": "Choisissez un point de départ. Il s’ouvre en brouillon que vous pouvez modifier avant de publier.",
+      "names": {
+        "lead": "Capture de prospects",
+        "event": "Inscription à un événement",
+        "survey": "Enquête"
+      },
+      "about": {
+        "lead": "Nom, numéro WhatsApp, e-mail et entreprise, avec une case de consentement WhatsApp.",
+        "event": "Nom, e-mail et téléphone, avec une case de consentement aux rappels. Liez-le à un événement dans les paramètres.",
+        "survey": "Une note et le numéro de téléphone de l’appelant."
+      },
+      "field": {
+        "fullName": "Nom complet",
+        "whatsapp": "Numéro WhatsApp",
+        "email": "E-mail professionnel",
+        "company": "Entreprise",
+        "consentWhatsapp": "J’accepte de recevoir des messages sur WhatsApp. Je peux répondre STOP à tout moment.",
+        "consentReminders": "Envoyez-moi des rappels sur WhatsApp.",
+        "rating": "Comment était votre appel ?",
+        "great": "Très bien",
+        "fine": "Correct",
+        "poor": "Mauvais",
+        "phone": "Téléphone"
+      }
+    }
+  },
+  "builder": {
+    "crumb": {
+      "marketing": "Marketing",
+      "forms": "Formulaires"
+    },
+    "untitled": "Formulaire sans titre",
+    "namePlaceholder": "Nom du formulaire",
+    "notFound": "Ce formulaire n’existe pas ou a été supprimé.",
+    "active": "Active",
+    "draft": "Brouillon",
+    "unpublished": "Modifications non publiées",
+    "saved": "Formulaire enregistré",
+    "saveDraft": "Enregistrer le brouillon",
+    "publish": "Publier",
+    "publishChanges": "Publier les modifications",
+    "copied": "Copié",
+    "copyLink": "Copier le lien",
+    "embedCode": "Code d’intégration",
+    "publishToEmbed": "Publiez le formulaire pour utiliser son lien et son code d’intégration.",
+    "tabs": {
+      "label": "Sections du formulaire",
+      "build": "Construire",
+      "settings": "Paramètres",
+      "submissions": "Envois"
+    },
+    "sub": {
+      "submissions": "{count} envois",
+      "ofViews": "{pct} % des vues",
+      "startsJourney": "crée {creates} et lance « {name} »",
+      "registers": "crée {creates} et inscrit à « {name} »"
+    },
+    "creates": {
+      "lead": "un prospect",
+      "contact": "un contact",
+      "lead_and_contact": "un prospect et un contact"
+    },
+    "fields": {
+      "title": "Champs",
+      "count": "{count, plural, one {# champ} other {# champs}}",
+      "empty": "Aucun champ pour l’instant. Ajoutez-en un ci-dessous.",
+      "saves": "→ {to}",
+      "optional": "facultatif",
+      "add": "Ajouter un champ"
+    },
+    "add": {
+      "text": "Texte",
+      "phone": "Numéro de téléphone",
+      "email": "E-mail",
+      "dropdown": "Liste déroulante",
+      "longText": "Texte long",
+      "consent": "Consentement",
+      "utm": "utm_source"
+    },
+    "addChip": {
+      "text": "Texte",
+      "phone": "Téléphone",
+      "email": "E-mail",
+      "dropdown": "Liste déroulante",
+      "longText": "Texte long",
+      "consent": "Consentement",
+      "utm": "UTM masqué"
+    },
+    "map": {
+      "firstName": "Contact · prénom",
+      "lastName": "Contact · nom de famille",
+      "fullName": "Contact · nom",
+      "email": "Contact · e-mail",
+      "phone": "Contact · mobile",
+      "company": "Compte · nom",
+      "companyShort": "Compte · nom (associer ou créer)",
+      "jobTitle": "Contact · poste",
+      "city": "Contact · ville",
+      "custom": "Conservé avec l’envoi",
+      "hidden": "Attribution · conservé avec l’envoi",
+      "consent": "Contact · accord {channel}",
+      "channel": {
+        "email": "e-mail",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS"
+      }
+    },
+    "preview": {
+      "title": "Aperçu en direct · votre marque",
+      "desktop": "Ordinateur",
+      "mobile": "Mobile",
+      "choose": "Choisir…",
+      "privacy": "Avis de confidentialité",
+      "submit": "Envoyer"
+    },
+    "panel": {
+      "none": "Aucun champ sélectionné",
+      "pick": "Choisissez un champ à gauche ou dans l’aperçu pour le modifier.",
+      "selected": "Champ sélectionné",
+      "untitled": "Champ sans titre",
+      "label": "Libellé",
+      "savesTo": "Enregistré dans",
+      "consentFor": "Consentement pour",
+      "options": "Options",
+      "optionsHint": "Séparez par des virgules.",
+      "validation": "Validation",
+      "helper": "Texte d’aide",
+      "validate": {
+        "text": "Texte libre",
+        "email": "Adresse e-mail",
+        "phone": "Numéro mobile · Nigeria, Ghana, Kenya",
+        "textarea": "Texte libre, plusieurs lignes",
+        "select": "Une des options",
+        "checkbox": "Cochée ou non",
+        "hidden": "Non affiché",
+        "consent": "Cochée"
+      },
+      "validateHint": {
+        "phone": "Formate en +234 803 000 0000 et refuse les lignes fixes",
+        "email": "Mis en minuscules et vérifié"
+      },
+      "required": "Obligatoire",
+      "match": "Associer à un contact existant",
+      "matchPhone": "Associer à un contact existant par ce numéro",
+      "matchEmail": "Associer à un contact existant par cet e-mail",
+      "verify": "Envoyer un code pour vérifier le numéro",
+      "remove": "Retirer ce champ"
+    },
+    "after": {
+      "title": "Après l’envoi",
+      "create": "Créer ou mettre à jour",
+      "owner": "propriétaire par {method}",
+      "journey": "Lancer un parcours",
+      "none": "Aucun",
+      "event": "Inscrire à l’événement",
+      "basis": "Base légale",
+      "notice": "avis {version}",
+      "noNotice": "Aucun avis défini",
+      "audience": {
+        "lead": "Prospect",
+        "contact": "Contact",
+        "lead_and_contact": "Prospect et contact"
+      }
+    },
+    "settings": {
+      "name": "Nom du formulaire",
+      "slug": "Nom dans l’adresse web",
+      "audience": "Les envois créent",
+      "audiences": {
+        "lead": "Des prospects",
+        "contact": "Des contacts",
+        "lead_and_contact": "Des prospects et des contacts"
+      },
+      "audienceHint": {
+        "lead": "Chaque envoi devient un prospect (associé à un contact existant quand c’est possible).",
+        "contact": "Chaque envoi crée ou met à jour un contact.",
+        "lead_and_contact": "Chaque envoi met à jour le contact et ajoute un prospect."
+      },
+      "purpose": "À quoi il sert",
+      "event": "Événement d’inscription",
+      "noEvent": "Pas un formulaire d’événement",
+      "eventHint": "Les envois inscrivent la personne à cet événement.",
+      "eventLinked": "Événement lié",
+      "success": "Message après l’envoi",
+      "redirect": "Rediriger vers cette adresse à la place",
+      "notice": "Avis de confidentialité",
+      "noticeHint": "L’avis consigne pourquoi nous pouvons traiter les données. Seule une case de consentement nous autorise à écrire aux gens.",
+      "basisLabel": "Base légale",
+      "noNotice": "Aucun avis",
+      "noticeVersion": "Version de l’avis",
+      "noticeText": "Texte de l’avis",
+      "basis": {
+        "CONSENT": "Consentement",
+        "CONTRACT": "Contrat",
+        "LEGAL_OBLIGATION": "Obligation légale",
+        "VITAL_INTERESTS": "Intérêts vitaux",
+        "PUBLIC_TASK": "Mission d’intérêt public",
+        "LEGITIMATE_INTEREST": "Intérêt légitime"
+      },
+      "brandEyebrow": "Surtitre de la page",
+      "brandHeadline": "Titre de la page",
+      "brandButton": "Texte du bouton",
+      "brandColor": "Couleur de marque"
+    },
+    "subs": {
+      "saveFirst": "Enregistrez d’abord le formulaire. Les envois s’affichent ici.",
+      "empty": "Aucun envoi pour l’instant."
+    }
+  },
+  "events": {
+    "title": "Événements",
+    "subtitle": "Rencontres, webinaires et journées démo. Les inscriptions deviennent des contacts ; la présence alimente le score.",
+    "calendar": "Calendrier",
+    "newEvent": "Nouvel événement",
+    "upcoming": "À venir",
+    "noUpcoming": "Aucun événement à venir. Créez-en un pour ouvrir les inscriptions.",
+    "kind": {
+      "in_person": "En personne",
+      "online": "Webinaire"
+    },
+    "card": {
+      "ofRegistered": "sur {capacity} inscrits",
+      "registered": "inscrits",
+      "confirmed": "{n} confirmés",
+      "notSent": "Invitations pas encore envoyées",
+      "inDays": "{count, plural, one {Dans # jour} other {Dans # jours}} · rappels programmés",
+      "nextReminder": "Rappel envoyé le {date}",
+      "today": "Aujourd’hui · rappels programmés"
+    },
+    "past": {
+      "title": "Événements passés · ce qu’ils ont produit",
+      "note": "Pipeline des affaires créées dans les 30 jours suivant la participation",
+      "event": "Événement",
+      "type": "Type",
+      "registered": "Inscrits",
+      "attended": "Présents",
+      "showRate": "Taux de présence",
+      "newLeads": "Nouveaux prospects",
+      "influenced": "Influencé",
+      "empty": "Aucun événement passé."
+    },
+    "new": {
+      "title": "Nouvel événement",
+      "subtitle": "Les inscriptions arrivent par un formulaire que vous liez à l’événement.",
+      "name": "Nom",
+      "kind": "Type",
+      "inPerson": "En personne",
+      "webinar": "Webinaire",
+      "starts": "Début",
+      "ends": "Fin",
+      "location": "Lieu",
+      "joinUrl": "Lien de connexion",
+      "capacity": "Places",
+      "host": "Animateur",
+      "closes": "Clôture des inscriptions",
+      "closesHint": "Laissez vide pour garder les inscriptions ouvertes jusqu’à l’événement.",
+      "formNote": "Après avoir créé l’événement, liez un formulaire publié dans l’onglet Paramètres du formulaire pour que les inscriptions arrivent ici.",
+      "cancel": "Annuler",
+      "create": "Créer l’événement"
+    },
+    "crumb": {
+      "marketing": "Marketing",
+      "events": "Événements"
+    },
+    "eventStatus": {
+      "planned": "Prévu",
+      "open": "Inscriptions ouvertes",
+      "closed": "Inscriptions clôturées",
+      "completed": "Terminée",
+      "cancelled": "Annulé"
+    },
+    "hostedBy": "animé par {host}",
+    "checkInMode": "Mode pointage",
+    "checkedIn": "Pointé",
+    "message": "Écrire aux participants",
+    "stat": {
+      "registered": "Inscrits",
+      "seatsLeft": "{count, plural, one {# place restante} other {# places restantes}}",
+      "noCap": "Pas de limite de places",
+      "closes": "clôture le {date}",
+      "confirmed": "Confirmés sur WhatsApp",
+      "confirmedSub": "{pct} % des inscrits",
+      "waitlist": "Liste d’attente",
+      "waitlistSub": "S’ouvre automatiquement à {capacity}",
+      "pipeline": "Pipeline ouvert",
+      "pipelineSub": "{count, plural, one {Du compte d’# inscrit} other {Des comptes de # inscrits}}"
+    },
+    "attendees": {
+      "title": "Participants",
+      "export": "Exporter",
+      "search": "Rechercher parmi {count} participants",
+      "status": "Statut",
+      "anyStatus": "Tous les statuts",
+      "deal": "Affaire ouverte",
+      "anyDeal": "Toute affaire",
+      "withDeal": "Avec une affaire ouverte",
+      "noDeal": "Sans affaire",
+      "person": "Personne",
+      "company": "Entreprise",
+      "via": "Inscrit via",
+      "statusCol": "Statut",
+      "score": "Score du prospect",
+      "openDeal": "Affaire ouverte",
+      "checkIn": "Pointer",
+      "empty": "Aucun participant ne correspond."
+    },
+    "status": {
+      "registered": "Inscrits",
+      "confirmed": "Confirmé",
+      "attended": "Présents",
+      "no_show": "Absent",
+      "declined": "Ne peut pas venir",
+      "cancelled": "Annulé"
+    },
+    "channel": {
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "email": "E-mail",
+      "web": "Web"
+    },
+    "reminders": {
+      "title": "Rappels",
+      "edit": "Modifier",
+      "done": "Terminé",
+      "empty": "Aucun rappel pour l’instant.",
+      "add": "Ajouter un rappel",
+      "remove": "Retirer le rappel",
+      "onRegistration": "À l’inscription",
+      "sent": "{n} envoyés",
+      "read": "{pct} % lus",
+      "scheduledLabel": "Programmé",
+      "people": "{n} personnes",
+      "onlyCheckedIn": "Uniquement aux participants pointés",
+      "addTitle": "Ajouter un rappel",
+      "addSubtitle": "Un message envoyé aux personnes inscrites. Le consentement et le ne-pas-déranger s’appliquent.",
+      "name": "Nom du message",
+      "channel": "Canal",
+      "audience": "Qui le reçoit",
+      "when": "Quand",
+      "channels": {
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "email": "E-mail"
+      },
+      "audiences": {
+        "registered": "Tous les inscrits",
+        "confirmed": "Participants confirmés",
+        "checked_in": "Participants pointés"
+      },
+      "scheduled": "À une heure précise",
+      "sendAt": "Envoyer à",
+      "cancel": "Annuler",
+      "added": "Rappel ajouté"
+    },
+    "sources": {
+      "title": "D’où viennent les inscriptions",
+      "empty": "Aucune inscription pour l’instant.",
+      "direct": "Direct"
+    }
+  }
+}

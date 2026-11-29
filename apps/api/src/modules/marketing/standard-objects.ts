@@ -76,6 +76,7 @@ export function registerMarketingObjects(): void {
       text('location', 'Location'), text('joinUrl', 'Join link'),
       { apiName: 'capacity', label: 'Capacity', type: 'NUMBER', settings: { kind: 'int' } },
       { apiName: 'formId', label: 'Registration form', type: 'RELATION', relation: { kind: 'MANY_TO_ONE', targetObject: 'marketingForm' } },
+      text('hostName', 'Host'), { apiName: 'registrationClosesAt', label: 'Registration closes', type: 'DATE_TIME' },
     ],
   });
 
@@ -85,7 +86,8 @@ export function registerMarketingObjects(): void {
       { apiName: 'eventId', label: 'Event', type: 'RELATION', isNullable: false, relation: { kind: 'MANY_TO_ONE', targetObject: 'marketingEvent' } },
       { apiName: 'personId', label: 'Contact', type: 'RELATION', relation: { kind: 'MANY_TO_ONE', targetObject: 'person' } },
       text('email', 'Email', { isNullable: false, defaultValue: '' }), text('fullName', 'Name', { isNullable: false, defaultValue: '' }),
-      status(opts(['registered', 'Registered', 'blue'], ['attended', 'Attended', 'green'], ['no_show', 'No-show', 'orange'], ['cancelled', 'Cancelled', 'red']), 'registered'),
+      status(opts(['registered', 'Registered', 'blue'], ['confirmed', 'Confirmed', 'green'], ['attended', 'Attended', 'green'], ['no_show', 'No-show', 'orange'], ['declined', "Can't make it", 'red'], ['cancelled', 'Cancelled', 'red']), 'registered'),
+      text('channel', 'Registered via'), text('source', 'Source'),
       { apiName: 'checkedInAt', label: 'Checked in', type: 'DATE_TIME' },
     ],
   });
