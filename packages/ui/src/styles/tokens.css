@@ -27,6 +27,10 @@
   --k-control-h: 44px; --k-control-h-sm: 34px; --k-touch-min: 40px; --k-panel-w: 480px; --k-panel-w-wide: 640px;
   --k-dur-micro: 120ms; --k-dur-component: 180ms; --k-dur-page: 240ms;
   --k-ease-enter: cubic-bezier(0.2, 0, 0, 1); --k-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --k-dur-micro-exit: 96ms; --k-dur-component-exit: 144ms; --k-dur-page-exit: 192ms;
+  --k-dur-live-fade: 600ms; --k-live-hold: 2s; --k-skeleton-delay: 300ms; --k-save-tick-hold: 1s;
+  --k-dur-halo: 2s; --k-dur-dots: 1.2s; --k-dur-caret: 1s; --k-dur-spin: 0.8s;
+  --k-rise: 8px; --k-rise-small: 4px; --k-panel-shift: 16px; --k-dialog-scale: 0.98;
   --k-marker-motion: var(--k-dur-component) var(--k-ease-enter); --k-marker-width: 2px;
   --k-z-sticky: 10; --k-z-sidebar: 20; --k-z-overlay: 50; --k-z-dialog: 60; --k-z-popover: 70; --k-z-toast: 90; --k-z-tooltip: 100;
   --k-skeleton: linear-gradient(90deg, var(--k-skeleton-from), var(--k-skeleton-to), var(--k-skeleton-from)); --k-skeleton-duration: 1.4s;
@@ -40,6 +44,9 @@
   --k-rail-active-ring: #222B3A;
   --k-rail-card: #121823;
   --k-rail-card-ring: #1E2633;
+  --k-toast-bg: #0B0F17;
+  --k-toast-fg: #E8EBF0;
+  --k-toast-action: #5FD3C2;
   --k-rail-kbd-fg: #8E98AB;
   --k-rail-kbd-ring: #2A3342;
   --k-rail-scope-bg: #0F2A2A;
@@ -210,6 +217,9 @@
   --k-rail-active-ring: #222B3A;
   --k-rail-card: #121823;
   --k-rail-card-ring: #1E2633;
+  --k-toast-bg: #0B0F17;
+  --k-toast-fg: #E8EBF0;
+  --k-toast-action: #5FD3C2;
   --k-rail-kbd-fg: #8E98AB;
   --k-rail-kbd-ring: #2A3342;
   --k-rail-scope-bg: #0F2A2A;
@@ -381,6 +391,9 @@
     --k-rail-active-ring: #222B3A;
     --k-rail-card: #121823;
     --k-rail-card-ring: #1E2633;
+    --k-toast-bg: #0B0F17;
+    --k-toast-fg: #E8EBF0;
+    --k-toast-action: #5FD3C2;
     --k-rail-kbd-fg: #8E98AB;
     --k-rail-kbd-ring: #2A3342;
     --k-rail-scope-bg: #0F2A2A;
@@ -552,6 +565,9 @@
   --k-rail-active-ring: #222B3A;
   --k-rail-card: #121823;
   --k-rail-card-ring: #1E2633;
+  --k-toast-bg: #0B0F17;
+  --k-toast-fg: #E8EBF0;
+  --k-toast-action: #5FD3C2;
   --k-rail-kbd-fg: #8E98AB;
   --k-rail-kbd-ring: #2A3342;
   --k-rail-scope-bg: #0F2A2A;

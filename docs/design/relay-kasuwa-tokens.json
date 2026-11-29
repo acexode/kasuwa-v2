@@ -951,6 +951,132 @@
           "dark": "#1D2532 → #232C3A",
           "source": "kasuwa-extension",
           "why": "Loading blocks. A shimmer moves left to right every 1.4s, and stops under reduced motion."
+        },
+        {
+          "token": "--k-dur-micro-exit",
+          "light": "96ms",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Exit at 0.8x: command menu close, nested page out."
+        },
+        {
+          "token": "--k-dur-component-exit",
+          "light": "144ms",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Exit at 0.8x: toast out."
+        },
+        {
+          "token": "--k-dur-page-exit",
+          "light": "192ms",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Exit at 0.8x: page-level leave."
+        },
+        {
+          "token": "--k-dur-live-fade",
+          "light": "600ms",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Live cell highlight fade-out after the hold."
+        },
+        {
+          "token": "--k-live-hold",
+          "light": "2s",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Live cell highlight hold. Reduced motion: shows this long, then off."
+        },
+        {
+          "token": "--k-skeleton-delay",
+          "light": "300ms",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Skeletons appear only after this delay."
+        },
+        {
+          "token": "--k-save-tick-hold",
+          "light": "1s",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Inline save tick holds this long."
+        },
+        {
+          "token": "--k-dur-halo",
+          "light": "2s",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Live halo breath (call, live dashboard). Static under reduced motion."
+        },
+        {
+          "token": "--k-dur-dots",
+          "light": "1.2s",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Typing and AI-thinking dots, staggered opacity pulse."
+        },
+        {
+          "token": "--k-dur-caret",
+          "light": "1s",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "AI streaming caret, steps(1)."
+        },
+        {
+          "token": "--k-dur-spin",
+          "light": "0.8s",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "In-button spinner only."
+        },
+        {
+          "token": "--k-rise",
+          "light": "8px",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Toast rise distance."
+        },
+        {
+          "token": "--k-rise-small",
+          "light": "4px",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Menu, popover, command menu rise distance."
+        },
+        {
+          "token": "--k-panel-shift",
+          "light": "16px",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Side panel and Ask AI dock slide distance."
+        },
+        {
+          "token": "--k-dialog-scale",
+          "light": "0.98",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Dialog scales from this."
+        },
+        {
+          "token": "--k-toast-bg",
+          "light": "#0B0F17",
+          "dark": "#0B0F17",
+          "source": "patterns-004",
+          "why": "Undo toast bar (obsidian, both themes)."
+        },
+        {
+          "token": "--k-toast-fg",
+          "light": "#E8EBF0",
+          "dark": "#E8EBF0",
+          "source": "patterns-004",
+          "why": "Undo toast text."
+        },
+        {
+          "token": "--k-toast-action",
+          "light": "#5FD3C2",
+          "dark": "#5FD3C2",
+          "source": "patterns-004",
+          "why": "Undo toast action link."
         }
       ]
     }

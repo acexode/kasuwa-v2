@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Button, Dialog, DropdownMenu, EmailIcon, Field, Input, MoreIcon, Select, Switch, Tag } from '@kasuwa/ui';
+import { KbdChip, Button, Dialog, DropdownMenu, EmailIcon, Field, Input, MoreIcon, Select, Switch, Tag } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { startImpersonation } from '@/lib/impersonation';
@@ -79,7 +79,7 @@ export function MembersPage() {
       actions={
         <Button variant="primary" onClick={() => setOpen(true)} className="!h-10 !rounded-control !pl-4 !pr-3.5">
           {t('members.invite')}
-          <span aria-hidden className="font-mono text-[11px] font-medium text-fg-on-primary/70">C</span>
+          <KbdChip tone="onPrimary">C</KbdChip>
         </Button>
       }
       tabs={

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import {
+import { KbdChip,
   AccountsIcon, BankTransferIcon, CardIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, ConversationsIcon, CopyIcon, DropdownMenu, EmailIcon, FileTextIcon, initials, InvoicesIcon, LockIcon,
   MoreIcon, PreviewIcon, RecordPaymentIcon, Select, Skeleton,
 } from '@kasuwa/ui';
@@ -128,7 +128,7 @@ function PaymentLinkCard({ invoice, contactName, workspace, onClose }: { invoice
           <div className="flex items-center gap-2">
             <span className="text-[12.5px] text-slate">{t('ui.autoMatch')}</span><span className="flex-1" />
             <DButton variant="secondary" onClick={() => { window.location.href = `mailto:?subject=${encodeURIComponent(invoice.invoiceNumber ?? '')}&body=${encodeURIComponent(message)}`; }}>{t('ui.sendEmail')}</DButton>
-            <button type="button" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener')} className="inline-flex h-8 items-center gap-2 rounded-[10px] bg-ink px-3 text-[13.5px] font-semibold whitespace-nowrap text-surface">{t('ui.shareWhatsapp')}<span className="font-mono text-[11px] font-medium opacity-70">⌘↵</span></button>
+            <button type="button" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener')} className="inline-flex h-8 items-center gap-2 rounded-[10px] bg-ink px-3 text-[13.5px] font-semibold whitespace-nowrap text-surface">{t('ui.shareWhatsapp')}<KbdChip tone="onPrimary">⌘↵</KbdChip></button>
           </div>
         </>
       ) : (

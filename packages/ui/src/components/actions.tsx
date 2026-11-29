@@ -64,7 +64,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       )}
       {...rest}
     >
-      {loading ? <SpinnerIcon size={14} aria-hidden className="animate-spin" /> : leftIcon}
+      {loading ? <SpinnerIcon size={14} aria-hidden className="k-spin" /> : leftIcon}
       {children}
     </button>
   );

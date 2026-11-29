@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
+import { KbdChip,
   AssignIcon, AttachIcon, ChatbotsIcon, CheckIcon, ChevronDownIcon, ClockIcon, EmojiIcon, FileIcon, ImageIcon, LockIcon, ReadIcon,
   ResolveIcon, WarningIcon, SearchIcon, SentIcon, Skeleton, TemplatesIcon, UssdIcon, cn,
 } from '@kasuwa/ui';
@@ -246,7 +246,7 @@ export function Composer({ conv, viewers, closed }: { conv: Conversation; viewer
             onClick={() => (textOff ? setPicker(true) : send.mutate(draft.trim()))}
             className={cn('inline-flex h-8 items-center gap-2 rounded-[10px] px-3 text-[13.5px] font-semibold text-fg-on-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] disabled:opacity-60', internal ? 'bg-ink' : 'bg-jade')}
           >
-            {sendLabel}<span className="font-mono text-[11px] font-medium opacity-70">⌘↵</span>
+            {sendLabel}<KbdChip tone="onPrimary">⌘↵</KbdChip>
           </button>
         </div>
       </div>

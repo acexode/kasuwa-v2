@@ -38,43 +38,51 @@ export function dismissToast(id: number) {
 }
 const subscribe = (l: () => void) => (listeners.add(l), () => void listeners.delete(l));
 
-const toastIcon = { default: InfoIcon, success: QaIcon, error: OctagonAlert, warning: WarningIcon } as const;
-const toastColor = { default: 'text-slate-strong', success: 'text-jade-text', error: 'text-status-critical-text', warning: 'text-champagne-text' } as const;
+/** Patterns 09: at most 3 toasts, newest at the bottom; older ones collapse into "+N more". */
+export const TOAST_MAX = 3;
+/** Patterns 05: undo toasts stay 6 s; Radix pauses the timer while hovered or focused. */
+export const TOAST_DURATION = 6000;
+
+const toastIcon = { error: OctagonAlert, warning: WarningIcon } as const;
 
 /** Mount once in the app shell. */
-export function Toaster({ dismissLabel = 'Dismiss' }: { dismissLabel?: string }) {
+export function Toaster({ dismissLabel = 'Dismiss', moreLabel = (n: number) => `+${n} more` }: { dismissLabel?: string; moreLabel?: (n: number) => string }) {
   const list = useSyncExternalStore(subscribe, () => items, () => items);
+  const hidden = Math.max(0, list.length - TOAST_MAX);
+  const shown = list.slice(hidden);
   return (
-    <RToast.Provider swipeDirection="right">
-      {list.map((t) => {
+    <RToast.Provider swipeDirection="right" duration={TOAST_DURATION}>
+      {shown.map((t) => {
         const variant = t.variant ?? 'default';
-        const I = toastIcon[variant];
+        const I = variant === 'error' || variant === 'warning' ? toastIcon[variant] : null;
         return (
           <RToast.Root
             key={t.id}
-            duration={t.duration === 0 ? Infinity : (t.duration ?? 5000)}
+            duration={t.duration === 0 ? Infinity : (t.duration ?? TOAST_DURATION)}
             onOpenChange={(o) => !o && dismissToast(t.id)}
             type={variant === 'error' ? 'foreground' : 'background'}
-            className="flex w-full items-start gap-2 rounded-card bg-surface p-3 shadow-[var(--k-shadow-overlay)] animate-[k-pop-in_.12s_ease-out] motion-reduce:animate-none"
+            data-variant={variant}
+            className="flex min-h-12 w-full items-center gap-3 rounded-[10px] bg-toast-bg px-4 py-2 text-toast-fg shadow-[var(--k-shadow-overlay)] data-[state=closed]:animate-[k-fade-out_var(--k-dur-component-exit)_var(--k-ease-exit)_forwards] data-[state=open]:animate-[k-rise-in_var(--k-dur-component)_var(--k-ease-enter)] motion-reduce:animate-none"
           >
-            <I size={16} className={cn('mt-0.5 shrink-0', toastColor[variant])} aria-hidden />
-            <div className="min-w-0 flex-1">
+            {I && <I size={16} className={cn('shrink-0', variant === 'error' ? 'text-[#F2878A]' : 'text-champagne')} aria-hidden />}
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <RToast.Title className="text-base font-medium">{t.title}</RToast.Title>
-              {t.description && <RToast.Description className="text-base text-fg-muted">{t.description}</RToast.Description>}
+              {t.description && <RToast.Description className="text-base text-rail-text">{t.description}</RToast.Description>}
             </div>
             {t.action && (
               <RToast.Action altText={t.action.label} asChild>
-                <Button size="sm" onClick={t.action.onClick}>
+                <button type="button" onClick={t.action.onClick} className="shrink-0 rounded-chip text-base font-semibold text-toast-action hover:underline focus-visible:outline-2 focus-visible:outline-focus">
                   {t.action.label}
-                </Button>
+                </button>
               </RToast.Action>
             )}
-            <RToast.Close aria-label={dismissLabel} className="rounded-chip text-slate hover:text-ink focus-visible:outline-2 focus-visible:outline-focus">
+            <RToast.Close aria-label={dismissLabel} className="shrink-0 rounded-chip text-rail-label hover:text-toast-fg focus-visible:outline-2 focus-visible:outline-focus">
               <CloseIcon size={14} />
             </RToast.Close>
           </RToast.Root>
         );
       })}
+      {hidden > 0 && <div style={{ bottom: `calc(0.75rem + ${shown.length * 3.5}rem)` }} className="fixed right-3 z-toast rounded-chip bg-toast-bg px-2 py-0.5 text-sm text-rail-text">{moreLabel(hidden)}</div>}
       <RToast.Viewport className="fixed right-3 bottom-3 z-toast flex w-[calc(100%-1.5rem)] max-w-sm flex-col gap-2 outline-none max-md:bottom-16" />
     </RToast.Provider>
   );
@@ -86,7 +94,7 @@ export function Skeleton({ className, ...rest }: HTMLAttributes<HTMLDivElement>)
     <div
       aria-hidden
       className={cn(
-        'h-4 animate-[k-shimmer_1.6s_linear_infinite] rounded-chip bg-[linear-gradient(90deg,var(--k-skeleton-from)_25%,var(--k-skeleton-to)_50%,var(--k-skeleton-from)_75%)] bg-[length:200%_100%] motion-reduce:animate-none',
+        'k-skeleton h-4 rounded-chip bg-[linear-gradient(90deg,var(--k-skeleton-from)_25%,var(--k-skeleton-to)_50%,var(--k-skeleton-from)_75%)] bg-[length:200%_100%]',
         className,
       )}
       {...rest}
@@ -96,19 +104,22 @@ export function Skeleton({ className, ...rest }: HTMLAttributes<HTMLDivElement>)
 
 /** Use only for in-button / inline waits; prefer Skeleton for page content. */
 export function Spinner({ size = 16, label = 'Loading' }: { size?: number; label?: string }) {
-  return <SpinnerIcon size={size} role="status" aria-label={label} className="animate-spin text-slate motion-reduce:animate-none" />;
+  return <SpinnerIcon size={size} role="status" aria-label={label} className="k-spin text-slate" />;
 }
 
 /* ---------- EmptyState / Banner / ProgressBar ---------- */
 export type EmptyStateProps = { icon?: ReactNode; title: string; description?: string; action?: ReactNode; className?: string };
 
 export function EmptyState({ icon, title, description, action, className }: EmptyStateProps) {
+  // Patterns 02: neutral 48 px tile, one bold line, one sentence, one or two actions; no decoration.
   return (
-    <div className={cn('flex flex-col items-center gap-2 px-6 py-12 text-center', className)}>
-      {icon && <div className="flex size-10 items-center justify-center rounded-full bg-jade-tint text-jade-text">{icon}</div>}
+    <div className={cn('flex justify-center px-6 py-12', className)}>
+     <div className="flex w-full max-w-[340px] flex-col items-start gap-3">
+      {icon && <span className="flex size-12 flex-none items-center justify-center rounded-[12px] bg-surface-sunken text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring)]">{icon}</span>}
       <h3 className="text-md font-semibold text-ink">{title}</h3>
-      {description && <p className="max-w-sm text-base text-slate">{description}</p>}
-      {action}
+      {description && <p className="text-base leading-normal text-slate-strong">{description}</p>}
+      {action && <div className="flex items-center gap-2">{action}</div>}
+     </div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Button, type ButtonProps } from '@kasuwa/ui';
+import { KbdChip, Button, type ButtonProps } from '@kasuwa/ui';
 
 /** Small pieces the sales and marketing designs repeat. Sizes come straight from the design markup. */
 
@@ -55,7 +55,7 @@ export function FieldBox({ label, children, className = '' }: { label: string; c
 
 /** Keyboard hint chip. */
 export function Kbd({ children, tone }: { children: ReactNode; tone?: 'onPrimary' }) {
-  if (tone === 'onPrimary') return <span className="font-mono text-[11px] font-medium text-fg-on-primary/70">{children}</span>;
+  if (tone === 'onPrimary') return <KbdChip tone="onPrimary">{children}</KbdChip>;
   return <span className="rounded border border-ring-control px-1 font-mono text-[11px] whitespace-nowrap text-slate">{children}</span>;
 }
 

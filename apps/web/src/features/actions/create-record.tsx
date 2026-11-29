@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { Button, DropdownMenu, Input, Select, ChevronDownIcon, PlusIcon } from '@kasuwa/ui';
+import { KbdChip, Button, DropdownMenu, Input, Select, ChevronDownIcon, PlusIcon } from '@kasuwa/ui';
 import { api, ApiError, getTenant } from '@/lib/api';
 import type { FieldMetadata, ItemResponse, RecordRow } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
@@ -34,7 +34,7 @@ export function CreateButton({ label, onInline, onForm }: { label: string; onInl
       <button type="button" onClick={onInline} title={t('createShortcut')} className="inline-flex items-center gap-2 pr-3 pl-3.5 text-md font-semibold outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white">
         <PlusIcon size={14} aria-hidden />
         {t('create', { object: label.toLowerCase() })}
-        <span aria-hidden className="font-mono text-[11px] font-medium text-white/70">C</span>
+        <KbdChip tone="onPrimary">C</KbdChip>
       </button>
       <span aria-hidden className="my-[9px] w-px bg-white/30" />
       <DropdownMenu

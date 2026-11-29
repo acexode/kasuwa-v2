@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { Banner, Button, Card, Field, Input, Select, Skeleton, Switch, Tabs, Textarea, toast } from '@kasuwa/ui';
+import { KbdChip, Banner, Button, Card, Field, Input, Select, Skeleton, Switch, Tabs, Textarea, toast } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { SettingsPage } from '@/features/settings/chrome';
@@ -137,7 +137,7 @@ export function ObjectAdminPage({ objectId }: { objectId: string }) {
           <Link href={`/${tenant}/settings/layout`}><Button variant="secondary" className="!h-10 !rounded-control">{t('pageLayouts')}</Button></Link>
           <Button variant="primary" className="!h-10 !rounded-control" onClick={() => document.getElementById('add-field')?.scrollIntoView({ behavior: 'smooth' })}>
             {t('newField')}
-            <span aria-hidden className="font-mono text-[11px] font-medium text-fg-on-primary/70">C</span>
+            <KbdChip tone="onPrimary">C</KbdChip>
           </Button>
         </>
       }

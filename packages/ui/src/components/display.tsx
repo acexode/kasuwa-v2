@@ -239,3 +239,19 @@ export function KbdShortcut({ combo, className }: { combo: string; className?: s
     </span>
   );
 }
+
+/** Key cap for a button's trailing shortcut hint. Fixed 20 px cap so a lone letter never shrinks to a clipped sliver. */
+export function KbdChip({ children, tone = 'default', className }: { children: ReactNode; tone?: 'default' | 'onPrimary'; className?: string }) {
+  return (
+    <kbd
+      aria-hidden
+      className={cn(
+        'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-[4px] px-1 font-mono text-[11px] leading-none font-medium whitespace-nowrap',
+        tone === 'onPrimary' ? 'text-fg-on-primary/80 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.32)]' : 'text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)]',
+        className,
+      )}
+    >
+      {children}
+    </kbd>
+  );
+}
