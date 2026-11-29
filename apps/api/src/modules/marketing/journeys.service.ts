@@ -6,7 +6,7 @@ import {
 } from '@kasuwa/shared';
 import { z } from 'zod';
 import { DbService, row, rows, type Tx } from '../../core/db/db.service';
-import { badRequest, conflict, notFound } from '../../core/http/problem';
+import { badRequest, conflict, notFound, parse } from '../../core/http/problem';
 import { RecordsService } from '../../core/records/records.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { CAMPAIGN_SECRET } from '../campaigns/campaigns.service';
@@ -19,20 +19,28 @@ import { writeTimeline } from '../workflows/timeline';
 import { emitMarketing } from './emit';
 import { CHANNEL_SEND_PORT, CONSENT_PORT, denyConsentFallback, unavailableChannelFallback, type ChannelSendPort, type ConsentPort, type MarketingChannel } from './ports';
 import { SendGateService } from './send-gate';
-import { addMinutes, normalisePhone, primaryEmail, primaryPhone } from './util';
+import { addMinutes, defaultSender, normalisePhone, primaryEmail, primaryPhone } from './util';
 
 const MAX_STEPS_PER_RUN = 50;
 const LEASE_MINUTES = 5;
 const DEFAULT_WAIT_DAYS = 7;
 
 type JourneyRow = {
-  id: string; name: string; status: string; entry: unknown; definition: unknown; goal: unknown; exit_criteria: unknown; allow_reenrol: boolean;
+  id: string; name: string; status: string; entry: unknown; definition: unknown; goal: unknown; exit_criteria: unknown; allow_reenrol: boolean; version: number; draft: JourneyDraft | null;
 };
+type JourneyDraft = { name?: string; entry: unknown; definition: unknown; goal: unknown };
 type EnrolRow = {
   id: string; journey_id: string; person_id: string; status: string; current_step: string | null; next_run_at: string | null;
-  wait_event: { event: string; since: string; stepId?: string } | null; wait_deadline: string | null; history: HistoryItem[];
+  wait_event: { event: string; since: string; stepId?: string } | null; wait_deadline: string | null; history: HistoryItem[]; version: number;
 };
 type HistoryItem = { step: string; type: string; at: string; result: string };
+
+export const JourneyDraftInput = z.object({
+  name: z.string().trim().min(1).max(200).optional(),
+  entry: z.record(z.string(), z.unknown()),
+  definition: z.record(z.string(), z.unknown()),
+  goal: z.record(z.string(), z.unknown()).nullable().optional(),
+});
 
 export const EnrolInput = z.object({ personIds: z.array(z.string().uuid()).min(1).max(1000) });
 
@@ -63,15 +71,97 @@ export class JourneysService {
     return validateJourney(parsed.data);
   }
 
+  /** Problems that stop a definition from going live. */
+  private problemsFor(entry: unknown, definition: unknown): string[] {
+    const problems = this.validate(definition);
+    if (!JourneyEntry.safeParse(entry).success) problems.push('The journey has no entry condition');
+    if (!(definition as { steps?: unknown[] })?.steps?.length) problems.push('The journey has no steps');
+    return problems;
+  }
+
+  /** Makes sure the journey's current version has a snapshot. Journeys activated for the first time get theirs here. */
+  private async ensureVersion(tx: Tx, j: JourneyRow, tenantId: string): Promise<void> {
+    await tx.execute(sql`insert into journey_version (tenant_id, journey_id, version, name, entry, definition, goal, exit_criteria)
+      values (${tenantId}, ${j.id}, ${j.version}, ${j.name}, ${JSON.stringify(j.entry)}::jsonb, ${JSON.stringify(j.definition)}::jsonb, ${JSON.stringify(j.goal ?? null)}::jsonb, ${JSON.stringify(j.exit_criteria ?? null)}::jsonb)
+      on conflict (journey_id, version) do nothing`);
+  }
+
+  /** The journey as it was at `version`: the definition, goal and exit criteria an enrolment on that version runs. Falls back to the live row when there is no snapshot. */
+  private async pinned(tx: Tx, j: JourneyRow, version: number): Promise<JourneyRow> {
+    const v = await row<{ definition: unknown; goal: unknown; exit_criteria: unknown }>(tx, sql`select definition, goal, exit_criteria from journey_version where journey_id = ${j.id} and version = ${version}`);
+    return v ? { ...j, definition: v.definition, goal: v.goal, exit_criteria: v.exit_criteria } : j;
+  }
+
+  async getDraft(ctx: RequestContext, id: string) {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const j = await row<JourneyRow>(tx, sql`select * from journey where id = ${id} and deleted_at is null`);
+      if (!j) throw notFound('Journey not found');
+      return { version: j.version, status: j.status, draft: j.draft };
+    });
+  }
+
+  /** A live journey is never edited in place: changes are kept as a draft of the next version until they are published. */
+  async saveDraft(ctx: RequestContext, id: string, body: unknown) {
+    const input = parse(JourneyDraftInput, body);
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const j = await row<JourneyRow>(tx, sql`select * from journey where id = ${id} and deleted_at is null for update`);
+      if (!j) throw notFound('Journey not found');
+      if (j.status === 'draft') throw conflict('This journey is not live yet; edit it directly');
+      if (j.status === 'archived') throw conflict('An archived journey cannot be edited');
+      const draft: JourneyDraft = { ...input, goal: input.goal ?? null };
+      await tx.execute(sql`update journey set draft = ${JSON.stringify(draft)}::jsonb, updated_at = now() where id = ${id}`);
+      return { version: j.version, nextVersion: j.version + 1, draft };
+    });
+  }
+
+  async discardDraft(ctx: RequestContext, id: string): Promise<void> {
+    await this.db.withTenantTx(ctx, async (tx) => {
+      const r = await tx.execute(sql`update journey set draft = null, updated_at = now() where id = ${id} and deleted_at is null`);
+      if (!r.rowCount) throw notFound('Journey not found');
+    });
+  }
+
+  /** Publishes the draft as the next version. New entries use it from now on; people already inside finish on the version they entered. */
+  async publishChanges(ctx: RequestContext, id: string): Promise<{ version: number }> {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const j = await row<JourneyRow>(tx, sql`select * from journey where id = ${id} and deleted_at is null for update`);
+      if (!j) throw notFound('Journey not found');
+      if (!j.draft) throw conflict('There are no changes to publish');
+      const d = j.draft;
+      const problems = this.problemsFor(d.entry, d.definition);
+      if (problems.length) throw badRequest('The journey is not valid', problems.map((message) => ({ field: 'definition', message })));
+      await this.ensureVersion(tx, j, ctx.tenantId);
+      const next = j.version + 1;
+      const name = d.name ?? j.name;
+      await tx.execute(sql`insert into journey_version (tenant_id, journey_id, version, name, entry, definition, goal, exit_criteria, published_by)
+        values (${ctx.tenantId}, ${id}, ${next}, ${name}, ${JSON.stringify(d.entry)}::jsonb, ${JSON.stringify(d.definition)}::jsonb, ${JSON.stringify(d.goal ?? null)}::jsonb, ${JSON.stringify(j.exit_criteria ?? null)}::jsonb, ${JSON.stringify(ctx.actor)}::jsonb)`);
+      await tx.execute(sql`update journey set name = ${name}, entry = ${JSON.stringify(d.entry)}::jsonb, definition = ${JSON.stringify(d.definition)}::jsonb, goal = ${JSON.stringify(d.goal ?? null)}::jsonb,
+        version = ${next}, draft = null, updated_at = now() where id = ${id}`);
+      await emitMarketing(tx, ctx.tenantId, ctx.actor, 'marketing.journey.published', 'journey', id, { version: next });
+      return { version: next };
+    });
+  }
+
+  /** Every published version with how many people entered on it and how many are still inside. */
+  async versions(ctx: RequestContext, id: string) {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const j = await row<JourneyRow>(tx, sql`select * from journey where id = ${id} and deleted_at is null`);
+      if (!j) throw notFound('Journey not found');
+      const list = await rows<{ version: number; published_at: string; steps: number; entered: number; active: number }>(tx, sql`select v.version, v.published_at, jsonb_array_length(coalesce(v.definition->'steps', '[]'::jsonb))::int steps,
+        (select count(*)::int from journey_enrolment e where e.journey_id = v.journey_id and e.version = v.version) entered,
+        (select count(*)::int from journey_enrolment e where e.journey_id = v.journey_id and e.version = v.version and e.status = 'active') active
+        from journey_version v where v.journey_id = ${id} order by v.version desc`);
+      return { current: j.version, hasDraft: !!j.draft, versions: list.map((v) => ({ version: v.version, publishedAt: v.published_at, steps: v.steps, entered: v.entered, active: v.active, current: v.version === j.version })) };
+    });
+  }
+
   async activate(ctx: RequestContext, id: string): Promise<{ status: string }> {
     return this.db.withTenantTx(ctx, async (tx) => {
       const j = await row<JourneyRow>(tx, sql`select * from journey where id = ${id} and deleted_at is null for update`);
       if (!j) throw notFound('Journey not found');
-      const problems = this.validate(j.definition);
-      const parsedEntry = JourneyEntry.safeParse(j.entry);
-      if (!parsedEntry.success) problems.push('The journey has no entry condition');
-      if (!(j.definition as { steps?: unknown[] })?.steps?.length) problems.push('The journey has no steps');
+      const problems = this.problemsFor(j.entry, j.definition);
       if (problems.length) throw badRequest('The journey is not valid', problems.map((message) => ({ field: 'definition', message })));
+      await this.ensureVersion(tx, j, ctx.tenantId);
       await tx.execute(sql`update journey set status = 'active', updated_at = now() where id = ${id}`);
       return { status: 'active' };
     });
@@ -93,11 +183,12 @@ export class JourneysService {
       if (!j || (j.status !== 'active' && !opts.force)) return null;
       const def = JourneyDefinition.parse(j.definition);
       if (!def.start) return null;
+      await this.ensureVersion(tx, j, tenantId);
       const prior = await row<{ n: number; active: number }>(tx, sql`select count(*)::int n, count(*) filter (where status = 'active')::int active from journey_enrolment where journey_id = ${journeyId} and person_id = ${personId}`);
       if (prior!.active > 0 || (prior!.n > 0 && !j.allow_reenrol)) return null;
       if (!(await row(tx, sql`select 1 from person where id = ${personId} and deleted_at is null`))) return null;
-      const e = await row<{ id: string }>(tx, sql`insert into journey_enrolment (tenant_id, journey_id, person_id, current_step, next_run_at, history)
-        values (${tenantId}, ${journeyId}, ${personId}, ${def.start}, now(), ${JSON.stringify([{ step: '-', type: 'enrol', at: new Date().toISOString(), result: opts.source ?? 'manual' }])}::jsonb) returning id`);
+      const e = await row<{ id: string }>(tx, sql`insert into journey_enrolment (tenant_id, journey_id, person_id, current_step, next_run_at, version, history)
+        values (${tenantId}, ${journeyId}, ${personId}, ${def.start}, now(), ${j.version}, ${JSON.stringify([{ step: '-', type: 'enrol', at: new Date().toISOString(), result: opts.source ?? 'manual' }])}::jsonb) returning id`);
       await emitMarketing(tx, tenantId, ctx.actor, 'marketing.journey.enrolled', 'person', personId, { journeyId, source: opts.source ?? 'manual' });
       return e!.id;
     });
@@ -140,9 +231,9 @@ export class JourneysService {
       const ids: string[] = [];
       for (const w of waiting) {
         if (w.wait_event.stepId && detail.stepId && w.wait_event.stepId !== detail.stepId) continue;
-        const j = await row<{ definition: unknown }>(tx, sql`select definition from journey where id = ${w.journey_id}`);
-        const def = JourneyDefinition.parse(j!.definition);
-        const cur = await row<{ current_step: string }>(tx, sql`select current_step from journey_enrolment where id = ${w.id}`);
+        const cur = await row<{ current_step: string; version: number }>(tx, sql`select current_step, version from journey_enrolment where id = ${w.id}`);
+        const jr = await row<JourneyRow>(tx, sql`select * from journey where id = ${w.journey_id}`);
+        const def = JourneyDefinition.parse((await this.pinned(tx, jr!, cur!.version)).definition);
         const step = def.steps.find((s) => s.id === cur!.current_step);
         await tx.execute(sql`update journey_enrolment set wait_event = null, wait_deadline = null, current_step = ${step?.next ?? null}, next_run_at = now(),
           history = history || ${JSON.stringify([{ step: step?.id ?? '-', type: 'wait_until_event', at: new Date().toISOString(), result: `event:${event}` }])}::jsonb where id = ${w.id}`);
@@ -176,8 +267,8 @@ export class JourneysService {
     await this.db.withTenantTx(systemContext(tenantId), async (tx) => {
       const e = await row<EnrolRow>(tx, sql`select * from journey_enrolment where id = ${enrolmentId} for update`);
       if (!e?.wait_event) return;
-      const j = await row<JourneyRow>(tx, sql`select * from journey where id = ${e.journey_id}`);
-      const step = JourneyDefinition.parse(j!.definition).steps.find((s) => s.id === e.current_step);
+      const j = await this.pinned(tx, (await row<JourneyRow>(tx, sql`select * from journey where id = ${e.journey_id}`))!, e.version);
+      const step = JourneyDefinition.parse(j.definition).steps.find((s) => s.id === e.current_step);
       await tx.execute(sql`update journey_enrolment set wait_event = null, wait_deadline = null, current_step = ${step?.timeoutNext ?? null},
         history = history || ${JSON.stringify([{ step: step?.id ?? '-', type: 'wait_until_event', at: new Date().toISOString(), result: 'timeout' }])}::jsonb where id = ${enrolmentId}`);
     });
@@ -204,8 +295,10 @@ export class JourneysService {
       const keepGoing = await this.db.withTenantTx(ctx, async (tx) => {
         const e = await row<EnrolRow>(tx, sql`select * from journey_enrolment where id = ${enrolmentId} for update`);
         if (!e || e.status !== 'active' || e.wait_event) return false;
-        const j = await row<JourneyRow>(tx, sql`select * from journey where id = ${e.journey_id}`);
-        if (!j || j.status !== 'active') return false;
+        const live = await row<JourneyRow>(tx, sql`select * from journey where id = ${e.journey_id}`);
+        if (!live || live.status !== 'active') return false;
+        // The enrolment runs on the version it entered, whatever has been published since.
+        const j = await this.pinned(tx, live, e.version);
         const entered = (await row<{ entered_at: string }>(tx, sql`select entered_at from journey_enrolment where id = ${enrolmentId}`))!.entered_at;
 
         if (j.exit_criteria && (await this.goalMet(tx, ctx, e.person_id, j.exit_criteria, entered))) { await this.finish(tx, e.id, 'exited', 'exit_criteria'); return false; }
@@ -318,7 +411,8 @@ export class JourneysService {
     try {
       if (channel === 'email') {
         const email = primaryEmail(person.emails);
-        const from = String(s.fromEmail ?? process.env.MARKETING_FROM_EMAIL ?? '');
+        const sender = await defaultSender(tx, ctx.tenantId);
+        const from = String(s.fromEmail || sender.email || process.env.MARKETING_FROM_EMAIL || '');
         if (!email || !from) { await this.finish(tx, e.id, 'exited', !email ? 'no_email' : 'no_from_address'); return false; }
         if (await row(tx, sql`select 1 from email_suppression where tenant_id = ${ctx.tenantId} and email = ${email}`)) { await this.finish(tx, e.id, 'exited', 'suppressed'); return false; }
         to = email;
@@ -329,7 +423,7 @@ export class JourneysService {
         if (!html.includes(pageUrl)) html += `<p style="font-size:12px;color:#666"><a href="${pageUrl}">Unsubscribe</a></p>`;
         const out = await this.tracking.instrument(tx, { tenantId: ctx.tenantId, deliveryId: sendId }, html, { opens: true, clicks: true });
         await this.mailer.send({
-          from: s.fromName ? { email: from, name: String(s.fromName) } : from, to, subject: renderMergeFields(String(s.subject ?? ''), mergeCtx), html: out.html, messageId: `<${sendId}@journeys.kasuwa>`,
+          from: (s.fromName || (!s.fromEmail && sender.name)) ? { email: from, name: String(s.fromName || sender.name) } : from, to, subject: renderMergeFields(String(s.subject ?? ''), mergeCtx), html: out.html, messageId: `<${sendId}@journeys.kasuwa>`,
           headers: { 'List-Unsubscribe': `<${base}/api/v1/public/unsubscribe/${token}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click', Precedence: 'bulk' },
         });
       } else {
@@ -356,11 +450,11 @@ export class JourneysService {
   }
 
   // ---- reads -------------------------------------------------------------------------------------------------
-  async enrolments(ctx: RequestContext, journeyId: string, status?: string, limit = 100) {
+  async enrolments(ctx: RequestContext, journeyId: string, status?: string, limit = 100, version?: number) {
     return this.db.withTenantTx(ctx, async (tx) => {
       if (!(await row(tx, sql`select 1 from journey where id = ${journeyId} and deleted_at is null`))) throw notFound('Journey not found');
-      const r = await rows<EnrolRow & { exit_reason: string | null; entered_at: string; finished_at: string | null }>(tx, sql`select * from journey_enrolment where journey_id = ${journeyId} ${status ? sql`and status = ${status}` : sql``} order by entered_at desc limit ${Math.min(limit, 500)}`);
-      return r.map((x) => ({ id: x.id, personId: x.person_id, status: x.status, currentStep: x.current_step, nextRunAt: x.next_run_at, exitReason: x.exit_reason, enteredAt: x.entered_at, finishedAt: x.finished_at, history: x.history }));
+      const r = await rows<EnrolRow & { exit_reason: string | null; entered_at: string; finished_at: string | null }>(tx, sql`select * from journey_enrolment where journey_id = ${journeyId} ${status ? sql`and status = ${status}` : sql``} ${version ? sql`and version = ${version}` : sql``} order by entered_at desc limit ${Math.min(limit, 500)}`);
+      return r.map((x) => ({ id: x.id, personId: x.person_id, status: x.status, currentStep: x.current_step, nextRunAt: x.next_run_at, exitReason: x.exit_reason, enteredAt: x.entered_at, finishedAt: x.finished_at, version: x.version, history: x.history }));
     });
   }
 

@@ -232,4 +232,14 @@ describe('sending window (W18-B)', () => {
     expect(sendWindowOpening(new Date('2026-12-05T10:00:00Z'), w)!.toISOString()).toBe('2026-12-07T07:00:00.000Z'); // Sat 11:00 -> Mon 08:00
     expect(sendWindowOpening(new Date('2026-12-05T10:00:00Z'), { ...w, weekdaysOnly: false })).toBeNull();
   });
+  it('opens only on the chosen days, at the chosen hours, in the chosen time zone (W19-B)', () => {
+    const tue_sat = { start: '09:30', end: '15:00', timeZone: 'Africa/Nairobi', days: [2, 6] }; // Nairobi is UTC+3
+    expect(sendWindowOpening(new Date('2026-12-01T07:00:00Z'), tue_sat)).toBeNull(); // Tue 10:00 EAT
+    expect(sendWindowOpening(new Date('2026-12-01T13:00:00Z'), tue_sat)!.toISOString()).toBe('2026-12-05T06:30:00.000Z'); // Tue 16:00 -> Sat 09:30 EAT
+    expect(sendWindowOpening(new Date('2026-12-02T07:00:00Z'), tue_sat)!.toISOString()).toBe('2026-12-05T06:30:00.000Z'); // Wed is closed
+    expect(sendWindowOpening(new Date('2026-12-05T07:00:00Z'), { ...tue_sat, days: [0, 1, 2, 3, 4, 5, 6] })).toBeNull();
+  });
+  it('days win over weekdaysOnly', () => {
+    expect(sendWindowOpening(new Date('2026-12-05T10:00:00Z'), { start: '08:00', end: '18:00', timeZone: 'Africa/Lagos', weekdaysOnly: true, days: [6] })).toBeNull();
+  });
 });

@@ -10,6 +10,7 @@ import { systemContext, type RequestContext } from '../../core/request-context/r
 import { AiGateway } from '../ai/gateway/gateway.service';
 import { ScriptGraph, type ScriptGraphT } from '../scripting/graph';
 import type { TranscriptLine } from './review.logic';
+import { QaSettingsService } from './qa-settings.service';
 import { checkTranscript, flagsFromResults, stepsToCheck, type StepResult } from './transcript-check.logic';
 
 export const BACKFILL_DAYS = 30;
@@ -32,6 +33,7 @@ export class TranscriptCheckService implements OnModuleInit, OnApplicationShutdo
     private readonly db: DbService,
     private readonly permissions: PermissionService,
     private readonly workers: WorkerRegistry,
+    private readonly qaSettings: QaSettingsService,
     @Optional() private readonly ai?: AiGateway,
   ) {}
 
@@ -116,7 +118,8 @@ export class TranscriptCheckService implements OnModuleInit, OnApplicationShutdo
       outcome = steps.length ? 'checked' : 'no_steps';
       results = checkTranscript(steps, data.lines);
     }
-    const second = await this.secondOpinion(ctx, results, data.lines);
+    const useAi = (await this.db.withTenantTx(ctx, (tx) => this.qaSettings.load(tx))).aiSecondOpinion;
+    const second = useAi ? await this.secondOpinion(ctx, results, data.lines) : { results, used: false };
     const drafts = flagsFromResults(second.results);
     if (second.used) for (const d of drafts) d.evidence = { ...d.evidence, aiUsed: true };
 

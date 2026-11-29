@@ -4,19 +4,20 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import type { SequenceStep } from '@kasuwa/shared';
 import { SEQUENCE_STEP_KINDS } from '@kasuwa/shared/marketing-light';
-import { Banner, Button, Checkbox, DropdownMenu, Field, Input, MoreIcon, PauseIcon, PlusIcon, Select, Sheet, Skeleton, Textarea } from '@kasuwa/ui';
+import { Banner, Button, Checkbox, DropdownMenu, Field, Input, MoreIcon, PauseIcon, PlusIcon, Select, Sheet, Skeleton, Textarea, cn } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { MarketingNav } from '@/features/marketing/marketing-nav';
 import { useMk, useMkAction, useRecords } from '@/features/marketing/hooks';
 import { TestSendButton } from '@/features/marketing/test-send-button';
+import { timeZones } from '@/features/settings/general/general-page';
 import { KIND_ICON, SwitchRow, fieldBox, fieldLabel, tzShort } from '@/features/marketing/mkt-b-ui';
 import { Crumbs, Pill, RelayPage, relBtn, relPrimary, type PillTone } from '@/features/relay/relay-ui';
 
 type Settings = {
   throttlePerMinute?: number; dailyLimitPerMailbox?: number; stopOnReply?: boolean; stopOnMeeting?: boolean; stopOnDealClosed?: boolean;
   quietHours?: { start: string; end: string; timeZone: string };
-  sendWindow?: { start: string; end: string; timeZone: string; weekdaysOnly: boolean };
+  sendWindow?: { start: string; end: string; timeZone: string; weekdaysOnly: boolean; days?: number[] };
 };
 type Step = SequenceStep & { name?: string };
 type Detail = {
@@ -31,7 +32,35 @@ type Account = { id: string; handle: string };
 const TONE: Record<string, PillTone> = { active: 'jade', paused: 'champagne', draft: 'neutral', archived: 'neutral' };
 const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
 const isTask = (k: string) => k === 'call_task' || k === 'manual_task';
-const DEFAULT_WINDOW = { start: '08:00', end: '18:00', timeZone: 'Africa/Lagos', weekdaysOnly: true };
+const DEFAULT_WINDOW = { start: '08:00', end: '18:00', timeZone: 'Africa/Lagos', weekdaysOnly: true, days: [1, 2, 3, 4, 5] };
+const WEEK = [1, 2, 3, 4, 5, 6, 0] as const;
+const WEEKDAYS = [1, 2, 3, 4, 5];
+
+/** The days a window is open on; windows saved before days existed meant Mon-Fri or every day. */
+export const windowDays = (w: { weekdaysOnly: boolean; days?: number[] }): number[] => w.days?.length ? w.days : w.weekdaysOnly ? WEEKDAYS : [0, 1, 2, 3, 4, 5, 6];
+
+export function SendWindowEditor({ win, defaultZone, onChange }: { win: NonNullable<Settings['sendWindow']>; defaultZone?: string; onChange: (w: NonNullable<Settings['sendWindow']>) => void }) {
+  const t = useTranslations('mktB.seqPage.rules');
+  const days = windowDays(win);
+  const zones = timeZones();
+  const options = (zones.includes(win.timeZone) ? zones : [win.timeZone, ...zones]).map((z) => ({ value: z, label: z }));
+  const commit = (patch: Partial<NonNullable<Settings['sendWindow']>>) => onChange({ ...win, ...patch, days: patch.days ?? days, weekdaysOnly: (patch.days ?? days).join() === WEEKDAYS.join() });
+  const toggle = (d: number) => { const next = days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort(); if (next.length) commit({ days: next }); };
+  return (
+    <div className="flex flex-col gap-3 rounded-[10px] bg-seg-track p-3" data-testid="send-window-editor">
+      <div className="flex flex-col gap-1"><span className={fieldLabel}>{t('windowDays')}</span>
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('windowDays')}>
+          {WEEK.map((d) => <button key={d} type="button" aria-pressed={days.includes(d)} onClick={() => toggle(d)} className={cn('h-8 min-w-10 rounded-full border-0 px-3 text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-focus', days.includes(d) ? 'bg-ink text-surface' : 'bg-surface text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)]')}>{t(`day.${d}`)}</button>)}
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <label className="flex flex-col gap-1"><span className={fieldLabel}>{t('windowFrom')}</span><input type="time" className={fieldBox} value={win.start} onChange={(e) => e.target.value && commit({ start: e.target.value })} /></label>
+        <label className="flex flex-col gap-1"><span className={fieldLabel}>{t('windowTo')}</span><input type="time" className={fieldBox} value={win.end} onChange={(e) => e.target.value && commit({ end: e.target.value })} /></label>
+      </div>
+      <Field label={t('windowZone')} hint={defaultZone && defaultZone !== win.timeZone ? t('windowZoneHint', { zone: defaultZone }) : undefined}>{(id) => <Select id={id} value={win.timeZone} onValueChange={(timeZone) => commit({ timeZone })} options={options} />}</Field>
+    </div>
+  );
+}
 const DEFAULT_QUIET = { start: '21:00', end: '07:00', timeZone: 'Africa/Lagos' };
 
 /** What the card shows as its heading: the subject of an email, the title of a task, else the step's name. */
@@ -103,6 +132,7 @@ export function SequencePage({ id }: { id: string }) {
   const [limits, setLimits] = useState<{ daily: string; rate: string } | null>(null);
   useEffect(() => { if (seq) setLimits({ daily: String(settings.dailyLimitPerMailbox ?? 100), rate: String(settings.throttlePerMinute ?? 30) }); }, [seq?.id, settings.dailyLimitPerMailbox, settings.throttlePerMinute]);
 
+  const workspace = useMk<{ defaultTimeZone: string }>('/workspace');
   const patch = useMkAction((body: Record<string, unknown>) => api.patch(`/records/sequence/${id}`, body));
   const saveSteps = (steps: Step[]) => patch.mutate({ steps });
   const saveSettings = (next: Settings) => patch.mutate({ settings: next });
@@ -113,6 +143,7 @@ export function SequencePage({ id }: { id: string }) {
   const span = d.steps.at(-1)?.day ?? 0;
   const sub = [seq.owner, t('sub.steps', { count: seq.steps.length, days: span }), t('sub.people', { count: d.totals.enrolled }), d.totals.replyRate != null ? t('sub.replied', { pct: d.totals.replyRate }) : null].filter(Boolean).join(' · ');
   const win = settings.sendWindow;
+  const workspaceZone = workspace.data?.defaultTimeZone;
   const quiet = settings.quietHours;
   const move = (i: number, dir: -1 | 1) => { const j = i + dir; if (j < 0 || j >= seq.steps.length) return; const n = [...seq.steps]; [n[i], n[j]] = [n[j]!, n[i]!]; saveSteps(n); };
   const channelName = (c: string | null) => (c ? k(c) : '');
@@ -181,7 +212,8 @@ export function SequencePage({ id }: { id: string }) {
           <section className="flex min-w-0 flex-col gap-3 rounded-card bg-surface p-5 shadow-[0_0_0_1px_var(--k-ring)]">
             <h2 className="m-0 text-lg font-semibold">{t('rules.title')}</h2>
             <div className="flex flex-col gap-3">
-              <SwitchRow on={!!win} label={t('rules.weekdaysShort')} onChange={(on) => saveSettings({ ...settings, sendWindow: on ? DEFAULT_WINDOW : undefined })}>{win ? t('rules.weekdays', { from: win.start, to: win.end, tz: tzShort(win.timeZone) }) : t('rules.weekdaysOff')}</SwitchRow>
+              <SwitchRow on={!!win} label={t('rules.weekdaysShort')} onChange={(on) => saveSettings({ ...settings, sendWindow: on ? { ...DEFAULT_WINDOW, timeZone: workspaceZone ?? DEFAULT_WINDOW.timeZone } : undefined })}>{win ? t('rules.window', { days: windowDays(win).map((x) => t(`rules.day.${x}`)).join(', '), from: win.start, to: win.end, tz: tzShort(win.timeZone) }) : t('rules.weekdaysOff')}</SwitchRow>
+              {win && <SendWindowEditor win={win} defaultZone={workspaceZone} onChange={(w) => saveSettings({ ...settings, sendWindow: w })} />}
               <SwitchRow on={!!quiet} label={t('rules.quietShort')} onChange={(on) => saveSettings({ ...settings, quietHours: on ? DEFAULT_QUIET : undefined })}>{quiet ? t('rules.quiet', { from: quiet.start, to: quiet.end }) : t('rules.quietOff')}</SwitchRow>
               <SwitchRow on={settings.stopOnReply !== false} label={t('rules.reply')} onChange={(on) => saveSettings({ ...settings, stopOnReply: on })}>{t('rules.reply')}</SwitchRow>
               <SwitchRow on={!!settings.stopOnMeeting} label={t('rules.meeting')} onChange={(on) => saveSettings({ ...settings, stopOnMeeting: on })}>{t('rules.meeting')}</SwitchRow>

@@ -9,7 +9,7 @@ import { CampaignsService } from '../campaigns/campaigns.service';
 import { renderMergeFields } from '../messaging/merge-fields';
 import { CHANNEL_SEND_PORT, CONSENT_PORT, denyConsentFallback, unavailableChannelFallback, type ChannelSendPort, type ConsentPort } from './ports';
 import { bestHour, budgetLine, nextAtHour, SendGateService, type BudgetChannel, type BudgetLine } from './send-gate';
-import { normalisePhone, primaryEmail, primaryPhone } from './util';
+import { defaultSender, normalisePhone, primaryEmail, primaryPhone } from './util';
 
 const BATCH = 100;
 
@@ -354,9 +354,12 @@ export class BroadcastsService {
       const { audience, excluded } = await this.audience(tx, ctx.tenantId, b);
       if (!audience.length) throw badRequest('Nobody in this audience can be messaged on this channel', Object.entries(excluded).map(([field, n]) => ({ field, message: `${n} excluded` })));
       if (b.channel === 'email') {
-        const from = b.template.fromEmail ?? process.env.MARKETING_FROM_EMAIL;
-        if (!from) throw badRequest('Add a sender address for this email', [{ field: 'template.fromEmail', message: 'Required' }]);
-        await tx.execute(sql`insert into message_campaign (tenant_id, name, subject, body_html, from_email, from_name, broadcast_id) values (${ctx.tenantId}, ${b.name}, ${b.template.subject ?? ''}, ${b.template.html ?? ''}, ${from.trim().toLowerCase()}, ${b.template.fromName ?? null}, ${id})`);
+        // The composer's value wins, then the workspace's default sender, then the deployment's address.
+        const sender = await defaultSender(tx, ctx.tenantId);
+        const from = b.template.fromEmail?.trim() || sender.email || process.env.MARKETING_FROM_EMAIL?.trim();
+        if (!from) throw badRequest('Set a default sender in Settings → Marketing', [{ field: 'template.fromEmail', message: 'no_sender' }]);
+        const fromName = b.template.fromEmail?.trim() ? b.template.fromName : b.template.fromName || sender.name || undefined;
+        await tx.execute(sql`insert into message_campaign (tenant_id, name, subject, body_html, from_email, from_name, broadcast_id) values (${ctx.tenantId}, ${b.name}, ${b.template.subject ?? ''}, ${b.template.html ?? ''}, ${from.trim().toLowerCase()}, ${fromName ?? null}, ${id})`);
       }
       const est = await this.estimateFor(tx, ctx, b, audience, excluded, unit);
       for (let i = 0; i < audience.length; i += 500) {

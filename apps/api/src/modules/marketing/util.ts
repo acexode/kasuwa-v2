@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { row, type DbService } from '../../core/db/db.service';
+import { row, type DbService, type Tx } from '../../core/db/db.service';
 import { notFound } from '../../core/http/problem';
 
 type Json = Record<string, unknown> | null | undefined;
@@ -60,14 +60,15 @@ export function quietHoursEnd(at: Date, q: { start: string; end: string; timeZon
 
 const weekdayIn = (at: Date, timeZone: string): number => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short' }).format(at));
 
-/** When `at` is outside a sending window (local hours, optionally weekdays only), returns the next moment it opens; else null. Steps in 15-minute hops, at most two weeks ahead. */
-export function sendWindowOpening(at: Date, w: { start: string; end: string; timeZone: string; weekdaysOnly: boolean } | undefined): Date | null {
+/** When `at` is outside a sending window (local hours on the chosen days, or weekdays only), returns the next moment it opens; else null. Steps in 15-minute hops, at most two weeks ahead. */
+export function sendWindowOpening(at: Date, w: { start: string; end: string; timeZone: string; weekdaysOnly?: boolean; days?: number[] } | undefined): Date | null {
   if (!w) return null;
   const [s, e] = [toMin(w.start), toMin(w.end)];
+  const dayOpen = (day: number): boolean => (w.days?.length ? w.days.includes(day) : !w.weekdaysOnly || (day >= 1 && day <= 5));
   const open = (d: Date): boolean => {
     const m = localMinutes(d, w.timeZone);
     const day = weekdayIn(d, w.timeZone);
-    return (!w.weekdaysOnly || (day >= 1 && day <= 5)) && (s <= e ? m >= s && m < e : m >= s || m < e);
+    return dayOpen(day) && (s <= e ? m >= s && m < e : m >= s || m < e);
   };
   if (open(at)) return null;
   for (let i = 1; i <= 14 * 96; i++) {
@@ -76,3 +77,12 @@ export function sendWindowOpening(at: Date, w: { start: string; end: string; tim
   }
   return null;
 }
+
+export type DefaultSender = { name: string | null; email: string | null };
+
+/** The workspace's default sender, read inside the caller's transaction. */
+export async function defaultSender(tx: Tx, tenantId: string): Promise<DefaultSender> {
+  const r = await row<{ default_from_name: string | null; default_from_email: string | null }>(tx, sql`select default_from_name, default_from_email from marketing_settings where tenant_id = ${tenantId}`);
+  return { name: r?.default_from_name || null, email: r?.default_from_email || null };
+}
+
