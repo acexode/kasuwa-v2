@@ -3,13 +3,14 @@ import { sql } from 'drizzle-orm';
 import { DbService, row, rows } from '../../core/db/db.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 
-export const NOTIFICATION_CHANNELS = ['in_app', 'web_push', 'email'] as const;
+export const NOTIFICATION_CHANNELS = ['in_app', 'web_push', 'email', 'whatsapp'] as const;
 export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
 
 /** Out-of-band delivery. Web push is implemented here; email is provided by S6 (messaging) when merged. */
 export const PUSH_SENDER = Symbol('PUSH_SENDER');
 export const PRESENCE_STORE = Symbol('PRESENCE_STORE');
 export const EMAIL_CHANNEL = Symbol('EMAIL_CHANNEL');
+export const WHATSAPP_CHANNEL = Symbol('WHATSAPP_CHANNEL');
 
 export type PushPayload = { title: string; body: string; link?: string | null; tag?: string };
 export type PushSubscriptionRow = { id: string; endpoint: string; p256dh: string; auth: string };
@@ -23,6 +24,9 @@ export type PresenceStore = {
   heartbeat(tenantId: string, memberId: string): Promise<void>;
 };
 export type EmailChannel = { send(tenantId: string, memberId: string, n: { title: string; body: string; link?: string | null }): Promise<void> };
+
+/** Sends a notification to a member's own WhatsApp number. Best effort: a member without a number or a channel is skipped. */
+export type WhatsappChannel = { send(tenantId: string, memberId: string, n: { title: string; body: string; link?: string | null }): Promise<void> };
 
 export type NotifyInput = {
   /** One or more `tenant_member.id`. Duplicates and `skipMemberId` are dropped. */
@@ -44,7 +48,12 @@ type DbRow = { id: string; type: string; title: string; body: string; link: stri
 const toRow = (r: DbRow): NotificationRow => ({ id: r.id, type: r.type, title: r.title, body: r.body, link: r.link, data: r.data, readAt: r.read_at, createdAt: r.created_at });
 
 /** Defaults when a member has not set a preference for (type, channel). */
-export const DEFAULT_CHANNEL_ENABLED: Record<NotificationChannel, boolean> = { in_app: true, web_push: true, email: false };
+export const DEFAULT_CHANNEL_ENABLED: Record<NotificationChannel, boolean> = { in_app: true, web_push: true, email: false, whatsapp: false };
+
+/** Types that start with more channels on than the general default. A member's own preference still wins. */
+export const TYPE_CHANNEL_DEFAULTS: Record<string, Partial<Record<NotificationChannel, boolean>>> = {
+  'forecast.lock_reminder': { email: true, whatsapp: true },
+};
 
 @Injectable()
 export class NotificationService {
@@ -53,6 +62,7 @@ export class NotificationService {
     @Optional() @Inject(PUSH_SENDER) private readonly push?: PushSender,
     @Optional() @Inject(PRESENCE_STORE) private readonly presence?: PresenceStore,
     @Optional() @Inject(EMAIL_CHANNEL) private readonly email?: EmailChannel,
+    @Optional() @Inject(WHATSAPP_CHANNEL) private readonly whatsapp?: WhatsappChannel,
   ) {}
 
   /**
@@ -91,13 +101,16 @@ export class NotificationService {
         }
       }
     }
-    if (prefs.email && this.email) await this.email.send(ctx.tenantId, memberId, { title: input.title, body: input.body ?? '', link: input.link });
+    const text = { title: input.title, body: input.body ?? '', link: input.link };
+    // Each channel is isolated: WhatsApp being down must not stop the email.
+    if (prefs.email && this.email) await this.email.send(ctx.tenantId, memberId, text).catch(() => undefined);
+    if (prefs.whatsapp && this.whatsapp) await this.whatsapp.send(ctx.tenantId, memberId, text).catch(() => undefined);
   }
 
   async channelPrefs(ctx: RequestContext, memberId: string, type: string): Promise<Record<NotificationChannel, boolean>> {
     const found = await this.dbs.withTenantTx(ctx, (tx) => rows<{ type: string; channel: NotificationChannel; enabled: boolean }>(tx, sql`
       select type, channel, enabled from notification_preference where member_id = ${memberId} and type in (${type}, '*')`));
-    const out = { ...DEFAULT_CHANNEL_ENABLED };
+    const out = { ...DEFAULT_CHANNEL_ENABLED, ...TYPE_CHANNEL_DEFAULTS[type] };
     // A wildcard row applies first; the type-specific row overrides it.
     for (const pass of ['*', type]) for (const f of found) if (f.type === pass) out[f.channel] = f.enabled;
     return out;

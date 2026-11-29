@@ -5,7 +5,7 @@ import type { ItemResponse } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
 
 export type AppNotification = { id: string; type: string; title: string; body: string; link: string | null; readAt: string | null; createdAt: string };
-export type Channel = 'in_app' | 'web_push' | 'email';
+export type Channel = 'in_app' | 'web_push' | 'email' | 'whatsapp';
 export type Preference = { type: string; channel: Channel; enabled: boolean };
 
 const key = (...p: unknown[]) => qk(getTenant(), 'notifications', ...p);

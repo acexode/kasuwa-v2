@@ -13,7 +13,8 @@ import { ImportService, type ChannelRow } from '../messaging/import.service';
 import type { FileResolver } from '../messaging/composer.service';
 import { MAILER, type Mailer } from '../messaging/mailer/mailer';
 import { TransactionalMail } from '../messaging/transactional/transactional';
-import { NotificationService, type EmailChannel } from '../notifications/notifications.service';
+import { NotificationService, type EmailChannel, type WhatsappChannel } from '../notifications/notifications.service';
+import { ChannelSendService } from '../channels/send.service';
 import { ViewService } from '../views/view.service';
 import type { AiPort, MailerPort, NotificationPort, PortScope } from '../workflows/ports';
 import { WorkflowsService } from '../workflows/workflows.service';
@@ -78,6 +79,22 @@ export class NotificationEmailChannel implements EmailChannel {
     const url = n.link ? (/^https?:/.test(n.link) ? n.link : `${base}${n.link}`) : base;
     await this.mail.send('digest', who.email, who.locale ?? undefined, { workspace: who.workspace, url, items: [{ title: n.title, body: n.body, url }] });
     this.log.debug(`emailed notification to member ${memberId}`);
+  }
+}
+
+/** Notification `whatsapp` channel -> the member's own number (user.phone) through the workspace's WhatsApp account. */
+@Injectable()
+export class NotificationWhatsappChannel implements WhatsappChannel {
+  constructor(private readonly db: DbService, private readonly sender: ChannelSendService) {}
+
+  async send(tenantId: string, memberId: string, n: { title: string; body: string; link?: string | null }): Promise<void> {
+    const ctx = systemContext(tenantId);
+    const who = await this.db.withTenantTx(ctx, (tx) => row<{ phone: string | null }>(tx, sql`select u.phone from tenant_member m join "user" u on u.id = m.user_id where m.id = ${memberId}`));
+    if (!who?.phone) return;
+    const base = (process.env.WEB_URL ?? 'http://localhost:3100').replace(/\/$/, '');
+    const url = n.link ? (/^https?:/.test(n.link) ? n.link : `${base}${n.link}`) : null;
+    const text = [n.title, n.body, url].filter(Boolean).join('\n');
+    await this.sender.send(ctx, { channel: 'WHATSAPP', purpose: 'transactional', to: who.phone, text });
   }
 }
 

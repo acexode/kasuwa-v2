@@ -277,12 +277,14 @@
     "channels": {
       "in_app": "Inside app",
       "web_push": "Browser push",
-      "email": "Email"
+      "email": "Email",
+      "whatsapp": "WhatsApp"
     },
     "types": {
       "mention": "Person mention me",
       "task_assigned": "Dem give me task",
-      "task_reminder": "Time reach for task reminder"
+      "task_reminder": "Time reach for task reminder",
+      "forecast_lock_reminder": "Forecast dey about to lock"
     },
     "browserPush": "Browser notifications",
     "pushUnsupported": "This browser no support push notifications.",
