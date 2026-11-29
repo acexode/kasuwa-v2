@@ -6,7 +6,9 @@ import { Ctx, TenantRoute } from '../../core/auth/guards';
 import { badRequest, parse } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
+import { AbExperimentsService } from './ab-experiments.service';
 import { AbTestService } from './ab-tests.service';
+import { AttributionReportsService } from './attribution-reports.service';
 import { AttributionService } from './attribution.service';
 import { BroadcastsService } from './broadcasts.service';
 import { MarketingEventsService } from './events.service';
@@ -32,6 +34,8 @@ export class MarketingController {
     private readonly scoring: ScoringService,
     private readonly attribution: AttributionService,
     private readonly ab: AbTestService,
+    private readonly experiments: AbExperimentsService,
+    private readonly attributionReports: AttributionReportsService,
     private readonly broadcasts: BroadcastsService,
     private readonly optouts: OptOutService,
     private readonly events: MarketingEventsService,
@@ -192,6 +196,34 @@ export class MarketingController {
     return { data: await this.attribution.influence(ctx, q) };
   }
 
+  @Get('attribution/overview')
+  @TenantRoute()
+  async attributionOverview(@Ctx() ctx: RequestContext, @Query() q: Record<string, string>) {
+    await this.permissions.assertObject(ctx, 'opportunity', 'read');
+    return { data: await this.attributionReports.overview(ctx, q) };
+  }
+
+  @Get('attribution/costs')
+  @TenantRoute()
+  async attributionCosts(@Ctx() ctx: RequestContext) {
+    this.manage(ctx);
+    return { data: await this.attributionReports.listCosts(ctx) };
+  }
+
+  @Post('attribution/costs')
+  @TenantRoute()
+  async attributionAddCost(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.manage(ctx);
+    return { data: await this.attributionReports.addCost(ctx, body) };
+  }
+
+  @Get('attribution/campaigns/:key')
+  @TenantRoute()
+  async attributionCampaign(@Ctx() ctx: RequestContext, @Param('key') key: string, @Query() q: Record<string, string>) {
+    await this.permissions.assertObject(ctx, 'opportunity', 'read');
+    return { data: await this.attributionReports.campaign(ctx, key, q) };
+  }
+
   @Get('attribution/:object/:id')
   @TenantRoute()
   async touchSummary(@Ctx() ctx: RequestContext, @Param('object') object: string, @Param('id', uuid) id: string) {
@@ -234,6 +266,64 @@ export class MarketingController {
   async abWinner(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
     this.send(ctx);
     return { data: await this.ab.pickWinner(ctx, id, parse(z.object({ variantId: z.string().uuid() }), body).variantId) };
+  }
+
+  // ---- A/B tests on WhatsApp and SMS (W18-C) -------------------------------------------------------------
+  @Get('ab-tests/overview')
+  @TenantRoute()
+  async abOverview(@Ctx() ctx: RequestContext) {
+    this.manage(ctx);
+    return { data: await this.experiments.overview(ctx) };
+  }
+
+  @Post('ab-tests')
+  @TenantRoute()
+  async abCreate(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.manage(ctx);
+    return { data: await this.experiments.create(ctx, body) };
+  }
+
+  @Get('ab-tests/:id')
+  @TenantRoute()
+  async abDetail(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    this.manage(ctx);
+    return { data: await this.experiments.detail(ctx, id) };
+  }
+
+  @Put('ab-tests/:id')
+  @TenantRoute()
+  async abUpdate(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    this.manage(ctx);
+    return { data: await this.experiments.update(ctx, id, body) };
+  }
+
+  @Delete('ab-tests/:id')
+  @TenantRoute()
+  async abRemove(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    this.manage(ctx);
+    await this.experiments.remove(ctx, id);
+    return { data: { ok: true } };
+  }
+
+  @Post('ab-tests/:id/start')
+  @TenantRoute()
+  async abRun(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    this.send(ctx);
+    return { data: await this.experiments.start(ctx, id) };
+  }
+
+  @Post('ab-tests/:id/send-winner')
+  @TenantRoute()
+  async abSendWinner(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    this.send(ctx);
+    return { data: await this.experiments.sendWinner(ctx, id, body) };
+  }
+
+  @Post('ab-tests/:id/end')
+  @TenantRoute()
+  async abEnd(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    this.send(ctx);
+    return { data: await this.experiments.end(ctx, id) };
   }
 
   // ---- broadcasts ----------------------------------------------------------------------------------------

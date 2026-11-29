@@ -148,6 +148,11 @@ export class BroadcastsService {
     return { audience, excluded };
   }
 
+  /** Who a send on `channel` to this segment would reach, and who is left out and why (consent, DND, opt-outs, no phone). Shared with A/B tests. */
+  audienceFor(tx: Tx, tenantId: string, segmentId: string, channel: 'whatsapp' | 'sms') {
+    return this.audience(tx, tenantId, { segment_id: segmentId, channel } as BroadcastRow);
+  }
+
   /** Pre-send cost estimate in the tenant's currency (falls back to USD when no FX rate is stored). */
   async estimate(ctx: RequestContext, id: string) {
     const b = await this.get(ctx, id);
@@ -270,7 +275,7 @@ export class BroadcastsService {
     return out;
   }
 
-  private async mergeContext(ctx: RequestContext, personId: string): Promise<Record<string, unknown>> {
+  async mergeContext(ctx: RequestContext, personId: string): Promise<Record<string, unknown>> {
     const p = await this.db.withTenantTx(ctx, (tx) => row<{ name: unknown; job_title: string | null; city: string | null }>(tx, sql`select name, job_title, city from person where id = ${personId}`));
     return p ? { person: { name: p.name, jobTitle: p.job_title, city: p.city } } : {};
   }

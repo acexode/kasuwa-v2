@@ -10,7 +10,7 @@ export type Touch = { source?: string | null; medium?: string | null; campaign?:
 export const InfluenceQuery = z.object({
   from: z.string().optional(),
   to: z.string().optional(),
-  model: z.enum(['first', 'last', 'linear']).default('linear'),
+  model: z.enum(['first', 'last', 'linear', 'u_shaped']).default('linear'),
 });
 
 const clean = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 200) : null);
@@ -22,11 +22,19 @@ export function touchFromParams(p: Record<string, unknown> | undefined | null, e
   return t.source || t.medium || t.campaign ? t : null;
 }
 
-/** Credit per touch for one won deal; touches must be in time order. */
-export function creditFor(model: 'first' | 'last' | 'linear', n: number): number[] {
+export type AttributionModel = 'first' | 'last' | 'linear' | 'u_shaped';
+export const ATTRIBUTION_MODELS: AttributionModel[] = ['first', 'last', 'linear', 'u_shaped'];
+
+/** Credit per touch for one won deal; touches must be in time order. U-shaped: 40% first, 40% last, 20% shared by the middle (50/50 with two touches). */
+export function creditFor(model: AttributionModel, n: number): number[] {
   if (n === 0) return [];
   if (model === 'first') return Array.from({ length: n }, (_, i) => (i === 0 ? 1 : 0));
   if (model === 'last') return Array.from({ length: n }, (_, i) => (i === n - 1 ? 1 : 0));
+  if (model === 'u_shaped') {
+    if (n === 1) return [1];
+    if (n === 2) return [0.5, 0.5];
+    return Array.from({ length: n }, (_, i) => (i === 0 || i === n - 1 ? 0.4 : 0.2 / (n - 2)));
+  }
   return Array.from({ length: n }, () => 1 / n);
 }
 
