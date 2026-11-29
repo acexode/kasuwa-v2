@@ -28,6 +28,7 @@
   "live": "live",
   "polling": "refreshing every few seconds",
   "partial": "some live figures unavailable",
+  "slaTarget": "Target {pct}% in {seconds} s",
   "answeredToday": "{n} of {total} calls answered today",
   "waitingNote": "in the queue now",
   "longest": "Longest wait",

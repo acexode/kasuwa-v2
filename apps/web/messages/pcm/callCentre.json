@@ -643,7 +643,8 @@
       "DRAFT": "To review",
       "SUBMITTED": "Reviewed",
       "DISPUTED": "Disputed",
-      "RESOLVED": "Resolved"
+      "RESOLVED": "Resolved",
+      "NOT_SCORED": "Dem never score am"
     },
     "pair": "{agent} and {contact}",
     "direction": {
@@ -673,7 +674,12 @@
     "alert": {
       "notice_not_played": "The recording notice was not played. The call reached the agent at {time} without it.",
       "id_check_skipped": "The caller’s ID was not checked before the account was changed, at {time}.",
-      "jump": "Jump to {time}"
+      "jump": "Jump to {time}",
+      "notice_not_played_found": "Dem no see the recording notice for wetin the agent talk.",
+      "id_check_skipped_found": "Dem no ask any identity question before dem change the account.",
+      "expected": "Script: “{text}”",
+      "closest": "Wetin dem hear wey near: “{text}”",
+      "nothingClose": "Dem no hear anything wey near am."
     },
     "transcript": {
       "title": "Transcript",
@@ -778,6 +784,63 @@
       "adherenceNote": "Adherence is not available yet, because the schedule system does not report history here. Until it does, its weight is shared over the other parts.",
       "managers": "Only QA managers can change the weights.",
       "percent": "{label} weight, percent"
+    },
+    "tv": {
+      "eyebrow": "{workspace} · Call centre",
+      "scoreLine": "Overall score: QA {qa}% · CSAT {csat}% · calls {calls}% · adherence {adherence}%",
+      "live": "Live",
+      "team": {
+        "week": "Team, dis week",
+        "month": "Team, dis month",
+        "quarter": "Team, dis quarter"
+      },
+      "callsHandled": "Calls wey dem handle",
+      "topTen": {
+        "week": "Top 10 dis week",
+        "month": "Top 10 dis month",
+        "quarter": "Top 10 dis quarter"
+      },
+      "csatSub": "for 5 · {n} responses",
+      "serviceLevel": "Service level",
+      "slSub": "Target {pct}% for {seconds} s",
+      "noMovers": "Nobody climb up since last period.",
+      "footerLeft": "Top {shown} of {total} agents · e dey refresh every {seconds} s",
+      "footerRight": "Coaching notes and support list no dey show for TV"
+    },
+    "sales": {
+      "viewLabel": "Board",
+      "views": {
+        "calls": "Call centre",
+        "sales": "Sales"
+      },
+      "subtitle": "{period} · {n, plural, one {# seller} other {# sellers}} · dem rank am by value wey dem win",
+      "rankedBy": "Dem rank am by value wey dem win",
+      "rankedByHint": "Quota na against each seller target for dis period. Seller go see their own row and top 10.",
+      "col": {
+        "seller": "Seller",
+        "deals": "Deals",
+        "pipeline": "Pipeline",
+        "quota": "Quota",
+        "won": "Won"
+      },
+      "podiumSub": "{deals, plural, one {# deal won} other {# deals won}} · quota {quota}",
+      "empty": "Nobody win deal for dis period yet.",
+      "emptyHint": "Sellers go show once dem close deal.",
+      "targets": "Targets",
+      "noTargets": "You no get active target.",
+      "recentBadges": "Recent badges",
+      "noBadges": "No badge don enter yet.",
+      "earned": "Earn {badge}",
+      "tv": {
+        "eyebrow": "{workspace} · Sales",
+        "scoreLine": "Dem rank am by value wey dem win · quota against each seller target",
+        "wonValue": "Value wey dem win",
+        "wonSub": "All sellers for dis period",
+        "dealsWon": "Deals wey dem win",
+        "quotaAttainment": "Quota attainment",
+        "quotaSub": "Team, against targets",
+        "footerRight": "Targets and badges dey for Leaderboard inside the app"
+      }
     }
   }
 }

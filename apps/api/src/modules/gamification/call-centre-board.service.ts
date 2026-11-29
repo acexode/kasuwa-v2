@@ -72,16 +72,35 @@ export class CallCentreBoardService {
     });
   }
 
+  /** The side-column figures: CSAT across every response in the period, and service level against each queue's own target. */
+  private async teamStats(tx: Tx, from: Date, to: Date) {
+    const f = from.toISOString();
+    const t = to.toISOString();
+    const cs = await row<{ avg: string | null; responses: string }>(tx, sql`select avg(sr.score) as avg, count(*) as responses
+      from survey_response sr join call_record c on (sr.call_id = c.id or (sr.ticket_id is not null and sr.ticket_id = c.ticket_id))
+      where sr.kind = 'csat' and sr.score is not null and sr.deleted_at is null and c.agent_id is not null and sr.created_at >= ${f} and sr.created_at < ${t}`);
+    const sl = await row<{ inbound: string; ok: string }>(tx, sql`select count(*) as inbound,
+        count(*) filter (where c.answered_at is not null and c.wait_seconds <= coalesce(q.sl_target_seconds, 20)) as ok
+      from call_record c left join routing_queue q on q.name = c.campaign
+      where c.direction = 'INBOUND' and c.deleted_at is null and c.started_at >= ${f} and c.started_at < ${t}`);
+    const target = await row<{ pct: number; seconds: number }>(tx, sql`select sl_target_pct as pct, sl_target_seconds as seconds from routing_queue group by 1, 2 order by count(*) desc, 1 desc, 2 limit 1`);
+    const inbound = Number(sl?.inbound ?? 0);
+    return {
+      csat: { avg: n(cs?.avg ?? null) === null ? null : Math.round(n(cs!.avg)! * 10) / 10, responses: Number(cs?.responses ?? 0) },
+      serviceLevel: { pct: inbound ? Math.round((Number(sl!.ok) / inbound) * 100) : null, targetPct: target?.pct ?? 80, targetSeconds: target?.seconds ?? 20 },
+    };
+  }
+
   async leaderboard(ctx: RequestContext, f: { period: BoardPeriod; team?: string; all?: boolean }) {
     const supervisor = this.permissions.hasFlag(ctx, PermissionFlag.QA_MANAGE) || this.permissions.hasFlag(ctx, PermissionFlag.TELEPHONY_ADMIN);
     const cfg = await this.scoring(ctx);
     const b = periodBounds(f.period);
-    const { now, before, coached } = await this.db.withTenantTx(ctx, async (tx) => {
+    const { now, before, coached, stats } = await this.db.withTenantTx(ctx, async (tx) => {
       const now = await this.window(tx, { from: b.from, to: b.to }, cfg.callsPerDay, cfg.weights);
       const before = await this.window(tx, { from: b.prevFrom, to: b.prevTo }, cfg.callsPerDay, cfg.weights);
       const coachedRows = await rows<{ agent_id: string }>(tx, sql`select distinct e.agent_id from qa_coaching_note cn join qa_evaluation e on e.id = cn.evaluation_id
         where e.agent_id is not null and cn.created_at >= ${b.prevFrom.toISOString()} and cn.created_at < ${b.to.toISOString()}`);
-      return { now, before, coached: new Set(coachedRows.map((r) => r.agent_id)) };
+      return { now, before, coached: new Set(coachedRows.map((r) => r.agent_id)), stats: await this.teamStats(tx, b.from, b.to) };
     });
 
     const teams = [...new Set(now.map((a) => a.team).filter((t): t is string => !!t))].sort();
@@ -114,13 +133,25 @@ export class CallCentreBoardService {
 
     const me = ctx.memberId ?? null;
     const list = supervisor && f.all ? withDelta : withDelta.filter((a) => a.rank <= TOP_VISIBLE || a.memberId === me);
+    const { held, recent } = await this.db.withTenantTx(ctx, async (tx) => {
+      const mine = await rows<{ member_id: string; name: string; icon: string | null }>(tx, sql`select distinct on (a.member_id, a.badge_id) a.member_id, b.name, b.icon
+        from badge_award a join badge b on b.id = a.badge_id order by a.member_id, a.badge_id, a.awarded_at desc`);
+      const latest = await rows<{ member_id: string; badge: string; awarded_at: string }>(tx, sql`select a.member_id, b.name as badge, a.awarded_at
+        from badge_award a join badge b on b.id = a.badge_id order by a.awarded_at desc limit 6`);
+      return { held: mine, recent: latest };
+    });
+    const badgesOf = (id: string) => held.filter((h) => h.member_id === id).map((h) => ({ name: h.name, icon: h.icon }));
+    const nameOf = new Map(now.map((a) => [a.memberId, a.name]));
     const rowsOut = list.map((a) => ({
       rank: a.rank, rankChange: a.delta, memberId: a.memberId, name: a.name, team: a.team, calls: a.calls, ahtSeconds: a.ahtSeconds, qa: a.qa, csat: a.csat, adherence: a.adherence, overall: a.overall,
+      badges: badgesOf(a.memberId),
     }));
     return {
       period: f.period, from: b.from.toISOString(), to: b.to.toISOString(), agentCount: scoped.length, weights: cfg.weights, callsPerDay: cfg.callsPerDay,
       coverage: { adherence: cfg.adherence }, supervisor, teams, viewerMemberId: me,
       rows: rowsOut, shown: rowsOut.length, improved, support,
+      recentBadges: recent.map((r) => ({ memberId: r.member_id, name: nameOf.get(r.member_id) ?? 'Former member', badge: r.badge, awardedAt: r.awarded_at })),
+      team: { callsTopTen: ranked.filter((a) => a.rank <= TOP_VISIBLE).reduce((sum, a) => sum + a.calls, 0), ...stats },
     };
   }
 }

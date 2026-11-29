@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { DownloadIcon, EmptyState, FilterIcon, PlayIcon, PauseIcon, QaIcon, Skeleton, WarningIcon, CheckIcon, cn } from '@kasuwa/ui';
 import { getTenant } from '@/lib/api';
 import { notify } from '@/shell/notify';
@@ -15,8 +15,10 @@ import { BARS, useReviewAudio, type Channel } from './review-audio';
 import type { Answers, AnswerValue, Question, Section } from './scoring';
 
 export type FlagKind = 'notice_not_played' | 'id_check_skipped' | 'low_csat' | 'long_silence' | 'supervisor_request' | 'random_sample' | 'sampled';
-export type Flag = { kind: FlagKind; severity: 'critical' | 'warning' | 'info'; atMs: number | null; value: number | null };
-type QueueItem = { evaluationId: string; callId: string; ref: string; status: string; score: number | null; agentName: string | null; queue: string | null; startedAt: string | null; durationSeconds: number | null; flags: Flag[] };
+/** What the transcript check found: the line the script asked for and the closest line the agent said. */
+export type FlagEvidence = { expected?: string; closest?: { text: string; atMs: number | null } | null; score?: number };
+export type Flag = { kind: FlagKind; severity: 'critical' | 'warning' | 'info'; atMs: number | null; value: number | null; evidence?: FlagEvidence | null };
+type QueueItem = { evaluationId: string | null; callId: string; ref: string; status: string; score: number | null; agentName: string | null; queue: string | null; startedAt: string | null; durationSeconds: number | null; flags: Flag[] };
 type Queue = { counts: { toReview: number; reviewed: number; all: number }; scorecard: string | null; items: QueueItem[] };
 type Review = {
   id: string; callId: string; status: string; agentId: string | null; answers: Answers; notes: Record<string, string>; evaluatorId: string | null;
@@ -29,12 +31,14 @@ type Tab = 'to_review' | 'reviewed' | 'all';
 
 const FLAG_TONE: Record<Flag['severity'], string> = { critical: 'bg-status-critical-tint text-status-critical-text', warning: 'bg-champagne-tint text-champagne-text', info: 'bg-divider text-slate-strong' };
 const MARK: Record<Flag['severity'], string> = { critical: 'bg-status-critical', warning: 'bg-champagne', info: 'bg-slate' };
-const STATUS_TONE: Record<string, PillTone> = { DRAFT: 'champagne', SUBMITTED: 'jade', DISPUTED: 'critical', RESOLVED: 'neutral' };
+const STATUS_TONE: Record<string, PillTone> = { NOT_SCORED: 'neutral', DRAFT: 'champagne', SUBMITTED: 'jade', DISPUTED: 'critical', RESOLVED: 'neutral' };
 const SPEEDS = [1, 1.5, 2] as const;
 const TZ = 'Africa/Lagos';
 
+/** Queue rows are keyed by their evaluation; a flagged call nobody has scored yet is keyed by the call. */
+const keyOf = (i: Pick<QueueItem, 'evaluationId' | 'callId'>) => i.evaluationId ?? `call:${i.callId}`;
 const mmss = (ms: number) => clock(Math.floor(ms / 1000));
-const keyOf = (q: Question, v: AnswerValue | undefined) => (v === undefined ? '' : v === null ? 'na' : q.type === 'yesno' ? (v ? 'yes' : 'no') : String(v));
+const answerKey = (q: Question, v: AnswerValue | undefined) => (v === undefined ? '' : v === null ? 'na' : q.type === 'yesno' ? (v ? 'yes' : 'no') : String(v));
 
 /** Pure: the average of the answered, applicable criteria on a five-point scale (weights count), or null when none are scored yet. */
 export function scoreOutOfFive(sections: Section[], answers: Answers): number | null {
@@ -70,12 +74,16 @@ export function QaReviewPage() {
   const [tab, setTab] = useState<Tab>('to_review');
   const [search, setSearch] = useState('');
   const [sel, setSel] = useState<string | null>(initial);
+  const started = useRef<string | null>(null);
   const queue = useGet<Queue>(`/qa/review-queue?tab=${tab}${search ? `&q=${encodeURIComponent(search)}` : ''}`);
   const items = useMemo(() => queue.data?.items ?? [], [queue.data]);
   useEffect(() => {
-    if (!items.length) return;
-    if (!sel || !items.some((i) => i.evaluationId === sel)) setSel(items[0]!.evaluationId);
+    // Never select a call nobody has scored: opening it starts an evaluation.
+    const first = items.find((i) => i.evaluationId);
+    if (!first || (started.current !== null && sel === started.current)) return;
+    if (!sel || !items.some((i) => i.evaluationId === sel)) setSel(first.evaluationId);
   }, [items, sel]);
+  const start = useAct((callId: string) => post<{ evaluationId: string }>(`/qa/calls/${callId}/start-review`), { onDone: (r) => { started.current = r.evaluationId; setSel(r.evaluationId); } });
   const review = useGet<Review>(sel ? `/qa/evaluations/${sel}/review` : null);
   const fmt = locale === 'en' ? 'en-GB' : locale;
 
@@ -135,18 +143,19 @@ export function QaReviewPage() {
           ) : (
             <div className="flex flex-col">
               {items.map((i) => {
-                const on = i.evaluationId === sel;
+                const on = i.evaluationId !== null && i.evaluationId === sel;
                 return (
                   <button
-                    key={i.evaluationId}
+                    key={keyOf(i)}
                     type="button"
                     aria-current={on ? 'true' : undefined}
-                    onClick={() => setSel(i.evaluationId)}
+                    disabled={start.isPending}
+                    onClick={() => (i.evaluationId ? setSel(i.evaluationId) : start.mutate(i.callId))}
                     className={cn('flex flex-col gap-1.5 rounded-r-[10px] p-3 text-left text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus', on ? 'bg-jade-tint shadow-[inset_2px_0_0_var(--k-jade)]' : 'shadow-[inset_0_-1px_0_var(--k-divider)] hover:bg-surface-sunken')}
                   >
                     <span className="flex items-center justify-between gap-2">
                       <span className="min-w-0 truncate text-[14px] font-semibold">{i.agentName ?? t('noAgent')}</span>
-                      <span className="font-mono text-[12px] text-slate">{i.ref}</span>
+                      <span className="flex flex-none items-center gap-2">{i.evaluationId === null && <Pill tone="neutral">{t('status.NOT_SCORED')}</Pill>}<span className="font-mono text-[12px] text-slate">{i.ref}</span></span>
                     </span>
                     <span className="text-[12px] text-slate tabular-nums">{[i.queue, i.durationSeconds !== null ? clock(i.durationSeconds) : null, when(i.startedAt)].filter(Boolean).join(' · ')}</span>
                     {i.flags.length > 0 && (
@@ -165,7 +174,7 @@ export function QaReviewPage() {
           <div className="col-span-2 max-xl:col-span-1">{review.isLoading && sel ? <Skeleton className="h-64" /> : <EmptyState title={t('pick')} />}</div>
         ) : (
           <ReviewBody key={review.data.id} r={review.data} audio={audio} fmt={fmt} onSaved={() => {
-            const next = items.find((i) => i.evaluationId !== review.data!.id);
+            const next = items.find((i) => i.evaluationId && i.evaluationId !== review.data!.id);
             if (tab === 'to_review' && next) setSel(next.evaluationId);
           }} />
         )}
@@ -222,7 +231,7 @@ function ReviewBody({ r, audio, fmt, onSaved }: { r: Review; audio: ReturnType<t
 
   const chosen = (q: Question, v: AnswerValue) => setAnswers((a) => ({ ...a, [q.id]: v }));
   const clear = (q: Question) => setAnswers((a) => Object.fromEntries(Object.entries(a).filter(([k]) => k !== q.id)));
-  const criticalAlerts = r.flags.filter((f) => (f.kind === 'notice_not_played' || f.kind === 'id_check_skipped') && f.atMs !== null);
+  const criticalAlerts = r.flags.filter((f) => (f.kind === 'notice_not_played' || f.kind === 'id_check_skipped') && (f.atMs !== null || f.evidence));
   const progress = durMs > 0 ? audio.ms / durMs : 0;
   const bars = audio.peaks ?? Array.from({ length: BARS }, () => 0);
   const playedBars = Math.round(progress * BARS);
@@ -299,8 +308,14 @@ function ReviewBody({ r, audio, fmt, onSaved }: { r: Review; audio: ReturnType<t
           {criticalAlerts.map((f) => (
             <div key={f.kind} role="alert" className="flex flex-wrap items-center gap-2 rounded-[10px] bg-status-critical-tint px-3 py-2 text-[13px] font-semibold text-status-critical-text">
               <WarningIcon size={14} strokeWidth={2.2} aria-hidden />
-              <span className="min-w-0 flex-1">{t(`alert.${f.kind}`, { time: mmss(f.atMs!) })}</span>
-              <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-status-critical-text underline" onClick={() => void audio.seek(f.atMs!)}>{t('alert.jump', { time: mmss(f.atMs!) })}</button>
+              <span className="min-w-0 flex-1">{f.atMs !== null && !f.evidence ? t(`alert.${f.kind}`, { time: mmss(f.atMs) }) : t(`alert.${f.kind}_found`)}</span>
+              {f.atMs !== null && <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-status-critical-text underline" onClick={() => void audio.seek(f.atMs!)}>{t('alert.jump', { time: mmss(f.atMs) })}</button>}
+              {f.evidence?.expected && (
+                <span className="flex basis-full flex-col gap-0.5 text-[12px] font-normal">
+                  <span>{t('alert.expected', { text: f.evidence.expected })}</span>
+                  <span>{f.evidence.closest ? t('alert.closest', { text: f.evidence.closest.text }) : t('alert.nothingClose')}</span>
+                </span>
+              )}
             </div>
           ))}
         </section>
@@ -332,7 +347,7 @@ function ReviewBody({ r, audio, fmt, onSaved }: { r: Review; audio: ReturnType<t
           </div>
           {questions.map((q) => {
             const v = answers[q.id];
-            const key = keyOf(q, v);
+            const key = answerKey(q, v);
             const options = q.type === 'yesno' ? [{ k: 'yes', label: t('score.yes'), val: true as AnswerValue }, { k: 'no', label: t('score.no'), val: false as AnswerValue }] : Array.from({ length: q.max }, (_, i) => ({ k: String(i + 1), label: String(i + 1), val: (i + 1) as AnswerValue }));
             return (
               <div key={q.id} className="flex flex-col gap-1.5">

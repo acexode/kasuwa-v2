@@ -28,6 +28,7 @@
   "live": "live",
   "polling": "e dey refresh every few seconds",
   "partial": "some live figures no dey available",
+  "slaTarget": "Target {pct}% for {seconds} s",
   "answeredToday": "{n} for {total} calls dem don answer today",
   "waitingNote": "dey queue now",
   "longest": "Longest wait",

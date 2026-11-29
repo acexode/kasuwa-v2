@@ -237,6 +237,26 @@ describe('QA review', () => {
     expect(await screen.findByRole('button', { name: 'Compliance risk raised' })).toBeDisabled();
   });
 
+  it('lists a flagged call nobody has scored as "Not scored", and opening it starts an evaluation and shows the check evidence', async () => {
+    const seen = { calls: [] as { m: string; url: string }[] };
+    const evidence = { expected: 'This call may be recorded for quality and training purposes.', closest: { text: 'Hello, how can I help?', atMs: 1000 }, score: 0 };
+    const pending = { evaluationId: null, callId: 'c9', ref: 'CL-9A01', status: 'NOT_SCORED', score: null, agentName: 'Zainab Bello', queue: 'Billing', startedAt: new Date().toISOString(), durationSeconds: 200, flags: [{ kind: 'notice_not_played', severity: 'critical', atMs: 1000, value: null, evidence }] };
+    server.use(
+      http.get('/api/v1/qa/review-queue', () => HttpResponse.json({ data: { ...queue, items: [...queue.items, pending] } })),
+      http.post('/api/v1/qa/calls/c9/start-review', ({ request }) => { seen.calls.push({ m: 'POST', url: request.url }); return HttpResponse.json({ data: { evaluationId: 'e9', created: true } }); }),
+      http.get('/api/v1/qa/evaluations/e9/review', () => HttpResponse.json({ data: review({ id: 'e9', callId: 'c9', call: { ...review().call, id: 'c9', ref: 'CL-9A01', agentName: 'Zainab Bello' }, flags: [{ kind: 'notice_not_played', severity: 'critical', atMs: 1000, value: null, evidence }], coaching: [] }) })),
+      ...handlers(seen),
+    );
+    renderApp(<QaReviewPage />, { msgs });
+    await screen.findByText('Chidinma Okeke and Adaeze Eze');
+    expect(seen.calls.some((c) => c.url.includes('start-review'))).toBe(false); // listing does not start anything
+    await userEvent.click(screen.getByRole('button', { name: /Zainab Bello/ }));
+    await waitFor(() => expect(seen.calls.some((c) => c.url.endsWith('/c9/start-review'))).toBe(true));
+    expect(await screen.findByText('Zainab Bello and Adaeze Eze')).toBeInTheDocument();
+    expect(screen.getByText('Script: “This call may be recorded for quality and training purposes.”')).toBeInTheDocument();
+    expect(screen.getByText('Closest heard: “Hello, how can I help?”')).toBeInTheDocument();
+  });
+
   it('filters the queue by tab and search, and opens another call', async () => {
     const seen = { calls: [] as { m: string; url: string }[] };
     server.use(...handlers(seen));
@@ -263,7 +283,8 @@ const board = (over: Partial<Board> = {}): Board => ({
   period: 'month', from: '2026-10-31T23:00:00Z', to: '2026-11-29T10:00:00Z', agentCount: 24, weights: { qa: 40, csat: 30, calls: 20, adherence: 10 }, callsPerDay: 20, coverage: { adherence: 'unavailable' },
   supervisor: true, teams: ['Billing', 'Roaming'], viewerMemberId: 'm2',
   rows: [row(1, 'Ngozi Eze', 'Roaming', { rankChange: 2 }), row(2, 'Chidinma Okeke', 'Billing'), row(3, 'Kwame Owusu', 'SIM and line', { rankChange: -1 })],
-  shown: 3,
+  shown: 3, recentBadges: [{ memberId: 'm5', name: 'Zainab Bello', badge: 'Quality star', awardedAt: '2026-11-28T10:00:00Z' }],
+  team: { callsTopTen: 3815, csat: { avg: 4.2, responses: 1284 }, serviceLevel: { pct: 81, targetPct: 80, targetSeconds: 20 } },
   improved: [{ memberId: 'm9', name: 'Seun Adeyemi', rankChange: 4, move: { metric: 'qa', from: 68, to: 81, change: 13 }, afterCoaching: true }],
   support: [{ memberId: 'm8', name: 'Emeka Nwosu', queue: 'Billing', move: { metric: 'qa', from: 81, to: 72, change: 9 }, longSilenceCalls: 3 }],
   ...over,

@@ -2,7 +2,8 @@
 
 export type FlagKind = 'notice_not_played' | 'id_check_skipped' | 'low_csat' | 'long_silence' | 'supervisor_request' | 'random_sample' | 'sampled';
 export type FlagSeverity = 'critical' | 'warning' | 'info';
-export type CallFlag = { kind: FlagKind; severity: FlagSeverity; atMs: number | null; value: number | null };
+/** `evidence` is set on flags raised from a transcript: the expected line and the closest line heard. */
+export type CallFlag = { kind: FlagKind; severity: FlagSeverity; atMs: number | null; value: number | null; evidence?: Record<string, unknown> | null };
 export type TranscriptLine = { speaker: 'agent' | 'customer'; text: string; atMs?: number };
 
 /** A gap between two lines at least this long counts as a long silence. */

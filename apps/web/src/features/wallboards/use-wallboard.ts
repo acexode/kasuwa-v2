@@ -5,7 +5,7 @@ import { api, getAccessToken, getTenant } from '@/lib/api';
 
 export type AgentState = 'OFFLINE' | 'AVAILABLE' | 'DIALING' | 'ON_CALL' | 'WRAP_UP';
 export type Snapshot = {
-  at: string; source: string; callsWaiting: number; longestWaitSeconds: number; asaSeconds: number | null; ahtSeconds: number | null; slaPercent: number | null;
+  at: string; source: string; callsWaiting: number; longestWaitSeconds: number; asaSeconds: number | null; ahtSeconds: number | null; slaPercent: number | null; slaTarget?: { pct: number; seconds: number };
   abandonPercent: number | null; callsToday: number; answeredToday: number;
   agents: { total: number; byState: Record<AgentState, number>; list: { externalAgentId: string; name?: string; state: AgentState; since: string | null }[] };
   coverage: Record<string, string>;

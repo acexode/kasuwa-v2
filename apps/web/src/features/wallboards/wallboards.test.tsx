@@ -35,6 +35,11 @@ describe('WallboardView', () => {
     expect(screen.getByText('Ada')).toBeTruthy();
   });
 
+  it('judges the service level against the queue target the API reports', () => {
+    renderApp(<WallboardView s={snap({ slaPercent: 82.5, slaTarget: { pct: 90, seconds: 30 } })} />, { msgs });
+    expect(screen.getByTestId('tile-sla').textContent).toContain('Target 90% in 30 s');
+  });
+
   it('hides widgets the board does not use and shows a dash for unknown figures', () => {
     renderApp(<WallboardView s={snap({ asaSeconds: null, board: { id: 'b1', name: 'S', widgets: ['asa'], refreshSeconds: 5 } })} />, { msgs });
     expect(screen.getByTestId('tile-asa').textContent).toContain('—');

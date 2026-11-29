@@ -46,7 +46,7 @@ export function WallboardView({ s }: { s: Snapshot }) {
   const loggedIn = s.agents.total - (s.agents.byState.OFFLINE ?? 0);
   const slow = s.callsWaiting > 0 && s.longestWaitSeconds > 60;
   const tiles = [
-    w.has('sla') && { k: 'sla', node: (big: boolean) => <Headline big={big} testId="tile-sla" label={t('sla')} value={fmtPct(s.slaPercent)} tone={s.slaPercent !== null && s.slaPercent < 80 ? 'warn' : undefined} note={t('answeredToday', { n: s.answeredToday, total: s.callsToday })} /> },
+    w.has('sla') && { k: 'sla', node: (big: boolean) => <Headline big={big} testId="tile-sla" label={t('sla')} value={fmtPct(s.slaPercent)} tone={s.slaPercent !== null && s.slaPercent < (s.slaTarget?.pct ?? 80) ? 'warn' : undefined} note={<>{t('answeredToday', { n: s.answeredToday, total: s.callsToday })}{s.slaTarget && <> · {t('slaTarget', { pct: s.slaTarget.pct, seconds: s.slaTarget.seconds })}</>}</>} /> },
     w.has('waiting') && { k: 'waiting', node: (big: boolean) => <Headline big={big} testId="tile-waiting" label={t('waiting')} value={String(s.callsWaiting)} note={t('waitingNote')} /> },
     w.has('waiting') && { k: 'longest', node: (big: boolean) => <Headline big={big} testId="tile-longest" label={t('longest')} value={clock(s.longestWaitSeconds)} tone={slow ? 'crit' : undefined} ring={slow} note={slow ? <span className="font-semibold text-chart-crit">● {t('slow')}</span> : undefined} /> },
     w.has('asa') && { k: 'asa', node: (big: boolean) => <Headline big={big} testId="tile-asa" label={t('asa')} value={fmtSeconds(s.asaSeconds)} /> },
