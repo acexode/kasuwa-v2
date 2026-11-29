@@ -3,6 +3,7 @@
   --color-*: initial;
   --color-transparent: transparent;
   --color-current: currentColor;
+  --color-white: #ffffff; /* knobs and text on jade or obsidian, same in both themes */
   --color-overlay: var(--k-overlay);
   --color-bg: var(--k-bg);
   --color-bg-subtle: var(--k-bg-subtle);
