@@ -17,6 +17,7 @@
     "dark": "Sombre",
     "system": "Système"
   },
+  "skipToMain": "Aller au contenu principal",
   "commandMenu": {
     "title": "Menu de commandes",
     "placeholder": "Recherchez ou saisissez une commande...",

@@ -17,6 +17,7 @@
     "dark": "Dark",
     "system": "Follow your phone"
   },
+  "skipToMain": "Skip go main content",
   "commandMenu": {
     "title": "Command menu",
     "placeholder": "Find or type wetin you wan do...",

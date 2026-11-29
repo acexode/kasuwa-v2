@@ -17,6 +17,7 @@
     "dark": "Dark",
     "system": "System"
   },
+  "skipToMain": "Skip to main content",
   "commandMenu": {
     "title": "Command menu",
     "placeholder": "Search or type a command...",
