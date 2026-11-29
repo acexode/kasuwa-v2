@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { signSurveyToken, verifySurveyToken } from '../surveys/survey-token';
+import { extractArticleRefs } from './article-links';
 import { citedSources } from './answer-bot.service';
 import { cosine, EMBED_DIM, fuse, hashEmbed, slugify, toTsQueryText, toVectorLiteral, tokenize } from './embedding';
 import { canApprove, nextStatus } from './workflow';
@@ -81,5 +82,15 @@ describe('survey tokens', () => {
     expect(body).toBeTruthy();
     expect(verifySurveyToken('secret', 'garbage')).toBeNull();
     expect(verifySurveyToken('', t)).toBeNull();
+  });
+});
+
+describe('extractArticleRefs', () => {
+  it('reads portal, record and knowledge-page links, and nothing else', () => {
+    const id = '01a226a6-7099-7000-aeaf-07fa24e012cb';
+    expect(extractArticleRefs(`See https://x.test/portal/acme/help-centre/help/reset-your-pin. Thanks`)).toEqual(['reset-your-pin']);
+    expect(extractArticleRefs(`https://x.test/acme/objects/knowledgeArticle/${id} and (https://x.test/acme/knowledge?article=${id})`)).toEqual([id]);
+    expect(extractArticleRefs('We wrote an article about help. Visit https://example.com/pricing')).toEqual([]);
+    expect(extractArticleRefs('no links, only the word help/abc')).toEqual([]);
   });
 });

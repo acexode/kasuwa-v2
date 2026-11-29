@@ -183,7 +183,7 @@ export function InvoicesPage() {
                       <span className="tabular-nums">{r.dueDate ? shortDay(r.dueDate, f.locale) : '—'}</span>
                       {open && r.daysToDue !== null && (r.display === 'OVERDUE'
                         ? <span className="text-[12px] font-semibold text-status-critical-text">{t('due.late', { count: Math.max(1, -r.daysToDue) })}</span>
-                        : r.daysToDue >= 0 ? <span className="text-[12px] text-slate">{t('due.in', { count: r.daysToDue })}</span> : null)}
+                        : r.daysToDue >= 0 ? <span className="text-[12px] text-slate">{(r.daysToDue === 0 ? t('due.today') : t('due.in', { count: r.daysToDue }))}</span> : null)}
                     </span>
                     <Pill tone={TONE[r.display]}>{t(`status.${r.display}`)}</Pill>
                     <span className="text-right tabular-nums">{money(r.totalMinor, r.currency)}</span>

@@ -1,3 +1,4 @@
+import { autoLinkArticles } from '../knowledge/article-links';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { DbService, row, rows, toIso, type Tx } from '../../core/db/db.service';
@@ -157,6 +158,8 @@ export class TicketsService {
       const m = (await row<MsgRow>(tx, sql`insert into ticket_message (tenant_id, programme_id, ticket_id, kind, direction, author_member_id, author_name, body_text, body_html, channel)
         values (${ctx.tenantId}, ${t.programme_id}, ${id}, ${kind}, ${kind === 'public' ? 'outbound' : 'internal'}, ${ctx.memberId}, ${name}, ${input.body}, ${nl2br(input.body)}, ${rec.channel as string}) returning *`))!;
       if (kind === 'public') await this.sla.onAgentReply(tx, t);
+      // A reply that points at a knowledge article counts as answering with it, the same as the manual Link toggle.
+      if (kind === 'public') await autoLinkArticles(tx, { tenantId: ctx.tenantId, ticketId: id, memberId: ctx.memberId ?? null, body: input.body });
       const patch: Record<string, unknown> = {};
       if (input.status && input.status !== rec.status) patch.status = input.status;
       else if (kind === 'public' && rec.status === 'new') patch.status = 'open';

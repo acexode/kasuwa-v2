@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import {
-  CheckIcon, ConversationsIcon, EmailIcon, KnowledgeBaseIcon, PauseIcon, ReplyIcon, Breadcrumb, DropdownMenu, Skeleton, SmsIcon, UssdIcon, WebchatIcon, CallIcon, LinkIcon, cn,
+  CheckIcon, ConversationsIcon, EmailIcon, KnowledgeBaseIcon, PauseIcon, ReplyIcon, DropdownMenu, Skeleton, SmsIcon, UssdIcon, WebchatIcon, CallIcon, LinkIcon, PlusIcon, ClockIcon, cn,
   type IconComponent,
 } from '@kasuwa/ui';
 import { api } from '@/lib/api';
@@ -13,9 +13,10 @@ import { AskAiButton } from '@/features/ai/ask-ai-button';
 import { useTimeline } from '@/features/activities/api';
 import { useTitle, useTitles } from '@/features/fields';
 import { useFormat } from '@/lib/preferences';
-import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { Crumbs, RelayPage, relBtn, relPrimary, type PillTone } from '@/features/relay/relay-ui';
+import { DCard, DetailGrid, Fact, FactGroup, FactsCard, FeedItem, HeadCard, linkBtn, recordLinkCls, StageStrip, type Stage } from '@/features/relay/detail-ui';
 import { countdown, TICKET_PRIORITIES, useServiceAction, useServiceQuery, type Ticket } from './hooks';
-import { Disc, Eyebrow, PriorityBars, ViewTabs, priorityLevel } from './ui';
+import { Disc, Eyebrow, PriorityBars, priorityLevel } from './ui';
 
 type Message = { id: string; kind: 'public' | 'internal' | 'system'; direction: string; authorName: string | null; bodyText: string; delivery: string; createdAt: string };
 type Sla = { id: string; kind: string; status: string; dueAt: string; targetMinutes: number; pausedAt?: string | null };
@@ -28,7 +29,9 @@ const CHANNEL_NAME: Record<string, string> = { whatsapp: 'WhatsApp', sms: 'SMS',
 const chName = (c: string) => CHANNEL_NAME[c?.toLowerCase()] ?? c;
 const hhmm = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
 const kbd = 'rounded-[4px] border border-ring-control px-1 font-mono text-[11px] text-slate';
+const STATUS_PILL: Record<string, PillTone> = { new: 'champagne', open: 'neutral', pending: 'champagne', on_hold: 'neutral', solved: 'jade', closed: 'neutral' };
 
+/** First response and resolution against their targets: the service levels card. */
 function SlaBand({ id, ticket }: { id: string; ticket: Ticket }) {
   const t = useTranslations('service.workspace');
   const q = useServiceQuery<Sla[]>(`/tickets/${id}/sla`);
@@ -50,7 +53,7 @@ function SlaBand({ id, ticket }: { id: string; ticket: Ticket }) {
           <Eyebrow>{t(`sla.${kind}`)}</Eyebrow>
           <span className="text-[12.5px] text-slate">{t('target', { target })}</span>
           <span className="ml-auto inline-flex items-center gap-2 text-[13px]">
-            {s.status === 'paused' && <span className="inline-flex h-[22px] items-center gap-[5px] rounded-full bg-divider px-2 font-semibold text-slate-strong"><PauseIcon size={12} aria-hidden />{t('pausedFor', { why: t(ticket.status === 'on_hold' ? 'onHold' : 'awaitingCustomer') })}</span>}
+            {s.status === 'paused' && <span className="inline-flex h-[22px] items-center gap-[5px] rounded-full bg-divider px-2 font-semibold text-slate-strong"><PauseIcon size={12} aria-hidden />{t('slaState.paused')}</span>}
             {s.status === 'met' && <span className="inline-flex items-center gap-[5px] font-mono font-medium text-slate-strong"><CheckIcon size={12} aria-hidden />{t('slaState.met')}</span>}
             {s.status === 'breached' && <span className="font-mono font-semibold text-status-critical-text">{t('slaState.breached')}</span>}
             {left && <span className={cn('font-mono font-semibold tabular-nums', left.overdue && 'text-status-critical-text')}>{left.overdue ? t('overdue', { time: left.label }) : t('left', { time: left.label })}</span>}
@@ -64,15 +67,15 @@ function SlaBand({ id, ticket }: { id: string; ticket: Ticket }) {
     );
   };
   return (
-    <div aria-label={t('slaTitle')} className="mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-8 rounded-[12px] px-4 py-3.5 shadow-[inset_0_0_0_1px_var(--k-ring)]">
+    <section aria-label={t('slaTitle')} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-8 rounded-card bg-surface px-5 py-4 shadow-[0_0_0_1px_var(--k-ring)] max-sm:grid-cols-1 max-sm:gap-4">
       {cell('first_response')}
       {cell('resolution')}
-    </div>
+    </section>
   );
 }
 
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div className="flex flex-col gap-0.5 py-1.5"><span className="text-[12px] text-slate">{label}</span><span className="min-h-5 text-[14px] leading-[1.45]">{children}</span></div>;
+function Person({ name }: { name: string }) {
+  return <span className={recordLinkCls}><Disc name={name} size={24} className="text-[12px] font-semibold" />{name}</span>;
 }
 
 export function TicketWorkspace({ id }: { id: string }) {
@@ -83,11 +86,11 @@ export function TicketWorkspace({ id }: { id: string }) {
   const macros = useServiceQuery<Macro[]>('/macros?active=true');
   const suggestions = useServiceQuery<Hit[]>(`/tickets/${id}/suggested-articles`);
   const linked = useServiceQuery<string[]>(`/tickets/${id}/articles`, 'linked');
+  const sla = useServiceQuery<Sla[]>(`/tickets/${id}/sla`);
   const toggleLink = useServiceAction((v: { articleId: string; on: boolean }) => (v.on ? api.delete(`/tickets/${id}/articles/${v.articleId}`) : api.post(`/tickets/${id}/articles`, { articleId: v.articleId })));
   const children = useServiceQuery<Ticket[]>(`/tickets/${id}/children`);
   const [body, setBody] = useState('');
   const [kind, setKind] = useState<'public' | 'internal'>('public');
-  const [tab, setTab] = useState('conversation');
   const [mergeOpen, setMergeOpen] = useState(false);
   const [addingChild, setAddingChild] = useState(false);
   const [childSubject, setChildSubject] = useState('');
@@ -98,6 +101,8 @@ export function TicketWorkspace({ id }: { id: string }) {
   const contact = useTitle(tk?.contactId ? { kind: 'record', object: 'person' } : null, tk?.contactId);
   const queueNames = useTitles(tk?.queueId ? { kind: 'record', object: 'ticketQueue' } : null, tk?.queueId ? [tk.queueId] : []);
   const assignee = useTitle(tk?.assigneeId ? { kind: 'member' } : null, tk?.assigneeId);
+  const linkedIds = linked.data ?? [];
+  const articleNames = useTitles(linkedIds.length ? { kind: 'record', object: 'knowledgeArticle' } : null, linkedIds);
 
   const reply = useServiceAction(() => api.post(`/tickets/${id}/reply`, { body, kind }), { onDone: () => setBody('') });
   const patch = useServiceAction((p: Record<string, unknown>) => api.patch(`/records/ticket/${id}`, p));
@@ -116,118 +121,119 @@ export function TicketWorkspace({ id }: { id: string }) {
   const Ch = CH[tk.channel?.toLowerCase()] ?? WebchatIcon;
   const contactName = contact.data?.label;
   const msgs = thread.data ?? [];
-  const meta = [t(`priority.${tk.priority}`)];
+  const priority = t(`priority.${tk.priority}`);
+  const code = `TK-${tk.number}`;
+  const resolution = sla.data?.find((x) => x.kind === 'resolution');
+  const left = resolution && (resolution.status === 'running' || resolution.status === 'paused') ? countdown(resolution.dueAt, Date.now()) : null;
+  const figure = resolution ? (left ? (left.overdue ? t('workspace.overdue', { time: left.label }) : t('workspace.left', { time: left.label })) : t(`workspace.slaState.${resolution.status}`)) : '—';
+  const stageSub = (s: (typeof STAGES)[number]) => (s === tk.status ? t('workspace.stageNow', { time: f.relative(tk.updatedAt) }) : '');
+  const stages: Stage[] = STAGES.map((s, i) => ({ key: s, label: t(`stage.${s}`), sub: stageSub(s) || ' ', state: i === stage ? 'current' : stage >= 0 && i < stage ? 'done' : 'todo' }));
+  const childCount = (children.data?.length ?? 0) + (tk.parentTicketId ? 1 : 0);
+
+  const context = (
+    <>
+      {contactName && <><Person name={contactName} /><span aria-hidden className="text-text-disabled"> · </span></>}
+      {tk.queueId && queueNames.get(tk.queueId) && <>{t('workspace.queueName', { name: queueNames.get(tk.queueId)! })}<span aria-hidden className="text-text-disabled"> · </span></>}
+      <span className="inline-flex items-center gap-2 align-middle"><PriorityBars level={priorityLevel(tk.priority)} label={t('priorityLabel', { priority })} /><span>{priority}</span></span>
+      {assignee.data && <><span aria-hidden className="text-text-disabled"> · </span>{t('workspace.assignedTo', { name: assignee.data.label })}</>}
+      <span aria-hidden className="text-text-disabled"> · </span>{chName(tk.channel)}
+    </>
+  );
+
+  const feed: { key: string; icon: ReactNode; title: ReactNode; sub: string }[] = (timeline.data ?? []).map((e) => ({
+    key: e.id,
+    icon: <ClockIcon size={14} strokeWidth={2} />,
+    title: <><strong className="font-medium">{e.actor?.name ?? t('workspace.system')}</strong> <span className="text-slate-strong">{e.properties?.label ?? e.name}</span></>,
+    sub: [f.relative(e.happenedAt), ...(e.properties?.diff ? Object.entries(e.properties.diff).map(([k, v]) => `${k}: ${String(v.before ?? '—')} → ${String(v.after ?? '—')}`) : [])].join(' · '),
+  }));
 
   return (
-    <main className="flex flex-col text-ink">
-      <BreadcrumbSlot><Breadcrumb navLabel={t('title')} items={[{ label: t('service') }, { label: t('title'), href: `/${tenant}/service` }, { label: `TK-${tk.number}` }]} /></BreadcrumbSlot>
-      <div className="px-7 pt-4">
-        <div className="flex h-[26px] items-center justify-between"><Eyebrow className="text-[12px] font-medium tracking-[0.06em]">{t('workspace.eyebrow', { code: `TK-${tk.number}` })}</Eyebrow></div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-4">
-          <span className="flex size-12 flex-none items-center justify-center rounded-[12px] bg-surface-sunken text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)]"><SmsIcon size={20} aria-hidden /></span>
-          <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
-            <h1 className="m-0 rounded-[6px] text-[length:var(--k-type-title-size)] font-semibold leading-[1.15] tracking-[-0.025em]">{tk.subject}</h1>
-            <p className="m-0 text-[14px] leading-[1.5] text-slate-strong">
-              {contactName && <><span className="inline-flex h-6 items-center gap-1.5 pl-0.5 pr-2 text-[13px] font-medium text-ink"><Disc name={contactName} />{contactName}</span><span aria-hidden className="text-text-disabled"> · </span></>}
-              {tk.queueId && queueNames.get(tk.queueId) && <>{t('workspace.queueName', { name: queueNames.get(tk.queueId)! })}<span aria-hidden className="text-text-disabled"> · </span></>}
-              <span className="inline-flex items-center gap-2 align-middle"><PriorityBars level={priorityLevel(tk.priority)} label={t('priorityLabel', { priority: meta[0]! })} /><span className="text-[13px]">{meta[0]}</span></span>
-              {assignee.data && <><span aria-hidden className="text-text-disabled"> · </span>{t('workspace.assignedTo', { name: assignee.data.label })}</>}
-              <span aria-hidden className="text-text-disabled"> · </span>{chName(tk.channel)}
-            </p>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <button type="button" disabled={closed} onClick={() => { setTab('conversation'); setKind('public'); document.getElementById('ticket-composer')?.focus(); }} className="inline-flex h-9 items-center gap-2.5 whitespace-nowrap rounded-[10px] bg-jade px-3.5 text-[14px] font-semibold text-fg-on-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] disabled:opacity-60">{t('workspace.reply')}<span className="font-mono text-[11px] font-medium opacity-70">R</span></button>
+    <RelayPage>
+      <Crumbs items={[t('service'), { label: t('title'), href: `/${tenant}/service` }, code]} />
+      <HeadCard
+        eyebrowText={t('workspace.eyebrow', { code })}
+        title={tk.subject}
+        pill={{ tone: STATUS_PILL[tk.status] ?? 'neutral', text: (STAGES as readonly string[]).includes(tk.status) ? t(`stage.${tk.status}`) : t('workspace.onHold') }}
+        context={context}
+        figureLabel={t('workspace.resolutionFigure')}
+        figure={figure}
+        actions={
+          <>
+            <button type="button" disabled={closed} onClick={() => { setKind('public'); document.getElementById('ticket-composer')?.focus(); }} className={relPrimary}><ReplyIcon size={16} strokeWidth={2} aria-hidden />{t('workspace.reply')}<span className="font-mono text-[11px] font-medium opacity-70">R</span></button>
+            {!closed && <button type="button" aria-expanded={mergeOpen} aria-label={`${t('workspace.merge')} · ⌘⇧M`} title={`${t('workspace.merge')} · ⌘⇧M`} onClick={() => setMergeOpen((v) => !v)} className={relBtn}><ReplyIcon size={16} strokeWidth={2} aria-hidden />{t('workspace.merge')}</button>}
+            {!closed && <button type="button" aria-label={t('workspace.linkTicket')} title={t('workspace.linkTicket')} onClick={() => setAddingChild(true)} className={relBtn}><LinkIcon size={16} strokeWidth={2} aria-hidden />{t('workspace.linkTicket')}</button>}
             <AskAiButton record={{ object: 'ticket', id, label: tk.subject }} />
-            {!closed && (
-              <button type="button" aria-label={`${t('workspace.merge')} · ⌘⇧M`} title={`${t('workspace.merge')} · ⌘⇧M`} aria-expanded={mergeOpen} onClick={() => setMergeOpen((v) => !v)} className="flex size-9 items-center justify-center rounded-[10px] border border-ring-control bg-surface text-slate-strong"><ReplyIcon size={16} aria-hidden /></button>
-            )}
-            {!closed && (
-              <button type="button" aria-label={t('workspace.linkTicket')} title={t('workspace.linkTicket')} onClick={() => { setTab('linked'); setAddingChild(true); }} className="flex size-9 items-center justify-center rounded-[10px] border border-ring-control bg-surface text-slate-strong"><LinkIcon size={16} aria-hidden /></button>
-            )}
-          </div>
-        </div>
-        <nav aria-label={t('workspace.stage')} className="flex gap-1.5 pt-4">
-          {STAGES.map((s, i) => {
-            const cur = i === stage;
-            const past = stage >= 0 && i < stage;
-            return (
-              <button key={s} type="button" aria-current={cur ? 'step' : 'false'} disabled={closed && !cur} onClick={() => !cur && patch.mutate({ status: s })} className="flex flex-1 flex-col gap-1.5 text-left">
-                <span className="flex h-1 items-end"><span className={cn('block w-full rounded-[1px]', cur ? 'h-1 bg-jade' : cn('h-0.5', past ? 'bg-slate-strong' : 'bg-ring-control'))} /></span>
-                <span className="inline-flex items-center gap-1 whitespace-nowrap text-[12.5px]">
-                  {past && <CheckIcon size={12} aria-hidden className="text-slate-strong" />}
-                  <span className={cur ? 'font-semibold text-ink' : 'text-slate'}>{t(`stage.${s}`)}</span>
-                </span>
-              </button>
-            );
-          })}
-        </nav>
-        <SlaBand id={id} ticket={tk} />
-        <div className="mt-4 border-b border-divider">
-          <ViewTabs label={t('workspace.thread')} value={tab} onChange={setTab} tabs={[
-            { id: 'conversation', label: t('workspace.tabs.conversation'), count: msgs.length || undefined },
-            { id: 'overview', label: t('workspace.tabs.overview') },
-            { id: 'linked', label: t('workspace.tabs.linked'), count: (children.data?.length ?? 0) + (tk.parentTicketId ? 1 : 0) || undefined },
-            { id: 'activity', label: t('workspace.tabs.activity'), count: timeline.data?.length || undefined },
-          ]} />
-        </div>
-      </div>
+          </>
+        }
+      >
+        <StageStrip stages={stages} label={t('workspace.stage')} onSelect={(s) => { if (s !== tk.status && !closed) patch.mutate({ status: s }); }} />
+      </HeadCard>
+
       {mergeOpen && !closed && (
-        <div className="mx-7 mt-3 flex flex-col gap-2 rounded-[12px] p-3 shadow-[inset_0_0_0_1px_var(--k-ring)]">
-          <Eyebrow>{t('workspace.merge')}</Eyebrow>
+        <DCard title={t('workspace.merge')} gap={2}>
           <p className="m-0 text-[12.5px] text-slate">{t('workspace.mergeHint')}</p>
           <div className="flex items-center gap-2">
-            <input aria-label={t('workspace.mergeInto')} placeholder={t('workspace.mergeInto')} value={mergeInto} onChange={(e) => setMergeInto(e.target.value.trim())} className="h-[30px] flex-1 rounded-[8px] bg-transparent px-2.5 text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none" />
-            <button type="button" disabled={!/^[0-9a-f-]{36}$/i.test(mergeInto) || merge.isPending} onClick={() => merge.mutate(undefined)} className="h-[30px] rounded-[8px] border border-ring-control px-3 text-[13px] font-medium disabled:opacity-60">{t('workspace.mergeAction')}</button>
+            <input aria-label={t('workspace.mergeInto')} placeholder={t('workspace.mergeInto')} value={mergeInto} onChange={(e) => setMergeInto(e.target.value.trim())} className="h-9 flex-1 rounded-[8px] bg-transparent px-2.5 text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none" />
+            <button type="button" disabled={!/^[0-9a-f-]{36}$/i.test(mergeInto) || merge.isPending} onClick={() => merge.mutate(undefined)} className={relBtn}>{t('workspace.mergeAction')}</button>
           </div>
-        </div>
+        </DCard>
       )}
-      <div className="grid grid-cols-[300px_minmax(0,1fr)_290px] items-start">
-        <aside aria-label={t('workspace.facts')} className="min-h-[600px] border-r border-ring py-1 pl-7 pr-6">
-          <section className="flex flex-col border-b border-divider pb-1.5 pt-3.5">
-            <Eyebrow className="pb-1.5">{t('workspace.about')}</Eyebrow>
-            <Fact label={t('col.requester')}>{contactName && <span className="inline-flex h-6 items-center gap-1.5 pl-0.5 pr-2 text-[13px] font-medium"><Disc name={contactName} />{contactName}</span>}</Fact>
-            <Fact label={t('workspace.channel')}>{chName(tk.channel)}</Fact>
-            <Fact label={t('columns.priority')}>
-              <DropdownMenu
-                trigger={<button type="button" aria-label={t('columns.priority')} className="inline-flex items-center gap-2 text-[14px]"><PriorityBars level={priorityLevel(tk.priority)} label={t('priorityLabel', { priority: t(`priority.${tk.priority}`) })} /><span className="text-slate-strong">{t(`priority.${tk.priority}`)}</span></button>}
-                items={TICKET_PRIORITIES.map((p) => ({ label: t(`priority.${p}`), icon: p === tk.priority ? <CheckIcon size={14} aria-hidden /> : undefined, onSelect: () => patch.mutate({ priority: p }) }))}
-              />
-            </Fact>
-          </section>
-          <section className="flex flex-col border-b border-divider pb-1.5 pt-3.5">
-            <Eyebrow className="pb-1.5">{t('workspace.routing')}</Eyebrow>
-            <Fact label={t('col.queue')}>{tk.queueId ? queueNames.get(tk.queueId) : null}</Fact>
-            <Fact label={t('col.assignee')}>{assignee.data && <span className="inline-flex h-6 items-center gap-1.5 pl-0.5 pr-2 text-[13px] font-medium"><Disc name={assignee.data.label} />{assignee.data.label}</span>}</Fact>
-          </section>
-          <section className="flex flex-col pb-1.5 pt-3.5">
-            <Eyebrow className="pb-1.5">{t('workspace.system')}</Eyebrow>
-            <Fact label={t('workspace.created')}><span className="inline-flex items-center gap-1.5"><Ch size={14} aria-hidden className="text-slate-strong" />{t('workspace.createdVia', { channel: chName(tk.channel), time: hhmm(tk.createdAt) })}</span></Fact>
-          </section>
-        </aside>
-        <section className="flex min-w-0 flex-col" aria-label={t('workspace.thread')}>
-          {tab === 'conversation' && (
-            <>
-              <div className="flex flex-col gap-3.5 px-6 py-4">
-                {msgs.map((m, i) => (<div key={m.id} className="contents">{i === 0 || new Date(m.createdAt).toDateString() !== new Date(msgs[i - 1]!.createdAt).toDateString() ? <div className="flex items-center gap-2.5"><span className="h-px flex-1 bg-divider" /><Eyebrow>{new Date(m.createdAt).toDateString() === new Date().toDateString() ? t('workspace.today') : new Date(m.createdAt).toLocaleDateString()}</Eyebrow><span className="h-px flex-1 bg-divider" /></div> : null}{m.kind === 'system' ? (
-                  <div key={m.id} className="inline-flex items-center gap-2 self-center text-[12.5px] text-slate"><span className="h-px w-6 bg-divider" />{m.bodyText}<span className="h-px w-6 bg-divider" /></div>
-                ) : m.kind === 'internal' ? (
-                  <div key={m.id} className="flex flex-col gap-1 rounded-r-[8px] bg-champagne-tint px-3 py-2 shadow-[inset_2px_0_0_var(--k-champagne)]">
-                    <span className="flex items-center gap-2 text-[12px] text-champagne-text"><strong className="text-[11px] font-bold tracking-[0.06em]">{t('workspace.internalLabel')}</strong><span className="text-slate-strong">{t('workspace.noteMeta', { name: m.authorName ?? t('workspace.agent'), time: hhmm(m.createdAt) })}</span></span>
-                    <span className="whitespace-pre-wrap text-[14px] leading-[1.55]">{m.bodyText}</span>
+
+      <DetailGrid
+        left={
+          <FactsCard title={t('workspace.detailsTitle')}>
+            <FactGroup title={t('workspace.about')}>
+              <Fact label={t('col.requester')}>{contactName ? <Person name={contactName} /> : '—'}</Fact>
+              <Fact label={t('workspace.channel')}>{chName(tk.channel)}</Fact>
+              <Fact label={t('columns.priority')}>
+                <DropdownMenu
+                  trigger={<button type="button" aria-label={t('columns.priority')} className="inline-flex items-center gap-2 text-[14px]"><PriorityBars level={priorityLevel(tk.priority)} label={t('priorityLabel', { priority })} /><span className="text-slate-strong">{priority}</span></button>}
+                  items={TICKET_PRIORITIES.map((p) => ({ label: t(`priority.${p}`), icon: p === tk.priority ? <CheckIcon size={14} aria-hidden /> : undefined, onSelect: () => patch.mutate({ priority: p }) }))}
+                />
+              </Fact>
+            </FactGroup>
+            <FactGroup title={t('workspace.routing')}>
+              <Fact label={t('col.queue')}>{tk.queueId ? queueNames.get(tk.queueId) ?? '—' : '—'}</Fact>
+              <Fact label={t('col.assignee')}>{assignee.data ? <Person name={assignee.data.label} /> : '—'}</Fact>
+            </FactGroup>
+            <FactGroup title={t('workspace.system')}>
+              <Fact label={t('workspace.created')}><span className="inline-flex items-center gap-1.5"><Ch size={14} aria-hidden className="text-slate-strong" />{t('workspace.createdVia', { channel: chName(tk.channel), time: hhmm(tk.createdAt) })}</span></Fact>
+            </FactGroup>
+          </FactsCard>
+        }
+        main={
+          <>
+            <SlaBand id={id} ticket={tk} />
+            <DCard title={t('workspace.tabs.conversation')} gap={2} action={<span className="text-[13px] text-slate tabular-nums">{msgs.length}</span>} >
+              <div className="flex flex-col gap-3.5 pt-1" aria-label={t('workspace.thread')}>
+                {msgs.map((m, i) => (
+                  <div key={m.id} className="contents">
+                    {i === 0 || new Date(m.createdAt).toDateString() !== new Date(msgs[i - 1]!.createdAt).toDateString() ? (
+                      <div className="flex items-center gap-2.5"><span className="h-px flex-1 bg-divider" /><Eyebrow>{new Date(m.createdAt).toDateString() === new Date().toDateString() ? t('workspace.today') : new Date(m.createdAt).toLocaleDateString()}</Eyebrow><span className="h-px flex-1 bg-divider" /></div>
+                    ) : null}
+                    {m.kind === 'system' ? (
+                      <div className="inline-flex items-center gap-2 self-center text-[12.5px] text-slate"><span className="h-px w-6 bg-divider" />{m.bodyText}<span className="h-px w-6 bg-divider" /></div>
+                    ) : m.kind === 'internal' ? (
+                      <div className="flex flex-col gap-1 rounded-r-[8px] bg-champagne-tint px-3 py-2 shadow-[inset_2px_0_0_var(--k-champagne)]">
+                        <span className="flex items-center gap-2 text-[12px] text-champagne-text"><strong className="text-[11px] font-bold tracking-[0.06em]">{t('workspace.internalLabel')}</strong><span className="text-slate-strong">{t('workspace.noteMeta', { name: m.authorName ?? t('workspace.agent'), time: hhmm(m.createdAt) })}</span></span>
+                        <span className="whitespace-pre-wrap text-[14px] leading-[1.55]">{m.bodyText}</span>
+                      </div>
+                    ) : (
+                      <div className={cn('flex max-w-[78%] flex-col gap-[3px] max-sm:max-w-full', m.direction === 'inbound' ? 'self-start' : 'self-end')}>
+                        <span className={cn('flex items-center gap-1.5 text-[12px] text-slate', m.direction !== 'inbound' && 'justify-end')}>
+                          <span className="font-medium text-slate-strong">{m.authorName ?? (m.direction === 'inbound' ? t('workspace.customer') : t('workspace.agent'))}</span>
+                          <span>{hhmm(m.createdAt)}</span>
+                          {m.delivery === 'failed' && <span className="font-medium text-status-critical-text">{t('workspace.deliveryFailed')}</span>}
+                        </span>
+                        <div className={cn('py-0.5 pl-3 text-[14px] leading-[1.55] whitespace-pre-wrap', m.direction === 'inbound' ? 'shadow-[inset_2px_0_0_var(--k-ring-control)]' : 'shadow-[inset_2px_0_0_var(--k-jade)]')}>{m.bodyText}</div>
+                      </div>
+                    )}
                   </div>
-                ) : (
-                  <div key={m.id} className={cn('flex max-w-[78%] flex-col gap-[3px]', m.direction === 'inbound' ? 'self-start' : 'self-end')}>
-                    <span className={cn('flex items-center gap-1.5 text-[12px] text-slate', m.direction !== 'inbound' && 'justify-end')}>
-                      <span className="font-medium text-slate-strong">{m.authorName ?? (m.direction === 'inbound' ? t('workspace.customer') : t('workspace.agent'))}</span>
-                      <span>{hhmm(m.createdAt)}</span>
-                      {m.delivery === 'failed' && <span className="font-medium text-status-critical-text">{t('workspace.deliveryFailed')}</span>}
-                    </span>
-                    <div className={cn('whitespace-pre-wrap py-0.5 pl-3 text-[14px] leading-[1.55]', m.direction === 'inbound' ? 'shadow-[inset_2px_0_0_var(--k-ring-control)]' : 'shadow-[inset_2px_0_0_var(--k-jade)]')}>{m.bodyText}</div>
-                  </div>
-                )}</div>))}
+                ))}
+                {!msgs.length && <p className="m-0 text-md text-slate-strong">{t('workspace.noMessages')}</p>}
               </div>
               {!closed && (
-                <div className="relative mx-4 mb-3.5 flex flex-col rounded-[12px] bg-surface shadow-[inset_0_0_0_1.5px_var(--k-jade)]">
+                <div className="relative mt-1 flex flex-col rounded-[12px] bg-surface shadow-[inset_0_0_0_1.5px_var(--k-jade)]">
                   {macroHits.length > 0 && (
                     <div role="listbox" aria-label={t('workspace.macros')} className="absolute inset-x-0 bottom-[calc(100%+4px)] z-[3] flex flex-col gap-0.5 rounded-[12px] bg-surface p-2 shadow-[0_0_0_1px_var(--k-ring),var(--k-shadow-overlay)]">
                       <Eyebrow className="px-2 pb-1">{t('workspace.macrosFor', { q: slash![1]! })}</Eyebrow>
@@ -241,73 +247,60 @@ export function TicketWorkspace({ id }: { id: string }) {
                     <button type="button" aria-pressed={kind === 'internal'} onClick={() => setKind('internal')} className={cn('h-7 rounded-[7px] px-2.5 text-[13px]', kind === 'internal' ? 'bg-divider font-semibold text-ink' : 'font-medium text-slate-strong')}>{t('workspace.internalNote')}</button>
                   </div>
                   <textarea id="ticket-composer" aria-label={t('workspace.compose')} rows={3} value={body} onChange={(e) => setBody(e.target.value)} className="min-h-12 resize-none bg-transparent px-3 py-2.5 text-[14px] leading-[1.55] outline-none placeholder:text-slate" placeholder={t('workspace.placeholder')} />
-                  <div className="flex items-center gap-1 px-2 pb-2 pt-1">
+                  <div className="flex items-center gap-1 px-2 pt-1 pb-2">
                     <span className="ml-1 text-[12px] text-slate"><span className={kbd}>/</span> {t('workspace.canned')}</span>
                     <span className="flex-1" />
-                    <button type="button" disabled={!body.trim() || reply.isPending} onClick={() => reply.mutate(undefined)} className="inline-flex h-8 items-center gap-2 rounded-[10px] bg-jade px-3 text-[13.5px] font-semibold text-fg-on-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] disabled:opacity-60">{kind === 'public' ? t('workspace.send') : t('workspace.addNote')}<span className="font-mono text-[11px] font-medium opacity-70">⌘↵</span></button>
+                    <button type="button" disabled={!body.trim() || reply.isPending} onClick={() => reply.mutate(undefined)} className={relPrimary}>{kind === 'public' ? t('workspace.send') : t('workspace.addNote')}<span className="font-mono text-[11px] font-medium opacity-70">⌘↵</span></button>
                   </div>
                 </div>
               )}
-            </>
-          )}
-          {tab === 'overview' && (
-            <div className="flex flex-col gap-1 px-6 py-4 text-[14px]">
-              {tk.description ? <p className="m-0 whitespace-pre-wrap leading-[1.55]">{tk.description}</p> : <p className="m-0 text-slate">{t('workspace.noDescription')}</p>}
-            </div>
-          )}
-          {tab === 'linked' && (
-            <div className="flex flex-col gap-1 px-6 py-4">
-              {tk.parentTicketId && <Link href={`/${tenant}/service/${tk.parentTicketId}`} className="flex min-h-[26px] items-center gap-2 text-[13px] text-ink no-underline"><LinkIcon size={14} aria-hidden className="text-slate-strong" /><span className="flex-1">{t('workspace.parent')}</span></Link>}
-              {(children.data ?? []).map((c) => <Link key={c.id} href={`/${tenant}/service/${c.id}`} className="flex min-h-[26px] items-center gap-2 text-[13px] text-ink no-underline"><LinkIcon size={14} aria-hidden className="text-slate-strong" /><span className="flex-1 truncate">TK-{c.number} · {c.subject}</span><span className="text-[12px] text-slate">{t('workspace.child')}</span></Link>)}
-              {!tk.parentTicketId && !children.data?.length && !addingChild && <p className="m-0 text-[13px] text-slate">{t('workspace.noLinked')}</p>}
+            </DCard>
+            <DCard title={t('workspace.descriptionTitle')} gap={2}>
+              {tk.description ? <p className="m-0 text-[14px] leading-[1.55] whitespace-pre-wrap">{tk.description}</p> : <p className="m-0 text-md text-slate-strong">{t('workspace.noDescription')}</p>}
+            </DCard>
+          </>
+        }
+        right={
+          <>
+            <DCard title={t('workspace.requesterTitle')} gap={2}>
+              {contactName ? (
+                <>
+                  <Person name={contactName} />
+                  <div className="flex justify-between text-md"><span className="text-slate-strong">{t('workspace.pastTickets')}</span><span className="tabular-nums">{Math.max(0, (past.data?.length ?? 1) - 1)}</span></div>
+                  {survey.data?.score != null && <div className="flex justify-between text-md"><span className="text-slate-strong">{t('workspace.lastSurvey')}</span><span className="tabular-nums">{survey.data.score}</span></div>}
+                </>
+              ) : <p className="m-0 text-md text-slate-strong">{t('workspace.noRequester')}</p>}
+            </DCard>
+            <DCard title={t('workspace.linkedArticlesTitle')} gap={1} action={<span className="text-[13px] text-slate tabular-nums">{linkedIds.length}</span>}>
+              {linkedIds.length ? linkedIds.map((aid) => (
+                <FeedItem key={aid} icon={<KnowledgeBaseIcon size={14} strokeWidth={2} />} title={<Link href={`/${tenant}/knowledge?article=${aid}`} className="text-ink no-underline hover:underline">{articleNames.get(aid) ?? t('workspace.article')}</Link>} />
+              )) : <p className="m-0 py-1 text-md text-slate-strong">{t('workspace.noLinkedArticles')}</p>}
+            </DCard>
+            <DCard title={t('workspace.suggested')} gap={1} action={<span className="text-[13px] text-slate tabular-nums">{suggestions.data?.length ?? 0}</span>}>
+              {suggestions.data?.length ? suggestions.data.map((h) => (
+                <div key={h.articleId} className="flex items-center gap-2 py-1.5 text-[13px]">
+                  <Link href={`/${tenant}/objects/knowledgeArticle/${h.articleId}`} className="flex min-w-0 flex-1 items-center gap-2 text-ink no-underline"><KnowledgeBaseIcon size={14} aria-hidden className="text-slate-strong" /><span className="min-w-0 flex-1 truncate">{h.title}</span></Link>
+                  <button type="button" aria-pressed={linked.data?.includes(h.articleId) ?? false} disabled={toggleLink.isPending} onClick={() => toggleLink.mutate({ articleId: h.articleId, on: linked.data?.includes(h.articleId) ?? false })} className="flex-none text-[12px] font-semibold text-jade-link disabled:opacity-50">{linked.data?.includes(h.articleId) ? t('workspace.linkedArticle') : t('workspace.linkArticle')}</button>
+                </div>
+              )) : <p className="m-0 py-1 text-md text-slate-strong">{t('workspace.noSuggested')}</p>}
+            </DCard>
+            <DCard title={t('workspace.linked')} gap={1} action={<button type="button" className={linkBtn} onClick={() => setAddingChild(true)}><PlusIcon size={16} strokeWidth={2} aria-hidden />{t('workspace.addChild')}</button>}>
+              {tk.parentTicketId && <Link href={`/${tenant}/service/${tk.parentTicketId}`} className="flex min-h-[26px] items-center gap-2 text-[13px] text-ink no-underline"><LinkIcon size={14} aria-hidden className="text-slate-strong" />{t('workspace.parent')}</Link>}
+              {(children.data ?? []).map((c) => <Link key={c.id} href={`/${tenant}/service/${c.id}`} className="flex min-h-[26px] items-center gap-2 text-[13px] text-ink no-underline"><SmsIcon size={14} aria-hidden className="text-slate-strong" /><span className="truncate">TK-{c.number} · {c.subject}</span></Link>)}
+              {!childCount && !addingChild && <p className="m-0 py-1 text-md text-slate-strong">{t('workspace.noLinked')}</p>}
               {addingChild && (
                 <div className="flex items-center gap-2 pt-2">
-                  <input autoFocus aria-label={t('workspace.childSubject')} placeholder={t('workspace.childSubject')} value={childSubject} onChange={(e) => setChildSubject(e.target.value)} className="h-[30px] flex-1 rounded-[8px] bg-transparent px-2.5 text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none" />
-                  <button type="button" disabled={!childSubject.trim() || addChild.isPending} onClick={() => addChild.mutate(undefined)} className="h-[30px] rounded-[8px] border border-ring-control px-3 text-[13px] font-medium disabled:opacity-60">{t('workspace.addChild')}</button>
+                  <input autoFocus aria-label={t('workspace.childSubject')} placeholder={t('workspace.childSubject')} value={childSubject} onChange={(e) => setChildSubject(e.target.value)} className="h-8 min-w-0 flex-1 rounded-[8px] bg-transparent px-2.5 text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none" />
+                  <button type="button" disabled={!childSubject.trim() || addChild.isPending} onClick={() => addChild.mutate(undefined)} className={relBtn}>{t('workspace.addChild')}</button>
                 </div>
               )}
-            </div>
-          )}
-          {tab === 'activity' && (
-            <ol className="m-0 flex list-none flex-col gap-3 px-6 py-4">
-              {(timeline.data ?? []).map((e) => (
-                <li key={e.id} className="flex gap-3 text-[13px]">
-                  <span className="mt-1.5 size-1.5 flex-none rounded-full bg-text-disabled" />
-                  <div className="flex min-w-0 flex-col gap-0.5">
-                    <span><strong className="font-medium">{e.actor?.name ?? t('workspace.system')}</strong> <span className="text-slate-strong">{e.properties?.label ?? e.name}</span></span>
-                    {e.properties?.diff && Object.entries(e.properties.diff).map(([k, v]) => <span key={k} className="text-[12.5px] text-slate">{k}: {String(v.before ?? '—')} → {String(v.after ?? '—')}</span>)}
-                    <time className="text-[12px] text-slate">{f.relative(e.happenedAt)}</time>
-                  </div>
-                </li>
-              ))}
-              {!timeline.data?.length && <li className="text-[13px] text-slate">{t('workspace.noActivity')}</li>}
-            </ol>
-          )}
-        </section>
-        <aside className="flex flex-col py-1 pl-0 pr-5" aria-label={t('workspace.context')}>
-          <section className="flex flex-col gap-1.5 border-b border-divider px-4 py-3.5">
-            <span className="flex items-center gap-2"><Eyebrow>{t('workspace.linked')}</Eyebrow><span className="text-[12px] tabular-nums text-slate">{(children.data?.length ?? 0) + (tk.parentTicketId ? 1 : 0)}</span></span>
-            {(children.data ?? []).map((c) => <Link key={c.id} href={`/${tenant}/service/${c.id}`} className="flex items-center gap-2 text-[13px] text-ink no-underline"><SmsIcon size={14} aria-hidden className="text-slate-strong" /><span className="truncate">TK-{c.number} · {c.subject}</span></Link>)}
-          </section>
-          {contactName && (
-            <section className="flex flex-col gap-1.5 border-b border-divider px-4 py-3.5">
-              <span className="flex items-center gap-2"><Eyebrow>{t('workspace.customer')}</Eyebrow></span>
-              <span className="inline-flex items-center gap-2 text-[13px] font-medium"><Disc name={contactName} />{contactName}</span>
-              <div className="flex justify-between text-[13px]"><span className="text-slate">{t('workspace.pastTickets')}</span><span className="tabular-nums">{Math.max(0, (past.data?.length ?? 1) - 1)}</span></div>
-              {survey.data?.score != null && <div className="flex justify-between text-[13px]"><span className="text-slate">{t('workspace.lastSurvey')}</span><span className="tabular-nums">{survey.data.score}</span></div>}
-            </section>
-          )}
-          <section className="flex flex-col gap-1.5 px-4 py-3.5">
-            <span className="flex items-center gap-2"><KnowledgeBaseIcon size={14} aria-hidden className="text-slate-strong" /><Eyebrow>{t('workspace.suggested')}</Eyebrow><span className="text-[12px] tabular-nums text-slate">{suggestions.data?.length ?? 0}</span></span>
-            {suggestions.data?.length ? suggestions.data.map((h) => (
-              <div key={h.articleId} className="flex items-center gap-2 text-[13px]">
-                <Link href={`/${tenant}/objects/knowledgeArticle/${h.articleId}`} className="flex min-w-0 flex-1 items-center gap-2 text-ink no-underline"><KnowledgeBaseIcon size={14} aria-hidden className="text-slate-strong" /><span className="min-w-0 flex-1 truncate">{h.title}</span></Link>
-                <button type="button" aria-pressed={linked.data?.includes(h.articleId) ?? false} disabled={toggleLink.isPending} onClick={() => toggleLink.mutate({ articleId: h.articleId, on: linked.data?.includes(h.articleId) ?? false })} className="flex-none text-[12px] font-semibold text-jade-link disabled:opacity-50">{linked.data?.includes(h.articleId) ? t('workspace.linkedArticle') : t('workspace.linkArticle')}</button>
-              </div>
-            )) : <p className="m-0 text-[13px] text-slate">{t('workspace.noSuggested')}</p>}
-          </section>
-        </aside>
-      </div>
-    </main>
+            </DCard>
+            <DCard title={t('workspace.tabs.activity')} gap={1}>
+              {feed.length ? feed.map((e) => <FeedItem key={e.key} icon={e.icon} title={e.title} sub={e.sub} />) : <p className="m-0 py-1 text-md text-slate-strong">{t('workspace.noActivity')}</p>}
+            </DCard>
+          </>
+        }
+      />
+    </RelayPage>
   );
 }

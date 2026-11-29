@@ -32,11 +32,50 @@
     "accepted": "Acceptés",
     "acceptedSub": "{count, plural, one {# devis} other {# devis}} · {pending} pas encore facturés"
   },
-  "tab": { "all": "Tous", "drafts": "Brouillons", "needsApproval": "À approuver", "ready": "Prêts à envoyer", "withCustomers": "Chez les clients", "accepted": "Acceptés", "closed": "Refusés ou expirés" },
-  "filter": { "account": "Compte", "owner": "Responsable", "valid": "Valable jusqu’au", "any": "Tous" },
-  "range": { "week": "Sous 7 jours", "month": "Sous 30 jours", "quarter": "Sous 90 jours" },
-  "col": { "number": "Numéro", "quote": "Devis", "customer": "Client", "status": "Statut", "latest": "Dernier événement", "valid": "Valable jusqu’au", "total": "Total", "item": "Article", "qty": "Qté", "unitPrice": "Prix unitaire", "vat": "TVA", "amount": "Montant" },
-  "status": { "DRAFT": "Brouillon", "IN_REVIEW": "En revue", "APPROVED": "Approuvé", "SENT": "Envoyé", "VIEWED": "Consulté", "ACCEPTED": "Accepté", "REJECTED": "Refusé", "EXPIRED": "Expiré" },
+  "tab": {
+    "all": "Tous",
+    "drafts": "Brouillons",
+    "needsApproval": "À approuver",
+    "ready": "Prêts à envoyer",
+    "withCustomers": "Chez les clients",
+    "accepted": "Acceptés",
+    "closed": "Refusés ou expirés"
+  },
+  "filter": {
+    "account": "Compte",
+    "owner": "Responsable",
+    "valid": "Valable jusqu’au",
+    "any": "Tous"
+  },
+  "range": {
+    "week": "Sous 7 jours",
+    "month": "Sous 30 jours",
+    "quarter": "Sous 90 jours"
+  },
+  "col": {
+    "number": "Numéro",
+    "quote": "Devis",
+    "customer": "Client",
+    "status": "Statut",
+    "latest": "Dernier événement",
+    "valid": "Valable jusqu’au",
+    "total": "Total",
+    "item": "Article",
+    "qty": "Qté",
+    "unitPrice": "Prix unitaire",
+    "vat": "TVA",
+    "amount": "Montant"
+  },
+  "status": {
+    "DRAFT": "Brouillon",
+    "IN_REVIEW": "En revue",
+    "APPROVED": "Approuvé",
+    "SENT": "Envoyé",
+    "VIEWED": "Consulté",
+    "ACCEPTED": "Accepté",
+    "REJECTED": "Refusé",
+    "EXPIRED": "Expiré"
+  },
   "latest": {
     "notSent": "Non envoyé",
     "inReview": "En attente d’approbation de la remise",
@@ -47,8 +86,12 @@
     "declined": "Refusé le {date}",
     "expired": "Expiré le {date}"
   },
-  "ago": { "min": "{n} min", "hour": "{n} h", "day": "{n} j" },
-  "in": "{count, plural, =0 {aujourd’hui} one {dans # jour} other {dans # jours}}",
+  "ago": {
+    "min": "{n} min",
+    "hour": "{n} h",
+    "day": "{n} j"
+  },
+  "in": "{count, plural, one {dans # jour} other {dans # jours}}",
   "lapsed": "{count, plural, one {il y a # jour} other {il y a # jours}}",
   "action": {
     "createOrder": "Créer la commande",
@@ -92,14 +135,28 @@
     "declined": "Refusé",
     "expired": "Expiré",
     "by": "par {name}",
-    "validFor": "{count, plural, =0 {Valable jusqu’à aujourd’hui} one {Valable encore # jour} other {Valable encore # jours}}",
+    "validFor": "{count, plural, one {Valable encore # jour} other {Valable encore # jours}}",
     "awaiting": "En attente du client",
-    "notYet": "Pas encore"
+    "notYet": "Pas encore",
+    "validToday": "Valable jusqu’à aujourd’hui"
   },
   "lockNote": "Les devis acceptés sont verrouillés pour correspondre à ce que le client a accepté. Pour modifier quoi que ce soit, dupliquez en v2 et renvoyez-le.",
   "details": "Détails",
-  "group": { "customer": "Client", "pricing": "Tarification", "validity": "Validité" },
-  "fact": { "account": "Compte", "contact": "Contact", "deal": "Affaire", "priceBook": "Catalogue de prix", "currency": "Devise", "validUntil": "Valable jusqu’au", "preparedBy": "Préparé par", "invoice": "Facture" },
+  "group": {
+    "customer": "Client",
+    "pricing": "Tarification",
+    "validity": "Validité"
+  },
+  "fact": {
+    "account": "Compte",
+    "contact": "Contact",
+    "deal": "Affaire",
+    "priceBook": "Catalogue de prix",
+    "currency": "Devise",
+    "validUntil": "Valable jusqu’au",
+    "preparedBy": "Préparé par",
+    "invoice": "Facture"
+  },
   "daysCount": "{count, plural, one {# jour} other {# jours}}",
   "validUntilShort": "valable jusqu’au {date}",
   "forContact": "pour {name}",
@@ -117,7 +174,13 @@
   "previewAsCustomer": "Aperçu côté client",
   "noLines": "Ce devis n’a aucune ligne.",
   "includes": "Comprend {items}",
-  "totals": { "subtotal": "Sous-total", "discount": "Remise", "net": "Net, avant TVA", "vat": "TVA {rate} %", "total": "Total ({currency})" },
+  "totals": {
+    "subtotal": "Sous-total",
+    "discount": "Remise",
+    "net": "Net, avant TVA",
+    "vat": "TVA {rate} %",
+    "total": "Total ({currency})"
+  },
   "noteToCustomer": "Note pour le client",
   "acceptance": {
     "title": "Acceptation",
@@ -152,5 +215,6 @@
     "inReview": "Soumis pour approbation",
     "order": "Commande créée",
     "created": "Devis créé"
-  }
+  },
+  "today": "aujourd’hui"
 }

@@ -116,6 +116,10 @@ export class KnowledgeController {
     return { data: await this.kb.restoreVersion(ctx, id, parse(z.coerce.number().int().min(1), version)) };
   }
 
+  @Get('articles/:id/tickets')
+  @TenantRoute()
+  async linkedTickets(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) { return { data: await this.kb.linkedTickets(ctx, id) }; }
+
   @Get('articles/:id/translations')
   @TenantRoute()
   async translations(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) { return { data: await this.kb.translations(ctx, id) }; }

@@ -107,7 +107,7 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
         : i.status === 'PAID' ? { tone: 'jade', text: t('status.PAID') }
           : late ? { tone: 'critical', text: t('pill.overdue', { count: lateDays }) }
             : i.status === 'PARTIALLY_PAID' ? { tone: 'champagne', text: t('status.PARTLY_PAID') }
-              : { tone: 'neutral', text: dueDays !== null && dueDays >= 0 ? t('pill.dueIn', { count: dueDays }) : t('status.UNPAID') };
+              : { tone: 'neutral', text: dueDays === 0 ? t('pill.dueToday') : dueDays !== null && dueDays > 0 ? t('pill.dueIn', { count: dueDays }) : t('status.UNPAID') };
 
   const sentDone = i.status !== 'DRAFT';
   const createdSub = [t('stage.created', { date: shortOnly(d?.createdAt ?? i.createdAt) }), d?.owner ? t('stage.by', { name: d.owner }) : ''].filter(Boolean).join(' ');
@@ -117,7 +117,7 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
     { key: 'viewed', label: t('stage.viewed'), state: 'todo', sub: t('stage.noViews') },
     {
       key: 'due', label: t('stage.due'), state: late ? 'late' : i.status === 'PAID' || i.status === 'VOID' ? 'done' : sentDone ? 'current' : 'todo',
-      sub: i.dueDate ? `${dayDate(i.dueDate, locale, { year: false })}${late ? ` · ${t('due.late', { count: lateDays })}` : dueDays !== null && dueDays >= 0 && i.status !== 'PAID' ? ` · ${t('due.in', { count: dueDays })}` : ''}` : '—',
+      sub: i.dueDate ? `${dayDate(i.dueDate, locale, { year: false })}${late ? ` · ${t('due.late', { count: lateDays })}` : dueDays !== null && dueDays >= 0 && i.status !== 'PAID' ? ` · ${dueDays === 0 ? t('due.today') : t('due.in', { count: dueDays })}` : ''}` : '—',
     },
     { key: 'paid', label: t('stage.paid'), state: i.status === 'PAID' ? 'done' : 'todo', sub: t('stage.paidOf', { paid: m(i.amountPaid), total: m(i.total) }) },
   ];

@@ -32,11 +32,50 @@
     "accepted": "Accepted",
     "acceptedSub": "{count, plural, one {# quote} other {# quotes}} · {pending} not invoiced yet"
   },
-  "tab": { "all": "All", "drafts": "Drafts", "needsApproval": "Needs approval", "ready": "Ready to send", "withCustomers": "With customers", "accepted": "Accepted", "closed": "Declined or expired" },
-  "filter": { "account": "Account", "owner": "Owner", "valid": "Valid until", "any": "Any" },
-  "range": { "week": "Within 7 days", "month": "Within 30 days", "quarter": "Within 90 days" },
-  "col": { "number": "Number", "quote": "Quote", "customer": "Customer", "status": "Status", "latest": "Latest", "valid": "Valid until", "total": "Total", "item": "Item", "qty": "Qty", "unitPrice": "Unit price", "vat": "VAT", "amount": "Amount" },
-  "status": { "DRAFT": "Draft", "IN_REVIEW": "In review", "APPROVED": "Approved", "SENT": "Sent", "VIEWED": "Viewed", "ACCEPTED": "Accepted", "REJECTED": "Declined", "EXPIRED": "Expired" },
+  "tab": {
+    "all": "All",
+    "drafts": "Drafts",
+    "needsApproval": "Needs approval",
+    "ready": "Ready to send",
+    "withCustomers": "With customers",
+    "accepted": "Accepted",
+    "closed": "Declined or expired"
+  },
+  "filter": {
+    "account": "Account",
+    "owner": "Owner",
+    "valid": "Valid until",
+    "any": "Any"
+  },
+  "range": {
+    "week": "Within 7 days",
+    "month": "Within 30 days",
+    "quarter": "Within 90 days"
+  },
+  "col": {
+    "number": "Number",
+    "quote": "Quote",
+    "customer": "Customer",
+    "status": "Status",
+    "latest": "Latest",
+    "valid": "Valid until",
+    "total": "Total",
+    "item": "Item",
+    "qty": "Qty",
+    "unitPrice": "Unit price",
+    "vat": "VAT",
+    "amount": "Amount"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "IN_REVIEW": "In review",
+    "APPROVED": "Approved",
+    "SENT": "Sent",
+    "VIEWED": "Viewed",
+    "ACCEPTED": "Accepted",
+    "REJECTED": "Declined",
+    "EXPIRED": "Expired"
+  },
   "latest": {
     "notSent": "Not sent",
     "inReview": "Waiting for discount approval",
@@ -47,8 +86,12 @@
     "declined": "Declined {date}",
     "expired": "Expired {date}"
   },
-  "ago": { "min": "{n} min", "hour": "{n} h", "day": "{n} d" },
-  "in": "{count, plural, =0 {today} one {in # day} other {in # days}}",
+  "ago": {
+    "min": "{n} min",
+    "hour": "{n} h",
+    "day": "{n} d"
+  },
+  "in": "{count, plural, one {in # day} other {in # days}}",
   "lapsed": "{count, plural, one {# day ago} other {# days ago}}",
   "action": {
     "createOrder": "Create order",
@@ -92,14 +135,28 @@
     "declined": "Declined",
     "expired": "Expired",
     "by": "by {name}",
-    "validFor": "{count, plural, =0 {Valid until today} one {Valid for # more day} other {Valid for # more days}}",
+    "validFor": "{count, plural, one {Valid for # more day} other {Valid for # more days}}",
     "awaiting": "Waiting for the customer",
-    "notYet": "Not yet"
+    "notYet": "Not yet",
+    "validToday": "Valid until today"
   },
   "lockNote": "Accepted quotes are locked so they match what the customer accepted. To change anything, duplicate as v2 and send it again.",
   "details": "Details",
-  "group": { "customer": "Customer", "pricing": "Pricing", "validity": "Validity" },
-  "fact": { "account": "Account", "contact": "Contact", "deal": "Deal", "priceBook": "Price book", "currency": "Currency", "validUntil": "Valid until", "preparedBy": "Prepared by", "invoice": "Invoice" },
+  "group": {
+    "customer": "Customer",
+    "pricing": "Pricing",
+    "validity": "Validity"
+  },
+  "fact": {
+    "account": "Account",
+    "contact": "Contact",
+    "deal": "Deal",
+    "priceBook": "Price book",
+    "currency": "Currency",
+    "validUntil": "Valid until",
+    "preparedBy": "Prepared by",
+    "invoice": "Invoice"
+  },
   "daysCount": "{count, plural, one {# day} other {# days}}",
   "validUntilShort": "valid until {date}",
   "forContact": "for {name}",
@@ -117,7 +174,13 @@
   "previewAsCustomer": "Preview as customer",
   "noLines": "This quote has no lines.",
   "includes": "Includes {items}",
-  "totals": { "subtotal": "Subtotal", "discount": "Discount", "net": "Net, before VAT", "vat": "VAT {rate}%", "total": "Total ({currency})" },
+  "totals": {
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "net": "Net, before VAT",
+    "vat": "VAT {rate}%",
+    "total": "Total ({currency})"
+  },
   "noteToCustomer": "Note to customer",
   "acceptance": {
     "title": "Acceptance",
@@ -152,5 +215,6 @@
     "inReview": "Submitted for approval",
     "order": "Order created",
     "created": "Quote created"
-  }
+  },
+  "today": "today"
 }

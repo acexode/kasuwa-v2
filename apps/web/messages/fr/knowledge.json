@@ -71,7 +71,8 @@
     "published": "{count} publiés",
     "drafts": "{count, plural, one {# brouillon} other {# brouillons}}",
     "inReview": "{count} en relecture",
-    "answered": "{count} conversations résolues avant de devenir des tickets ce mois-ci"
+    "answered": "{count} conversations résolues avant de devenir des tickets ce mois-ci",
+    "answeredHint": "Ne compte que les réponses données aux clients par le robot de réponse, dans le portail et le chat. Les suggestions faites aux agents ne sont pas comptées."
   },
   "gaps": {
     "title": "Recherches sans bonne réponse",
@@ -113,5 +114,82 @@
     "today": "aujourd’hui",
     "yesterday": "hier"
   },
-  "noMatch": "Aucun article ne correspond à ces filtres."
+  "noMatch": "Aucun article ne correspond à ces filtres.",
+  "editor": {
+    "newTitle": "Nouvel article",
+    "eyebrow": "ARTICLE DE LA BASE DE CONNAISSANCES · {locale}",
+    "helpfulLabel": "Jugé utile",
+    "back": "Retour aux articles",
+    "stages": "Étapes de l’article",
+    "details": "Détails",
+    "stage": {
+      "draft": "Brouillon",
+      "review": "En revue",
+      "published": "Publié",
+      "archived": "Archivé",
+      "version": "v{version}",
+      "unsaved": "Pas encore enregistré",
+      "waiting": "En attente d’un relecteur",
+      "notSubmitted": "Non soumis",
+      "approved": "Approuvé",
+      "livePortal": "En ligne sur le portail",
+      "liveInternal": "Visible des agents",
+      "notLive": "Hors ligne",
+      "retired": "Retiré"
+    },
+    "group": {
+      "article": "Article",
+      "languages": "Langues",
+      "record": "Fiche"
+    },
+    "fact": {
+      "status": "Statut",
+      "collection": "Collection",
+      "language": "Langue",
+      "translations": "Traductions",
+      "author": "Auteur",
+      "updated": "Dernière mise à jour",
+      "views": "Vues",
+      "helpful": "Utile",
+      "tickets": "Tickets liés"
+    },
+    "noCollection": "Aucune collection",
+    "noTranslations": "Aucune traduction",
+    "addTranslation": "Ajouter une traduction",
+    "translationAdded": "Brouillon de traduction créé",
+    "restored": "Version restaurée",
+    "updatedOn": "mis à jour le {date}",
+    "noRatings": "Pas encore d’évaluation",
+    "articleCard": "Article",
+    "mode": "Mode d’édition",
+    "write": "Rédiger",
+    "previewTab": "Aperçu",
+    "summaryHint": "Une ligne qui dit à quoi répond l’article",
+    "toolbar": "Mise en forme",
+    "tool": {
+      "h2": "Titre",
+      "h3": "Sous-titre",
+      "bold": "Gras · ⌘B",
+      "italic": "Italique · ⌘I",
+      "ul": "Liste à puces",
+      "ol": "Liste numérotée",
+      "quote": "Citation",
+      "code": "Code",
+      "link": "Lien"
+    },
+    "bodyHint": "Rédigez l’article ici. Utilisez la barre d’outils pour les titres, listes et liens.",
+    "previewEmpty": "Rien à prévisualiser pour le moment.",
+    "formatHint": "La mise en forme est enregistrée en texte brut : **gras**, *italique*, ## titre, - liste, [texte](adresse).",
+    "reviewTitle": "Relecture",
+    "reviewHint": "Cet article attend un relecteur. Ajoutez une note si vous le renvoyez.",
+    "performance": "Performance",
+    "performanceNew": "Les vues et évaluations apparaissent une fois l’article publié.",
+    "helpfulYes": "Jugé utile",
+    "helpfulNo": "Pas utile",
+    "ticketsTitle": "Tickets résolus avec cet article",
+    "noTickets": "Aucun ticket. Un ticket est lié quand un agent lie l’article ou colle son adresse dans une réponse.",
+    "historyTitle": "Historique des versions",
+    "restore": "Restaurer",
+    "noHistory": "Aucune version."
+  }
 }

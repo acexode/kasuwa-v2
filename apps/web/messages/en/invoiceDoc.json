@@ -37,24 +37,67 @@
     "D61_90": "61–90 days late",
     "D90_PLUS": "Over 90 days"
   },
-  "tab": { "all": "All", "drafts": "Drafts", "unpaid": "Unpaid", "overdue": "Overdue", "paid": "Paid" },
-  "filter": { "customer": "Customer", "issued": "Issued", "due": "Due", "owner": "Owner", "any": "Any" },
-  "range": { "month": "This month", "d30": "Last 30 days", "d90": "Last 90 days", "late": "Overdue", "week": "Due this week", "nextMonth": "Due in 30 days" },
-  "col": {
-    "number": "Number", "customer": "Customer", "issued": "Issued", "due": "Due", "status": "Status", "total": "Total", "balance": "Balance", "latest": "Latest",
-    "item": "Item", "qty": "Qty", "unitPrice": "Unit price", "vat": "VAT", "amount": "Amount"
+  "tab": {
+    "all": "All",
+    "drafts": "Drafts",
+    "unpaid": "Unpaid",
+    "overdue": "Overdue",
+    "paid": "Paid"
   },
-  "status": { "DRAFT": "Draft", "UNPAID": "Unpaid", "OVERDUE": "Overdue", "PARTLY_PAID": "Partly paid", "PAID": "Paid", "VOID": "Void" },
+  "filter": {
+    "customer": "Customer",
+    "issued": "Issued",
+    "due": "Due",
+    "owner": "Owner",
+    "any": "Any"
+  },
+  "range": {
+    "month": "This month",
+    "d30": "Last 30 days",
+    "d90": "Last 90 days",
+    "late": "Overdue",
+    "week": "Due this week",
+    "nextMonth": "Due in 30 days"
+  },
+  "col": {
+    "number": "Number",
+    "customer": "Customer",
+    "issued": "Issued",
+    "due": "Due",
+    "status": "Status",
+    "total": "Total",
+    "balance": "Balance",
+    "latest": "Latest",
+    "item": "Item",
+    "qty": "Qty",
+    "unitPrice": "Unit price",
+    "vat": "VAT",
+    "amount": "Amount"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "UNPAID": "Unpaid",
+    "OVERDUE": "Overdue",
+    "PARTLY_PAID": "Partly paid",
+    "PAID": "Paid",
+    "VOID": "Void"
+  },
   "due": {
-    "in": "{count, plural, =0 {today} one {in # day} other {in # days}}",
-    "late": "{count, plural, one {# day late} other {# days late}}"
+    "in": "{count, plural, one {in # day} other {in # days}}",
+    "late": "{count, plural, one {# day late} other {# days late}}",
+    "today": "today"
   },
   "latest": {
     "notSent": "Not sent",
     "sent": "Sent {date}",
     "reminded": "Reminder sent {date}",
     "part": "{pct}% paid {date}",
-    "method": { "card": "Card", "transfer": "Transfer", "ussd": "USSD", "cash": "Cash" }
+    "method": {
+      "card": "Card",
+      "transfer": "Transfer",
+      "ussd": "USSD",
+      "cash": "Cash"
+    }
   },
   "action": {
     "review": "Review and send",
@@ -98,10 +141,16 @@
   "einvoiceDone": "Submitted for e-invoicing",
   "paymentRecorded": "Payment recorded",
   "voidConfirm": "Void this invoice? This cannot be undone.",
-  "actions": { "issue": "Issue invoice", "creditNote": "Credit note", "einvoice": "Submit e-invoice", "void": "Void" },
+  "actions": {
+    "issue": "Issue invoice",
+    "creditNote": "Credit note",
+    "einvoice": "Submit e-invoice",
+    "void": "Void"
+  },
   "pill": {
     "overdue": "Overdue · {count, plural, one {# day} other {# days}}",
-    "dueIn": "{count, plural, =0 {Due today} one {Due in # day} other {Due in # days}}"
+    "dueIn": "{count, plural, one {Due in # day} other {Due in # days}}",
+    "dueToday": "Due today"
   },
   "stages": "Invoice stages",
   "stage": {
@@ -124,9 +173,22 @@
   "previous": "Previous unpaid",
   "next": "Next unpaid",
   "details": "Details",
-  "group": { "billing": "Billing", "terms": "Terms", "linked": "Linked" },
+  "group": {
+    "billing": "Billing",
+    "terms": "Terms",
+    "linked": "Linked"
+  },
   "fact": {
-    "billTo": "Bill to", "contact": "Contact", "email": "Billing email", "issued": "Issued", "due": "Due", "currency": "Currency", "payBy": "Pay by", "deal": "Deal", "quote": "Quote", "owner": "Owner"
+    "billTo": "Bill to",
+    "contact": "Contact",
+    "email": "Billing email",
+    "issued": "Issued",
+    "due": "Due",
+    "currency": "Currency",
+    "payBy": "Pay by",
+    "deal": "Deal",
+    "quote": "Quote",
+    "owner": "Owner"
   },
   "net": "net {days}",
   "payByVia": "Card, transfer or USSD via {providers}",
@@ -134,18 +196,39 @@
   "amountReceived": "Amount received ({currency})",
   "lines": "Lines",
   "previewAsCustomer": "Preview as customer",
-  "totals": { "net": "Net", "vat": "VAT {rate}%", "wht": "Withholding tax", "total": "Total", "paid": "Paid", "balance": "Balance due" },
+  "totals": {
+    "net": "Net",
+    "vat": "VAT {rate}%",
+    "wht": "Withholding tax",
+    "total": "Total",
+    "paid": "Paid",
+    "balance": "Balance due"
+  },
   "noteToCustomer": "Note to customer",
   "payments": "Payments",
   "noPayments": "None yet. Payments through the link or a matching bank transfer appear here automatically.",
   "pay": {
-    "date": "Date", "method": "Method", "reference": "Reference", "amount": "Amount", "status": "Status", "received": "{count, plural, one {# payment received} other {# payments received}}",
-    "SUCCEEDED": "Received", "PENDING": "Pending", "FAILED": "Failed", "REFUNDED": "Refunded"
+    "date": "Date",
+    "method": "Method",
+    "reference": "Reference",
+    "amount": "Amount",
+    "status": "Status",
+    "received": "{count, plural, one {# payment received} other {# payments received}}",
+    "SUCCEEDED": "Received",
+    "PENDING": "Pending",
+    "FAILED": "Failed",
+    "REFUNDED": "Refunded"
   },
   "balance": "Balance",
   "percentPaid": "{pct}% paid",
   "percentPaidLate": "{pct}% paid · {count, plural, one {# day late} other {# days late}}",
-  "einvoice": { "title": "E-invoice", "submitted": "Submitted", "validated": "Validated", "copyIrn": "Copy IRN", "qr": "QR stamped on the PDF" },
+  "einvoice": {
+    "title": "E-invoice",
+    "submitted": "Submitted",
+    "validated": "Validated",
+    "copyIrn": "Copy IRN",
+    "qr": "QR stamped on the PDF"
+  },
   "copied": "Copied",
   "reminders": {
     "title": "Reminders",

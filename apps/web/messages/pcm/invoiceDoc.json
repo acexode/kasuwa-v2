@@ -37,24 +37,67 @@
     "D61_90": "61–90 days late",
     "D90_PLUS": "Pass 90 days"
   },
-  "tab": { "all": "All", "drafts": "Drafts", "unpaid": "Neva pay", "overdue": "Don pass date", "paid": "Don pay" },
-  "filter": { "customer": "Customer", "issued": "Issued", "due": "Due", "owner": "Owner", "any": "Any" },
-  "range": { "month": "This month", "d30": "Last 30 days", "d90": "Last 90 days", "late": "Don pass date", "week": "Due this week", "nextMonth": "Due inside 30 days" },
-  "col": {
-    "number": "Number", "customer": "Customer", "issued": "Issued", "due": "Due", "status": "Status", "total": "Total", "balance": "Balance", "latest": "Latest",
-    "item": "Item", "qty": "Qty", "unitPrice": "Unit price", "vat": "VAT", "amount": "Amount"
+  "tab": {
+    "all": "All",
+    "drafts": "Drafts",
+    "unpaid": "Neva pay",
+    "overdue": "Don pass date",
+    "paid": "Don pay"
   },
-  "status": { "DRAFT": "Draft", "UNPAID": "Neva pay", "OVERDUE": "Don pass date", "PARTLY_PAID": "Pay small", "PAID": "Don pay", "VOID": "Cancel" },
+  "filter": {
+    "customer": "Customer",
+    "issued": "Issued",
+    "due": "Due",
+    "owner": "Owner",
+    "any": "Any"
+  },
+  "range": {
+    "month": "This month",
+    "d30": "Last 30 days",
+    "d90": "Last 90 days",
+    "late": "Don pass date",
+    "week": "Due this week",
+    "nextMonth": "Due inside 30 days"
+  },
+  "col": {
+    "number": "Number",
+    "customer": "Customer",
+    "issued": "Issued",
+    "due": "Due",
+    "status": "Status",
+    "total": "Total",
+    "balance": "Balance",
+    "latest": "Latest",
+    "item": "Item",
+    "qty": "Qty",
+    "unitPrice": "Unit price",
+    "vat": "VAT",
+    "amount": "Amount"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "UNPAID": "Neva pay",
+    "OVERDUE": "Don pass date",
+    "PARTLY_PAID": "Pay small",
+    "PAID": "Don pay",
+    "VOID": "Cancel"
+  },
   "due": {
-    "in": "{count, plural, =0 {today} one {inside # day} other {inside # days}}",
-    "late": "{count, plural, one {# day late} other {# days late}}"
+    "in": "{count, plural, one {inside # day} other {inside # days}}",
+    "late": "{count, plural, one {# day late} other {# days late}}",
+    "today": "today"
   },
   "latest": {
     "notSent": "Neva send",
     "sent": "We send am {date}",
     "reminded": "Reminder go {date}",
     "part": "{pct}% don pay {date}",
-    "method": { "card": "Card", "transfer": "Transfer", "ussd": "USSD", "cash": "Cash" }
+    "method": {
+      "card": "Card",
+      "transfer": "Transfer",
+      "ussd": "USSD",
+      "cash": "Cash"
+    }
   },
   "action": {
     "review": "Check and send",
@@ -98,10 +141,16 @@
   "einvoiceDone": "E-invoice don submit",
   "paymentRecorded": "Payment don enter",
   "voidConfirm": "You wan cancel this invoice? You no fit undo am.",
-  "actions": { "issue": "Issue invoice", "creditNote": "Credit note", "einvoice": "Submit e-invoice", "void": "Cancel" },
+  "actions": {
+    "issue": "Issue invoice",
+    "creditNote": "Credit note",
+    "einvoice": "Submit e-invoice",
+    "void": "Cancel"
+  },
   "pill": {
     "overdue": "Don pass date · {count, plural, one {# day} other {# days}}",
-    "dueIn": "{count, plural, =0 {Due today} one {Due inside # day} other {Due inside # days}}"
+    "dueIn": "{count, plural, one {Due inside # day} other {Due inside # days}}",
+    "dueToday": "Due today"
   },
   "stages": "Invoice stages",
   "stage": {
@@ -124,9 +173,22 @@
   "previous": "Previous wey neva pay",
   "next": "Next wey neva pay",
   "details": "Details",
-  "group": { "billing": "Billing", "terms": "Terms", "linked": "Linked" },
+  "group": {
+    "billing": "Billing",
+    "terms": "Terms",
+    "linked": "Linked"
+  },
   "fact": {
-    "billTo": "Bill to", "contact": "Contact", "email": "Billing email", "issued": "Issued", "due": "Due", "currency": "Currency", "payBy": "Pay by", "deal": "Deal", "quote": "Quote", "owner": "Owner"
+    "billTo": "Bill to",
+    "contact": "Contact",
+    "email": "Billing email",
+    "issued": "Issued",
+    "due": "Due",
+    "currency": "Currency",
+    "payBy": "Pay by",
+    "deal": "Deal",
+    "quote": "Quote",
+    "owner": "Owner"
   },
   "net": "net {days}",
   "payByVia": "Card, transfer or USSD through {providers}",
@@ -134,18 +196,39 @@
   "amountReceived": "Amount wey we receive ({currency})",
   "lines": "Lines",
   "previewAsCustomer": "See am as customer",
-  "totals": { "net": "Net", "vat": "VAT {rate}%", "wht": "Withholding tax", "total": "Total", "paid": "Don pay", "balance": "Balance wey dem owe" },
+  "totals": {
+    "net": "Net",
+    "vat": "VAT {rate}%",
+    "wht": "Withholding tax",
+    "total": "Total",
+    "paid": "Don pay",
+    "balance": "Balance wey dem owe"
+  },
   "noteToCustomer": "Note to customer",
   "payments": "Payments",
   "noPayments": "Nothing yet. Payment through the link or bank transfer wey match go show here by itself.",
   "pay": {
-    "date": "Date", "method": "Method", "reference": "Reference", "amount": "Amount", "status": "Status", "received": "{count, plural, one {# payment don land} other {# payments don land}}",
-    "SUCCEEDED": "Don land", "PENDING": "Dey wait", "FAILED": "E fail", "REFUNDED": "Dem refund am"
+    "date": "Date",
+    "method": "Method",
+    "reference": "Reference",
+    "amount": "Amount",
+    "status": "Status",
+    "received": "{count, plural, one {# payment don land} other {# payments don land}}",
+    "SUCCEEDED": "Don land",
+    "PENDING": "Dey wait",
+    "FAILED": "E fail",
+    "REFUNDED": "Dem refund am"
   },
   "balance": "Balance",
   "percentPaid": "{pct}% don pay",
   "percentPaidLate": "{pct}% don pay · {count, plural, one {# day late} other {# days late}}",
-  "einvoice": { "title": "E-invoice", "submitted": "Don submit", "validated": "Don validate", "copyIrn": "Copy IRN", "qr": "QR don dey the PDF" },
+  "einvoice": {
+    "title": "E-invoice",
+    "submitted": "Don submit",
+    "validated": "Don validate",
+    "copyIrn": "Copy IRN",
+    "qr": "QR don dey the PDF"
+  },
   "copied": "Don copy",
   "reminders": {
     "title": "Reminders",

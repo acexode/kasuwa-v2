@@ -32,11 +32,50 @@
     "accepted": "Accepted",
     "acceptedSub": "{count, plural, one {# quote} other {# quotes}} · {pending} neva get invoice"
   },
-  "tab": { "all": "All", "drafts": "Drafts", "needsApproval": "Need approval", "ready": "Ready to send", "withCustomers": "With customers", "accepted": "Accepted", "closed": "Rejected or expired" },
-  "filter": { "account": "Account", "owner": "Owner", "valid": "Valid until", "any": "Any" },
-  "range": { "week": "Inside 7 days", "month": "Inside 30 days", "quarter": "Inside 90 days" },
-  "col": { "number": "Number", "quote": "Quote", "customer": "Customer", "status": "Status", "latest": "Latest", "valid": "Valid until", "total": "Total", "item": "Item", "qty": "Qty", "unitPrice": "Unit price", "vat": "VAT", "amount": "Amount" },
-  "status": { "DRAFT": "Draft", "IN_REVIEW": "Dem dey review", "APPROVED": "Approved", "SENT": "Don send", "VIEWED": "Dem see am", "ACCEPTED": "Accepted", "REJECTED": "Rejected", "EXPIRED": "Expired" },
+  "tab": {
+    "all": "All",
+    "drafts": "Drafts",
+    "needsApproval": "Need approval",
+    "ready": "Ready to send",
+    "withCustomers": "With customers",
+    "accepted": "Accepted",
+    "closed": "Rejected or expired"
+  },
+  "filter": {
+    "account": "Account",
+    "owner": "Owner",
+    "valid": "Valid until",
+    "any": "Any"
+  },
+  "range": {
+    "week": "Inside 7 days",
+    "month": "Inside 30 days",
+    "quarter": "Inside 90 days"
+  },
+  "col": {
+    "number": "Number",
+    "quote": "Quote",
+    "customer": "Customer",
+    "status": "Status",
+    "latest": "Latest",
+    "valid": "Valid until",
+    "total": "Total",
+    "item": "Item",
+    "qty": "Qty",
+    "unitPrice": "Unit price",
+    "vat": "VAT",
+    "amount": "Amount"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "IN_REVIEW": "Dem dey review",
+    "APPROVED": "Approved",
+    "SENT": "Don send",
+    "VIEWED": "Dem see am",
+    "ACCEPTED": "Accepted",
+    "REJECTED": "Rejected",
+    "EXPIRED": "Expired"
+  },
   "latest": {
     "notSent": "Neva send",
     "inReview": "Dey wait for discount approval",
@@ -47,8 +86,12 @@
     "declined": "Reject am {date}",
     "expired": "E expire {date}"
   },
-  "ago": { "min": "{n} min", "hour": "{n} h", "day": "{n} d" },
-  "in": "{count, plural, =0 {today} one {inside # day} other {inside # days}}",
+  "ago": {
+    "min": "{n} min",
+    "hour": "{n} h",
+    "day": "{n} d"
+  },
+  "in": "{count, plural, one {inside # day} other {inside # days}}",
   "lapsed": "{count, plural, one {# day ago} other {# days ago}}",
   "action": {
     "createOrder": "Create order",
@@ -92,14 +135,28 @@
     "declined": "Rejected",
     "expired": "Expired",
     "by": "by {name}",
-    "validFor": "{count, plural, =0 {Valid till today} one {Valid for # more day} other {Valid for # more days}}",
+    "validFor": "{count, plural, one {Valid for # more day} other {Valid for # more days}}",
     "awaiting": "Dey wait for customer",
-    "notYet": "Neva reach"
+    "notYet": "Neva reach",
+    "validToday": "Valid till today"
   },
   "lockNote": "Accepted quotes dey locked so e go match wetin customer accept. If you wan change anything, duplicate as v2 and send am again.",
   "details": "Details",
-  "group": { "customer": "Customer", "pricing": "Pricing", "validity": "Validity" },
-  "fact": { "account": "Account", "contact": "Contact", "deal": "Deal", "priceBook": "Price book", "currency": "Currency", "validUntil": "Valid until", "preparedBy": "Prepared by", "invoice": "Invoice" },
+  "group": {
+    "customer": "Customer",
+    "pricing": "Pricing",
+    "validity": "Validity"
+  },
+  "fact": {
+    "account": "Account",
+    "contact": "Contact",
+    "deal": "Deal",
+    "priceBook": "Price book",
+    "currency": "Currency",
+    "validUntil": "Valid until",
+    "preparedBy": "Prepared by",
+    "invoice": "Invoice"
+  },
   "daysCount": "{count, plural, one {# day} other {# days}}",
   "validUntilShort": "valid until {date}",
   "forContact": "for {name}",
@@ -117,7 +174,13 @@
   "previewAsCustomer": "See am as customer",
   "noLines": "This quote no get any line.",
   "includes": "E include {items}",
-  "totals": { "subtotal": "Subtotal", "discount": "Discount", "net": "Net, before VAT", "vat": "VAT {rate}%", "total": "Total ({currency})" },
+  "totals": {
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "net": "Net, before VAT",
+    "vat": "VAT {rate}%",
+    "total": "Total ({currency})"
+  },
   "noteToCustomer": "Note to customer",
   "acceptance": {
     "title": "Acceptance",
@@ -152,5 +215,6 @@
     "inReview": "We submit am for approval",
     "order": "Order don create",
     "created": "Quote don create"
-  }
+  },
+  "today": "today"
 }

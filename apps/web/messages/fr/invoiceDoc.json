@@ -37,24 +37,67 @@
     "D61_90": "61–90 jours de retard",
     "D90_PLUS": "Plus de 90 jours"
   },
-  "tab": { "all": "Toutes", "drafts": "Brouillons", "unpaid": "Impayées", "overdue": "En retard", "paid": "Payées" },
-  "filter": { "customer": "Client", "issued": "Émise", "due": "Échéance", "owner": "Responsable", "any": "Tous" },
-  "range": { "month": "Ce mois-ci", "d30": "30 derniers jours", "d90": "90 derniers jours", "late": "En retard", "week": "Échéance cette semaine", "nextMonth": "Échéance sous 30 jours" },
-  "col": {
-    "number": "Numéro", "customer": "Client", "issued": "Émise", "due": "Échéance", "status": "Statut", "total": "Total", "balance": "Solde", "latest": "Dernier événement",
-    "item": "Article", "qty": "Qté", "unitPrice": "Prix unitaire", "vat": "TVA", "amount": "Montant"
+  "tab": {
+    "all": "Toutes",
+    "drafts": "Brouillons",
+    "unpaid": "Impayées",
+    "overdue": "En retard",
+    "paid": "Payées"
   },
-  "status": { "DRAFT": "Brouillon", "UNPAID": "Impayée", "OVERDUE": "En retard", "PARTLY_PAID": "Partiellement payée", "PAID": "Payée", "VOID": "Annulée" },
+  "filter": {
+    "customer": "Client",
+    "issued": "Émise",
+    "due": "Échéance",
+    "owner": "Responsable",
+    "any": "Tous"
+  },
+  "range": {
+    "month": "Ce mois-ci",
+    "d30": "30 derniers jours",
+    "d90": "90 derniers jours",
+    "late": "En retard",
+    "week": "Échéance cette semaine",
+    "nextMonth": "Échéance sous 30 jours"
+  },
+  "col": {
+    "number": "Numéro",
+    "customer": "Client",
+    "issued": "Émise",
+    "due": "Échéance",
+    "status": "Statut",
+    "total": "Total",
+    "balance": "Solde",
+    "latest": "Dernier événement",
+    "item": "Article",
+    "qty": "Qté",
+    "unitPrice": "Prix unitaire",
+    "vat": "TVA",
+    "amount": "Montant"
+  },
+  "status": {
+    "DRAFT": "Brouillon",
+    "UNPAID": "Impayée",
+    "OVERDUE": "En retard",
+    "PARTLY_PAID": "Partiellement payée",
+    "PAID": "Payée",
+    "VOID": "Annulée"
+  },
   "due": {
-    "in": "{count, plural, =0 {aujourd’hui} one {dans # jour} other {dans # jours}}",
-    "late": "{count, plural, one {# jour de retard} other {# jours de retard}}"
+    "in": "{count, plural, one {dans # jour} other {dans # jours}}",
+    "late": "{count, plural, one {# jour de retard} other {# jours de retard}}",
+    "today": "aujourd’hui"
   },
   "latest": {
     "notSent": "Non envoyée",
     "sent": "Envoyée le {date}",
     "reminded": "Relance envoyée le {date}",
     "part": "{pct} % payé le {date}",
-    "method": { "card": "Carte", "transfer": "Virement", "ussd": "USSD", "cash": "Espèces" }
+    "method": {
+      "card": "Carte",
+      "transfer": "Virement",
+      "ussd": "USSD",
+      "cash": "Espèces"
+    }
   },
   "action": {
     "review": "Vérifier et envoyer",
@@ -98,10 +141,16 @@
   "einvoiceDone": "Soumise à la facturation électronique",
   "paymentRecorded": "Paiement enregistré",
   "voidConfirm": "Annuler cette facture ? Cette action est irréversible.",
-  "actions": { "issue": "Émettre la facture", "creditNote": "Avoir", "einvoice": "Soumettre la facture électronique", "void": "Annuler" },
+  "actions": {
+    "issue": "Émettre la facture",
+    "creditNote": "Avoir",
+    "einvoice": "Soumettre la facture électronique",
+    "void": "Annuler"
+  },
   "pill": {
     "overdue": "En retard · {count, plural, one {# jour} other {# jours}}",
-    "dueIn": "{count, plural, =0 {Échéance aujourd’hui} one {Échéance dans # jour} other {Échéance dans # jours}}"
+    "dueIn": "{count, plural, one {Échéance dans # jour} other {Échéance dans # jours}}",
+    "dueToday": "Échéance aujourd’hui"
   },
   "stages": "Étapes de la facture",
   "stage": {
@@ -124,9 +173,22 @@
   "previous": "Impayée précédente",
   "next": "Impayée suivante",
   "details": "Détails",
-  "group": { "billing": "Facturation", "terms": "Conditions", "linked": "Liens" },
+  "group": {
+    "billing": "Facturation",
+    "terms": "Conditions",
+    "linked": "Liens"
+  },
   "fact": {
-    "billTo": "Facturée à", "contact": "Contact", "email": "E-mail de facturation", "issued": "Émise le", "due": "Échéance", "currency": "Devise", "payBy": "Payer par", "deal": "Affaire", "quote": "Devis", "owner": "Responsable"
+    "billTo": "Facturée à",
+    "contact": "Contact",
+    "email": "E-mail de facturation",
+    "issued": "Émise le",
+    "due": "Échéance",
+    "currency": "Devise",
+    "payBy": "Payer par",
+    "deal": "Affaire",
+    "quote": "Devis",
+    "owner": "Responsable"
   },
   "net": "net {days}",
   "payByVia": "Carte, virement ou USSD via {providers}",
@@ -134,18 +196,39 @@
   "amountReceived": "Montant reçu ({currency})",
   "lines": "Lignes",
   "previewAsCustomer": "Aperçu côté client",
-  "totals": { "net": "Net", "vat": "TVA {rate} %", "wht": "Retenue à la source", "total": "Total", "paid": "Payé", "balance": "Solde dû" },
+  "totals": {
+    "net": "Net",
+    "vat": "TVA {rate} %",
+    "wht": "Retenue à la source",
+    "total": "Total",
+    "paid": "Payé",
+    "balance": "Solde dû"
+  },
   "noteToCustomer": "Note pour le client",
   "payments": "Paiements",
   "noPayments": "Aucun pour le moment. Les paiements par lien ou par virement correspondant apparaissent ici automatiquement.",
   "pay": {
-    "date": "Date", "method": "Mode", "reference": "Référence", "amount": "Montant", "status": "Statut", "received": "{count, plural, one {# paiement reçu} other {# paiements reçus}}",
-    "SUCCEEDED": "Reçu", "PENDING": "En attente", "FAILED": "Échoué", "REFUNDED": "Remboursé"
+    "date": "Date",
+    "method": "Mode",
+    "reference": "Référence",
+    "amount": "Montant",
+    "status": "Statut",
+    "received": "{count, plural, one {# paiement reçu} other {# paiements reçus}}",
+    "SUCCEEDED": "Reçu",
+    "PENDING": "En attente",
+    "FAILED": "Échoué",
+    "REFUNDED": "Remboursé"
   },
   "balance": "Solde",
   "percentPaid": "{pct} % payé",
   "percentPaidLate": "{pct} % payé · {count, plural, one {# jour de retard} other {# jours de retard}}",
-  "einvoice": { "title": "Facture électronique", "submitted": "Soumise", "validated": "Validée", "copyIrn": "Copier l’IRN", "qr": "QR code apposé sur le PDF" },
+  "einvoice": {
+    "title": "Facture électronique",
+    "submitted": "Soumise",
+    "validated": "Validée",
+    "copyIrn": "Copier l’IRN",
+    "qr": "QR code apposé sur le PDF"
+  },
   "copied": "Copié",
   "reminders": {
     "title": "Relances",

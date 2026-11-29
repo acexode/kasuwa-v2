@@ -62,7 +62,11 @@ export function KnowledgePage() {
   const [lang, setLang] = useState('');
   const [collection, setCollection] = useState('');
   const [sort, setSort] = useState<SortKey>('views');
-  const [editing, setEditing] = useState<{ id: string | null; title?: string } | null>(null);
+  const [editing, setEditing] = useState<{ id: string | null; title?: string } | null>(() => {
+    // Links from tickets and replies open the article straight away.
+    const id = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('article');
+    return id ? { id } : null;
+  });
   const [addingCollection, setAddingCollection] = useState(false);
   const [collectionName, setCollectionName] = useState('');
   const overview = useServiceQuery<Overview>('/knowledge/overview', 'overview');
@@ -115,8 +119,11 @@ export function KnowledgePage() {
   }
 
   const languages = [...new Set((o?.articles ?? []).flatMap((a) => a.languages))];
+  const answered = o && o.answeredThisMonth > 0 ? (
+    <span tabIndex={0} title={t('counts.answeredHint')} aria-label={`${t('counts.answered', { count: o.answeredThisMonth })}. ${t('counts.answeredHint')}`} className="cursor-help underline decoration-dotted decoration-slate underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-focus">{t('counts.answered', { count: o.answeredThisMonth })}</span>
+  ) : null;
   const subtitle = o
-    ? [t('counts.published', { count: o.counts.published }), t('counts.drafts', { count: o.counts.draft }), t('counts.inReview', { count: o.counts.in_review }), o.answeredThisMonth > 0 ? t('counts.answered', { count: o.answeredThisMonth }) : null].filter(Boolean).join(' · ')
+    ? [t('counts.published', { count: o.counts.published }), t('counts.drafts', { count: o.counts.draft }), t('counts.inReview', { count: o.counts.in_review })].join(' · ')
     : ' ';
   const when = (a: OverviewArticle) => { const u = updatedLabel(a.updatedAt, locale); return u.key ? t(`when.${u.key}`) : u.date; };
   const side = (on: boolean) => cn('-mx-3 flex h-9 items-center justify-between rounded-r-[8px] px-3 text-left text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-focus', on ? 'bg-jade-tint font-semibold text-ink shadow-[inset_2px_0_0_var(--k-jade)]' : 'text-slate-strong');
@@ -127,7 +134,7 @@ export function KnowledgePage() {
       <Crumbs items={[t('service'), t('title')]} />
       <RelayHeader
         title={t('title')}
-        subtitle={subtitle}
+        subtitle={answered ? <>{subtitle} · {answered}</> : subtitle}
         actions={
           <>
             <button type="button" className={relRowBtn} onClick={() => void preview()}><ViewedIcon size={16} strokeWidth={2} aria-hidden />{t('preview')}</button>

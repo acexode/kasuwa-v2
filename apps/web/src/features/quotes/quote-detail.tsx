@@ -89,7 +89,7 @@ export function QuoteDetail({ quoteId }: { quoteId: string }) {
     status === 'ACCEPTED' ? { key: 'acc', label: t('stage.accepted'), state: 'done', sub: [when(d?.response?.at), contactName ? t('stage.by', { name: contactName }) : ''].filter(Boolean).join(' · ') }
       : status === 'REJECTED' ? { key: 'acc', label: t('stage.declined'), state: 'late', sub: when(d?.response?.at) }
         : expired ? { key: 'acc', label: t('stage.expired'), state: 'late', sub: q.expiryDate ? dayDate(q.expiryDate, locale, { year: false }) : '' }
-          : { key: 'acc', label: t('stage.accepted'), state: reached.sent ? 'current' : 'todo', sub: reached.sent ? (days !== null && days >= 0 ? t('stage.validFor', { count: days }) : t('stage.awaiting')) : t('stage.notYet') };
+          : { key: 'acc', label: t('stage.accepted'), state: reached.sent ? 'current' : 'todo', sub: reached.sent ? (days !== null && days >= 0 ? (days === 0 ? t('stage.validToday') : t('stage.validFor', { count: days })) : t('stage.awaiting')) : t('stage.notYet') };
   const stages: Stage[] = [
     { key: 'draft', label: t('stage.draft'), state: status === 'DRAFT' ? 'current' : 'done', sub: t('stage.saved', { date: day(q.updatedAt ?? q.createdAt) }) },
     { key: 'approved', label: t('stage.approved'), state: reached.approved ? 'done' : status === 'IN_REVIEW' ? 'current' : 'todo', sub: status === 'IN_REVIEW' ? t('stage.waiting') : reached.approved ? approvedSub : t('stage.notYet') },

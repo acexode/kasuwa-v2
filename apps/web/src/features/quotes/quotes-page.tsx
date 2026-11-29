@@ -173,7 +173,7 @@ export function QuotesPage() {
                       {live && r.expiryDate ? (
                         <>
                           <span className="tabular-nums">{shortDay(r.expiryDate, f.locale)}</span>
-                          {r.daysLeft !== null && <span className="text-[12px] text-slate">{r.daysLeft >= 0 ? t('in', { count: r.daysLeft }) : t('lapsed', { count: -r.daysLeft })}</span>}
+                          {r.daysLeft !== null && <span className="text-[12px] text-slate">{r.daysLeft >= 0 ? (r.daysLeft === 0 ? t('today') : t('in', { count: r.daysLeft })) : t('lapsed', { count: -r.daysLeft })}</span>}
                         </>
                       ) : <span className="tabular-nums">—</span>}
                     </span>

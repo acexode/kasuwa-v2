@@ -24,28 +24,35 @@ export type Stage = { key: string; label: string; sub: ReactNode; state: StageSt
 const BAR: Record<StageState, string> = { done: 'bg-jade', current: 'bg-jade', late: 'bg-status-critical', todo: 'bg-ring-control' };
 
 /** Five-step strip under the header: a 4px bar, the step name (ticked when done) and one line of context. */
-export function StageStrip({ stages, label }: { stages: Stage[]; label: string }) {
+export function StageStrip({ stages, label, onSelect }: { stages: Stage[]; label: string; onSelect?: (key: string) => void }) {
   return (
     <ol aria-label={label} className="m-0 flex list-none gap-3 p-0 max-sm:flex-col">
-      {stages.map((s) => (
-        <li key={s.key} aria-current={s.state === 'current' || s.state === 'late' ? 'step' : undefined} className="flex min-w-0 flex-1 flex-col gap-2">
-          <span className={cn('h-1 rounded-[2px]', BAR[s.state])} />
-          <span className={cn('flex items-center gap-1.5 text-md', s.state === 'todo' ? 'font-medium text-slate' : s.state === 'done' ? 'font-medium text-ink' : 'font-semibold text-ink')}>
-            {s.state === 'done' && <CheckIcon size={14} className="text-jade-text" strokeWidth={2.4} aria-hidden />}
-            {s.label}
-          </span>
-          <span className={cn('text-[12px] tabular-nums', s.state === 'late' ? 'text-status-critical-text' : 'text-slate')}>{s.sub}</span>
-        </li>
-      ))}
+      {stages.map((s) => {
+        const body = (
+          <>
+            <span className={cn('h-1 rounded-[2px]', BAR[s.state])} />
+            <span className={cn('flex items-center gap-1.5 text-md', s.state === 'todo' ? 'font-medium text-slate' : s.state === 'done' ? 'font-medium text-ink' : 'font-semibold text-ink')}>
+              {s.state === 'done' && <CheckIcon size={14} className="text-jade-text" strokeWidth={2.4} aria-hidden />}
+              {s.label}
+              </span>
+            <span className={cn('text-[12px] tabular-nums', s.state === 'late' ? 'text-status-critical-text' : 'text-slate')}>{s.sub}</span>
+          </>
+        );
+        return (
+          <li key={s.key} aria-current={s.state === 'current' || s.state === 'late' ? 'step' : undefined} className="flex min-w-0 flex-1 flex-col gap-2">
+            {onSelect ? <button type="button" onClick={() => onSelect(s.key)} className="flex w-full flex-col gap-2 border-0 bg-transparent p-0 text-left outline-none focus-visible:ring-2 focus-visible:ring-focus">{body}</button> : <span className="flex flex-col gap-2">{body}</span>}
+          </li>
+        );
+      })}
     </ol>
   );
 }
 
 /** The header card: eyebrow, mono title with a status pill, one context line, the headline figure, actions, then children (stages). */
 export function HeadCard({
-  eyebrowText, title, mono, pill, context, figureLabel, figure, actions, trailing, children,
+  eyebrowText, title, titleNode, mono, pill, context, figureLabel, figure, actions, trailing, children,
 }: {
-  eyebrowText: string; title: string; mono?: boolean; pill?: { tone: PillTone; text: ReactNode; className?: string }; context: ReactNode; figureLabel: string; figure: ReactNode;
+  eyebrowText: string; title: string; /** Replaces the heading text (an editable title). */ titleNode?: ReactNode; mono?: boolean; pill?: { tone: PillTone; text: ReactNode; className?: string }; context: ReactNode; figureLabel: string; figure: ReactNode;
   actions: ReactNode; trailing?: ReactNode; children?: ReactNode;
 }) {
   return (
@@ -54,7 +61,7 @@ export function HeadCard({
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <span className={eyebrow}>{eyebrowText}</span>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className={cn('m-0 text-2xl leading-[1.25] font-semibold tracking-[-0.02em]', mono && 'font-mono')}>{title}</h1>
+            {titleNode ?? <h1 className={cn('m-0 text-2xl leading-[1.25] font-semibold tracking-[-0.02em]', mono && 'font-mono')}>{title}</h1>}
             {pill && <Pill tone={pill.tone} className={pill.className}>{pill.text}</Pill>}
           </div>
           <span className="text-md text-slate-strong">{context}</span>
