@@ -8,6 +8,7 @@ import { parse } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { BillingService } from './billing.service';
+import { DocPagesService } from './doc-pages.service';
 
 const Line = z.object({
   productId: z.string().uuid().nullable().optional(),
@@ -35,6 +36,7 @@ const send = (res: Response, d: { filename: string; contentType: string; bytes: 
 export class BillingController {
   constructor(
     private readonly billing: BillingService,
+    private readonly pages: DocPagesService,
     private readonly perms: PermissionService,
   ) {}
 
@@ -83,6 +85,27 @@ export class BillingController {
   async create(@Ctx() ctx: RequestContext, @Body() body: unknown) {
     await this.perms.assertObject(ctx, 'invoice', 'create');
     return { data: await this.billing.createInvoice(ctx, parse(InvoiceBody, body)) };
+  }
+
+  /** Everything the invoices page shows: tiles, ageing, tab counts and rows with customer and latest activity. */
+  @Get('invoices/overview')
+  async invoiceOverview(@Ctx() ctx: RequestContext) {
+    await this.perms.assertObject(ctx, 'invoice', 'read');
+    return { data: await this.pages.invoiceOverview(ctx) };
+  }
+
+  @Get('invoices/:id/detail')
+  async invoiceDetail(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) {
+    await this.perms.assertObject(ctx, 'invoice', 'read');
+    return { data: await this.pages.invoiceDetail(ctx, id) };
+  }
+
+  /** Logs that an agent sent a reminder (the message itself goes out through WhatsApp or the mail client). */
+  @Post('invoices/:id/reminders') @HttpCode(200)
+  async reminder(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
+    await this.perms.assertObject(ctx, 'invoice', 'update');
+    const { channel } = parse(z.object({ channel: z.enum(['whatsapp', 'email']) }), body);
+    return { data: await this.pages.logReminder(ctx, id, channel) };
   }
 
   @Get('invoices/ageing')

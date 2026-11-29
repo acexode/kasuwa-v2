@@ -1,160 +1,59 @@
 'use client';
 
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { KbdChip,
-  AccountsIcon, BankTransferIcon, CardIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, ConversationsIcon, CopyIcon, DropdownMenu, EmailIcon, FileTextIcon, initials, InvoicesIcon, LockIcon,
-  MoreIcon, PreviewIcon, RecordPaymentIcon, Select, Skeleton,
+import {
+  AccountsIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, ConversationsIcon, CopyIcon, DropdownMenu, EmailIcon, EmptyState, LinkIcon, MoreIcon, PaperPlaneIcon, PlusIcon, PreviewIcon, RecordPaymentIcon, Skeleton, ViewedIcon,
 } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat } from '@/lib/preferences';
+import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
 import { useConfirm } from '@/shell/confirm';
-import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { AskAiButton } from '@/features/ai/ask-ai-button';
-import { useTitle } from '@/features/fields/titles';
 import { useCommerceAction, useCommerceGet, useRecords, type Money, type Row } from '@/features/catalog/commerce';
-import { DButton, dayDate, IconBtn, Kbd, plain, RecordRef, RING, SectionLabel } from '@/features/quotes/design';
+import { dayDate, RING } from '@/features/quotes/design';
+import { Crumbs, RelayPage, relBtn, relPrimary, type PillTone } from '@/features/relay/relay-ui';
+import { dayTime, shortDay, DCard, DetailGrid, Fact, FactGroup, FactsCard, FeedItem, ghostIconBtn, HeadCard, linkBtn, monoLinkCls, NameDisc, NoteBlock, recordLinkCls, StageStrip, type Stage } from '@/features/relay/detail-ui';
+import { PaymentLinkCard } from './payment-link-card';
+import { methodKind, type InvoiceDetailData } from './types';
+import { useSendReminder } from './use-reminder';
 
 type Invoice = Row & {
   invoiceNumber: string | null; kind: string; status: string; currency: string; issueDate: string | null; dueDate: string | null; subtotal: Money | null; taxTotal: Money | null; whtTotal: Money | null;
   total: Money | null; amountPaid: Money | null; balanceDue: Money | null; irn: string | null; eInvoiceStatus: string; qrPayload: string | null; creditedInvoiceId: string | null; taxInclusive?: boolean;
-  companyId?: string | null; contactId?: string | null; quoteId?: string | null; salesOrderId?: string | null; notes?: string | null;
+  companyId?: string | null; contactId?: string | null; quoteId?: string | null; salesOrderId?: string | null; notes?: string | null; createdAt?: string;
 };
-type Line = Row & { description: string | null; quantity: string; unitPrice: Money | null; lineTotal: Money | null };
+type Line = Row & { description: string | null; quantity: string; unitPrice: Money | null; lineTotal: Money | null; lineSubtotal?: Money | null; lineTax?: Money | null; productId?: string | null };
 type Payment = Row & { amount: Money | null; provider: string; reference: string; status: string; paidAt: string | null; method: string | null };
-type PayLink = { id: string; url: string; reference: string; provider: string; amount: Money };
+type Product = Row & { sku: string | null; description: string | null };
 
-const STAGES = ['draft', 'sent', 'partPaid', 'paid'] as const;
-const stageIndex = (s: string) => (s === 'DRAFT' ? 0 : s === 'ISSUED' ? 1 : s === 'PARTIALLY_PAID' ? 2 : s === 'PAID' ? 3 : -1);
-const HEAD = 'flex h-7 items-center px-2.5 text-[11px] font-medium tracking-[0.06em] whitespace-nowrap text-slate bg-surface-sunken border-b border-ring';
-const CELL = 'flex items-center gap-1.5 border-b border-divider px-2.5 text-[13px] tabular-nums whitespace-nowrap overflow-hidden min-w-0';
+const GRID = 'grid grid-cols-[minmax(0,1fr)_56px_128px_72px_136px] gap-3';
+const HEAD = 'pb-2 border-b border-ring text-[12px] font-medium tracking-[0.06em] text-slate uppercase';
+const PAY_GRID = 'grid grid-cols-[minmax(0,1fr)_120px_minmax(0,1.2fr)_128px_96px] gap-3';
+const minor = (m: Money | null | undefined) => Number(m?.amountMinor ?? 0);
 
-const methodKind = (method: string | null) => {
-  const m = (method ?? '').toLowerCase();
-  return m.includes('card') ? 'card' : m.includes('transfer') || m.includes('bank') ? 'transfer' : 'other';
-};
-
-function Section({ title, count, children, bordered = true }: { title: string; count?: number; children: ReactNode; bordered?: boolean }) {
-  const [open, setOpen] = useState(true);
-  return (
-    <section className={`flex flex-col py-3.5 ${bordered ? 'border-b border-divider' : ''}`}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex items-center gap-1.5 pb-2 text-left text-[13.5px] font-semibold text-ink">
-        <ChevronDownIcon size={12} className={open ? '' : '-rotate-90'} />{title}
-        {count !== undefined && <span className="font-normal text-slate tabular-nums">{count}</span>}
-      </button>
-      {open && children}
-    </section>
-  );
-}
-
-function Fact({ label, children, extra }: { label: string; children: ReactNode; extra?: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-0.5 py-1.5">
-      <span className="text-[12px] text-slate">{label}{extra}</span>
-      <span className="min-h-5 text-[14px] leading-[1.45]">{children}</span>
-    </div>
-  );
-}
-
-function FactGroup({ title, children }: { title: string; children: ReactNode }) {
-  const [open, setOpen] = useState(true);
-  return (
-    <section className="flex flex-col border-b border-divider pt-3.5 pb-1.5">
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex items-center gap-1.5 pb-1.5 text-left text-[11px] font-semibold tracking-[0.08em] text-slate">
-        {title}<span className="ml-auto flex"><ChevronDownIcon size={12} className={open ? '' : '-rotate-90'} /></span>
-      </button>
-      {open && children}
-    </section>
-  );
-}
-
-function Ref({ object, id, icon, round }: { object: string; id?: string | null; icon: ReactNode; round?: boolean }) {
-  const title = useTitle({ kind: 'record', object }, id);
-  const label = title.data?.label;
-  if (!label) return <span className="text-text-disabled">—</span>;
-  return <RecordRef icon={round ? <span className="text-[9px] font-bold">{initials(label)}</span> : icon} round={round}>{label}</RecordRef>;
-}
-
-/** The in-page payment link composer: create the link, then share it on WhatsApp or by email. */
-function PaymentLinkCard({ invoice, contactName, workspace, onClose }: { invoice: Invoice; contactName: string; workspace: string; onClose: () => void }) {
-  const t = useTranslations('invoices');
-  const f = useFormat();
-  const locale = useLocale();
-  const balance = invoice.balanceDue ?? { amountMinor: '0', currencyCode: invoice.currency };
-  const [provider, setProvider] = useState('');
-  const [made, setMade] = useState<PayLink | null>(null);
-  const create = useCommerceAction(() => api.post<{ data: PayLink }>('/payment-links', { invoiceId: invoice.id, provider: provider || undefined, amountMinor: balance.amountMinor }), { onDone: (r) => setMade(r.data) });
-  const money = f.money(made?.amount ?? balance);
-  const url = made?.url.replace(/^https?:\/\//, '') ?? '';
-  const message = made ? t('ui.message', { name: contactName.split(' ')[0] ?? contactName, number: invoice.invoiceNumber ?? '', workspace, amount: money, date: invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : '', url }) : '';
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(made?.url ?? ''); notify.success(t('ui.copied')); } catch { notify.error(new Error(t('ui.copyFailed'))); }
-  };
-  return (
-    <section aria-label={t('actions.paymentLink')} className="flex flex-col gap-3 rounded-[12px] p-4 shadow-[inset_0_0_0_1.5px_var(--k-jade)]">
-      <div className="flex items-center gap-2">
-        <span className="text-[14px] font-semibold">{t('actions.paymentLink')}</span>
-        {made && <span className="text-[12.5px] text-slate">{t('ui.createdNow', { provider: made.provider })}</span>}
-        <button type="button" aria-label={t('link.close')} onClick={onClose} className="ml-auto flex size-7 items-center justify-center text-slate"><CloseIcon size={13} /></button>
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        <div className="flex flex-col gap-1"><span className="text-[12px] font-medium text-slate">{t('link.amount')}</span><span className={`flex h-[34px] items-center rounded-[8px] px-2.5 text-[14px] ${RING}`}><span className="font-semibold tabular-nums">{money}</span><span className="ml-auto text-[12px] text-slate">{t('ui.fullBalance')}</span></span></div>
-        <div className="flex flex-col gap-1"><span className="text-[12px] font-medium text-slate">{t('ui.expires')}</span><span className={`flex h-[34px] items-center rounded-[8px] px-2.5 text-[14px] ${RING}`}>{invoice.dueDate ? t('ui.expiresWith', { date: dayDate(invoice.dueDate, locale, { year: false }) }) : t('ui.noExpiry')}</span></div>
-      </div>
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-[12px] text-slate">{t('ui.canPayBy')}</span>
-        {(['card', 'transfer', 'ussd', 'momo'] as const).map((k) => {
-          const on = k !== 'momo';
-          return (
-            <span key={k} className={`inline-flex h-[26px] items-center gap-1.5 rounded-[6px] px-2 text-[12.5px] font-medium ${on ? 'bg-jade-tint shadow-[inset_0_0_0_1px_var(--k-jade)]' : `bg-surface ${RING}`}`}>
-              {on && <CheckIcon size={11} />}{t(`ui.method.${k}`)}
-            </span>
-          );
-        })}
-      </div>
-      {made ? (
-        <>
-          <div className="flex h-[38px] items-center gap-2 rounded-[8px] bg-surface-sunken pr-1.5 pl-3 shadow-[inset_0_0_0_1px_var(--k-divider)]">
-            <span className="font-mono text-[13px]">{url}</span><span className="flex-1" />
-            <DButton variant="secondary" className="!h-7" onClick={() => void copy()}>{t('ui.copy')}</DButton>
-          </div>
-          <div className="flex flex-col gap-1.5 rounded-r-[8px] bg-surface py-2.5 pr-3 pl-3 shadow-[inset_2px_0_0_var(--k-ring-control)]">
-            <span className="flex items-center gap-1.5 text-[12px] text-slate"><ConversationsIcon size={13} />{t('ui.whatsappTo', { name: contactName })}</span>
-            <span className="text-[13.5px] leading-[1.55]">{message}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-[12.5px] text-slate">{t('ui.autoMatch')}</span><span className="flex-1" />
-            <DButton variant="secondary" onClick={() => { window.location.href = `mailto:?subject=${encodeURIComponent(invoice.invoiceNumber ?? '')}&body=${encodeURIComponent(message)}`; }}>{t('ui.sendEmail')}</DButton>
-            <button type="button" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener')} className="inline-flex h-8 items-center gap-2 rounded-[10px] bg-ink px-3 text-[13.5px] font-semibold whitespace-nowrap text-surface">{t('ui.shareWhatsapp')}<KbdChip tone="onPrimary">⌘↵</KbdChip></button>
-          </div>
-        </>
-      ) : (
-        <div className="flex items-center gap-2">
-          <span className="text-[12.5px] text-slate">{t('ui.autoMatch')}</span><span className="flex-1" />
-          <Select aria-label={t('link.provider')} className="!h-8 min-w-44" value={provider} placeholder={t('link.defaultProvider')} onValueChange={setProvider} options={['log', 'paystack', 'flutterwave'].map((p) => ({ value: p, label: t(`link.providers.${p}`) }))} />
-          <button type="button" disabled={create.isPending} onClick={() => create.mutate(undefined)} className="inline-flex h-8 items-center gap-2 rounded-[10px] bg-jade px-3 text-[13.5px] font-semibold whitespace-nowrap text-fg-on-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] disabled:bg-surface-sunken disabled:text-text-disabled">{t('link.create')}</button>
-        </div>
-      )}
-    </section>
-  );
-}
-
-/** Invoice record: three columns (facts, activity, context) with the payment link composer inline. */
+/** Invoice record: header card with stages, then facts, lines and payments, and the balance, reminders and activity beside them. */
 export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
-  const t = useTranslations('invoices');
+  const t = useTranslations('invoiceDoc');
   const f = useFormat();
   const locale = useLocale();
   const confirm = useConfirm();
-  const { state } = useAuth();
   const tenant = getTenant();
+  const search = useSearchParams();
+  const { state } = useAuth();
+  const reminder = useSendReminder();
   const inv = useCommerceGet<Invoice>(`/records/invoice/${invoiceId}`);
+  const detail = useQuery({ queryKey: qk(tenant, 'commerce', 'invoices', 'detail', invoiceId), queryFn: async () => (await api.get<{ data: InvoiceDetailData }>(`/invoices/${invoiceId}/detail`)).data });
   const lines = useRecords<Line>('invoiceLine', { filter: { invoiceId: { eq: invoiceId } }, sort: 'position:asc' });
+  const products = useRecords<Product>('product', { sort: 'name:asc' });
   const payments = useRecords<Payment>('payment', { filter: { invoiceId: { eq: invoiceId } }, sort: 'createdAt:desc' });
   const unpaid = useRecords<Invoice>('invoice', { filter: { status: { in: ['ISSUED', 'PARTIALLY_PAID'] } }, sort: 'dueDate:asc' });
-  const [panel, setPanel] = useState<null | 'link' | 'record'>(null);
+  const [panel, setPanel] = useState<null | 'link' | 'record'>(search?.get('record') ? 'record' : null);
   const [amount, setAmount] = useState('');
   const issue = useCommerceAction(() => api.post(`/invoices/${invoiceId}/issue`), { success: t('issued') });
   const voidIt = useCommerceAction(() => api.post(`/invoices/${invoiceId}/void`), { success: t('voided') });
@@ -162,12 +61,12 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
   const einvoice = useCommerceAction(() => api.post(`/invoices/${invoiceId}/einvoice`), { success: t('einvoiceDone') });
   const pay = useCommerceAction(() => api.post(`/invoices/${invoiceId}/payments`, { amountMinor: String(Math.round(Number(amount) * 100)), method: 'bank_transfer' }), { success: t('paymentRecorded'), onDone: () => { setAmount(''); setPanel(null); } });
   const i = inv.data;
-  const contact = useTitle({ kind: 'record', object: 'person' }, i?.contactId);
+  const d = detail.data;
   const open = i?.status === 'ISSUED' || i?.status === 'PARTIALLY_PAID';
+  const canLink = open && i?.kind === 'INVOICE';
 
   const queue = useMemo(() => (unpaid.data ?? []).map((r) => r.id), [unpaid.data]);
   const at = queue.indexOf(invoiceId);
-  const canLink = open && i?.kind === 'INVOICE';
   useEffect(() => {
     const go = (to: number) => { const id = queue[to]; if (id) window.location.assign(`/${tenant}/invoices/${id}`); };
     const h = (e: KeyboardEvent) => {
@@ -182,211 +81,247 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
 
   if (inv.isLoading || !i) return <Skeleton className="m-6 h-64" />;
   const go = (to: number) => { const id = queue[to]; if (id) window.location.assign(`/${tenant}/invoices/${id}`); };
-  const m = (v: Money | null) => (v ? f.money(v) : '-');
+  const m = (v: Money | null | undefined) => f.money(v ?? { amountMinor: '0', currencyCode: i.currency });
   const cur = i.currency;
-  const minor = (v: Money | null) => Number(v?.amountMinor ?? 0);
   const net = minor(i.subtotal);
   const taxRate = net > 0 ? Math.round((minor(i.taxTotal) / net) * 1000) / 10 : 0;
   const pct = minor(i.total) > 0 ? Math.min(100, Math.round((minor(i.amountPaid) / minor(i.total)) * 100)) : 0;
-  const dueDays = i.dueDate ? Math.round((new Date(i.dueDate).getTime() - Date.now()) / 86400000) : null;
-  const stage = stageIndex(i.status);
+  const today = new Date().toISOString().slice(0, 10);
+  const dueDays = i.dueDate ? Math.round((Date.parse(i.dueDate.slice(0, 10)) - Date.parse(today)) / 86_400_000) : null;
+  const late = open && dueDays !== null && dueDays < 0 && minor(i.balanceDue) > 0;
+  const heading = i.invoiceNumber ?? t('draft');
+  const isCredit = i.kind === 'CREDIT_NOTE';
+  const contactName = d?.contact?.name ?? '';
   const pays = payments.data ?? [];
   const received = pays.filter((p) => p.status === 'SUCCEEDED');
-  const failed = pays.filter((p) => p.status === 'FAILED');
-  const workspace = state.me?.memberships.find((x) => x.slug === tenant)?.name ?? '';
-  const heading = `${i.kind === 'CREDIT_NOTE' ? t('creditNote') : t('invoice')} ${i.invoiceNumber ?? t('draft')}`;
-  const einvStarted = !!i.irn || (!!i.eInvoiceStatus && i.eInvoiceStatus !== 'NOT_SUBMITTED');
-  const lastPaid = received[0];
-  const dot = <span aria-hidden className="text-text-disabled"> · </span>;
+  const productById = new Map((products.data ?? []).map((p) => [p.id, p]));
+  const when = (iso: string | null | undefined) => (iso ? dayTime(iso, locale, f.timeZone) : '');
+  const shortOnly = (iso: string | null | undefined) => (iso ? shortDay(iso, locale, f.timeZone) : '');
+  const currencyName = (() => { try { return new Intl.DisplayNames(locale, { type: 'currency' }).of(cur) ?? cur; } catch { return cur; } })();
+  const providers = new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format((d?.payBy ?? []).map((p) => p.charAt(0).toUpperCase() + p.slice(1)));
+  const lateDays = late ? -dueDays! : 0;
+
+  const pill: { tone: PillTone; text: string } =
+    i.status === 'DRAFT' ? { tone: 'neutral', text: t('status.DRAFT') }
+      : i.status === 'VOID' ? { tone: 'neutral', text: t('status.VOID') }
+        : i.status === 'PAID' ? { tone: 'jade', text: t('status.PAID') }
+          : late ? { tone: 'critical', text: t('pill.overdue', { count: lateDays }) }
+            : i.status === 'PARTIALLY_PAID' ? { tone: 'champagne', text: t('status.PARTLY_PAID') }
+              : { tone: 'neutral', text: dueDays !== null && dueDays >= 0 ? t('pill.dueIn', { count: dueDays }) : t('status.UNPAID') };
+
+  const sentDone = i.status !== 'DRAFT';
+  const createdSub = [t('stage.created', { date: shortOnly(d?.createdAt ?? i.createdAt) }), d?.owner ? t('stage.by', { name: d.owner }) : ''].filter(Boolean).join(' ');
+  const stages: Stage[] = [
+    { key: 'draft', label: t('stage.draft'), state: 'done', sub: createdSub },
+    { key: 'sent', label: t('stage.sent'), state: sentDone ? 'done' : 'todo', sub: sentDone ? [shortOnly(d?.issuedAt ?? i.issueDate), d?.issuedBy].filter(Boolean).join(' · ') : t('stage.notSent') },
+    { key: 'viewed', label: t('stage.viewed'), state: 'todo', sub: t('stage.noViews') },
+    {
+      key: 'due', label: t('stage.due'), state: late ? 'late' : i.status === 'PAID' || i.status === 'VOID' ? 'done' : sentDone ? 'current' : 'todo',
+      sub: i.dueDate ? `${dayDate(i.dueDate, locale, { year: false })}${late ? ` · ${t('due.late', { count: lateDays })}` : dueDays !== null && dueDays >= 0 && i.status !== 'PAID' ? ` · ${t('due.in', { count: dueDays })}` : ''}` : '—',
+    },
+    { key: 'paid', label: t('stage.paid'), state: i.status === 'PAID' ? 'done' : 'todo', sub: t('stage.paidOf', { paid: m(i.amountPaid), total: m(i.total) }) },
+  ];
+
+  const feed: { key: string; icon: ReactNode; title: string; sub: string }[] = [];
+  for (const e of d?.events ?? []) {
+    const by = e.actor ? ` · ${e.actor}` : '';
+    const sub = `${when(e.at)}${by}`;
+    if (e.name === 'invoice.reminder-sent') feed.push({ key: `${e.at}r`, icon: e.properties.channel === 'whatsapp' ? <ConversationsIcon size={14} strokeWidth={2} /> : <EmailIcon size={14} strokeWidth={2} />, title: t(e.properties.channel === 'whatsapp' ? 'feed.reminderWhatsapp' : 'feed.reminderEmail'), sub });
+    else if (e.name === 'payment.received') feed.push({ key: `${e.at}p`, icon: <RecordPaymentIcon size={14} strokeWidth={2} />, title: t('feed.payment', { amount: f.money({ amountMinor: String(e.properties.amountMinor ?? '0'), currencyCode: cur }) }), sub });
+    else if (e.name === 'invoice.issued') feed.push({ key: `${e.at}i`, icon: <PaperPlaneIcon size={14} strokeWidth={2} />, title: t('feed.issued'), sub });
+    else if (e.name === 'invoice.void') feed.push({ key: `${e.at}v`, icon: <CloseIcon size={14} strokeWidth={2} />, title: t('feed.void'), sub });
+    else if (e.name === 'invoice.einvoice') feed.push({ key: `${e.at}e`, icon: <PreviewIcon size={14} strokeWidth={2} />, title: t('feed.einvoice'), sub });
+    else if (e.name === 'invoice.credit-note-created') feed.push({ key: `${e.at}c`, icon: <PlusIcon size={14} strokeWidth={2} />, title: t('feed.credit'), sub });
+  }
+  feed.push({ key: 'created', icon: <PlusIcon size={14} strokeWidth={2} />, title: d?.quote ? t('feed.createdFrom', { quote: `${d.quote.number ?? ''} v${d.quote.version}` }) : t('feed.created'), sub: [when(d?.createdAt ?? i.createdAt), d?.owner].filter(Boolean).join(' · ') });
+
   const menu = [
     ...(open && i.kind === 'INVOICE' ? [{ label: t('actions.creditNote'), onSelect: () => credit.mutate(undefined) }] : []),
     ...(i.status !== 'DRAFT' && i.status !== 'VOID' && !i.irn ? [{ label: t('actions.einvoice'), onSelect: () => einvoice.mutate(undefined) }] : []),
-    ...(open ? [{ label: t('actions.void'), onSelect: async () => { if (await confirm({ title: t('voidConfirm'), danger: true })) voidIt.mutate(undefined); } }] : []),
+    ...(open ? [{ label: t('actions.void'), danger: true, onSelect: async () => { if (await confirm({ title: t('voidConfirm'), danger: true })) voidIt.mutate(undefined); } }] : []),
   ];
+  const remindInput = { id: invoiceId, number: i.invoiceNumber, contact: contactName || null, amount: m(i.balanceDue), dueDate: i.dueDate };
+  const einvStarted = !!i.irn || (!!i.eInvoiceStatus && i.eInvoiceStatus !== 'NOT_SUBMITTED');
+  const companyLink = i.companyId && d?.company?.name ? (
+    <Link href={`/${tenant}/objects/company/${i.companyId}`} className={recordLinkCls}><AccountsIcon size={14} strokeWidth={2} className="text-slate-strong" aria-hidden />{d.company.name}</Link>
+  ) : null;
+
+  const actions = (
+    <>
+      {i.status === 'DRAFT' && <button type="button" className={relPrimary} disabled={issue.isPending} onClick={() => issue.mutate(undefined)}><PaperPlaneIcon size={16} strokeWidth={2} aria-hidden />{t('actions.issue')}</button>}
+      {canLink && (
+        <DropdownMenu
+          trigger={<button type="button" className={relPrimary} disabled={reminder.pending}><ConversationsIcon size={16} strokeWidth={2} aria-hidden />{t('action.remind')}</button>}
+          items={[{ label: t('action.viaWhatsapp'), onSelect: () => reminder.send(remindInput, 'whatsapp') }, { label: t('action.viaEmail'), onSelect: () => reminder.send(remindInput, 'email') }]}
+        />
+      )}
+      {canLink && <button type="button" className={relBtn} onClick={() => setPanel('record')}><RecordPaymentIcon size={16} strokeWidth={2} aria-hidden />{t('action.record')}</button>}
+      {canLink && <button type="button" className={relBtn} onClick={() => setPanel('link')}><LinkIcon size={16} strokeWidth={2} aria-hidden />{t('action.copyLink')}</button>}
+      <button type="button" className={relBtn} onClick={() => window.open(`/api/v1/invoices/${invoiceId}/pdf`, '_blank', 'noopener')}><PreviewIcon size={16} strokeWidth={2} aria-hidden />{t('action.pdf')}</button>
+      <button type="button" className={relBtn} onClick={() => { window.location.href = `mailto:${d?.contact?.email ?? ''}?subject=${encodeURIComponent(`${isCredit ? t('creditNote') : t('invoice')} ${heading}`)}`; }}><EmailIcon size={16} strokeWidth={2} aria-hidden />{t('action.email')}</button>
+      {menu.length > 0 && <DropdownMenu align="end" trigger={<button type="button" aria-label={t('action.more')} title={t('action.more')} className={ghostIconBtn}><MoreIcon size={18} strokeWidth={1.9} /></button>} items={menu} />}
+      <AskAiButton record={{ object: 'invoice', id: invoiceId, label: i.invoiceNumber ?? undefined }} />
+    </>
+  );
 
   return (
-    <div className="flex min-h-full flex-col bg-surface text-ink">
-      <BreadcrumbSlot>
-        <nav aria-label={t('title')} className="flex items-center gap-2 text-[13.5px] whitespace-nowrap">
-          <span className="text-slate-strong">{t('ui.sales')}</span><span aria-hidden className="text-text-disabled">/</span>
-          <Link href={`/${tenant}/invoices`} className="text-slate-strong">{t('title')}</Link><span aria-hidden className="text-text-disabled">/</span>
-          <span aria-current="page" className="font-medium text-ink">{i.invoiceNumber ?? t('draft')}</span>
-        </nav>
-      </BreadcrumbSlot>
-      <div className="border-b border-ring px-7 pt-4 pb-[18px] max-sm:px-4">
-        <div className="flex h-[26px] items-center justify-between">
-          <span className="text-[12px] font-medium tracking-[0.06em] text-slate">{`${i.kind === 'CREDIT_NOTE' ? t('creditNote') : t('invoice')} · ${i.invoiceNumber ?? t('draft')}`.toUpperCase()}</span>
-          {at >= 0 && (
-            <span className="inline-flex items-center gap-2 text-[12.5px] text-slate">
-              <span className="tabular-nums">{t('ui.position', { n: at + 1, total: queue.length })}</span>
-              <span className="inline-flex gap-0.5">
-                <button type="button" aria-label={t('ui.previous')} title={t('ui.previous')} disabled={at <= 0} onClick={() => go(at - 1)} className="flex size-[26px] items-center justify-center rounded-[7px] border border-ring-control bg-surface text-slate-strong disabled:text-text-disabled"><ChevronUpIcon size={13} /></button>
-                <button type="button" aria-label={t('ui.next')} title={t('ui.next')} disabled={at >= queue.length - 1} onClick={() => go(at + 1)} className="flex size-[26px] items-center justify-center rounded-[7px] border border-ring-control bg-surface text-slate-strong disabled:text-text-disabled"><ChevronDownIcon size={13} /></button>
-              </span>
-            </span>
-          )}
-        </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-4">
-          <span aria-hidden className={`flex size-12 flex-none items-center justify-center rounded-[12px] bg-surface-sunken text-slate-strong ${RING}`}><InvoicesIcon size={28} /></span>
-          <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
-            <h1 className="m-0 text-[length:var(--k-type-title,32px)] leading-[1.15] font-semibold tracking-[-0.025em] max-sm:text-2xl">{heading} · <span className="font-semibold whitespace-nowrap tabular-nums">{m(i.total)}</span></h1>
-            <p className="m-0 text-[14px] leading-normal text-slate-strong">
-              <Ref object="company" id={i.companyId} icon={<AccountsIcon size={12} />} />
-              {dot}{t('ui.balanceLabel')} <strong className="font-semibold tabular-nums">{m(i.balanceDue)}</strong>
-              {i.dueDate && <>{dot}{t('ui.due', { date: dayDate(i.dueDate, locale, { year: false }) })}{dueDays !== null ? ` · ${dueDays >= 0 ? t('ui.inDays', { count: dueDays }) : t('ui.overdue', { count: -dueDays })}` : ''}</>}
-              {dot}{cur}{taxRate > 0 && <> · {t(i.taxInclusive ? 'ui.vatIncluded' : 'ui.vatAdded', { rate: String(taxRate) })}</>}
-            </p>
-          </div>
-          <div className="flex items-center gap-1.5">
-            {canLink && <DButton variant="primary" onClick={() => setPanel('link')}><span className="inline-flex items-center gap-2.5">{t('actions.paymentLink')}<Kbd tone="onPrimary">P</Kbd></span></DButton>}
-            {i.status === 'DRAFT' && <DButton variant="primary" disabled={issue.isPending} onClick={() => issue.mutate(undefined)}>{t('actions.issue')}</DButton>}
-            <AskAiButton record={{ object: 'invoice', id: invoiceId, label: i.invoiceNumber ?? undefined }} />
-            {canLink && <IconBtn label={t('ui.recordPayment')} onClick={() => setPanel('record')}><RecordPaymentIcon size={16} /></IconBtn>}
-            <IconBtn label={t('ui.emailInvoice')} onClick={() => { window.location.href = `mailto:?subject=${encodeURIComponent(heading)}`; }}><EmailIcon size={16} /></IconBtn>
-            <IconBtn label={t('ui.downloadPdf')} onClick={() => window.open(`/api/v1/invoices/${invoiceId}/pdf`, '_blank', 'noopener')}><PreviewIcon size={16} /></IconBtn>
-            <DropdownMenu
-              align="end"
-              trigger={<button type="button" aria-label={t('ui.more')} title={t('ui.more')} className="flex size-9 items-center justify-center rounded-[10px] border border-ring-control bg-surface text-slate-strong"><MoreIcon size={16} /></button>}
-              items={menu}
-            />
-          </div>
-        </div>
-        <nav aria-label={t('ui.stage')} className="flex gap-1.5 pt-4">
-          {STAGES.map((s, k) => {
-            const done = stage > k;
-            const current = stage === k;
-            return (
-              <span key={s} aria-current={current ? 'step' : undefined} className="flex flex-1 flex-col gap-1.5">
-                <span className="flex h-1 items-end"><span className={`block w-full rounded-[1px] ${current ? 'h-1 bg-jade' : done ? 'h-0.5 bg-slate-strong' : 'h-0.5 bg-ring-control'}`} /></span>
-                <span className="inline-flex items-center gap-1 text-[12.5px] whitespace-nowrap">{done && <CheckIcon size={11} />}<span className={current ? 'font-semibold text-ink' : done ? 'text-slate' : 'text-slate-strong'}>{t(`ui.stages.${s}`)}</span></span>
-              </span>
-            );
-          })}
-        </nav>
-        {einvStarted && (
-          <div className="mt-3.5 flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-[10px] px-3.5 py-2.5 text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring)]">
-            <span className="text-[11px] font-semibold tracking-[0.08em] text-slate">{t('ui.einvoiceLabel')}</span>
-            <span className="inline-flex items-center gap-[5px] text-slate-strong"><CheckIcon size={12} />{t('ui.submitted')}</span>
-            {(i.eInvoiceStatus === 'ACCEPTED' || i.irn) && <><span className="text-text-disabled">→</span><span className="inline-flex items-center gap-[5px] text-slate-strong"><CheckIcon size={12} />{t('ui.validated')}</span></>}
-            {i.irn && (
-              <>
-                <span className="text-text-disabled">·</span>
-                <span className="inline-flex items-center gap-1.5">IRN<span className="rounded-[4px] bg-surface-sunken px-1.5 py-px font-mono text-[12.5px] shadow-[inset_0_0_0_1px_var(--k-divider)]">{i.irn}</span>
-                  <button type="button" aria-label={t('ui.copyIrn')} onClick={() => { void navigator.clipboard?.writeText(i.irn ?? ''); }} className="flex size-6 items-center justify-center text-slate"><CopyIcon size={13} /></button></span>
-              </>
-            )}
-            {i.qrPayload && <span className="ml-auto text-slate">{t('ui.qrStamped')}</span>}
-          </div>
-        )}
-      </div>
+    <RelayPage>
+      <Crumbs items={[t('crumb'), { label: t('title'), href: `/${tenant}/invoices` }, heading]} />
+      <HeadCard
+        eyebrowText={isCredit ? t('creditNote') : t('invoice')}
+        title={heading}
+        mono
+        pill={pill}
+        context={<>{companyLink}{companyLink && ' · '}{contactName && <>{t('billedTo', { name: contactName })} · </>}{cur}{taxRate > 0 && <> · {t(i.taxInclusive ? 'vatIncluded' : 'vatAdded', { rate: String(taxRate) })}</>}</>}
+        figureLabel={t('balanceDue')}
+        figure={m(i.balanceDue)}
+        actions={actions}
+        trailing={at >= 0 ? (
+          <>
+            <span className="text-[13px] text-slate tabular-nums">{t('position', { n: at + 1, total: queue.length })}</span>
+            <button type="button" aria-label={t('previous')} title={t('previous')} disabled={at <= 0} onClick={() => go(at - 1)} className={ghostIconBtn}><ChevronUpIcon size={18} strokeWidth={1.9} /></button>
+            <button type="button" aria-label={t('next')} title={t('next')} disabled={at >= queue.length - 1} onClick={() => go(at + 1)} className={ghostIconBtn}><ChevronDownIcon size={18} strokeWidth={1.9} /></button>
+          </>
+        ) : undefined}
+      >
+        <StageStrip stages={stages} label={t('stages')} />
+      </HeadCard>
 
-      <div className="grid grid-cols-[300px_minmax(0,1fr)_290px] items-start max-xl:grid-cols-[260px_minmax(0,1fr)] max-lg:grid-cols-1">
-        <aside aria-label={t('ui.facts')} className="min-h-[900px] border-r border-ring pt-1 pr-6 pb-6 pl-7 max-lg:min-h-0 max-lg:border-r-0 max-lg:px-4">
-          <FactGroup title={t('ui.billing')}>
-            <Fact label={t('ui.billTo')}><Ref object="company" id={i.companyId} icon={<AccountsIcon size={12} />} /></Fact>
-            <Fact label={t('ui.contact')}><Ref object="person" id={i.contactId} round icon={null} /></Fact>
-            <Fact label={t('ui.currency')} extra={i.quoteId ? <span className="ml-2 inline-flex items-center gap-1 text-[11.5px] text-slate"><LockIcon size={11} />{t('ui.setByQuote')}</span> : null}>{cur} · {new Intl.DisplayNames(locale, { type: 'currency' }).of(cur) ?? cur}</Fact>
-          </FactGroup>
-          <FactGroup title={t('ui.dates')}>
-            <Fact label={t('ui.issued')}>{i.issueDate ? dayDate(i.issueDate, locale) : '—'}</Fact>
-            <Fact label={t('ui.dueLabel')}>{i.dueDate ? `${dayDate(i.dueDate, locale)}${dueDays !== null && dueDays >= 0 ? ` · ${t('ui.daysCount', { count: dueDays })}` : ''}` : '—'}</Fact>
-          </FactGroup>
-          {(i.quoteId || i.notes) && (
-            <FactGroup title={t('ui.system')}>
-              {i.quoteId && <Fact label={t('ui.created')}><span className="inline-flex items-center gap-1.5"><FileTextIcon size={13} />{t('ui.fromQuote')} <Ref object="quote" id={i.quoteId} icon={<FileTextIcon size={12} />} /></span></Fact>}
-              {i.notes && <Fact label={t('ui.notes')}>{i.notes}</Fact>}
+      <DetailGrid
+        left={
+          <FactsCard title={t('details')}>
+            <FactGroup title={t('group.billing')}>
+              <Fact label={t('fact.billTo')}>{companyLink ?? '—'}</Fact>
+              <Fact label={t('fact.contact')}>{d?.contact?.name && i.contactId ? <Link href={`/${tenant}/objects/person/${i.contactId}`} className={recordLinkCls}><NameDisc name={d.contact.name} />{d.contact.name}</Link> : '—'}</Fact>
+              {d?.contact?.email && <Fact label={t('fact.email')}>{d.contact.email}</Fact>}
             </FactGroup>
-          )}
-        </aside>
-
-        <section aria-label={t('ui.activity')} className="min-w-0 px-6 pt-[18px] pb-6 max-sm:px-4">
-          {panel === 'link' && canLink && <PaymentLinkCard invoice={i} contactName={contact.data?.label ?? ''} workspace={workspace} onClose={() => setPanel(null)} />}
-          {panel === 'record' && canLink && (
-            <section aria-label={t('ui.recordPayment')} className="flex flex-col gap-3 rounded-[12px] p-4 shadow-[inset_0_0_0_1.5px_var(--k-jade)]">
-              <div className="flex items-center gap-2"><span className="text-[14px] font-semibold">{t('ui.recordPayment')}</span><button type="button" aria-label={t('link.close')} onClick={() => setPanel(null)} className="ml-auto flex size-7 items-center justify-center text-slate"><CloseIcon size={13} /></button></div>
-              <div className="flex flex-wrap items-end gap-2">
-                <label className="flex flex-col gap-1"><span className="text-[12px] font-medium text-slate">{t('manual.amount', { currency: cur })}</span>
-                  <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className={`h-[34px] w-56 rounded-[8px] bg-transparent px-2.5 text-[14px] tabular-nums outline-none focus:shadow-[inset_0_0_0_1.5px_var(--k-jade)] ${RING}`} /></label>
-                <DButton variant="primary" disabled={!Number(amount) || pay.isPending} onClick={() => pay.mutate(undefined)}>{t('manual.record')}</DButton>
-              </div>
-            </section>
-          )}
-
-          <div className={`flex flex-col gap-3 ${panel ? 'mt-[22px]' : ''}`}>
-            <SectionLabel>{t('ui.lines').toUpperCase()}</SectionLabel>
-            <div role="table" className="grid grid-cols-[minmax(0,1fr)_auto] overflow-hidden rounded-[10px] shadow-[inset_0_0_0_1px_var(--k-ring)]">
-              <span role="columnheader" className={HEAD}>{t('line.item').toUpperCase()}</span>
-              <span role="columnheader" className={`${HEAD} justify-end`}>{t('ui.amountCol', { symbol: cur }).toUpperCase()}</span>
-              {lines.data?.map((l) => (
-                <div key={l.id} className="contents">
-                  <span role="cell" className={`${CELL} h-[46px]`}><span className="flex flex-col leading-[1.3]"><span>{l.description}</span>{Number(l.quantity) !== 1 && <span className="text-[12px] text-slate">{t('ui.qtyAt', { qty: Number(l.quantity), unit: m(l.unitPrice) })}</span>}</span></span>
-                  <span role="cell" className={`${CELL} h-[46px] justify-end`}>{l.lineTotal ? plain(l.lineTotal.amountMinor, locale) : '-'}</span>
-                </div>
-              ))}
-            </div>
-            <div className="ml-auto w-[300px] max-sm:w-full">
-              {([[t('ui.net'), m(i.subtotal), 'net'], [t('ui.vat', { rate: String(taxRate) }), m(i.taxTotal), 'tax'], ...(i.whtTotal && i.whtTotal.amountMinor !== '0' ? [[t('totals.wht'), m(i.whtTotal), 'wht']] : [])] as string[][]).map(([label, value, id]) => (
-                <div key={id} className="flex justify-between py-[3px] text-[13.5px] text-slate-strong"><span>{label}</span><span className="font-medium whitespace-nowrap tabular-nums text-ink">{value}</span></div>
-              ))}
-              <div className="mt-1 flex justify-between border-t border-ink pt-2 pb-0.5 text-[16px] font-semibold"><span>{t('ui.totalIn', { currency: cur })}</span><span className="whitespace-nowrap tabular-nums">{m(i.total)}</span></div>
-              <div className="flex justify-between py-[3px] text-[13.5px] text-slate-strong"><span>{t('totals.paid')}</span><span className="font-medium whitespace-nowrap tabular-nums text-ink">{minor(i.amountPaid) > 0 ? `−${m(i.amountPaid)}` : m(i.amountPaid)}</span></div>
-              <div className="mt-1 flex justify-between border-t border-ink pt-2 pb-0.5 text-[16px] font-semibold"><span>{t('totals.balance')}</span><span className="whitespace-nowrap tabular-nums" data-testid="balance">{m(i.balanceDue)}</span></div>
-            </div>
-          </div>
-
-          <div className="mt-[22px] flex flex-col gap-2.5">
-            <div className="flex items-center justify-between gap-2"><SectionLabel>{t('payments').toUpperCase()}</SectionLabel>{pays.length > 0 && <span className="text-[12px] text-slate">{t('ui.paymentSummary', { received: received.length, failed: failed.length })}</span>}</div>
-            {!pays.length ? <p className="text-[13px] text-slate">{t('noPayments')}</p> : (
-              <div role="table" className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] overflow-hidden rounded-[10px] shadow-[inset_0_0_0_1px_var(--k-ring)] max-sm:overflow-x-auto">
-                {([['date', ''], ['method', ''], ['reference', ''], ['amount', 'justify-end'], ['status', '']] as const).map(([k, cls]) => (
-                  <span key={k} role="columnheader" className={`${HEAD} ${cls}`}>{(k === 'amount' ? t('ui.amountCol', { symbol: cur }) : t(`ui.pay.${k}`)).toUpperCase()}</span>
-                ))}
-                {pays.map((p) => {
-                  const when = p.paidAt ?? (p.createdAt as string | undefined);
-                  const bad = p.status === 'FAILED';
-                  const kind = methodKind(p.method);
-                  return (
-                    <div key={p.id} className="contents">
-                      <span role="cell" className={`${CELL} h-[34px]`}>{when ? `${new Date(when).toLocaleDateString(locale, { day: 'numeric', month: 'short' })} ${f.time(when)}` : '—'}</span>
-                      <span role="cell" className={`${CELL} h-[34px]`}>{kind === 'transfer' ? <BankTransferIcon size={14} /> : kind === 'card' ? <CardIcon size={14} /> : null}{p.method ? t(`ui.methodName.${kind}`) : p.provider}</span>
-                      <span role="cell" className={`${CELL} h-[34px]`}><span className="font-mono text-[12px]">{p.provider} · {p.reference}</span></span>
-                      <span role="cell" className={`${CELL} h-[34px] justify-end`}><span className={bad ? 'text-slate line-through' : 'font-semibold'}>{p.amount ? plain(p.amount.amountMinor, locale) : '-'}</span></span>
-                      <span role="cell" className={`${CELL} h-[34px]`}><span className={p.status === 'SUCCEEDED' ? 'text-jade-text' : 'text-slate'}>{t(`ui.payStatus.${p.status}`)}</span></span>
-                    </div>
-                  );
-                })}
-                <span className="flex h-[30px] items-center bg-surface-sunken px-2.5" /><span className="flex h-[30px] items-center bg-surface-sunken px-2.5" />
-                <span className="flex h-[30px] items-center bg-surface-sunken px-2.5 text-[12px] text-slate">{t('totals.paid')}</span>
-                <span className="flex h-[30px] items-center justify-end bg-surface-sunken px-2.5 text-[12px] whitespace-nowrap text-slate tabular-nums">{plain(i.amountPaid?.amountMinor, locale)}</span>
-                <span className="flex h-[30px] items-center bg-surface-sunken px-2.5" />
-              </div>
+            <FactGroup title={t('group.terms')}>
+              <Fact label={t('fact.issued')}>{i.issueDate ? dayDate(i.issueDate, locale) : '—'}</Fact>
+              <Fact label={t('fact.due')}>{i.dueDate ? `${dayDate(i.dueDate, locale)}${d?.netDays && d.netDays > 0 ? ` · ${t('net', { days: d.netDays })}` : ''}` : '—'}</Fact>
+              <Fact label={t('fact.currency')}>{cur} · {currencyName}</Fact>
+              <Fact label={t('fact.payBy')}>{providers ? t('payByVia', { providers }) : t('payByTransfer')}</Fact>
+            </FactGroup>
+            {(d?.deal || d?.quote || d?.owner) && (
+              <FactGroup title={t('group.linked')}>
+                {d.deal && <Fact label={t('fact.deal')}><Link href={`/${tenant}/objects/opportunity/${d.deal.id}`} className="text-inherit no-underline hover:underline">{d.deal.name}</Link></Fact>}
+                {d.quote && <Fact label={t('fact.quote')}><Link href={`/${tenant}/quotes/${d.quote.id}`} className={monoLinkCls}>{d.quote.number} v{d.quote.version}</Link></Fact>}
+                {d.owner && <Fact label={t('fact.owner')}>{d.owner}</Fact>}
+              </FactGroup>
             )}
-          </div>
-        </section>
-
-        <aside aria-label={t('ui.context')} className="min-h-[900px] border-l border-ring px-6 pt-1 pb-6 max-xl:col-span-2 max-xl:min-h-0 max-xl:border-t max-xl:border-l-0 max-lg:col-span-1 max-lg:px-4">
-          <Section title={t('ui.balance')}>
-            <div className="flex flex-col gap-1 text-[13.5px]">
-              <div className="flex justify-between py-[3px]"><span className="text-slate-strong">{t('ui.total')}</span><span className="font-medium whitespace-nowrap tabular-nums">{m(i.total)}</span></div>
-              <div className="flex justify-between py-[3px]"><span className="text-slate-strong">{t('totals.paid')}</span><span className="font-medium whitespace-nowrap tabular-nums">{m(i.amountPaid)}</span></div>
-              <div className="flex justify-between py-[3px]"><span className="text-slate-strong">{t('ui.balanceLabel')}</span><span className="font-semibold whitespace-nowrap tabular-nums">{m(i.balanceDue)}</span></div>
-              <span className="mt-1.5 block h-1 rounded-[2px] bg-divider"><span className="block h-full rounded-[2px] bg-slate-strong" style={{ width: `${pct}%` }} /></span>
-              <span className="text-[12px] text-slate">{t('ui.percentPaid', { pct })}</span>
-            </div>
-          </Section>
-          {(i.quoteId || i.creditedInvoiceId) && (
-            <Section title={t('ui.related')} count={(i.quoteId ? 1 : 0) + (i.creditedInvoiceId ? 1 : 0)}>
-              {i.quoteId && <div className="flex items-center gap-2 py-[5px]"><Ref object="quote" id={i.quoteId} icon={<FileTextIcon size={12} />} /></div>}
-              {i.creditedInvoiceId && <div className="flex items-center gap-2 py-[5px]"><Ref object="invoice" id={i.creditedInvoiceId} icon={<InvoicesIcon size={12} />} /></div>}
-            </Section>
-          )}
-          {lastPaid?.paidAt && (
-            <Section title={t('ui.howTheyPay')} bordered={false}>
-              <span className="text-[13.5px] leading-[1.55] text-slate-strong">{t('ui.lastPayment', { amount: m(lastPaid.amount), method: lastPaid.method ? t(`ui.methodName.${methodKind(lastPaid.method)}`) : lastPaid.provider, date: new Date(lastPaid.paidAt).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) })}</span>
-            </Section>
-          )}
-        </aside>
-      </div>
-    </div>
+          </FactsCard>
+        }
+        main={
+          <>
+            {panel === 'link' && canLink && <PaymentLinkCard invoice={{ id: invoiceId, invoiceNumber: i.invoiceNumber, currency: cur, dueDate: i.dueDate, balanceDue: i.balanceDue }} contactName={contactName} workspace={state.me?.memberships.find((x) => x.slug === tenant)?.name ?? ''} onClose={() => setPanel(null)} />}
+            {panel === 'record' && canLink && (
+              <DCard title={t('action.record')} action={<button type="button" aria-label={t('panel.close')} onClick={() => setPanel(null)} className="flex size-7 items-center justify-center text-slate"><CloseIcon size={13} /></button>}>
+                <div className="flex flex-wrap items-end gap-2">
+                  <label className="flex flex-col gap-1">
+                    <span className="text-[12px] font-medium text-slate">{t('amountReceived', { currency: cur })}</span>
+                    <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className={`h-9 w-56 rounded-[8px] bg-transparent px-2.5 text-md tabular-nums outline-none focus:shadow-[inset_0_0_0_1.5px_var(--k-jade)] ${RING}`} />
+                  </label>
+                  <button type="button" className={relPrimary} disabled={!Number(amount) || pay.isPending} onClick={() => pay.mutate(undefined)}>{t('action.record')}</button>
+                </div>
+              </DCard>
+            )}
+            <DCard
+              title={t('lines')}
+              action={<button type="button" className="inline-flex h-8 items-center gap-2 rounded-[10px] bg-transparent px-3 text-md font-medium text-slate-strong hover:bg-surface-sunken" onClick={() => window.open(`/api/v1/invoices/${invoiceId}/pdf`, '_blank', 'noopener')}><ViewedIcon size={16} strokeWidth={2} aria-hidden />{t('previewAsCustomer')}</button>}
+            >
+              <div className="overflow-x-auto">
+                <div className="min-w-[560px]">
+                  <div className={`${GRID} ${HEAD}`}>
+                    <span>{t('col.item')}</span><span className="text-right">{t('col.qty')}</span><span className="text-right">{t('col.unitPrice')}</span><span className="text-right">{t('col.vat')}</span><span className="text-right">{t('col.amount')}</span>
+                  </div>
+                  {(lines.data ?? []).map((l) => {
+                    const p = l.productId ? productById.get(l.productId) : undefined;
+                    const sub = minor(l.lineSubtotal);
+                    const rate = sub > 0 ? Math.round((minor(l.lineTax) / sub) * 1000) / 10 : null;
+                    return (
+                      <div key={l.id} className={`${GRID} items-start border-b border-divider py-3 text-[14px]`}>
+                        <span className="flex min-w-0 flex-col gap-0.5">
+                          <span className="font-medium">{l.description}</span>
+                          {(p?.sku || p?.description) && <span className="text-[12px] text-slate">{p?.sku && <span className="font-mono">{p.sku}</span>}{p?.sku && p?.description ? ' · ' : ''}{p?.description}</span>}
+                        </span>
+                        <span className="text-right tabular-nums">{Number(l.quantity)}</span>
+                        <span className="text-right tabular-nums">{m(l.unitPrice)}</span>
+                        <span className="text-right text-slate-strong">{rate === null ? '—' : `${rate}%`}</span>
+                        <span className="text-right font-semibold tabular-nums">{m(l.lineSubtotal ?? l.lineTotal)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="flex justify-end">
+                <div className="w-[360px] max-sm:w-full">
+                  {([[t('totals.net'), m(i.subtotal)], [t('totals.vat', { rate: String(taxRate) }), m(i.taxTotal)], ...(minor(i.whtTotal) > 0 ? [[t('totals.wht'), m(i.whtTotal)]] : []), [t('totals.total'), m(i.total)], [t('totals.paid'), m(i.amountPaid)]] as string[][]).map(([label, value]) => (
+                    <div key={label} className="flex justify-between gap-6 py-1 text-[14px]"><span className="text-slate-strong">{label}</span><span className="tabular-nums">{value}</span></div>
+                  ))}
+                  <div className="mt-2 flex justify-between gap-6 border-t border-ink pt-3 text-[16px] font-semibold"><span>{t('totals.balance')}</span><span className="tabular-nums" data-testid="balance">{m(i.balanceDue)}</span></div>
+                </div>
+              </div>
+              {i.notes && <NoteBlock label={t('noteToCustomer')}>{i.notes}</NoteBlock>}
+            </DCard>
+            <DCard title={t('payments')} gap={2} action={canLink ? <button type="button" className={linkBtn} onClick={() => setPanel('record')}><PlusIcon size={16} strokeWidth={2} aria-hidden />{t('action.record')}</button> : undefined}>
+              {!pays.length ? <p className="m-0 text-md text-slate-strong">{t('noPayments')}</p> : (
+                <div className="overflow-x-auto">
+                  <div className="min-w-[520px]">
+                    <div className={`${PAY_GRID} ${HEAD}`}><span>{t('pay.date')}</span><span>{t('pay.method')}</span><span>{t('pay.reference')}</span><span className="text-right">{t('pay.amount')}</span><span>{t('pay.status')}</span></div>
+                    {pays.map((p) => {
+                      const paidAt = p.paidAt ?? (p.createdAt as string | undefined);
+                      const kind = methodKind(p.method);
+                      return (
+                        <div key={p.id} className={`${PAY_GRID} items-center border-b border-divider py-2.5 text-[14px] last:border-b-0`}>
+                          <span className="tabular-nums">{paidAt ? dayTime(paidAt, locale, f.timeZone) : '—'}</span>
+                          <span>{kind === 'other' ? (p.method ?? p.provider) : t(`latest.method.${kind}`)}</span>
+                          <span className="truncate font-mono text-[12px] text-slate-strong">{p.provider} · {p.reference}</span>
+                          <span className={`text-right tabular-nums ${p.status === 'FAILED' ? 'text-slate line-through' : 'font-semibold'}`}>{m(p.amount)}</span>
+                          <span className={p.status === 'SUCCEEDED' ? 'text-jade-text' : 'text-slate'}>{t(`pay.${p.status}`)}</span>
+                        </div>
+                      );
+                    })}
+                    <div className="flex justify-between pt-3 text-[13px] text-slate"><span>{t('pay.received', { count: received.length })}</span><span className="tabular-nums">{m(i.amountPaid)}</span></div>
+                  </div>
+                </div>
+              )}
+            </DCard>
+          </>
+        }
+        right={
+          <>
+            <DCard title={t('balance')} gap={2}>
+              <div className="flex justify-between text-md"><span className="text-slate-strong">{t('totals.total')}</span><span className="tabular-nums">{m(i.total)}</span></div>
+              <div className="flex justify-between text-md"><span className="text-slate-strong">{t('totals.paid')}</span><span className="tabular-nums">{m(i.amountPaid)}</span></div>
+              <div className="flex justify-between text-md"><span className="text-slate-strong">{t('balance')}</span><span className="font-semibold tabular-nums">{m(i.balanceDue)}</span></div>
+              <span className="block h-1.5 rounded-[3px] bg-divider"><span className="block h-full rounded-[3px] bg-jade" style={{ width: `${pct}%` }} /></span>
+              <span className="text-[13px] text-slate tabular-nums">{late ? t('percentPaidLate', { pct, count: lateDays }) : t('percentPaid', { pct })}</span>
+            </DCard>
+            {einvStarted && (
+              <DCard title={t('einvoice.title')} gap={2}>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-md text-slate-strong">
+                  <span>{t('einvoice.submitted')}</span>
+                  {(i.eInvoiceStatus === 'ACCEPTED' || i.irn) && <><span aria-hidden className="text-text-disabled">→</span><span>{t('einvoice.validated')}</span></>}
+                </div>
+                {i.irn && (
+                  <span className="flex items-center gap-1.5 text-[13px]">IRN<span className="rounded-[4px] bg-surface-sunken px-1.5 py-px font-mono text-[12px] shadow-[inset_0_0_0_1px_var(--k-divider)]">{i.irn}</span>
+                    <button type="button" aria-label={t('einvoice.copyIrn')} onClick={() => { void navigator.clipboard?.writeText(i.irn ?? ''); notify.success(t('copied')); }} className="flex size-6 items-center justify-center text-slate"><CopyIcon size={13} strokeWidth={2} /></button>
+                  </span>
+                )}
+                {i.qrPayload && <span className="text-[13px] text-slate">{t('einvoice.qr')}</span>}
+              </DCard>
+            )}
+            <DCard title={t('reminders.title')} gap={1}>
+              {!d?.reminders.length ? <p className="m-0 py-1 text-md text-slate-strong">{open ? t('reminders.none') : t('reminders.noneClosed')}</p> : d.reminders.map((r) => (
+                <FeedItem key={r.at} icon={r.channel === 'whatsapp' ? <ConversationsIcon size={14} strokeWidth={2} /> : <EmailIcon size={14} strokeWidth={2} />} title={t(r.channel === 'whatsapp' ? 'reminders.whatsapp' : 'reminders.email')} sub={`${t('reminders.sent', { date: when(r.at) })}${r.by ? ` · ${r.by}` : ''}`} />
+              ))}
+            </DCard>
+            <DCard title={t('activity')} gap={1}>
+              {feed.map((e) => <FeedItem key={e.key} icon={e.icon} title={e.title} sub={e.sub} />)}
+            </DCard>
+          </>
+        }
+      />
+      {!detail.isLoading && !d && <EmptyState title={t('detailFailed')} />}
+    </RelayPage>
   );
 }

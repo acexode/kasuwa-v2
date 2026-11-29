@@ -6,7 +6,7 @@
 npm run seed:demo                         # create whatever is missing (safe to repeat)
 npm run seed:demo -- --reset              # delete what the seeder created
 npm run seed:demo -- --only tickets,kb    # run some steps (companies people catalogue opportunities leads tasks notes
-                                          #   quotes invoices deposits service-setup tickets survey kb kb-insights marketing inbox
+                                          #   quotes invoices deposits doc-activity service-setup tickets survey kb kb-insights marketing inbox
                                           #   forecast wallboard)
 npm run seed:demo -- --verbose
 ```
