@@ -254,6 +254,12 @@ export const ProfileCardIcon = createIcon("profile-card", {"viewBox":"0 0 24 24"
 export const PageLayoutIcon = createIcon("page-layout", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 4h18v16H3zM3 9h18M14 9v11"}]]});
 export const RolesBadgeIcon = createIcon("roles-badge", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M9 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM2.5 20a6.5 6.5 0 0 1 11-4.5"}],["path",{"d":"M16 14l3-1 3 1v3c0 2-1.5 3.5-3 4-1.5-.5-3-2-3-4z"}]]});
 export const GlobeTimezoneIcon = createIcon("globe-timezone", {"viewBox":"0 0 24 24","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"}]]});
+export const KeypadIcon = createIcon("keypad", {"viewBox":"0 0 24 24","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M6 5h.01M12 5h.01M18 5h.01M6 11h.01M12 11h.01M18 11h.01M6 17h.01M12 17h.01M18 17h.01M12 21h.01"}]]});
+export const CallInIcon = createIcon("call-in", {"viewBox":"0 0 24 24","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M17 7 7 17M7 9v8h8"}]]});
+export const CallOutIcon = createIcon("call-out", {"viewBox":"0 0 24 24","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M7 17 17 7M9 7h8v8"}]]});
+export const CallMissedIcon = createIcon("call-missed", {"viewBox":"0 0 24 24","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M3 7l6 6 4-4 8 8M15 17h6v-6"}]]});
+export const HourglassIcon = createIcon("hourglass", {"viewBox":"0 0 24 24","strokeWidth":1.9,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9"}]]});
+export const HeadsetIcon = createIcon("headset", {"viewBox":"0 0 24 24","strokeWidth":1.9,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1zM17 19c0 1-2 2-5 2"}]]});
 
 /** Every design icon by its kebab-case name. */
 export const KASUWA_ICONS = {
@@ -510,6 +516,12 @@ export const KASUWA_ICONS = {
   "page-layout": PageLayoutIcon,
   "roles-badge": RolesBadgeIcon,
   "globe-timezone": GlobeTimezoneIcon,
+  "keypad": KeypadIcon,
+  "call-in": CallInIcon,
+  "call-out": CallOutIcon,
+  "call-missed": CallMissedIcon,
+  "hourglass": HourglassIcon,
+  "headset": HeadsetIcon,
 } as const;
 
 export type KasuwaIconName = keyof typeof KASUWA_ICONS;
