@@ -13,7 +13,9 @@
     "mustRead": "À lire au client",
     "choose": "Choisir",
     "acknowledge": "J'ai lu cette déclaration au client",
-    "next": "Continuer"
+    "next": "Continuer",
+    "yes": "Oui",
+    "no": "Non"
   },
   "builder": {
     "type": {

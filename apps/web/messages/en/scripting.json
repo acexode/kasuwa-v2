@@ -13,7 +13,9 @@
     "mustRead": "Read this out to the customer",
     "choose": "Choose",
     "acknowledge": "I have read this statement to the customer",
-    "next": "Continue"
+    "next": "Continue",
+    "yes": "Yes",
+    "no": "No"
   },
   "builder": {
     "type": {

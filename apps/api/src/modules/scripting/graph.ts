@@ -10,23 +10,23 @@ const next = id.optional();
 const name = z.string().max(80).optional();
 const verbatim = z.boolean().optional();
 
-const Say = z.object({ id, type: z.literal('say'), name, verbatim, text: z.string().min(1), next });
+const Say = z.object({ id, type: z.literal('say'), name, verbatim, text: z.string(), next });
 const Question = z.object({
-  id, type: z.literal('question'), name, text: z.string().min(1), variable: z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/), answerType: z.enum(['text', 'choice', 'yesno']).default('text'),
+  id, type: z.literal('question'), name, text: z.string(), variable: z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/), answerType: z.enum(['text', 'choice', 'yesno']).default('text'),
   options: z.array(z.string().min(1)).max(20).optional(), required: z.boolean().default(true), next,
 });
 const Compare = z.object({ label: z.string().max(60).optional(), equals: z.string().optional(), in: z.array(z.string()).optional(), gt: z.number().optional(), lt: z.number().optional(), contains: z.string().optional(), next: id });
-const Branch = z.object({ id, type: z.literal('branch'), name, variable: z.string().min(1), cases: z.array(Compare).min(1).max(20), default: next, defaultLabel: z.string().max(60).optional() });
+const Branch = z.object({ id, type: z.literal('branch'), name, variable: z.string().min(1), cases: z.array(Compare).max(20), default: next, defaultLabel: z.string().max(60).optional() });
 const Form = z.object({
-  id, type: z.literal('form'), name, title: z.string().min(1), text: z.string().optional(),
-  fields: z.array(z.object({ object: z.enum(FORM_TARGETS), field: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/), label: z.string().min(1), kind: z.enum(['text', 'number', 'date', 'money']).optional(), required: z.boolean().default(false) })).min(1).max(30), next,
+  id, type: z.literal('form'), name, title: z.string(), text: z.string().optional(),
+  fields: z.array(z.object({ object: z.enum(FORM_TARGETS), field: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/), label: z.string().min(1), kind: z.enum(['text', 'number', 'date', 'money']).optional(), required: z.boolean().default(false) })).max(30), next,
 });
-const Compliance = z.object({ id, type: z.literal('compliance'), name, verbatim, text: z.string().min(1), next });
+const Compliance = z.object({ id, type: z.literal('compliance'), name, verbatim, text: z.string(), next });
 /** The agent reads the text aloud, then records Yes or No. */
-const Consent = z.object({ id, type: z.literal('consent'), name, verbatim, text: z.string().min(1), next });
+const Consent = z.object({ id, type: z.literal('consent'), name, verbatim, text: z.string(), next });
 const Callback = z.object({ id, type: z.literal('callback'), name, text: z.string().optional(), next });
 /** Hands the caller to a queue or a person; the script ends there. */
-const Transfer = z.object({ id, type: z.literal('transfer'), name, target: z.string().min(1).max(120), text: z.string().optional() });
+const Transfer = z.object({ id, type: z.literal('transfer'), name, target: z.string().max(120), text: z.string().optional() });
 const End = z.object({ id, type: z.literal('end'), name, text: z.string().optional() });
 
 export const ScriptNode = z.discriminatedUnion('type', [Say, Question, Branch, Form, Compliance, Consent, Callback, Transfer, End]);
@@ -50,6 +50,11 @@ export function validateGraph(g: ScriptGraphT): GraphIssue[] {
   for (const n of g.nodes) {
     for (const t of targets(n)) if (t && !byId.has(t)) issues.push({ node: n.id, message: `Points to missing node "${t}"` });
     if (n.type !== 'end' && n.type !== 'transfer' && n.type !== 'branch' && !n.next) issues.push({ node: n.id, message: 'Has no next step (add one or end the script here)' });
+    // Drafts may be saved half-written (the editor autosaves); these gaps only block publishing.
+    if ((n.type === 'say' || n.type === 'question' || n.type === 'compliance' || n.type === 'consent') && !n.text.trim()) issues.push({ node: n.id, message: 'Has no text to read' });
+    if (n.type === 'form' && !n.fields.length) issues.push({ node: n.id, message: 'Needs at least one field' });
+    if (n.type === 'branch' && !n.cases.length) issues.push({ node: n.id, message: 'Needs at least one case' });
+    if (n.type === 'transfer' && !n.target.trim()) issues.push({ node: n.id, message: 'Needs a queue or person to transfer to' });
     if (n.type === 'question' && n.answerType === 'choice' && !(n.options?.length)) issues.push({ node: n.id, message: 'A choice question needs options' });
   }
   // Every node must be reachable from the start, and an end must be reachable from it.

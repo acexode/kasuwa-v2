@@ -13,7 +13,9 @@
     "mustRead": "Read dis one give di customer",
     "choose": "Choose",
     "acknowledge": "I don read dis statement give di customer",
-    "next": "Continue"
+    "next": "Continue",
+    "yes": "Yes",
+    "no": "No"
   },
   "builder": {
     "type": {

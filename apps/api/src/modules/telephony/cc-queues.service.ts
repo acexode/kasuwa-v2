@@ -83,7 +83,7 @@ export class CcQueuesService {
            and r.started_at >= date_trunc('day', now() at time zone 'Africa/Lagos') at time zone 'Africa/Lagos') as inbound,
         (select count(*) from call_record r where r.campaign = q.name and r.direction = 'INBOUND' and r.deleted_at is null and r.answered_at is not null and r.wait_seconds <= q.sl_target_seconds
            and r.started_at >= date_trunc('day', now() at time zone 'Africa/Lagos') at time zone 'Africa/Lagos') as in_target
-      from routing_queue q order by q.menu_key nulls last, q.name`));
+      from routing_queue q order by case when q.menu_key = '0' then 'z' else q.menu_key end nulls last, q.name`));
     const assigned = await this.db.withTenantTx(ctx, (tx) => row<{ n: string }>(tx, sql`select count(distinct member_id) as n from routing_queue_member`));
     const now = Date.now();
     return {
