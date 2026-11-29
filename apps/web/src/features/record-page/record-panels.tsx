@@ -66,7 +66,7 @@ export function RecordPreviewPanel({ object, id }: RecordPreviewProps) {
       {bar}
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-4">
         <RecordHeader object={object} objectMeta={objectMeta} recordId={id} record={rec.data} variant="panel" deleted={!!rec.data.deletedAt} />
-        <RecordActionsBar object={object} id={id} label={labelOf(objectMeta, rec.data, id.slice(0, 8))} record={rec.data} fields={objectMeta.fields} deleted={!!rec.data.deletedAt} />
+        <RecordActionsBar compact object={object} id={id} label={labelOf(objectMeta, rec.data, id.slice(0, 8))} record={rec.data} fields={objectMeta.fields} deleted={!!rec.data.deletedAt} />
         <RecordTabs object={object} objectMeta={objectMeta} recordId={id} record={rec.data} layout={layout.data} stacked />
       </div>
     </>

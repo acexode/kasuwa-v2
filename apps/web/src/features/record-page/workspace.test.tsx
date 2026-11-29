@@ -87,6 +87,12 @@ describe('pure helpers', () => {
     expect(primaryActionFor('person')?.key).toBe('whatsapp');
     expect(primaryActionFor('widget')).toBeNull();
   });
+  it('leaves phones and emails out of the page header summary (they live in Details)', () => {
+    const meta = { labelIdentifierField: 'name', fields: [fld('name', 'FULL_NAME'), fld('emails', 'EMAILS', 1), fld('phones', 'PHONES', 2), fld('jobTitle', 'TEXT', 3)] };
+    const rec = { id: 'x', name: 'A', emails: { primaryEmail: 'a@b.ng', additionalEmails: [] }, phones: { primaryPhoneNumber: '+234', additionalPhones: [] }, jobTitle: 'Head' } as unknown as RecordRow;
+    expect(summaryFields(meta, rec, 5).map((f) => f.apiName)).toEqual(['emails', 'phones', 'jobTitle']);
+    expect(summaryFields(meta, rec, 5, true).map((f) => f.apiName)).toEqual(['jobTitle']);
+  });
 });
 
 describe('Composer', () => {
@@ -127,7 +133,8 @@ describe('Composer', () => {
   it('disables channels it cannot send on, with the reason', async () => {
     mount('company');
     const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((t) => t.textContent)).toEqual(['Note', 'WhatsApp', 'Email', 'SMS', 'Log call', 'Task']);
+    // The designed order: WhatsApp, SMS, Email, Note first, then the rest.
+    expect(tabs.map((t) => t.textContent)).toEqual(['WhatsApp', 'SMS', 'Email', 'Note', 'Log call', 'Task']);
     for (const name of ['WhatsApp', 'SMS', 'Log call']) expect(within(screen.getByRole('tablist')).getByRole('tab', { name })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByRole('tab', { name: 'Note' })).not.toHaveAttribute('aria-disabled');
   });

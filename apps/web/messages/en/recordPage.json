@@ -351,7 +351,10 @@
       "addTask": "Add task",
       "logShort": "Log",
       "more": "More",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "newDeal": "New deal",
+      "newTicket": "New ticket"
     },
     "emailTo": "To {address}",
     "subject": "Subject",
@@ -442,6 +445,11 @@
       "position": "{index} of {total}",
       "dock": "Dock beside the list"
     },
-    "back": "Back"
+    "back": "Back",
+    "windowOpen": "Window open · {time}",
+    "windowClosedChip": "Window closed",
+    "details": "Details",
+    "timelineTitle": "Timeline",
+    "timesIn": "All times {zone}"
   }
 }

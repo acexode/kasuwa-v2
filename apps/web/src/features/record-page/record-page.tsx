@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { api, ApiError } from '@/lib/api';
-import { Banner, Breadcrumb } from '@kasuwa/ui';
+import { Banner, Breadcrumb, ChevronRightIcon } from '@kasuwa/ui';
 import { LayoutEditor } from '@/features/layouts/layout-editor';
 import { startEditing, stopEditing } from '@/features/layouts/editor-state';
 import { useSaveLayout } from '@/features/layouts/use-layouts';
@@ -65,7 +65,7 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
   const mergedInto = typeof rec.data.mergedIntoId === 'string' ? rec.data.mergedIntoId : null;
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col md:gap-5 md:px-8 md:pt-6 md:pb-8">
       <BreadcrumbSlot>
         <Breadcrumb
           navLabel={t('breadcrumb')}
@@ -74,7 +74,13 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
         />
       </BreadcrumbSlot>
 
-      <div className={deleted || mergedInto ? 'px-7 pt-4 max-md:px-4' : undefined}>
+      <nav aria-label={t('breadcrumb')} className="hidden items-center gap-2 text-[13px] text-slate md:flex" data-testid="record-breadcrumb">
+        <Link href={`/${tenant}/objects/${object}`} className="text-slate no-underline hover:underline">{meta.data.labelPlural}</Link>
+        <ChevronRightIcon size={12} strokeWidth={2} aria-hidden />
+        <span aria-current="page" className="font-medium text-ink">{label}</span>
+      </nav>
+
+      <div className={deleted || mergedInto ? 'px-7 pt-4 max-md:px-4 md:p-0' : 'hidden'}>
         {deleted && <DeletedBanner singular={meta.data.labelSingular} deletedAt={String(rec.data.deletedAt)} onRestore={() => void restore()} />}
         {mergedInto && <MergedBanner singular={meta.data.labelSingular} object={object} intoId={mergedInto} />}
       </div>
@@ -97,12 +103,12 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
           />
         )}
       />
-      <div className="px-7 empty:hidden max-md:px-4">
+      <div className="px-7 empty:hidden max-md:px-4 md:p-0">
         <RecordBlueprintBars object={object} id={id} fields={objectMeta.fields} onChanged={() => void rec.refetch()} />
       </div>
 
       {draft && loaded ? (
-        <div className="px-7 py-4 max-md:px-4">
+        <div className="px-7 py-4 max-md:px-4 md:p-0">
           <LayoutEditor
             ctx={ctx}
             saving={save.isPending}

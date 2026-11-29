@@ -17,11 +17,24 @@ const PERSON = new Set(['person', 'contact', 'lead', 'user']);
 const initials = (s: string) => s.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
 
 /** Record chip as the record-page designs draw it: 20px tile or initials, 12.5px/500 label, 6px radius, no fill. */
-export function RelChip({ object, id, size = 'sm', className }: { object: string; id: string; size?: 'sm' | 'md'; className?: string }) {
+export function RelChip({ object, id, size = 'sm', className, plain }: { object: string; id: string; size?: 'sm' | 'md'; className?: string; /** Text link only, as the record header draws company and owner: jade link, or ink for `ink`. */ plain?: 'link' | 'ink' }) {
   const params = useParams<{ tenant?: string }>();
   const title = useTitle({ kind: 'record', object }, id);
   const label = title.data?.label;
   const Icon = getIcon(title.data?.icon ?? undefined);
+  if (plain) {
+    const plainCls = cn('inline-flex max-w-full min-w-0 items-center truncate no-underline hover:underline', plain === 'link' ? 'text-jade-link' : 'font-medium text-ink', className);
+    if (!label) return <span className={plainCls} aria-busy>…</span>;
+    return (
+      <a
+        href={`/${params?.tenant ?? getTenant() ?? ''}/objects/${object}/${id}`}
+        className={plainCls}
+        onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); openSidePanel('record.preview', { object, id }); }}
+      >
+        {label}
+      </a>
+    );
+  }
   const cls = cn('inline-flex max-w-full min-w-0 items-center gap-1.5 whitespace-nowrap rounded-md pl-0.5 pr-2 font-medium text-ink no-underline hover:bg-seg-track', size === 'sm' ? 'h-[22px] text-[12.5px]' : 'h-6 text-[13px]', className);
   if (!label) return <span className={cls} aria-busy>…</span>;
   return (
