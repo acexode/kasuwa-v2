@@ -84,5 +84,32 @@
     "closed": "Closed",
     "today": "Today",
     "week": "W{n}"
+  },
+  "locksAt": "go lock {when}",
+  "locked": "don lock",
+  "reopenedUntil": "open again till {when}",
+  "reminderToday": "Reminder don go today",
+  "reminderSent": "Reminder go {when}",
+  "reopen": "Open again",
+  "reopenTitle": "Open {period} again",
+  "reopenHint": "Reps and managers fit submit and adjust again till e close. We go write the reopening inside audit log.",
+  "reopenHours": "Open for",
+  "reopenReason": "Reason",
+  "reopenConfirm": "Open forecast again",
+  "reopened": "Forecast don open again",
+  "hours": "{count, plural, one {# hour} other {# hours}}",
+  "settings": {
+    "title": "Forecasting",
+    "crumb": "Settings",
+    "hint": "When each forecast period go lock for submit, and when we go remind reps.",
+    "adminOnly": "Na only revenue admin fit change forecast settings.",
+    "weekday": "Lock day",
+    "time": "Lock time",
+    "weeksBefore": "Weeks before period end",
+    "reminder": "Remind reps this many hours before",
+    "explain": "Each period go lock for the day and time you choose, counting from {weeks, plural, one {# week} other {# weeks}} before e end. Managers fit open locked period again; we dey audit every reopening.",
+    "save": "Save",
+    "saved": "Forecast settings don save",
+    "lockTitle": "Lock rule"
   }
 }

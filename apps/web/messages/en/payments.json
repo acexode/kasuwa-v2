@@ -79,7 +79,13 @@
   "payout": {
     "title": "Next payout",
     "gross": "Gross today",
-    "note": "Provider fees and the payout date show here once a provider reports a settlement."
+    "refunds": "Refunds",
+    "fees": "Provider fees",
+    "to": "To {bank} ••{last4}",
+    "arrives": "Arrives {when}",
+    "feesUnknown": "Some payments have no fee yet: set fee terms in Settings → Payments.",
+    "setup": "Ask an admin to add the settlement bank account.",
+    "setupAdmin": "Add the settlement bank account in Settings → Payments to see what reaches your bank."
   },
   "providers": {
     "title": "Providers",
@@ -147,6 +153,28 @@
     "save": "Save provider",
     "webhook": "Webhook address",
     "adminOnly": "Only admins can manage payment providers.",
-    "connected": "Connected"
+    "connected": "Connected",
+    "feesTitle": "Provider fees",
+    "feesHint": "Used when a provider does not report the fee on a payment. Percent of the amount, plus a flat fee, optionally capped. Amounts in major units, for example 100 for ₦100.",
+    "feePercent": "Percent (%)",
+    "feeFlat": "Flat fee",
+    "feeCap": "Cap (optional)",
+    "saveFees": "Save fee terms",
+    "feesSaved": "Fee terms saved",
+    "settlementTitle": "Settlement account",
+    "settlementHint": "Where payouts land. Enter the bank name and the last 4 digits only. Kasuwa never stores the full account number.",
+    "bankName": "Bank name",
+    "last4": "Last 4 digits",
+    "payoutTime": "Payout time",
+    "payoutDays": "Payout days",
+    "daily": "Every day",
+    "weekdays": "Weekdays only",
+    "saveSettlement": "Save settlement account",
+    "settlementSaved": "Settlement account saved"
+  },
+  "settles": "settles to {bank} ••{last4} {schedule}",
+  "schedule": {
+    "daily": "daily at {time}",
+    "weekdays": "on weekdays at {time}"
   }
 }

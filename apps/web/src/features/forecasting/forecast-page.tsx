@@ -10,7 +10,9 @@ import { useFormat } from '@/lib/preferences';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
 import { BodyRow, Crumbs, HeadRow, Pill, RelayHeader, RelayPage, Seg, StatCards, Surface, relBtn, relChip, relPrimary } from '@/features/relay/relay-ui';
+import { useMyProfile } from '@/features/settings/profile/use-profile';
 import { ForecastChart } from './forecast-chart';
+import { dayKey, whenText } from './lock-format';
 
 type Amounts = { PIPELINE: number; BEST_CASE: number; COMMIT: number; CLOSED: number };
 type Period = { id: string; name: string; kind: string; startsOn: string; endsOn: string };
@@ -18,7 +20,9 @@ type Row = { memberId: string; name: string; own: Amounts; rollup: Amounts; adju
 type TerrRow = { territoryId: string; name: string; parentId: string | null; forecast: Amounts; adjusted?: Amounts; own: Amounts; rollup: Amounts; quota: number | null; attainmentPct: number | null };
 type Submission = { memberId: string; submittedAt: string };
 type Totals = { quota: number; closed: number; commit: number; bestCase: number; pipeline: number };
-type Forecast = { period: Period; rows: Row[]; unassigned: Amounts; submissions: Submission[]; totals: Totals };
+type Reminder = { memberId: string; sentAt: string };
+export type Lock = { lockAt: string; custom: boolean; locked: boolean; reopenedUntil: string | null; reopenedBy: string | null; reopenReason: string | null };
+type Forecast = { period: Period; rows: Row[]; unassigned: Amounts; submissions: Submission[]; reminders: Reminder[]; lock: Lock; totals: Totals };
 type TerritoryForecast = { period: Period; rows: TerrRow[] };
 type Trend = { weeks: number; currentWeek: number; closed: number[]; daysLeft: number };
 type Drill = { id: string; name: string; stage: string; category: string; amount: { amountMinor: number } | null; closeDate: string | null };
@@ -35,6 +39,10 @@ export function ForecastPage() {
   const [adjust, setAdjust] = useState<Row | null>(null);
   const [setup, setSetup] = useState(false);
   const [tab, setTab] = useState<'role' | 'territory'>('role');
+  const [reopening, setReopening] = useState(false);
+  const profile = useMyProfile();
+  const flags = profile.data?.permissionFlags ?? [];
+  const isManager = flags.includes('FORECAST_ADJUST') || flags.includes('REVENUE_ADMIN');
 
   const symbol = new Intl.NumberFormat(fmt.locale, { style: 'currency', currency: fmt.currency, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? fmt.currency;
   /** Whole-number minor units to "₦580.0m": one decimal, millions, everywhere. */
@@ -61,6 +69,11 @@ export function ForecastPage() {
   const period = periods.data?.find((p) => p.id === periodId);
   const rows = role.data?.rows ?? [];
   const subs = new Map((role.data?.submissions ?? []).map((s) => [s.memberId, s.submittedAt]));
+  const reminders = new Map((role.data?.reminders ?? []).map((r) => [r.memberId, r.sentAt]));
+  const lock = role.data?.lock;
+  const lockText = !lock ? null : lock.locked ? t('locked') : lock.reopenedUntil ? t('reopenedUntil', { when: whenText(lock.reopenedUntil, fmt.timeZone, fmt.locale) }) : t('locksAt', { when: whenText(lock.lockAt, fmt.timeZone, fmt.locale) });
+  /** "Reminder sent today" when it went out today in the viewer's time zone, else the day and time it went out. */
+  const reminderText = (iso: string) => (dayKey(iso, fmt.timeZone) === dayKey(new Date().toISOString(), fmt.timeZone) ? t('reminderToday') : t('reminderSent', { when: whenText(iso, fmt.timeZone, fmt.locale) }));
   // The team figure comes from the API so Home shows the very same numbers (a hierarchy is never double counted there).
   const tt = role.data?.totals;
   const total = { quota: tt?.quota ?? 0, closed: tt?.closed ?? 0, commit: tt?.commit ?? 0, best: tt?.bestCase ?? 0, pipeline: tt?.pipeline ?? 0 };
@@ -106,7 +119,7 @@ export function ForecastPage() {
         <>
           <RelayHeader
             title={t('title')}
-            subtitle={[period.name, range, role.data && rows.length ? t('submittedCount', { done: submittedCount, total: rows.length }) : null].filter(Boolean).join(' · ')}
+            subtitle={[period.name, range, role.data && rows.length ? t('submittedCount', { done: submittedCount, total: rows.length }) : null, lockText].filter(Boolean).join(' · ')}
             actions={
               <>
                 <DropdownMenu
@@ -116,7 +129,8 @@ export function ForecastPage() {
                 />
                 <Seg label={t('title')} value={tab} onChange={setTab} options={[{ value: 'role', label: t('byRep') }, { value: 'territory', label: t('byTerritory') }]} />
                 <button type="button" className={relBtn} onClick={exportCsv}><DownloadIcon size={16} aria-hidden />{t('export')}</button>
-                <button type="button" className={relPrimary} disabled={submit.isPending || !rows.length} onClick={() => submit.mutate()}>{t('submitTeam')}</button>
+                {lock?.locked && isManager && <button type="button" className={relBtn} onClick={() => setReopening(true)}>{t('reopen')}</button>}
+                <button type="button" className={relPrimary} disabled={submit.isPending || !rows.length || !!lock?.locked} onClick={() => submit.mutate()}>{t('submitTeam')}</button>
               </>
             }
           />
@@ -147,7 +161,7 @@ export function ForecastPage() {
                             <span className="flex size-7 flex-none items-center justify-center rounded-full bg-divider text-[12px] font-semibold text-slate-strong">{initials(r.name)}</span>
                             <span className="flex min-w-0 flex-col">
                               <button type="button" className="truncate text-left font-semibold hover:underline" onClick={setDr()}>{r.name}</button>
-                              <span className="truncate text-[12px] text-slate">{sent ? updated(sent) : t('notSubmittedYet')}{r.adjustedCategories.length > 0 ? ` · ${t('adjusted')}` : ''}</span>
+                              <span className="truncate text-[12px] text-slate">{sent ? updated(sent) : reminders.has(r.memberId) ? reminderText(reminders.get(r.memberId)!) : t('notSubmittedYet')}{r.adjustedCategories.length > 0 ? ` · ${t('adjusted')}` : ''}</span>
                             </span>
                           </span>
                           <span className="text-right tabular-nums">{r.quota === null ? '–' : `${M(r.quota)}${r.quotaDerived ? ' *' : ''}`}</span>
@@ -202,6 +216,7 @@ export function ForecastPage() {
       )}
       {drill && <DrillDialog periodId={periodId} target={drill} onClose={() => setDrill(null)} money={money} onAdjust={() => { const r = rows.find((x) => x.memberId === drill.memberId); if (r) { setDrill(null); setAdjust(r); } }} />}
       {adjust && <AdjustDialog periodId={periodId} row={adjust} onClose={() => setAdjust(null)} onSaved={() => qc.invalidateQueries({ queryKey: qk(getTenant(), 'forecast') })} />}
+      {reopening && <ReopenDialog periodId={periodId} periodName={period?.name ?? ''} onClose={() => setReopening(false)} onDone={() => { setReopening(false); void qc.invalidateQueries({ queryKey: qk(getTenant(), 'forecast') }); }} />}
       <SetupDialog open={setup} onOpenChange={setSetup} onSaved={() => qc.invalidateQueries({ queryKey: qk(getTenant(), 'fiscal') })} />
     </RelayPage>
   );
@@ -268,6 +283,29 @@ function SetupDialog({ open, onOpenChange, onSaved }: { open: boolean; onOpenCha
     <Dialog open={open} onOpenChange={onOpenChange} title={t('setupCalendar')} description={t('setupHint')} closeLabel={t('close')}
       footer={<Button variant="primary" disabled={save.isPending} onClick={() => save.mutate()}>{t('saveCalendar')}</Button>}>
       <Field label={t('startMonth')}>{(id) => <Select id={id} value={startMonth} onValueChange={setStartMonth} options={months} />}</Field>
+    </Dialog>
+  );
+}
+
+const REOPEN_HOURS = [24, 48, 72, 168];
+
+/** A manager reopens a locked period for a while. The reason goes to the audit log with their name. */
+function ReopenDialog({ periodId, periodName, onClose, onDone }: { periodId: string; periodName: string; onClose: () => void; onDone: () => void }) {
+  const t = useTranslations('forecasting');
+  const [hours, setHours] = useState('48');
+  const [reason, setReason] = useState('');
+  const save = useMutation({
+    mutationFn: () => api.post(`/forecast/periods/${periodId}/reopen`, { hours: Number(hours), reason: reason.trim() || undefined }),
+    onSuccess: () => { notify.success(t('reopened')); onDone(); },
+    onError: (e) => notify.error(e),
+  });
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()} title={t('reopenTitle', { period: periodName })} description={t('reopenHint')} closeLabel={t('close')}
+      footer={<Button variant="primary" disabled={save.isPending} onClick={() => save.mutate()}>{t('reopenConfirm')}</Button>}>
+      <div className="flex flex-col gap-3">
+        <Field label={t('reopenHours')}>{(id) => <Select id={id} value={hours} onValueChange={setHours} options={REOPEN_HOURS.map((h) => ({ value: String(h), label: t('hours', { count: h }) }))} />}</Field>
+        <Field label={t('reopenReason')}>{(id) => <Input id={id} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />}</Field>
+      </div>
     </Dialog>
   );
 }

@@ -79,7 +79,13 @@
   "payout": {
     "title": "Prochain versement",
     "gross": "Brut aujourd’hui",
-    "note": "Les frais du prestataire et la date du versement s’affichent ici dès qu’un prestataire signale un règlement."
+    "refunds": "Remboursements",
+    "fees": "Frais du prestataire",
+    "to": "Vers {bank} ••{last4}",
+    "arrives": "Arrive le {when}",
+    "feesUnknown": "Certains paiements n’ont pas encore de frais : définissez les frais dans Paramètres → Paiements.",
+    "setup": "Demandez à un admin d’ajouter le compte bancaire de règlement.",
+    "setupAdmin": "Ajoutez le compte bancaire de règlement dans Paramètres → Paiements pour voir ce qui arrive à votre banque."
   },
   "providers": {
     "title": "Prestataires",
@@ -147,6 +153,28 @@
     "save": "Enregistrer le prestataire",
     "webhook": "Adresse du webhook",
     "adminOnly": "Seuls les administrateurs peuvent gérer les prestataires de paiement.",
-    "connected": "Connecté"
+    "connected": "Connecté",
+    "feesTitle": "Frais du prestataire",
+    "feesHint": "Utilisés quand le prestataire ne communique pas les frais d’un paiement. Un pourcentage du montant, plus des frais fixes, avec un plafond facultatif. Montants en unités principales, par exemple 100 pour 100 ₦.",
+    "feePercent": "Pourcentage (%)",
+    "feeFlat": "Frais fixes",
+    "feeCap": "Plafond (facultatif)",
+    "saveFees": "Enregistrer les frais",
+    "feesSaved": "Frais enregistrés",
+    "settlementTitle": "Compte de règlement",
+    "settlementHint": "Où arrivent les versements. Saisissez le nom de la banque et les 4 derniers chiffres seulement. Kasuwa ne conserve jamais le numéro de compte complet.",
+    "bankName": "Nom de la banque",
+    "last4": "4 derniers chiffres",
+    "payoutTime": "Heure du versement",
+    "payoutDays": "Jours de versement",
+    "daily": "Tous les jours",
+    "weekdays": "En semaine seulement",
+    "saveSettlement": "Enregistrer le compte",
+    "settlementSaved": "Compte de règlement enregistré"
+  },
+  "settles": "versé sur {bank} ••{last4} {schedule}",
+  "schedule": {
+    "daily": "chaque jour à {time}",
+    "weekdays": "en semaine à {time}"
   }
 }

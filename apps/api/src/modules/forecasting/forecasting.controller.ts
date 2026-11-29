@@ -3,10 +3,11 @@ import { ApiTags } from '@nestjs/swagger';
 import { PermissionFlag } from '@kasuwa/shared';
 import { z } from 'zod';
 import { Ctx, TenantRoute } from '../../core/auth/guards';
-import { badRequest, parse } from '../../core/http/problem';
+import { badRequest, forbidden, parse } from '../../core/http/problem';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { requireFlag } from '../insights/access';
 import { FiscalService } from './fiscal.service';
+import { ForecastRemindersService } from './forecast-reminders.service';
 import { WEEK_PATTERNS } from './fiscal.logic';
 import { FORECAST_CATEGORIES } from './forecast.logic';
 import { ForecastService } from './forecast.service';
@@ -33,11 +34,15 @@ const SettingsSchema = z.object({
   lockTimeZone: z.string().max(64).refine((tz) => { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch { return false; } }, 'Unknown time zone').optional(),
 });
 
+function requireManager(ctx: RequestContext): void {
+  if (!ctx.permissionFlags.has(PermissionFlag.FORECAST_ADJUST) && !ctx.permissionFlags.has(PermissionFlag.REVENUE_ADMIN)) throw forbidden('FORECAST_ADJUST permission required');
+}
+
 @ApiTags('forecasting')
 @Controller()
 @TenantRoute()
 export class ForecastingController {
-  constructor(private readonly fiscal: FiscalService, private readonly forecast: ForecastService, private readonly home: HomeFiguresService) {}
+  constructor(private readonly fiscal: FiscalService, private readonly forecast: ForecastService, private readonly home: HomeFiguresService, private readonly reminders: ForecastRemindersService) {}
 
   // ---- fiscal calendar ----
   @Get('fiscal/calendar')
@@ -125,6 +130,16 @@ export class ForecastingController {
   async reopen(@Ctx() ctx: RequestContext, @Param('periodId', ParseUUIDPipe) periodId: string, @Body() body: unknown) {
     const b = parse(z.object({ hours: z.number().int().min(1).max(168).default(48), reason: z.string().trim().min(1).max(300).optional() }), body ?? {}, 'Reopen');
     return { data: await this.forecast.reopen(ctx, periodId, b) };
+  }
+
+  /** A manager nudges reps who have not submitted, ahead of the automatic reminder. Nobody is reminded twice in a day. */
+  @Post('forecast/periods/:periodId/remind') @HttpCode(200)
+  async remind(@Ctx() ctx: RequestContext, @Param('periodId', ParseUUIDPipe) periodId: string) {
+    requireManager(ctx);
+    const period = await this.fiscal.get(ctx, periodId);
+    const lock = await this.forecast.lockOf(ctx, period);
+    if (lock.locked) throw badRequest('This period is locked');
+    return { data: { reminded: await this.reminders.remind(ctx, period, (await this.forecast.getSettings(ctx)).lockTimeZone, lock.lockAt) } };
   }
 
   /** `lockAt: null` goes back to the default rule. */

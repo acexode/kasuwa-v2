@@ -205,4 +205,20 @@ describe('forecast reminders', () => {
     await A.put(`/forecast/periods/${q}/lock`, { lockAt: new Date(tomorrow.getTime() + 30 * 3_600_000).toISOString() });
     expect(await svc.runTenant(t.tenantId, new Date(tomorrow.getTime() + 26 * 3_600_000))).toBe(0);
   });
+
+  it('lets a manager nudge reps early, but not twice in a day and not after the lock', async () => {
+    const b = await signup(app);
+    const B = api(app, b.token, b.slug);
+    const year = new Date().getUTCFullYear();
+    expect((await B.put('/fiscal/calendar', { kind: 'STANDARD', startMonth: 1, years: [year] })).status).toBe(200);
+    const q = (await B.get('/fiscal/current?kind=QUARTER')).body.data.id as string;
+    await B.post('/records/quota', { name: 'Q', ownerType: 'USER', ownerId: b.memberId, periodId: q, amountMinor: 9_000_000 });
+    expect((await B.post(`/forecast/periods/${q}/remind`)).body.data.reminded).toBe(1);
+    expect((await B.post(`/forecast/periods/${q}/remind`)).body.data.reminded).toBe(0);
+    expect((await B.get('/notifications')).body.data.filter((n: { type: string }) => n.type === 'forecast.lock_reminder')).toHaveLength(1);
+    // The other tenant's reps heard nothing.
+    expect((await A.get('/notifications')).body.data.filter((n: { data: { periodId?: string } }) => n.data?.periodId === q)).toHaveLength(0);
+    await B.put(`/forecast/periods/${q}/lock`, { lockAt: '2000-01-01T00:00:00Z' });
+    expect((await B.post(`/forecast/periods/${q}/remind`)).status).toBe(400);
+  });
 });

@@ -4,9 +4,9 @@ import { sql } from 'drizzle-orm';
 import { DbService, row, rows } from '../../core/db/db.service';
 import { WorkerRegistry } from '../../core/events/worker-registry';
 import { RedisService } from '../../core/redis/redis.module';
-import { systemContext } from '../../core/request-context/request-context';
+import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { NotificationService } from '../notifications/notifications.service';
-import { FiscalService } from './fiscal.service';
+import { FiscalService, type FiscalPeriod } from './fiscal.service';
 import { ForecastService } from './forecast.service';
 import { reminderDue } from './lock.logic';
 
@@ -78,19 +78,27 @@ export class ForecastRemindersService implements OnModuleInit, OnApplicationShut
     const lock = await this.forecast.lockOf(ctx, period, settings, now);
     if (lock.locked || !reminderDue(now, new Date(lock.lockAt), settings.reminderHours)) return 0;
 
-    const view = await this.forecast.byRole(ctx, period.id);
+    return this.remind(ctx, period, settings.lockTimeZone, lock.lockAt, now);
+  }
+
+  /** Reminds every rep in the period who has not submitted and has not been reminded in the last 20 hours. Returns how many. */
+  async remind(ctx: RequestContext, period: FiscalPeriod, timeZone: string, lockAt: string, now = new Date()): Promise<number> {
+    const tenantId = ctx.tenantId;
+    // Everyone in the period, whatever the caller may see: a manager's nudge must not skip reps outside their own visibility.
+    const sys = systemContext(tenantId, { type: 'system', id: 'forecast-reminders' });
+    const view = await this.forecast.byRole(sys, period.id);
     const submitted = new Set(view.submissions.map((s) => s.memberId));
     const recent = new Set(view.reminders.filter((r) => now.getTime() - new Date(r.sentAt).getTime() < ONE_DAY_MS).map((r) => r.memberId));
     const due = view.rows.map((r) => r.memberId).filter((id) => !submitted.has(id) && !recent.has(id));
     if (!due.length) return 0;
 
     const slug = (await row<{ slug: string }>(this.db.ownerDb, sql`select slug from tenant where id = ${tenantId}`))?.slug ?? '';
-    const when = new Intl.DateTimeFormat('en', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: settings.lockTimeZone }).format(new Date(lock.lockAt));
+    const when = new Intl.DateTimeFormat('en', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone }).format(new Date(lockAt));
     await this.notifications.notify(tenantId, {
       memberIds: due, type: 'forecast.lock_reminder', title: `Submit your ${period.name} forecast`,
-      body: `The forecast locks ${when}. After that only a manager can reopen it.`, link: `/${slug}/revenue/forecast`, data: { periodId: period.id, lockAt: lock.lockAt },
+      body: `The forecast locks ${when}. After that only a manager can reopen it.`, link: `/${slug}/revenue/forecast`, data: { periodId: period.id, lockAt },
     });
-    await this.db.withTenantTx(ctx, async (tx) => {
+    await this.db.withTenantTx(sys, async (tx) => {
       for (const memberId of due) await tx.execute(sql`insert into forecast_reminder (tenant_id, period_id, member_id, sent_at) values (${tenantId}, ${period.id}, ${memberId}, ${now.toISOString()}::timestamptz)`);
     });
     return due.length;
