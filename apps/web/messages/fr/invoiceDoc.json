@@ -166,7 +166,7 @@
     "due": "Échéance",
     "paid": "Payée",
     "paidOf": "{paid} sur {total}",
-    "opened": "Ouverte {count, plural, one {# fois} other {# fois}} · dernière {date}"
+    "opened": "Lien ouvert {count, plural, one {# fois} other {# fois}} · dernière {date}"
   },
   "billedTo": "facturée à {name}",
   "vatIncluded": "TVA {rate} % incluse",
@@ -259,7 +259,7 @@
     },
     "state": {
       "read": "lu",
-      "opened": "ouvert",
+      "opened": "lien ouvert",
       "delivered": "remis"
     }
   },

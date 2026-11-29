@@ -12,6 +12,8 @@ export class FakeDriver implements ChannelDriver {
   failNext: ChannelSendError | null = null;
   failAlways = false;
   templates: RemoteTemplate[] = [];
+  submitted: { acct: DriverAccount; t: { name: string; language: string; category: string; components: unknown } }[] = [];
+  submitError: string | null = null;
   mediaBytes = Buffer.from('fake-media');
   private n = 0;
 
@@ -53,6 +55,12 @@ export class FakeDriver implements ChannelDriver {
   estimateCost(country: string, msg: { segments?: number; category?: string }) {
     // Cheap for NG so least-cost tests can prefer it deterministically.
     return { currency: 'USD', micros: (country === 'NG' ? 1_000 : 5_000) * (msg.segments ?? 1) };
+  }
+
+  async submitTemplate(acct: DriverAccount, t: { name: string; language: string; category: string; components: unknown }) {
+    if (this.submitError) throw new ChannelSendError(this.submitError);
+    this.submitted.push({ acct, t });
+    return { externalId: `tpl-${this.submitted.length}`, status: 'PENDING' };
   }
 
   async syncTemplates(): Promise<RemoteTemplate[]> {

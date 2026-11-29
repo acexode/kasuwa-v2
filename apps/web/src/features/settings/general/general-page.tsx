@@ -52,10 +52,10 @@ export function GeneralPage() {
   const zones = useMemo(() => timeZones().map((z) => ({ value: z, label: z })), []);
 
   const embedList = embed.split(/[\s,]+/).filter(Boolean);
-  const dirty = !!w && !!saved && (JSON.stringify({ ...w, embedAllowlist: [], languages: [] }) !== JSON.stringify({ ...saved, embedAllowlist: [], languages: [] }) || langsDirty || embedList.join('|') !== saved.embedAllowlist.join('|'));
   const langList = parseLangs(langs);
   const langsBad = langList === null;
   const langsDirty = langText(langList ?? []) !== langText(saved?.languages);
+  const dirty = !!w && !!saved && (JSON.stringify({ ...w, embedAllowlist: [], languages: [] }) !== JSON.stringify({ ...saved, embedAllowlist: [], languages: [] }) || langsDirty || embedList.join('|') !== saved.embedAllowlist.join('|'));
   const slugBad = !!w && !SLUG.test(w.slug);
 
   const save = useAction(() => w ? api.patch('/workspace', {

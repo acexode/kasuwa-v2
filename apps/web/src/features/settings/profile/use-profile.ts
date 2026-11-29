@@ -8,10 +8,10 @@ import { qk } from '@/lib/query-client';
 
 export type MyProfile = {
   id: string; email: string; emailVerifiedAt: string | null; name: string; givenNames: string[]; familyName: string | null;
-  avatarUrl: string | null; locale: string; timeZone: string; preferences: UserPreferenceValues; passwordChangedAt: string; permissionFlags: string[];
+  avatarUrl: string | null; locale: string; timeZone: string; phone: string | null; preferences: UserPreferenceValues; passwordChangedAt: string; permissionFlags: string[];
 };
 
-export type ProfilePatch = { name?: string; givenNames?: string[]; familyName?: string | null; avatarUrl?: string | null };
+export type ProfilePatch = { name?: string; givenNames?: string[]; familyName?: string | null; avatarUrl?: string | null; phone?: string | null };
 
 /** The signed-in user, from GET /me/profile (needs a tenant header: the response also carries the member's permission flags). */
 export function useMyProfile() {

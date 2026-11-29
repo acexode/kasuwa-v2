@@ -41,6 +41,10 @@ export function SettingsInvoicesPage() {
   const valid = (!autoSend.enabled || autoSend.channels.length > 0) && !!schedule && termDays !== null && schedule.steps.every((s) => Number.isInteger(s.offsetDays) && s.offsetDays >= -60 && s.offsetDays <= 180);
   const save = useCommerceAction(() => api.put('/commerce/settings', { paymentTermsDays: termDays, invoiceReminders: schedule, autoSendInvoices: autoSend }), { success: t('saved') });
   const setStep = (id: string, patch: Partial<Step>) => setSchedule((s) => (s ? { ...s, steps: s.steps.map((x) => (x.id === id ? { ...x, ...patch } : x)) } : s));
+  const [submitMsg, setSubmitMsg] = useState<{ ok: boolean; text: string }[]>([]);
+  const submitTpl = useCommerceAction(() => api.post<{ data: { language: string; ok: boolean; status?: string; error?: string }[] }>('/channels/templates/submit-standard', { name: 'invoice_reminder' }), {
+    onDone: (r) => setSubmitMsg(r.data.length ? r.data.map((x) => ({ ok: x.ok, text: x.ok ? t('reminders.submitOk', { language: x.language.toUpperCase() }) : `${x.language.toUpperCase()}: ${x.error ?? ''}` })) : [{ ok: true, text: t('reminders.submitNone') }]),
+  });
   const sorted = schedule ? [...schedule.steps].sort((a, b) => a.offsetDays - b.offsetDays) : [];
 
   return (
@@ -99,6 +103,8 @@ export function SettingsInvoicesPage() {
                 </div>
                 <button type="button" className="inline-flex h-8 w-fit items-center gap-1.5 text-md font-semibold text-jade-link disabled:opacity-50" disabled={schedule.steps.length >= 12} onClick={() => setSchedule({ ...schedule, steps: [...schedule.steps, { id: newId(), offsetDays: 3, channel: 'email' }] })}><PlusIcon size={14} strokeWidth={2} aria-hidden />{t('reminders.add')}</button>
                 <span className="text-[13px] leading-normal text-slate">{t('reminders.template')}</span>
+                <button type="button" className={`${relBtn} w-fit`} disabled={submitTpl.isPending} onClick={() => submitTpl.mutate(undefined)}>{t('reminders.submit')}</button>
+                {submitMsg.map((m, i) => <span key={i} role={m.ok ? 'status' : 'alert'} className={`text-[13px] leading-normal ${m.ok ? 'text-slate' : 'text-danger'}`}>{m.text}</span>)}
               </>
             )}
           </SideCard>

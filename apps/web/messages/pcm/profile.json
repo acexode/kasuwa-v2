@@ -55,5 +55,11 @@
     "accountsHint": "email and calendars",
     "notifications": "Notifications",
     "notificationsHint": "wetin go reach you and where"
+  },
+  "phone": {
+    "title": "Phone number",
+    "label": "Mobile number",
+    "hint": "We dey use am for WhatsApp notifications and the SMS sign-in code. Use international format.",
+    "invalid": "Use international format, like +2348012345678."
   }
 }

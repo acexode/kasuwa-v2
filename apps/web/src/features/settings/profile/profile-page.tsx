@@ -9,6 +9,7 @@ import { api, ApiError } from '@/lib/api';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { notify } from '@/shell/notify';
 import { fileToAvatar } from './avatar';
+import { PhonePrompt } from '@/features/notifications/preferences-page';
 import { useCancelEmailChange, useEmailChange, useMyProfile, useRequestEmailChange, useUpdateProfile } from './use-profile';
 
 /** "Mary Ann" becomes two given names. Any number is fine; none beyond the first word is required. */
@@ -74,6 +75,30 @@ function NameCard() {
       <Field label={t('name.family')} hint={t('name.familyHint')}>{(id) => <Input id={id} value={family} onChange={(e) => setFamily(e.target.value)} />}</Field>
       <Field label={t('name.display')} hint={t('name.displayHint')}>{(id) => <Input id={id} value={display} onChange={(e) => setDisplay(e.target.value)} />}</Field>
       <div><Button variant="primary" disabled={!dirty || !display.trim() || update.isPending} onClick={submit}>{t('save')}</Button></div>
+    </Card>
+  );
+}
+
+const PHONE = /^\+[1-9]\d{7,14}$/;
+
+/** The number WhatsApp notifications are sent to. The anchor lets Settings link straight here. */
+function PhoneCard() {
+  const t = useTranslations('profile');
+  const { data } = useMyProfile();
+  const update = useUpdateProfile();
+  const [phone, setPhone] = useState('');
+  useEffect(() => { if (data) setPhone(data.phone ?? ''); }, [data]);
+  const clean = phone.replace(/[\s()-]/g, '');
+  const bad = clean !== '' && !PHONE.test(clean);
+  const dirty = !!data && clean !== (data.phone ?? '');
+  return (
+    <Card id="phone" className="flex flex-col gap-3 scroll-mt-4">
+      <h2 className="font-semibold">{t('phone.title')}</h2>
+      <PhonePrompt link={false} />
+      <Field label={t('phone.label')} hint={t('phone.hint')} error={bad ? t('phone.invalid') : undefined}>
+        {(id) => <Input id={id} type="tel" autoComplete="tel" inputMode="tel" placeholder="+2348012345678" value={phone} onChange={(e) => setPhone(e.target.value)} />}
+      </Field>
+      <div><Button variant="primary" disabled={!dirty || bad || update.isPending} onClick={() => update.mutate({ phone: clean || null }, { onSuccess: () => notify.success(t('saved')), onError: (e) => notify.error(e) })}>{t('save')}</Button></div>
     </Card>
   );
 }
@@ -190,6 +215,7 @@ export function ProfilePage() {
       <PictureCard />
       <NameCard />
       <EmailCard />
+      <PhoneCard />
       <PasswordCard />
       <LinksCard />
     </div>

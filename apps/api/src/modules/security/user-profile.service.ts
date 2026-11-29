@@ -42,13 +42,15 @@ const updateSchema = z.object({
   locale: z.enum(LOCALES).optional(),
   timeZone: z.string().max(64).refine(validTz, 'Unknown time zone').optional(),
   preferences: preferencesSchema.optional(),
+  /** International format; also what WhatsApp notifications and the SMS sign-in code are sent to. */
+  phone: z.string().regex(/^\+[1-9]\d{7,14}$/, 'Use international format, e.g. +2348012345678').nullable().optional(),
 }).strict();
 
 const passwordSchema = z.object({ currentPassword: z.string().min(1).max(256), newPassword: z.string().min(1).max(256), signOutOthers: z.boolean().optional() }).strict();
 
 type UserRow = {
   id: string; email: string; name: string; given_names: string | null; family_name: string | null; avatar_url: string | null;
-  locale: string; time_zone: string; preferences: UserPreferences; email_verified_at: string | null; password_changed_at: string; password_hash: string;
+  locale: string; time_zone: string; phone: string | null; preferences: UserPreferences; email_verified_at: string | null; password_changed_at: string; password_hash: string;
 };
 
 /** Flexible naming: a display name is always kept; given names (any number) and a family name are optional extras. */
@@ -77,7 +79,7 @@ export class UserProfileService {
     return {
       id: u.id, email: u.email, emailVerifiedAt: u.email_verified_at, name: u.name,
       givenNames: splitGiven(u.given_names), familyName: u.family_name, avatarUrl: u.avatar_url,
-      locale: u.locale, timeZone: u.time_zone, preferences: u.preferences ?? {}, passwordChangedAt: u.password_changed_at,
+      locale: u.locale, timeZone: u.time_zone, phone: u.phone, preferences: u.preferences ?? {}, passwordChangedAt: u.password_changed_at,
       permissionFlags: [...ctx.permissionFlags].sort(),
     };
   }
@@ -98,7 +100,7 @@ export class UserProfileService {
     const prefs: UserPreferences = p.preferences ? { ...before, ...p.preferences, ...(p.preferences.labs ? { labs: { ...before.labs, ...p.preferences.labs } } : {}) } : before;
     await this.db.withGlobalTx((tx) => tx.execute(sql`
       update "user" set name = ${display}, given_names = ${given.length ? given.join('\n') : null}, family_name = ${family},
-        avatar_url = ${p.avatarUrl === undefined ? cur.avatar_url : p.avatarUrl}, locale = ${p.locale ?? cur.locale}, time_zone = ${p.timeZone ?? cur.time_zone},
+        avatar_url = ${p.avatarUrl === undefined ? cur.avatar_url : p.avatarUrl}, locale = ${p.locale ?? cur.locale}, time_zone = ${p.timeZone ?? cur.time_zone}, phone = ${p.phone === undefined ? cur.phone : p.phone},
         preferences = ${JSON.stringify(prefs)}::jsonb, updated_at = now() where id = ${ctx.userId}`));
     return this.get(ctx);
   }

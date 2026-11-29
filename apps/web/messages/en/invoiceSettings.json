@@ -35,7 +35,10 @@
     "remove": "Remove reminder",
     "add": "Add a reminder",
     "none": "No reminders. Invoices will not be chased automatically.",
-    "template": "WhatsApp reminders use the approved message template \"invoice_reminder\", so they reach customers outside the 24-hour reply window. Submit it for approval on your WhatsApp number, then sync templates under Channels."
+    "template": "WhatsApp reminders use the approved message template \"invoice_reminder\", so they reach customers outside the 24-hour reply window. Submit it for approval on your WhatsApp number, then sync templates under Channels.",
+    "submit": "Submit to Meta",
+    "submitOk": "{language} template submitted. Meta usually answers within minutes; sync templates under Channels to see the result.",
+    "submitNone": "Nothing left to submit. Sync templates under Channels to refresh the status."
   },
   "autoSend": {
     "title": "Send on issue",

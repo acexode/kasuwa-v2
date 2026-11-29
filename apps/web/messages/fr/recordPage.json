@@ -292,7 +292,9 @@
     "enablePush": "Activer les notifications du navigateur",
     "disablePush": "Désactiver les notifications du navigateur",
     "pushOn": "Les notifications du navigateur sont activées sur cet appareil.",
-    "pushOff": "Les notifications du navigateur sont désactivées sur cet appareil."
+    "pushOff": "Les notifications du navigateur sont désactivées sur cet appareil.",
+    "phonePrompt": "Ajoutez votre numéro de téléphone pour recevoir les notifications WhatsApp",
+    "phonePromptLink": "Ajouter mon numéro"
   },
   "deleted": {
     "title": "Cet enregistrement a été supprimé",

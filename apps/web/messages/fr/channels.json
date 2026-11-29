@@ -62,5 +62,8 @@
     "meta_messenger": "Messenger",
     "meta_instagram": "Instagram",
     "telegram_bot": "Telegram bot"
-  }
+  },
+  "submit": "Soumettre à Meta",
+  "submitted": "Modèle soumis à Meta pour approbation",
+  "addStandard": "Ajouter les modèles Kasuwa"
 }

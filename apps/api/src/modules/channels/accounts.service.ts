@@ -8,7 +8,9 @@ import { DbService, row, rows, toIso, type Tx } from '../../core/db/db.service';
 import { PermissionService } from '../../core/permissions/permission.service';
 import { badRequest, notFound, unprocessable } from '../../core/http/problem';
 import type { RequestContext } from '../../core/request-context/request-context';
+import { emitEvent } from '../security/settings.service';
 import { patchSchema } from './patch';
+import { ensureStandardTemplates } from './standard-templates';
 import { CHANNEL_KINDS, ChannelSendError, DriverRegistry, type ChannelKind, type DriverAccount } from './spi';
 
 export const DRIVER_REGISTRY = Symbol('CHANNEL_DRIVER_REGISTRY');
@@ -189,11 +191,74 @@ export class ChannelAccountsService {
 
   async listTemplates(ctx: RequestContext, q: { channel?: string; status?: string; accountId?: string }) {
     return this.db.withTenantTx(ctx, async (tx) => {
-      const rs = await rows<{ id: string; channel_account_id: string; name: string; language: string; category: string; status: string; components: unknown }>(tx, sql`
+      const rs = await rows<{ id: string; channel_account_id: string; name: string; language: string; category: string; status: string; components: unknown; external_id: string | null; submitted_at: string | null; status_reason: string | null }>(tx, sql`
         select t.* from channel_template t join channel_account a on a.id = t.channel_account_id
         where a.deleted_at is null ${q.channel ? sql`and a.kind = ${q.channel}` : sql``} ${q.status ? sql`and t.status = ${q.status}` : sql``} ${q.accountId ? sql`and t.channel_account_id = ${q.accountId}` : sql``}
         order by t.name, t.language`);
-      return rs.map((t) => ({ id: t.id, channelAccountId: t.channel_account_id, name: t.name, language: t.language, category: t.category, status: t.status, components: t.components }));
+      return rs.map((t) => ({ id: t.id, channelAccountId: t.channel_account_id, name: t.name, language: t.language, category: t.category, status: t.status, components: t.components, submitted: !!t.external_id || !!t.submitted_at, submittedAt: t.submitted_at ? toIso(t.submitted_at) : null, reason: t.status_reason }));
     });
+  }
+
+  // ---- submitting templates to the provider ------------------------------------------------------------------------
+
+  /** Sends one template to the provider. Meta's own message is passed on when it refuses, and kept on the row. */
+  private async submitOne(ctx: RequestContext, templateId: string): Promise<{ id: string; name: string; language: string; accountId: string; status: string; externalId: string }> {
+    const t = await this.db.withTenantTx(ctx, (tx) => row<{ id: string; channel_account_id: string; name: string; language: string; category: string; status: string; components: unknown }>(tx, sql`
+      select t.* from channel_template t join channel_account a on a.id = t.channel_account_id where t.id = ${templateId} and a.deleted_at is null`));
+    if (!t) throw notFound('Template not found');
+    const acct = await this.db.withTenantTx(ctx, (tx) => this.rowOf(tx, t.channel_account_id));
+    const driver = this.drivers.require(acct.kind, acct.provider);
+    if (!driver.submitTemplate) throw badRequest(`${acct.provider} cannot submit templates from Kasuwa`);
+    let res;
+    try {
+      res = await driver.submitTemplate(this.toDriverAccount(acct), { name: t.name, language: t.language, category: t.category, components: t.components });
+    } catch (e) {
+      if (e instanceof ChannelSendError) {
+        await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`update channel_template set status_reason = ${e.message}, updated_at = now() where id = ${t.id}`));
+        throw unprocessable(e.message);
+      }
+      throw e;
+    }
+    const status = ['PENDING', 'APPROVED', 'REJECTED', 'PAUSED', 'DISABLED'].includes(res.status) ? res.status : 'PENDING';
+    await this.db.withTenantTx(ctx, async (tx) => {
+      await tx.execute(sql`update channel_template set external_id = ${res.externalId}, status = ${status}, submitted_at = now(), status_reason = null, updated_at = now() where id = ${t.id}`);
+      await emitEvent(tx, ctx, 'admin.channel_template.submitted', { name: t.name, language: t.language, channelAccountId: t.channel_account_id, externalId: res.externalId, status }, t.id);
+    });
+    return { id: t.id, name: t.name, language: t.language, accountId: t.channel_account_id, status, externalId: res.externalId };
+  }
+
+  /** Creates the template with the provider for approval. Needs channel management rights. */
+  async submitTemplate(ctx: RequestContext, templateId: string) {
+    this.perms.assertFlag(ctx, PermissionFlag.CHANNELS_MANAGE);
+    return this.submitOne(ctx, templateId);
+  }
+
+  /** Lists the standard Kasuwa templates (invoice reminder, notification) against each active WhatsApp number, unsubmitted. */
+  async addStandardTemplates(ctx: RequestContext): Promise<void> {
+    this.perms.assertFlag(ctx, PermissionFlag.CHANNELS_MANAGE);
+    await this.db.withTenantTx(ctx, (tx) => ensureStandardTemplates(tx, ctx.tenantId));
+  }
+
+  /** Submits every language of a standard template (for example `invoice_reminder`) that is not submitted yet, on each active WhatsApp number. */
+  async submitStandard(ctx: RequestContext, name: string) {
+    this.perms.assertFlag(ctx, PermissionFlag.CHANNELS_MANAGE);
+    await this.db.withTenantTx(ctx, (tx) => ensureStandardTemplates(tx, ctx.tenantId, [name]));
+    const todo = await this.db.withTenantTx(ctx, (tx) => rows<{ id: string; language: string; channel_account_id: string }>(tx, sql`
+      select t.id, t.language, t.channel_account_id from channel_template t join channel_account a on a.id = t.channel_account_id
+      where t.name = ${name} and a.kind = 'WHATSAPP' and a.status = 'ACTIVE' and a.deleted_at is null and t.external_id is null and t.status in ('PENDING', 'REJECTED') order by t.language`));
+    if (!todo.length) {
+      const any = await this.db.withTenantTx(ctx, (tx) => row(tx, sql`select 1 from channel_account where kind = 'WHATSAPP' and status = 'ACTIVE' and deleted_at is null`));
+      if (!any) throw unprocessable('Connect a WhatsApp number first');
+    }
+    const results: { id: string; language: string; accountId: string; ok: boolean; status?: string; error?: string }[] = [];
+    for (const t of todo) {
+      try {
+        const r = await this.submitOne(ctx, t.id);
+        results.push({ id: t.id, language: t.language, accountId: t.channel_account_id, ok: true, status: r.status });
+      } catch (e) {
+        results.push({ id: t.id, language: t.language, accountId: t.channel_account_id, ok: false, error: (e as Error).message });
+      }
+    }
+    return results;
   }
 }

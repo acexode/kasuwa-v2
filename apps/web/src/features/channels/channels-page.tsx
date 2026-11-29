@@ -11,7 +11,7 @@ import { notify } from '@/shell/notify';
 
 export type Account = { id: string; kind: string; provider: string; name: string; identifier: string | null; status: string; qualityRating: string | null; webhookUrl: string; credentialKeys: string[] };
 type Provider = { kind: string; provider: string };
-type Template = { id: string; name: string; language: string; category: string; status: string };
+type Template = { id: string; name: string; language: string; category: string; status: string; submitted?: boolean; reason?: string | null };
 
 const KINDS = ['WHATSAPP', 'SMS', 'WEBCHAT', 'MESSENGER', 'INSTAGRAM', 'TELEGRAM'];
 /** Credential fields each provider needs; the API stores them encrypted and never returns them. */
@@ -37,11 +37,24 @@ function Templates({ accountId }: { accountId: string }) {
     onSuccess: (r) => { notify.success(t('synced', { count: r.data.synced })); void qc.invalidateQueries({ queryKey: key }); },
     onError: (e) => notify.error(e),
   });
+  const submit = useMutation({
+    mutationFn: (id: string) => api.post(`/channels/templates/${id}/submit`, {}),
+    onSuccess: () => { notify.success(t('submitted')); void qc.invalidateQueries({ queryKey: key }); },
+    onError: (e) => { notify.error(e); void qc.invalidateQueries({ queryKey: key }); },
+  });
+  const addStandard = useMutation({
+    mutationFn: () => api.post('/channels/templates/standard', {}),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: key }),
+    onError: (e) => notify.error(e),
+  });
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-2"><h3 className="text-sm font-medium">{t('templates')}</h3><Button size="sm" onClick={() => sync.mutate()}>{t('sync')}</Button></div>
+      <div className="flex items-center gap-2"><h3 className="text-sm font-medium">{t('templates')}</h3><Button size="sm" onClick={() => sync.mutate()}>{t('sync')}</Button><Button size="sm" onClick={() => addStandard.mutate()}>{t('addStandard')}</Button></div>
       {list.isLoading ? <Skeleton className="h-8" /> : (list.data ?? []).map((x) => (
-        <div key={x.id} className="flex items-center gap-2 text-sm"><span>{x.name}</span><span className="text-fg-muted">{x.language}</span><Tag>{t(`category.${x.category}`)}</Tag><Tag color={x.status === 'APPROVED' ? 'green' : x.status === 'REJECTED' ? 'red' : 'amber'}>{t(`templateStatus.${x.status}`)}</Tag></div>
+        <div key={x.id} className="flex items-center gap-2 text-sm"><span>{x.name}</span><span className="text-fg-muted">{x.language}</span><Tag>{t(`category.${x.category}`)}</Tag><Tag color={x.status === 'APPROVED' ? 'green' : x.status === 'REJECTED' ? 'red' : 'amber'}>{t(`templateStatus.${x.status}`)}</Tag>
+          {x.submitted === false && <Button size="sm" loading={submit.isPending && submit.variables === x.id} onClick={() => submit.mutate(x.id)}>{t('submit')}</Button>}
+          {x.reason && <span className="text-fg-muted" role="alert">{x.reason}</span>}
+        </div>
       ))}
     </div>
   );
