@@ -3,7 +3,7 @@
 import { NotebookText } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Avatar, Banner, Button, IconButton, Input, Skeleton, EditIcon, PlusIcon, TrashIcon } from '@kasuwa/ui';
+import { Avatar, Button, IconButton, Input, Skeleton, EditIcon, PlusIcon, TrashIcon } from '@kasuwa/ui';
 import type { WidgetProps } from '@/features/layouts/types';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
@@ -12,6 +12,7 @@ import { useDeleteNote, useNotes, useSaveNote, type Note, type RichDoc } from '.
 import { AlsoOn } from './linked-chips';
 import { EMPTY_DOC } from './rich-doc';
 import { RichEditor } from './rich-editor-lazy';
+import { LoadError } from '@/shell/load-error';
 
 function NoteForm({ target, note, onDone }: { target: { object: string; id: string }; note?: Note; onDone: () => void }) {
   const t = useTranslations('recordPage.notes');
@@ -47,7 +48,7 @@ export function NotesWidget({ object, recordId, editing }: WidgetProps) {
   const [composing, setComposing] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   if (editing) return <p className="text-sm text-fg-muted">{t('title')}</p>;
-  if (notes.error) return <Banner tone="danger">{notes.error.message}</Banner>;
+  if (notes.error) return <LoadError error={notes.error} onRetry={() => void notes.refetch()} />;
   if (!notes.data) return <Skeleton className="h-20 w-full" />;
   return (
     <div className="flex flex-col gap-3">

@@ -6,6 +6,7 @@ import { Banner, Button, Checkbox, Skeleton } from '@kasuwa/ui';
 import { notify } from '@/shell/notify';
 import { disablePush, enablePush, pushStatus, type PushStatus } from './push';
 import { usePreferences, useSetPreference, type Channel } from './use-notifications';
+import { LoadError } from '@/shell/load-error';
 
 /** Notification types the app emits today; other streams' types appear as they register (shown by their `type` key). */
 export const KNOWN_TYPES = ['mention', 'task.assigned', 'task.reminder'] as const;
@@ -26,7 +27,7 @@ export function NotificationPreferencesPage() {
   const [push, setPush] = useState<PushStatus>('unsupported');
   useEffect(() => void pushStatus().then(setPush).catch(() => setPush('unsupported')), []);
 
-  if (prefs.error) return <Banner tone="danger">{prefs.error.message}</Banner>;
+  if (prefs.error) return <LoadError error={prefs.error} onRetry={() => void prefs.refetch()} />;
   if (!prefs.data) return <Skeleton className="h-40 w-full" />;
   const data = prefs.data;
   const extra = [...new Set(data.map((p) => p.type))].filter((x) => x !== '*' && !(KNOWN_TYPES as readonly string[]).includes(x));

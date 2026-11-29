@@ -3,10 +3,11 @@
 import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
-import { Banner, Button, Skeleton } from '@kasuwa/ui';
+import { Button, Skeleton } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import type { ItemResponse } from '@/lib/contracts';
 import { openSidePanel } from '@/shell/registry/side-panels';
+import { LoadError } from '@/shell/load-error';
 
 export type SummaryPanelProps = { object: string; id: string };
 
@@ -21,7 +22,7 @@ export default function SummaryPanel({ object, id }: SummaryPanelProps) {
     <div className="flex flex-col gap-3 p-4">
       <h2 className="text-md font-semibold">{t('summaryTitle')}</h2>
       {m.isPending ? <div aria-busy className="flex flex-col gap-2"><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-5/6" /><Skeleton className="h-4 w-4/6" /></div> : null}
-      {m.error ? <Banner tone="danger">{m.error.message}</Banner> : null}
+      {m.error ? <LoadError error={m.error} onRetry={() => m.mutate()} /> : null}
       {m.data ? <div className="whitespace-pre-wrap text-base">{m.data.summary}</div> : null}
       <Button variant="secondary" onClick={() => openSidePanel('ai.chat', { record: { object, id } })}>{t('askRecordCommand')}</Button>
     </div>

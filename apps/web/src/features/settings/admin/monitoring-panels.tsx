@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Card, Tag } from '@kasuwa/ui';
+import { Card, Tag, SkeletonRows } from '@kasuwa/ui';
 import { useData } from '../security/use-s1';
 
 export type AppHealth = {
@@ -66,7 +66,8 @@ export function WorkersPanel() {
   return (
     <div className="flex flex-col gap-3 pt-3">
       <Card className="divide-y divide-border p-0">
-        {(q.data ?? []).map((w) => (
+        {q.isPending && <SkeletonRows count={3} />}
+      {(q.data ?? []).map((w) => (
           <div key={w.name} className="flex flex-col gap-1 p-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="flex-1 font-medium">{w.name}</span>

@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Button, Field, Skeleton } from '@kasuwa/ui';
+import { Button, Field, Skeleton } from '@kasuwa/ui';
 import { FieldInput } from '@/features/fields/field-input';
 import { createFields } from '@/features/fields/targets';
 import { useObjectMeta } from '@/features/objects/use-object';
@@ -11,6 +11,7 @@ import type { FieldMetadata } from '@/lib/contracts';
 import { notify } from '@/shell/notify';
 import { closeSidePanel, openSidePanel, sidePanelBack } from '@/shell/registry/side-panels';
 import { useCreateRecord } from './create-record';
+import { LoadError } from '@/shell/load-error';
 
 export type CreateRecordPanelProps = { object: string; defaults?: Record<string, unknown> };
 
@@ -32,7 +33,7 @@ export default function CreateRecordPanel({ object, defaults }: CreateRecordPane
   const [errors, setErrors] = useState<Record<string, string>>({});
   const create = useCreateRecord(object, { open: false });
 
-  if (meta.error) return <Banner tone="danger" className="m-4">{meta.error.message}</Banner>;
+  if (meta.error) return <LoadError error={meta.error} onRetry={() => void meta.refetch()} className="m-4" />;
   if (!meta.data) return <Skeleton className="m-4 h-40" />;
   const editable = createFields(meta.data.fields as FieldMetadata[]);
   const fields = [...editable.filter((f) => !f.isNullable), ...editable.filter((f) => f.isNullable).slice(0, 8)];

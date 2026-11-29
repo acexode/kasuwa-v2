@@ -2,13 +2,14 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Avatar, Banner, Button, EmptyState, IconButton, Skeleton, ReplyIcon, TrashIcon } from '@kasuwa/ui';
+import { Avatar, Button, EmptyState, IconButton, Skeleton, ReplyIcon, TrashIcon } from '@kasuwa/ui';
 import type { WidgetProps } from '@/features/layouts/types';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
 import { useComments, useCreateComment, useDeleteComment, useMembers, type Comment, type RichDoc, type Target } from './api';
 import { EMPTY_DOC } from './rich-doc';
 import { RichEditor } from './rich-editor-lazy';
+import { LoadError } from '@/shell/load-error';
 
 function Composer({ target, parentId, onDone, autoLabel }: { target: Target; parentId?: string; onDone?: () => void; autoLabel: string }) {
   const t = useTranslations('recordPage.comments');
@@ -72,7 +73,7 @@ export function CommentsThread({ target }: { target: Target }) {
   const comments = useComments(target);
   const members = useMembers();
   const names = new Map((members.data ?? []).map((m) => [m.id, m.name]));
-  if (comments.error) return <Banner tone="danger">{comments.error.message}</Banner>;
+  if (comments.error) return <LoadError error={comments.error} onRetry={() => void comments.refetch()} />;
   if (!comments.data) return <Skeleton className="h-16 w-full" />;
   return (
     <div className="flex flex-col gap-3">

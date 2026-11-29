@@ -8,6 +8,7 @@ import { notify } from '@/shell/notify';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { BillingLabel, PermissionSummary } from '@/features/settings/apps/permission-summary';
 import { useInstalledApps, useInstallApp, useInstallPreview, useListing } from '@/features/settings/apps/use-apps';
+import { LoadError } from '@/shell/load-error';
 
 /** Install flow: the admin reviews exactly what the app can do before accepting. */
 function InstallDialog({ slug, open, onOpenChange }: { slug: string; open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -36,7 +37,7 @@ function InstallDialog({ slug, open, onOpenChange }: { slug: string; open: boole
       footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>{t('cancel')}</Button><Button variant="primary" disabled={!canInstall} onClick={submit}>{install.isPending ? t('installing') : t('confirm')}</Button></>}
     >
       {preview.isPending ? <Skeleton className="h-32 w-full" /> : null}
-      {preview.error ? <Banner tone="danger" title={t('loadError')}>{preview.error.message}</Banner> : null}
+      {preview.error ? <LoadError error={preview.error} onRetry={() => void preview.refetch()} /> : null}
       {p ? (
         <div className="flex flex-col gap-4">
           <section><h3 className="mb-2 font-medium">{t('permissions')}</h3><PermissionSummary permissions={p.permissions} /></section>

@@ -102,6 +102,21 @@ export function Skeleton({ className, ...rest }: HTMLAttributes<HTMLDivElement>)
   );
 }
 
+/** Table-shaped placeholder rows: same row height and column rhythm as the data, so nothing jumps when rows land. */
+export function SkeletonRows({ count = 4, className }: { count?: number; className?: string }) {
+  return (
+    <div role="status" aria-busy className={cn('flex flex-col', className)}>
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="flex h-[var(--k-row-h,40px)] items-center gap-3 border-b border-divider px-3">
+          <Skeleton className="size-6 shrink-0 rounded-full" />
+          <Skeleton className="h-3.5 w-1/3" />
+          <Skeleton className="ml-auto h-3.5 w-1/6" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** Use only for in-button / inline waits; prefer Skeleton for page content. */
 export function Spinner({ size = 16, label = 'Loading' }: { size?: number; label?: string }) {
   return <SpinnerIcon size={size} role="status" aria-label={label} className="k-spin text-slate" />;

@@ -4,10 +4,11 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Badge, Banner, Card, EmptyState, Input, Skeleton } from '@kasuwa/ui';
+import { Badge, Card, EmptyState, Input, Skeleton } from '@kasuwa/ui';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { BillingLabel } from '@/features/settings/apps/permission-summary';
 import { useMarketplace } from '@/features/settings/apps/use-apps';
+import { LoadError } from '@/shell/load-error';
 
 /** Browse the catalogue: bundled apps and npm packages tagged `kasuwa-app`. */
 export function MarketplacePage() {
@@ -36,7 +37,7 @@ export function MarketplacePage() {
       <BreadcrumbSlot><span className="font-medium">{t('title')}</span></BreadcrumbSlot>
       <h1 className="text-xl font-semibold">{t('title')}</h1>
       <Input aria-label={t('search')} placeholder={t('search')} value={q} onChange={(e) => setQ(e.target.value)} />
-      {list.error ? <Banner tone="danger" title={t('loadError')}>{list.error.message}</Banner> : null}
+      {list.error ? <LoadError error={list.error} onRetry={() => void list.refetch()} /> : null}
       {list.isPending ? <Skeleton className="h-32 w-full" /> : null}
       {list.data?.length === 0 ? <EmptyState title={t('empty.title')} description={t('empty.description')} /> : null}
       {featured.length ? (

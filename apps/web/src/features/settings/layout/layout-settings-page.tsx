@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Button, Card, Select, Tabs, Tag } from '@kasuwa/ui';
+import { Button, Card, Select, SkeletonRows, Tabs, Tag } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { useConfirm } from '@/shell/confirm';
 import { SettingsPage } from '../chrome';
@@ -25,6 +25,7 @@ function LayoutsPanel({ objects }: { objects: Obj[] }) {
     <div className="flex flex-col gap-3 pt-3">
       <p className="text-sm text-fg-muted">{t('layoutsHelp')}</p>
       <Card className="divide-y divide-border p-0">
+        {layouts.isPending && <SkeletonRows count={3} />}
         {(layouts.data ?? []).map((l) => {
           const o = l.objectId ? byId.get(l.objectId) : undefined;
           const targeted = l.roleIds.length + l.programmeIds.length > 0;

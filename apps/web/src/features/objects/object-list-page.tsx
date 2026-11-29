@@ -3,13 +3,14 @@
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { useMemo } from 'react';
-import { Banner, Breadcrumb, Button, DataGrid, EmptyState, Skeleton, type GridColumn } from '@kasuwa/ui';
+import { Breadcrumb, Button, DataGrid, EmptyState, Skeleton, type GridColumn } from '@kasuwa/ui';
 import type { RecordRow } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
 import { openSidePanel } from '@/shell/registry/side-panels';
 import { renderValue } from './render-value';
 import { useObjectMeta, useRecords } from './use-object';
+import { LoadError } from '@/shell/load-error';
 
 /** PLACEHOLDER list page: wave 2 (S2) replaces it with the real table/kanban view engine. */
 export function ObjectListPage({ object }: { object: string }) {
@@ -43,7 +44,7 @@ export function ObjectListPage({ object }: { object: string }) {
         </Button>
       </PageActions>
       {error ? (
-        <div className="p-4"><Banner tone="danger" title={t('loadError')}>{error.message}</Banner></div>
+        <LoadError error={error} variant="page" />
       ) : meta.isPending || records.isPending ? (
         <div className="flex flex-col gap-2 p-4" aria-busy>
           {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-8 w-full" />)}

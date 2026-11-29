@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Banner, Field, Input, cn } from '@kasuwa/ui';
+import { Banner, Field, Input, cn, SkeletonRows } from '@kasuwa/ui';
 import { fieldErrors, post, useAct, useGet } from './hooks';
 import type { DispositionNode } from './types';
 
@@ -52,7 +52,7 @@ export function DispositionForm({ callId, onSaved }: { callId: string; onSaved?:
     { success: t('saved'), onDone: () => { setErrors({}); onSaved?.(); } },
   );
   const submit = () => save.mutate(undefined, { onError: (e) => setErrors(fieldErrors(e)) });
-  if (tree.isLoading) return null;
+  if (tree.isLoading) return <SkeletonRows count={3} />;
   if (!tree.data?.tree) return <Banner tone="info">{t('noTree')}</Banner>;
   return (
     <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (code) submit(); }}>

@@ -1,12 +1,13 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Banner, Skeleton, CalendarIcon, MeetIcon, TerritoriesIcon } from '@kasuwa/ui';
+import { Skeleton, CalendarIcon, MeetIcon, TerritoriesIcon } from '@kasuwa/ui';
 import { ActivityEmpty } from '@/features/activities/activity-empty';
 import { useList } from '@/features/email/hooks';
 import type { EventView } from '@/features/calendar/calendar-page';
 import { useFormat } from '@/lib/preferences';
 import { openSidePanel } from '@/shell/registry/side-panels';
+import { LoadError } from '@/shell/load-error';
 
 /** Pure: split events into upcoming (soonest first) and past (latest first). */
 export function splitEvents<T extends { starts_at: string; ends_at: string }>(events: T[], now = Date.now()): { upcoming: T[]; past: T[] } {
@@ -39,7 +40,7 @@ function Row({ e }: { e: EventView }) {
 export function CalendarView({ object, recordId, readOnly }: { object: string; recordId: string; readOnly?: boolean }) {
   const t = useTranslations('recordPage.ws');
   const events = useList<EventView>(`/records/${object}/${recordId}/events`);
-  if (events.error) return <Banner tone="danger">{events.error.message}</Banner>;
+  if (events.error) return <LoadError error={events.error} onRetry={() => void events.refetch()} />;
   if (!events.data) return <Skeleton className="h-24 w-full" />;
   if (events.data.length === 0) {
     return (
