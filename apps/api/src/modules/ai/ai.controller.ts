@@ -236,6 +236,12 @@ export class AiController {
     return { data: await this.assist.summariseRecord(ctxFor(), b.object, b.id) };
   }
 
+  @Post('sentiment')
+  async sentiment(@Body() body: unknown) {
+    const b = z.object({ object: z.string(), id: z.string().uuid() }).parse(body);
+    return { data: await this.assist.sentimentForRecord(ctxFor(), b.object, b.id) };
+  }
+
   @Post('draft-reply')
   async draft(@Body() body: unknown) {
     const b = z.object({ message: z.string().default(''), tone: z.enum(['friendly', 'formal', 'concise']).optional(), target: Mention.optional() }).parse(body);
