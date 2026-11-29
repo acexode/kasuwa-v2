@@ -50,3 +50,11 @@ All are additions to screens already built in W13–W15 and W14-A. Keep each scr
     - Results are written to `qa_call_flag` with the evidence: the expected line and the closest line heard.
     - If an AI provider is configured, it may be used as a second opinion for borderline matches only. Never require it.
     - The check runs as a job after the transcript is stored, and can be backfilled for the last 30 days.
+11. **WhatsApp notifications use an approved template.**
+    - The member-facing WhatsApp notification channel (`NotificationWhatsappChannel` in `apps/api/src/wiring/ports.ts`, added in W16-A) sends through an approved template, so it is never blocked by the 24-hour window.
+    - Use or extend the template support W16-B adds for invoice reminders: a generic "notification" template with a title, a body and a link.
+12. **Settings asks members to add a phone number.**
+    - If a member has WhatsApp notifications turned on (or the default is on for a type) but has no phone on their profile, show a prompt in Settings → Notifications and on their profile: "Add your phone number to get WhatsApp notifications". The prompt links to the phone field.
+13. **Queue, network and wrap time on the call record page.**
+    - Make `queue`, `carrier` and `wrapSeconds` read-only standard fields on the call object, so they show in the call record layout and the record detail view.
+    - Writes still come only from the ingest path.
