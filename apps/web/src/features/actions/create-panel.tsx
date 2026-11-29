@@ -44,7 +44,7 @@ export default function CreateRecordPanel({ object, defaults }: CreateRecordPane
       const rec = await create.mutateAsync(body);
       notify.success(t('created', { object: meta.data!.labelSingular }));
       closeSidePanel();
-      openSidePanel('record', { object, id: rec.id });
+      openSidePanel('record.preview', { object, id: rec.id });
     } catch (e) {
       if (e instanceof ApiError && e.isValidation) setErrors(Object.fromEntries(e.errors.map((x) => [x.field, x.message])));
       else notify.error(e);

@@ -180,7 +180,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
     if (!trash && rows.length) setRecordNavContext(object, rows.map((r) => r.id), total);
   }, [object, rowIdsKey, total, trash]);
 
-  const open = useCallback((r: { id: string }) => openSidePanel('record', { object, id: r.id, tenant }), [object, tenant]);
+  const open = useCallback((r: { id: string }) => openSidePanel('record.preview', { object, id: r.id, tenant }), [object, tenant]);
   const editPatch = useCallback((r: { id: string; updatedAt?: string }, p: Record<string, unknown>) => {
     patch.mutate({ id: r.id, patch: p, updatedAt: r.updatedAt }, { onError: (e) => notify.error(e) });
   }, [patch]);

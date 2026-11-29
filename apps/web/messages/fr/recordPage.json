@@ -298,6 +298,8 @@
     "restore": "Restaurer"
   },
   "ws": {
+    "showAllFields": "Afficher les {count} champs",
+    "showFewerFields": "Afficher moins de champs",
     "factsLabel": "Informations",
     "activityLabel": "Activité",
     "contextLabel": "Contexte",

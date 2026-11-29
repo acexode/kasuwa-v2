@@ -58,8 +58,8 @@ export function ObjectListPage({ object }: { object: string }) {
           rows={rows}
           getRowId={(r) => r.id}
           onEndReached={() => records.hasNextPage && !records.isFetchingNextPage && void records.fetchNextPage()}
-          onCellActivate={(_p, row) => openSidePanel('record', { object, id: row.id, tenant })}
-          onRowClick={(row) => openSidePanel('record', { object, id: row.id, tenant })}
+          onCellActivate={(_p, row) => openSidePanel('record.preview', { object, id: row.id, tenant })}
+          onRowClick={(row) => openSidePanel('record.preview', { object, id: row.id, tenant })}
           empty={<EmptyState title={t('empty', { object: title })} description={t('emptyHint')} />}
         />
       )}

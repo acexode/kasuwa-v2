@@ -18,7 +18,7 @@ export function useCreateRecord(object: string, opts: { open?: boolean } = {}) {
     mutationFn: async (values: Record<string, unknown>) => (await api.post<ItemResponse<RecordRow>>(`/records/${object}`, values)).data,
     onSuccess: (rec) => {
       void qc.invalidateQueries({ queryKey: qk(getTenant(), 'records', object) });
-      if (opts.open !== false) openSidePanel('record', { object, id: rec.id, tenant: getTenant() });
+      if (opts.open !== false) openSidePanel('record.preview', { object, id: rec.id, tenant: getTenant() });
     },
   });
 }

@@ -145,10 +145,12 @@ export type FactsProps = {
   showSystem?: boolean;
   /** Deleted records are read-only. */
   readOnly?: boolean;
+  /** Side panel: first fields in two columns, rest behind "Show all N fields". */
+  compact?: boolean;
 };
 
 /** The facts column: named, collapsible sections of label-above-value rows, then humanised system rows. */
-export function Facts({ object, objectMeta, recordId, record, only, sections, showSystem = true, readOnly }: FactsProps) {
+export function Facts({ object, objectMeta, recordId, record, only, sections, showSystem = true, readOnly, compact }: FactsProps) {
   const t = useTranslations('recordPage.ws');
   const multi = useMultiProgramme();
   const fields = only
@@ -157,6 +159,34 @@ export function Facts({ object, objectMeta, recordId, record, only, sections, sh
   const groups: FactSection[] = only
     ? [{ id: 'only', title: null, fields }]
     : groupFacts(fields, { about: t('sections.about'), contact: t('sections.contact'), commercial: t('sections.commercial') }, sections);
+  const [expanded, setExpanded] = useState(false);
+  if (compact && !only) {
+    const flat = groups.flatMap((g) => g.fields);
+    const head = flat.slice(0, 6);
+    return (
+      <div role="group" aria-label={t('factsLabel')} className="flex min-w-0 flex-col gap-3">
+        {expanded ? (
+          <>
+            {groups.map((g) => (
+              <Section key={g.id} title={g.title}>
+                {g.fields.map((f) => <FactRow key={f.id} object={object} recordId={recordId} field={f} value={record[f.apiName]} readOnly={readOnly} />)}
+              </Section>
+            ))}
+            {showSystem && <SystemRows record={record} />}
+          </>
+        ) : (
+          <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3">
+            {head.map((f) => <FactRow key={f.id} object={object} recordId={recordId} field={f} value={record[f.apiName]} readOnly={readOnly} />)}
+          </dl>
+        )}
+        {flat.length > head.length && (
+          <button type="button" aria-expanded={expanded} onClick={() => setExpanded((e) => !e)} className="self-start rounded-chip text-[14px] font-semibold text-jade-text hover:underline">
+            {expanded ? t('showFewerFields') : t('showAllFields', { count: flat.length })}
+          </button>
+        )}
+      </div>
+    );
+  }
   return (
     <div role="group" aria-label={t('factsLabel')} className="flex min-w-0 flex-col">
       {groups.map((g) => (

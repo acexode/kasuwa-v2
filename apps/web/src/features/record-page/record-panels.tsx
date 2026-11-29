@@ -17,7 +17,9 @@ import { closeSidePanel, replaceSidePanel } from '@/shell/registry/side-panels';
 import { recordDock } from '@/shell/side-panel-host';
 import { useShortcut } from '@/shell/shortcuts';
 import { useRecordNeighbours } from './record-nav';
+import { RecordActionsBar } from './record-actions-bar';
 import { RecordHeader } from './record-header';
+import { labelOf } from '@/features/fields/titles';
 import { RecordTabs, useRecordLayout } from './record-tabs';
 
 export type RecordPreviewProps = { object: string; id: string; tenant?: string };
@@ -63,6 +65,7 @@ export function RecordPreviewPanel({ object, id }: RecordPreviewProps) {
       {bar}
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-4">
         <RecordHeader object={object} objectMeta={objectMeta} recordId={id} record={rec.data} variant="panel" deleted={!!rec.data.deletedAt} />
+        <RecordActionsBar object={object} id={id} label={labelOf(objectMeta, rec.data, id.slice(0, 8))} record={rec.data} fields={objectMeta.fields} deleted={!!rec.data.deletedAt} />
         <RecordTabs object={object} objectMeta={objectMeta} recordId={id} record={rec.data} layout={layout.data} stacked />
       </div>
     </>

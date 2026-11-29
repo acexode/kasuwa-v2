@@ -34,7 +34,7 @@ export function MergeDialog({ open, onOpenChange, object, ids, onDone }: Common 
       notify.success(t('merged', { count: ids.length }));
       onOpenChange(false);
       onDone?.();
-      openSidePanel('record', { object, id: survivor, tenant: getTenant() });
+      openSidePanel('record.preview', { object, id: survivor, tenant: getTenant() });
     },
     onError: (e) => notify.error(e),
   });
