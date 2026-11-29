@@ -30,3 +30,23 @@ All are additions to screens already built in W13–W15 and W14-A. Keep each scr
    - The lock reminder (`forecast-reminders.service.ts`) also sends WhatsApp and email by default. A member's notification preferences can still turn either off.
 6. **Forecast "locked" banner.**
    - When a period is locked, the Forecast page shows a banner above the totals, with the champagne/attention style used elsewhere in Relay. The copy: "This forecast locked on Fri 4 Dec, 17:00. Ask a manager to reopen it to make changes." Managers also get a Reopen button in the banner.
+
+## W16-C: call centre follow-ups (approved 2026-11-29)
+7. **One leaderboard.**
+   - The new call-centre Leaderboard (`apps/web/src/features/gamification/call-centre-leaderboard-page.tsx`, design `C:\dev\ideas\kasuwa-design-src\call-center\007_be0943c8`) **replaces** the old sales gamification page, now at `/revenue/gamification/sales`. Remove that route; it redirects to the Leaderboard.
+   - Bring the old page's useful parts into the new one so the result still looks premium and in the Relay family:
+     - **Sales board:** the sales leaderboard becomes a "Sales" view on the same page (a segmented control or tab next to the period control). It uses the same table, rank movement and podium styling, with sales metrics such as won value, deals won and quota attainment.
+     - **Targets:** a compact card in the side column, matching "Most improved" and "Could use support".
+     - **Badges:** small badge chips on agent rows and in a "Recent badges" card.
+   - No new visual language. Reuse the Relay kit and the design's card, table and chip styles.
+   - The TV leaderboard follows the same views: `?board=sales` keeps working.
+8. **TV wallboard uses per-queue service-level targets**, so its figures match the in-app wallboard exactly.
+9. **Flagged calls with no evaluation yet appear in the QA review queue**, as "Not scored". Opening one starts an evaluation with the default scorecard.
+10. **Automatic compliance flags from transcripts.**
+    - Recommended approach:
+      - For every call with a transcript, check the steps of the call script that ran.
+      - Compliance and "read word for word" steps (e.g. the recording notice) are matched against the agent's lines with a normalised fuzzy match (≥ 0.8 token overlap, language-aware for the script's translations). A miss raises "notice not played".
+      - An identity-check form or branch step with no matching agent question raises "ID check skipped".
+    - Results are written to `qa_call_flag` with the evidence: the expected line and the closest line heard.
+    - If an AI provider is configured, it may be used as a second opinion for borderline matches only. Never require it.
+    - The check runs as a job after the transcript is stored, and can be backfilled for the last 30 days.
