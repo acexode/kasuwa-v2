@@ -16,3 +16,8 @@ Regeneration upserts on (kind, year, number), so quota rows keep their period id
 - `GET /forecast?periodId=&view=role|territory`, `GET /forecast/drilldown`, `GET /forecast/adjustments`.
 
 Limit: amounts are summed as given; multi-currency pipelines are not converted (use the S3 FX table in a later pass).
+
+## Submission lock (W13-C)
+- Each period locks at the configured weekday and time (`forecast_setting.lock_*`, default Friday 17:00, from 4 weeks before the period ends). An admin may fix one period's date with `PUT /forecast/periods/:id/lock`.
+- After the lock, `POST /forecast/submissions` and `POST /forecast/adjustments` return 409 for everyone until a manager (`FORECAST_ADJUST` or `REVENUE_ADMIN`) calls `POST /forecast/periods/:id/reopen` (1 to 168 hours). Every reopen and lock change is written to the audit log (`admin.forecast_period_reopened`, `admin.forecast_lock_changed`).
+- `GET /forecast` returns `lock` and `reminders`. The hourly job `w13c-forecast-reminders` notifies reps who have not submitted when the lock is within `reminder_hours`; `POST /forecast/periods/:id/remind` does it on demand. Nobody is reminded twice within 20 hours.
