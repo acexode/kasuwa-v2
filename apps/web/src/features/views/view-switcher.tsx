@@ -48,7 +48,7 @@ export type ViewSwitcherProps = {
   count?: number;
 };
 
-export function ViewSwitcher({ object, objectId, views, currentId, fields, canShare, onSelect, seed, openCreate, dirty, count }: ViewSwitcherProps) {
+export function ViewSwitcher({ object, objectId, views, currentId, fields, canShare, onSelect, seed, openCreate, dirty }: ViewSwitcherProps) {
   const t = useTranslations('views');
   const confirm = useConfirm();
   const m = useViewMutations(object);

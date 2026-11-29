@@ -5,6 +5,15 @@ import { Button, Checkbox, Field, Icon, IconButton, Input, NumberInput, RadioGro
 import { SearchIcon } from '../icons';
 
 describe('actions', () => {
+  it('Checkbox table look is the 16px ringed box and still toggles', async () => {
+    const fn = vi.fn();
+    render(<Checkbox look="table" aria-label="Row" onCheckedChange={fn} />);
+    const box = screen.getByRole('checkbox', { name: 'Row' });
+    expect(box.className).toContain('!size-4');
+    await userEvent.click(box);
+    expect(fn).toHaveBeenCalledWith(true);
+  });
+
   it('Button fires onClick and respects loading', async () => {
     const fn = vi.fn();
     const { rerender } = render(<Button onClick={fn}>Save</Button>);

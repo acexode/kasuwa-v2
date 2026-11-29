@@ -121,7 +121,6 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
   }, [selection, onSelectionChange]);
 
   // The record-index design draws every row's checkbox (unchecked = a quiet ring), so nothing is hidden until hover.
-  const reveal = useCallback((_on: boolean) => 'flex shrink-0', []);
 
   const columns = useMemo<GridColumn<Item>[]>(() => {
     const dataCols = cols.map<GridColumn<Item>>(({ field, vf }, idx) => ({
@@ -135,7 +134,7 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
       header: (
         <>
           {idx === 0 && (
-            <span className={cn(reveal(allSelected), 'absolute top-1/2 left-4 -translate-y-1/2')}>
+            <span className={'absolute top-1/2 left-4 flex shrink-0 -translate-y-1/2'}>
               <Checkbox look="table" aria-label={t('selectAll')} checked={allSelected} onCheckedChange={(c) => onSelectionChange(c === true ? new Set(allIds) : new Set())} />
             </span>
           )}
@@ -170,7 +169,7 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
           const checked = selection.has(r.id);
           return (
             <span className="flex min-w-0 items-center gap-3">
-              <span className={cn(reveal(checked), 'w-10')} onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+              <span className={'flex w-10 shrink-0'} onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
                 <Checkbox look="table" aria-label={t('selectRow')} checked={checked} onCheckedChange={(c) => toggle(r.id, c === true)} />
               </span>
               <button type="button" className="group/title flex min-w-0 max-w-full items-center gap-3 text-left" onClick={(e) => { e.stopPropagation(); onOpenRecord(r); }}>
@@ -187,7 +186,7 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
       },
     }));
     return dataCols;
-  }, [TitleIcon, personLike, object, cols, state, setState, selection, allSelected, allIds, editing, onPatch, onOpenRecord, onSelectionChange, toggle, t, renderFooter, reveal]);
+  }, [TitleIcon, personLike, object, cols, state, setState, selection, allSelected, allIds, editing, onPatch, onOpenRecord, onSelectionChange, toggle, t, renderFooter]);
 
   const widths = useMemo(() => Object.fromEntries(cols.map(({ field, vf }, i) => [field.id, vf.width ?? (i === 0 ? 300 : 180)])), [cols]);
 

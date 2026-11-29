@@ -145,7 +145,6 @@ export function UsdSwitch({ on, onChange, disabled }: { on: boolean; onChange: (
 
 /** "Owner" + overlapping 28px discs: click one to show only that person's deals. */
 export function OwnerRow({ field, filter, onChange }: { field: FieldMetadata | undefined; filter: Filter; onChange: (f: Filter) => void }) {
-  const t = useTranslations('views');
   const members = useMembers();
   if (!field) return null;
   const list = (members.data ?? []).slice(0, 5);

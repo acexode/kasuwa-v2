@@ -125,9 +125,6 @@ function describeParts(c: Condition, fields: FilterField[], t: ReturnType<typeof
   return { label, op, value: v };
 }
 
-/** record-index 002: "Stage  is any of  Negotiation, Proposal  ×" as one bordered 30px chip. */
-const filterChip = 'inline-flex h-[30px] items-stretch rounded-[8px] border border-ring-control bg-surface text-md whitespace-nowrap';
-
 // ---------------------------------------------------------------------------------------------
 // Recursive nested AND/OR editor
 // ---------------------------------------------------------------------------------------------

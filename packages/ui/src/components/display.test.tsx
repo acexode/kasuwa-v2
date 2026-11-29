@@ -3,6 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { Avatar, AvatarGroup, Badge, Breadcrumb, Card, Chip, formatShortcut, initials, KbdShortcut, ScrollArea, Separator, Tabs, Tag } from './display';
 
 describe('display', () => {
+  it('Tag dot is the 24px record-table pill', () => {
+    render(<Tag dot color="green">Qualified</Tag>);
+    const pill = screen.getByText('Qualified').parentElement!;
+    expect(pill.className).toContain('h-6');
+    expect(pill.className).toContain('rounded-full');
+  });
+
   it('Tag renders and removes', async () => {
     const fn = vi.fn();
     render(<Tag color="green" onRemove={fn}>Won</Tag>);
