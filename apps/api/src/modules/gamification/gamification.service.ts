@@ -6,6 +6,7 @@ import { badRequest, notFound } from '../../core/http/problem';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { iterateRecords, RECORDS_GATEWAY, type RecordsGateway } from '../common/records-gateway';
 import { NotificationService } from '../notifications/notifications.service';
+import { periodBounds, rankAgents, type BoardPeriod } from './call-centre-board.logic';
 import {
   BadgeRuleSchema, METRICS, METRIC_LABELS, metricFromRows, metricObject, rankMembers, windowRange,
   type BadgeRule, type Metric, type Period,
@@ -55,6 +56,50 @@ export class GamificationService {
     const [values, names] = await Promise.all([this.metricValues(ctx.tenantId, metric, range.from, range.to), this.names(ctx)]);
     const ranked = rankMembers(values).slice(0, limit);
     return { metric, label: METRIC_LABELS[metric], from: range.from.toISOString(), to: range.to.toISOString(), rows: ranked.map((r) => ({ ...r, name: names.get(r.memberId) ?? 'Former member' })) };
+  }
+
+  /**
+   * The sales board: one row per seller with won value, deals won and attainment against their quota (their own won-value target, or the
+   * team-wide one), the rank change since the last period, and the badges they hold. Same shape as the call centre board so one page shows both.
+   */
+  async salesBoard(ctx: RequestContext, period: BoardPeriod, now = new Date()) {
+    const b = periodBounds(period, now);
+    const day = now.toISOString().slice(0, 10);
+    const [wonNow, countNow, pipeNow, wonPrev, names] = await Promise.all([
+      this.metricValues(ctx.tenantId, 'won_amount', b.from, b.to), this.metricValues(ctx.tenantId, 'won_count', b.from, b.to),
+      this.metricValues(ctx.tenantId, 'pipeline_created', b.from, b.to), this.metricValues(ctx.tenantId, 'won_amount', b.prevFrom, b.prevTo), this.names(ctx),
+    ]);
+    const { targets, badges, recent } = await this.db.withTenantTx(ctx, async (tx) => ({
+      targets: await rows<{ member_id: string | null; target_value: number }>(tx, sql`select member_id, target_value::float8 as target_value from gamification_target
+        where metric = 'won_amount' and starts_on <= ${day} and ends_on >= ${day} order by starts_on desc`),
+      badges: await rows<{ member_id: string; name: string; icon: string | null }>(tx, sql`select distinct on (a.member_id, a.badge_id) a.member_id, b.name, b.icon
+        from badge_award a join badge b on b.id = a.badge_id order by a.member_id, a.badge_id, a.awarded_at desc`),
+      recent: await rows<{ member_id: string; badge: string; awarded_at: string }>(tx, sql`select a.member_id, b.name as badge, a.awarded_at from badge_award a join badge b on b.id = a.badge_id order by a.awarded_at desc limit 6`),
+    }));
+    const teamTarget = targets.find((t) => t.member_id === null)?.target_value ?? null;
+    const own = new Map(targets.filter((t) => t.member_id).map((t) => [t.member_id!, t.target_value]));
+    const ids = new Set([...wonNow.keys(), ...countNow.keys(), ...pipeNow.keys()]);
+    const agents = [...ids].map((id) => {
+      const won = wonNow.get(id) ?? 0;
+      const target = own.get(id) ?? teamTarget;
+      return { memberId: id, name: names.get(id) ?? 'Former member', calls: countNow.get(id) ?? 0, overall: won, won, deals: countNow.get(id) ?? 0, pipeline: pipeNow.get(id) ?? 0, quotaPct: target ? Math.round((won / target) * 100) : null };
+    });
+    const ranked = rankAgents(agents);
+    const prev = new Map(rankAgents([...wonPrev].map(([id, v]) => ({ memberId: id, name: names.get(id) ?? '', calls: 0, overall: v }))).map((r) => [r.memberId, r.rank]));
+    const held = new Map<string, { name: string; icon: string | null }[]>();
+    for (const x of badges) held.set(x.member_id, [...(held.get(x.member_id) ?? []), { name: x.name, icon: x.icon }]);
+    const out = ranked.map((r) => ({
+      rank: r.rank, rankChange: prev.has(r.memberId) ? prev.get(r.memberId)! - r.rank : null, memberId: r.memberId, name: r.name, team: null as string | null,
+      wonAmount: r.won, wonCount: r.deals, pipeline: r.pipeline, quotaPct: r.quotaPct, badges: held.get(r.memberId) ?? [],
+    }));
+    const me = ctx.memberId ?? null;
+    return {
+      period, from: b.from.toISOString(), to: b.to.toISOString(), agentCount: out.length, viewerMemberId: me,
+      rows: out.filter((r) => r.rank <= 10 || r.memberId === me),
+      team: { wonAmount: out.reduce((n, r) => n + r.wonAmount, 0), wonCount: out.reduce((n, r) => n + r.wonCount, 0), quotaPct: teamTarget && out.length ? Math.round((out.reduce((n, r) => n + r.wonAmount, 0) / (teamTarget * out.length)) * 100) : null },
+      improved: out.filter((r) => r.rankChange !== null && r.rankChange > 0).sort((x, y) => y.rankChange! - x.rankChange!).slice(0, 3).map((r) => ({ memberId: r.memberId, name: r.name, rankChange: r.rankChange!, wonAmount: r.wonAmount })),
+      recentBadges: recent.map((r) => ({ memberId: r.member_id, name: names.get(r.member_id) ?? 'Former member', badge: r.badge, awardedAt: r.awarded_at })),
+    };
   }
 
   // ---- targets ----

@@ -778,6 +778,63 @@
       "adherenceNote": "Le respect du planning n’est pas encore disponible : le système de planning ne fournit pas d’historique ici. D’ici là, son poids est réparti sur les autres parties.",
       "managers": "Seuls les responsables qualité peuvent modifier les pondérations.",
       "percent": "Pondération {label}, en pourcent"
+    },
+    "tv": {
+      "eyebrow": "{workspace} · Centre d'appels",
+      "scoreLine": "Score global : QA {qa} % · CSAT {csat} % · appels {calls} % · assiduité {adherence} %",
+      "live": "En direct",
+      "team": {
+        "week": "Équipe, cette semaine",
+        "month": "Équipe, ce mois",
+        "quarter": "Équipe, ce trimestre"
+      },
+      "callsHandled": "Appels traités",
+      "topTen": {
+        "week": "Top 10 cette semaine",
+        "month": "Top 10 ce mois",
+        "quarter": "Top 10 ce trimestre"
+      },
+      "csatSub": "sur 5 · {n} réponses",
+      "serviceLevel": "Niveau de service",
+      "slSub": "Objectif {pct} % en {seconds} s",
+      "noMovers": "Personne n'a progressé depuis la dernière période.",
+      "footerLeft": "Top {shown} sur {total} agents · actualisé toutes les {seconds} s",
+      "footerRight": "Les notes de coaching et la liste d'aide ne s'affichent jamais sur l'écran TV"
+    },
+    "sales": {
+      "viewLabel": "Tableau",
+      "views": {
+        "calls": "Centre d'appels",
+        "sales": "Ventes"
+      },
+      "subtitle": "{period} · {n, plural, one {# vendeur} other {# vendeurs}} · classés par valeur gagnée",
+      "rankedBy": "Classé par valeur gagnée",
+      "rankedByHint": "L'atteinte du quota se mesure par rapport à l'objectif de valeur gagnée de chaque vendeur pour la période. Chaque vendeur voit sa ligne et le top 10.",
+      "col": {
+        "seller": "Vendeur",
+        "deals": "Affaires",
+        "pipeline": "Pipeline",
+        "quota": "Quota",
+        "won": "Gagné"
+      },
+      "podiumSub": "{deals, plural, one {# affaire gagnée} other {# affaires gagnées}} · quota {quota}",
+      "empty": "Aucune affaire gagnée sur cette période.",
+      "emptyHint": "Les vendeurs apparaissent dès qu'ils concluent une affaire.",
+      "targets": "Objectifs",
+      "noTargets": "Vous n'avez aucun objectif actif.",
+      "recentBadges": "Badges récents",
+      "noBadges": "Aucun badge gagné pour l'instant.",
+      "earned": "A gagné {badge}",
+      "tv": {
+        "eyebrow": "{workspace} · Ventes",
+        "scoreLine": "Classé par valeur gagnée · atteinte du quota par rapport à l'objectif de chaque vendeur",
+        "wonValue": "Valeur gagnée",
+        "wonSub": "Tous les vendeurs sur la période",
+        "dealsWon": "Affaires gagnées",
+        "quotaAttainment": "Atteinte du quota",
+        "quotaSub": "Équipe, par rapport aux objectifs",
+        "footerRight": "Les objectifs et badges sont dans le classement de l'application"
+      }
     }
   }
 }

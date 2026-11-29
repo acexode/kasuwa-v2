@@ -778,6 +778,63 @@
       "adherenceNote": "Adherence is not available yet, because the schedule system does not report history here. Until it does, its weight is shared over the other parts.",
       "managers": "Only QA managers can change the weights.",
       "percent": "{label} weight, percent"
+    },
+    "tv": {
+      "eyebrow": "{workspace} · Call centre",
+      "scoreLine": "Overall score: QA {qa}% · CSAT {csat}% · calls {calls}% · adherence {adherence}%",
+      "live": "Live",
+      "team": {
+        "week": "Team, this week",
+        "month": "Team, this month",
+        "quarter": "Team, this quarter"
+      },
+      "callsHandled": "Calls handled",
+      "topTen": {
+        "week": "Top 10 this week",
+        "month": "Top 10 this month",
+        "quarter": "Top 10 this quarter"
+      },
+      "csatSub": "of 5 · {n} responses",
+      "serviceLevel": "Service level",
+      "slSub": "Target {pct}% in {seconds} s",
+      "noMovers": "Nobody moved up since last period.",
+      "footerLeft": "Top {shown} of {total} agents · refreshes every {seconds} s",
+      "footerRight": "Coaching notes and the support list never show on TV"
+    },
+    "sales": {
+      "viewLabel": "Board",
+      "views": {
+        "calls": "Call centre",
+        "sales": "Sales"
+      },
+      "subtitle": "{period} · {n, plural, one {# seller} other {# sellers}} · ranked by value won",
+      "rankedBy": "Ranked by value won",
+      "rankedByHint": "Quota attainment is measured against each seller's won-value target for the period. Sellers see their own row and the top 10.",
+      "col": {
+        "seller": "Seller",
+        "deals": "Deals",
+        "pipeline": "Pipeline",
+        "quota": "Quota",
+        "won": "Won"
+      },
+      "podiumSub": "{deals, plural, one {# deal won} other {# deals won}} · quota {quota}",
+      "empty": "No deals won in this period yet.",
+      "emptyHint": "Sellers show up once they close a deal.",
+      "targets": "Targets",
+      "noTargets": "You have no active targets.",
+      "recentBadges": "Recent badges",
+      "noBadges": "No badges earned yet.",
+      "earned": "Earned {badge}",
+      "tv": {
+        "eyebrow": "{workspace} · Sales",
+        "scoreLine": "Ranked by value won · quota attainment against each seller's target",
+        "wonValue": "Value won",
+        "wonSub": "All sellers this period",
+        "dealsWon": "Deals won",
+        "quotaAttainment": "Quota attainment",
+        "quotaSub": "Team, against targets",
+        "footerRight": "Targets and badges are on the Leaderboard in the app"
+      }
     }
   }
 }

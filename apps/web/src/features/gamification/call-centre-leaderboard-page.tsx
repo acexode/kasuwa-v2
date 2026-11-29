@@ -3,20 +3,27 @@
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ChevronDownIcon, ChevronUpIcon, DropdownMenu, EmptyState, GroupIcon, HelpIcon, Input, LockIcon, OpenFullPageIcon, Sheet, Skeleton, cn } from '@kasuwa/ui';
+import { useSearchParams } from 'next/navigation';
+import { ChevronDownIcon, DropdownMenu, EmptyState, GroupIcon, HelpIcon, Input, LockIcon, OpenFullPageIcon, Sheet, Skeleton, cn } from '@kasuwa/ui';
 import { getTenant } from '@/lib/api';
 import { Disc, clock } from '@/features/callcentre/cc-ui';
 import { CallCentreNav } from '@/features/relay/call-centre-nav';
 import { BodyRow, HeadRow, RelayHeader, RelayPage, Seg, Surface, relBtn, relChip, relPrimary } from '@/features/relay/relay-ui';
 import { put, useAct, useGet } from '@/features/telephony/hooks';
+import { BadgeChips, Podium, RankChange, RecentBadgesCard, TargetsCard, type BadgeChip, type RecentBadge, type TargetProgress } from './board-parts';
+import { SalesView, type SalesBoard } from './sales-board-view';
+
+export { RankChange };
 
 export type BoardPeriod = 'week' | 'month' | 'quarter';
 type Weights = { qa: number; csat: number; calls: number; adherence: number };
 type Move = { metric: 'qa' | 'csat' | 'adherence'; from: number; to: number; change: number } | null;
-export type BoardRow = { rank: number; rankChange: number | null; memberId: string; name: string; team: string | null; calls: number; ahtSeconds: number | null; qa: number | null; csat: number | null; adherence: number | null; overall: number | null };
+export type BoardView = 'calls' | 'sales';
+export type BoardRow = { badges?: BadgeChip[]; rank: number; rankChange: number | null; memberId: string; name: string; team: string | null; calls: number; ahtSeconds: number | null; qa: number | null; csat: number | null; adherence: number | null; overall: number | null };
 export type Board = {
   period: BoardPeriod; from: string; to: string; agentCount: number; weights: Weights; callsPerDay: number; coverage: { adherence: 'unavailable' | 'live' }; supervisor: boolean; teams: string[];
-  viewerMemberId: string | null; rows: BoardRow[]; shown: number;
+  viewerMemberId: string | null; rows: BoardRow[]; shown: number; recentBadges?: RecentBadge[];
+  team: { callsTopTen: number; csat: { avg: number | null; responses: number }; serviceLevel: { pct: number | null; targetPct: number; targetSeconds: number } };
   improved: { memberId: string; name: string; rankChange: number; move: Move; afterCoaching: boolean }[];
   support: { memberId: string; name: string; queue: string | null; move: Move; longSilenceCalls: number }[];
 };
@@ -25,48 +32,11 @@ const COLS = '72px minmax(0,1.6fr) 112px 64px 56px 48px 48px 88px 140px';
 const TOP = 10;
 const PERIODS: BoardPeriod[] = ['week', 'month', 'quarter'];
 
-/** Rank movement: a chevron and the number of places, or a dash. Up is jade, down is plain slate (a fall is not an alarm). */
-export function RankChange({ change }: { change: number | null }) {
-  const t = useTranslations('callCentre.board');
-  if (!change) return <span className="text-[13px] text-slate" title={t('same')}>—</span>;
-  const up = change > 0;
-  return (
-    <span title={t(up ? 'up' : 'down', { n: Math.abs(change) })} className={cn('inline-flex items-center gap-0.5 text-[13px] font-semibold tabular-nums', up ? 'text-jade-text' : 'text-slate-strong')}>
-      {up ? <ChevronUpIcon size={12} strokeWidth={2.4} aria-hidden /> : <ChevronDownIcon size={12} strokeWidth={2.4} aria-hidden />}
-      {Math.abs(change)}
-    </span>
-  );
-}
-
 function periodLabel(b: Pick<Board, 'period' | 'from'>, fmt: string, t: (k: string, v?: Record<string, string | number>) => string): string {
   const d = new Date(new Date(b.from).getTime() + 3_600_000); // local midnight is UTC+1
   if (b.period === 'month') return new Intl.DateTimeFormat(fmt, { month: 'long', timeZone: 'UTC' }).format(d);
   if (b.period === 'quarter') return t('quarterLabel', { q: Math.floor(d.getUTCMonth() / 3) + 1, year: d.getUTCFullYear() });
   return t('weekOf', { date: new Intl.DateTimeFormat(fmt, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d) });
-}
-
-function Podium({ rows }: { rows: BoardRow[] }) {
-  const t = useTranslations('callCentre.board');
-  return (
-    <div className="flex gap-4 max-md:flex-col">
-      {rows.slice(0, 3).map((r, i) => {
-        const first = i === 0;
-        return (
-          <div key={r.memberId} className={cn('flex min-w-0 flex-1 items-center gap-4 rounded-card p-5', first ? 'bg-rail text-white' : 'bg-surface text-ink shadow-[0_0_0_1px_var(--k-ring)]')}>
-            <span className={cn('text-[32px] font-semibold tabular-nums', first ? 'text-jade-glow' : 'text-slate')}>{r.rank}</span>
-            <Disc name={r.name} size={48} dark={first} />
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="truncate text-lg font-semibold">{r.name}</span>
-              <span className={cn('truncate text-[13px] tabular-nums', first ? 'text-rail-text' : 'text-slate')}>
-                {r.team ? t('podiumSub', { team: r.team, qa: r.qa ?? '—', csat: r.csat === null ? '—' : r.csat.toFixed(1) }) : t('podiumNoTeam', { qa: r.qa ?? '—', csat: r.csat === null ? '—' : r.csat.toFixed(1) })}
-              </span>
-            </span>
-            <span className="text-[32px] font-semibold tracking-[-0.02em] tabular-nums">{r.overall ?? '—'}</span>
-          </div>
-        );
-      })}
-    </div>
-  );
 }
 
 function WeightsSheet({ open, onOpenChange, board }: { open: boolean; onOpenChange: (o: boolean) => void; board: Board }) {
@@ -101,6 +71,7 @@ function WeightsSheet({ open, onOpenChange, board }: { open: boolean; onOpenChan
 
 export function CallCentreLeaderboardPage() {
   const t = useTranslations('callCentre.board');
+  const s = useTranslations('callCentre.board.sales');
   const locale = useLocale();
   const tenant = getTenant();
   const fmt = locale === 'en' ? 'en-GB' : locale;
@@ -108,9 +79,14 @@ export function CallCentreLeaderboardPage() {
   const [team, setTeam] = useState('');
   const [all, setAll] = useState(false);
   const [sheet, setSheet] = useState(false);
+  const [view, setView] = useState<BoardView>(useSearchParams()?.get('view') === 'sales' ? 'sales' : 'calls');
   const q = new URLSearchParams({ period, ...(team ? { team } : {}), ...(all ? { all: 'true' } : {}) }).toString();
-  const board = useGet<Board>(`/call-centre/leaderboard?${q}`);
+  const sales = view === 'sales';
+  const board = useGet<Board>(sales ? null : `/call-centre/leaderboard?${q}`);
+  const salesBoard = useGet<SalesBoard>(sales ? `/gamification/sales-board?period=${period}` : null);
+  const targets = useGet<{ progress: TargetProgress[] }>('/gamification/me');
   const b = board.data;
+  const sb = salesBoard.data;
   const rows = b?.rows ?? [];
   const w = b?.weights;
   const topCount = rows.filter((r) => r.rank <= TOP).length;
@@ -121,20 +97,29 @@ export function CallCentreLeaderboardPage() {
       <CallCentreNav current="leaderboard" />
       <RelayHeader
         title={t('title')}
-        subtitle={b ? t('subtitle', { period: periodLabel(b, fmt, t), n: b.agentCount }) : undefined}
+        subtitle={sales ? (sb ? s('subtitle', { period: periodLabel(sb, fmt, t), n: sb.agentCount }) : undefined) : b ? t('subtitle', { period: periodLabel(b, fmt, t), n: b.agentCount }) : undefined}
         actions={
           <>
+            <Seg<BoardView> label={s('viewLabel')} value={view} onChange={setView} options={[{ value: 'calls', label: s('views.calls') }, { value: 'sales', label: s('views.sales') }]} />
             <Seg<BoardPeriod> label={t('periodLabel')} value={period} onChange={(p) => { setPeriod(p); setAll(false); }} options={PERIODS.map((p) => ({ value: p, label: t(`periods.${p}`) }))} />
-            <DropdownMenu
+            {!sales && <DropdownMenu
               trigger={<button type="button" className={relChip} aria-label={t('teamLabel')}><GroupIcon size={14} strokeWidth={2} aria-hidden />{team || t('allTeams')}<ChevronDownIcon size={12} strokeWidth={2.2} aria-hidden /></button>}
               items={[{ label: t('allTeams'), onSelect: () => setTeam('') }, ...(b?.teams ?? []).map((x) => ({ label: x, onSelect: () => setTeam(x) }))]}
-            />
-            <Link href={`/tv/${tenant}/leaderboard`} className={cn(relBtn, 'no-underline')}><OpenFullPageIcon size={16} strokeWidth={2} aria-hidden />{t('showTv')}</Link>
+            />}
+            <Link href={`/tv/${tenant}/leaderboard${sales ? '?board=sales' : ''}`} className={cn(relBtn, 'no-underline')}><OpenFullPageIcon size={16} strokeWidth={2} aria-hidden />{t('showTv')}</Link>
           </>
         }
       />
 
-      {w && (
+      {sales && (
+        <div className="flex items-center gap-3 rounded-[12px] bg-surface px-4 py-3 text-[13px] text-slate-strong shadow-[0_0_0_1px_var(--k-ring)] max-md:flex-wrap">
+          <HelpIcon size={16} strokeWidth={2} className="flex-none" aria-hidden />
+          <span className="min-w-0 flex-1"><span className="font-semibold text-ink">{s('rankedBy')}</span> {s('rankedByHint')}</span>
+        </div>
+      )}
+      {sales && (!sb ? <Skeleton className="h-72" /> : <SalesView board={sb} />)}
+
+      {!sales && w && (
         <div className="flex items-center gap-3 rounded-[12px] bg-surface px-4 py-3 text-[13px] text-slate-strong shadow-[0_0_0_1px_var(--k-ring)] max-md:flex-wrap">
           <HelpIcon size={16} strokeWidth={2} className="flex-none" aria-hidden />
           <span className="min-w-0 flex-1"><span className="font-semibold text-ink">{t('overall')}</span> {t('formula', { ...w })}</span>
@@ -142,11 +127,11 @@ export function CallCentreLeaderboardPage() {
         </div>
       )}
 
-      {!b ? <Skeleton className="h-72" /> : rows.length === 0 ? (
+      {sales ? null : !b ? <Skeleton className="h-72" /> : rows.length === 0 ? (
         <Surface className="p-6"><EmptyState title={t('empty')} description={t('emptyHint')} /></Surface>
       ) : (
         <>
-          <Podium rows={rows} />
+          <Podium items={rows.slice(0, 3).map((r) => ({ rank: r.rank, memberId: r.memberId, name: r.name, big: r.overall === null ? '—' : String(r.overall), sub: r.team ? t('podiumSub', { team: r.team, qa: r.qa ?? '—', csat: r.csat === null ? '—' : r.csat.toFixed(1) }) : t('podiumNoTeam', { qa: r.qa ?? '—', csat: r.csat === null ? '—' : r.csat.toFixed(1) }) }))} />
           <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-5 max-lg:grid-cols-1">
             <Surface>
               <div className="overflow-x-auto">
@@ -159,7 +144,7 @@ export function CallCentreLeaderboardPage() {
                   {rows.map((r) => (
                     <BodyRow key={r.memberId} cols={COLS} min={52} className={r.memberId === b.viewerMemberId ? 'bg-jade-tint/40' : undefined}>
                       <span className="flex items-center gap-2"><span className="w-5 text-[14px] font-semibold tabular-nums">{r.rank}</span><RankChange change={r.rankChange} /></span>
-                      <span className="flex min-w-0 items-center gap-3"><Disc name={r.name} /><span className="truncate font-semibold">{r.name}</span>{r.memberId === b.viewerMemberId && <span className="text-[12px] font-medium text-slate">{t('you')}</span>}</span>
+                      <span className="flex min-w-0 items-center gap-3"><Disc name={r.name} /><span className="truncate font-semibold">{r.name}</span><BadgeChips badges={r.badges ?? []} />{r.memberId === b.viewerMemberId && <span className="text-[12px] font-medium text-slate">{t('you')}</span>}</span>
                       <span className="truncate text-slate-strong">{r.team ?? '—'}</span>
                       <span className="text-right tabular-nums">{r.calls}</span>
                       <span className="text-right tabular-nums">{clock(r.ahtSeconds)}</span>
@@ -202,6 +187,9 @@ export function CallCentreLeaderboardPage() {
                 ))}
               </section>
 
+              <TargetsCard targets={targets.data?.progress ?? []} />
+              <RecentBadgesCard badges={b.recentBadges ?? []} />
+
               {b.supervisor && (
                 <section className="flex min-w-0 flex-col gap-2 rounded-card bg-surface p-5 shadow-[0_0_0_1px_var(--k-ring)]">
                   <div className="flex items-center justify-between gap-2">
@@ -230,7 +218,7 @@ export function CallCentreLeaderboardPage() {
           </div>
         </>
       )}
-      {b && <WeightsSheet open={sheet} onOpenChange={setSheet} board={b} />}
+      {b && !sales && <WeightsSheet open={sheet} onOpenChange={setSheet} board={b} />}
     </RelayPage>
   );
 }

@@ -15,6 +15,8 @@ export type WallboardSnapshot = {
   asaSeconds: number | null;
   ahtSeconds: number | null;
   slaPercent: number | null;
+  /** Target the service level is measured against: the queue's own, or the most common one across queues. */
+  slaTarget: { pct: number; seconds: number };
   abandonPercent: number | null;
   callsToday: number;
   answeredToday: number;
@@ -33,25 +35,37 @@ export const emptyStates = (): Record<AgentState, number> => ({ OFFLINE: 0, AVAI
 
 const pct = (n: number, d: number): number | null => (d > 0 ? Math.round((n / d) * 1000) / 10 : null);
 
-export type Metrics = Pick<WallboardSnapshot, 'callsWaiting' | 'longestWaitSeconds' | 'asaSeconds' | 'ahtSeconds' | 'slaPercent' | 'abandonPercent' | 'callsToday' | 'answeredToday'>;
+export type Metrics = Pick<WallboardSnapshot, 'callsWaiting' | 'longestWaitSeconds' | 'asaSeconds' | 'ahtSeconds' | 'slaPercent' | 'slaTarget' | 'abandonPercent' | 'callsToday' | 'answeredToday'>;
 
-/** Metrics from Kasuwa's own call records, since midnight UTC. RLS limits them to what the viewer may see. */
+const TZ = 'Africa/Lagos';
+
+/** Midnight in the workspace's time zone, the same "today" the in-app Wallboard uses. */
+function localDayStart(now: Date): Date {
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(now); // YYYY-MM-DD
+  return new Date(`${day}T00:00:00+01:00`); // West Africa Time has no daylight saving
+}
+
+/** Metrics from Kasuwa's own call records since local midnight. Each call is judged against its own queue's service-level target. RLS limits them to what the viewer may see. */
 export async function computedMetrics(tx: Tx, scope: BoardScope, now = new Date()): Promise<Metrics> {
-  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
+  const start = localDayStart(now).toISOString();
   const recent = new Date(now.getTime() - 30 * 60_000).toISOString();
+  const targets = await rows<{ pct: number; seconds: number }>(tx, sql`select sl_target_pct as pct, sl_target_seconds as seconds from routing_queue
+    where (${scope.campaign}::text is null or name = ${scope.campaign}) group by 1, 2 order by count(*) desc, 1 desc, 2 limit 1`);
+  const slaTarget = targets[0] ? { pct: targets[0].pct, seconds: targets[0].seconds } : { pct: 80, seconds: scope.slaSeconds };
   const r = await row<{ total: number; answered: number; missed: number; inbound: number; inbound_answered: number; asa: string | null; aht: string | null; in_sla: number; waiting: number; longest: string | null }>(tx, sql`
     select count(*)::int as total,
-           count(*) filter (where answered_at is not null)::int as answered,
-           count(*) filter (where status = 'MISSED')::int as missed,
-           count(*) filter (where direction = 'INBOUND')::int as inbound,
-           count(*) filter (where direction = 'INBOUND' and answered_at is not null)::int as inbound_answered,
-           avg(wait_seconds) filter (where direction = 'INBOUND' and answered_at is not null) as asa,
-           avg(talk_seconds) filter (where answered_at is not null and status = 'ENDED') as aht,
-           count(*) filter (where direction = 'INBOUND' and answered_at is not null and wait_seconds <= ${scope.slaSeconds})::int as in_sla,
-           count(*) filter (where direction = 'INBOUND' and status = 'RINGING' and answered_at is null and started_at > ${recent})::int as waiting,
-           max(extract(epoch from (${now.toISOString()}::timestamptz - started_at))) filter (where direction = 'INBOUND' and status = 'RINGING' and answered_at is null and started_at > ${recent}) as longest
-    from call_record where deleted_at is null and started_at >= ${start}
-      and (${scope.programmeId}::uuid is null or programme_id = ${scope.programmeId}::uuid) and (${scope.campaign}::text is null or campaign = ${scope.campaign})`);
+           count(*) filter (where c.answered_at is not null)::int as answered,
+           count(*) filter (where c.status = 'MISSED')::int as missed,
+           count(*) filter (where c.direction = 'INBOUND')::int as inbound,
+           count(*) filter (where c.direction = 'INBOUND' and c.answered_at is not null)::int as inbound_answered,
+           avg(c.wait_seconds) filter (where c.direction = 'INBOUND' and c.answered_at is not null) as asa,
+           avg(c.talk_seconds) filter (where c.answered_at is not null and c.status = 'ENDED') as aht,
+           count(*) filter (where c.direction = 'INBOUND' and c.answered_at is not null and c.wait_seconds <= coalesce(q.sl_target_seconds, ${scope.slaSeconds}))::int as in_sla,
+           count(*) filter (where c.direction = 'INBOUND' and c.status = 'RINGING' and c.answered_at is null and c.started_at > ${recent})::int as waiting,
+           max(extract(epoch from (${now.toISOString()}::timestamptz - c.started_at))) filter (where c.direction = 'INBOUND' and c.status = 'RINGING' and c.answered_at is null and c.started_at > ${recent}) as longest
+    from call_record c left join routing_queue q on q.name = c.campaign
+    where c.deleted_at is null and c.started_at >= ${start}
+      and (${scope.programmeId}::uuid is null or c.programme_id = ${scope.programmeId}::uuid) and (${scope.campaign}::text is null or c.campaign = ${scope.campaign})`);
   const x = r!;
   // Callers holding in a voice queue are conversations waiting for an agent; the in-app wallboard counts them the same way.
   const q = await row<{ n: number; oldest: string | null }>(tx, sql`select count(*)::int as n, max(extract(epoch from (${now.toISOString()}::timestamptz - coalesce(queued_at, created_at)))) as oldest
@@ -62,6 +76,7 @@ export async function computedMetrics(tx: Tx, scope: BoardScope, now = new Date(
     asaSeconds: x.asa === null ? null : Math.round(Number(x.asa)),
     ahtSeconds: x.aht === null ? null : Math.round(Number(x.aht)),
     slaPercent: pct(x.in_sla, x.inbound),
+    slaTarget,
     abandonPercent: pct(x.missed, x.inbound),
     callsToday: x.total,
     answeredToday: x.answered,

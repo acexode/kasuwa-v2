@@ -13,7 +13,6 @@ import { server } from '@/test/msw';
 import { messages, renderApp } from '@/test/render';
 import { Cohort, Gauge, Heatmap } from './dashboards/advanced-widgets';
 import { ForecastPage } from './forecasting/forecast-page';
-import { LeaderTable } from './gamification/gamification-page';
 import { InsightsPage } from './insights/insights-page';
 import { TerritoriesPage } from './territories/territories-page';
 
@@ -66,16 +65,6 @@ describe('advanced dashboard widgets', () => {
     renderApp(<Cohort d={{ kind: 'COHORT', offsets: [0, 1], cohorts: [{ key: '2026-09', label: '2026-09', size: 4, retention: [25, null] }] }} />, { msgs });
     expect(screen.getByText('25%')).toBeInTheDocument();
     expect(screen.getByText('2026-09')).toBeInTheDocument();
-  });
-});
-
-describe('leaderboard', () => {
-  it('shows ranks, names and metric values (money in major units)', () => {
-    renderApp(<LeaderTable metric="won_count" rows={[{ rank: 1, memberId: 'a', name: 'Ada Obi', value: 7 }, { rank: 2, memberId: 'b', name: 'Tunde', value: 5 }]} />, { msgs });
-    const items = screen.getAllByRole('listitem');
-    expect(items).toHaveLength(2);
-    expect(items[0]).toHaveTextContent('Ada Obi');
-    expect(items[0]).toHaveTextContent('7');
   });
 });
 

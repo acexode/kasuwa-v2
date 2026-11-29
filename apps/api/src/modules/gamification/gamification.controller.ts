@@ -42,6 +42,12 @@ export class GamificationController {
     return { data: await this.svc.leaderboard(ctx, parse(Metric, metric, 'metric'), parse(z.enum(PERIODS), period, 'period'), Math.min(Number(limit) || 20, 100)) };
   }
 
+  /** The sales board shown beside the call centre board: won value, deals, quota attainment, ranks and badges. */
+  @Get('gamification/sales-board')
+  async salesBoard(@Ctx() ctx: RequestContext, @Query('period') period = 'month') {
+    return { data: await this.svc.salesBoard(ctx, parse(z.enum(BOARD_PERIODS), period, 'period')) };
+  }
+
   @Get('gamification/tv')
   async tv(@Ctx() ctx: RequestContext, @Query('metric') metric = 'won_amount', @Query('period') period = 'month') {
     return { data: await this.svc.tv(ctx, parse(Metric, metric, 'metric'), parse(z.enum(PERIODS), period, 'period')) };
