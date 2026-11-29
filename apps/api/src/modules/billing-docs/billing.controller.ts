@@ -8,6 +8,8 @@ import { parse } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { BillingService } from './billing.service';
+import { PAYMENT_TERM_CODES } from './payment-terms';
+import { InvoiceRemindersService } from './invoice-reminders.service';
 import { DocPagesService } from './doc-pages.service';
 
 const Line = z.object({
@@ -21,6 +23,7 @@ const Line = z.object({
 const InvoiceBody = z.object({
   companyId: z.string().uuid().nullable().optional(), contactId: z.string().uuid().nullable().optional(), currency: z.string().regex(/^[A-Z]{3}$/).optional(),
   taxInclusive: z.boolean().optional(), applyWht: z.boolean().optional(), notes: z.string().max(2000).optional(), dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), lines: z.array(Line).min(1).max(200),
+  poNumber: z.string().max(60).optional(), paymentTerms: z.enum(PAYMENT_TERM_CODES).optional(), paymentTermsDays: z.number().int().min(0).max(365).optional(),
 });
 
 const send = (res: Response, d: { filename: string; contentType: string; bytes: Buffer }) => {
@@ -37,6 +40,7 @@ export class BillingController {
   constructor(
     private readonly billing: BillingService,
     private readonly pages: DocPagesService,
+    private readonly reminders: InvoiceRemindersService,
     private readonly perms: PermissionService,
   ) {}
 
@@ -106,6 +110,22 @@ export class BillingController {
     await this.perms.assertObject(ctx, 'invoice', 'update');
     const { channel } = parse(z.object({ channel: z.enum(['whatsapp', 'email']) }), body);
     return { data: await this.pages.logReminder(ctx, id, channel) };
+  }
+
+  /** Turns the automatic reminders on or off for one invoice. */
+  @Post('invoices/:id/auto-reminders') @HttpCode(200)
+  async autoReminders(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
+    await this.perms.assertObject(ctx, 'invoice', 'update');
+    const { enabled } = parse(z.object({ enabled: z.boolean() }), body);
+    return { data: await this.pages.setAutoReminders(ctx, id, enabled) };
+  }
+
+  /** Sends the invoice to the customer on WhatsApp and/or email through the workspace's channels. */
+  @Post('invoices/:id/send') @HttpCode(200)
+  async sendToCustomer(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
+    await this.perms.assertObject(ctx, 'invoice', 'update');
+    const { channels } = parse(z.object({ channels: z.array(z.enum(['whatsapp', 'email'])).min(1).max(2) }), body);
+    return { data: await this.reminders.sendInvoice(ctx, id, channels) };
   }
 
   @Get('invoices/ageing')

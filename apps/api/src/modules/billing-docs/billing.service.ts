@@ -16,6 +16,7 @@ import { writeTimeline } from '../workflows/timeline';
 import { addDays, buildAgeing } from './ageing';
 import { CommerceDocsService } from './commerce-docs.service';
 import { EINVOICE_PROVIDERS, type EInvoiceProvider } from './einvoice';
+import { termsDays, termsFromDays, termsLabel } from './payment-terms';
 import { nextBillDate, type Interval } from './recurrence';
 
 const today = (): string => new Date().toISOString().slice(0, 10);
@@ -25,6 +26,7 @@ type InvoiceRow = {
   issue_date: string | null; due_date: string | null; credited_invoice_id: string | null; programme_id: string | null; irn: string | null; e_invoice_status: string;
   total: { amountMinor?: string } | null; tax_total: { amountMinor?: string } | null; balance_due: { amountMinor?: string } | null; amount_paid: { amountMinor?: string } | null; wht_total: { amountMinor?: string } | null;
   subtotal: { amountMinor?: string } | null; discount_total: { amountMinor?: string } | null; notes: string | null;
+  po_number: string | null; payment_terms: string | null; payment_terms_days: number | null;
 };
 
 export type PaymentApplication = {
@@ -109,6 +111,7 @@ export class BillingService {
       if (await row(tx, sql`select 1 from invoice where sales_order_id = ${orderId} and kind = 'INVOICE' and status <> 'VOID' and deleted_at is null`)) throw conflict('This order has already been invoiced');
       const inv = await this.records.create(tx, ctx, 'invoice', {
         salesOrderId: orderId, quoteId: o.quote_id, companyId: o.company_id, contactId: o.contact_id, currency: o.currency, taxInclusive: o.tax_inclusive, applyWht: o.apply_wht,
+        ...(await this.termsOfQuote(tx, o.quote_id as string | null)),
       });
       await this.docs.copyLines(tx, ctx, 'salesOrder', orderId, 'invoice', inv.id);
       await writeTimeline(tx, ctx, { name: 'invoice.created', targetObject: 'salesOrder', targetId: orderId, properties: { invoiceId: inv.id } });
@@ -118,17 +121,25 @@ export class BillingService {
 
   /* ---------- invoices ---------- */
 
-  async createInvoice(ctx: RequestContext, input: { companyId?: string | null; contactId?: string | null; currency?: string; taxInclusive?: boolean; applyWht?: boolean; lines: PricedLineInput[]; notes?: string; dueDate?: string }) {
+  async createInvoice(ctx: RequestContext, input: { companyId?: string | null; contactId?: string | null; currency?: string; taxInclusive?: boolean; applyWht?: boolean; lines: PricedLineInput[]; notes?: string; dueDate?: string; poNumber?: string; paymentTerms?: string; paymentTermsDays?: number }) {
     return this.t(ctx, async (tx) => {
       const s = await this.settings.get(tx);
       const currency = input.currency ?? s.defaultCurrency;
       const taxInclusive = input.taxInclusive ?? s.taxInclusive;
       const applyWht = input.applyWht ?? false;
-      const inv = await this.records.create(tx, ctx, 'invoice', { companyId: input.companyId ?? null, contactId: input.contactId ?? null, currency, taxInclusive, applyWht, notes: input.notes ?? null, dueDate: input.dueDate ?? null });
+      const inv = await this.records.create(tx, ctx, 'invoice', { companyId: input.companyId ?? null, contactId: input.contactId ?? null, currency, taxInclusive, applyWht, notes: input.notes ?? null, dueDate: input.dueDate ?? null,
+        poNumber: input.poNumber?.trim() || null, paymentTerms: input.paymentTerms ?? null, paymentTermsDays: input.paymentTerms === 'CUSTOM' ? (input.paymentTermsDays ?? null) : null });
       const priced = await this.pricing.priceDocument(tx, { currency, taxInclusive, applyWht, lines: await this.pricing.expand(tx, input.lines) });
       await this.docs.replaceLines(tx, ctx, 'invoice', inv.id, priced);
       return this.records.get(tx, ctx, 'invoice', inv.id);
     });
+  }
+
+  /** PO number and terms the customer agreed on the quote carry onto the invoice. */
+  private async termsOfQuote(tx: Tx, quoteId: string | null): Promise<Record<string, unknown>> {
+    if (!quoteId) return {};
+    const q = await row<{ po_number: string | null; payment_terms: string | null; payment_terms_days: number | null }>(tx, sql`select po_number, payment_terms, payment_terms_days from quote where id = ${quoteId}`);
+    return q ? { poNumber: q.po_number, paymentTerms: q.payment_terms, paymentTermsDays: q.payment_terms_days } : {};
   }
 
   private async invoice(tx: Tx, id: string, lock = false): Promise<InvoiceRow> {
@@ -152,7 +163,8 @@ export class BillingService {
       const s = await this.settings.get(tx);
       const number = await this.settings.nextNumber(tx, ctx.tenantId, inv.kind === 'CREDIT_NOTE' ? 'creditNote' : 'invoice');
       const issueDate = today();
-      const due = inv.due_date ?? addDays(issueDate, s.paymentTermsDays);
+      const days = termsDays(inv.payment_terms, inv.payment_terms_days) ?? s.paymentTermsDays;
+      const due = inv.due_date ?? addDays(issueDate, days);
       const token = randomBytes(24).toString('base64url');
       await tx.execute(sql`update invoice set status = 'ISSUED', invoice_number = ${number}, issue_date = ${issueDate}::date, due_date = ${due}::date, public_token = ${token}, updated_at = now() where id = ${id}`);
       await this.docs.recomputeBalance(tx, id);
@@ -273,7 +285,7 @@ export class BillingService {
     });
     const { inv, lines, company } = d;
     const title = `${inv.kind === 'CREDIT_NOTE' ? 'Credit note' : 'Invoice'} ${inv.invoice_number ?? '(draft)'}`;
-    const fallback = buildCommercePdf(title, [['Bill to', company?.name ?? ''], ['Issued', inv.issue_date ?? ''], ['Due', inv.due_date ?? ''], ['Status', inv.status], ['IRN', inv.irn ?? '']], inv, lines as never, { showBalance: inv.kind === 'INVOICE', footer: inv.notes ?? undefined });
+    const fallback = buildCommercePdf(title, [['Bill to', company?.name ?? ''], ['Issued', inv.issue_date ?? ''], ['Due', inv.due_date ?? ''], ['Status', inv.status], ['IRN', inv.irn ?? ''], ['PO number', inv.po_number ?? ''], ['Payment terms', termsLabel(inv.payment_terms, inv.payment_terms_days) ?? '']], inv, lines as never, { showBalance: inv.kind === 'INVOICE', footer: inv.notes ?? undefined });
     return this.documents.renderPdf(ctx, { templateKey: inv.kind === 'CREDIT_NOTE' ? 'creditNote' : 'invoice', record: { object: 'invoice', id }, fallback, filename: `${inv.invoice_number ?? 'invoice'}.pdf` });
   }
 
@@ -349,7 +361,7 @@ export class BillingService {
         productId: sub.plan_product_id, description: `${sub.name} (${sub.next_bill_date})`, quantity: sub.quantity,
         unitPriceMinor: sub.unit_price?.amountMinor ?? undefined,
       };
-      const inv = await this.records.create(tx, ctx, 'invoice', { companyId: sub.company_id, contactId: sub.contact_id, currency: sub.currency, taxInclusive: sub.tax_inclusive, notes: `Subscription ${sub.name}` });
+      const inv = await this.records.create(tx, ctx, 'invoice', { companyId: sub.company_id, contactId: sub.contact_id, currency: sub.currency, taxInclusive: sub.tax_inclusive, notes: `Subscription ${sub.name}`, paymentTerms: termsFromDays(sub.payment_terms_days).code, paymentTermsDays: sub.payment_terms_days });
       await tx.execute(sql`update invoice set subscription_id = ${id} where id = ${inv.id}`);
       const priced = await this.pricing.priceDocument(tx, { currency: sub.currency, taxInclusive: sub.tax_inclusive, applyWht: false, lines: [line] });
       await this.docs.replaceLines(tx, ctx, 'invoice', inv.id, priced);

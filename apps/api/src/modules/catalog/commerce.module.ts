@@ -4,6 +4,9 @@ import { BillingService } from '../billing-docs/billing.service';
 import { DocPagesService } from '../billing-docs/doc-pages.service';
 import { CommerceDocsService } from '../billing-docs/commerce-docs.service';
 import { EINVOICE_PROVIDERS, LogEInvoiceProvider, NrsMbsProvider } from '../billing-docs/einvoice';
+import { InvoiceRemindersService } from '../billing-docs/invoice-reminders.service';
+import { PublicInvoicesController } from '../billing-docs/public-invoices.controller';
+import { PublicInvoicesService } from '../billing-docs/public-invoices.service';
 import { PaymentWebhookController, PaymentsController } from '../payments/payments.controller';
 import { PaymentsService } from '../payments/payments.service';
 import { ReconciliationService } from '../payments/reconciliation.service';
@@ -35,9 +38,9 @@ import { PricingService } from './pricing.service';
  */
 @Module({
   imports: [DataModelModule, WorkflowsModule, DocumentsModule, S4Module],
-  controllers: [CatalogController, QuotesController, PublicQuotesController, BillingController, PaymentsController, PaymentWebhookController],
+  controllers: [CatalogController, QuotesController, PublicQuotesController, PublicInvoicesController, BillingController, PaymentsController, PaymentWebhookController],
   providers: [
-    CommerceSettingsService, PricingService, PricingPortService, CatalogHooksService, OpportunityLinesService, CommerceDocsService, DocPagesService, QuotesService, BillingService, PaymentsService, ReconciliationService, SettlementService, CommerceWiringService,
+    CommerceSettingsService, PricingService, PricingPortService, CatalogHooksService, OpportunityLinesService, CommerceDocsService, DocPagesService, InvoiceRemindersService, PublicInvoicesService, QuotesService, BillingService, PaymentsService, ReconciliationService, SettlementService, CommerceWiringService,
     { provide: PRICING_PORT, useExisting: PricingPortService },
     BuiltInDocumentRenderer,
     { provide: DOCUMENT_PORT, useClass: DocumentsBackedRenderer },

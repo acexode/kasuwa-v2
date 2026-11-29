@@ -94,7 +94,7 @@ export class CommerceDocsService implements OnModuleInit {
     const status = String(i.before?.status ?? '');
     if (i.before && ['invoice', 'quote', 'salesOrder'].includes(kind) && !cfg.editableStatuses.includes(status)) {
       // Issued documents are frozen apart from a few harmless fields.
-      const free = new Set(['notes', 'dueDate', 'terms', 'expiryDate', 'position', 'responseNote', 'orderDate']);
+      const free = new Set(['notes', 'dueDate', 'terms', 'expiryDate', 'position', 'responseNote', 'orderDate', 'poNumber', 'remindersEnabled']);
       for (const f of Object.keys(i.patch)) if (!free.has(f) && !(kind === 'salesOrder' && f === 'status')) throw unprocessable(f, `A ${status.toLowerCase().replace(/_/g, ' ')} ${kind} can no longer be changed`);
     }
   }

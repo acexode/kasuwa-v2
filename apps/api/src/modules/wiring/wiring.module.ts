@@ -11,10 +11,11 @@ import { InsightsModule } from '../insights/insights.module';
 import { TerritoriesModule } from '../territories/territories.module';
 import { CommerceModule } from '../catalog/commerce.module';
 import { ScriptingModule } from '../scripting/scripting.module';
+import { INVOICE_MESSENGER } from '../billing-docs/invoice-messenger';
 import { PORT_BINDINGS, PORT_TOKENS } from './port-bindings';
 import { AI_PORT, MAILER_PORT, NOTIFICATION_PORT } from '../workflows/run-engine.service';
 import { WorkflowsModule } from '../workflows/workflows.module';
-import { AgentViewsPort, AgentWorkflowPort, FilesResolver, NotificationEmailChannel, NotificationWhatsappChannel, WorkflowAiPort, WorkflowMailerPort, WorkflowNotificationPort } from './ports';
+import { AgentViewsPort, AgentWorkflowPort, FilesResolver, NotificationEmailChannel, InvoiceMessengerAdapter, NotificationWhatsappChannel, WorkflowAiPort, WorkflowMailerPort, WorkflowNotificationPort } from './ports';
 import { CrossModuleRegistrations } from './registrations';
 import { ModuleSchedules } from './schedules';
 
@@ -28,7 +29,8 @@ import { ModuleSchedules } from './schedules';
 @Module({
   imports: [S4Module, EmailModule, WorkflowsModule, ViewsModule, OmnichannelModule, LeadsModule, InsightsModule, TerritoriesModule, CommerceModule, ScriptingModule],
   providers: [
-    WorkflowMailerPort, WorkflowNotificationPort, WorkflowAiPort, NotificationEmailChannel, NotificationWhatsappChannel, FilesResolver, AgentWorkflowPort, AgentViewsPort,
+    WorkflowMailerPort, WorkflowNotificationPort, WorkflowAiPort, NotificationEmailChannel, NotificationWhatsappChannel, FilesResolver, AgentWorkflowPort, AgentViewsPort, InvoiceMessengerAdapter,
+    { provide: INVOICE_MESSENGER, useExisting: InvoiceMessengerAdapter },
     { provide: MAILER_PORT, useExisting: WorkflowMailerPort },
     { provide: NOTIFICATION_PORT, useExisting: WorkflowNotificationPort },
     { provide: AI_PORT, useExisting: WorkflowAiPort },
@@ -40,6 +42,6 @@ import { ModuleSchedules } from './schedules';
     CrossModuleRegistrations, ModuleSchedules,
     ...PORT_BINDINGS,
   ],
-  exports: [MAILER_PORT, NOTIFICATION_PORT, AI_PORT, EMAIL_CHANNEL, WHATSAPP_CHANNEL, FILE_RESOLVER, WORKFLOW_PORT, VIEWS_PORT, ...PORT_TOKENS],
+  exports: [MAILER_PORT, NOTIFICATION_PORT, AI_PORT, EMAIL_CHANNEL, WHATSAPP_CHANNEL, FILE_RESOLVER, WORKFLOW_PORT, VIEWS_PORT, INVOICE_MESSENGER, ...PORT_TOKENS],
 })
 export class WiringModule {}

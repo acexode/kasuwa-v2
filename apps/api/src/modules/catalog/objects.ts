@@ -30,11 +30,14 @@ export const QUOTE_STATUSES = opts(['DRAFT'], ['IN_REVIEW', 'In review'], ['APPR
 export const ORDER_STATUSES = opts(['DRAFT'], ['CONFIRMED'], ['FULFILLED'], ['CANCELLED']);
 export const INVOICE_STATUSES = opts(['DRAFT'], ['ISSUED'], ['PARTIALLY_PAID', 'Partially paid'], ['PAID'], ['VOID']);
 export const PAYMENT_STATUSES = opts(['PENDING'], ['SUCCEEDED'], ['FAILED'], ['REFUNDED']);
+export const PAYMENT_TERMS = opts(['DUE_ON_RECEIPT', 'Due on receipt'], ['NET_7', 'Net 7'], ['NET_14', 'Net 14'], ['NET_30', 'Net 30'], ['NET_60', 'Net 60'], ['CUSTOM', 'Custom days']);
 export const SUBSCRIPTION_INTERVALS = opts(['WEEKLY'], ['MONTHLY'], ['QUARTERLY'], ['YEARLY']);
 
 /** Totals shared by every priced document. */
 const totals = (): StdFieldDef[] => [cur('subtotal', 'Subtotal'), cur('discountTotal', 'Discount'), cur('taxTotal', 'Tax'), cur('whtTotal', 'Withholding tax'), cur('total', 'Total')];
-const taxMode = (): StdFieldDef[] => [bool('taxInclusive', 'Prices include tax', false), bool('applyWht', 'Apply withholding tax', false)];
+/** Customer PO number and payment terms, shared by quotes and invoices. */
+const poTerms = (): StdFieldDef[] => [text('poNumber', 'PO number'), { apiName: 'paymentTerms', label: 'Payment terms', type: 'SELECT', options: PAYMENT_TERMS }, int('paymentTermsDays', 'Payment terms (days)')];
+const taxMode =(): StdFieldDef[] => [bool('taxInclusive', 'Prices include tax', false), bool('applyWht', 'Apply withholding tax', false)];
 
 /** Computed line amounts shared by quote, order and invoice lines. */
 const lineFields = (): StdFieldDef[] => [
@@ -145,6 +148,7 @@ export const COMMERCE_OBJECTS: StdObjectDef[] = [
     text('responseNote', 'Response note'),
     uuid('approvalRequestId', 'Approval request'),
     text('terms', 'Terms'),
+    ...poTerms(),
   ]),
   def('quoteLine', 'Quote line', 'Quote lines', 'list', 'quote_line', 'description', [rel('quoteId', 'Quote', 'quote', true), ...lineFields()]),
   def('salesOrder', 'Sales order', 'Sales orders', 'clipboard-list', 'sales_order', 'orderNumber', [
@@ -196,6 +200,8 @@ export const COMMERCE_OBJECTS: StdObjectDef[] = [
     text('qrPayload', 'QR payload'),
     sel('eInvoiceStatus', 'E-invoice status', opts(['NOT_SUBMITTED', 'Not submitted'], ['PENDING'], ['ACCEPTED'], ['REJECTED']), 'NOT_SUBMITTED'),
     text('notes', 'Notes'),
+    ...poTerms(),
+    bool('remindersEnabled', 'Automatic reminders', true),
   ]),
   def('invoiceLine', 'Invoice line', 'Invoice lines', 'list', 'invoice_line', 'description', [rel('invoiceId', 'Invoice', 'invoice', true), ...lineFields()]),
   def('payment', 'Payment', 'Payments', 'banknote', 'payment', 'reference', [

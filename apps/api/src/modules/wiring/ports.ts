@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { uuidv7 } from '@kasuwa/shared';
-import { DbService, row } from '../../core/db/db.service';
+import { DbService, row, rows } from '../../core/db/db.service';
 import { NIL_UUID, systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { AiAssistService } from '../ai/assist.service';
 import { AiGateway } from '../ai/gateway/gateway.service';
@@ -14,6 +14,8 @@ import type { FileResolver } from '../messaging/composer.service';
 import { MAILER, type Mailer } from '../messaging/mailer/mailer';
 import { TransactionalMail } from '../messaging/transactional/transactional';
 import { NotificationService, type EmailChannel, type WhatsappChannel } from '../notifications/notifications.service';
+import { INVOICE_REMINDER_TEMPLATE } from '../billing-docs/reminder-schedule';
+import type { InvoiceMessageResult, InvoiceMessenger } from '../billing-docs/invoice-messenger';
 import { ChannelSendService } from '../channels/send.service';
 import { ViewService } from '../views/view.service';
 import type { AiPort, MailerPort, NotificationPort, PortScope } from '../workflows/ports';
@@ -95,6 +97,49 @@ export class NotificationWhatsappChannel implements WhatsappChannel {
     const url = n.link ? (/^https?:/.test(n.link) ? n.link : `${base}${n.link}`) : null;
     const text = [n.title, n.body, url].filter(Boolean).join('\n');
     await this.sender.send(ctx, { channel: 'WHATSAPP', purpose: 'transactional', to: who.phone, text });
+  }
+}
+
+/** Invoices and reminders to a customer: WhatsApp through approved templates (so they land outside the 24-hour window), email through the platform mailer. */
+@Injectable()
+export class InvoiceMessengerAdapter implements InvoiceMessenger {
+  constructor(private readonly db: DbService, private readonly sender: ChannelSendService, @Inject(MAILER) private readonly mailer: Mailer) {}
+
+  /** Lists the reminder template against each active WhatsApp number as PENDING, so admins see the exact text to submit for approval. Never overwrites a synced status. */
+  private async ensureTemplates(tenantId: string): Promise<void> {
+    await this.db.withTenantTx(systemContext(tenantId), async (tx) => {
+      const accounts = await rows<{ id: string }>(tx, sql`select id from channel_account where kind = 'WHATSAPP' and status = 'ACTIVE' and deleted_at is null`);
+      for (const a of accounts) {
+        for (const [language, body] of Object.entries(INVOICE_REMINDER_TEMPLATE.languages)) {
+          await tx.execute(sql`insert into channel_template (tenant_id, channel_account_id, name, language, category, status, components)
+            values (${tenantId}, ${a.id}, ${INVOICE_REMINDER_TEMPLATE.name}, ${language}, ${INVOICE_REMINDER_TEMPLATE.category}, 'PENDING', ${JSON.stringify([{ type: 'BODY', text: body }])}::jsonb)
+            on conflict (channel_account_id, name, language) do nothing`);
+        }
+      }
+    });
+  }
+
+  private result(r: Awaited<ReturnType<ChannelSendService['send']>>): InvoiceMessageResult {
+    if (r.status === 'SENT') return { ok: true, messageId: r.messageId };
+    return { ok: false, error: r.status === 'BLOCKED' ? `${r.reason}: ${r.detail}` : r.detail };
+  }
+
+  async whatsappTemplate(tenantId: string, m: { personId: string; language: string; variables: string[] }): Promise<InvoiceMessageResult> {
+    await this.ensureTemplates(tenantId);
+    const ctx = systemContext(tenantId);
+    const send = (language: string) => this.sender.send(ctx, { channel: 'WHATSAPP', purpose: 'transactional', personId: m.personId, template: { name: INVOICE_REMINDER_TEMPLATE.name, language, variables: m.variables }, sender: { type: 'SYSTEM' } });
+    let r = await send(m.language);
+    if (r.status === 'BLOCKED' && r.reason === 'TEMPLATE_NOT_APPROVED' && m.language !== 'en') r = await send('en');
+    return this.result(r);
+  }
+
+  async email(_tenantId: string, m: { to: string; subject: string; text: string }): Promise<InvoiceMessageResult> {
+    try {
+      const r = await this.mailer.send({ to: m.to, subject: m.subject, text: m.text });
+      return !r.accepted.length && r.rejected.length ? { ok: false, error: `Mail was rejected for ${r.rejected.join(', ')}` } : { ok: true, messageId: r.messageId };
+    } catch (e) {
+      return { ok: false, error: (e as Error).message };
+    }
   }
 }
 
