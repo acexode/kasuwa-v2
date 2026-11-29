@@ -198,6 +198,19 @@ export class FilesService {
   }
 
   /**
+   * Bytes of an image that was uploaded onto a knowledge article, for article bodies. The URL has to stay valid for as long
+   * as the article does, so it is not a signed link; only article images are served this way, never other attachments.
+   */
+  async openArticleImage(tenantId: string, fileId: string): Promise<{ stream: Readable; name: string; mimeType: string; size: number }> {
+    const ctx = systemContext(tenantId);
+    const r = await this.dbs.withTenantTx(ctx, (tx) => row<FileRow>(tx, sql`
+      select f.* from stored_file f join attachment a on a.id = f.attachment_id
+      where f.id = ${fileId} and f.deleted_at is null and a.deleted_at is null and a.target_object = 'knowledgeArticle' and f.mime_type like 'image/%'`));
+    if (!r) throw new NotFoundException('Image not found');
+    return { stream: await this.storage.get(r.storage_key), name: r.name, mimeType: r.mime_type, size: Number(r.size) };
+  }
+
+  /**
    * Removes a file now. The blob goes through the sweeper (legal hold and shared keys are honoured, failures are
    * retried), and the row is flagged `purge_now` so a retry never waits for the grace period.
    */

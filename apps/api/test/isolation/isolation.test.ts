@@ -76,6 +76,8 @@ describe('isolation: 2 tenants x 2 programmes', () => {
       '/api/v1/apps/marketplace', '/api/v1/apps/marketplace/featured', '/api/v1/apps/marketplace/{slug}',
       // S4: signed-token download (the HMAC token is the authorisation; <a href> cannot send headers)
       '/api/v1/files/download/{token}',
+      // W17: stable public URL for images inside knowledge articles (random file ids, article images only)
+      '/api/v1/knowledge-images/{tenantId}/{fileId}',
       // W4-10: e-signature signer routes. No session by design: the HMAC signing token in the path is the credential and
       // every handler re-validates it (tenant and signer come from the token). Covered by esign.int.test.ts.
       '/api/v1/public/sign/{token}', '/api/v1/public/sign/{token}/document', '/api/v1/public/sign/{token}/otp', '/api/v1/public/sign/{token}/otp/verify',

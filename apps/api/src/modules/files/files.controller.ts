@@ -84,3 +84,20 @@ export class FileDownloadController {
     f.stream.pipe(res);
   }
 }
+
+/** Public, stable URL for images inside knowledge articles (the help centre and the answer bot render them). */
+@Controller('knowledge-images')
+export class ArticleImageController {
+  constructor(private readonly files: FilesService) {}
+
+  @Get(':tenantId/:fileId')
+  async image(@Param('tenantId', ParseUUIDPipe) tenantId: string, @Param('fileId', ParseUUIDPipe) fileId: string, @Res() res: Response): Promise<void> {
+    const f = await this.files.openArticleImage(tenantId, fileId);
+    res.setHeader('Content-Type', f.mimeType);
+    res.setHeader('Content-Length', String(f.size));
+    res.setHeader('Content-Disposition', 'inline');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    f.stream.pipe(res);
+  }
+}

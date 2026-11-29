@@ -7,11 +7,13 @@ import { parse } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { AnswerBotService } from './answer-bot.service';
+import { ASSIST_MODES, KB_LANGUAGES, KnowledgeAuthoringService } from './knowledge-authoring.service';
 import { KnowledgeInsightsService } from './knowledge-insights.service';
 import { KnowledgeService } from './knowledge.service';
 
 const uuid = z.string().uuid();
-const locale = z.string().regex(/^[a-z]{2}(-[A-Za-z]{2,4})?$/);
+// Two or three letters, so Nigerian Pidgin (pcm), Yoruba (yo) and Hausa (ha) all fit.
+const locale = z.string().regex(/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/);
 const article = z.object({
   title: z.string().min(1).max(300), body: z.string().max(200_000), summary: z.string().max(1000).nullable().optional(), categoryId: uuid.nullable().optional(),
   visibility: z.enum(['internal', 'public']).optional(), slug: z.string().min(1).max(80).optional(),
@@ -20,7 +22,7 @@ const article = z.object({
 @ApiTags('knowledge')
 @Controller('knowledge')
 export class KnowledgeController {
-  constructor(private readonly kb: KnowledgeService, private readonly bot: AnswerBotService, private readonly perms: PermissionService, private readonly insights: KnowledgeInsightsService) {}
+  constructor(private readonly kb: KnowledgeService, private readonly bot: AnswerBotService, private readonly perms: PermissionService, private readonly insights: KnowledgeInsightsService, private readonly authoring: KnowledgeAuthoringService) {}
 
   /** Everything the knowledge base page shows in one read: counts, articles with usage figures, gaps and reused replies. */
   @Get('overview')
@@ -34,6 +36,27 @@ export class KnowledgeController {
   async draftFromReply(@Ctx() ctx: RequestContext, @Body() body: unknown) {
     return { data: await this.insights.draftFromReply(ctx, parse(z.object({ key: z.string().regex(/^[0-9a-f]{32}$/) }), body).key) };
   }
+
+  /** Draft for a search nobody answered: matching solved tickets become the sources. */
+  @Post('drafts/from-search')
+  @TenantRoute()
+  @HttpCode(200)
+  async draftFromSearch(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    return { data: await this.authoring.draftFromSearch(ctx, parse(z.object({ query: z.string().trim().min(2).max(200) }), body).query) };
+  }
+
+  /** Rewrite, extend, shorten or simplify a passage through the AI gateway. */
+  @Post('assist')
+  @TenantRoute()
+  @HttpCode(200)
+  async assist(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    const b = parse(z.object({ mode: z.enum(ASSIST_MODES), text: z.string().min(1).max(6000) }), body);
+    return { data: await this.authoring.assist(ctx, b.mode, b.text) };
+  }
+
+  @Get('languages')
+  @TenantRoute()
+  async languages() { return { data: KB_LANGUAGES }; }
 
   @Get('categories')
   @TenantRoute()
@@ -123,6 +146,29 @@ export class KnowledgeController {
   @Get('articles/:id/translations')
   @TenantRoute()
   async translations(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) { return { data: await this.kb.translations(ctx, id) }; }
+
+  /** Authoring extras: search terms, the facts-checked tick, the chosen reviewer and the sources of an AI draft. */
+  @Get('articles/:id/meta')
+  @TenantRoute()
+  async meta(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) { return { data: await this.authoring.getMeta(ctx, id) }; }
+
+  @Patch('articles/:id/meta')
+  @TenantRoute()
+  async saveMeta(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
+    const b = parse(z.object({ searchTerms: z.array(z.string().max(60)).max(40), factsChecked: z.boolean(), reviewerId: uuid.nullable() }).partial(), body);
+    return { data: await this.authoring.saveMeta(ctx, id, b) };
+  }
+
+  @Get('articles/:id/term-stats')
+  @TenantRoute()
+  async termStats(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) { return { data: await this.authoring.termStats(ctx, id) }; }
+
+  @Post('articles/:id/translations/ai')
+  @TenantRoute()
+  @HttpCode(200)
+  async translateWithAi(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
+    return { data: await this.authoring.translateWithAi(ctx, id, parse(z.object({ locale }), body).locale) };
+  }
 
   @Post('articles/:id/translations')
   @TenantRoute()
