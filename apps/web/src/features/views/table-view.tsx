@@ -59,14 +59,14 @@ export function CellEditor({ field, value, onCommit, onCancel }: { field: FieldM
   );
 }
 
-function ColumnHeader({ field, state, setState, ariaSort }: { field: FieldMetadata; state: ViewState; setState: TableViewProps['setState']; ariaSort?: 'ascending' | 'descending' }) {
+function ColumnHeader({ field, state, setState, ariaSort, right }: { field: FieldMetadata; state: ViewState; setState: TableViewProps['setState']; ariaSort?: 'ascending' | 'descending'; right?: boolean }) {
   const t = useTranslations('views');
   const vf = state.fields.find((f) => f.fieldId === field.id);
   const sort = state.sorts.find((s) => s.field === field.apiName);
   const ops = aggregateOpsFor(field.type);
   return (
     <div className="flex w-full items-center gap-1" aria-sort={ariaSort}>
-      <button type="button" className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-left [letter-spacing:inherit] [text-transform:inherit]" onClick={(e) => setState((s) => ({ ...s, sorts: cycleSort(s.sorts, field.apiName, e.shiftKey) }))} title={t('sortHint')}>
+      <button type="button" className={cn('flex min-w-0 flex-1 items-center gap-1.5 truncate [letter-spacing:inherit] [text-transform:inherit]', right ? 'justify-end text-right' : 'text-left')} onClick={(e) => setState((s) => ({ ...s, sorts: cycleSort(s.sorts, field.apiName, e.shiftKey) }))} title={t('sortHint')}>
         <span className="truncate">{field.label}</span>
         {sort && (sort.dir === 'asc' ? <ArrowUpIcon size={12} aria-label={t('ascending')} /> : <ArrowDownIcon size={12} aria-label={t('descending')} />)}
       </button>
@@ -139,7 +139,7 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
               <Checkbox look="table" aria-label={t('selectAll')} checked={allSelected} onCheckedChange={(c) => onSelectionChange(c === true ? new Set(allIds) : new Set())} />
             </span>
           )}
-          <ColumnHeader field={field} state={state} setState={setState} ariaSort={state.sorts.find((s) => s.field === field.apiName)?.dir === 'asc' ? 'ascending' : state.sorts.find((s) => s.field === field.apiName)?.dir === 'desc' ? 'descending' : undefined} />
+          <ColumnHeader right={['NUMBER', 'NUMERIC', 'CURRENCY', 'RATING'].includes(field.type)} field={field} state={state} setState={setState} ariaSort={state.sorts.find((s) => s.field === field.apiName)?.dir === 'asc' ? 'ascending' : state.sorts.find((s) => s.field === field.apiName)?.dir === 'desc' ? 'descending' : undefined} />
         </>
       ),
       cell: ({ row }) => {
@@ -192,7 +192,7 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
   const widths = useMemo(() => Object.fromEntries(cols.map(({ field, vf }, i) => [field.id, vf.width ?? (i === 0 ? 300 : 180)])), [cols]);
 
   return (
-    <PlainChips>
+    <PlainChips avatarOnly={object === 'opportunity'}>
     <DataGrid<Item>
       aria-label={ariaLabel}
       className="min-h-0 flex-1 [--k-cell-px:6px]"

@@ -12,18 +12,18 @@ const chipBase = 'inline-flex h-[var(--k-chip-h)] max-w-full min-w-0 items-cente
 // Table cells draw references as an icon tile and plain text, as the record-index design does; pills elsewhere.
 const plainBase = 'inline-flex max-w-full min-w-0 items-center gap-2 text-ink align-middle';
 
-type ChipVariant = 'pill' | 'plain';
+type ChipVariant = 'pill' | 'plain' | 'avatar';
 const ChipVariantContext = createContext<ChipVariant>('pill');
 
 /** Renders every chip inside as plain text with an icon tile (record tables). */
-export function PlainChips({ children }: { children: ReactNode }) {
-  return <ChipVariantContext.Provider value="plain">{children}</ChipVariantContext.Provider>;
+export function PlainChips({ children, avatarOnly }: { children: ReactNode; avatarOnly?: boolean }) {
+  return <ChipVariantContext.Provider value={avatarOnly ? 'avatar' : 'plain'}>{children}</ChipVariantContext.Provider>;
 }
 
-export const usePlainChips = () => useContext(ChipVariantContext) === 'plain';
+export const usePlainChips = () => useContext(ChipVariantContext) !== 'pill';
 
 function useChipBase() {
-  return useContext(ChipVariantContext) === 'plain' ? plainBase : chipBase;
+  return useContext(ChipVariantContext) !== 'pill' ? plainBase : chipBase;
 }
 
 /** The 20px square behind an object icon in plain chips. */
@@ -33,7 +33,7 @@ function IconTile({ children }: { children: ReactNode }) {
 
 /** Shared chip frame. A link when `href` is given; `onOpen` lets the app open a side panel instead of navigating. `tile` puts the icon on a square in plain mode. */
 export function EntityChip({ icon, children, href, onOpen, className, title, tile }: { icon?: ReactNode; children: ReactNode; href?: string; onOpen?: () => void; className?: string; title?: string; tile?: boolean }) {
-  const plain = useContext(ChipVariantContext) === 'plain';
+  const plain = useContext(ChipVariantContext) !== 'pill';
   const base = plain ? plainBase : chipBase;
   const inner = (
     <>
@@ -62,7 +62,7 @@ export function EntityChip({ icon, children, href, onOpen, className, title, til
 /** Decorative avatar: the label next to it already names the chip, so hide it from assistive tech. */
 const Dot = ({ name }: { name: string }) => {
   // Record tables draw owners as a 24px grey initials disc (record-index design); chips elsewhere keep the jade avatar.
-  if (useContext(ChipVariantContext) === 'plain') {
+  if (useContext(ChipVariantContext) !== 'pill') {
     const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => Array.from(w)[0]).join('').toUpperCase();
     return <span aria-hidden className="flex size-6 shrink-0 items-center justify-center rounded-full bg-divider text-sm font-semibold text-slate-strong">{ini}</span>;
   }
@@ -81,7 +81,7 @@ export function RecordChip({ object, id, labelOverride }: { object: string; id: 
   const tenant = useTenantSlug();
   const title = useTitle({ kind: 'record', object }, id);
   const base = useChipBase();
-  const plain = useContext(ChipVariantContext) === 'plain';
+  const plain = useContext(ChipVariantContext) !== 'pill';
   const label = labelOverride ?? title.data?.label;
   if (!label) return <span className={cn(base, 'text-fg-subtle')} aria-busy>…</span>;
   const Icon = getIcon(title.data?.icon);
@@ -99,7 +99,10 @@ export function MemberChip({ id, name }: { id: string; name?: string }) {
   const title = useTitle(name ? null : { kind: 'member' }, id);
   const label = name ?? title.data?.label;
   const base = useChipBase();
+  const variant = useContext(ChipVariantContext);
   if (!label) return <span className={cn(base, 'text-fg-subtle')} aria-busy>…</span>;
+  // Deal lists show the owner as the disc alone; the name stays for screen readers and the tooltip.
+  if (variant === 'avatar') return <EntityChip icon={<Dot name={label} />} title={label}><span className="sr-only">{label}</span></EntityChip>;
   return <EntityChip icon={<Dot name={label} />}>{label}</EntityChip>;
 }
 

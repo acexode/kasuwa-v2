@@ -123,7 +123,7 @@ describe('SelectionBar', () => {
     expect(screen.getByRole('toolbar', { name: 'Actions for selected records' })).toHaveTextContent('3 selected');
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
     expect(run).toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Select all 40 matching' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Select all 40' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
     expect(onClear).toHaveBeenCalled();
   });

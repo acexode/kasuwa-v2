@@ -7,7 +7,7 @@ import type { FieldMetadata, RecordRow } from '@/lib/contracts';
 import { FieldInput } from '@/features/fields/field-input';
 import { isEmptyValue } from '@/features/fields/field-display';
 
-/** One thing a stage asks for before a deal may enter it. `field` (when set) is asked for inline and counts as done once it has a value. */
+/** One thing a stage asks for before a deal may enter it. `field` (when set) is asked for inline and counts as done once its value is confirmed. */
 export type GateItem = { id: string; label: string; detail?: string; field?: string };
 
 export type GateState = { done: ReadonlySet<string>; remaining: GateItem[]; complete: boolean };
@@ -15,7 +15,8 @@ export type GateState = { done: ReadonlySet<string>; remaining: GateItem[]; comp
 /** Pure: which items are done given the ticks and the (possibly edited) field values. Exported for tests. */
 export function gateState(items: GateItem[], ticked: ReadonlySet<string>, values: Record<string, unknown>): GateState {
   const done = new Set<string>();
-  for (const it of items) if (it.field ? !isEmptyValue(values[it.field]) : ticked.has(it.id)) done.add(it.id);
+  // An item with a field is done once its value is confirmed (committed) and not empty; a plain item once it is ticked.
+  for (const it of items) if (ticked.has(it.id) && (!it.field || !isEmptyValue(values[it.field]))) done.add(it.id);
   const remaining = items.filter((i) => !done.has(i.id));
   return { done, remaining, complete: items.length > 0 && remaining.length === 0 };
 }
@@ -56,7 +57,7 @@ export function StageGatePanel({ open, onClose, row, title, fromLabel, toLabel, 
   }, [open, state.complete]);
 
   return (
-    <Modal open={open} onOpenChange={(o) => !o && onClose()} label={t('gateTitle', { stage: toLabel })} className="top-0 right-0 bottom-0 left-auto flex w-[480px] max-w-full translate-x-0 flex-col rounded-none overflow-auto">
+    <Modal open={open} onOpenChange={(o) => !o && onClose()} label={t('gateTitle', { stage: toLabel })} className="!top-0 !right-0 !bottom-0 !left-auto flex leading-[normal] !w-[480px] !max-w-full !translate-x-0 flex-col !rounded-none overflow-auto">
       <header className="flex items-start gap-3 border-b border-ring px-6 py-5">
         <span className="flex flex-1 flex-col gap-1">
           <span className="text-lg font-semibold">{t('gateTitle', { stage: toLabel })}</span>
@@ -83,7 +84,7 @@ export function StageGatePanel({ open, onClose, row, title, fromLabel, toLabel, 
                 {f && !done && (
                   <label className="flex flex-col gap-1">
                     <span className="text-[13px] text-slate-strong">{f.label}</span>
-                    <FieldInput field={f} value={values[f.apiName]} onCancel={() => undefined} onCommit={(v) => setValues((s) => ({ ...s, [f.apiName]: v }))} />
+                    <FieldInput field={f} value={values[f.apiName]} onCancel={() => undefined} onCommit={(v) => { setValues((s) => ({ ...s, [f.apiName]: v })); setTicked((s) => new Set(s).add(it.id)); }} />
                   </label>
                 )}
               </span>
