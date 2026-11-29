@@ -69,3 +69,13 @@ All are additions to screens already built in W13–W15 and W14-A. Keep each scr
     - Match the reference pixel for pixel at 1920×1080: type sizes, weights, spacing, colours (existing dark/rail tokens), radii and dividers. Compare with `scripts/screenshot.mjs --app /tv/demo-workspace/leaderboard --width 1920 --height 1080` against the image.
     - Adherence shows "—" until WFM supplies history, as on the in-app board.
     - The `?board=sales` view (item 7) uses the same layout with sales metrics.
+15. **Send invoices automatically on issue (setting).**
+    - Settings → Invoices gets "Send invoices to the customer when issued", off by default.
+    - When it is on, issuing an invoice calls the same path as "Send to customer" (`POST /invoices/:id/send`) through WhatsApp and/or email, as configured. The Sent step then shows the channels.
+16. **Submit WhatsApp templates to Meta from Kasuwa.**
+    - The WhatsApp Business Management API supports creating templates: `POST /{whatsapp-business-account-id}/message_templates`, with name, language, category and components. Status comes back by webhook or GET.
+    - Add a "Submit to Meta" action for PENDING or unsubmitted rows in Channels → Templates, and on the Settings → Invoices notice for `invoice_reminder`. It uses the connected WhatsApp account's credentials through the WhatsApp driver, then records Meta's id and status, and syncs approval status.
+    - It is admin only and audited. If the account lacks the permission, show Meta's error.
+17. **Email open tracking stays link-based (decided: no tracking pixel).**
+    - Reason: pixels are blocked or pre-fetched by many mail apps (e.g. Apple Mail Privacy Protection marks every email "opened"), so the counts would be misleading. They also raise privacy concerns under NDPA/GDPR.
+    - Keep "opened" meaning the customer opened the invoice link. Label it that way in the UI: "Opened the link", not "Read".
