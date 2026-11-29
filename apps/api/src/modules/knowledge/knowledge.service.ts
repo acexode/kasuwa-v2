@@ -28,6 +28,11 @@ const catView = (c: CatRow) => ({ id: c.id, parentId: c.parent_id, name: c.name,
 
 const CONTENT_FIELDS = ['title', 'summary', 'body'] as const;
 
+/** Transactions whose edit is folded into the current draft version, so the write hook does not bump it. */
+const COALESCED_TX = new WeakSet<object>();
+/** An editing session ends after this long without a save. */
+export const KB_SESSION_MS = 30 * 60 * 1000;
+
 @Injectable()
 export class KnowledgeService implements OnModuleInit {
   constructor(
@@ -42,7 +47,7 @@ export class KnowledgeService implements OnModuleInit {
     // The records API is the only write path, so the review flow is enforced here and applies to every client.
     this.hooks.register({
       id: 'w43-kb-review', objects: ['knowledgeArticle'], ops: ['create', 'update'], order: 40,
-      run: ({ ctx, op, before, patch, system }) => {
+      run: ({ ctx, op, before, patch, system, tx }) => {
         if (op === 'create') {
           if (patch.status !== undefined && patch.status !== 'draft' && ctx.actor.type !== 'system') throw unprocessable('New articles start as drafts', [{ field: 'status', message: 'Must be draft' }]);
           return;
@@ -62,7 +67,8 @@ export class KnowledgeService implements OnModuleInit {
         const edited = CONTENT_FIELDS.some((f) => patch[f] !== undefined && patch[f] !== before[f]);
         if (edited) {
           if (from === 'published' && patch.status === undefined) patch.status = 'draft';
-          system!.version = (before.version as number) + 1;
+          // Autosaves inside one editing session keep editing the current draft version (see updateArticle).
+          if (!COALESCED_TX.has(tx)) system!.version = (before.version as number) + 1;
         }
       },
     });
@@ -123,10 +129,17 @@ export class KnowledgeService implements OnModuleInit {
       on conflict (article_id) do update set embedding = excluded.embedding, model = excluded.model, programme_id = excluded.programme_id, updated_at = now()`);
   }
 
-  private async snapshot(tx: Tx, ctx: RequestContext, a: Record<string, unknown>, note?: string): Promise<void> {
-    await tx.execute(sql`insert into kb_article_version (tenant_id, programme_id, article_id, version, title, summary, body, note, created_by)
-      values (${ctx.tenantId}, ${(a.programmeId as string | null) ?? null}, ${a.id as string}, ${a.version as number}, ${a.title as string}, ${(a.summary as string | null) ?? null}, ${a.body as string}, ${note ?? null}, ${ctx.memberId})
-      on conflict (article_id, version) do update set title = excluded.title, summary = excluded.summary, body = excluded.body, note = excluded.note`);
+  /** `editing` marks a version that later autosaves by the same author may keep updating; review actions and restores close it. */
+  private async snapshot(tx: Tx, ctx: RequestContext, a: Record<string, unknown>, note?: string, editing = false): Promise<void> {
+    await tx.execute(sql`insert into kb_article_version (tenant_id, programme_id, article_id, version, title, summary, body, note, created_by, editing)
+      values (${ctx.tenantId}, ${(a.programmeId as string | null) ?? null}, ${a.id as string}, ${a.version as number}, ${a.title as string}, ${(a.summary as string | null) ?? null}, ${a.body as string}, ${note ?? null}, ${ctx.memberId}, ${editing})
+      on conflict (article_id, version) do update set title = excluded.title, summary = excluded.summary, body = excluded.body, note = excluded.note, editing = excluded.editing, touched_at = now()`);
+  }
+
+  /** True when this author is still inside an open editing session on the article's current draft version. */
+  private async inSession(tx: Tx, ctx: RequestContext, id: string, version: number): Promise<boolean> {
+    return !!(await row(tx, sql`select 1 from kb_article_version where article_id = ${id} and version = ${version} and editing and created_by = ${ctx.memberId}
+      and touched_at > now() - make_interval(secs => ${KB_SESSION_MS / 1000})`));
   }
 
   async createArticle(ctx: RequestContext, i: { title: string; body: string; summary?: string | null; categoryId?: string | null; locale?: string; visibility?: 'internal' | 'public'; slug?: string; translationGroupId?: string | null; programmeId?: string | null }) {
@@ -138,20 +151,23 @@ export class KnowledgeService implements OnModuleInit {
         title: i.title, body: i.body, summary: i.summary ?? null, categoryId: i.categoryId ?? null, locale, slug, visibility: i.visibility ?? 'internal', status: 'draft', version: 1,
         translationGroupId: i.translationGroupId ?? null, ...(i.programmeId ? { programmeId: i.programmeId } : {}),
       });
-      await this.snapshot(tx, ctx, a, 'Created');
+      await this.snapshot(tx, ctx, a, 'Created', true);
       await this.index(tx, ctx, { id: a.id as string, programmeId: (a.programmeId as string | null) ?? null, title: a.title as string, summary: (a.summary as string | null) ?? null, body: a.body as string });
       return a;
     });
   }
 
-  async updateArticle(ctx: RequestContext, id: string, patch: { title?: string; body?: string; summary?: string | null; categoryId?: string | null; visibility?: 'internal' | 'public'; slug?: string; note?: string }) {
+  async updateArticle(ctx: RequestContext, id: string, patch: { title?: string; body?: string; summary?: string | null; categoryId?: string | null; visibility?: 'internal' | 'public'; slug?: string; note?: string }, opts: { restore?: boolean } = {}) {
     return this.db.withTenantTx(ctx, async (tx) => {
       const cur = await this.records.get(tx, ctx, 'knowledgeArticle', id);
       const { note, ...fields } = patch;
       if (cur.status === 'in_review') throw conflict('An article in review cannot be edited. Reject it back to draft first.');
       if (fields.slug !== undefined) fields.slug = await this.uniqueSlug(tx, cur.locale as string, slugify(fields.slug), id);
+      const coalesce = !opts.restore && cur.status === 'draft' && await this.inSession(tx, ctx, id, cur.version as number);
+      if (coalesce) COALESCED_TX.add(tx);
       const a = await this.records.update(tx, ctx, 'knowledgeArticle', id, fields);
-      if (a.version !== cur.version) await this.snapshot(tx, ctx, a, note ?? (cur.status === 'published' ? 'Edited after publishing; sent back to draft' : 'Edited'));
+      if (a.version !== cur.version) await this.snapshot(tx, ctx, a, note ?? (cur.status === 'published' ? 'Edited after publishing; sent back to draft' : 'Edited'), !opts.restore);
+      else if (coalesce) await tx.execute(sql`update kb_article_version set title = ${a.title as string}, summary = ${(a.summary as string | null) ?? null}, body = ${a.body as string}, touched_at = now() where article_id = ${id} and version = ${a.version as number}`);
       await this.index(tx, ctx, { id, programmeId: (a.programmeId as string | null) ?? null, title: a.title as string, summary: (a.summary as string | null) ?? null, body: a.body as string });
       return a;
     });
@@ -187,7 +203,7 @@ export class KnowledgeService implements OnModuleInit {
   async restoreVersion(ctx: RequestContext, id: string, version: number) {
     const v = (await this.versions(ctx, id)).find((x) => x.version === version);
     if (!v) throw notFound('Version not found');
-    return this.updateArticle(ctx, id, { title: v.title, summary: v.summary, body: v.body, note: `Restored version ${version}` });
+    return this.updateArticle(ctx, id, { title: v.title, summary: v.summary, body: v.body, note: `Restored version ${version}` }, { restore: true });
   }
 
   /** Creates a draft in another locale, linked through the translation group. */

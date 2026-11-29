@@ -42,7 +42,12 @@
     "ownerOnly": "Only the workspace owner can delete the workspace.",
     "deleteTitle": "Delete workspace?",
     "deleteBody": "Members lose access immediately. This cannot be undone from the app.",
-    "deleteConfirm": "Delete workspace"
+    "deleteConfirm": "Delete workspace",
+    "languages": "Article languages",
+    "languagesHelp": "The languages the knowledge base can be written and translated into.",
+    "languagesList": "Languages",
+    "languagesHint": "One per line: a language code, then its name, for example pcm Nigerian Pidgin.",
+    "languagesBad": "Use a code and a name on each line, with no repeated codes."
   },
   "lab": {
     "title": "Lab",

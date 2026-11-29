@@ -27,9 +27,15 @@ export const WorkspacePatch = z
     }, 'Unknown time zone'),
     trashRetentionDays: z.number().int().min(1).max(365),
     embedAllowlist: z.array(Origin).max(50),
+    languages: z.array(z.object({ code: z.string().regex(/^[a-z]{2,3}(-[A-Z]{2})?$/), name: z.string().trim().min(1).max(60) })).min(1).max(20)
+      .refine((l) => new Set(l.map((x) => x.code)).size === l.length, 'Each language code can appear once'),
   })
   .partial()
   .strict();
+
+export type WorkspaceLanguage = { code: string; name: string };
+/** Languages articles can be written in until the workspace sets its own list. */
+export const DEFAULT_LANGUAGES: WorkspaceLanguage[] = [{ code: 'en', name: 'English' }, { code: 'pcm', name: 'Nigerian Pidgin' }, { code: 'yo', name: 'Yorùbá' }, { code: 'ha', name: 'Hausa' }];
 
 export type Workspace = {
   id: string;
@@ -41,6 +47,7 @@ export type Workspace = {
   defaultTimeZone: string;
   trashRetentionDays: number;
   embedAllowlist: string[];
+  languages: WorkspaceLanguage[];
 };
 
 type TenantRow = { id: string; name: string; slug: string; default_locale: string; default_currency: string; default_time_zone: string; settings: Record<string, unknown> };
@@ -54,6 +61,7 @@ const present = (t: TenantRow): Workspace => ({
   defaultTimeZone: t.default_time_zone,
   trashRetentionDays: (t.settings.trashRetentionDays as number | undefined) ?? 30,
   embedAllowlist: (t.settings.embedAllowlist as string[] | undefined) ?? [],
+  languages: (t.settings.languages as WorkspaceLanguage[] | undefined) ?? DEFAULT_LANGUAGES,
 });
 
 @Injectable()
@@ -66,6 +74,12 @@ export class WorkspaceService {
     return present(t);
   }
 
+  /** The workspace's article languages; the default four when none are set. */
+  async languages(ctx: RequestContext): Promise<WorkspaceLanguage[]> {
+    const t = await this.db.withGlobalTx((tx) => row<{ settings: Record<string, unknown> }>(tx, sql`select settings from tenant where id = ${ctx.tenantId}`));
+    return (t?.settings.languages as WorkspaceLanguage[] | undefined) ?? DEFAULT_LANGUAGES;
+  }
+
   async update(ctx: RequestContext, input: unknown): Promise<Workspace> {
     const parsed = WorkspacePatch.safeParse(input);
     if (!parsed.success) throw badRequest('Invalid workspace settings', parsed.error.issues.map((i) => ({ field: i.path.join('.'), message: i.message })));
@@ -74,6 +88,7 @@ export class WorkspaceService {
     if (p.logoUrl !== undefined) settingsPatch.logoUrl = p.logoUrl;
     if (p.trashRetentionDays !== undefined) settingsPatch.trashRetentionDays = p.trashRetentionDays;
     if (p.embedAllowlist !== undefined) settingsPatch.embedAllowlist = p.embedAllowlist;
+    if (p.languages !== undefined) settingsPatch.languages = p.languages;
     await this.db.withGlobalTx(async (tx) => {
       if (p.slug) {
         const taken = await row(tx, sql`select 1 as x from tenant where slug = ${p.slug} and id <> ${ctx.tenantId}`);
