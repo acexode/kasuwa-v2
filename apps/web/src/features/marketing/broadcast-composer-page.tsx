@@ -251,7 +251,8 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
         </section>
 
         <div className="flex min-w-0 flex-col gap-5">
-          {STEPS.slice(0, stepIndex).filter((s) => s !== 'review').map((s) => collapsed(s))}
+          {/* On review the schedule card stays open below, so it is not also shown collapsed. */}
+          {STEPS.slice(0, stepIndex).filter((s) => s !== 'review' && !(step === 'review' && s === 'schedule')).map((s) => collapsed(s))}
           {step === 'channel' && (
             <section className={card}>
               {cardHead('channel')}
