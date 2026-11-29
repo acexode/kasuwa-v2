@@ -11,11 +11,12 @@ import { useMk, useMkAction } from './hooks';
 
 const CHANNELS = ['whatsapp', 'sms', 'email', 'events_ads'] as const;
 type Channel = (typeof CHANNELS)[number];
-type Settings = { frequencyCapEnabled: boolean; frequencyCapMax: number; windowDays: number; budgets: Record<Channel, string | null>; spentMinor: Record<Channel, string>; currencyCode: string };
+type Settings = { defaultFromName: string | null; defaultFromEmail: string | null; frequencyCapEnabled: boolean; frequencyCapMax: number; windowDays: number; budgets: Record<Channel, string | null>; spentMinor: Record<Channel, string>; currencyCode: string };
 
 /** Whole currency units shown in the field, from the minor units stored. */
 const toMajor = (minor: string | null): string => (minor ? String(Number(minor) / 100) : '');
 /** Blank means no budget for the channel. */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const toMinor = (major: string): string | null => {
   const n = Math.round(Number(major.replace(/,/g, '')) * 100);
   return Number.isFinite(n) && n > 0 ? String(n) : null;
@@ -29,18 +30,21 @@ export function SettingsMarketingPage() {
   const isAdmin = profile.data?.permissionFlags.includes('MARKETING_MANAGE') ?? false;
   const settings = useMk<Settings>(isAdmin ? '/marketing/settings' : null);
   const [cap, setCap] = useState<{ enabled: boolean; max: string } | null>(null);
+  const [sender, setSender] = useState({ name: '', email: '' });
   const [budgets, setBudgets] = useState<Record<Channel, string>>({ whatsapp: '', sms: '', email: '', events_ads: '' });
 
   useEffect(() => {
     const s = settings.data;
     if (!s) return;
     setCap({ enabled: s.frequencyCapEnabled, max: String(s.frequencyCapMax) });
+    setSender({ name: s.defaultFromName ?? '', email: s.defaultFromEmail ?? '' });
     setBudgets(Object.fromEntries(CHANNELS.map((c) => [c, toMajor(s.budgets[c])])) as Record<Channel, string>);
   }, [settings.data]);
 
   const max = Number(cap?.max);
-  const valid = !!cap && Number.isInteger(max) && max >= 1 && max <= 50;
-  const save = useMkAction(() => api.put('/marketing/settings', { frequencyCapEnabled: cap!.enabled, frequencyCapMax: max, budgets: Object.fromEntries(CHANNELS.map((c) => [c, toMinor(budgets[c])])) }), { success: t('saved') });
+  const emailOk = !sender.email.trim() || EMAIL.test(sender.email.trim());
+  const valid = !!cap && Number.isInteger(max) && max >= 1 && max <= 50 && emailOk;
+  const save = useMkAction(() => api.put('/marketing/settings', { frequencyCapEnabled: cap!.enabled, frequencyCapMax: max, budgets: Object.fromEntries(CHANNELS.map((c) => [c, toMinor(budgets[c])])), defaultFromName: sender.name.trim() || null, defaultFromEmail: sender.email.trim() || null }), { success: t('saved') });
   const cur = settings.data?.currencyCode ?? '';
 
   return (
@@ -51,6 +55,14 @@ export function SettingsMarketingPage() {
         <EmptyState title={t('adminOnly')} />
       ) : (
         <div className="grid max-w-[720px] gap-5">
+          <SideCard title={t('sender.title')}>
+            <span className="text-[13px] leading-normal text-slate">{t('sender.hint')}</span>
+            <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+              <Field label={t('sender.name')}>{(id) => <Input id={id} value={sender.name} maxLength={120} placeholder={t('sender.namePlaceholder')} onChange={(e) => setSender({ ...sender, name: e.target.value })} />}</Field>
+              <Field label={t('sender.email')} error={emailOk ? undefined : t('sender.invalid')}>{(id) => <Input id={id} type="email" value={sender.email} placeholder="news@yourcompany.com" onChange={(e) => setSender({ ...sender, email: e.target.value })} />}</Field>
+            </div>
+            <span className="text-[13px] leading-normal text-slate">{t('sender.note')}</span>
+          </SideCard>
           <SideCard title={t('cap.title')} action={<Switch aria-label={t('cap.enabled')} checked={cap!.enabled} onCheckedChange={(c) => setCap({ ...cap!, enabled: c })} />}>
             <span className="text-[13px] leading-normal text-slate">{t('cap.hint')}</span>
             {cap!.enabled ? (
@@ -60,6 +72,7 @@ export function SettingsMarketingPage() {
               </div>
             ) : <span className="text-md text-slate-strong">{t('cap.off')}</span>}
             <span className="text-[13px] leading-normal text-slate">{t('cap.transactional')}</span>
+            <span className="text-[13px] leading-normal text-slate">{t('cap.eventReminders')}</span>
           </SideCard>
           <SideCard title={t('budget.title')}>
             <span className="text-[13px] leading-normal text-slate">{t('budget.hint', { currency: cur })}</span>

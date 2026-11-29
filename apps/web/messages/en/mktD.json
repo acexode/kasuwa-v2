@@ -23,7 +23,8 @@
       "invalid": "Enter a number from 1 to 50",
       "window": "in any rolling 7 days",
       "off": "The cap is off. Anyone can be messaged as often as your journeys and broadcasts ask.",
-      "transactional": "Invoices, reminders, tickets and notifications never count and are never held back."
+      "transactional": "Invoices, payment reminders, tickets and notifications never count and are never held back.",
+      "eventReminders": "Event reminders are marketing messages, so they count toward the cap like any other."
     },
     "budget": {
       "title": "Monthly budget",
@@ -37,6 +38,15 @@
         "email": "Email",
         "events_ads": "Events and ads"
       }
+    },
+    "sender": {
+      "title": "Default sender",
+      "hint": "The From of your email broadcasts. The composer fills it in, and you can still change it for one broadcast.",
+      "name": "From name",
+      "namePlaceholder": "Acme News",
+      "email": "From address",
+      "invalid": "Enter a valid email address",
+      "note": "If a broadcast has no sender of its own, this one is used. Leave both blank to fall back to the address your administrator set up."
     }
   }
 }

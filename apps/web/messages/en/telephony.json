@@ -41,7 +41,9 @@
     "transcript": "Transcript",
     "noTranscript": "No transcript for this call.",
     "outcome": "Outcome",
-    "legalHold": "Legal hold (keep this recording)"
+    "legalHold": "Legal hold (keep this recording)",
+    "requestReview": "Request QA review",
+    "reviewRequested": "Sent to the QA queue as Not scored."
   },
   "disposition": {
     "saved": "Outcome saved.",

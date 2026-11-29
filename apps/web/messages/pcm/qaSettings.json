@@ -1,0 +1,23 @@
+{
+  "nav": "QA",
+  "crumb": "Settings",
+  "title": "QA",
+  "hint": "Wetin dey send call go QA review queue, and how dem dey double-check compliance matches.",
+  "adminOnly": "Na only QA managers fit change QA settings.",
+  "saved": "QA settings don save",
+  "save": "Save changes",
+  "reset": "Remove changes",
+  "silence": {
+    "title": "Long silence",
+    "hint": "Call wey get silence this long go enter QA queue as Not scored, and we go show the reason.",
+    "seconds": "Seconds of silence",
+    "invalid": "Put 5 to 600 seconds",
+    "default": "Default: {n} seconds",
+    "note": "Supervisor fit also send any call enter the queue with Ask for QA review for the call."
+  },
+  "ai": {
+    "title": "AI second opinion",
+    "label": "Use AI to double-check borderline compliance matches",
+    "hint": "If the script wording near but e no exact, AI go read the transcript and talk if the agent really talk am. E dey off by default; if not, the matching rules go decide by dem own."
+  }
+}

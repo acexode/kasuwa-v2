@@ -1,0 +1,23 @@
+{
+  "nav": "QA",
+  "crumb": "Settings",
+  "title": "QA",
+  "hint": "What sends a call to the QA review queue, and how compliance matches are double-checked.",
+  "adminOnly": "Only QA managers can change QA settings.",
+  "saved": "QA settings saved",
+  "save": "Save changes",
+  "reset": "Discard changes",
+  "silence": {
+    "title": "Long silence",
+    "hint": "A call with a silence this long is added to the QA queue as Not scored, with the reason shown.",
+    "seconds": "Seconds of silence",
+    "invalid": "Enter 5 to 600 seconds",
+    "default": "Default: {n} seconds",
+    "note": "A supervisor can also send any call to the queue with Request QA review on the call."
+  },
+  "ai": {
+    "title": "AI second opinion",
+    "label": "Use AI to double-check borderline compliance matches",
+    "hint": "When the script wording is close but not exact, an AI model reads the transcript and says whether the agent really said it. Off by default; the matching rules decide on their own otherwise."
+  }
+}

@@ -41,7 +41,9 @@
     "transcript": "Wetin dem talk",
     "noTranscript": "No transcript for dis call.",
     "outcome": "Wetin happen for di call",
-    "legalHold": "Legal hold (keep dis recording)"
+    "legalHold": "Legal hold (keep dis recording)",
+    "requestReview": "Ask for QA review",
+    "reviewRequested": "E don enter QA queue as Not scored."
   },
   "disposition": {
     "saved": "Outcome don save.",

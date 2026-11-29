@@ -147,6 +147,8 @@ export class JourneysService {
     return this.db.withTenantTx(ctx, async (tx) => {
       const j = await row<JourneyRow>(tx, sql`select * from journey where id = ${id} and deleted_at is null`);
       if (!j) throw notFound('Journey not found');
+      // Journeys that went live before versions existed (or were made live directly) get their version 1 on first look.
+      if (j.status !== 'draft') await this.ensureVersion(tx, j, ctx.tenantId);
       const list = await rows<{ version: number; published_at: string; steps: number; entered: number; active: number }>(tx, sql`select v.version, v.published_at, jsonb_array_length(coalesce(v.definition->'steps', '[]'::jsonb))::int steps,
         (select count(*)::int from journey_enrolment e where e.journey_id = v.journey_id and e.version = v.version) entered,
         (select count(*)::int from journey_enrolment e where e.journey_id = v.journey_id and e.version = v.version and e.status = 'active') active

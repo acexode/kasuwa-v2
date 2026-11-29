@@ -631,7 +631,8 @@
       "long_silence": "Long silence {time}",
       "supervisor_request": "Le client a demandé un superviseur",
       "random_sample": "Échantillon aléatoire",
-      "sampled": "Échantillonné"
+      "sampled": "Échantillonné",
+      "review_requested": "Révision demandée par un superviseur"
     },
     "today": "aujourd’hui",
     "yesterday": "hier",

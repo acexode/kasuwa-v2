@@ -529,7 +529,7 @@
       "buildTitle": "Construire",
       "resultsTitle": "Résultats",
       "pickStep": "Choisissez une étape pour la modifier, ou le plus entre deux étapes pour en ajouter une.",
-      "note": "Les chiffres se rafraîchissent chaque minute. Les modifications d’un parcours actif s’appliquent aux personnes encore à l’intérieur.",
+      "note": "Les compteurs se rafraîchissent chaque minute. Les modifications d'un parcours actif sont publiées comme une nouvelle version ; les personnes déjà dedans terminent sur la version à laquelle elles sont entrées.",
       "stepOf": "Étape · {type}",
       "stepTitle": "Étape {type}",
       "stepOf2": "Étape {n} sur {total}",
@@ -595,6 +595,16 @@
       "segment": "Il rejoint un segment",
       "segmentLabel": "Segment",
       "note": "Vérifié avant chaque étape."
+    },
+    "version": "Version {n}",
+    "unpublishedNext": "Modifications non publiées · brouillon de la version {n}",
+    "versionPublished": "Publié comme nouvelle version",
+    "draftDiscarded": "Modifications annulées",
+    "discardChanges": "Annuler les modifications",
+    "versionFilter": {
+      "label": "Version",
+      "all": "Toutes les versions",
+      "one": "Version {n} · {entered} entrées"
     }
   },
   "broadcasts": {
@@ -803,7 +813,7 @@
     "emailBody": "Texte de l’e-mail",
     "emailHint": "Texte brut. Les liens deviennent cliquables et suivis. Utilisez {merge} pour personnaliser.",
     "emailFrom": "Adresse d’expédition",
-    "emailFromHint": "Laissez vide pour utiliser l’adresse d’expédition de l’espace de travail.",
+    "emailFromHint": "Laissez vide pour utiliser l’expéditeur par défaut de Réglages → Marketing.",
     "bestTimeNote": "Chaque personne le reçoit à l’heure où elle lit le plus (à partir de 3 lectures) ; les autres reçoivent la meilleure heure de l’audience. Toujours sous 24 heures, et les heures calmes s’appliquent.",
     "event": {
       "label": "Événement",
@@ -816,7 +826,9 @@
         "checked_in": "Participants pointés",
         "no_show": "Absents"
       }
-    }
+    },
+    "senderMissing": "Définissez un expéditeur par défaut dans Réglages → Marketing",
+    "senderMissingLink": "Ouvrir Réglages → Marketing"
   },
   "results": {
     "crumb": {

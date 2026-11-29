@@ -529,7 +529,7 @@
       "buildTitle": "Build",
       "resultsTitle": "Results",
       "pickStep": "Pick a step to edit it, or the plus between steps to add one.",
-      "note": "Counts refresh every minute. Edits to a live journey apply to people still inside it.",
+      "note": "Counts refresh every minute. Edits to a live journey publish as a new version; people already inside finish on the version they entered.",
       "stepOf": "Step · {type}",
       "stepTitle": "{type} step",
       "stepOf2": "Step {n} of {total}",
@@ -595,6 +595,16 @@
       "segment": "They join a segment",
       "segmentLabel": "Segment",
       "note": "Checked before each step."
+    },
+    "version": "Version {n}",
+    "unpublishedNext": "Unpublished changes · draft of version {n}",
+    "versionPublished": "Published as a new version",
+    "draftDiscarded": "Changes discarded",
+    "discardChanges": "Discard changes",
+    "versionFilter": {
+      "label": "Version",
+      "all": "All versions",
+      "one": "Version {n} · {entered} entered"
     }
   },
   "broadcasts": {
@@ -803,7 +813,7 @@
     "emailBody": "Email text",
     "emailHint": "Plain text. Links become clickable and tracked. Use {merge} to personalise.",
     "emailFrom": "From address",
-    "emailFromHint": "Leave blank to use the workspace sender address.",
+    "emailFromHint": "Leave blank to use the default sender from Settings → Marketing.",
     "bestTimeNote": "Each person gets it at the hour they read most (from at least 3 reads); people with fewer reads get the audience’s best hour. Always within 24 hours, and quiet hours still apply.",
     "event": {
       "label": "Event",
@@ -816,7 +826,9 @@
         "checked_in": "Checked-in attendees",
         "no_show": "No-shows"
       }
-    }
+    },
+    "senderMissing": "Set a default sender in Settings → Marketing",
+    "senderMissingLink": "Open Settings → Marketing"
   },
   "results": {
     "crumb": {

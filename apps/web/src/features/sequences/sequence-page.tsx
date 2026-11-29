@@ -50,7 +50,7 @@ export function SendWindowEditor({ win, defaultZone, onChange }: { win: NonNulla
     <div className="flex flex-col gap-3 rounded-[10px] bg-seg-track p-3" data-testid="send-window-editor">
       <div className="flex flex-col gap-1"><span className={fieldLabel}>{t('windowDays')}</span>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('windowDays')}>
-          {WEEK.map((d) => <button key={d} type="button" aria-pressed={days.includes(d)} onClick={() => toggle(d)} className={cn('h-8 min-w-10 rounded-full border-0 px-3 text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-focus', days.includes(d) ? 'bg-ink text-surface' : 'bg-surface text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)]')}>{t(`day.${d}`)}</button>)}
+          {WEEK.map((d) => <button key={d} type="button" aria-pressed={days.includes(d)} onClick={() => toggle(d)} className={cn('h-8 min-w-9 rounded-full border-0 px-2.5 text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-focus', days.includes(d) ? 'bg-ink text-surface' : 'bg-surface text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)]')}>{t(`day.${d}`)}</button>)}
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3">

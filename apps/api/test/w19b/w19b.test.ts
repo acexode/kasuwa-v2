@@ -17,7 +17,6 @@ let M: ReturnType<typeof api>;
 const consent = new FakeConsent();
 const channel = new FakeChannel();
 const put = (path: string, body: object) => A.raw('put', path).send(body);
-const del = (path: string) => A.raw('delete', path).send();
 
 beforeAll(async () => {
   app = await startApp();

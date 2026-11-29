@@ -1,0 +1,23 @@
+{
+  "nav": "QA",
+  "crumb": "Réglages",
+  "title": "QA",
+  "hint": "Ce qui envoie un appel dans la file de revue QA, et comment les correspondances de conformité sont revérifiées.",
+  "adminOnly": "Seuls les responsables QA peuvent modifier les réglages QA.",
+  "saved": "Réglages QA enregistrés",
+  "save": "Enregistrer",
+  "reset": "Annuler les modifications",
+  "silence": {
+    "title": "Long silence",
+    "hint": "Un appel avec un silence de cette durée est ajouté à la file QA comme Non noté, avec la raison indiquée.",
+    "seconds": "Secondes de silence",
+    "invalid": "Saisissez 5 à 600 secondes",
+    "default": "Par défaut : {n} secondes",
+    "note": "Un superviseur peut aussi envoyer un appel dans la file avec Demander une revue QA sur l’appel."
+  },
+  "ai": {
+    "title": "Second avis de l’IA",
+    "label": "Utiliser l’IA pour revérifier les correspondances de conformité incertaines",
+    "hint": "Quand la formulation du script est proche sans être exacte, un modèle d’IA lit la transcription et dit si l’agent l’a vraiment dit. Désactivé par défaut ; sinon les règles de correspondance décident seules."
+  }
+}
