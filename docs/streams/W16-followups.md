@@ -79,3 +79,13 @@ All are additions to screens already built in W13–W15 and W14-A. Keep each scr
 17. **Email open tracking stays link-based (decided: no tracking pixel).**
     - Reason: pixels are blocked or pre-fetched by many mail apps (e.g. Apple Mail Privacy Protection marks every email "opened"), so the counts would be misleading. They also raise privacy concerns under NDPA/GDPR.
     - Keep "opened" meaning the customer opened the invoice link. Label it that way in the UI: "Opened the link", not "Read".
+18. **Knowledge-base fixes from W17 (do these first).**
+    - **Autosave must not flood version history.** Today every 2.5s draft autosave bumps the article version. Coalesce:
+      - Autosaves by the same author within a 30-minute editing session update the current draft version in place.
+      - A new version starts on submit for review, on publish, on restore, when a different author edits, or after 30 minutes idle.
+      - Update the version-history card and tests.
+    - **The public article image route** (`GET /api/v1/knowledge-images/:tenantId/:fileId`) must check that:
+      - the file's `tenant_id` matches the path;
+      - the article it is attached to is visible to Everyone and published.
+      Images in "Agents only" or draft articles are served only through the authenticated files route.
+    - **Workspace languages come from a tenant setting** (Settings → Languages or the general regional defaults), not the fixed EN/PCM/YO/HA list. The default stays those four.
