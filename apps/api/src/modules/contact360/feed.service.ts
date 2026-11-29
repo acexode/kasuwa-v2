@@ -27,6 +27,9 @@ export function splitThreads(messages: ThreadMessage[], gapMs = THREAD_GAP_MS): 
   return out;
 }
 
+/** Pure: the first word of a name, how people speak of each other in a thread. */
+export const firstName = (name: string | null | undefined): string | null => name?.trim().split(/\s+/)[0] || null;
+
 /** Pure: the text shown for a message that has no body (media, a template, an interactive reply). */
 export function bodyOf(m: { body: string | null; kind: string }): string {
   if (m.body && m.body.trim()) return m.body;
@@ -56,10 +59,10 @@ export class ContactFeedService {
       for (const [conversationId, list] of byConv) {
         const view: ThreadMessage[] = list.map((m) => ({
           id: m.id, direction: m.direction,
-          speaker: m.direction === 'IN' ? (customer ?? '') : (m.sender_name ?? (m.sender_type === 'BOT' ? 'Bot' : '')),
+          speaker: m.direction === 'IN' ? (customer ?? '') : (firstName(m.sender_name) ?? (m.sender_type === 'BOT' ? 'Bot' : '')),
           body: bodyOf(m), at: toIso(m.created_at),
         }));
-        const named = list.find((m) => m.direction === 'OUT' && m.sender_name)?.sender_name ?? null;
+        const named = firstName(list.find((m) => m.direction === 'OUT' && m.sender_name)?.sender_name);
         for (const t of splitThreads(view)) {
           threads.push({ conversationId, channel: list[0]!.channel, startedAt: t[0]!.at, endedAt: t[t.length - 1]!.at, counterpart: named, messages: t });
         }

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Contact 360 demo data (W12-B): one well-known contact with a VIP tag, won deals, a DND number, a consent history,
+// Contact 360 demo data (W12-B): one well-known contact marked VIP, won deals, a DND number, a consent history,
 // a Yoruba conversation and two recorded calls, so the new record-page pieces have something to show.
 //   node scripts/seed-contact360-w12b.mjs        (needs the API and the demo seed; safe to repeat)
 // Calls and the conversation are written with SQL because the demo has no telephony provider or WhatsApp account
@@ -27,13 +27,13 @@ const find = async (object, filter) => (await call('POST', `/records/${object}/q
 const ensure = async (object, filter, body) => (await find(object, filter)) ?? (await call('POST', `/records/${object}`, body)).data;
 
 const company = await ensure('company', { name: { eq: 'Adebayo & Sons Distribution' } }, { name: 'Adebayo & Sons Distribution' });
-const vip = await ensure('tag', { name: { eq: 'VIP' } }, { name: 'VIP' });
 const phone = '+2348065550190';
 const person = await ensure('person', { 'emails.primaryEmail': { eq: 'olayinka@adebayosons.ng' } }, {
-  name: { firstName: 'Ọláyínká', lastName: 'Adébáyọ̀' }, jobTitle: 'Head of Procurement', city: 'Lagos', companyId: company.id, tagIds: [vip.id],
+  name: { firstName: 'Ọláyínká', lastName: 'Adébáyọ̀' }, jobTitle: 'Head of Procurement', city: 'Lagos', companyId: company.id, vip: true, preferredLanguage: 'yo',
   emails: { primaryEmail: 'olayinka@adebayosons.ng', additionalEmails: [] }, phones: { primaryPhoneNumber: phone, primaryPhoneCountryCode: 'NG', additionalPhones: [] },
 });
 const pid = person.id;
+await call('PATCH', `/records/person/${pid}`, { vip: true, preferredLanguage: 'yo' });
 console.log('contact', pid);
 
 const deal = (name, stage, closeDate, amount, extra = {}) => ensure('opportunity', { name: { eq: name } }, { name, stage, closeDate, amount: { amountMinor: String(amount * 100), currencyCode: 'NGN' }, pointOfContactId: pid, companyId: company.id, ...extra });

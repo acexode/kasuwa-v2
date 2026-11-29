@@ -13,6 +13,8 @@ import { WidgetBody, type WidgetContext } from '@/features/layouts/widget-grid';
 import { CalendarView } from './calendar-view';
 import { Composer } from './composer';
 import { EmailView } from './email-view';
+import { CommentsThread } from '@/features/activities/comments-widget';
+import { ContactTimelineCard, type ExtraView } from './contact-timeline';
 
 export type ActivityView = 'timeline' | 'tasks' | 'notes' | 'files' | 'emails' | 'calendar';
 export const ACTIVITY_VIEWS: ActivityView[] = ['timeline', 'tasks', 'notes', 'files', 'emails', 'calendar'];
@@ -46,6 +48,23 @@ export function ActivityPane({ ctx, readOnly, recordLabel, stacked }: { ctx: Wid
   const [view, setView] = useState<ActivityView>('timeline');
   const counts = useCounts(ctx.object, ctx.recordId);
   const d = (cls: string) => (stacked ? '' : cls);
+  const contact = ctx.object === 'person' && !stacked;
+  const target = { object: ctx.object, id: ctx.recordId };
+  // The contact page keeps one timeline with filter chips; the other views sit behind its overflow menu.
+  const base: ExtraView[] = (['tasks', 'notes', 'files', 'emails', 'calendar'] as const).map((v) => ({
+    id: v,
+    label: counts[v] !== undefined ? `${t(`views.${v}`)} ${counts[v]}` : t(`views.${v}`),
+    render: () => (v === 'emails' ? <EmailView object={ctx.object} recordId={ctx.recordId} readOnly={readOnly} /> : v === 'calendar' ? <CalendarView object={ctx.object} recordId={ctx.recordId} readOnly={readOnly} /> : <WidgetBody widget={synthetic(v)} ctx={ctx} />),
+  }));
+  const extraViews: ExtraView[] = [...base, { id: 'comments', label: t('views.comments'), render: () => <CommentsThread target={target} /> }];
+  if (contact) {
+    return (
+      <section aria-label={t('activityLabel')} className={cn('min-w-0 px-6 pb-6 pt-[18px] max-md:px-4', d('md:flex md:flex-col md:gap-5 md:p-0'))}>
+        {!readOnly && <Composer object={ctx.object} recordId={ctx.recordId} record={ctx.record} fields={ctx.objectMeta.fields} recordLabel={recordLabel} flat={stacked} />}
+        <div className={cn('mt-[18px]', d(cn('md:mt-0', rpCard)))}><ContactTimelineCard personId={ctx.recordId} extraViews={extraViews} /></div>
+      </section>
+    );
+  }
   return (
     <section aria-label={t('activityLabel')} className={cn('min-w-0 px-6 pb-6 pt-[18px] max-md:px-4', d('md:flex md:flex-col md:gap-5 md:p-0'))}>
       {!readOnly && <Composer object={ctx.object} recordId={ctx.recordId} record={ctx.record} fields={ctx.objectMeta.fields} recordLabel={recordLabel} flat={stacked} />}

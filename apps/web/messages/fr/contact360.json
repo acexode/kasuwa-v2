@@ -103,5 +103,116 @@
     "progress": "{played} / {total}",
     "seek": "Se déplacer dans l’enregistrement",
     "missed": "Appel manqué"
+  },
+  "timeline": {
+    "thread": {
+      "WHATSAPP": "Conversation WhatsApp",
+      "SMS": "Conversation SMS",
+      "WEBCHAT": "Conversation par chat web"
+    },
+    "withAgent": "{span} · avec {name}",
+    "customer": "Client",
+    "agent": "Agent",
+    "paymentReceived": "Paiement reçu",
+    "paid": "Payé",
+    "viaLink": "{time} · via lien de paiement",
+    "methods": {
+      "bank_transfer": "Virement bancaire",
+      "card": "Carte",
+      "ussd": "USSD",
+      "qr": "QR",
+      "mobile_money": "Mobile money"
+    },
+    "internalNote": "Note interne",
+    "internalNoteBy": "Note interne · {name}",
+    "notVisible": "Non visible par le client",
+    "aiCallSummary": "Résumé IA de l’appel",
+    "fromTranscript": "D’après la transcription · à vérifier avant de partager",
+    "transcript": "Transcription",
+    "allTimes": "Toutes les heures en {zone}",
+    "moreViews": "Autres vues",
+    "backToTimeline": "Retour à la chronologie",
+    "loadOlder": "Charger l’activité plus ancienne",
+    "filter": {
+      "all": "Tout",
+      "calls": "Appels",
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "email": "E-mail",
+      "payments": "Paiements",
+      "notes": "Notes"
+    }
+  },
+  "nba": {
+    "title": "Prochaine meilleure action",
+    "draft": "Rédiger le message",
+    "notNow": "Pas maintenant",
+    "promise": {
+      "title": "Tenez votre promesse de l’appel",
+      "reason": "Vous avez dit pendant l’appel : « {quote} »",
+      "draft": "Bonjour {name}, je reviens vers vous suite à notre appel. "
+    },
+    "reply_owed": {
+      "title": "Répondre à {name} sur {channel}",
+      "reason": "{name} a écrit il y a {ago} et la fenêtre de 24 heures reste ouverte pendant {left} : la réponse est gratuite.",
+      "reasonSms": "{name} a envoyé un SMS il y a {ago} et attend une réponse.",
+      "draft": "Bonjour {name}, merci pour votre message. "
+    },
+    "invoice_overdue": {
+      "title": "Relancer la facture {number}",
+      "reason": "{amount} était dû le {date} et n’est toujours pas réglé.",
+      "draft": "Bonjour {name}, un rappel : la facture {number} de {amount} était due le {date}. "
+    }
+  },
+  "aside": {
+    "viewAll": "Tout voir",
+    "none": "Rien pour l’instant.",
+    "deals": "Affaires",
+    "tickets": "Tickets",
+    "invoices": "Factures",
+    "closes": "clôture le {date}",
+    "overdueBy": "en retard de {time}",
+    "left": "reste {time}",
+    "paidOn": "Payée le {date}",
+    "paid": "Payée",
+    "due": "Échéance {date}",
+    "overdueSince": "En retard · échue le {date}",
+    "draft": "Brouillon",
+    "showEmpty": "Afficher les sections vides",
+    "hideEmpty": "Masquer les sections vides"
+  },
+  "details": {
+    "layout": "Disposition · {name}",
+    "defaultLayout": "Par défaut",
+    "contact": "Contact",
+    "addresses": "Adresses",
+    "commercial": "Commercial",
+    "about": "À propos",
+    "mobile": "Mobile",
+    "workEmail": "E-mail professionnel",
+    "preferredChannel": "Canal préféré",
+    "channelUsually": "{channel}, en général vers {time} {zone}",
+    "channels": {
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "webchat": "Chat web",
+      "email": "E-mail",
+      "voice": "Voix"
+    },
+    "language": "Langue",
+    "fromConversations": "d’après les conversations",
+    "noContact": "Aucune coordonnée pour l’instant.",
+    "add": "Ajouter",
+    "edit": "Modifier",
+    "done": "Terminé",
+    "noAddress": "Aucune adresse pour l’instant.",
+    "addressLabel": "Adresse",
+    "primary": "Principale",
+    "landmark": "Repère :",
+    "lifetimeValue": "Valeur vie client",
+    "paymentTerms": "Conditions de paiement",
+    "days": "{count, plural, one {# jour} other {# jours}}",
+    "calculated": "Calculée à partir des factures payées",
+    "fromInvoices": "Reprises de la dernière facture"
   }
 }

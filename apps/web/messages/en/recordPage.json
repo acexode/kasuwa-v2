@@ -390,7 +390,8 @@
       "notes": "Notes",
       "files": "Files",
       "emails": "Emails",
-      "calendar": "Calendar"
+      "calendar": "Calendar",
+      "comments": "Comments"
     },
     "empty": {
       "tasks": {
@@ -454,6 +455,15 @@
     "windowClosedChip": "Window closed",
     "details": "Details",
     "timelineTitle": "Timeline",
-    "timesIn": "All times {zone}"
+    "timesIn": "All times {zone}",
+    "moreModes": "More ways to log",
+    "attach": "Attach a file",
+    "attached": "File attached",
+    "templates": "Templates",
+    "noTemplates": "No canned replies yet",
+    "paymentLink": "Payment link",
+    "draftReply": "Draft reply",
+    "draftHint": "Draft a reply with AI",
+    "draftOff": "Connect an AI provider in Settings to draft replies"
   }
 }

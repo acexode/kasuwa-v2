@@ -59,7 +59,7 @@ export function RecordTabs({ object, objectMeta, recordId, record, layout, stack
   const tabs = useMemo(() => (custom ? layout!.tabs : standardTabs((k) => t(k))), [custom, layout, t]);
   const ctx: WidgetContext = { object, objectMeta, recordId, record };
   // Objects without a saved layout get the designed workspace; saved layouts keep rendering through the widget grid.
-  if (!custom) return <RecordWorkspace ctx={ctx} recordLabel={recordLabel(objectMeta, record, recordId.slice(0, 8))} stacked={stacked} />;
+  if (!custom) return <RecordWorkspace ctx={ctx} recordLabel={recordLabel(objectMeta, record, recordId.slice(0, 8))} stacked={stacked} layoutName={layout?.name ?? null} />;
   const current = value ?? local;
   const active = current && tabs.some((x) => x.id === current) ? current : tabs[0]!.id;
   return (

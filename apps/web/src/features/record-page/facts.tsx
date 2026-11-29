@@ -54,8 +54,8 @@ export function readOnlyReason(f: Pick<FieldMetadata, 'type' | 'isSystem' | 'api
   return f.type === 'FORMULA' ? 'calculated' : 'system';
 }
 
-const rowCls = 'flex min-w-0 flex-col gap-0.5 in-data-[density=compact]:flex-row in-data-[density=compact]:items-baseline in-data-[density=compact]:gap-3 in-data-[density=compact]:py-[3px]';
-const labelCls = 'flex shrink-0 items-center gap-1 text-[12px] text-slate in-data-[density=compact]:w-28';
+export const rowCls = 'flex min-w-0 flex-col gap-0.5 in-data-[density=compact]:flex-row in-data-[density=compact]:items-baseline in-data-[density=compact]:gap-3 in-data-[density=compact]:py-[3px]';
+export const labelCls = 'flex shrink-0 items-center gap-1 text-[12px] text-slate in-data-[density=compact]:w-28';
 
 export function FactRow({ object, recordId, field, value, readOnly }: { object: string; recordId: string; field: FieldMetadata; value: unknown; readOnly?: boolean }) {
   const t = useTranslations('recordPage.ws');
@@ -88,16 +88,17 @@ export function FactRow({ object, recordId, field, value, readOnly }: { object: 
   );
 }
 
-function Section({ title, children, defaultOpen = true }: { title: string | null; children: ReactNode; defaultOpen?: boolean }) {
+export function Section({ title, children, defaultOpen = true, action }: { title: string | null; children: ReactNode; defaultOpen?: boolean; action?: ReactNode }) {
   const [open, setOpen] = useState(defaultOpen);
   const Chevron = open ? ChevronUpIcon : ChevronDownIcon;
   return (
     <section className="flex flex-col border-b border-divider last:border-b-0">
       {title && (
-        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex h-10 items-center gap-2 text-left text-[12px] font-semibold uppercase tracking-[0.06em] text-slate">
-          {title}
-          <Chevron size={14} strokeWidth={2} aria-hidden className="ml-auto" />
-        </button>
+        <div className="flex h-10 items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-slate">
+          <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="h-full flex-1 text-left uppercase tracking-[0.06em]">{title}</button>
+          {action}
+          <button type="button" aria-hidden tabIndex={-1} onClick={() => setOpen((o) => !o)} className="grid h-full place-items-center"><Chevron size={14} strokeWidth={2} aria-hidden /></button>
+        </div>
       )}
       {open && <dl className="m-0 flex flex-col gap-3 pb-4">{children}</dl>}
     </section>
@@ -107,7 +108,7 @@ function Section({ title, children, defaultOpen = true }: { title: string | null
 const asActor = (v: unknown): ActorLike | null => (v && typeof v === 'object' ? (v as ActorLike) : null);
 
 /** "Created by Musa Bello via import · 3 Nov": who and where from, then when. */
-function SystemRows({ record }: { record: RecordRow }) {
+export function SystemRows({ record, defaultOpen = true }: { record: RecordRow; defaultOpen?: boolean }) {
   const t = useTranslations('recordPage.ws');
   const ts = useTranslations('fields');
   const fmt = useFormat();
@@ -131,7 +132,7 @@ function SystemRows({ record }: { record: RecordRow }) {
   };
   const rows = [row('c', t('created'), created, record.createdAt, 'date'), row('u', t('updated'), updated, record.updatedAt, 'relative')].filter(Boolean);
   if (!rows.length) return null;
-  return <Section title={t('sections.system')}>{rows}</Section>;
+  return <Section title={t('sections.system')} defaultOpen={defaultOpen}>{rows}</Section>;
 }
 
 export type FactsProps = {
