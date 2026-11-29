@@ -22,10 +22,10 @@ const view = (id: string, name: string): ViewDto => ({ id, name, type: 'TABLE', 
 const field = (apiName: string, label: string): FieldMetadata => ({ id: apiName, apiName, label, type: 'TEXT', isActive: true } as unknown as FieldMetadata);
 
 describe('record index restyle', () => {
-  it('marks only the active tab as unsaved when the view is dirty', () => {
+  it('shows the current view in the saved-view chip, with one unsaved dot when dirty', () => {
     renderApp(<ViewSwitcher object="opportunity" objectId="o" views={[view('a', 'All'), view('b', 'Mine')]} currentId="b" fields={[]} canShare onSelect={() => undefined} dirty />, { msgs });
     expect(screen.getAllByRole('img', { name: 'Unsaved changes' })).toHaveLength(1);
-    expect(screen.getByRole('tab', { name: /Mine/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByTestId('view-chip')).toHaveTextContent('Mine');
   });
 
   it('shows no unsaved dot on a clean view', () => {

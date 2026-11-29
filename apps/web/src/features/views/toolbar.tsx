@@ -1,22 +1,29 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useShortcut } from '@/shell/shortcuts';
-import { Button, Checkbox, Field, IconButton, Popover, Select, AdminIcon, ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, SearchIcon, SortIcon, TableIcon } from '@kasuwa/ui';
+import { Button, Checkbox, Field, IconButton, Popover, Select, ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, DragHandleIcon, GroupIcon, SearchIcon, SortIcon, TableIcon } from '@kasuwa/ui';
+import { idxBtn } from './index-ui';
 import type { FieldMetadata } from '@/lib/contracts';
 import { gridFields, moveField, setFieldProp, type ViewState } from './view-state';
 import type { ViewType } from './model';
 
-export function SearchBox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function SearchBox({ value, onChange, placeholder, collapsed }: { value: string; onChange: (v: string) => void; placeholder?: string; collapsed?: boolean }) {
   const t = useTranslations('views');
   const ref = useRef<HTMLInputElement>(null);
-  useShortcut('/', () => ref.current?.focus(), { description: t('searchInView'), scope: 'global', allowInInput: false, preventDefault: true });
+  const [open, setOpen] = useState(false);
+  // Deals draw no search box: it folds into a quiet icon that opens on click or "/".
+  const shown = !collapsed || open || value !== '';
+  const openIt = () => { setOpen(true); setTimeout(() => ref.current?.focus(), 0); };
+  useShortcut('/', openIt, { description: t('searchInView'), scope: 'global', allowInInput: false, preventDefault: true });
+  if (!shown) {
+    return <button type="button" aria-label={t('searchInView')} title={t('searchInView')} className={quietBtn} onClick={openIt}><SearchIcon size={16} strokeWidth={2} aria-hidden /></button>;
+  }
   return (
-    <label className="flex h-[30px] w-[210px] items-center gap-2 rounded-[8px] px-2.5 text-md text-fg-muted shadow-[inset_0_0_0_1px_var(--k-ring-control)] focus-within:shadow-[inset_0_0_0_2px_var(--k-focus)]">
-      <SearchIcon size={14} aria-hidden className="shrink-0" />
-      <input ref={ref} type="search" aria-label={t('searchInView')} placeholder={t('searchInView')} value={value} onChange={(e) => onChange(e.target.value)} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-fg-muted [&::-webkit-search-cancel-button]:hidden" />
-      <span aria-hidden className="font-mono text-[11px]">/</span>
+    <label className="flex h-8 w-[284px] max-w-full items-center gap-2 rounded-[8px] bg-surface px-3 text-[13px] text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)] focus-within:shadow-[inset_0_0_0_2px_var(--k-focus)]">
+      <SearchIcon size={14} strokeWidth={2} aria-hidden className="shrink-0" />
+      <input ref={ref} type="search" onBlur={() => { if (collapsed && !value) setOpen(false); }} aria-label={t('searchInView')} placeholder={placeholder ?? t('searchInView')} value={value} onChange={(e) => onChange(e.target.value)} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-slate" />
     </label>
   );
 }
@@ -28,33 +35,42 @@ export function FieldsList({ fields, state, setState }: StateProps) {
   const t = useTranslations('views');
   const byId = new Map(gridFields(fields).map((f) => [f.id, f]));
   return (
-    <ul className="max-h-80 w-full min-w-64 overflow-auto" aria-label={t('fields')}>
-      {state.fields.filter((f) => byId.has(f.fieldId)).map((vf) => {
-        const f = byId.get(vf.fieldId)!;
-        return (
-          <li key={vf.fieldId} className="flex items-center gap-1 px-1 py-0.5">
-            <Checkbox aria-label={t('showField', { field: f.label })} checked={vf.isVisible} onCheckedChange={(c) => setState((s) => ({ ...s, fields: setFieldProp(s.fields, vf.fieldId, { isVisible: c === true }) }))} />
-            <span className="min-w-0 flex-1 truncate text-base">{f.label}</span>
-            <IconButton label={t('moveUp', { field: f.label })} size="sm" variant="ghost" onClick={() => setState((s) => ({ ...s, fields: moveField(s.fields, vf.fieldId, -1) }))} icon={<ChevronUpIcon size={14} />} />
-            <IconButton label={t('moveDown', { field: f.label })} size="sm" variant="ghost" onClick={() => setState((s) => ({ ...s, fields: moveField(s.fields, vf.fieldId, 1) }))} icon={<ChevronDownIcon size={14} />} />
-          </li>
-        );
-      })}
-    </ul>
+    <div className="flex w-full min-w-64 flex-col">
+      <span className="px-2 pt-2 pb-1 text-sm font-semibold tracking-[0.06em] text-slate uppercase">{t('showColumns')}</span>
+      <ul className="max-h-80 w-full overflow-auto" aria-label={t('fields')}>
+        {state.fields.filter((f) => byId.has(f.fieldId)).map((vf) => {
+          const f = byId.get(vf.fieldId)!;
+          return (
+            <li key={vf.fieldId} className="group/col flex h-9 items-center gap-2 rounded-[8px] px-2 text-base hover:bg-surface-hover">
+              <DragHandleIcon size={14} strokeWidth={2} aria-hidden className="shrink-0 text-text-disabled" />
+              <Checkbox look="table" aria-label={t('showField', { field: f.label })} checked={vf.isVisible} onCheckedChange={(c) => setState((s) => ({ ...s, fields: setFieldProp(s.fields, vf.fieldId, { isVisible: c === true }) }))} />
+              <span className="min-w-0 flex-1 truncate">{f.label}</span>
+              <span className="flex opacity-0 group-hover/col:opacity-100 group-focus-within/col:opacity-100">
+                <IconButton label={t('moveUp', { field: f.label })} size="sm" variant="ghost" onClick={() => setState((s) => ({ ...s, fields: moveField(s.fields, vf.fieldId, -1) }))} icon={<ChevronUpIcon size={14} />} />
+                <IconButton label={t('moveDown', { field: f.label })} size="sm" variant="ghost" onClick={() => setState((s) => ({ ...s, fields: moveField(s.fields, vf.fieldId, 1) }))} icon={<ChevronDownIcon size={14} />} />
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
-export function FieldsMenu(props: StateProps) {
+export function FieldsMenu({ iconOnly, ...props }: StateProps & { iconOnly?: boolean }) {
   const t = useTranslations('views');
   return (
-    <Popover trigger={<Button size="sm" variant="ghost" leftIcon={<TableIcon size={14} />} className={toolbarBtn}>{t('fields')}</Button>}>
-      <div className="w-64"><FieldsList {...props} /></div>
+    <Popover align="end" className="w-[280px]" trigger={iconOnly
+      ? <button type="button" aria-label={t('columns')} title={t('columns')} className={quietBtn}><TableIcon size={16} strokeWidth={2} aria-hidden /></button>
+      : <button type="button" className={idxBtn}><TableIcon size={16} strokeWidth={2} aria-hidden className="shrink-0" />{t('columns')}</button>}>
+      <FieldsList {...props} />
     </Popover>
   );
 }
 
-/** Toolbar buttons are 30px quiet text (record-index 000). */
-const toolbarBtn = '!h-[30px] !gap-1.5 !px-2 !text-md font-normal text-fg-muted';
+/** Sort and Group are not drawn in the record-index design, so they stay as quiet 32px icon buttons beside Columns. */
+const quietBtn = 'relative flex size-8 shrink-0 items-center justify-center rounded-[10px] text-slate-strong outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus data-[state=open]:bg-surface-hover';
+const activeDot = <span aria-hidden className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-jade" />;
 
 export function SortMenu({ fields, state, setState }: { fields: FieldMetadata[]; state: ViewState; setState: (fn: (s: ViewState) => ViewState) => void }) {
   const t = useTranslations('views');
@@ -62,11 +78,11 @@ export function SortMenu({ fields, state, setState }: { fields: FieldMetadata[];
   const opts = sortable.map((f) => ({ value: f.apiName, label: f.label }));
   const sorts = state.sorts;
   return (
-    <Popover trigger={
-      <Button size="sm" variant="ghost" leftIcon={<SortIcon size={14} />} className={toolbarBtn}>
-        {t('sort')}
-        {sorts[0] && <span className="font-medium text-ink">{opts.find((o) => o.value === sorts[0]!.field)?.label ?? sorts[0].field} {sorts[0].dir === 'asc' ? '↑' : '↓'}{sorts.length > 1 ? ` +${sorts.length - 1}` : ''}</span>}
-      </Button>
+    <Popover align="end" trigger={
+      <button type="button" aria-label={sorts[0] ? `${t('sort')}: ${opts.find((o) => o.value === sorts[0]!.field)?.label ?? sorts[0].field}` : t('sort')} title={t('sort')} className={quietBtn}>
+        <SortIcon size={16} strokeWidth={2} aria-hidden />
+        {sorts.length > 0 && activeDot}
+      </button>
     }>
       <div className="flex w-72 flex-col gap-2">
         {sorts.map((s, i) => (
@@ -95,11 +111,11 @@ export function ViewSettingsMenu({ type, fields, state, setState }: { type: View
   const grouped = type === 'TABLE' || type === 'LIST';
   const groupLabel = groupable.find((g) => g.value === state.groupBy[0]?.field)?.label ?? t('none');
   return (
-    <Popover trigger={
-      <Button size="sm" variant="ghost" leftIcon={<AdminIcon size={14} />} className={toolbarBtn}>
-        {grouped ? t('group') : t('settings')}
-        {grouped && <span className="font-medium text-ink">{groupLabel}</span>}
-      </Button>
+    <Popover align="end" trigger={
+      <button type="button" aria-label={grouped ? `${t('group')}: ${groupLabel}` : t('settings')} title={grouped ? t('group') : t('settings')} className={quietBtn}>
+        <GroupIcon size={16} strokeWidth={2} aria-hidden />
+        {grouped && state.groupBy[0] && activeDot}
+      </button>
     }>
       <div className="flex w-72 flex-col gap-3">
         {(type === 'TABLE' || type === 'LIST') && (

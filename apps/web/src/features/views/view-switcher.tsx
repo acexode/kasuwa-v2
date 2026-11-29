@@ -3,11 +3,12 @@
 import { Map as MapIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Button, Dialog, DropdownMenu, Field, IconButton, Input, Select, BoardIcon, CalendarIcon, ChevronDownIcon, ListIcon, PlusIcon, TableIcon } from '@kasuwa/ui';
+import { Button, Dialog, DropdownMenu, Field, Input, Select, BoardIcon, CalendarIcon, ChevronDownIcon, ListIcon, PlusIcon, StarIcon, TableIcon, type MenuItem } from '@kasuwa/ui';
 import type { FieldMetadata } from '@/lib/contracts';
 import { notify } from '@/shell/notify';
 import { useConfirm } from '@/shell/confirm';
 import { useViewMutations } from './data';
+import { idxChip, Segmented } from './index-ui';
 import type { ViewDto, ViewType } from './model';
 import { ViewSharingDialog } from '@/features/settings/sharing-picker';
 
@@ -47,7 +48,7 @@ export type ViewSwitcherProps = {
   count?: number;
 };
 
-export function ViewSwitcher({ object, objectId, views, currentId, fields, canShare, onSelect, seed, openCreate, dirty, count }: ViewSwitcherProps) {
+export function ViewSwitcher({ object, objectId, views, currentId, fields, canShare, onSelect, seed, openCreate, dirty }: ViewSwitcherProps) {
   const t = useTranslations('views');
   const confirm = useConfirm();
   const m = useViewMutations(object);
@@ -78,43 +79,44 @@ export function ViewSwitcher({ object, objectId, views, currentId, fields, canSh
     } catch (e) { notify.error(e); }
   };
 
+  const items: MenuItem[] = [
+    ...views.map<MenuItem>((v) => ({
+      label: `${v.name}${v.visibility === 'PRIVATE' ? ` (${t('private')})` : ''}${v.id === current?.id ? ' ✓' : ''}`,
+      onSelect: () => onSelect(v.id),
+    })),
+    { type: 'separator' },
+    { label: t('newView'), icon: <PlusIcon size={14} aria-hidden />, onSelect: () => { setName(''); setCreating(true); } },
+    ...(current ? ([
+      { type: 'separator' },
+      { label: t('rename'), disabled: !(current.ownerMemberId !== null || canShare), onSelect: () => { setName(current.name); setRenaming(current); } },
+      { label: t('duplicate'), onSelect: async () => { try { const d = await m.duplicate.mutateAsync(current.id); onSelect(d.id); } catch (e) { notify.error(e); } } },
+      { label: current.visibility === 'PRIVATE' ? t('shareWithWorkspace') : t('makePrivate'), disabled: !(current.ownerMemberId !== null || canShare) || !canShare, onSelect: () => m.update.mutate({ id: current.id, visibility: current.visibility === 'PRIVATE' ? 'SHARED' : 'PRIVATE' }) },
+      { label: t('shareWith'), disabled: !(current.ownerMemberId !== null || canShare) || !canShare || current.visibility === 'PRIVATE', onSelect: () => setSharing(current) },
+      { type: 'separator' },
+      {
+        label: t('delete'), danger: true, disabled: !(current.ownerMemberId !== null || canShare) || views.length < 2,
+        onSelect: async () => {
+          if (await confirm({ title: t('deleteViewTitle', { name: current.name }), description: t('deleteViewBody'), confirmLabel: t('delete'), danger: true })) {
+            try { await m.remove.mutateAsync(current.id); onSelect(views.find((x) => x.id !== current.id)!.id); } catch (e) { notify.error(e); }
+          }
+        },
+      },
+    ] as MenuItem[]) : []),
+  ];
+
   return (
-    <div className="flex min-w-0 items-end gap-5 overflow-x-auto" role="tablist" aria-label={t('views')}>
-      {views.map((v) => {
-        const active = v.id === current?.id;
-        const owns = v.ownerMemberId !== null || canShare;
-        return (
-          <div key={v.id} className={`flex items-center ${active ? 'shadow-[inset_0_-2px_0_var(--color-primary)]' : ''}`}>
-            <button type="button" role="tab" aria-selected={active} className={`flex h-10 items-center gap-1.5 px-0.5 text-md whitespace-nowrap ${active ? 'font-semibold text-fg' : 'font-medium text-fg-muted hover:text-fg'}`} onClick={() => onSelect(v.id)}>
-              {v.name}
-              {active && count !== undefined && <span className="font-normal text-slate tabular-nums">{count}</span>}
-              {active && dirty && <span role="img" aria-label={t('unsavedDot')} className="size-1.5 rounded-full bg-status-wrap" />}
-              {v.visibility === 'PRIVATE' && <span className="text-sm text-fg-subtle">({t('private')})</span>}
-            </button>
-            {active && (
-              <DropdownMenu
-                trigger={<button type="button" className="px-1 text-fg-subtle hover:text-fg" aria-label={t('viewMenu', { name: v.name })}><ChevronDownIcon size={12} /></button>}
-                items={[
-                  { label: t('rename'), disabled: !owns, onSelect: () => { setName(v.name); setRenaming(v); } },
-                  { label: t('duplicate'), onSelect: async () => { try { const d = await m.duplicate.mutateAsync(v.id); onSelect(d.id); } catch (e) { notify.error(e); } } },
-                  { label: v.visibility === 'PRIVATE' ? t('shareWithWorkspace') : t('makePrivate'), disabled: !owns || !canShare, onSelect: () => m.update.mutate({ id: v.id, visibility: v.visibility === 'PRIVATE' ? 'SHARED' : 'PRIVATE' }) },
-                  { label: t('shareWith'), disabled: !owns || !canShare || v.visibility === 'PRIVATE', onSelect: () => setSharing(v) },
-                  { type: 'separator' },
-                  {
-                    label: t('delete'), danger: true, disabled: !owns || views.length < 2,
-                    onSelect: async () => {
-                      if (await confirm({ title: t('deleteViewTitle', { name: v.name }), description: t('deleteViewBody'), confirmLabel: t('delete'), danger: true })) {
-                        try { await m.remove.mutateAsync(v.id); onSelect(views.find((x) => x.id !== v.id)!.id); } catch (e) { notify.error(e); }
-                      }
-                    },
-                  },
-                ]}
-              />
-            )}
-          </div>
-        );
-      })}
-      <IconButton label={t('newView')} title={t('newView')} size="sm" variant="ghost" className="mb-1.5" icon={<PlusIcon size={14} />} onClick={() => { setName(''); setCreating(true); }} />
+    <>
+      <DropdownMenu
+        items={items}
+        trigger={
+          <button type="button" aria-label={t('views')} data-testid="view-chip" className={idxChip}>
+            <StarIcon size={14} strokeWidth={2} aria-hidden className="shrink-0" />
+            <span className="max-w-56 truncate">{current?.name}</span>
+            {dirty && <span role="img" aria-label={t('unsavedDot')} className="size-1.5 rounded-full bg-status-wrap" />}
+            <ChevronDownIcon size={12} strokeWidth={2.2} aria-hidden className="shrink-0" />
+          </button>
+        }
+      />
       <span className="sr-only"><CurIcon /></span>
 
       {sharing && (
@@ -146,6 +148,25 @@ export function ViewSwitcher({ object, objectId, views, currentId, fields, canSh
       >
         <Field label={t('viewName')}>{(id) => (<Input id={id} autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && name.trim() && void rename()} />)}</Field>
       </Dialog>
-    </div>
+    </>
   );
+}
+
+/** The Table / Kanban / Map segmented switch: each tab opens the first saved view of that type, or makes one. */
+export function ViewTypeSwitch({ object, objectId, views, currentId, fields, canShare, onSelect, labels, order }: Pick<ViewSwitcherProps, 'object' | 'objectId' | 'views' | 'currentId' | 'fields' | 'canShare' | 'onSelect'> & { labels?: Partial<Record<ViewType, string>>; order?: ViewType[] }) {
+  const t = useTranslations('views');
+  const m = useViewMutations(object);
+  const current = views.find((v) => v.id === currentId) ?? views[0];
+  // Table and Kanban are always offered; the rest only once a view of that type exists.
+  const types = (order ?? ['TABLE', 'KANBAN', 'MAP', 'CALENDAR', 'LIST']).filter((x) => x === 'TABLE' || x === 'KANBAN' || views.some((v) => v.type === x));
+  const label = (x: ViewType) => labels?.[x] ?? t(`type.${x}`);
+  const pick = async (type: ViewType) => {
+    const existing = views.find((v) => v.type === type);
+    if (existing) return onSelect(existing.id);
+    try {
+      const v = await m.create.mutateAsync({ objectId, name: label(type), type, visibility: canShare ? 'SHARED' : 'PRIVATE', settings: defaultSettingsFor(type, fields) });
+      onSelect(v.id);
+    } catch (e) { notify.error(e); }
+  };
+  return <Segmented<ViewType> label={t('viewType')} value={current?.type} onChange={(x) => void pick(x)} items={types.map((x) => ({ value: x, label: label(x), testId: `seg-${x}` }))} />;
 }

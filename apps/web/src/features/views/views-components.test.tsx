@@ -62,7 +62,7 @@ describe('FilterBar', () => {
       return <FilterBar fields={fields} value={v} onChange={(n) => { onChange(n); setV(n); }} />;
     };
     renderApp(<Harness />, { msgs });
-    await userEvent.click(screen.getByRole('button', { name: 'Filter' }));
+    await userEvent.click(screen.getByTestId('more-filters'));
     await userEvent.click(await screen.findByRole('button', { name: 'Name' }));
     if (!screen.queryByLabelText('Value')) await userEvent.click(screen.getAllByRole('button', { name: /^Name\s*contains/ })[0]!);
     const input = await screen.findByLabelText('Value');

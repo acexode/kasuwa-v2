@@ -3,7 +3,7 @@
 import { Group, Heart, Rows3, Undo2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { Dialog, DropdownMenu, IconButton, type MenuItem, DownloadIcon, LinkIcon, MoreIcon, TableIcon, TrashIcon, UploadIcon } from '@kasuwa/ui';
+import { Dialog, DropdownMenu, IconButton, type MenuItem, DownloadIcon, LinkIcon, MoreIcon, PlusIcon, TableIcon, TrashIcon, UploadIcon } from '@kasuwa/ui';
 import { useCreateNavItem, useDeleteNavItem, useNavigationTree } from '@/features/navigation/use-navigation';
 import type { ViewDto } from '@/features/views/model';
 import { FieldsList } from '@/features/views/toolbar';
@@ -25,6 +25,8 @@ export type OptionsMenuProps = {
   selected: number;
   onImport: () => void;
   onExport: () => void;
+  /** Opens the full create form (the primary button adds an inline row). */
+  onCreateForm?: () => void;
 };
 
 const GROUPABLE = ['SELECT', 'TEXT', 'BOOLEAN', 'RELATION', 'RATING', 'NUMBER'];
@@ -40,10 +42,11 @@ export function buildOptionsItems(o: {
   groupBy: string | undefined;
   groupable: { value: string; label: string }[];
   isFavourite: boolean;
-  on: { import: () => void; export: () => void; trash: () => void; fields: () => void; group: (field: string | null) => void; compact: () => void; copy: () => void; favourite: () => void };
+  on: { createForm?: () => void; import: () => void; export: () => void; trash: () => void; fields: () => void; group: (field: string | null) => void; compact: () => void; copy: () => void; favourite: () => void };
 }): MenuItem[] {
   const { t, on } = o;
   const items: MenuItem[] = [];
+  if (on.createForm) items.push({ label: t('createWithForm'), icon: <PlusIcon size={14} aria-hidden />, onSelect: on.createForm }, { type: 'separator' });
   if (o.can.import) items.push({ label: t('import'), icon: <UploadIcon size={14} aria-hidden />, onSelect: on.import });
   if (o.can.export) items.push({ label: o.selected ? t('exportSelection', { count: o.selected }) : t('exportView'), icon: <DownloadIcon size={14} aria-hidden />, onSelect: on.export });
   items.push({ type: 'separator' });
@@ -93,6 +96,7 @@ export function ObjectOptionsMenu(p: OptionsMenuProps) {
     groupable,
     isFavourite: !!favNode,
     on: {
+      createForm: p.onCreateForm,
       import: p.onImport,
       export: p.onExport,
       trash: p.onToggleTrash,
@@ -113,7 +117,7 @@ export function ObjectOptionsMenu(p: OptionsMenuProps) {
 
   return (
     <>
-      <DropdownMenu align="end" items={items} trigger={<IconButton label={t('options')} variant="ghost" className="!size-10 !rounded-[12px] border border-ring-control bg-surface text-fg-muted" icon={<MoreIcon size={16} />} />} />
+      <DropdownMenu align="end" items={items} trigger={<IconButton label={t('options')} variant="ghost" className="!size-8 !rounded-[10px] text-slate-strong" icon={<MoreIcon size={16} />} />} />
       <Dialog open={fieldsOpen} onOpenChange={setFieldsOpen} title={t('editFields')} description={t('editFieldsHint')}>
         <FieldsList fields={p.fields} state={p.state} setState={p.setState} />
       </Dialog>

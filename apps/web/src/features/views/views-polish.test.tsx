@@ -162,7 +162,7 @@ describe('ViewSwitcher sharing', () => {
       http.get('/api/v1/views', () => HttpResponse.json({ data: [view], pageInfo: { endCursor: null, hasNextPage: false } })),
     );
     renderApp(<ViewSwitcher object="deal" objectId="o" views={[view]} currentId="v" fields={fields} canShare onSelect={vi.fn()} />, { msgs });
-    await userEvent.click(screen.getByRole('button', { name: 'Options for view All' }));
+    await userEvent.click(screen.getByTestId('view-chip'));
     await userEvent.click(await screen.findByRole('menuitem', { name: /Share with roles/ }));
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Sales' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));

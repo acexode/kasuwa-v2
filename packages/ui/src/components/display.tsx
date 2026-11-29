@@ -28,11 +28,10 @@ export const tagClass: Record<TagColor, string> = {
 
 export type TagProps = { color?: TagColor; children: ReactNode; className?: string; onRemove?: () => void; removeLabel?: string; dot?: boolean };
 
-/** Select-option tag. Colours come from the option's `color` in metadata. `dot` is the record-table form: 22px, a leading dot, semibold. */
+/** Select-option tag. Colours come from the option's `color` in metadata. `dot` is the record-table form: a 24px semibold pill (record-index design). */
 export function Tag({ color = 'gray', children, className, onRemove, removeLabel = 'Remove', dot }: TagProps) {
   return (
-    <span className={cn('inline-flex max-w-full items-center rounded-tag', dot ? 'h-[22px] gap-[5px] px-[7px] text-[12.5px] font-semibold' : 'h-5 gap-1 px-1.5 text-sm font-medium', tagClass[color], className)}>
-      {dot && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current opacity-60" />}
+    <span className={cn('inline-flex max-w-full items-center', dot ? 'h-6 gap-1 rounded-full px-2 text-sm font-semibold tabular-nums' : 'h-5 gap-1 rounded-tag px-1.5 text-sm font-medium', tagClass[color], className)}>
       <span className="truncate">{children}</span>
       {onRemove && (
         <button type="button" aria-label={removeLabel} onClick={onRemove} className="rounded-sm opacity-70 hover:opacity-100">

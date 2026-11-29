@@ -61,6 +61,8 @@ export type DataGridProps<T> = {
   /** Renders a sticky footer row; each column's `footer` slot lands directly under that column. */
   showFooter?: boolean;
   footerHeight?: number;
+  /** Grow the columns proportionally to fill the viewport when their widths add up to less than it. */
+  stretch?: boolean;
   className?: string;
   'aria-label': string;
 };
@@ -87,12 +89,12 @@ const DEFAULT_MIN = 60;
 
 export function DataGrid<T>({
   columns, rows, getRowId, rowHeight: rowHeightProp, headerHeight: headerHeightProp, stickyFirstColumn = true, columnWidths, onColumnResize,
-  activeCell, onActiveCellChange, onCellActivate, onRowClick, onEndReached, rowClassName, empty, loading, showFooter, footerHeight = 32, className, ...aria
+  activeCell, onActiveCellChange, onCellActivate, onRowClick, onEndReached, rowClassName, empty, loading, showFooter, footerHeight = 32, stretch, className, ...aria
 }: DataGridProps<T>) {
   const densityRow = useDensityRowHeight();
   const rowHeight = rowHeightProp ?? densityRow;
-  // Header is 8px shorter than a comfortable row but never under 32 (component page 06).
-  const headerHeight = headerHeightProp ?? (densityRow <= 32 ? 32 : 40);
+  // Header is 36 from the default density up (record-table design), 32 when compact.
+  const headerHeight = headerHeightProp ?? (densityRow <= 32 ? 32 : 36);
   const scrollRef = useRef<HTMLDivElement>(null);
   // The empty state centres on the visible width, not on the (wider) scrolling table.
   const [viewW, setViewW] = useState<number | null>(null);
@@ -103,6 +105,7 @@ export function DataGrid<T>({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  const [scrolled, setScrolled] = useState(false);
   const gid = useId();
   const [localWidths, setLocalWidths] = useState<Record<string, number>>({});
   const [localActive, setLocalActive] = useState<GridPosition | null>(null);
@@ -119,7 +122,14 @@ export function DataGrid<T>({
     (c: GridColumn<T>) => Math.max(c.minWidth ?? DEFAULT_MIN, columnWidths?.[c.id] ?? localWidths[c.id] ?? c.width ?? DEFAULT_W),
     [columnWidths, localWidths],
   );
-  const widths = useMemo(() => columns.map(widthOf), [columns, widthOf]);
+  const baseWidths = useMemo(() => columns.map(widthOf), [columns, widthOf]);
+  const baseTotal = baseWidths.reduce((a, b) => a + b, 0);
+  const widths = useMemo(() => {
+    if (!stretch || !viewW || baseTotal >= viewW || !baseTotal) return baseWidths;
+    // Only columns the user has not resized by hand grow; the title keeps its share.
+    const k = viewW / baseTotal;
+    return baseWidths.map((w) => Math.floor(w * k));
+  }, [baseWidths, baseTotal, stretch, viewW]);
   const offsets = useMemo(() => {
     let x = 0;
     return widths.map((w) => ((x += w), x - w));
@@ -232,7 +242,8 @@ export function DataGrid<T>({
           'flex items-center overflow-hidden border-b border-divider bg-surface px-[var(--k-cell-px)] text-base whitespace-nowrap',
           col.align === 'right' && 'justify-end tabular-nums',
           sticky && 'sticky left-0 z-sticky',
-          col.divider && 'border-r border-r-ring-control',
+          col.divider && 'border-r border-r-transparent',
+          col.divider && scrolled && 'border-r-ring-control',
           col.cellClassName,
           isActive && !col.hideActiveOutline && 'outline-2 -outline-offset-2 outline-focus',
           !isActive && 'hover:bg-surface-hover',
@@ -253,11 +264,12 @@ export function DataGrid<T>({
       aria-busy={loading || undefined}
       aria-activedescendant={active ? cellId(active.row, active.col) : undefined}
       onKeyDown={onKeyDown}
+      onScroll={(e) => { const on = e.currentTarget.scrollLeft > 0; setScrolled((v) => (v === on ? v : on)); }}
       className={cn('k-scroll-thin relative overflow-auto bg-surface outline-none focus-visible:outline-1 focus-visible:-outline-offset-1', className)}
       {...aria}
     >
       <div style={{ width: totalWidth, minWidth: '100%' }}>
-        <div role="row" style={{ height: headerHeight, width: totalWidth }} className="sticky top-0 z-sticky flex border-b border-divider bg-surface-sunken">
+        <div role="row" style={{ height: headerHeight, width: totalWidth }} className="sticky top-0 z-sticky flex border-b border-ring bg-surface-sunken">
           {columns.map((c, i) => {
             const sticky = i < stickyCount;
             return (
@@ -270,12 +282,12 @@ export function DataGrid<T>({
                   'k-type-th group/th relative flex shrink-0 items-center overflow-hidden px-[var(--k-cell-px)] text-slate',
                   c.align === 'right' && 'justify-end',
                   sticky && 'sticky left-0 z-sticky bg-surface-sunken',
-                  c.divider && 'border-r border-r-ring-control',
+                  c.divider && 'border-r border-r-transparent',
+                  c.divider && scrolled && 'border-r-ring-control',
                   c.headerClassName,
                 )}
               >
                 <span className="min-w-0 flex-1 truncate">{c.header}</span>
-                {!c.divider && i < columns.length - 1 && <span aria-hidden className="absolute top-2 right-0 bottom-2 w-px bg-divider" />}
                 {c.resizable !== false && (
                   <div
                     role="separator"

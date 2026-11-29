@@ -30,5 +30,7 @@
     "isEmpty": "dey empty", "isNotEmpty": "no dey empty", "between": "dey between", "relative": "dey inside"
   },
   "relative": { "past": "the last", "next": "the next", "this": "this" },
-  "unit": { "day": "days", "week": "weeks", "month": "months", "quarter": "quarters", "year": "years" }
+  "unit": { "day": "days", "week": "weeks", "month": "months", "quarter": "quarters", "year": "years" },
+  "moreFilters": "More filters",
+  "noOptions": "No option dey"
 }

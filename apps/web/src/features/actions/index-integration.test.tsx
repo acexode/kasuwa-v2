@@ -90,10 +90,10 @@ describe('ObjectIndexPage creation and options', () => {
     expect(getSidePanelStack().at(-1)).toMatchObject({ pageId: 'record.preview', props: { object: 'company', id: 'new-1' } });
   });
 
-  it('opens the side-panel form from the caret menu', async () => {
+  it('opens the side-panel form from the options menu', async () => {
     mock();
     renderPage();
-    await userEvent.click(await screen.findByRole('button', { name: 'More ways to create' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Options' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Create with form' }));
     expect(getSidePanelStack().at(-1)).toMatchObject({ pageId: 'actions.create', props: { object: 'company' } });
   });

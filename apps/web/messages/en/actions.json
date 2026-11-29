@@ -42,7 +42,7 @@
   "removeViewFavourite": "Remove view from favourites",
   "bulkActions": "Actions for selected records",
   "selected": "{count} selected",
-  "selectAllMatching": "Select all {count} matching",
+  "selectAllMatching": "Select all {count}",
   "clearSelection": "Clear selection",
   "update": "Set field",
   "assignOwner": "Assign owner",
