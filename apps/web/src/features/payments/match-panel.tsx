@@ -10,7 +10,7 @@ import { qk } from '@/lib/query-client';
 import { useCommerceAction } from '@/features/catalog/commerce';
 import { monoCls, relBtn, relPrimary } from '@/features/relay/relay-ui';
 import type { Suggestion, Suggestions } from './types';
-import { methodLabel, providerLabel, reasonText, useHm, useMoney } from './util';
+import { methodLabel, providerLabel, useHm, useMoney } from './util';
 
 /** Side panel to settle one payment against an open invoice: ranked candidates, a search, part payments, receipt and "remember this payer". */
 export function MatchPanel({ paymentId, queue, onClose, onSwitch }: { paymentId: string; queue: string[]; onClose: () => void; onSwitch: (id: string) => void }) {

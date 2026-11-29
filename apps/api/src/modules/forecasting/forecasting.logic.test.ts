@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { findPeriod, standardYear, validateCustom, weekYear } from './fiscal.logic';
 import {
-  addAmounts, attainment, categoryOf, cumulative, DEFAULT_STAGE_MAP, descendantRoles, latestAdjustments, rollupByRole, sumByOwner, zero,
+  addAmounts, attainment, buildRoleRows, categoryOf, cumulative, DEFAULT_STAGE_MAP, descendantRoles, latestAdjustments, rollupByRole, sumByOwner, teamTotals, zero,
 } from './forecast.logic';
 
 describe('fiscal calendars', () => {
@@ -92,5 +92,44 @@ describe('forecast maths', () => {
     expect(attainment(10, null)).toBeNull();
     expect(attainment(10, 0)).toBeNull();
     expect(addAmounts(zero(), zero())).toEqual(zero());
+  });
+});
+
+describe('buildRoleRows and teamTotals', () => {
+  const a = (CLOSED: number, COMMIT: number, BEST_CASE: number, PIPELINE: number) => ({ CLOSED, COMMIT, BEST_CASE, PIPELINE });
+  const org = {
+    roles: [{ id: 'mgr', label: 'Manager', parentId: null }, { id: 'rep', label: 'Rep', parentId: 'mgr' }],
+    members: [{ id: 'boss', name: 'Boss', roleId: 'mgr' }, { id: 'r1', name: 'R1', roleId: 'rep' }, { id: 'r2', name: 'R2', roleId: 'rep' }],
+  };
+  const own = new Map<string | null, ReturnType<typeof a>>([['boss', a(10, 0, 0, 0)], ['r1', a(100, 50, 20, 5)], ['r2', a(40, 10, 0, 0)]]);
+  const quotas = [{ ownerType: 'USER', ownerId: 'r1', territoryId: null, amountMinor: '300' }, { ownerType: 'USER', ownerId: 'r2', territoryId: null, amountMinor: '200' }];
+
+  it('rolls reports up to the manager and derives the manager quota', () => {
+    const { rows } = buildRoleRows(org, own, quotas, []);
+    const boss = rows.find((r) => r.memberId === 'boss')!;
+    expect(boss.rollup.CLOSED).toBe(150);
+    expect(boss.forecast.COMMIT).toBe(150 + 60);
+    expect(boss.quota).toBe(500);
+    expect(boss.quotaDerived).toBe(true);
+  });
+
+  it('applies the latest manager adjustment per category', () => {
+    const adj = [
+      { subjectMemberId: 'r1', category: 'COMMIT' as const, amountMinor: 70, createdAt: '2026-01-01' },
+      { subjectMemberId: 'r1', category: 'COMMIT' as const, amountMinor: 90, createdAt: '2026-02-01' },
+    ];
+    const r1 = buildRoleRows(org, own, quotas, adj).rows.find((r) => r.memberId === 'r1')!;
+    expect(r1.adjusted.COMMIT).toBe(90);
+    expect(r1.forecast.COMMIT).toBe(100 + 90);
+    expect(r1.adjustedCategories).toEqual(['COMMIT']);
+  });
+
+  it('totals a hierarchy from each person once, and a flat team from their forecasts including adjustments', () => {
+    const t = teamTotals(buildRoleRows(org, own, quotas, []).rows);
+    expect(t).toEqual({ quota: 500, closed: 150, commit: 210, bestCase: 230, pipeline: 5 });
+    const flatOrg = { roles: [], members: org.members.map((m) => ({ ...m, roleId: null })) };
+    const adj = [{ subjectMemberId: 'r1', category: 'COMMIT' as const, amountMinor: 90, createdAt: '2026-02-01' }];
+    const flat = teamTotals(buildRoleRows(flatOrg, own, quotas, adj).rows);
+    expect(flat.commit).toBe(10 + (100 + 90) + (40 + 10));
   });
 });

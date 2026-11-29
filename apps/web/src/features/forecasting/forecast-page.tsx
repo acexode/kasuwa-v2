@@ -17,14 +17,13 @@ type Period = { id: string; name: string; kind: string; startsOn: string; endsOn
 type Row = { memberId: string; name: string; own: Amounts; rollup: Amounts; adjusted: Amounts; forecast: Amounts; quota: number | null; quotaDerived: boolean; attainmentPct: number | null; adjustedCategories: string[] };
 type TerrRow = { territoryId: string; name: string; parentId: string | null; forecast: Amounts; adjusted?: Amounts; own: Amounts; rollup: Amounts; quota: number | null; attainmentPct: number | null };
 type Submission = { memberId: string; submittedAt: string };
-type Forecast = { period: Period; rows: Row[]; unassigned: Amounts; submissions: Submission[] };
+type Totals = { quota: number; closed: number; commit: number; bestCase: number; pipeline: number };
+type Forecast = { period: Period; rows: Row[]; unassigned: Amounts; submissions: Submission[]; totals: Totals };
 type TerritoryForecast = { period: Period; rows: TerrRow[] };
 type Trend = { weeks: number; currentWeek: number; closed: number[]; daysLeft: number };
 type Drill = { id: string; name: string; stage: string; category: string; amount: { amountMinor: number } | null; closeDate: string | null };
 const CATS = ['CLOSED', 'COMMIT', 'BEST_CASE', 'PIPELINE'] as const;
 const COLS = 'minmax(0,1.4fr) 96px 104px 104px 104px 104px minmax(0,1.2fr) 132px';
-
-const sameAmounts = (a: Amounts, b: Amounts) => CATS.every((c) => a[c] === b[c]);
 
 /** Forecast: five totals, closed won against an even plan, then one row per rep (or territory) with attainment. */
 export function ForecastPage() {
@@ -62,16 +61,9 @@ export function ForecastPage() {
   const period = periods.data?.find((p) => p.id === periodId);
   const rows = role.data?.rows ?? [];
   const subs = new Map((role.data?.submissions ?? []).map((s) => [s.memberId, s.submittedAt]));
-  // Rolled-up rows would count a rep twice in the team figure, so a hierarchy is totalled from each person's own deals.
-  const flat = rows.every((r) => sameAmounts(r.own, r.rollup));
-  const sum = (pick: (r: Row) => number) => rows.reduce((n, r) => n + pick(r), 0);
-  const total = {
-    quota: sum((r) => (r.quotaDerived ? 0 : (r.quota ?? 0))),
-    closed: flat ? sum((r) => r.forecast.CLOSED) : sum((r) => r.own.CLOSED),
-    commit: flat ? sum((r) => r.forecast.COMMIT) : sum((r) => r.own.CLOSED + r.own.COMMIT),
-    best: flat ? sum((r) => r.forecast.BEST_CASE) : sum((r) => r.own.CLOSED + r.own.COMMIT + r.own.BEST_CASE),
-    pipeline: flat ? sum((r) => r.adjusted.PIPELINE) : sum((r) => r.own.PIPELINE),
-  };
+  // The team figure comes from the API so Home shows the very same numbers (a hierarchy is never double counted there).
+  const tt = role.data?.totals;
+  const total = { quota: tt?.quota ?? 0, closed: tt?.closed ?? 0, commit: tt?.commit ?? 0, best: tt?.bestCase ?? 0, pipeline: tt?.pipeline ?? 0 };
   const pct = (v: number, of: number) => (of > 0 ? Math.round((v / of) * 100) : 0);
   const submittedCount = rows.filter((r) => subs.has(r.memberId)).length;
   const range = period ? `${new Intl.DateTimeFormat(fmt.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${period.startsOn}T00:00:00Z`))} – ${new Intl.DateTimeFormat(fmt.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${period.endsOn}T00:00:00Z`))}` : '';

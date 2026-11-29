@@ -1,9 +1,11 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { useCallback, useSyncExternalStore } from 'react';
-import { getTenant } from '@/lib/api';
+import { api, getTenant } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat } from '@/lib/preferences';
+import { qk } from '@/lib/query-client';
 
 export const HOME_RANGES = ['today', '7d', '30d', 'quarter'] as const;
 export type HomeRange = (typeof HOME_RANGES)[number];
@@ -48,8 +50,11 @@ function write(key: string, next: HomeChoice): void {
   listeners.forEach((l) => l());
 }
 
-/** The currencies the switch offers: the workspace one, and US dollars (naira when the workspace is already dollars). */
-export const currencyChoices = (base: string): [string, string] => [base, base === 'USD' ? 'NGN' : 'USD'];
+/** The currencies the switch offers: the workspace one and US dollars (naira when the workspace is already dollars) first, then every other currency that has a stored rate or is used by open deals. */
+export const currencyChoices = (base: string, others: readonly string[] = []): string[] => {
+  const head = [base, base === 'USD' ? 'NGN' : 'USD'];
+  return [...head, ...[...new Set(others)].filter((c) => !head.includes(c)).sort()];
+};
 
 export function useHomePrefs(defaultRange: HomeRange) {
   const { state } = useAuth();
@@ -64,7 +69,9 @@ export function useHomePrefs(defaultRange: HomeRange) {
   );
   const setRange = useCallback((range: HomeRange) => write(key, { ...read(key), range }), [key]);
   const setCurrency = useCallback((currency: string) => write(key, { ...read(key), currency }), [key]);
-  const options = currencyChoices(base);
+  const extra = useQuery({ queryKey: qk(tenant, 'forecast', 'home', 'currencies'), queryFn: async () => (await api.get<{ data: string[] }>('/forecast/home/currencies')).data, staleTime: 60_000 });
+  // A saved choice stays offered while the list loads, so the figures do not flip back to the workspace currency on reload.
+  const options = currencyChoices(base, [...(extra.data ?? []), ...(choice.currency ? [choice.currency] : [])]);
   const currency = choice.currency && options.includes(choice.currency) ? choice.currency : base;
   return { range: choice.range ?? defaultRange, currency, currencies: options, setRange, setCurrency };
 }

@@ -190,7 +190,9 @@
       "quarter": "Quarter"
     },
     "currency": {
-      "label": "Currency"
+      "label": "Currency",
+      "search": "Search currencies",
+      "none": "No currency matches"
     },
     "next": {
       "title": "Next best actions",

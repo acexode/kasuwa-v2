@@ -72,6 +72,11 @@ export class ForecastingController {
   }
 
   /** Figures behind the Home dashboards: one period, one currency (converted with the stored FX rates). `noRate` lists currencies that could not be converted. */
+  @Get('forecast/home/currencies')
+  async homeCurrencies(@Ctx() ctx: RequestContext) {
+    return { data: await this.home.currencies(ctx) };
+  }
+
   @Get('forecast/home')
   async homeFigures(@Ctx() ctx: RequestContext, @Query('range') range = '7d', @Query('currency') currency?: string, @Query('scope') scope = 'me') {
     const q = parse(z.object({ range: z.enum(HOME_RANGES), currency: z.string().regex(/^[A-Z]{3}$/, 'ISO 4217 code').optional(), scope: z.enum(['me', 'team']) }), { range, currency, scope }, 'Query');

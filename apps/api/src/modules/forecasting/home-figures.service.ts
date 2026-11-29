@@ -4,7 +4,7 @@ import { sql } from 'drizzle-orm';
 import { DbService, row, rows } from '../../core/db/db.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { iterateRecords, RECORDS_GATEWAY, type RecordsGateway } from '../common/records-gateway';
-import { cumulative, type Amounts } from './forecast.logic';
+import { cumulative, teamTotals, type Amounts } from './forecast.logic';
 import { FiscalService } from './fiscal.service';
 import { ForecastService } from './forecast.service';
 import {
@@ -60,7 +60,9 @@ export class HomeFiguresService {
     const kinds = await this.stageKinds(ctx);
     const fetchFrom = [windows.closed.from, windows.open.from].sort()[0]!;
     const fetchTo = [windows.closed.to, windows.open.to].sort().reverse()[0]!;
-    const teamDeals = o.scope === 'team' ? await this.deals(ctx, { closeDate: { between: [fetchFrom, fetchTo] } } as Filter) : [];
+    // The quarter view reads through the same role roll-up and manager adjustments as the Forecast page, which needs everyone's deals.
+    const viaForecast = o.range === 'quarter' && !!quarterPeriod;
+    const teamDeals = o.scope === 'team' || viaForecast ? await this.deals(ctx, { closeDate: { between: [fetchFrom, fetchTo] } } as Filter) : [];
     const myDeals = o.scope === 'me'
       ? ctx.memberId ? await this.deals(ctx, { ownerId: { eq: ctx.memberId } } as Filter) : []
       : [];
@@ -92,7 +94,13 @@ export class HomeFiguresService {
     if (o.scope === 'me') {
       const a = agg(myDeals);
       a.noRate.forEach((c) => noRate.add(c));
-      const mine = cumulative(a.perOwner.get(ctx.memberId ?? '') ?? { PIPELINE: 0, BEST_CASE: 0, COMMIT: 0, CLOSED: 0 });
+      let mine = cumulative(a.perOwner.get(ctx.memberId ?? '') ?? { PIPELINE: 0, BEST_CASE: 0, COMMIT: 0, CLOSED: 0 });
+      if (viaForecast) {
+        const all = agg(teamDeals);
+        all.noRate.forEach((c) => noRate.add(c));
+        const view = await this.forecast.roleView(ctx, quarterPeriod!.id, all.perOwner);
+        mine = view.rows.find((r) => r.memberId === ctx.memberId)?.forecast ?? cumulative(all.perOwner.get(ctx.memberId ?? '') ?? { PIPELINE: 0, BEST_CASE: 0, COMMIT: 0, CLOSED: 0 });
+      }
       const list = attentionDeals(myDeals as AttentionDeal[], { today, windowEnd: windows.open.to, kinds });
       const items = list.slice(0, ATTENTION_SHOWN).map<AttentionItem>((d) => {
         const v = convertMinor(d.amount, currency, rates);
@@ -114,8 +122,13 @@ export class HomeFiguresService {
         .filter((e): e is [string, Amounts] => e[0] !== null && names.has(e[0]))
         .map(([memberId, amounts]) => ({ memberId, name: names.get(memberId)!, closed: Math.round(amounts.CLOSED), quota: quotaOf(memberId) }))
         .sort((x, y) => y.closed - x.closed).slice(0, 5);
+      let amounts = cumulative(sumOwners(a.perOwner));
+      if (viaForecast) {
+        const t = teamTotals((await this.forecast.roleView(ctx, quarterPeriod!.id, a.perOwner)).rows);
+        amounts = { CLOSED: t.closed, COMMIT: t.commit, BEST_CASE: t.bestCase, PIPELINE: t.bestCase + t.pipeline };
+      }
       out.team = {
-        amounts: cumulative(sumOwners(a.perOwner)), quota: quotaTotal,
+        amounts, quota: quotaTotal,
         leaderboard: board,
         pipeline: {
           openCount: a.openCount, openTotal: Math.round(a.openTotal),
@@ -125,6 +138,18 @@ export class HomeFiguresService {
     }
     out.noRate = [...noRate].filter(Boolean).sort();
     return out;
+  }
+
+  /** Currencies the Home switch can offer beyond the workspace one and USD: any with a stored FX rate, plus those used by open deals. */
+  async currencies(ctx: RequestContext): Promise<string[]> {
+    const found = await this.db.withTenantTx(ctx, async (tx) => {
+      const fx = await rows<{ c: string }>(tx, sql`select distinct c from (select base as c from fx_rate union select quote as c from fx_rate) x where c is not null`);
+      const deals = await rows<{ c: string }>(tx, sql`select distinct amount->>'currencyCode' as c from opportunity
+        where deleted_at is null and amount is not null and stage not in ('WON', 'LOST')
+          and stage not in (select stage_key from pipeline_stage where stage_type in ('WON', 'LOST') and deleted_at is null)`);
+      return [...fx, ...deals].map((r) => r.c).filter((c): c is string => typeof c === 'string' && /^[A-Z]{3}$/.test(c));
+    });
+    return [...new Set(found)].sort();
   }
 
   private async deals(ctx: RequestContext, filter: Filter) {

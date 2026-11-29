@@ -114,3 +114,73 @@ export function latestAdjustments(list: Adjustment[]): Map<string, number> {
 }
 
 export const attainment = (closed: number, quota: number | null): number | null => (quota && quota > 0 ? Math.round((closed / quota) * 1000) / 10 : null);
+
+export type RoleOrg = { roles: RoleRow[]; members: MemberRow[] };
+export type QuotaRow = { ownerType: string; ownerId: string | null; territoryId: string | null; amountMinor: string };
+export type RoleForecastRow = {
+  memberId: string; name: string; roleId: string | null;
+  own: Amounts; rollup: Amounts; adjusted: Amounts; forecast: Amounts;
+  quota: number | null; quotaDerived: boolean; attainmentPct: number | null;
+  adjustedCategories: ForecastCategory[];
+};
+
+/**
+ * One row per member: own deals, role roll-up, manager adjustments (latest per category) and quota.
+ * The Forecast page and Home both read through this, so the two always agree for the same period.
+ */
+export function buildRoleRows(org: RoleOrg, own: Map<string | null, Amounts>, quotas: QuotaRow[], adjustments: Adjustment[]) {
+  const { roots, unassigned } = rollupByRole(org.roles, org.members, own);
+  const roleTotal = new Map<string, Amounts>();
+  const walk = (n: RollupNode) => { roleTotal.set(n.roleId, n.total); n.children.forEach(walk); };
+  roots.forEach(walk);
+  const childTotals = (roleId: string) => org.roles.filter((r) => r.parentId === roleId).reduce((acc, r) => addAmounts(acc, roleTotal.get(r.id) ?? zero()), zero());
+  const latest = latestAdjustments(adjustments);
+  const userQuota = new Map(quotas.filter((q) => q.ownerType === 'USER' && q.ownerId).map((q) => [q.ownerId!, Number(q.amountMinor)]));
+  const teamQuota = new Map(quotas.filter((q) => q.ownerType === 'TEAM' && q.ownerId).map((q) => [q.ownerId!, Number(q.amountMinor)]));
+  const roleOf = new Map(org.members.map((m) => [m.id, m.roleId]));
+
+  const rows: RoleForecastRow[] = org.members.map((m) => {
+    const mine = own.get(m.id) ?? zero();
+    const rollup = m.roleId ? addAmounts(mine, childTotals(m.roleId)) : mine;
+    const adjusted = zero();
+    const adjustedCategories: ForecastCategory[] = [];
+    for (const c of FORECAST_CATEGORIES) {
+      const o = latest.get(`${m.id}|${c}`);
+      adjusted[c] = o ?? rollup[c];
+      if (o !== undefined) adjustedCategories.push(c);
+    }
+    const hasTeam = !!m.roleId && org.roles.some((r) => r.parentId === m.roleId);
+    let quota = userQuota.get(m.id) ?? null;
+    let derived = false;
+    if (teamQuota.has(m.id)) quota = teamQuota.get(m.id)!;
+    else if (hasTeam) {
+      const sub = org.members.filter((x) => x.roleId && x.roleId !== m.roleId && descendantRoles(org.roles, m.roleId!).has(x.roleId)).map((x) => userQuota.get(x.id) ?? 0);
+      quota = (quota ?? 0) + sub.reduce((a, b) => a + b, 0) || null;
+      derived = quota !== null && !userQuota.has(m.id);
+    }
+    return {
+      memberId: m.id, name: m.name, roleId: roleOf.get(m.id) ?? null, own: mine, rollup, adjusted,
+      forecast: cumulative(adjusted), quota, quotaDerived: derived, attainmentPct: attainment(adjusted.CLOSED, quota), adjustedCategories,
+    };
+  }).filter((r) => r.quota !== null || Object.values(r.rollup).some((v) => v !== 0) || r.adjustedCategories.length > 0);
+  return { rows, roots, unassigned };
+}
+
+export type TeamTotals = { quota: number; closed: number; commit: number; bestCase: number; pipeline: number };
+
+/**
+ * The team figure. A flat team adds every person's forecast (adjustments included). With a role hierarchy each manager's row already
+ * contains their reports, so adding rows would count people twice: the team is then totalled from everyone's own deals.
+ */
+export function teamTotals(rows: RoleForecastRow[]): TeamTotals {
+  const flat = rows.every((r) => CATEGORY_KEYS.every((c) => r.own[c] === r.rollup[c]));
+  const sum = (pick: (r: RoleForecastRow) => number) => rows.reduce((n, r) => n + pick(r), 0);
+  return {
+    quota: sum((r) => (r.quotaDerived ? 0 : (r.quota ?? 0))),
+    closed: flat ? sum((r) => r.forecast.CLOSED) : sum((r) => r.own.CLOSED),
+    commit: flat ? sum((r) => r.forecast.COMMIT) : sum((r) => r.own.CLOSED + r.own.COMMIT),
+    bestCase: flat ? sum((r) => r.forecast.BEST_CASE) : sum((r) => r.own.CLOSED + r.own.COMMIT + r.own.BEST_CASE),
+    pipeline: flat ? sum((r) => r.adjusted.PIPELINE) : sum((r) => r.own.PIPELINE),
+  };
+}
+const CATEGORY_KEYS = FORECAST_CATEGORIES;
