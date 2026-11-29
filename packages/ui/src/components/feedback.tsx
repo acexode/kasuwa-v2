@@ -6,7 +6,6 @@ import { OctagonAlert } from 'lucide-react';
 import { CloseIcon, InfoIcon, QaIcon, SpinnerIcon, WarningIcon } from '../icons';
 import { useSyncExternalStore, type HTMLAttributes, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
-import { Button } from './actions';
 
 /* ---------- Toast (imperative) ---------- */
 export type ToastVariant = 'default' | 'success' | 'error' | 'warning';
