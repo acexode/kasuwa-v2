@@ -3,7 +3,7 @@ import { VIEWS_PORT, WORKFLOW_PORT } from '../ai/ports';
 import { FILE_RESOLVER } from '../messaging/composer.service';
 import { EmailModule } from '../messaging/s6.module';
 import { S4Module } from '../common/s4.module';
-import { EMAIL_CHANNEL } from '../notifications/notifications.service';
+import { EMAIL_CHANNEL, WHATSAPP_CHANNEL } from '../notifications/notifications.service';
 import { ViewsModule } from '../views/views.module';
 import { OmnichannelModule } from '../channels/omnichannel.module';
 import { LeadsModule } from '../leads/leads.module';
@@ -14,7 +14,7 @@ import { ScriptingModule } from '../scripting/scripting.module';
 import { PORT_BINDINGS, PORT_TOKENS } from './port-bindings';
 import { AI_PORT, MAILER_PORT, NOTIFICATION_PORT } from '../workflows/run-engine.service';
 import { WorkflowsModule } from '../workflows/workflows.module';
-import { AgentViewsPort, AgentWorkflowPort, FilesResolver, NotificationEmailChannel, WorkflowAiPort, WorkflowMailerPort, WorkflowNotificationPort } from './ports';
+import { AgentViewsPort, AgentWorkflowPort, FilesResolver, NotificationEmailChannel, NotificationWhatsappChannel, WorkflowAiPort, WorkflowMailerPort, WorkflowNotificationPort } from './ports';
 import { CrossModuleRegistrations } from './registrations';
 import { ModuleSchedules } from './schedules';
 
@@ -28,17 +28,18 @@ import { ModuleSchedules } from './schedules';
 @Module({
   imports: [S4Module, EmailModule, WorkflowsModule, ViewsModule, OmnichannelModule, LeadsModule, InsightsModule, TerritoriesModule, CommerceModule, ScriptingModule],
   providers: [
-    WorkflowMailerPort, WorkflowNotificationPort, WorkflowAiPort, NotificationEmailChannel, FilesResolver, AgentWorkflowPort, AgentViewsPort,
+    WorkflowMailerPort, WorkflowNotificationPort, WorkflowAiPort, NotificationEmailChannel, NotificationWhatsappChannel, FilesResolver, AgentWorkflowPort, AgentViewsPort,
     { provide: MAILER_PORT, useExisting: WorkflowMailerPort },
     { provide: NOTIFICATION_PORT, useExisting: WorkflowNotificationPort },
     { provide: AI_PORT, useExisting: WorkflowAiPort },
     { provide: EMAIL_CHANNEL, useExisting: NotificationEmailChannel },
+    { provide: WHATSAPP_CHANNEL, useExisting: NotificationWhatsappChannel },
     { provide: FILE_RESOLVER, useExisting: FilesResolver },
     { provide: WORKFLOW_PORT, useExisting: AgentWorkflowPort },
     { provide: VIEWS_PORT, useExisting: AgentViewsPort },
     CrossModuleRegistrations, ModuleSchedules,
     ...PORT_BINDINGS,
   ],
-  exports: [MAILER_PORT, NOTIFICATION_PORT, AI_PORT, EMAIL_CHANNEL, FILE_RESOLVER, WORKFLOW_PORT, VIEWS_PORT, ...PORT_TOKENS],
+  exports: [MAILER_PORT, NOTIFICATION_PORT, AI_PORT, EMAIL_CHANNEL, WHATSAPP_CHANNEL, FILE_RESOLVER, WORKFLOW_PORT, VIEWS_PORT, ...PORT_TOKENS],
 })
 export class WiringModule {}

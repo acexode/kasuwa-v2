@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DbService } from '../../core/db/db.service';
 import { createTestTenant, dropTestTenant, makeDbService, TestTenant } from '../common/test-fixtures';
 import { InMemoryPresence } from './delivery';
-import { NotificationService, type PushPayload, type PushSender, type PushSubscriptionRow } from './notifications.service';
+import { NotificationService, type EmailChannel, type PushPayload, type PushSender, type PushSubscriptionRow, type WhatsappChannel } from './notifications.service';
 
 class FakePush implements PushSender {
   sent: { subs: PushSubscriptionRow[]; payload: PushPayload }[] = [];
@@ -101,5 +101,56 @@ describe('NotificationService (integration)', () => {
 
   it('is tenant isolated', async () => {
     expect(await svc.list(other.ctx(0))).toEqual([]);
+  });
+});
+
+describe('forecast lock reminders by email and WhatsApp (integration)', () => {
+  let dbs: DbService;
+  let t: TestTenant;
+  const emailed: string[] = [];
+  const whatsapped: string[] = [];
+  const email: EmailChannel = { send: async (_t, m) => { emailed.push(m); } };
+  const whatsapp: WhatsappChannel = { send: async (_t, m) => { whatsapped.push(m); } };
+  let svc: NotificationService;
+
+  beforeAll(async () => {
+    dbs = makeDbService();
+    svc = new NotificationService(dbs, undefined, undefined, email, whatsapp);
+    t = await createTestTenant(dbs, { memberCount: 2 });
+  });
+  afterAll(async () => {
+    await dropTestTenant(dbs, t.tenantId);
+    await dbs.onApplicationShutdown();
+  });
+
+  it('goes out on both channels by default, and leaves other types on in-app and push only', async () => {
+    const [a, b] = t.members;
+    await svc.notify(t.tenantId, { memberIds: [a!.id, b!.id], type: 'forecast.lock_reminder', title: 'Submit' });
+    expect([...emailed].sort()).toEqual([a!.id, b!.id].sort());
+    expect([...whatsapped].sort()).toEqual([a!.id, b!.id].sort());
+    emailed.length = 0;
+    whatsapped.length = 0;
+    await svc.notify(t.tenantId, { memberIds: [a!.id], type: 'mention', title: 'Hi' });
+    expect(emailed).toEqual([]);
+    expect(whatsapped).toEqual([]);
+  });
+
+  it('lets a member turn either channel off for this type only', async () => {
+    const [a, b] = t.members;
+    emailed.length = 0;
+    whatsapped.length = 0;
+    await svc.setPreference(t.ctx(0), 'forecast.lock_reminder', 'whatsapp', false);
+    await svc.setPreference(t.ctx(1), 'forecast.lock_reminder', 'email', false);
+    await svc.notify(t.tenantId, { memberIds: [a!.id, b!.id], type: 'forecast.lock_reminder', title: 'Submit' });
+    expect(emailed).toEqual([a!.id]);
+    expect(whatsapped).toEqual([b!.id]);
+  });
+
+  it('keeps delivering the other channel when one fails', async () => {
+    const failing = new NotificationService(dbs, undefined, undefined, { send: async () => { throw new Error('smtp down'); } }, whatsapp);
+    await failing.setPreference(t.ctx(1), 'forecast.lock_reminder', 'email', true);
+    whatsapped.length = 0;
+    await failing.notify(t.tenantId, { memberIds: [t.members[1]!.id], type: 'forecast.lock_reminder', title: 'Submit' });
+    expect(whatsapped).toEqual([t.members[1]!.id]);
   });
 });

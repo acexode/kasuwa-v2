@@ -91,6 +91,7 @@
   "reminderToday": "Rappel envoyé aujourd’hui",
   "reminderSent": "Rappel envoyé {when}",
   "reopen": "Rouvrir",
+  "lockedBanner": "Ce prévisionnel a été verrouillé le {when}. Demandez à un responsable de le rouvrir pour le modifier.",
   "reopenTitle": "Rouvrir {period}",
   "reopenHint": "Les commerciaux et managers peuvent à nouveau soumettre et ajuster jusqu’à la fermeture. La réouverture est consignée dans le journal d’audit.",
   "reopenHours": "Ouvert pendant",

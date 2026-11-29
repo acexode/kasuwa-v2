@@ -36,7 +36,7 @@ export function rangeBounds(range: OverviewQueryT['range']): { fromSql: string; 
 
 type Row = {
   id: string; direction: string; status: string; started_at: string | null; answered_at: string | null; from_number: string | null; to_number: string | null;
-  talk_seconds: number | null; wait_seconds: number | null; duration_seconds: number | null; campaign: string | null; disposition_label: string | null; disposition_code: string | null;
+  talk_seconds: number | null; wait_seconds: number | null; duration_seconds: number | null; campaign: string | null; queue: string | null; carrier: string | null; wrap_seconds: number | null; disposition_label: string | null; disposition_code: string | null;
   recording_ref: string | null; agent_id: string | null; agent_name: string | null; person_name: string | null; qa_score: string | null;
 };
 
@@ -68,7 +68,7 @@ export class CallsOverviewService {
       const like = `%${f.q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
       filters.push(sql`(c.from_number ilike ${like} or c.to_number ilike ${like} or concat_ws(' ', p.name->>'firstName', p.name->>'lastName') ilike ${like})`);
     }
-    if (f.queue) filters.push(sql`c.campaign = ${f.queue}`);
+    if (f.queue) filters.push(sql`coalesce(c.queue, c.campaign) = ${f.queue}`);
     if (f.agent) filters.push(sql`c.agent_id = ${f.agent}`);
     if (f.outcome) filters.push(sql`c.disposition_label = ${f.outcome}`);
     if (f.duration === 'short') filters.push(sql`coalesce(c.talk_seconds, 0) < 120`);
@@ -92,16 +92,17 @@ export class CallsOverviewService {
           min(c.started_at) filter (where ${missed} and c.callback_at is null) as oldest_missed,
           count(*) filter (where ${missed} and c.callback_at is null) as to_return,
           avg(c.talk_seconds) filter (where ${answered} and c.talk_seconds is not null) as avg_talk,
+          avg(c.wrap_seconds) filter (where c.wrap_seconds is not null) as avg_wrap,
           avg(c.wait_seconds) filter (where c.direction = 'INBOUND' and ${answered} and c.wait_seconds is not null) as avg_wait,
           count(*) filter (where c.direction = 'INBOUND' and ${answered} and c.wait_seconds <= ${SERVICE_LEVEL_SECONDS}) as in_sl
         ${from}`))!;
       const list = await rows<Row>(tx, sql`select c.id, c.direction, c.status, c.started_at, c.answered_at, c.from_number, c.to_number, c.talk_seconds, c.wait_seconds, c.duration_seconds,
-          c.campaign, c.disposition_label, c.disposition_code, c.recording_ref, c.agent_id, u.name as agent_name,
+          c.campaign, c.queue, c.carrier, c.wrap_seconds, c.disposition_label, c.disposition_code, c.recording_ref, c.agent_id, u.name as agent_name,
           nullif(concat_ws(' ', p.name->>'firstName', p.name->>'lastName'), '') as person_name,
           (select e.score::text from qa_evaluation e where e.call_id = c.id and e.status = 'SUBMITTED' order by e.submitted_at desc nulls last limit 1) as qa_score
         ${from} and ${where} and ${tabSql} order by c.started_at desc nulls last, c.id desc limit ${f.limit}`);
       const shown = await row<{ n: string }>(tx, sql`select count(*) as n ${from} and ${where} and ${tabSql}`);
-      const queues = await rows<{ campaign: string }>(tx, sql`select distinct c.campaign ${from} and c.campaign is not null order by 1`);
+      const queues = await rows<{ campaign: string }>(tx, sql`select distinct coalesce(c.queue, c.campaign) as campaign ${from} and coalesce(c.queue, c.campaign) is not null order by 1`);
       const agents = await rows<{ id: string; name: string }>(tx, sql`select distinct c.agent_id as id, u.name ${from} and c.agent_id is not null and u.name is not null order by u.name`);
       const outcomes = await rows<{ label: string }>(tx, sql`select distinct c.disposition_label as label ${from} and c.disposition_label is not null order by 1`);
       const inbound = Number(s.inbound);
@@ -112,7 +113,7 @@ export class CallsOverviewService {
           total: Number(s.total), inbound, outbound: Number(s.outbound), inboundAnswered,
           answeredPct: inbound ? Math.round((inboundAnswered / inbound) * 1000) / 10 : null,
           missedToReturn: Number(s.to_return), oldestMissedAt: s.oldest_missed ? toIso(s.oldest_missed) : null,
-          avgTalkSeconds: round(s.avg_talk), avgWaitSeconds: round(s.avg_wait),
+          avgTalkSeconds: round(s.avg_talk), avgWrapSeconds: round(s.avg_wrap), avgWaitSeconds: round(s.avg_wait),
           serviceLevelPct: inbound ? Math.round((Number(s.in_sl) / inbound) * 100) : null, serviceLevelSeconds: SERVICE_LEVEL_SECONDS,
         },
         tabs: { all: Number(s.total), missed: Number(s.missed), voicemail: Number(s.voicemail), outbound: Number(s.outbound), recorded: Number(s.recorded) },
@@ -121,7 +122,7 @@ export class CallsOverviewService {
         rows: list.map((r) => ({
           id: r.id, direction: r.direction, result: resultOf(r), startedAt: r.started_at ? toIso(r.started_at) : null,
           number: r.direction === 'INBOUND' ? r.from_number : r.to_number, contactName: r.person_name,
-          agentId: r.agent_id, agentName: r.agent_name, queue: r.campaign, talkSeconds: r.talk_seconds, waitSeconds: r.wait_seconds,
+          agentId: r.agent_id, agentName: r.agent_name, queue: r.queue ?? r.campaign, carrier: r.carrier, talkSeconds: r.talk_seconds, wrapSeconds: r.wrap_seconds, waitSeconds: r.wait_seconds,
           outcome: r.disposition_label, hasRecording: r.recording_ref !== null, qaScore: r.qa_score === null ? null : Math.round(Number(r.qa_score)),
         })),
       };

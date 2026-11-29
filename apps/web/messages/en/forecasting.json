@@ -91,6 +91,7 @@
   "reminderToday": "Reminder sent today",
   "reminderSent": "Reminder sent {when}",
   "reopen": "Reopen",
+  "lockedBanner": "This forecast locked on {when}. Ask a manager to reopen it to make changes.",
   "reopenTitle": "Reopen {period}",
   "reopenHint": "Reps and managers can submit and adjust again until it closes. The reopening is recorded in the audit log.",
   "reopenHours": "Open for",

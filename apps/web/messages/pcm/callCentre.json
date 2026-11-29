@@ -32,6 +32,7 @@
       "missedNone": "No callback dey wait",
       "handle": "Avg handle",
       "handleSub": "Talk {talk}",
+      "handleWrapSub": "Talk {talk} · wrap {wrap}",
       "wait": "Avg wait",
       "waitSub": "Service level {pct}% for {seconds} s",
       "noCalls": "No call for dis period"

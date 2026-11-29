@@ -22,6 +22,12 @@ export type CallProviderEvent = EventBase & {
   from?: string;
   to?: string;
   campaign?: string;
+  /** Routing queue that handled the call, when the platform names it. */
+  queue?: string;
+  /** Mobile network, when the platform knows it. */
+  carrier?: string;
+  /** After-call work in seconds, when the platform reports it. */
+  wrapSeconds?: number;
   externalAgentId?: string;
   recordingRef?: string;
   dispositionCode?: string;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { NavItem } from '@/shell/registry/nav';
-import { collectSettingsPages, groupSettingsPages, type SettingsPage } from './registry';
+import './pages';
+import { collectSettingsPages, getSettingsPages, groupSettingsPages, type SettingsPage } from './registry';
 
 const page = (id: string, group: SettingsPage['group'], order = 1, flag?: string): SettingsPage => ({ id, group, order, flag, label: id, href: (t) => `/${t}/settings/${id}` });
 const nav = (id: string, section: string, path: string): NavItem => ({ id, section, label: id, href: (t) => `/${t}${path}` });
@@ -26,5 +27,12 @@ describe('settings registry', () => {
       't',
     );
     expect(out.map((p) => p.id)).toEqual(['members', 'nav.y']);
+  });
+
+  it('keeps a labelled Call scripts shortcut in Channels that opens /scripts', () => {
+    const p = getSettingsPages('acme').find((x) => x.id === 'scripts');
+    expect(p?.group).toBe('channels');
+    expect(p?.labelKey).toBe('settingsNav.pages.scripts');
+    expect(p?.href('acme')).toBe('/acme/scripts');
   });
 });

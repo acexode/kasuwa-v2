@@ -43,8 +43,12 @@ export function mapDiallerFrame(frame: unknown): ProviderEvent[] {
   const callId = str(p.call_id);
   if (!callId) return [];
   const base = { eventId, at, externalCallId: callId, campaign: str(p.campaign_id), externalAgentId: str(p.agent_id) };
+  const wrap = Number(p.wrap_seconds ?? p.wrap_up_seconds);
   const enrich = {
     direction: p.direction === 'inbound' ? ('INBOUND' as const) : p.direction === 'outbound' ? ('OUTBOUND' as const) : undefined,
+    queue: str(p.queue_name) ?? str(p.queue),
+    carrier: str(p.carrier),
+    ...(p.wrap_seconds != null || p.wrap_up_seconds != null ? (Number.isFinite(wrap) && wrap >= 0 ? { wrapSeconds: Math.round(wrap) } : {}) : {}),
     from: str(p.caller_id_number) ?? str(p.from),
     to: str(p.destination_number) ?? str(p.to),
   };

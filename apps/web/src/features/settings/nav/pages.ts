@@ -36,7 +36,7 @@ const ROWS: Row[] = [
   ['channels', 'telephony', 'telephony', 'call'],
   ['channels', 'routing', 'routing', 'routing'],
   ['channels', 'dispositions', 'dispositions', 'split'],
-  ['channels', 'scripts', 'scripts', 'knowledge-base'], // not in the design: call scripts sit with telephony
+  ['channels', 'scripts', '/scripts', 'knowledge-base'], // not in the design: a shortcut to the call centre's scripts (a leading slash is a tenant-level route, not under /settings)
 
   ['layouts', 'navigation', 'navigation', 'sitemap', 'LAYOUTS'],
   ['layouts', 'portals', 'portals', 'webchat'],
@@ -58,7 +58,7 @@ const ROWS: Row[] = [
 ROWS.forEach(([group, id, path, icon, flag, match], i) =>
   registerSettingsPage({
     group, id, labelKey: `settingsNav.pages.${id}`, icon, flag, match,
-    href: (t) => `/${t}/settings/${path}`,
+    href: (t) => (path.startsWith('/') ? `/${t}${path}` : `/${t}/settings/${path}`),
     order: i,
   }),
 );

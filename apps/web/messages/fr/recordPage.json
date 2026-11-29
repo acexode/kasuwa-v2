@@ -277,12 +277,14 @@
     "channels": {
       "in_app": "Dans l'application",
       "web_push": "Notification du navigateur",
-      "email": "E-mail"
+      "email": "E-mail",
+      "whatsapp": "WhatsApp"
     },
     "types": {
       "mention": "Quelqu'un me mentionne",
       "task_assigned": "Une tâche m'est attribuée",
-      "task_reminder": "Le rappel d'une tâche arrive à échéance"
+      "task_reminder": "Le rappel d'une tâche arrive à échéance",
+      "forecast_lock_reminder": "Un prévisionnel va bientôt se verrouiller"
     },
     "browserPush": "Notifications du navigateur",
     "pushUnsupported": "Ce navigateur ne prend pas en charge les notifications push.",

@@ -9,6 +9,7 @@ import { systemContext, type RequestContext } from '../../core/request-context/r
 import { TimelineActivityService } from '../timeline/timeline.service';
 import { CcHub } from './cc-hub';
 import { ConnectionsService } from './connections.service';
+import { carrierOf } from './carrier';
 import { normalizeNumber } from './number';
 import { CONSENT_PORT, MISSED_CALL_LEAD_PORT, type CallSummary, type ConsentPort, type MissedCallLeadPort } from './ports';
 import type { AgentProviderEvent, CallProviderEvent, ProviderConnection, ProviderEvent, TelephonyProvider } from './provider';
@@ -18,7 +19,7 @@ import { findPersonByNumber, ScreenPopService, type PopCall } from './screen-pop
 export type CallRow = {
   id: string; programme_id: string | null; direction: string; status: string; from_number: string | null; to_number: string | null;
   started_at: string | null; answered_at: string | null; ended_at: string | null; duration_seconds: number | null; talk_seconds: number | null; wait_seconds: number | null;
-  recording_ref: string | null; disposition_code: string | null; disposition_label: string | null; notes: string | null; campaign: string | null; agent_id: string | null;
+  recording_ref: string | null; disposition_code: string | null; disposition_label: string | null; notes: string | null; campaign: string | null; queue: string | null; carrier: string | null; wrap_seconds: number | null; agent_id: string | null;
   external_call_id: string | null; provider: string | null; person_id: string | null; company_id: string | null; opportunity_id: string | null;
   lead_id: string | null; ticket_id: string | null; legal_hold: boolean; retention_until: string | null; callback_at: string | null;
 };
@@ -163,6 +164,7 @@ export class CallsService {
       }
     }
     if (Object.keys(patch).length) await this.records.update(tx, ctx, 'call', call.id, patch);
+    await this.fillHandling(tx, call, ev, at);
     const updated = (await row<CallRow>(tx, sql`select * from call_record where id = ${call.id}`))!;
 
     if (ev.kind === 'call.dispositioned') {
@@ -184,6 +186,18 @@ export class CallsService {
       after.push(async () => { await this.screenPop.push(tenantId, memberId, popCall); });
     }
     if (emit) after.push(() => this.hub.publish(tenantId, { type: 'call.updated', memberId: null, programmeId: updated.programme_id, data: { callId: updated.id, status: updated.status } }));
+  }
+
+  /** Queue, carrier and wrap time: the platform's value when it sends one, otherwise derived. Set once, never overwritten. */
+  private async fillHandling(tx: Tx, call: CallRow, ev: CallProviderEvent, at: Date): Promise<void> {
+    const queue = call.queue ?? ev.queue ?? ev.campaign ?? call.campaign ?? null;
+    const contact = call.direction === 'INBOUND' ? (normalizeNumber(ev.from) ?? call.from_number) : (normalizeNumber(ev.to) ?? call.to_number);
+    const carrier = call.carrier ?? ev.carrier ?? carrierOf(contact);
+    // Without a reported figure, wrap runs from hang-up to the disposition.
+    const derivedWrap = ev.kind === 'call.dispositioned' && call.ended_at ? Math.max(0, secs(new Date(call.ended_at), at)) : null;
+    const wrap = call.wrap_seconds ?? ev.wrapSeconds ?? derivedWrap;
+    if (queue === call.queue && carrier === call.carrier && wrap === call.wrap_seconds) return;
+    await tx.execute(sql`update call_record set queue = ${queue}, carrier = ${carrier}, wrap_seconds = ${wrap} where id = ${call.id}`);
   }
 
   callPayload(c: CallRow): Record<string, unknown> {
