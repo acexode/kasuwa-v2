@@ -17,6 +17,8 @@ const ATTENTION_SHOWN = 4;
 export type HomeFigures = {
   range: HomeRange;
   currency: string;
+  /** Fiscal quarter the quota belongs to (null when no fiscal calendar is set). */
+  periodName: string | null;
   /** Windows the figures were computed over (inclusive dates in the workspace time zone). */
   windows: { closed: { from: string; to: string }; open: { from: string; to: string } };
   /** Currencies that had no stored rate to `currency`. While this is not empty the figures are incomplete and must not be shown as totals. */
@@ -30,7 +32,9 @@ export type HomeFigures = {
     pipeline: { openCount: number; openTotal: number; stages: { stage: string; name: string; count: number; total: number }[] };
   };
 };
-export type AttentionItem = { id: string; name: string; stage: string; closeDate: string | null; amount: { amountMinor: string; currencyCode: string } | null; isRotting: boolean; rottingSince: string | null };
+export type AttentionItem = { id: string; name: string; stage: string; closeDate: string | null; amount: { amountMinor: string; currencyCode: string } | null; isRotting: boolean; rottingSince: string | null;
+  /** Set when the deal has an amount in a currency with no rate to the chosen one (amount is then null). */
+  noRateCurrency?: string };
 
 /** Everything the rep and manager Home show, for one period and one currency, in a single read. */
 @Injectable()
@@ -82,7 +86,7 @@ export class HomeFiguresService {
     };
 
     const out: HomeFigures = {
-      range: o.range, currency, windows: { closed: windows.closed, open: windows.open }, noRate: [], rates: Object.fromEntries([...rates].filter(([, r]) => r !== null)) as Record<string, number>,
+      range: o.range, currency, periodName: quarterPeriod?.name ?? null, windows: { closed: windows.closed, open: windows.open }, noRate: [], rates: Object.fromEntries([...rates].filter(([, r]) => r !== null)) as Record<string, number>,
     };
 
     if (o.scope === 'me') {
@@ -97,6 +101,7 @@ export class HomeFiguresService {
           id: d.id!, name: String(d.name ?? ''), stage: String(d.stage ?? ''), closeDate: typeof d.closeDate === 'string' ? d.closeDate.slice(0, 10) : null,
           amount: v === null ? null : { amountMinor: String(v), currencyCode: currency }, isRotting: d.isRotting === true,
           rottingSince: typeof d.rottingSince === 'string' ? d.rottingSince : null,
+          ...(d.amount?.amountMinor && v === null ? { noRateCurrency: d.amount.currencyCode ?? '' } : {}),
         };
       });
       out.me = { memberId: ctx.memberId ?? '', amounts: mine, quota: ctx.memberId ? quotaOf(ctx.memberId) : null, attention: { count: list.length, items } };

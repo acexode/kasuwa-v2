@@ -213,7 +213,9 @@
       "closes": "clôture le {date}",
       "rotting": "{days, plural, one {# jour} other {# jours}} en {stage}",
       "closePassed": "Date de clôture dépassée",
-      "update": "Mettre à jour"
+      "update": "Mettre à jour",
+      "count": "{count, plural, one {# affaire} other {# affaires}}",
+      "noRate": "Aucun taux {from} vers {to}"
     },
     "chats": {
       "title": "WhatsApp en attente de réponse",
@@ -272,6 +274,7 @@
       "subtitle": "Gagné · {period}",
       "empty": "Aucun montant gagné pour l’instant.",
       "ofQuota": "{pct} % du quota"
-    }
+    },
+    "noRate": "Aucun taux de change n’est enregistré pour {from} vers {to} ; ces chiffres ne sont donc pas affichés. Ajoutez le taux dans les paramètres."
   }
 }
