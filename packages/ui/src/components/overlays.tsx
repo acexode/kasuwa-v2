@@ -286,8 +286,8 @@ export function Sheet({ open, onOpenChange, title, children, side = 'right', hea
           {subtitle ? (
             <div className="flex shrink-0 items-start gap-3 border-b border-ring px-6 py-5">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <RDialog.Title className="truncate text-lg font-semibold text-ink">{title}</RDialog.Title>
-                <span className="text-[13px] text-slate">{subtitle}</span>
+                <RDialog.Title className="truncate text-lg leading-[normal] font-semibold text-ink">{title}</RDialog.Title>
+                <span className="text-[13px] leading-[normal] text-slate">{subtitle}</span>
               </div>
               {headerActions}
               <RDialog.Close asChild>

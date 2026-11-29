@@ -58,7 +58,7 @@ export function MatchPanel({ paymentId, queue, onClose, onSwitch }: { paymentId:
       title={t('panel.title')}
       subtitle={t('panel.position', { index: Math.max(idx, 0) + 1, total: Math.max(queue.length, 1) })}
       closeLabel={t('panel.close')}
-      className="max-w-[480px]"
+      className="!max-w-[480px]"
       footer={
         <>
           <button type="button" className={relBtn} onClick={() => (next ? onSwitch(next) : onClose())}>{t('panel.skip')}</button>

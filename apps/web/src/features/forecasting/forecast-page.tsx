@@ -3,24 +3,30 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Breadcrumb, Button, Dialog, EmptyState, Field, initials, Input, Select, Skeleton } from '@kasuwa/ui';
-import { Fig, PageHead, TabStrip } from '@/features/sales/page-head';
+import { Button, CalendarIcon, CheckIcon, ChevronDownIcon, Dialog, DownloadIcon, DropdownMenu, EmptyState, Field, initials, Input, Select, Skeleton } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import type { ItemResponse, ListResponse } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
-import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { BodyRow, Crumbs, HeadRow, Pill, RelayHeader, RelayPage, Seg, StatCards, Surface, relBtn, relChip, relPrimary } from '@/features/relay/relay-ui';
+import { ForecastChart } from './forecast-chart';
 
 type Amounts = { PIPELINE: number; BEST_CASE: number; COMMIT: number; CLOSED: number };
 type Period = { id: string; name: string; kind: string; startsOn: string; endsOn: string };
 type Row = { memberId: string; name: string; own: Amounts; rollup: Amounts; adjusted: Amounts; forecast: Amounts; quota: number | null; quotaDerived: boolean; attainmentPct: number | null; adjustedCategories: string[] };
-type TerrRow = { territoryId: string; name: string; parentId: string | null; forecast: Amounts; quota: number | null; attainmentPct: number | null };
-type Forecast = { period: Period; rows: Row[]; unassigned: Amounts };
+type TerrRow = { territoryId: string; name: string; parentId: string | null; forecast: Amounts; adjusted?: Amounts; own: Amounts; rollup: Amounts; quota: number | null; attainmentPct: number | null };
+type Submission = { memberId: string; submittedAt: string };
+type Forecast = { period: Period; rows: Row[]; unassigned: Amounts; submissions: Submission[] };
 type TerritoryForecast = { period: Period; rows: TerrRow[] };
+type Trend = { weeks: number; currentWeek: number; closed: number[]; daysLeft: number };
 type Drill = { id: string; name: string; stage: string; category: string; amount: { amountMinor: number } | null; closeDate: string | null };
 const CATS = ['CLOSED', 'COMMIT', 'BEST_CASE', 'PIPELINE'] as const;
+const COLS = 'minmax(0,1.4fr) 96px 104px 104px 104px 104px minmax(0,1.2fr) 132px';
 
+const sameAmounts = (a: Amounts, b: Amounts) => CATS.every((c) => a[c] === b[c]);
+
+/** Forecast: five totals, closed won against an even plan, then one row per rep (or territory) with attainment. */
 export function ForecastPage() {
   const t = useTranslations('forecasting');
   const fmt = useFormat();
@@ -29,6 +35,12 @@ export function ForecastPage() {
   const [drill, setDrill] = useState<{ memberId: string; name: string; category?: string } | null>(null);
   const [adjust, setAdjust] = useState<Row | null>(null);
   const [setup, setSetup] = useState(false);
+  const [tab, setTab] = useState<'role' | 'territory'>('role');
+
+  const symbol = new Intl.NumberFormat(fmt.locale, { style: 'currency', currency: fmt.currency, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? fmt.currency;
+  /** Whole-number minor units to "₦580.0m": one decimal, millions, everywhere. */
+  const oneDecimal = new Intl.NumberFormat(fmt.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const M = (minor: number) => `${symbol}${oneDecimal.format(minor / 100 / 1_000_000)}m`;
   const money = (minor: number) => fmt.money({ amountMinor: String(Math.round(minor)), currencyCode: fmt.currency });
 
   const periods = useQuery({ queryKey: qk(getTenant(), 'fiscal', 'quarters'), queryFn: async () => (await api.get<ListResponse<Period>>('/fiscal/periods', { query: { kind: 'QUARTER' } })).data });
@@ -40,122 +52,177 @@ export function ForecastPage() {
 
   const role = useQuery({ queryKey: qk(getTenant(), 'forecast', periodId, 'role'), enabled: !!periodId, queryFn: async () => (await api.get<ItemResponse<Forecast>>('/forecast', { query: { periodId } })).data });
   const terr = useQuery({ queryKey: qk(getTenant(), 'forecast', periodId, 'territory'), enabled: !!periodId, queryFn: async () => (await api.get<ItemResponse<TerritoryForecast>>('/forecast', { query: { periodId, view: 'territory' } })).data });
+  const trend = useQuery({ queryKey: qk(getTenant(), 'forecast', periodId, 'trend'), enabled: !!periodId, queryFn: async () => (await api.get<ItemResponse<Trend>>('/forecast/trend', { query: { periodId } })).data });
+  const submit = useMutation({
+    mutationFn: () => api.post('/forecast/submissions', { periodId }),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: qk(getTenant(), 'forecast') }); notify.success(t('submitted')); },
+    onError: (e) => notify.error(e),
+  });
 
-  const cell = (v: number, onClick?: () => void) => (
-    <td className="p-2 text-right tabular-nums">{onClick ? <button type="button" className="hover:underline" onClick={onClick}>{money(v)}</button> : money(v)}</td>
-  );
-
+  const period = periods.data?.find((p) => p.id === periodId);
   const rows = role.data?.rows ?? [];
+  const subs = new Map((role.data?.submissions ?? []).map((s) => [s.memberId, s.submittedAt]));
+  // Rolled-up rows would count a rep twice in the team figure, so a hierarchy is totalled from each person's own deals.
+  const flat = rows.every((r) => sameAmounts(r.own, r.rollup));
+  const sum = (pick: (r: Row) => number) => rows.reduce((n, r) => n + pick(r), 0);
   const total = {
-    quota: rows.reduce((n, r) => n + (r.quota ?? 0), 0),
-    CLOSED: rows.reduce((n, r) => n + r.forecast.CLOSED, 0), COMMIT: rows.reduce((n, r) => n + r.forecast.COMMIT, 0),
-    BEST_CASE: rows.reduce((n, r) => n + r.forecast.BEST_CASE, 0), PIPELINE: rows.reduce((n, r) => n + r.forecast.PIPELINE, 0),
+    quota: sum((r) => (r.quotaDerived ? 0 : (r.quota ?? 0))),
+    closed: flat ? sum((r) => r.forecast.CLOSED) : sum((r) => r.own.CLOSED),
+    commit: flat ? sum((r) => r.forecast.COMMIT) : sum((r) => r.own.CLOSED + r.own.COMMIT),
+    best: flat ? sum((r) => r.forecast.BEST_CASE) : sum((r) => r.own.CLOSED + r.own.COMMIT + r.own.BEST_CASE),
+    pipeline: flat ? sum((r) => r.adjusted.PIPELINE) : sum((r) => r.own.PIPELINE),
   };
-  const periodName = periods.data?.find((p) => p.id === periodId)?.name ?? '';
-  const [tab, setTab] = useState('role');
-  const M = (v: number) => fmt.number(v / 100 / 1_000_000, { maximumFractionDigits: 1 }).replace(/^(\d+)$/, '$1.0');
-  const GRID = 'grid grid-cols-[178px_76px_84px_80px_84px_80px_minmax(0,1fr)]';
-  const head = (label: string, right = true) => <span className={`flex h-9 items-center px-3 text-[12px] font-medium tracking-[0.06em] whitespace-nowrap text-slate uppercase ${right ? 'justify-end' : ''}`}>{label}</span>;
-  const num = (v: number, strong?: boolean, onClick?: () => void) => (
-    <span className="flex flex-col items-end justify-center px-3 text-right tabular-nums">
-      {onClick ? <button type="button" className={`hover:underline ${strong ? 'font-semibold' : 'font-medium'}`} onClick={onClick}>{M(v)}</button> : <span className={strong ? 'font-semibold' : 'font-medium'}>{M(v)}</span>}
+  const pct = (v: number, of: number) => (of > 0 ? Math.round((v / of) * 100) : 0);
+  const submittedCount = rows.filter((r) => subs.has(r.memberId)).length;
+  const range = period ? `${new Intl.DateTimeFormat(fmt.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${period.startsOn}T00:00:00Z`))} – ${new Intl.DateTimeFormat(fmt.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${period.endsOn}T00:00:00Z`))}` : '';
+  const updated = (iso: string) => t('updated', { when: `${new Intl.DateTimeFormat(fmt.locale, { weekday: 'short', timeZone: fmt.timeZone }).format(new Date(iso))} ${new Intl.DateTimeFormat(fmt.locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: fmt.timeZone }).format(new Date(iso))}` });
+
+  const exportCsv = () => {
+    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const head = [t('member'), t('quota'), t('category.CLOSED'), t('category.COMMIT'), t('category.BEST_CASE'), t('category.PIPELINE'), t('attainment')];
+    const major = (v: number) => String(v / 100);
+    const lines = (tab === 'role'
+      ? rows.map((r) => [r.name, major(r.quota ?? 0), major(r.forecast.CLOSED), major(r.forecast.COMMIT), major(r.forecast.BEST_CASE), major(r.adjusted.PIPELINE), String(r.attainmentPct ?? '')])
+      : (terr.data?.rows ?? []).map((r) => [r.name, major(r.quota ?? 0), major(r.forecast.CLOSED), major(r.forecast.COMMIT), major(r.forecast.BEST_CASE), major(r.rollup.PIPELINE), String(r.attainmentPct ?? '')])
+    ).map((l) => l.map(esc).join(','));
+    const url = URL.createObjectURL(new Blob([[head.map(esc).join(','), ...lines].join('\n')], { type: 'text/csv' }));
+    Object.assign(document.createElement('a'), { href: url, download: 'forecast.csv' }).click();
+    URL.revokeObjectURL(url);
+  };
+
+  const num = (v: number, strong: boolean, onClick?: () => void) => (
+    <span className={`text-right tabular-nums ${strong ? 'font-semibold' : ''}`}>
+      {onClick ? <button type="button" className="hover:underline" onClick={onClick}>{M(v)}</button> : M(v)}
     </span>
   );
-  const roleTable = role.data && (
-    <div role="grid" aria-label={t('ui.gridLabel')} className="rounded-xl shadow-[inset_0_0_0_1px_var(--k-ring)]">
-      <div role="row" className={`${GRID} rounded-t-xl border-b border-ring bg-surface-sunken`}>
-        <span className="flex h-9 items-center pr-3 pl-4 text-[12px] font-medium tracking-[0.06em] text-slate uppercase">{t('member')}</span>
-        {head(t('quota'))}{head(t('category.CLOSED'))}{head(t('category.COMMIT'))}{head(t('category.BEST_CASE'))}{head(t('category.PIPELINE'))}{head(t('attainment'), false)}
-      </div>
-      {role.data.rows.map((r) => (
-        <div key={r.memberId} role="row" className={`${GRID} min-h-[52px] items-stretch border-b border-divider text-[14px]`}>
-          <span className="flex items-center gap-2 pr-3 pl-4"><span className="inline-flex size-[22px] flex-none items-center justify-center rounded-full bg-status-offline-tint text-[9px] font-bold text-slate-strong">{initials(r.name)}</span><span className="font-semibold whitespace-nowrap">{r.name}</span></span>
-          <span className="flex items-center justify-end px-3 font-medium text-slate tabular-nums">{r.quota === null ? '–' : `${M(r.quota)}${r.quotaDerived ? ' *' : ''}`}</span>
-          <span className="flex flex-col items-end justify-center px-3 text-right font-semibold tabular-nums">
-            <button type="button" className="hover:underline" onClick={() => setDrill({ memberId: r.memberId, name: r.name, category: 'CLOSED' })}>{M(r.forecast.CLOSED)}</button>
-            {r.attainmentPct !== null && <span className="block text-[11px] font-normal text-slate">{t('ui.ofTarget', { pct: fmt.number(r.attainmentPct, { maximumFractionDigits: 0 }) })}</span>}
-          </span>
-          {num(r.forecast.COMMIT, true, () => setDrill({ memberId: r.memberId, name: r.name, category: 'COMMIT' }))}
-          {num(r.forecast.BEST_CASE, false, () => setDrill({ memberId: r.memberId, name: r.name, category: 'BEST_CASE' }))}
-          {num(r.forecast.PIPELINE, false, () => setDrill({ memberId: r.memberId, name: r.name, category: 'PIPELINE' }))}
-          <span className="flex items-center gap-2 px-3 text-[13px] text-slate-strong">
-            {r.adjustedCategories.length > 0 && <span className="text-champagne-text">{t('adjusted')}</span>}
-            <button type="button" className="ml-auto text-[13px] text-slate-strong hover:underline" onClick={() => setAdjust(r)}>{t('adjust')}</button>
-          </span>
-        </div>
-      ))}
-      <div role="row" className={`${GRID} min-h-[52px] items-center rounded-b-xl bg-surface-sunken text-[14px] font-semibold`}>
-        <span className="pr-3 pl-4">{t('ui.teamTotal', { period: periodName })}</span>
-        <span className="px-3 text-right tabular-nums">{M(total.quota)}</span>
-        <span className="px-3 text-right tabular-nums">{M(total.CLOSED)}</span>
-        <span className="px-3 text-right tabular-nums">{M(total.COMMIT)}</span>
-        <span className="px-3 text-right tabular-nums">{M(total.BEST_CASE)}</span>
-        <span className="px-3 text-right tabular-nums">{M(total.PIPELINE)}</span>
-        <span />
-      </div>
-    </div>
+  const attain = (p: number, hideLabel?: boolean) => (
+    <span className="flex items-center gap-2">
+      <span className="relative h-2 flex-1 rounded-[3px] bg-divider"><span className="absolute top-0 bottom-0 left-0 rounded-[3px] bg-jade" style={{ width: `${Math.min(100, p)}%` }} /></span>
+      <span className={`w-10 text-right text-[13px] font-semibold tabular-nums ${hideLabel ? 'sr-only' : ''}`}>{p}%</span>
+    </span>
   );
 
-  const terrTable = terr.data && (
-    terr.data.rows.length === 0 ? <EmptyState title={t('noTerritories')} description={t('noTerritoriesHint')} /> : (
-      <table className="w-full text-sm">
-        <thead><tr className="border-b border-border text-left text-fg-muted"><th className="p-2 font-medium">{t('territory')}</th>{CATS.map((c) => <th key={c} className="p-2 text-right font-medium">{t(`category.${c}`)}</th>)}<th className="p-2 text-right font-medium">{t('quota')}</th><th className="p-2 text-right font-medium">{t('attainment')}</th></tr></thead>
-        <tbody>
-          {terr.data.rows.map((r) => (
-            <tr key={r.territoryId} className="border-b border-border">
-              <td className="p-2 font-medium">{r.name}</td>
-              {CATS.map((c) => cell(r.forecast[c]))}
-              <td className="p-2 text-right tabular-nums">{r.quota === null ? '–' : money(r.quota)}</td>
-              <td className="p-2 text-right tabular-nums">{r.attainmentPct === null ? '–' : `${r.attainmentPct}%`}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    )
-  );
-
+  const empty = !periods.isPending && !periods.data?.length;
   return (
-    <div className="flex min-h-full flex-col bg-surface">
-      <BreadcrumbSlot><Breadcrumb navLabel={t('breadcrumb')} items={[{ label: t('title') }]} /></BreadcrumbSlot>
-      {periods.isPending ? <div className="p-6"><Skeleton className="h-24 w-full" /></div> : !periods.data?.length ? (
+    <RelayPage>
+      <Crumbs items={[t('crumb'), t('title')]} />
+      {empty ? (
         <EmptyState title={t('noCalendar')} description={t('noCalendarHint')} action={<Button variant="primary" onClick={() => setSetup(true)}>{t('setupCalendar')}</Button>} />
+      ) : periods.isPending || !period ? (
+        <Skeleton className="h-24 w-full" />
       ) : (
         <>
-          <PageHead
-            eyebrow={t('ui.eyebrow')}
-            title={t('ui.periodTitle', { period: periodName })}
-            summary={role.data ? <>{t('ui.teamForecast')} <Fig>{money(total.CLOSED + total.COMMIT)}</Fig> {t('ui.ofTargetWord')} <Fig>{money(total.quota)}</Fig> {t('ui.target')} · {t('ui.bestCase').toLowerCase()} <Fig>{money(total.BEST_CASE + total.CLOSED + total.COMMIT)}</Fig></> : undefined}
-            actions={<>
-              <Select aria-label={t('period')} className="min-w-44" value={periodId} onValueChange={setPeriodId} options={periods.data.map((p) => ({ value: p.id, label: p.name }))} />
-              <Button className="h-10 rounded-control" onClick={() => setSetup(true)}>{t('setupCalendar')}</Button>
-            </>}
+          <RelayHeader
+            title={t('title')}
+            subtitle={[period.name, range, role.data && rows.length ? t('submittedCount', { done: submittedCount, total: rows.length }) : null].filter(Boolean).join(' · ')}
+            actions={
+              <>
+                <DropdownMenu
+                  align="end"
+                  trigger={<button type="button" className={relChip} aria-label={t('period')}><CalendarIcon size={14} aria-hidden />{period.name}<ChevronDownIcon size={12} aria-hidden /></button>}
+                  items={(periods.data ?? []).map((p) => ({ label: p.name, icon: p.id === periodId ? <CheckIcon size={14} /> : <span className="size-3.5" />, onSelect: () => setPeriodId(p.id) }))}
+                />
+                <Seg label={t('title')} value={tab} onChange={setTab} options={[{ value: 'role', label: t('byRep') }, { value: 'territory', label: t('byTerritory') }]} />
+                <button type="button" className={relBtn} onClick={exportCsv}><DownloadIcon size={16} aria-hidden />{t('export')}</button>
+                <button type="button" className={relPrimary} disabled={submit.isPending || !rows.length} onClick={() => submit.mutate()}>{t('submitTeam')}</button>
+              </>
+            }
           />
-          <TabStrip label={t('title')} value={tab} onChange={setTab} tabs={[{ key: 'role', label: t('byRole'), count: rows.length ? t('ui.repsCount', { count: rows.length }) : undefined }, { key: 'territory', label: t('byTerritory') }]} />
-          <div className="px-6 pt-[18px] pb-7 max-sm:px-4">
-            {role.isPending ? <Skeleton className="h-40 w-full" /> : tab === 'role' ? (
-              <div className="flex flex-col gap-2">
-                <div className="overflow-x-auto">{roleTable}</div>
-                {role.data?.rows.some((r) => r.quotaDerived) && <p className="m-0 text-[13px] text-slate-strong">{t('derivedQuota')}</p>}
+          <StatCards
+            items={[
+              { key: 'quota', label: t('stat.quota'), value: M(total.quota), sub: t('stat.quotaSub', { count: rows.length }) },
+              { key: 'closed', label: t('stat.closed'), value: M(total.closed), sub: t('stat.closedSub', { pct: pct(total.closed, total.quota) }) },
+              { key: 'commit', label: t('stat.commit'), value: M(total.commit), sub: t('stat.commitSub', { pct: pct(total.commit, total.quota) }) },
+              { key: 'best', label: t('stat.best'), value: M(total.best), sub: t('stat.bestSub', { pct: pct(total.best, total.quota) }) },
+              { key: 'gap', label: t('stat.gap'), value: M(Math.max(0, total.quota - total.commit)), attention: true, sub: t('stat.gapSub', { days: trend.data?.daysLeft ?? 0 }) },
+            ]}
+          />
+          <ForecastChart title={t('chart.title')} note={t('chart.note', { weeks: trend.data?.weeks ?? 13 })} quotaMinor={total.quota} trend={trend.data} fmtInt={(v) => `${symbol}${Math.round(v / 100 / 1_000_000)}m`} labels={{ plan: t('chart.plan'), closed: t('chart.closed'), today: t('chart.today'), week: (n: number) => t('chart.week', { n }) }} />
+          {role.isPending ? <Skeleton className="h-40 w-full" /> : tab === 'role' ? (
+            <>
+              <Surface>
+                <div role="grid" aria-label={t('ui.gridLabel')} className="overflow-x-auto">
+                  <div className="min-w-[960px]">
+                    <HeadRow cols={COLS}>
+                      <span>{t('rep')}</span><span className="text-right">{t('quota')}</span><span className="text-right">{t('category.CLOSED')}</span><span className="text-right">{t('category.COMMIT')}</span><span className="text-right">{t('category.BEST_CASE')}</span><span className="text-right">{t('category.PIPELINE')}</span><span>{t('attainment')}</span><span>{t('forecastCol')}</span>
+                    </HeadRow>
+                    {rows.map((r) => {
+                      const sent = subs.get(r.memberId);
+                      const setDr = (category?: string) => () => setDrill({ memberId: r.memberId, name: r.name, category });
+                      return (
+                        <BodyRow key={r.memberId} cols={COLS} min={56}>
+                          <span className="flex min-w-0 items-center gap-3">
+                            <span className="flex size-7 flex-none items-center justify-center rounded-full bg-divider text-[12px] font-semibold text-slate-strong">{initials(r.name)}</span>
+                            <span className="flex min-w-0 flex-col">
+                              <button type="button" className="truncate text-left font-semibold hover:underline" onClick={setDr()}>{r.name}</button>
+                              <span className="truncate text-[12px] text-slate">{sent ? updated(sent) : t('notSubmittedYet')}{r.adjustedCategories.length > 0 ? ` · ${t('adjusted')}` : ''}</span>
+                            </span>
+                          </span>
+                          <span className="text-right tabular-nums">{r.quota === null ? '–' : `${M(r.quota)}${r.quotaDerived ? ' *' : ''}`}</span>
+                          {num(r.forecast.CLOSED, true, setDr('CLOSED'))}
+                          {num(r.forecast.COMMIT, false, setDr('COMMIT'))}
+                          {num(r.forecast.BEST_CASE, false, setDr('BEST_CASE'))}
+                          {num(r.adjusted.PIPELINE, false, setDr('PIPELINE'))}
+                          {attain(Math.round(r.attainmentPct ?? 0))}
+                          {sent ? <Pill><CheckIcon size={12} strokeWidth={2.2} aria-hidden />{t('statusSubmitted')}</Pill> : <Pill tone="champagne">{t('statusNot')}</Pill>}
+                        </BodyRow>
+                      );
+                    })}
+                    <BodyRow cols={COLS} min={48} className="bg-surface-sunken font-semibold">
+                      <span>{t('team')}</span>
+                      <span className="text-right tabular-nums">{M(total.quota)}</span>
+                      <span className="text-right tabular-nums">{M(total.closed)}</span>
+                      <span className="text-right tabular-nums">{M(total.commit)}</span>
+                      <span className="text-right tabular-nums">{M(total.best)}</span>
+                      <span className="text-right tabular-nums">{M(total.pipeline)}</span>
+                      {attain(pct(total.closed, total.quota))}
+                      <span />
+                    </BodyRow>
+                  </div>
+                </div>
+              </Surface>
+              {rows.some((r) => r.quotaDerived) && <p className="m-0 -mt-2 text-[13px] text-slate-strong">{t('derivedQuota')}</p>}
+              {rows.length === 0 && <EmptyState title={t('noRows')} />}
+            </>
+          ) : terr.isPending ? <Skeleton className="h-24 w-full" /> : !terr.data?.rows.length ? (
+            <EmptyState title={t('noTerritories')} description={t('noTerritoriesHint')} />
+          ) : (
+            <Surface>
+              <div role="grid" className="overflow-x-auto">
+                <div className="min-w-[960px]">
+                  <HeadRow cols={COLS}>
+                    <span>{t('territory')}</span><span className="text-right">{t('quota')}</span><span className="text-right">{t('category.CLOSED')}</span><span className="text-right">{t('category.COMMIT')}</span><span className="text-right">{t('category.BEST_CASE')}</span><span className="text-right">{t('category.PIPELINE')}</span><span>{t('attainment')}</span><span />
+                  </HeadRow>
+                  {terr.data.rows.map((r) => (
+                    <BodyRow key={r.territoryId} cols={COLS} min={56}>
+                      <span className="truncate font-semibold">{r.name}</span>
+                      <span className="text-right tabular-nums">{r.quota === null ? '–' : M(r.quota)}</span>
+                      {num(r.forecast.CLOSED, true)}{num(r.forecast.COMMIT, false)}{num(r.forecast.BEST_CASE, false)}{num(r.rollup.PIPELINE, false)}
+                      {attain(Math.round(r.attainmentPct ?? 0))}
+                      <span />
+                    </BodyRow>
+                  ))}
+                </div>
               </div>
-            ) : <div className="overflow-x-auto">{terr.isPending ? <Skeleton className="h-24 w-full" /> : terrTable}</div>}
-          </div>
+            </Surface>
+          )}
         </>
       )}
-      {drill && <DrillDialog periodId={periodId} target={drill} onClose={() => setDrill(null)} money={money} />}
+      {drill && <DrillDialog periodId={periodId} target={drill} onClose={() => setDrill(null)} money={money} onAdjust={() => { const r = rows.find((x) => x.memberId === drill.memberId); if (r) { setDrill(null); setAdjust(r); } }} />}
       {adjust && <AdjustDialog periodId={periodId} row={adjust} onClose={() => setAdjust(null)} onSaved={() => qc.invalidateQueries({ queryKey: qk(getTenant(), 'forecast') })} />}
       <SetupDialog open={setup} onOpenChange={setSetup} onSaved={() => qc.invalidateQueries({ queryKey: qk(getTenant(), 'fiscal') })} />
-    </div>
+    </RelayPage>
   );
 }
 
-function DrillDialog({ periodId, target, onClose, money }: { periodId: string; target: { memberId: string; name: string; category?: string }; onClose: () => void; money: (n: number) => string }) {
+function DrillDialog({ periodId, target, onClose, money, onAdjust }: { periodId: string; target: { memberId: string; name: string; category?: string }; onClose: () => void; money: (n: number) => string; onAdjust: () => void }) {
   const t = useTranslations('forecasting');
   const q = useQuery({
     queryKey: qk(getTenant(), 'forecast', 'drill', periodId, target.memberId, target.category),
     queryFn: async () => (await api.get<ItemResponse<Drill[]>>('/forecast/drilldown', { query: { periodId, memberId: target.memberId, includeTeam: 'true', ...(target.category ? { category: target.category } : {}) } })).data,
   });
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()} size="lg" title={t('drillTitle', { name: target.name })} closeLabel={t('close')}>
+    <Dialog open onOpenChange={(o) => !o && onClose()} size="lg" title={t('drillTitle', { name: target.name })} closeLabel={t('close')} footer={<Button variant="secondary" onClick={onAdjust}>{t('adjust')}</Button>}>
       {q.isPending ? <Skeleton className="h-24 w-full" /> : !q.data?.length ? <EmptyState title={t('noDeals')} /> : (
         <table className="w-full text-sm">
           <tbody>{q.data.map((d) => (

@@ -316,6 +316,7 @@ const PRODUCTS = [
   ['KS-IMPL', 'Implementation and training, day rate', 'Services', 'SERVICE', 'day', 250000],
   ['KS-SUP', 'Premium support, annual', 'Services', 'SERVICE', 'year', 3600000],
 ];
+const BILLING_PERIOD = { 'KS-SEAT': 'MONTHLY', 'KS-BPO-V': 'MONTHLY', 'KS-BPO-C': 'MONTHLY', 'KS-OH': 'MONTHLY', 'KS-WFM': 'MONTHLY', 'KS-USSD': 'ANNUAL', 'KS-SUP': 'ANNUAL' };
 const PRICE_BOOKS = [
   { name: 'Standard price book (NGN)', factor: 1, isStandard: true },
   { name: 'Enterprise 2026 (NGN)', factor: 0.9, isStandard: false },
@@ -439,7 +440,7 @@ step('people', async () => {
 step('catalogue', async () => {
   S.product = {};
   for (const [sku, name, family, kind, unit, price] of PRODUCTS) {
-    const rec = await ensure('product', { sku: { eq: sku } }, { sku, name, family, kind, unit, taxCategory: 'STANDARD', isActive: true, listPrice: naira(price), description: `${name}. Demo catalogue item.` }, 'products');
+    const rec = await ensure('product', { sku: { eq: sku } }, { sku, name, family, kind, unit, taxCategory: 'STANDARD', billingPeriod: BILLING_PERIOD[sku] ?? 'ONE_OFF', isActive: true, listPrice: naira(price), description: `${name}. Demo catalogue item.` }, 'products');
     S.product[sku] = rec.id;
   }
   S.priceBook = {};

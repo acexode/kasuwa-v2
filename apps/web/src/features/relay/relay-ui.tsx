@@ -152,9 +152,9 @@ export function Pill({ tone = 'jade', children, className }: { tone?: PillTone; 
 export type SegOption<V extends string> = { value: V; label: string };
 
 /** Track with a raised active tab; `size` is the tab height. */
-export function Seg<V extends string>({ options, value, onChange, label, size = 28 }: { options: SegOption<V>[]; value: V; onChange: (v: V) => void; label: string; size?: 28 | 32 }) {
+export function Seg<V extends string>({ options, value, onChange, label, size = 28, className }: { options: SegOption<V>[]; value: V; onChange: (v: V) => void; label: string; size?: 28 | 32; className?: string }) {
   return (
-    <div role="tablist" aria-label={label} className="inline-flex flex-none gap-0.5 rounded-[9px] bg-seg-track p-0.5">
+    <div role="tablist" aria-label={label} className={cn('inline-flex flex-none gap-0.5 rounded-[9px] bg-seg-track p-0.5', className)}>
       {options.map((o) => {
         const on = o.value === value;
         return (

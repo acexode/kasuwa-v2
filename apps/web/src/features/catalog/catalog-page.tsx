@@ -2,57 +2,20 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Button, Card, CurrencyInput, EmptyState, Field, Input, NumberInput, Select, Skeleton, Switch, Tabs, Tag, type MoneyValue } from '@kasuwa/ui';
-import { api } from '@/lib/api';
+import { Button, Card, CurrencyInput, Field, Input, NumberInput, Select, Skeleton, Switch, Tag, type MoneyValue } from '@kasuwa/ui';
+import { PlusIcon, DownloadIcon } from '@kasuwa/ui';
+import { useRouter } from 'next/navigation';
+import { api, getTenant } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
-import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { Crumbs, RelayHeader, RelayPage, RelayTabs, relBtn, relPrimary } from '@/features/relay/relay-ui';
+import { ProductPanel } from './product-panel';
+import { ProductsTab, useProductStats, type Product } from './products-tab';
 import { useCommerceAction, useCommerceGet, useRecords, type Money, type Row } from './commerce';
 
-type Product = Row & { name: string; sku: string | null; family: string | null; kind: string; taxCategory: string; listPrice: Money | null; isActive: boolean };
 type Book = Row & { name: string; currency: string; segment: string | null; isStandard: boolean; isActive: boolean };
 type Entry = { id: string; productId: string; name: string; sku: string | null; unitPrice: Money | null };
 type Schedule = Row & { name: string; mode: string; productId: string | null; tiers: { from: number; to?: number | null; discountPct: number }[] | null };
 type Settings = { defaultCurrency: string; taxInclusive: boolean; paymentTermsDays: number; quoteValidityDays: number; discountThresholdPct: number | null };
-
-function ProductsTab() {
-  const t = useTranslations('catalog');
-  const f = useFormat();
-  const products = useRecords<Product>('product', { sort: 'name:asc' });
-  const [name, setName] = useState('');
-  const [sku, setSku] = useState('');
-  const [tax, setTax] = useState('STANDARD');
-  const [price, setPrice] = useState<MoneyValue>(null);
-  const create = useCommerceAction(() => api.post('/records/product', { name, sku: sku || undefined, taxCategory: tax, listPrice: price ?? undefined }), {
-    success: t('products.created'), onDone: () => { setName(''); setSku(''); setPrice(null); },
-  });
-  return (
-    <div className="flex flex-col gap-4">
-      <Card className="grid gap-3 p-4 sm:grid-cols-5">
-        <Field label={t('products.name')}>{(id) => <Input id={id} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
-        <Field label={t('products.sku')}>{(id) => <Input id={id} value={sku} onChange={(e) => setSku(e.target.value)} />}</Field>
-        <Field label={t('products.price')}>{(id) => <CurrencyInput id={id} value={price} onValueChange={setPrice} />}</Field>
-        <Field label={t('products.taxCategory')}>
-          {(id) => <Select id={id} value={tax} onValueChange={setTax} options={['STANDARD', 'ZERO_RATED', 'EXEMPT'].map((v) => ({ value: v, label: t(`taxCategory.${v}`) }))} />}
-        </Field>
-        <div className="flex items-end"><Button variant="primary" disabled={!name || create.isPending} onClick={() => create.mutate(undefined)}>{t('products.add')}</Button></div>
-      </Card>
-      {products.isLoading ? <Skeleton className="h-32" /> : !products.data?.length ? <EmptyState title={t('products.empty')} /> : (
-        <table className="w-full text-sm">
-          <thead><tr className="border-b border-border text-left text-fg-muted"><th className="py-2">{t('products.name')}</th><th>{t('products.sku')}</th><th>{t('products.kind')}</th><th>{t('products.taxCategory')}</th><th className="text-right">{t('products.price')}</th></tr></thead>
-          <tbody>
-            {products.data.map((p) => (
-              <tr key={p.id} className="border-b border-border">
-                <td className="py-2">{p.name}{p.isActive ? null : <Tag className="ml-2">{t('inactive')}</Tag>}</td>
-                <td>{p.sku}</td><td><Tag>{p.kind}</Tag></td><td>{t(`taxCategory.${p.taxCategory}`)}</td>
-                <td className="text-right">{p.listPrice ? f.money(p.listPrice) : '-'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </div>
-  );
-}
 
 function PriceBooksTab() {
   const t = useTranslations('catalog');
@@ -165,21 +128,57 @@ function SettingsTab() {
   );
 }
 
+type TaxRule = { code: string; kind: string; category: string; rateBps: number };
+
+/** Product catalogue: full-width product table, with price books, discounts and tax settings as tabs. "New product" opens a side panel. */
 export function CatalogPage() {
   const t = useTranslations('catalog');
+  const router = useRouter();
+  const [tab, setTab] = useState('products');
+  const [creating, setCreating] = useState(false);
+  const stats = useProductStats();
+  const settings = useCommerceGet<Settings>('/commerce/settings');
+  const rules = useCommerceGet<TaxRule[]>('/commerce/tax-rules');
+  const books = useRecords<Book>('priceBook');
+  const schedules = useRecords<Schedule>('discountSchedule');
+  const products = useRecords<Product>('product', { sort: 'name:asc', limit: 200 });
+
+  const rate = rules.data?.find((r) => r.kind === 'VAT' && r.category === 'STANDARD')?.rateBps;
+  const standard = books.data?.find((b) => b.isStandard) ?? books.data?.[0];
+  const subtitle = settings.data && rate !== undefined
+    ? [t(settings.data.taxInclusive ? 'header.vatIncl' : 'header.vatExcl', { rate: rate / 100 }), standard ? t('header.defaultBook', { currency: standard.currency }) : null].filter(Boolean).join(' · ')
+    : ' ';
+
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-4 p-6">
-      <BreadcrumbSlot><span className="font-medium">{t('title')}</span></BreadcrumbSlot>
-      <h1 className="text-xl font-semibold">{t('title')}</h1>
-      <Tabs
-        defaultValue="products"
-        items={[
-          { value: 'products', label: t('tabs.products'), content: <ProductsTab /> },
-          { value: 'books', label: t('tabs.books'), content: <PriceBooksTab /> },
-          { value: 'discounts', label: t('tabs.discounts'), content: <DiscountsTab /> },
-          { value: 'settings', label: t('tabs.settings'), content: <SettingsTab /> },
+    <RelayPage>
+      <Crumbs items={[t('crumb'), t('title')]} />
+      <RelayHeader
+        title={t('title')}
+        count={products.data?.length}
+        subtitle={subtitle}
+        actions={
+          <>
+            <button type="button" className={relBtn} onClick={() => router.push(`/${getTenant()}/objects/product/import`)}><DownloadIcon size={16} aria-hidden />{t('header.import')}</button>
+            <button type="button" className={relPrimary} onClick={() => setCreating(true)}><PlusIcon size={16} aria-hidden />{t('header.new')}</button>
+          </>
+        }
+      />
+      <RelayTabs
+        label={t('title')}
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { key: 'products', label: t('tabs.products'), count: products.data?.length },
+          { key: 'books', label: t('tabs.books'), count: stats.data?.priceBookCount },
+          { key: 'discounts', label: t('tabs.discounts'), count: schedules.data?.length },
+          { key: 'settings', label: t('tabs.settings') },
         ]}
       />
-    </div>
+      {tab === 'products' && <ProductsTab />}
+      {tab === 'books' && <PriceBooksTab />}
+      {tab === 'discounts' && <DiscountsTab />}
+      {tab === 'settings' && <SettingsTab />}
+      <ProductPanel open={creating} onOpenChange={setCreating} />
+    </RelayPage>
   );
 }

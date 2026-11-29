@@ -77,5 +77,58 @@
     "add": "Add line",
     "override": "Type the amount yourself",
     "save": "Save line items"
+  },
+  "crumb": "Sales",
+  "header": {
+    "vatExcl": "Price no include VAT of {rate}%",
+    "vatIncl": "Price include VAT of {rate}%",
+    "defaultBook": "{currency} price book na the default",
+    "import": "Import CSV",
+    "new": "New product"
+  },
+  "kind": {
+    "PRODUCT": "Product",
+    "SERVICE": "Service",
+    "BUNDLE": "Bundle",
+    "PLAN": "Plan"
+  },
+  "period": {
+    "ONE_OFF": "One-off",
+    "MONTHLY": "Monthly",
+    "ANNUAL": "Annual"
+  },
+  "list": {
+    "search": "Search name or SKU",
+    "type": "Type",
+    "billing": "Billing",
+    "status": "Status",
+    "any": "Any",
+    "active": "Active",
+    "sorted": "Sorted by name",
+    "selected": "{count} don select",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "updated": "Products don update",
+    "noMatch": "No product match these filters.",
+    "selectAll": "Select all products",
+    "product": "Product",
+    "priceBooks": "Price books",
+    "quotes": "Quotes · Q{q}",
+    "booksOf": "{n} of {total}",
+    "perUnit": "per {unit}"
+  },
+  "panel": {
+    "title": "New product",
+    "subtitle": "E go show for quotes once you save am",
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save product",
+    "created": "Product don add",
+    "unit": "Unit",
+    "unitHint": "per seat",
+    "withVat": "{amount} with VAT",
+    "taxStandard": "Standard rated · VAT {rate}%",
+    "books": "Price books",
+    "setLater": "set later"
   }
 }
