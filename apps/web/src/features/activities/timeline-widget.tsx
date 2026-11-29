@@ -11,6 +11,8 @@ import { useTimeline, type TimelineEntry } from './api';
 import { CommentsThread } from './comments-widget';
 import { RelChip } from './linked-chips';
 import { LoadError } from '@/shell/load-error';
+import { CallRecording, clock } from '@/features/record-page/call-recording';
+import { useCallBriefs, type CallBrief } from '@/features/record-page/contact360-api';
 
 /** Local-calendar key for grouping entries under day headings. */
 const dayKey = (iso: string) => {
@@ -90,15 +92,36 @@ function iconFor(name: string): IconComponent {
   return ArrowRightLeft;
 }
 
-function Entry({ e }: { e: TimelineEntry }) {
+/** A call that ended or was missed, with the id of its call record. */
+export const isCallEntry = (e: Pick<TimelineEntry, 'name' | 'properties'>): boolean => (e.name === 'call.ended' || e.name === 'call.missed') && typeof e.properties?.callId === 'string';
+
+function Entry({ e, call }: { e: TimelineEntry; call?: CallBrief }) {
   const t = useTranslations('recordPage.timeline');
+  const tr = useTranslations('contact360.recording');
   const fmt = useFormat();
   const kind = entryKind(e.name);
   const actor = e.actor?.name || e.actor?.id || t('system');
   const noun = e.name.startsWith('linked-') ? e.name.slice('linked-'.length).split('.')[0]! : e.name.split('.')[0]!;
   const what = kind === 'other' ? e.name : t(`kinds.${kind}`, { noun, name: e.linkedName ?? '' });
   const Icon = iconFor(e.name);
-  const clock = new Date(e.happenedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  const hhmm = new Date(e.happenedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  if (isCallEntry(e)) {
+    const seconds = e.properties?.durationSeconds ?? call?.durationSeconds ?? null;
+    const direction = (e.properties?.direction ?? call?.direction) === 'INBOUND' ? tr('inbound') : tr('outbound');
+    const title = e.name === 'call.missed' ? tr('missed') : seconds ? tr('title', { direction, duration: clock(seconds) }) : tr('call');
+    return (
+      <li className="relative grid grid-cols-[40px_minmax(0,1fr)] gap-1 py-2" data-testid="call-entry">
+        <span className="relative z-[1] grid size-8 place-items-center rounded-full bg-surface-sunken text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring)]"><Icon size={16} strokeWidth={1.9} aria-hidden /></span>
+        <div className="flex min-w-0 flex-col gap-2 pt-1">
+          <div className="flex items-baseline gap-2">
+            <span className="flex-1 text-[14px] font-semibold">{title}</span>
+            <time className="text-[13px] tabular-nums text-slate" dateTime={e.happenedAt} title={fmt.dateTime(e.happenedAt)}>{tr('at', { time: hhmm, actor })}</time>
+          </div>
+          {call?.hasRecording && <CallRecording callId={e.properties!.callId!} seconds={seconds} />}
+        </div>
+      </li>
+    );
+  }
   return (
     <li className="relative grid grid-cols-[40px_minmax(0,1fr)_auto] gap-1 py-2">
       <span className="relative z-[1] grid size-8 place-items-center rounded-full bg-surface-sunken text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring)]"><Icon size={16} strokeWidth={1.9} aria-hidden /></span>
@@ -107,7 +130,7 @@ function Entry({ e }: { e: TimelineEntry }) {
         {kind === 'updated' && e.properties?.diff && <span className="text-[13px] text-slate">{diffSummary(e)}</span>}
         {e.linkedObject && e.linkedId && !ACTIVITY_OBJECTS.has(e.linkedObject) ? <span><RelChip object={e.linkedObject} id={e.linkedId} size="md" /></span> : kind === 'linked' && e.linkedName ? <span className="text-[13px] text-slate">{e.linkedName}</span> : null}
       </div>
-      <time className="pt-1 font-mono text-[11px] text-slate" dateTime={e.happenedAt} title={fmt.dateTime(e.happenedAt)}>{clock}</time>
+      <time className="pt-1 font-mono text-[11px] text-slate" dateTime={e.happenedAt} title={fmt.dateTime(e.happenedAt)}>{hhmm}</time>
     </li>
   );
 }
@@ -120,6 +143,9 @@ export function TimelineWidget({ object, recordId, editing }: WidgetProps) {
   const target = { object, id: recordId };
   const timeline = useTimeline(target);
   const [filter, setFilter] = useState<TimelineFilter>('all');
+  // Recordings are looked up only when the timeline holds a call; a viewer without call access simply sees no player.
+  const calls = useCallBriefs(object, recordId, !!timeline.data?.some(isCallEntry));
+  const callById = new Map((calls.data ?? []).map((c) => [c.id, c]));
   if (editing) return <p className="text-sm text-fg-muted">{t('title')}</p>;
   const filters: TimelineFilter[] = ['all', 'conversations', 'calls', 'notes', 'changes', 'comments'];
   const entries = (timeline.data ?? []).filter((e) => filter === 'all' || entryCategory(e.name) === filter);
@@ -148,7 +174,7 @@ export function TimelineWidget({ object, recordId, editing }: WidgetProps) {
               <section key={g.key} aria-label={label} className="flex flex-col">
                 <h3 className="sticky top-0 z-[1] flex items-center gap-2.5 bg-surface pb-1.5 pt-3.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-slate">{label}</h3>
                 <ol className="relative flex flex-col before:absolute before:bottom-0 before:left-[15px] before:top-0 before:w-px before:bg-divider">
-                  {g.entries.map((e) => <Entry key={e.id} e={e} />)}
+                  {g.entries.map((e) => <Entry key={e.id} e={e} call={isCallEntry(e) ? callById.get(e.properties!.callId!) : undefined} />)}
                 </ol>
               </section>
             );

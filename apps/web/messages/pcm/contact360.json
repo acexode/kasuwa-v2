@@ -1,0 +1,107 @@
+{
+  "follow": {
+    "follow": "Follow",
+    "unfollow": "Unfollow",
+    "followAria": "Follow this record",
+    "unfollowAria": "Unfollow this record",
+    "followers": "{count, plural, one {# follower} other {# followers}}",
+    "nowFollowing": "We go tell you wetin happen for this record.",
+    "stopped": "You don stop to follow this record.",
+    "failed": "We no fit change the follow"
+  },
+  "chips": {
+    "label": "Contact status",
+    "vip": "VIP",
+    "customerSince": "Customer since {year}",
+    "dnd": "DND",
+    "dndHint": "This number dey for do-not-disturb list",
+    "whatsappOptIn": "WhatsApp opt-in",
+    "language": "Prefer {language}"
+  },
+  "nav": {
+    "inView": "{index} of {total} for {view}"
+  },
+  "payLink": {
+    "action": "Send payment link",
+    "title": "Send payment link",
+    "description": "Make payment link for one open invoice of {name}.",
+    "invoice": "Invoice",
+    "pick": "Choose invoice",
+    "none": "{name} no get open invoice wey you fit collect money for.",
+    "email": "Send to email",
+    "create": "Make link",
+    "created": "Payment link don ready",
+    "url": "Payment link",
+    "copy": "Copy link",
+    "copied": "Link don copy",
+    "whatsapp": "Send for WhatsApp",
+    "message": "Hello {name}, you fit pay {amount} for {invoice} here: {url}",
+    "close": "Close",
+    "done": "Done",
+    "loadFailed": "We no fit load the invoices"
+  },
+  "ai": {
+    "title": "AI summary",
+    "generatedAt": "Done at {time}",
+    "happened": "Wetin don happen",
+    "sentiment": "Mood · last {count} contacts",
+    "refresh": "Refresh summary",
+    "empty": "Nothing dey to summarise yet.",
+    "failed": "We no fit make the summary.",
+    "retry": "Try again",
+    "disabledTitle": "AI never set up",
+    "disabledBody": "Connect AI provider make you get summary and mood of this contact.",
+    "setUp": "Set am up for Settings › AI",
+    "adminOnly": "Ask admin make e connect AI provider.",
+    "creditsOut": "AI credits don finish. Add more make you get summary.",
+    "positive": "Positive",
+    "neutral": "Neutral",
+    "negative": "Negative",
+    "sentimentChart": "Mood for the last {count} contacts, oldest first",
+    "sentimentNone": "No interaction to rate yet.",
+    "sentimentUnavailable": "We no fit read the mood for these interactions.",
+    "bar": "{kind} on {date}: {label}"
+  },
+  "consent": {
+    "title": "Consent history",
+    "empty": "Nobody don record consent for this contact.",
+    "optedIn": "{channel} · don agree",
+    "optedOut": "{channel} · don opt out",
+    "expired": "{channel} · don expire",
+    "pending": "{channel} · {status}",
+    "detail": "{source} · {date}",
+    "purposeOnly": "{purpose} · {date}",
+    "more": "Show all {count}",
+    "less": "Show small",
+    "loadFailed": "We no fit load the consent history",
+    "channels": {
+      "EMAIL": "Email",
+      "SMS": "SMS",
+      "WHATSAPP": "WhatsApp",
+      "VOICE": "Voice calls",
+      "PUSH": "Push",
+      "ALL": "All channels"
+    },
+    "purposes": {
+      "marketing": "Marketing",
+      "service": "Service",
+      "transactional": "Transactional"
+    }
+  },
+  "recording": {
+    "play": "Play recording",
+    "pause": "Pause recording",
+    "loading": "Dey load recording",
+    "unavailable": "The recording no dey available.",
+    "forbidden": "You no get access to call recordings.",
+    "title": "{direction} call · {duration}",
+    "inbound": "Inbound",
+    "outbound": "Outbound",
+    "call": "Call",
+    "player": "Call recording",
+    "at": "{time} · {actor}",
+    "progress": "{played} / {total}",
+    "seek": "Move inside the recording",
+    "missed": "Call wey miss"
+  }
+}

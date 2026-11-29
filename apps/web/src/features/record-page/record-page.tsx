@@ -15,6 +15,9 @@ import { notify } from '@/shell/notify';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { useCommandScope } from '@/shell/registry/commands';
 import { RecordNavControls } from './record-nav-controls';
+import { useRecordNavView } from './record-nav';
+import { ContactChips, VipBadge } from './contact-chips';
+import { FollowButton } from './follow-button';
 import { recordLabel } from './record-label';
 import { RecordHeader } from './record-header';
 import { RecordActionsBar } from './record-actions-bar';
@@ -34,6 +37,7 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
   const meta = useObjectMeta(object);
   const rec = useRecord(object, id);
   const layout = useRecordLayout(meta.data, rec.data);
+  const nav = useRecordNavView(object);
   const save = useSaveLayout();
   const [tabValue, setTabValue] = useState<string | null>(null);
   const draft = editorStore.use().draft;
@@ -70,13 +74,19 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
         <Breadcrumb
           navLabel={t('breadcrumb')}
           linkComponent={({ href, className, children }) => <Link href={href} className={className}>{children}</Link>}
-          items={[{ label: meta.data.labelPlural, href: `/${tenant}/objects/${object}` }, { label }]}
+          items={[{ label: meta.data.labelPlural, href: `/${tenant}/objects/${object}` }, ...(nav.view ? [{ label: nav.view.name, href: `/${tenant}/objects/${object}?view=${nav.view.id}` }] : []), { label }]}
         />
       </BreadcrumbSlot>
 
       <nav aria-label={t('breadcrumb')} className="hidden items-center gap-2 text-[13px] text-slate md:flex" data-testid="record-breadcrumb">
         <Link href={`/${tenant}/objects/${object}`} className="text-slate no-underline hover:underline">{meta.data.labelPlural}</Link>
         <ChevronRightIcon size={12} strokeWidth={2} aria-hidden />
+        {nav.view && (
+          <>
+            <Link href={`/${tenant}/objects/${object}?view=${nav.view.id}`} className="text-slate no-underline hover:underline" data-testid="record-breadcrumb-view">{nav.view.name}</Link>
+            <ChevronRightIcon size={12} strokeWidth={2} aria-hidden />
+          </>
+        )}
         <span aria-current="page" className="font-medium text-ink">{label}</span>
       </nav>
 
@@ -90,7 +100,14 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
         recordId={id}
         record={rec.data}
         deleted={deleted}
-        nav={<RecordNavControls object={object} id={id} go={(to) => router.push(`/${tenant}/objects/${object}/${to}`)} />}
+        badge={object === 'person' ? <VipBadge personId={id} /> : undefined}
+        chips={object === 'person' ? <ContactChips personId={id} /> : undefined}
+        nav={(
+          <span className="flex items-center gap-2">
+            <RecordNavControls object={object} id={id} go={(to) => router.push(`/${tenant}/objects/${object}/${to}${nav.carry}`)} />
+            {!deleted && <FollowButton object={object} id={id} />}
+          </span>
+        )}
         actions={(
           <RecordActionsBar
             object={object}
