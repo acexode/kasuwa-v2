@@ -44,11 +44,11 @@ export function SalesTvPage({ period = 'month' }: { period?: 'week' | 'month' | 
     title: `${t('title')} · ${label}`,
     scoreLine: s('tv.scoreLine'),
     podium: top.slice(0, 3).map((r) => ({
-      rank: r.rank, name: r.name, team: r.team, big: compact(r.wonAmount),
+      rank: r.rank, name: r.name, team: null, big: compact(r.wonAmount),
       stats: [{ label: s('col.deals'), value: String(r.wonCount) }, { label: s('col.pipeline'), value: compact(r.pipeline) }, { label: s('col.quota'), value: quota(r.quotaPct) }],
     })),
-    head: { rank: t('col.rank'), agent: s('col.seller'), team: t('col.team'), cells: [s('col.deals'), s('col.pipeline'), s('col.quota')], overall: s('col.won') },
-    rows: top.slice(3).map((r) => ({ rank: r.rank, change: r.rankChange, name: r.name, team: r.team, cells: [String(r.wonCount), compact(r.pipeline), quota(r.quotaPct)], bar: r.quotaPct ?? 0, score: compact(r.wonAmount) })),
+    head: { rank: t('col.rank'), agent: s('col.seller'), team: '', cells: [s('col.deals'), s('col.pipeline'), s('col.quota')], overall: s('col.won') },
+    rows: top.slice(3).map((r) => ({ rank: r.rank, change: r.rankChange, name: r.name, team: '', cells: [String(r.wonCount), compact(r.pipeline), quota(r.quotaPct)], bar: r.quotaPct ?? 0, score: compact(r.wonAmount) })),
     sideTitle: t(`tv.team.${period}`),
     side: [
       { label: s('tv.wonValue'), value: compact(b.team.wonAmount), sub: s('tv.wonSub') },

@@ -75,7 +75,7 @@ export function useMetricFormat() {
   return useMemo(() => ({
     format: (metric: string, v: number) => (metric === 'won_amount' || metric === 'pipeline_created' ? fmt.money({ amountMinor: String(Math.round(v)), currencyCode: fmt.currency }) : fmt.number(v)),
     /** Short money for wall displays: 12.4M rather than 12,400,000.00. */
-    compact: (minor: number) => new Intl.NumberFormat(fmt.locale, { style: 'currency', currency: fmt.currency, notation: 'compact', maximumFractionDigits: 1 }).format(minor / 100),
+    compact: (minor: number) => new Intl.NumberFormat(fmt.locale, { style: 'currency', currency: fmt.currency, currencyDisplay: 'narrowSymbol', notation: 'compact', maximumFractionDigits: 1 }).format(minor / 100),
   }), [fmt]);
 }
 

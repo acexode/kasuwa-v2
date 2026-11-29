@@ -58,9 +58,9 @@ function PodiumCard({ p }: { p: TvPodium }) {
           <span className="text-[32px] leading-[34px] font-semibold tracking-[-0.02em]">{p.name}</span>
           {p.team && <span className="truncate text-[24px] leading-[38px] text-slate">{p.team}</span>}
         </span>
-        <span className="text-[74px] leading-none font-semibold tracking-[-0.02em] tabular-nums">{p.big}</span>
+        <span className={cn('font-semibold tracking-[-0.02em] tabular-nums', p.big.length > 4 ? 'text-[48px] leading-[48px]' : 'text-[74px] leading-none')}>{p.big}</span>
       </div>
-      <div className="grid grid-cols-4 gap-3 pt-3.5">
+      <div className="grid gap-3 pt-3.5" style={{ gridTemplateColumns: `repeat(${Math.max(p.stats.length, 4)}, minmax(0, 1fr))` }}>
         {p.stats.map((s) => (
           <span key={s.label} className="flex flex-col">
             <span className={LABEL}>{s.label}</span>
@@ -76,6 +76,8 @@ export function TvBoard({ m, live }: { m: TvBoardModel; live: string }) {
   const k = useFit();
   const time = useClock();
   const t = useTranslations('callCentre.board.tv');
+  // Short scores (the reference) get the full 168 px bar; longer ones, like money, give some of it back.
+  const barWidth = m.rows.some((r) => r.score.length > 3) ? 96 : 168;
   const body: ReactNode = (
     <>
       <header className="flex items-center gap-6">
@@ -109,7 +111,7 @@ export function TvBoard({ m, live }: { m: TvBoardModel; live: string }) {
                 <span className="truncate text-slate">{r.team ?? '—'}</span>
                 {r.cells.map((c, i) => <span key={i} className="text-right tabular-nums">{c}</span>)}
                 <span className="flex items-center gap-0 pl-[25px]">
-                  <span className="h-3 w-[168px] flex-none overflow-hidden rounded-full bg-divider"><span className="block h-full rounded-full bg-chart-1" style={{ width: `${Math.max(0, Math.min(100, r.bar))}%` }} /></span>
+                  <span className="h-3 flex-none overflow-hidden rounded-full bg-divider" style={{ width: barWidth }}><span className="block h-full rounded-full bg-chart-1" style={{ width: `${Math.max(0, Math.min(100, r.bar))}%` }} /></span>
                   <span className="ml-auto text-[28px] font-semibold tabular-nums">{r.score}</span>
                 </span>
               </li>
