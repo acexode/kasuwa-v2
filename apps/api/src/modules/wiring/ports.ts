@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { uuidv7 } from '@kasuwa/shared';
-import { DbService, row, rows } from '../../core/db/db.service';
+import { DbService, row } from '../../core/db/db.service';
 import { NIL_UUID, systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { AiAssistService } from '../ai/assist.service';
 import { AiGateway } from '../ai/gateway/gateway.service';

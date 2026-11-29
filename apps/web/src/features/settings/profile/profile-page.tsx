@@ -98,7 +98,7 @@ function PhoneCard() {
       <Field label={t('phone.label')} hint={t('phone.hint')} error={bad ? t('phone.invalid') : undefined}>
         {(id) => <Input id={id} type="tel" autoComplete="tel" inputMode="tel" placeholder="+2348012345678" value={phone} onChange={(e) => setPhone(e.target.value)} />}
       </Field>
-      <div><Button variant="primary" disabled={!dirty || bad || update.isPending} onClick={() => update.mutate({ phone: clean || null }, { onSuccess: () => notify.success(t('saved')), onError: (e) => notify.error(e) })}>{t('save')}</Button></div>
+      <div><Button variant="primary" disabled={!dirty || bad || update.isPending} onClick={() => update.mutate({ phone: clean || null }, { onSuccess: () => notify.success(t('saved')), onError: (e) => notify.error(e) })}>{t('phone.save')}</Button></div>
     </Card>
   );
 }

@@ -60,6 +60,7 @@
     "title": "Numéro de téléphone",
     "label": "Numéro mobile",
     "hint": "Utilisé pour les notifications WhatsApp et le code de connexion par SMS. Format international.",
-    "invalid": "Utilisez le format international, par exemple +2348012345678."
+    "invalid": "Utilisez le format international, par exemple +2348012345678.",
+    "save": "Enregistrer le numéro"
   }
 }

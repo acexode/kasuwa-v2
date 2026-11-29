@@ -70,7 +70,7 @@ describe('invoice detail: reminders, views and PO number', () => {
     );
     renderApp(<InvoiceDetail invoiceId="i1" />, { msgs });
     expect(await screen.findByText('CT-PO-118')).toBeTruthy();
-    expect(screen.getByText(/Opened 3 times/)).toBeTruthy();
+    expect(screen.getByText(/Opened the link 3 times/)).toBeTruthy();
     expect(screen.getByText(/WhatsApp and email/)).toBeTruthy();
     expect(screen.getByText('Before due · WhatsApp')).toBeTruthy();
     expect(screen.getByText('On due date · email')).toBeTruthy();
@@ -131,6 +131,41 @@ describe('Settings → Invoices', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(body.invoiceReminders?.steps.map((s) => s.offsetDays)).toEqual([0, 3]));
     expect(body.paymentTermsDays).toBe(14);
+  });
+});
+
+describe('Settings → Invoices send on issue and Meta submission (W16-C)', () => {
+  const adminHandlers = () => [
+    http.post('/api/v1/auth/refresh', () => HttpResponse.json({ accessToken: 'jwt' })),
+    http.get('/api/v1/auth/me', () => HttpResponse.json({ data: { user: { id: 'u1', email: 'ada@acme.test', name: 'Ada' }, memberships: [{ memberId: 'm1', status: 'active', tenant: { id: 't1', slug: 'acme', name: 'Acme' } }] } })),
+    http.get('/api/v1/me/profile', () => HttpResponse.json({ data: { id: 'u1', email: 'ada@acme.test', name: 'Ada', permissionFlags: ['COMMERCE_ADMIN'], preferences: {} } })),
+  ];
+  const settings = (extra: object = {}) => http.get('/api/v1/commerce/settings', () => HttpResponse.json({ data: { paymentTermsDays: 14, invoiceReminders: { enabled: true, sendHour: 9, steps: [] }, ...extra } }));
+
+  it('is off by default and saves the channels when switched on', async () => {
+    let body: { autoSendInvoices?: { enabled: boolean; channels: string[] } } = {};
+    server.use(
+      ...adminHandlers(), settings(),
+      http.put('/api/v1/commerce/settings', async ({ request }) => { body = (await request.json()) as typeof body; return HttpResponse.json({ data: {} }); }),
+    );
+    renderApp(<SettingsInvoicesPage />, { msgs });
+    const sw = await screen.findByRole('switch', { name: 'Send invoices when issued' });
+    expect(sw).not.toBeChecked();
+    await userEvent.click(sw);
+    await userEvent.click(screen.getByRole('checkbox', { name: 'WhatsApp' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(body.autoSendInvoices).toEqual({ enabled: true, channels: ['email'] }));
+  });
+
+  it('submits the invoice_reminder template to Meta and shows the Meta error', async () => {
+    server.use(
+      ...adminHandlers(), settings(),
+      http.post('/api/v1/channels/templates/submit-standard', () => HttpResponse.json({ data: [{ id: 't1', language: 'en', accountId: 'a', ok: true, status: 'PENDING' }, { id: 't2', language: 'fr', accountId: 'a', ok: false, error: '(#200) Requires whatsapp_business_management permission' }] })),
+    );
+    renderApp(<SettingsInvoicesPage />, { msgs });
+    await userEvent.click(await screen.findByRole('button', { name: 'Submit to Meta' }));
+    expect(await screen.findByText(/EN template submitted/)).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('whatsapp_business_management');
   });
 });
 

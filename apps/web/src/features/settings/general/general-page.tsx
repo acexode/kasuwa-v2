@@ -22,7 +22,7 @@ export function timeZones(): string[] {
   }
 }
 
-/** One language per line: a code, then its name ("pcm Nigerian Pidgin"). Null when a line is not in that form. */
+/** One language per line: a code, then its name ("pcm Nigerian Pidgin"). Null when a line is not in that form; empty text is an empty list. */
 const langText = (l: { code: string; name: string }[] | undefined) => (l ?? []).map((x) => `${x.code} ${x.name}`).join('\n');
 const parseLangs = (text: string): { code: string; name: string }[] | null => {
   const out: { code: string; name: string }[] = [];
@@ -31,7 +31,7 @@ const parseLangs = (text: string): { code: string; name: string }[] | null => {
     if (!m || out.some((o) => o.code === m[1])) return null;
     out.push({ code: m[1]!, name: m[2]!.trim() });
   }
-  return out.length ? out : null;
+  return out;
 };
 
 const SLUG = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
@@ -53,14 +53,14 @@ export function GeneralPage() {
 
   const embedList = embed.split(/[\s,]+/).filter(Boolean);
   const langList = parseLangs(langs);
-  const langsBad = langList === null;
+  const langsBad = langList === null || (langList.length === 0 && !!saved?.languages?.length);
   const langsDirty = langText(langList ?? []) !== langText(saved?.languages);
   const dirty = !!w && !!saved && (JSON.stringify({ ...w, embedAllowlist: [], languages: [] }) !== JSON.stringify({ ...saved, embedAllowlist: [], languages: [] }) || langsDirty || embedList.join('|') !== saved.embedAllowlist.join('|'));
   const slugBad = !!w && !SLUG.test(w.slug);
 
   const save = useAction(() => w ? api.patch('/workspace', {
     name: w.name, slug: w.slug, logoUrl: w.logoUrl || null, defaultLocale: w.defaultLocale, defaultCurrency: w.defaultCurrency,
-    defaultTimeZone: w.defaultTimeZone, trashRetentionDays: w.trashRetentionDays, embedAllowlist: embedList, ...(langList ? { languages: langList } : {}),
+    defaultTimeZone: w.defaultTimeZone, trashRetentionDays: w.trashRetentionDays, embedAllowlist: embedList, ...(langList?.length ? { languages: langList } : {}),
   }) : Promise.resolve(), () => notify.success(t('saved')));
   const del = useAction(async () => { if (w) await api.post('/workspace/delete', { confirm: w.slug }); }, () => { window.location.assign('/'); });
 
