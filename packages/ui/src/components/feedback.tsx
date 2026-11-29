@@ -108,9 +108,27 @@ export function Spinner({ size = 16, label = 'Loading' }: { size?: number; label
 }
 
 /* ---------- EmptyState / Banner / ProgressBar ---------- */
-export type EmptyStateProps = { icon?: ReactNode; title: string; description?: string; action?: ReactNode; className?: string };
+export type EmptyStateProps = {
+  icon?: ReactNode;
+  title: string;
+  description?: string;
+  action?: ReactNode;
+  className?: string;
+  /** `start` is the pattern card (tile, left aligned); `center` is the record-index page state (bare icon or art, centred). */
+  align?: 'start' | 'center';
+};
 
-export function EmptyState({ icon, title, description, action, className }: EmptyStateProps) {
+export function EmptyState({ icon, title, description, action, className, align = 'start' }: EmptyStateProps) {
+  if (align === 'center') {
+    return (
+      <div className={cn('flex flex-col items-center gap-3 px-6 py-20 text-center', className)}>
+        {icon && <span className="text-slate">{icon}</span>}
+        <h2 className="mt-2 text-[20px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+        {description && <p className="max-w-[440px] text-base leading-[1.55] text-slate-strong">{description}</p>}
+        {action && <div className="mt-1.5 flex items-center gap-2">{action}</div>}
+      </div>
+    );
+  }
   // Patterns 02: neutral 48 px tile, one bold line, one sentence, one or two actions; no decoration.
   return (
     <div className={cn('flex justify-center px-6 py-12', className)}>

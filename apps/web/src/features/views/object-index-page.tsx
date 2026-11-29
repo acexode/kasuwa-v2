@@ -4,7 +4,8 @@ import { useTranslations } from 'next-intl';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { Banner, Breadcrumb, Button, Dialog, EmptyState, Select, Skeleton, getIcon } from '@kasuwa/ui';
+import { Banner, Breadcrumb, Button, Dialog, EmptyState, NoResultsIcon, Select, Skeleton, getIcon } from '@kasuwa/ui';
+
 import type { FieldMetadata, Filter } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { useObjectMeta } from '@/features/objects/use-object';
@@ -40,6 +41,14 @@ import { FieldsMenu, SearchBox, SortMenu, ViewSettingsMenu } from './toolbar';
 import { initialState, isDirty, visibleFields, type ViewState } from './view-state';
 import { ViewSwitcher } from './view-switcher';
 
+
+/** The ledger drawn in the record-index empty design (monochrome stroke, one jade tick). */
+const EmptyLedger = () => (
+  <svg width="120" height="88" viewBox="0 0 120 88" role="img" aria-label="" aria-hidden>
+    <g fill="none" stroke="var(--k-slate)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="18" y="10" width="84" height="68" rx="4" /><path d="M18 26h84M30 40h44M30 52h36M30 64h28" /></g>
+    <path d="M84 52l6 6 12-14" fill="none" stroke="var(--k-jade)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
 const TEXT_TYPES = ['TEXT', 'FULL_NAME', 'EMAILS', 'PHONES'];
 const textPath = (f: FieldMetadata) => (f.type === 'FULL_NAME' ? [`${f.apiName}.firstName`, `${f.apiName}.lastName`] : f.type === 'EMAILS' ? [`${f.apiName}.primaryEmail`] : f.type === 'PHONES' ? [`${f.apiName}.primaryPhoneNumber`] : [f.apiName]);
 
@@ -375,10 +384,10 @@ export function ObjectIndexPage({ object }: { object: string }) {
               titleIcon={objectIcon}
               ariaLabel={title} fields={fields} state={state} setState={setState} rows={rows} loading={records.isFetchingNextPage} onEndReached={onEnd}
               selection={selection} onSelectionChange={(s) => { setSelection(s); setAllMatching(false); }} onOpenRecord={open} onPatch={trash ? noPatch : editPatch} onCreate={canCreate ? () => setCreating(true) : undefined}
-              empty={trash ? <EmptyState title={t('trashEmpty')} /> : isEmptyFilter(queryFilter) ? (
-                <EmptyState title={t('emptyObject', { object: title })} description={t('emptyObjectHint', { object: title.toLowerCase() })} action={canCreate ? <div className="flex gap-2"><Button onClick={() => setCreating(true)}>{t('addRecord')}</Button><Button variant="secondary" onClick={() => router.push(`/${tenant}/objects/${object}/import`)}>{t('importCsv')}</Button></div> : undefined} />
+              empty={trash ? <EmptyState align="center" icon={<NoResultsIcon size={22} aria-hidden />} title={t('trashEmpty')} /> : isEmptyFilter(queryFilter) ? (
+                <EmptyState align="center" icon={<EmptyLedger />} title={t('emptyObject', { object: title })} description={t('emptyObjectHint', { object: title.toLowerCase() })} action={canCreate ? <div className="flex gap-2"><Button onClick={() => setCreating(true)}>{t('addRecord')}</Button><Button variant="secondary" onClick={() => router.push(`/${tenant}/objects/${object}/import`)}>{t('importCsv')}</Button></div> : undefined} />
               ) : (
-                <EmptyState title={t('noMatchesObject', { object: title.toLowerCase() })} description={t('noMatchesHint')} action={<Button variant="secondary" onClick={() => { setQ(''); setUrlFilter({}); }}>{t('clearFilters')}</Button>} />
+                <EmptyState align="center" icon={<NoResultsIcon size={22} aria-hidden />} title={t('noMatchesObject', { object: title.toLowerCase() })} description={t('noMatchesHint')} action={<Button variant="secondary" onClick={() => { setQ(''); setUrlFilter({}); }}>{t('clearFilters')}</Button>} />
               )}
               renderFooter={(f, op) => <FooterAggregate object={object} filter={queryFilter} field={f} op={op} />}
             />
