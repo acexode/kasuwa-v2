@@ -643,7 +643,8 @@
       "DRAFT": "To review",
       "SUBMITTED": "Reviewed",
       "DISPUTED": "Disputed",
-      "RESOLVED": "Resolved"
+      "RESOLVED": "Resolved",
+      "NOT_SCORED": "Not scored"
     },
     "pair": "{agent} and {contact}",
     "direction": {
@@ -673,7 +674,12 @@
     "alert": {
       "notice_not_played": "The recording notice was not played. The call reached the agent at {time} without it.",
       "id_check_skipped": "The caller’s ID was not checked before the account was changed, at {time}.",
-      "jump": "Jump to {time}"
+      "jump": "Jump to {time}",
+      "notice_not_played_found": "The recording notice was not found in what the agent said.",
+      "id_check_skipped_found": "No identity question was found before the account was changed.",
+      "expected": "Script: “{text}”",
+      "closest": "Closest heard: “{text}”",
+      "nothingClose": "Nothing close was heard."
     },
     "transcript": {
       "title": "Transcript",

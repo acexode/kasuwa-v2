@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { Ctx, TenantRoute } from '../../core/auth/guards';
@@ -6,6 +6,7 @@ import { parse } from '../../core/http/problem';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { QaService } from './qa.service';
 import { REVIEW_TABS, QaReviewService } from './review.service';
+import { TranscriptCheckService } from './transcript-check.service';
 
 const uuid = z.string().uuid();
 const answers = z.record(z.string(), z.union([z.boolean(), z.number(), z.null()]));
@@ -15,7 +16,7 @@ const criteria = z.object({ campaign: z.string().optional(), direction: z.enum([
 @ApiTags('qa')
 @Controller('qa')
 export class QaController {
-  constructor(private readonly svc: QaService, private readonly review: QaReviewService) {}
+  constructor(private readonly svc: QaService, private readonly review: QaReviewService, private readonly checks: TranscriptCheckService) {}
 
   @Get('scorecards')
   @TenantRoute()
@@ -65,6 +66,23 @@ export class QaController {
   @TenantRoute()
   async reviewQueue(@Ctx() ctx: RequestContext, @Query('tab') tab = 'to_review', @Query('q') q?: string) {
     return { data: await this.review.queue(ctx, { tab: parse(z.enum(REVIEW_TABS), tab, 'tab'), q: q?.trim().slice(0, 80) || undefined }) };
+  }
+
+  /** Starts an evaluation for a flagged call that has none yet ("Not scored" in the queue). */
+  @Post('calls/:callId/start-review')
+  @TenantRoute()
+  @HttpCode(200)
+  async startReview(@Ctx() ctx: RequestContext, @Param('callId', ParseUUIDPipe) callId: string) {
+    return { data: await this.review.startReview(ctx, callId) };
+  }
+
+  /** Runs the transcript compliance check over recent calls that have not been checked (default 30 days). */
+  @Post('transcript-checks/backfill')
+  @TenantRoute()
+  @HttpCode(200)
+  async backfillChecks(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    const b = parse(z.object({ days: z.number().int().min(1).max(90).optional(), force: z.boolean().optional(), limit: z.number().int().min(1).max(1000).optional() }), body ?? {});
+    return { data: await this.checks.backfill(ctx, b) };
   }
 
   @Get('evaluations/:id/review')

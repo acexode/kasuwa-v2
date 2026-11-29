@@ -267,7 +267,7 @@ export class QaService {
       for (const p of picked) {
         await tx.execute(sql`insert into qa_evaluation (tenant_id, programme_id, call_id, scorecard_id, evaluator_id, agent_id)
           values (${ctx.tenantId}, ${p.programmeId}, ${p.id}, ${r.scorecard_id}, ${r.evaluator_id}, ${p.agentId})`);
-        await tx.execute(sql`insert into qa_call_flag (tenant_id, programme_id, call_id, kind, severity) values (${ctx.tenantId}, ${p.programmeId}, ${p.id}, 'random_sample', 'info') on conflict (call_id, kind) do nothing`);
+        await tx.execute(sql`insert into qa_call_flag (tenant_id, programme_id, call_id, kind, severity, source) values (${ctx.tenantId}, ${p.programmeId}, ${p.id}, 'random_sample', 'info', 'sampling') on conflict (call_id, kind) do nothing`);
       }
       await tx.execute(sql`update qa_sampling_rule set last_run_at = now() where id = ${id}`);
       return { eligible: eligible.length, created: picked.length, callIds: picked.map((p) => p.id) };

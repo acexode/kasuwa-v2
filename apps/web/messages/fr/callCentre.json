@@ -643,7 +643,8 @@
       "DRAFT": "À revoir",
       "SUBMITTED": "Revu",
       "DISPUTED": "Contesté",
-      "RESOLVED": "Résolu"
+      "RESOLVED": "Résolu",
+      "NOT_SCORED": "Non évalué"
     },
     "pair": "{agent} et {contact}",
     "direction": {
@@ -673,7 +674,12 @@
     "alert": {
       "notice_not_played": "L’avis d’enregistrement n’a pas été diffusé. L’appel est arrivé chez l’agent à {time} sans lui.",
       "id_check_skipped": "L’identité de l’appelant n’a pas été vérifiée avant la modification du compte, à {time}.",
-      "jump": "Aller à {time}"
+      "jump": "Aller à {time}",
+      "notice_not_played_found": "L'avis d'enregistrement n'a pas été trouvé dans ce que l'agent a dit.",
+      "id_check_skipped_found": "Aucune question d'identité n'a été posée avant la modification du compte.",
+      "expected": "Script : « {text} »",
+      "closest": "Phrase la plus proche : « {text} »",
+      "nothingClose": "Rien de proche n'a été entendu."
     },
     "transcript": {
       "title": "Transcription",

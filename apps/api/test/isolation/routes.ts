@@ -43,6 +43,10 @@ export const ISOLATION_CASES: IsolationCase[] = [
   // ---- W14-B: wallboard, QA review and leaderboard (all programme-scoped through call_record and qa_evaluation, except the scoring weights)
   ...['/wallboards/live', '/qa/review-queue', '/call-centre/leaderboard?period=quarter'].map((p): IsolationCase => ({ name: `W14-B list ${p}`, method: 'get', path: () => p, list: true })),
   { name: 'W14-B GET scoring weights', method: 'get', path: () => '/call-centre/scoring', list: true, skip: ['otherProgramme'] },
+  // ---- W16-D: sales board, starting a review from a flagged call, the transcript check backfill
+  { name: 'W16-D list sales board', method: 'get', path: () => '/gamification/sales-board?period=quarter', list: true },
+  { name: 'W16-D start review of victim call', method: 'post', path: (fx) => `/qa/calls/${fx.victim.callId}/start-review` },
+  { name: 'W16-D transcript check backfill', method: 'post', path: () => '/qa/transcript-checks/backfill', body: () => ({ force: true }), list: true },
   { name: 'W14-B review of victim evaluation', method: 'get', path: (fx) => `/qa/evaluations/${fx.victim.evaluationId}/review` },
   { name: 'W14-B coaching note on victim evaluation', method: 'post', path: (fx) => `/qa/evaluations/${fx.victim.evaluationId}/coaching-notes`, body: () => ({ atMs: 0, body: 'hijacked' }) },
   { name: 'W14-B compliance risk on victim evaluation', method: 'post', path: (fx) => `/qa/evaluations/${fx.victim.evaluationId}/compliance-risk`, body: () => ({}) },

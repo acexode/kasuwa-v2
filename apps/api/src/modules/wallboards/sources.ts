@@ -75,7 +75,7 @@ export async function computedMetrics(tx: Tx, scope: BoardScope, now = new Date(
     longestWaitSeconds: Math.round(Math.max(Number(x.longest ?? 0), Number(q?.oldest ?? 0))),
     asaSeconds: x.asa === null ? null : Math.round(Number(x.asa)),
     ahtSeconds: x.aht === null ? null : Math.round(Number(x.aht)),
-    slaPercent: pct(x.in_sla, x.inbound),
+    slaPercent: x.inbound ? Math.round((x.in_sla / x.inbound) * 100) : null, // whole percent, like the in-app Wallboard
     slaTarget,
     abandonPercent: pct(x.missed, x.inbound),
     callsToday: x.total,

@@ -643,7 +643,8 @@
       "DRAFT": "To review",
       "SUBMITTED": "Reviewed",
       "DISPUTED": "Disputed",
-      "RESOLVED": "Resolved"
+      "RESOLVED": "Resolved",
+      "NOT_SCORED": "Dem never score am"
     },
     "pair": "{agent} and {contact}",
     "direction": {
@@ -673,7 +674,12 @@
     "alert": {
       "notice_not_played": "The recording notice was not played. The call reached the agent at {time} without it.",
       "id_check_skipped": "The caller’s ID was not checked before the account was changed, at {time}.",
-      "jump": "Jump to {time}"
+      "jump": "Jump to {time}",
+      "notice_not_played_found": "Dem no see the recording notice for wetin the agent talk.",
+      "id_check_skipped_found": "Dem no ask any identity question before dem change the account.",
+      "expected": "Script: “{text}”",
+      "closest": "Wetin dem hear wey near: “{text}”",
+      "nothingClose": "Dem no hear anything wey near am."
     },
     "transcript": {
       "title": "Transcript",
