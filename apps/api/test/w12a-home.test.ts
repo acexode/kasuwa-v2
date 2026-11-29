@@ -103,3 +103,51 @@ describe('GET /forecast/home', () => {
     expect(theirs.team.pipeline.openCount).toBe(0);
   });
 });
+
+describe('Home quarter view agrees with the Forecast page', () => {
+  it('shows the same commit, with manager adjustments, for the same quarter', async () => {
+    const c = await signup(app);
+    const C = api(app, c.token, c.slug);
+    expect((await C.raw('put', '/fiscal/calendar').send({ kind: 'STANDARD', startMonth: 1, years: [new Date().getUTCFullYear()] })).status).toBe(200);
+    const q = (await C.get('/fiscal/current?kind=QUARTER')).body.data.id as string;
+    await C.post('/records/quota', { name: 'Quota', ownerType: 'USER', ownerId: c.memberId, periodId: q, amountMinor: 9_000_000 });
+    const mk = (name: string, stage: string, n: number, closeDate: string) =>
+      C.post('/records/opportunity', { name, stage, ...(stage === 'WON' ? { winLossReason: 'OTHER' } : {}), amount: money(n), closeDate, ownerId: c.memberId });
+    expect((await mk('Won', 'WON', 1_000_000, today)).status).toBe(201);
+    expect((await mk('Commit', 'NEGOTIATION', 400_000, addDays(today, 1))).status).toBe(201);
+    const fc = async () => (await C.get(`/forecast?periodId=${q}`)).body.data;
+
+    // Raw deals first.
+    let f = await fc();
+    let me = (await home(C, 'range=quarter&scope=me&currency=NGN')).body.data.me;
+    let team = (await home(C, 'range=quarter&scope=team&currency=NGN')).body.data.team;
+    expect(me.amounts.COMMIT).toBe(f.rows.find((r: { memberId: string }) => r.memberId === c.memberId).forecast.COMMIT);
+    expect(team.amounts.COMMIT).toBe(f.totals.commit);
+    expect(f.totals.commit).toBe(1_400_000);
+
+    // A manager adjustment moves both.
+    const adj = await C.post('/forecast/adjustments', { periodId: q, memberId: c.memberId, category: 'COMMIT', amountMinor: 2_500_000 });
+    expect(adj.status).toBe(201);
+    f = await fc();
+    me = (await home(C, 'range=quarter&scope=me&currency=NGN')).body.data.me;
+    team = (await home(C, 'range=quarter&scope=team&currency=NGN')).body.data.team;
+    expect(f.totals.commit).toBe(3_500_000);
+    expect(me.amounts.COMMIT).toBe(3_500_000);
+    expect(team.amounts.COMMIT).toBe(3_500_000);
+    // Rolling windows stay on raw deal data.
+    expect((await home(C, 'range=7d&scope=team&currency=NGN')).body.data.team.amounts.COMMIT).toBe(1_400_000);
+  });
+});
+
+describe('GET /forecast/home/currencies', () => {
+  it('lists currencies with a stored rate or used by open deals, and nothing from another tenant', async () => {
+    const c = await signup(app);
+    const C = api(app, c.token, c.slug);
+    expect((await C.get('/forecast/home/currencies')).body.data).toEqual([]);
+    expect((await C.raw('put', '/fx/rates').send({ rates: [{ date: addDays(today, -1), base: 'EUR', quote: 'NGN', rate: 1700 }] })).status).toBe(200);
+    expect((await C.post('/records/opportunity', { name: 'Pounds', stage: 'PROPOSAL', amount: money(500, 'GBP'), closeDate: addDays(today, 5), ownerId: c.memberId })).status).toBe(201);
+    expect((await C.post('/records/opportunity', { name: 'Dollars won', stage: 'WON', winLossReason: 'OTHER', amount: money(500, 'USD'), closeDate: addDays(today, -1), ownerId: c.memberId })).status).toBe(201);
+    expect((await C.get('/forecast/home/currencies')).body.data).toEqual(['EUR', 'GBP', 'NGN']);
+    expect((await B.get('/forecast/home/currencies')).body.data).not.toContain('GBP');
+  });
+});

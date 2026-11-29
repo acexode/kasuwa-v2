@@ -1,131 +1,214 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Breadcrumb, Button, Card, CardIcon, EmptyState, Field, Input, InvoicesIcon, Select, Skeleton, Tag } from '@kasuwa/ui';
-import { api } from '@/lib/api';
+import { DownloadIcon, DropdownMenu, EmptyState, LinkIcon, MoreIcon, PlusIcon, SearchIcon, Skeleton } from '@kasuwa/ui';
+import { api, getTenant } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
-import { BreadcrumbSlot } from '@/shell/page-chrome';
-import { AskAiButton } from '@/features/ai/ask-ai-button';
-import { useTitle } from '@/features/fields/titles';
-import { Fig, PageHead, TabStrip } from '@/features/sales/page-head';
-import { STATUS_COLOR, useCommerceAction, useCommerceGet, useRecords, type Money, type Row } from '@/features/catalog/commerce';
+import { qk } from '@/lib/query-client';
+import { notify } from '@/shell/notify';
+import { useMyProfile } from '@/features/settings/profile/use-profile';
+import { BodyRow, Crumbs, HeadRow, Pill, RelayHeader, RelayPage, RelayTabs, SideCard, StatCards, Surface, monoCls, relBtn, relPrimary, relRowBtn, type PillTone } from '@/features/relay/relay-ui';
+import { MatchPanel } from './match-panel';
+import { PaymentLinkDialog, RecordPaymentDialog } from './payment-dialogs';
+import type { Overview, PayRow } from './types';
+import { methodLabel, minorToNumber, providerLabel, reasonText, useHm, useMoney } from './util';
 
-type Payment = Row & { amount: Money | null; provider: string; reference: string; status: string; method: string | null; paidAt: string | null; invoiceId: string | null; payerEmail?: string | null };
-type Provider = { provider: string; configured: boolean; isActive: boolean; publicKey: string | null };
+const NEEDS_COLS = 'minmax(0,1.2fr) 140px 72px minmax(0,1.5fr) 180px';
+const LIST_COLS = '64px minmax(0,1.3fr) 96px 132px 104px 112px 132px 96px';
+type Tab = 'needs' | 'today' | 'month' | 'refunds' | 'failed';
 
-function Providers() {
-  const t = useTranslations('payments.providers');
-  const providers = useCommerceGet<Provider[]>('/payments/providers');
-  const [provider, setProvider] = useState('paystack');
-  const [secret, setSecret] = useState('');
-  const [publicKey, setPublicKey] = useState('');
-  const save = useCommerceAction(() => api.put(`/payments/providers/${provider}`, { secret, publicKey: publicKey || undefined }), { success: t('saved'), onDone: () => { setSecret(''); setPublicKey(''); } });
-  // The list is admin-only: members get a 403 and simply do not see the section.
-  if (providers.isError) return null;
-  return (
-    <Card className="flex flex-col gap-3 p-4">
-      <h2 className="font-semibold">{t('title')}</h2>
-      <p className="text-sm text-fg-muted">{t('hint')}</p>
-      <ul className="flex flex-wrap gap-2">{providers.data?.map((p) => <li key={p.provider}><Tag color={p.configured ? 'green' : 'gray'}>{p.provider}{p.configured ? '' : ` · ${t('notConfigured')}`}</Tag></li>)}</ul>
-      <div className="flex flex-wrap items-end gap-3">
-        <Field label={t('provider')}>{(id) => <Select id={id} value={provider} onValueChange={setProvider} options={['paystack', 'flutterwave', 'log'].map((p) => ({ value: p, label: p }))} />}</Field>
-        <Field label={t('secret')}>{(id) => <Input id={id} type="password" autoComplete="off" value={secret} onChange={(e) => setSecret(e.target.value)} />}</Field>
-        <Field label={t('publicKey')}>{(id) => <Input id={id} value={publicKey} onChange={(e) => setPublicKey(e.target.value)} />}</Field>
-        <Button variant="primary" disabled={!secret || save.isPending} onClick={() => save.mutate(undefined)}>{t('save')}</Button>
-      </div>
-    </Card>
-  );
+function statusKey(r: PayRow): string {
+  if (r.status === 'SUCCEEDED') return r.invoice ? 'MATCHED' : 'UNMATCHED';
+  return r.status;
+}
+function statusTone(r: PayRow): PillTone {
+  const k = statusKey(r);
+  return k === 'MATCHED' ? 'jade' : k === 'UNMATCHED' ? 'champagne' : k === 'FAILED' ? 'critical' : 'neutral';
 }
 
-const sameDay = (iso: string, now: Date) => new Date(iso).toDateString() === now.toDateString();
-
-function InvoiceRef({ id }: { id: string }) {
-  const title = useTitle({ kind: 'record', object: 'invoice' }, id);
-  return (
-    <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold">
-      <span aria-hidden className="flex size-5 flex-none items-center justify-center rounded-[5px] bg-surface-sunken text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)]"><InvoicesIcon size={12} /></span>
-      {title.data?.label ?? '…'}
-    </span>
-  );
-}
-
-const COLS = 'grid grid-cols-[88px_150px_minmax(0,1fr)_150px_220px_104px]';
-
-/** Payments reconciliation: receipts by day, matched to invoices where the gateway or webhook linked one. */
+/** Payments: reconciliation first. What needs a match, with a suggested invoice, then what matched; provider setup lives in Settings. */
 export function PaymentsPage() {
   const t = useTranslations('payments');
-  const tViews = useTranslations('views');
   const f = useFormat();
-  const payments = useRecords<Payment>('payment', { sort: 'createdAt:desc' });
-  const [tab, setTab] = useState('today');
-  const all = payments.data ?? [];
-  const now = new Date();
-  const when = (p: Payment) => (p.paidAt ?? (p.createdAt as string | undefined) ?? null);
-  const inMonth = (w: string | null) => !!w && new Date(w).getMonth() === now.getMonth() && new Date(w).getFullYear() === now.getFullYear();
-  const groups: Record<string, Payment[]> = {
-    unmatched: all.filter((p) => !p.invoiceId && p.status === 'SUCCEEDED'),
-    today: all.filter((p) => { const w = when(p); return !!w && sameDay(w, now); }),
-    month: all.filter((p) => inMonth(when(p))),
-    refunds: all.filter((p) => p.status === 'REFUNDED'),
+  const hm = useHm();
+  const tenant = getTenant();
+  const profile = useMyProfile();
+  const isAdmin = profile.data?.permissionFlags.includes('COMMERCE_ADMIN') ?? false;
+  const [tab, setTab] = useState<Tab>('needs');
+  const [matching, setMatching] = useState<string | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [linking, setLinking] = useState(false);
+
+  const overview = useQuery({ queryKey: qk(tenant, 'commerce', 'payments', 'overview'), queryFn: async () => (await api.get<{ data: Overview }>('/payments/reconciliation')).data });
+  const listed = useQuery({
+    queryKey: qk(tenant, 'commerce', 'payments', 'rows', tab),
+    enabled: tab !== 'needs',
+    queryFn: async () => (await api.get<{ data: PayRow[] }>('/payments/reconciliation/rows', { query: { tab } })).data,
+  });
+  const o = overview.data;
+  const money = useMoney(o?.currency ?? f.currency);
+  const needs = o?.needsMatching ?? [];
+
+  const connected = (o?.providers ?? []).filter((p) => p.connected).map((p) => providerLabel(p.provider));
+  const subtitle = !o ? ' ' : connected.length ? t('subtitle', { providers: new Intl.ListFormat(f.locale, { style: 'long', type: 'conjunction' }).format(connected), count: connected.length }) : t('subtitleNone');
+
+  const ago = (iso: string | null) => {
+    if (!iso) return '';
+    const mins = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+    return mins < 60 ? t('ago.min', { n: mins }) : mins < 2880 ? t('ago.hour', { n: Math.round(mins / 60) }) : t('ago.day', { n: Math.round(mins / 1440) });
   };
-  const rows = groups[tab] ?? [];
-  const minor = (list: Payment[]) => list.reduce((n, p) => n + BigInt(p.amount?.amountMinor ?? '0'), 0n);
-  const cur = all.find((p) => p.amount)?.amount?.currencyCode ?? 'NGN';
-  const money = (m: bigint) => f.money({ amountMinor: m.toString(), currencyCode: cur });
-  const today = groups.today!.filter((p) => p.status === 'SUCCEEDED');
-  const unmatchedToday = today.filter((p) => !p.invoiceId);
-  return (
-    <div className="flex min-h-full flex-col bg-surface">
-      <BreadcrumbSlot><Breadcrumb items={[{ label: t('title') }, { label: t(`ui.tab.${tab}`) }]} navLabel={tViews('breadcrumb')} /></BreadcrumbSlot>
-      <PageHead
-        eyebrow={t('ui.eyebrow')}
-        title={t('title')}
-        actions={<AskAiButton />}
-        summary={<>{t('ui.receivedToday')} <Fig>{money(minor(today))}</Fig> · {t('ui.matched')} <Fig>{money(minor(today.filter((p) => p.invoiceId)))}</Fig> · <Fig tone="warn">{t('ui.unmatchedSummary', { count: unmatchedToday.length, amount: money(minor(unmatchedToday)) })}</Fig></>}
-      />
-      <TabStrip
-        label={t('title')}
-        value={tab}
-        onChange={setTab}
-        tabs={[{ key: 'unmatched', label: t('ui.tab.unmatched'), count: groups.unmatched!.length }, { key: 'today', label: t('ui.tab.today'), count: groups.today!.length }, { key: 'month', label: t('ui.tab.month'), count: groups.month!.length }, { key: 'refunds', label: t('ui.tab.refunds'), count: groups.refunds!.length }]}
-      />
-      <div className="pt-3">
-        {payments.isLoading ? <Skeleton className="mx-6 h-32" /> : !rows.length ? <div className="px-6"><EmptyState title={t('empty')} /></div> : (
-          <div role="grid" className="border-t border-ring">
-            <div role="row" className={`${COLS} border-b border-ring bg-surface-sunken text-[12px] font-medium tracking-[0.06em] text-slate uppercase`}>
-              <span className="flex h-[34px] items-center pr-3 pl-4">{t('ui.time')}</span>
-              <span className="flex h-[34px] items-center px-3">{t('col.provider')}</span>
-              <span className="flex h-[34px] items-center px-3">{t('col.reference')}</span>
-              <span className="flex h-[34px] items-center justify-end px-3">{t('col.amount')}</span>
-              <span className="flex h-[34px] items-center px-3">{t('ui.matchedTo')}</span>
-              <span className="flex h-[34px] items-center px-3">{t('col.status')}</span>
-            </div>
-            {rows.map((p) => {
-              const un = !p.invoiceId && p.status === 'SUCCEEDED';
-              const w = when(p);
-              return (
-                <div key={p.id} role="row" className={`${COLS} items-center border-b border-divider ${un ? 'bg-champagne-tint shadow-[inset_3px_0_0_var(--k-champagne)]' : ''}`}>
-                  <span className="py-3 pr-3 pl-4 text-[13px] whitespace-nowrap text-slate-strong tabular-nums">{w ? f.time(w) : ''}</span>
-                  <span className="flex items-center gap-2 px-3 text-[14px]"><CardIcon size={16} aria-hidden className="text-slate-strong" />{p.provider}</span>
-                  <span className="flex min-w-0 flex-col px-3 py-2.5">
-                    <span className="truncate text-[14px] font-semibold">{p.payerEmail ?? p.reference}</span>
-                    <span className="truncate font-mono text-[11px] text-slate">{p.reference}</span>
-                  </span>
-                  <span className="px-3 text-right text-[14px] font-semibold tabular-nums">{p.amount ? f.money(p.amount) : '–'}</span>
-                  <span className="px-3 text-[14px]">{p.invoiceId ? <InvoiceRef id={p.invoiceId} /> : un ? <span className="font-semibold text-champagne-text">{t('ui.unmatched')}</span> : null}</span>
-                  <span className="px-3 text-[13px]"><Tag color={STATUS_COLOR[p.status]}>{t(`status.${p.status}`)}</Tag></span>
-                </div>
-              );
-            })}
-            <div className={`${COLS} items-center bg-surface-sunken py-2.5 text-[13px] text-slate-strong`}>
-              <span className="col-span-3 pl-4">{t('ui.count', { count: rows.length })}</span>
-              <span className="px-3 text-right font-semibold text-ink tabular-nums">{money(minor(rows))}</span>
-            </div>
-          </div>
-        )}
+  const s = o?.summary;
+  const delta = s ? BigInt(s.receivedToday.amountMinor) - BigInt(s.receivedToday.yesterdayMinor) : 0n;
+  const yDay = new Intl.DateTimeFormat(f.locale, { weekday: 'long', timeZone: f.timeZone }).format(new Date(Date.now() - 86_400_000));
+  const receivedSub = s
+    ? [t('payments', { count: s.receivedToday.count }), BigInt(s.receivedToday.yesterdayMinor) === 0n ? null : delta === 0n ? t('sameAs', { day: yDay }) : t(delta > 0n ? 'moreThan' : 'lessThan', { amount: money((delta < 0n ? -delta : delta).toString()), day: yDay })].filter(Boolean).join(' · ')
+    : ' ';
+
+  const tabs = [
+    { key: 'needs', label: t('tab.needs'), count: o?.tabs.needs },
+    { key: 'today', label: t('tab.today'), count: o?.tabs.today },
+    { key: 'month', label: t('tab.month'), count: o?.tabs.month },
+    { key: 'refunds', label: t('tab.refunds'), count: o?.tabs.refunds },
+    { key: 'failed', label: t('tab.failed'), count: o?.tabs.failed },
+  ];
+
+  const exportCsv = () => {
+    const rows = tab === 'needs' ? needs : (listed.data ?? o?.matchedToday ?? []);
+    const head = [t('col.time'), t('col.payer'), t('col.invoice'), t('col.method'), t('col.provider'), t('col.reference'), t('col.amount'), t('col.status')];
+    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const lines = rows.map((r) => [r.paidAt, r.payer, r.invoice?.number ?? '', methodLabel(r.method, t), providerLabel(r.provider), r.reference ?? '', String(minorToNumber(r.amountMinor)), t(`status.${statusKey(r)}`)].map(esc).join(','));
+    const url = URL.createObjectURL(new Blob([[head.map(esc).join(','), ...lines].join('\n')], { type: 'text/csv' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'payments.csv' });
+    a.click();
+    URL.revokeObjectURL(url);
+    notify.success(t('exported'));
+  };
+
+  const listTable = (title: string, rows: PayRow[], link?: { label: string; onClick: () => void }) => (
+    <Surface>
+      <div className="flex items-center justify-between p-4">
+        <span className="text-lg font-semibold">{title}</span>
+        {link && <button type="button" className="text-[13px] font-semibold text-jade-link" onClick={link.onClick}>{link.label}</button>}
       </div>
-      <div className="p-6"><Providers /></div>
-    </div>
+      <div role="grid" className="overflow-x-auto">
+        <div className="min-w-[860px]">
+          <HeadRow cols={LIST_COLS}>
+            <span>{t('col.time')}</span><span>{t('col.payer')}</span><span>{t('col.invoice')}</span><span>{t('col.method')}</span><span>{t('col.provider')}</span><span>{t('col.reference')}</span><span className="text-right">{t('col.amount')}</span><span>{t('col.status')}</span>
+          </HeadRow>
+          {rows.map((r) => (
+            <BodyRow key={r.id} cols={LIST_COLS}>
+              <span className="text-[13px] text-slate tabular-nums">{hm(r.paidAt)}</span>
+              <span className="truncate font-medium">{r.payer}</span>
+              {r.invoice ? <Link href={`/${tenant}/invoices/${r.invoice.id}`} className={`${monoCls} text-jade-link hover:underline`}>{r.invoice.number ?? '–'}</Link> : <span className="text-slate">–</span>}
+              <span className="text-slate-strong tabular-nums">{methodLabel(r.method, t)}</span>
+              <span className="text-slate-strong">{providerLabel(r.provider)}</span>
+              <span className={`${monoCls} truncate text-slate-strong`}>{r.reference}</span>
+              <span className="text-right font-semibold tabular-nums">{money(r.amountMinor, r.currency)}</span>
+              <Pill tone={statusTone(r)}>{t(`status.${statusKey(r)}`)}</Pill>
+            </BodyRow>
+          ))}
+        </div>
+      </div>
+    </Surface>
+  );
+
+  return (
+    <RelayPage>
+      <Crumbs items={[t('crumb'), t('title')]} />
+      <RelayHeader
+        title={t('title')}
+        subtitle={subtitle}
+        actions={
+          <>
+            <button type="button" className={relBtn} onClick={() => setRecording(true)}><PlusIcon size={16} aria-hidden />{t('record')}</button>
+            <button type="button" className={relBtn} onClick={exportCsv}><DownloadIcon size={16} aria-hidden />{t('export')}</button>
+            <button type="button" className={relPrimary} onClick={() => setLinking(true)}><LinkIcon size={16} aria-hidden />{t('sendLink')}</button>
+          </>
+        }
+      />
+      <StatCards
+        items={[
+          { key: 'received', label: t('stat.received'), value: s ? money(s.receivedToday.amountMinor) : '–', sub: receivedSub },
+          { key: 'matched', label: t('stat.matched'), value: s ? money(s.matchedToday.amountMinor) : '–', sub: s ? t('stat.matchedSub', { count: s.matchedToday.count, invoices: s.matchedToday.invoices }) : ' ' },
+          { key: 'needs', label: t('stat.needs'), value: s ? money(s.needsMatching.amountMinor) : '–', attention: !!s && s.needsMatching.count > 0, sub: s ? (s.needsMatching.count ? t('stat.needsSub', { count: s.needsMatching.count, age: ago(s.needsMatching.oldestAt) }) : t('stat.needsNone')) : ' ' },
+          { key: 'refunds', label: t('stat.refunds'), value: s ? money(s.refundsMonth.amountMinor) : '–', sub: s ? t('stat.refundsSub', { count: s.refundsMonth.count }) : ' ' },
+        ]}
+      />
+      <RelayTabs label={t('title')} value={tab} onChange={(k) => setTab(k as Tab)} tabs={tabs} />
+
+      <div className="grid grid-cols-[minmax(0,1fr)_300px] items-start gap-5 max-lg:grid-cols-1">
+        <div className="flex min-w-0 flex-col gap-5">
+          {overview.isPending ? <Skeleton className="h-48 w-full" /> : tab === 'needs' ? (
+            <>
+              {needs.length === 0 ? (
+                <Surface className="p-6"><EmptyState title={t('empty.needsTitle')} description={t('empty.needsHint')} /></Surface>
+              ) : (
+                <Surface>
+                  <div role="grid" className="overflow-x-auto">
+                    <div className="min-w-[780px]">
+                      <HeadRow cols={NEEDS_COLS}>
+                        <span>{t('col.payer')}</span><span className="text-right">{t('col.amount')}</span><span>{t('col.received')}</span><span>{t('col.suggested')}</span><span />
+                      </HeadRow>
+                      {needs.map((r) => (
+                        <BodyRow key={r.id} cols={NEEDS_COLS} min={64}>
+                          <span className="flex min-w-0 flex-col">
+                            <span className="truncate font-semibold">{r.payer}</span>
+                            <span className="truncate text-[12px] text-slate">{[methodLabel(r.method, t), r.provider === 'manual' || r.provider === 'log' ? null : providerLabel(r.provider), r.reference].filter(Boolean).join(' · ')}</span>
+                          </span>
+                          <span className="text-right font-semibold tabular-nums">{money(r.amountMinor, r.currency)}</span>
+                          <span className="text-[13px] text-slate tabular-nums">{hm(r.paidAt)}</span>
+                          {r.suggestion ? (
+                            <span className="flex min-w-0 flex-col gap-0.5">
+                              <span className="flex items-center gap-2 font-semibold"><span className="truncate">{r.suggestion.number}{r.suggestion.customer ? ` · ${r.suggestion.customer}` : ''}</span><Pill>{t('matchPct', { pct: r.suggestion.score })}</Pill></span>
+                              <span className="text-[12px] text-slate">{reasonText(r.suggestion.reasons, t, (m) => money(m, r.currency), r.suggestion.balanceMinor)}</span>
+                            </span>
+                          ) : (
+                            <span className="flex min-w-0 flex-col gap-0.5"><span className="text-slate">{t('noSuggestion')}</span><span className="text-[12px] text-slate">{t('noSuggestionHint')}</span></span>
+                          )}
+                          <span className="flex justify-end gap-2">
+                            {r.suggestion ? <button type="button" className={relRowBtn} onClick={() => setMatching(r.id)}>{t('match')}</button> : <button type="button" className={relRowBtn} onClick={() => setMatching(r.id)}><SearchIcon size={16} aria-hidden />{t('findInvoice')}</button>}
+                            <DropdownMenu
+                              align="end"
+                              trigger={<button type="button" aria-label={t('moreActions')} title={t('moreActions')} className="flex size-8 flex-none items-center justify-center rounded-[10px] text-slate-strong hover:bg-seg-track"><MoreIcon size={18} /></button>}
+                              items={[{ label: t('copyReference'), onSelect: () => { void navigator.clipboard?.writeText(r.reference ?? ''); notify.success(t('copied')); } }]}
+                            />
+                          </span>
+                        </BodyRow>
+                      ))}
+                    </div>
+                  </div>
+                </Surface>
+              )}
+              {(o?.matchedToday.length ?? 0) > 0 && listTable(t('matchedToday'), o!.matchedToday, { label: t('allCount', { count: s?.matchedToday.count ?? 0 }), onClick: () => setTab('today') })}
+            </>
+          ) : listed.isPending ? <Skeleton className="h-48 w-full" /> : !listed.data?.length ? (
+            <Surface className="p-6"><EmptyState title={t('empty.title')} /></Surface>
+          ) : listTable(t(`tab.${tab}`), listed.data)}
+        </div>
+
+        <div className="flex flex-col gap-5">
+          <SideCard title={t('payout.title')}>
+            <div className="flex justify-between text-md"><span className="text-slate-strong">{t('payout.gross')}</span><span className="tabular-nums">{s ? money(s.receivedToday.amountMinor) : '–'}</span></div>
+            <span className="text-[13px] text-slate">{t('payout.note')}</span>
+          </SideCard>
+          <SideCard title={t('providers.title')} action={isAdmin ? <Link href={`/${tenant}/settings/payments`} className="text-[13px] font-semibold text-jade-link">{t('providers.manage')}</Link> : undefined}>
+            {(o?.providers ?? []).map((p) => (
+              <div key={p.provider} className="flex min-h-10 items-center gap-3 text-md">
+                <span className="flex-1 font-medium">{providerLabel(p.provider)}</span>
+                <Pill tone={p.connected ? 'jade' : 'neutral'}>{p.connected ? t('providers.live') : t('providers.off')}</Pill>
+              </div>
+            ))}
+            <span className="text-[13px] leading-normal text-slate">{t('providers.note')}</span>
+          </SideCard>
+        </div>
+      </div>
+
+      {matching && <MatchPanel paymentId={matching} queue={needs.map((r) => r.id)} onClose={() => setMatching(null)} onSwitch={setMatching} />}
+      <RecordPaymentDialog open={recording} onOpenChange={setRecording} />
+      <PaymentLinkDialog open={linking} onOpenChange={setLinking} />
+    </RelayPage>
   );
 }

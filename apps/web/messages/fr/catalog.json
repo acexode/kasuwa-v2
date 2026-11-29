@@ -77,5 +77,58 @@
     "add": "Ajouter une ligne",
     "override": "Saisir le montant manuellement",
     "save": "Enregistrer les lignes"
+  },
+  "crumb": "Ventes",
+  "header": {
+    "vatExcl": "Prix hors TVA à {rate} %",
+    "vatIncl": "Prix TVA de {rate} % incluse",
+    "defaultBook": "le catalogue de prix {currency} est celui par défaut",
+    "import": "Importer un CSV",
+    "new": "Nouveau produit"
+  },
+  "kind": {
+    "PRODUCT": "Produit",
+    "SERVICE": "Service",
+    "BUNDLE": "Lot",
+    "PLAN": "Forfait"
+  },
+  "period": {
+    "ONE_OFF": "Ponctuel",
+    "MONTHLY": "Mensuel",
+    "ANNUAL": "Annuel"
+  },
+  "list": {
+    "search": "Rechercher un nom ou une référence",
+    "type": "Type",
+    "billing": "Facturation",
+    "status": "Statut",
+    "any": "Tous",
+    "active": "Actif",
+    "sorted": "Trié par nom",
+    "selected": "{count} sélectionné(s)",
+    "activate": "Activer",
+    "deactivate": "Désactiver",
+    "updated": "Produits mis à jour",
+    "noMatch": "Aucun produit ne correspond à ces filtres.",
+    "selectAll": "Sélectionner tous les produits",
+    "product": "Produit",
+    "priceBooks": "Catalogues de prix",
+    "quotes": "Devis · T{q}",
+    "booksOf": "{n} sur {total}",
+    "perUnit": "par {unit}"
+  },
+  "panel": {
+    "title": "Nouveau produit",
+    "subtitle": "Apparaît dans les devis une fois enregistré",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "save": "Enregistrer le produit",
+    "created": "Produit ajouté",
+    "unit": "Unité",
+    "unitHint": "par siège",
+    "withVat": "{amount} TVA comprise",
+    "taxStandard": "Taux normal · TVA {rate} %",
+    "books": "Catalogues de prix",
+    "setLater": "à définir"
   }
 }

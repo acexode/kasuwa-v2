@@ -98,13 +98,16 @@ describe('forecast page', () => {
       http.get('/api/v1/fiscal/current', () => HttpResponse.json({ data: { id: 'q', name: 'FY2026 Q4', kind: 'QUARTER', startsOn: '2026-10-01', endsOn: '2026-12-31' } })),
       http.get('/api/v1/forecast', ({ request }) => {
         const territory = new URL(request.url).searchParams.get('view') === 'territory';
-        return HttpResponse.json({ data: territory ? { period: {}, rows: [] } : { period: {}, unassigned: z, rows: [{ memberId: 'm1', name: 'Ada Obi', own: z, rollup: z, adjusted: z, forecast: { ...z, CLOSED: 40000 }, quota: 100000, quotaDerived: false, attainmentPct: 40, adjustedCategories: ['COMMIT'] }] } });
+        return HttpResponse.json({ data: territory ? { period: {}, rows: [] } : { period: {}, unassigned: z, submissions: [{ memberId: 'm1', submittedAt: '2026-11-26T16:40:00Z' }], totals: { quota: 100000, closed: 40000, commit: 40000, bestCase: 40000, pipeline: 0 }, rows: [{ memberId: 'm1', name: 'Ada Obi', own: z, rollup: z, adjusted: z, forecast: { ...z, CLOSED: 40000 }, quota: 100000, quotaDerived: false, attainmentPct: 40, adjustedCategories: ['COMMIT'] }] } });
       }),
     );
     renderApp(<ForecastPage />, { msgs });
     expect(await screen.findByText('Ada Obi')).toBeInTheDocument();
-    expect(screen.getByText('40% of target')).toBeInTheDocument();
-    expect(screen.getByText('adjusted')).toBeInTheDocument();
+    expect(screen.getAllByText('40%').length).toBeGreaterThan(0);
+    expect(screen.getByText(/adjusted/)).toBeInTheDocument();
+    expect(screen.getByText('Submitted')).toBeInTheDocument();
+    expect(screen.getByText('1 of 1 submitted', { exact: false })).toBeInTheDocument();
+    expect(screen.getByText('Submit team forecast')).toBeInTheDocument();
   });
 });
 

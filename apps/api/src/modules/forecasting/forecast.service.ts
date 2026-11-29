@@ -9,19 +9,14 @@ import { iterateRecords, RECORDS_GATEWAY, type RecordsGateway } from '../common/
 import { numericValue } from '../dashboards/aggregate';
 import { FiscalService, type FiscalPeriod } from './fiscal.service';
 import {
-  addAmounts, attainment, categoryOf, cumulative, DEFAULT_STAGE_MAP, descendantRoles, FORECAST_CATEGORIES, latestAdjustments, rollupByRole,
-  sumByOwner, zero, type Amounts, type ForecastCategory, type RoleRow, type StageMap,
+  addAmounts, attainment, buildRoleRows, categoryOf, cumulative, DEFAULT_STAGE_MAP, descendantRoles,
+  sumByOwner, teamTotals, zero, type Amounts, type ForecastCategory, type RoleForecastRow, type RoleRow, type StageMap,
 } from './forecast.logic';
 
 export type ForecastSettings = { stageMap: StageMap; amountField: string; dateField: string; ownerField: string; periodKind: 'QUARTER' | 'PERIOD' };
 export const DEFAULT_SETTINGS: ForecastSettings = { stageMap: DEFAULT_STAGE_MAP, amountField: 'amount', dateField: 'closeDate', ownerField: 'ownerId', periodKind: 'QUARTER' };
 
-export type ForecastRow = {
-  memberId: string; name: string; roleId: string | null;
-  own: Amounts; rollup: Amounts; adjusted: Amounts; forecast: Amounts;
-  quota: number | null; quotaDerived: boolean; attainmentPct: number | null;
-  adjustedCategories: ForecastCategory[];
-};
+export type ForecastRow = RoleForecastRow;
 
 const MAX_OPPS = 50_000;
 
@@ -90,44 +85,17 @@ export class ForecastService {
   async byRole(ctx: RequestContext, periodId: string) {
     const period = await this.fiscal.get(ctx, periodId);
     const s = await this.getSettings(ctx);
-    const [opps, org, quotas, adj] = await Promise.all([this.opportunities(ctx, period, s), this.orgStructure(ctx), this.quotas(ctx, periodId), this.adjustments(ctx, periodId)]);
+    const opps = await this.opportunities(ctx, period, s);
     const own = sumByOwner(opps, s.stageMap, { amount: s.amountField, owner: s.ownerField });
-    const { roots, unassigned } = rollupByRole(org.roles, org.members, own);
-    const roleTotal = new Map<string, Amounts>();
-    const walk = (n: (typeof roots)[number]) => { roleTotal.set(n.roleId, n.total); n.children.forEach(walk); };
-    roots.forEach(walk);
-    const childTotals = (roleId: string) => org.roles.filter((r) => r.parentId === roleId).reduce((acc, r) => addAmounts(acc, roleTotal.get(r.id) ?? zero()), zero());
-    const latest = latestAdjustments(adj);
-    const userQuota = new Map(quotas.filter((q) => q.ownerType === 'USER' && q.ownerId).map((q) => [q.ownerId!, Number(q.amountMinor)]));
-    const teamQuota = new Map(quotas.filter((q) => q.ownerType === 'TEAM' && q.ownerId).map((q) => [q.ownerId!, Number(q.amountMinor)]));
-    const roleOf = new Map(org.members.map((m) => [m.id, m.roleId]));
+    const view = await this.roleView(ctx, periodId, own);
+    const submissions = await this.db.withTenantTx(ctx, (tx) => rows<{ memberId: string; submittedAt: string }>(tx, sql`select member_id as "memberId", submitted_at::text as "submittedAt" from forecast_submission where period_id = ${periodId}`));
+    return { period, settings: s, rows: view.rows, tree: view.roots, unassigned: view.unassigned, truncated: opps.length >= MAX_OPPS, submissions, totals: teamTotals(view.rows) };
+  }
 
-    const result: ForecastRow[] = org.members.map((m) => {
-      const mine = own.get(m.id) ?? zero();
-      const rollup = m.roleId ? addAmounts(mine, childTotals(m.roleId)) : mine;
-      const adjusted = zero();
-      const adjustedCategories: ForecastCategory[] = [];
-      for (const c of FORECAST_CATEGORIES) {
-        const o = latest.get(`${m.id}|${c}`);
-        adjusted[c] = o ?? rollup[c];
-        if (o !== undefined) adjustedCategories.push(c);
-      }
-      const hasTeam = !!m.roleId && org.roles.some((r) => r.parentId === m.roleId);
-      let quota = userQuota.get(m.id) ?? null;
-      let derived = false;
-      if (teamQuota.has(m.id)) quota = teamQuota.get(m.id)!;
-      else if (hasTeam) {
-        const sub = org.members.filter((x) => x.roleId && x.roleId !== m.roleId && descendantRoles(org.roles, m.roleId!).has(x.roleId)).map((x) => userQuota.get(x.id) ?? 0);
-        quota = (quota ?? 0) + sub.reduce((a, b) => a + b, 0) || null;
-        derived = quota !== null && !userQuota.has(m.id);
-      }
-      return {
-        memberId: m.id, name: m.name, roleId: roleOf.get(m.id) ?? null, own: mine, rollup, adjusted,
-        forecast: cumulative(adjusted), quota, quotaDerived: derived, attainmentPct: attainment(adjusted.CLOSED, quota), adjustedCategories,
-      };
-    }).filter((r) => r.quota !== null || Object.values(r.rollup).some((v) => v !== 0) || r.adjustedCategories.length > 0);
-
-    return { period, settings: s, rows: result, tree: roots, unassigned, truncated: opps.length >= MAX_OPPS };
+  /** Roll-up, adjustments and quotas applied to per-owner amounts the caller has already summed (Home brings its own, currency-converted ones). */
+  async roleView(ctx: RequestContext, periodId: string, own: Map<string | null, Amounts>) {
+    const [org, quotas, adj] = await Promise.all([this.orgStructure(ctx), this.quotas(ctx, periodId), this.adjustments(ctx, periodId)]);
+    return buildRoleRows(org, own, quotas, adj);
   }
 
   /** Territory view: opportunities assigned to each territory of the active model, rolled up the hierarchy. */
@@ -171,6 +139,41 @@ export class ForecastService {
         return { territoryId: t.id, name: t.name, parentId: t.parentId, own: own.get(t.id) ?? zero(), rollup: r, forecast: cumulative(r), quota: q, attainmentPct: attainment(r.CLOSED, q) };
       }),
     };
+  }
+
+  /** A member (or a manager, for someone below them) marks their forecast for the period as submitted. Re-submitting refreshes the time. */
+  async submit(ctx: RequestContext, periodId: string, memberId?: string) {
+    await this.fiscal.get(ctx, periodId);
+    const target = memberId ?? ctx.memberId;
+    if (!target) throw badRequest('No member to submit for');
+    if (target !== ctx.memberId && !ctx.permissionFlags.has(PermissionFlag.FORECAST_ADJUST) && !ctx.permissionFlags.has(PermissionFlag.REVENUE_ADMIN)) throw forbidden('You can only submit your own forecast');
+    return this.db.withTenantTx(ctx, async (tx) => (await row<{ memberId: string; submittedAt: string }>(tx, sql`insert into forecast_submission (tenant_id, period_id, member_id, submitted_by)
+      values (${ctx.tenantId}, ${periodId}, ${target}, ${ctx.memberId})
+      on conflict (tenant_id, period_id, member_id) do update set submitted_at = now(), submitted_by = excluded.submitted_by
+      returning member_id as "memberId", submitted_at::text as "submittedAt"`))!);
+  }
+
+  /** Cumulative closed-won by week of the period (week 1 = first 7 days), up to the current week. */
+  async trend(ctx: RequestContext, periodId: string) {
+    const period = await this.fiscal.get(ctx, periodId);
+    const s = await this.getSettings(ctx);
+    const opps = await this.opportunities(ctx, period, s);
+    const start = Date.parse(`${period.startsOn}T00:00:00Z`);
+    const end = Date.parse(`${period.endsOn}T00:00:00Z`);
+    const weeks = Math.max(1, Math.ceil(((end - start) / 86_400_000 + 1) / 7));
+    const now = Date.now();
+    const upTo = Math.min(weeks, Math.max(1, Math.floor((now - start) / (7 * 86_400_000)) + 1));
+    const perWeek = new Array<number>(weeks).fill(0);
+    for (const o of opps) {
+      if (categoryOf(o.stage, s.stageMap) !== 'CLOSED') continue;
+      const d = Date.parse(`${String(o[s.dateField]).slice(0, 10)}T00:00:00Z`);
+      if (Number.isNaN(d)) continue;
+      const w = Math.min(weeks - 1, Math.max(0, Math.floor((d - start) / (7 * 86_400_000))));
+      perWeek[w]! += numericValue(o[s.amountField]) ?? 0;
+    }
+    let run = 0;
+    const closed = perWeek.slice(0, upTo).map((v) => (run += v));
+    return { weeks, currentWeek: upTo, closed, daysLeft: Math.max(0, Math.ceil((end - now) / 86_400_000)) };
   }
 
   /** Opportunities behind a number. `includeTeam` widens a member to everyone in roles below theirs. */

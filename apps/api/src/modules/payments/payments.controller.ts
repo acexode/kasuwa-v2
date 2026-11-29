@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, HttpCode, Param, ParseUUIDPipe, Post, Put, Req } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, Param, ParseUUIDPipe, Post, Put, Query, Req } from '@nestjs/common';
 import { ApiExcludeController, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { z } from 'zod';
@@ -8,6 +8,7 @@ import { parse } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { PaymentsService } from './payments.service';
+import { ReconciliationService } from './reconciliation.service';
 
 const LinkBody = z.object({
   invoiceId: z.string().uuid().optional(), quoteId: z.string().uuid().optional(), amountMinor: z.string().regex(/^\d+$/).optional(),
@@ -21,6 +22,7 @@ export class PaymentsController {
   constructor(
     private readonly payments: PaymentsService,
     private readonly perms: PermissionService,
+    private readonly recon: ReconciliationService,
   ) {}
 
   @Get('payments/providers')
@@ -35,6 +37,38 @@ export class PaymentsController {
     this.perms.assertFlag(ctx, PermissionFlag.COMMERCE_ADMIN);
     const b = parse(z.object({ secret: z.string().min(1).max(500), publicKey: z.string().max(500).optional(), isActive: z.boolean().optional() }), body);
     return { data: await this.payments.saveConfig(ctx, provider, b) };
+  }
+
+  @Get('payments/reconciliation')
+  async reconciliation(@Ctx() ctx: RequestContext) {
+    await this.perms.assertObject(ctx, 'payment', 'read');
+    return { data: await this.recon.overview(ctx) };
+  }
+
+  @Get('payments/reconciliation/rows')
+  async reconciliationRows(@Ctx() ctx: RequestContext, @Query('tab') tab = 'today') {
+    await this.perms.assertObject(ctx, 'payment', 'read');
+    return { data: await this.recon.list(ctx, parse(z.enum(['today', 'month', 'refunds', 'failed']), tab, 'tab')) };
+  }
+
+  @Get('payments/:id/suggestions')
+  async suggestions(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Query('q') q?: string) {
+    await this.perms.assertObject(ctx, 'payment', 'read');
+    return { data: await this.recon.suggestions(ctx, id, q) };
+  }
+
+  @Post('payments/:id/match') @HttpCode(200)
+  async match(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
+    await this.perms.assertObject(ctx, 'payment', 'update');
+    const b = parse(z.object({ invoiceId: z.string().uuid(), sendReceipt: z.boolean().default(false), rememberPayer: z.boolean().default(false) }), body);
+    return { data: await this.recon.match(ctx, id, b) };
+  }
+
+  @Post('payments/record')
+  async record(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    await this.perms.assertObject(ctx, 'payment', 'create');
+    const b = parse(z.object({ amountMinor: z.string().regex(/^\d+$/), currency: z.string().regex(/^[A-Z]{3}$/).optional(), payerName: z.string().min(1).max(200), method: z.enum(['bank_transfer', 'cash', 'cheque', 'card', 'ussd']), reference: z.string().max(120).optional(), narration: z.string().max(300).optional() }), body);
+    return { data: await this.recon.record(ctx, b) };
   }
 
   @Post('payment-links')

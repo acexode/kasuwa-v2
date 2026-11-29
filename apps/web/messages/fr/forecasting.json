@@ -39,5 +39,50 @@
   "calendarSaved": "Calendrier fiscal enregistré",
   "saveCalendar": "Enregistrer le calendrier",
   "startMonth": "L'exercice commence en",
-  "ui": {"eyebrow": "VENTES · PRÉVISIONS", "periodTitle": "Prévision {period}", "gridLabel": "Prévision par commercial", "teamForecast": "Prévision de l'équipe", "ofTargetWord": "sur un", "target": "objectif", "bestCase": "Meilleur cas", "ofTarget": "{pct} % de l'objectif", "teamTotal": "Équipe · {period}", "repsCount": "{count} commerciaux"}
+  "ui": {
+    "eyebrow": "VENTES · PRÉVISIONS",
+    "periodTitle": "Prévision {period}",
+    "gridLabel": "Prévision par commercial",
+    "teamForecast": "Prévision de l'équipe",
+    "ofTargetWord": "sur un",
+    "target": "objectif",
+    "bestCase": "Meilleur cas",
+    "ofTarget": "{pct} % de l'objectif",
+    "teamTotal": "Équipe · {period}",
+    "repsCount": "{count} commerciaux"
+  },
+  "crumb": "Ventes",
+  "rep": "Commercial",
+  "forecastCol": "Prévision",
+  "team": "Équipe",
+  "byRep": "Par commercial",
+  "export": "Exporter",
+  "submitTeam": "Soumettre la prévision d’équipe",
+  "submitted": "Prévision soumise",
+  "submittedCount": "{done} sur {total} soumises",
+  "updated": "Mis à jour {when}",
+  "notSubmittedYet": "Pas encore soumise",
+  "statusSubmitted": "Soumise",
+  "statusNot": "Non soumise",
+  "noRows": "Aucun objectif ni affaire sur cette période pour le moment.",
+  "stat": {
+    "quota": "Objectif",
+    "closed": "Gagné",
+    "commit": "Engagé",
+    "best": "Meilleur cas",
+    "gap": "Écart à l’objectif",
+    "quotaSub": "{count, plural, one {Équipe · # commercial} other {Équipe · # commerciaux}}",
+    "closedSub": "{pct} % de l’objectif",
+    "commitSub": "{pct} % · gagné inclus",
+    "bestSub": "{pct} % · engagé inclus",
+    "gapSub": "Après l’engagé · {days, plural, one {# jour} other {# jours}} restants"
+  },
+  "chart": {
+    "title": "Gagné par rapport au plan",
+    "note": "Cumulé · millions · le plan répartit l’objectif uniformément sur {weeks} semaines",
+    "plan": "Plan",
+    "closed": "Gagné",
+    "today": "Aujourd’hui",
+    "week": "S{n}"
+  }
 }

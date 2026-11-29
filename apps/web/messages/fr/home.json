@@ -190,7 +190,9 @@
       "quarter": "Trimestre"
     },
     "currency": {
-      "label": "Devise"
+      "label": "Devise",
+      "search": "Rechercher une devise",
+      "none": "Aucune devise ne correspond"
     },
     "recent": "Consultés récemment",
     "next": {

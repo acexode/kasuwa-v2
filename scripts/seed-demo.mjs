@@ -316,6 +316,7 @@ const PRODUCTS = [
   ['KS-IMPL', 'Implementation and training, day rate', 'Services', 'SERVICE', 'day', 250000],
   ['KS-SUP', 'Premium support, annual', 'Services', 'SERVICE', 'year', 3600000],
 ];
+const BILLING_PERIOD = { 'KS-SEAT': 'MONTHLY', 'KS-BPO-V': 'MONTHLY', 'KS-BPO-C': 'MONTHLY', 'KS-OH': 'MONTHLY', 'KS-WFM': 'MONTHLY', 'KS-USSD': 'ANNUAL', 'KS-SUP': 'ANNUAL' };
 const PRICE_BOOKS = [
   { name: 'Standard price book (NGN)', factor: 1, isStandard: true },
   { name: 'Enterprise 2026 (NGN)', factor: 0.9, isStandard: false },
@@ -439,7 +440,7 @@ step('people', async () => {
 step('catalogue', async () => {
   S.product = {};
   for (const [sku, name, family, kind, unit, price] of PRODUCTS) {
-    const rec = await ensure('product', { sku: { eq: sku } }, { sku, name, family, kind, unit, taxCategory: 'STANDARD', isActive: true, listPrice: naira(price), description: `${name}. Demo catalogue item.` }, 'products');
+    const rec = await ensure('product', { sku: { eq: sku } }, { sku, name, family, kind, unit, taxCategory: 'STANDARD', billingPeriod: BILLING_PERIOD[sku] ?? 'ONE_OFF', isActive: true, listPrice: naira(price), description: `${name}. Demo catalogue item.` }, 'products');
     S.product[sku] = rec.id;
   }
   S.priceBook = {};
@@ -663,6 +664,25 @@ step('deposits', async () => {
       for (const p of await findAll('payment', { paymentLinkId: { eq: l.id } })) { try { await api('DELETE', `/records/payment/${p.id}?hard=true`); bump('payments', 'deleted'); } catch (e) { kept.push(`payment ${p.reference}: ${e.message.slice(0, 100)}`); } }
       try { await api('POST', `/payment-links/${l.id}/cancel`); } catch { /* already paid */ }
     }
+  }
+});
+
+step('bank-transfers', async () => {
+  // Bank transfers received outside a gateway: two that resemble open invoices (one part payment, one exact) and one unknown payer.
+  const open = (await findAll('invoice', { status: { in: ['ISSUED', 'PARTIALLY_PAID'] } })).filter((i) => BigInt(i.balanceDue?.amountMinor ?? '0') > 0n);
+  const names = new Map((await findAll('company', {})).map((c) => [c.id, c.name]));
+  const plan = [];
+  if (open[0]) plan.push([`demo-bank-1`, names.get(open[0].companyId) ?? 'Demo payer', BigInt(open[0].balanceDue.amountMinor) * 4n / 10n, 'bank_transfer', 'PART PYMT']);
+  if (open[1]) plan.push([`demo-bank-2`, names.get(open[1].companyId) ?? 'Demo payer', BigInt(open[1].balanceDue.amountMinor), 'bank_transfer', 'SETTLEMENT']);
+  plan.push([`demo-bank-3`, 'Unknown payer', 800000n, 'bank_transfer', null]);
+  for (const [reference, payerName, amountMinor, method, narration] of plan) {
+    if (await findOne('payment', { reference: { eq: reference } })) { bump('bank transfers', 'existing'); continue; }
+    try { await api('POST', '/payments/record', { amountMinor: String(amountMinor), payerName, method, reference, narration: narration ?? undefined }); bump('bank transfers', 'created'); } catch (e) { skip(`bank transfer ${reference}`, e); }
+  }
+}, async () => {
+  for (const ref of ['demo-bank-1', 'demo-bank-2', 'demo-bank-3']) {
+    const p = await findOne('payment', { reference: { eq: ref } });
+    if (p) { try { await api('DELETE', `/records/payment/${p.id}?hard=true`); bump('bank transfers', 'deleted'); } catch (e) { kept.push(`bank transfer ${ref}`); } }
   }
 });
 

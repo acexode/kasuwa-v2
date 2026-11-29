@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { GridIcon } from '@kasuwa/ui';
+import { GridIcon, Select } from '@kasuwa/ui';
 import { Segmented } from '@/features/views/index-ui';
 import { currencySymbol } from './home-format';
 import { useHomePrefs, type HomeRange } from './home-prefs';
@@ -23,7 +23,17 @@ export function HomeHeader({ greeting, line, tenant, defaultRange }: { greeting:
           label={t('range.label')} value={range} onChange={setRange}
           items={[{ value: 'today', label: t('range.today') }, { value: '7d', label: t('range.7d') }, { value: '30d', label: t('range.30d') }, { value: 'quarter', label: t('range.quarter') }]}
         />
-        <Segmented<string> label={t('currency.label')} value={currency} onChange={setCurrency} items={currencies.map((c) => ({ value: c, label: `${currencySymbol(c)} ${c}` }))} />
+        {currencies.length > 2 ? (
+          // Many currencies: a compact dropdown in the header's style (the shared Select searches past 8 options).
+          <Select
+            aria-label={t('currency.label')} value={currency} onValueChange={setCurrency}
+            className="!h-8 !w-auto min-w-[104px] !rounded-[9px] !px-3 text-[13px] font-medium"
+            options={currencies.map((c) => ({ value: c, label: `${currencySymbol(c)} ${c}` }))}
+            searchPlaceholder={t('currency.search')} emptyText={t('currency.none')}
+          />
+        ) : (
+          <Segmented<string> label={t('currency.label')} value={currency} onChange={setCurrency} items={currencies.map((c) => ({ value: c, label: `${currencySymbol(c)} ${c}` }))} />
+        )}
         <WButton height={32} href={`/${tenant}/settings`}>
           <GridIcon size={16} strokeWidth={2} />
           {t('customise')}

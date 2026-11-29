@@ -105,6 +105,8 @@ describe('home prefs helpers', () => {
   it('offers the workspace currency and dollars (naira when already dollars)', () => {
     expect(currencyChoices('NGN')).toEqual(['NGN', 'USD']);
     expect(currencyChoices('USD')).toEqual(['USD', 'NGN']);
+    // Then every other currency with a stored rate or open deals, once each, after the workspace one and USD.
+    expect(currencyChoices('NGN', ['GBP', 'USD', 'EUR', 'NGN', 'GBP'])).toEqual(['NGN', 'USD', 'EUR', 'GBP']);
   });
   it('sums converted money and refuses a partial sum', () => {
     const rows = [{ amount: { amountMinor: '100', currencyCode: 'USD' } }, { amount: { amountMinor: '5000', currencyCode: 'NGN' } }];
