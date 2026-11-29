@@ -7,7 +7,7 @@
 // Options: --no-login (signed-out pages) --width 1440 --height 900 --full (whole page) --base http://127.0.0.1:3100 --wait 2500 (ms after load)
 // Sign-in uses KASUWA_EMAIL / KASUWA_PASSWORD (local demo account by default). Needs Chrome and Node 22+.
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -88,6 +88,8 @@ try {
     await go(pathToFileURL(file).href);
     // The export stores viewBox as sc-camel-view-box; restore it so icons draw at the right scale.
     await evaluate(`document.querySelectorAll('[sc-camel-view-box]').forEach(e=>{e.setAttribute('viewBox',e.getAttribute('sc-camel-view-box'))})`);
+    // --inject <file.js>: run a script file in the page first (e.g. load Inter locally: the exports reference fonts that are not on disk, so text falls back to the system font and widths drift).
+    if (args.inject) await evaluate(readFileSync(resolve(args.inject), 'utf8'));
   } else {
     // Sign in through the web origin so the refresh cookie is first-party, then open the page.
     if (args['no-login'] === 'true') {

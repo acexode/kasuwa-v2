@@ -666,6 +666,25 @@ step('deposits', async () => {
   }
 });
 
+step('bank-transfers', async () => {
+  // Bank transfers received outside a gateway: two that resemble open invoices (one part payment, one exact) and one unknown payer.
+  const open = (await findAll('invoice', { status: { in: ['ISSUED', 'PARTIALLY_PAID'] } })).filter((i) => BigInt(i.balanceDue?.amountMinor ?? '0') > 0n);
+  const names = new Map((await findAll('company', {})).map((c) => [c.id, c.name]));
+  const plan = [];
+  if (open[0]) plan.push([`demo-bank-1`, names.get(open[0].companyId) ?? 'Demo payer', BigInt(open[0].balanceDue.amountMinor) * 4n / 10n, 'bank_transfer', 'PART PYMT']);
+  if (open[1]) plan.push([`demo-bank-2`, names.get(open[1].companyId) ?? 'Demo payer', BigInt(open[1].balanceDue.amountMinor), 'bank_transfer', 'SETTLEMENT']);
+  plan.push([`demo-bank-3`, 'Unknown payer', 800000n, 'bank_transfer', null]);
+  for (const [reference, payerName, amountMinor, method, narration] of plan) {
+    if (await findOne('payment', { reference: { eq: reference } })) { bump('bank transfers', 'existing'); continue; }
+    try { await api('POST', '/payments/record', { amountMinor: String(amountMinor), payerName, method, reference, narration: narration ?? undefined }); bump('bank transfers', 'created'); } catch (e) { skip(`bank transfer ${reference}`, e); }
+  }
+}, async () => {
+  for (const ref of ['demo-bank-1', 'demo-bank-2', 'demo-bank-3']) {
+    const p = await findOne('payment', { reference: { eq: ref } });
+    if (p) { try { await api('DELETE', `/records/payment/${p.id}?hard=true`); bump('bank transfers', 'deleted'); } catch (e) { kept.push(`bank transfer ${ref}`); } }
+  }
+});
+
 // ---- service desk --------------------------------------------------------------------------------------------------
 step('service-setup', async () => {
   S.queue = {};
