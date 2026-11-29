@@ -18,7 +18,8 @@ Never open the multi-MB `docs/design/*.html` files. The sources are prepared und
   - W20-A owns them.
   - The other streams change only their own pages. If one needs a shell change, it puts it in its report.
 - **Pages:** the existing pages live in `apps/web/src/features/settings/**` and the feature folders they import. Routes are listed in `features/settings/nav/pages.ts`. Rebuild each page in place, keeping its route and behaviour.
-- **New pages the designs show that don't exist yet** must be built: Lab, Forecasting and Translations settings, Communication overview, Email topics and suppression, Data model diagram, and any others. For each one:
+- Some pages already exist outside `pages.ts`: Lab, Translations, Communication overview and Legal are in `features/settings/workspace-pages.ts`, and Forecasting is in `features/forecasting/register.ts`. Rebuild these in place too.
+- **New pages the designs show that don't exist yet** must be built, e.g. Email topics and suppression, Data model diagram, and any others you find. For each one:
   - register it in `pages.ts`;
   - wire it to real data, or to an honest empty state;
   - if a backend capability is missing, build the smallest real version, or show a clear "not available yet" state, and list it in your report.
