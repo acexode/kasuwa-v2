@@ -4,12 +4,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Badge, Banner, Breadcrumb, Button, Card, EmptyState, Field, Input, Skeleton, Textarea } from '@kasuwa/ui';
+import { Badge, Breadcrumb, Button, Card, EmptyState, Field, Input, Skeleton, Textarea } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { useRegistrations } from './use-apps';
+import { LoadError } from '@/shell/load-error';
 
 /** Developer area: the apps your workspace has registered, with manual publish and npm import. */
 export function DeveloperPage() {
@@ -42,7 +43,7 @@ export function DeveloperPage() {
       <Card className="flex flex-col gap-3 p-4">
         <h2 className="font-medium">{t('registrations')}</h2>
         {regs.isPending ? <Skeleton className="h-16 w-full" /> : null}
-        {regs.error ? <Banner tone="danger" title={ta('loadError')}>{regs.error.message}</Banner> : null}
+        {regs.error ? <LoadError error={regs.error} onRetry={() => void regs.refetch()} /> : null}
         {regs.data?.length === 0 ? <EmptyState title={t('none.title')} description={t('none.description')} /> : null}
         <ul className="flex flex-col gap-2">
           {regs.data?.map((r) => (

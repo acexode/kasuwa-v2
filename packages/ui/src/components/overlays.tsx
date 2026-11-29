@@ -10,7 +10,10 @@ import { type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { Button, IconButton, type ButtonVariant } from './actions';
 
-const panel = 'rounded-card bg-surface shadow-[var(--k-shadow-overlay)] animate-[k-pop-in_.12s_ease-out] motion-reduce:animate-none';
+// Patterns 13: menus/popovers/command menu fade and rise 4 px in 120 ms (enter), fade out in 96 ms (exit); dialogs scale from 98% in 180 ms.
+const exitFade = 'data-[state=closed]:animate-[k-fade-out_var(--k-dur-micro-exit)_var(--k-ease-exit)_forwards]';
+const panel = `rounded-card bg-surface shadow-[var(--k-shadow-overlay)] animate-[k-pop-in_var(--k-dur-micro)_var(--k-ease-enter)] ${exitFade} motion-reduce:animate-none`;
+const dialogPanel = `rounded-card bg-surface shadow-[var(--k-shadow-overlay)] animate-[k-dialog-in_var(--k-dur-component)_var(--k-ease-enter)] ${exitFade} motion-reduce:animate-none`;
 
 /* ---------- Tooltip ---------- */
 export const TooltipProvider = ({ children }: { children: ReactNode }) => (
@@ -130,7 +133,7 @@ export function DropdownMenu({ trigger, items, align = 'start', className }: Dro
 }
 
 /* ---------- Dialog ---------- */
-const overlayCls = 'fixed inset-0 z-overlay bg-overlay animate-[k-fade-in_.12s_ease-out]';
+const overlayCls = `fixed inset-0 z-overlay bg-overlay animate-[k-fade-in_var(--k-dur-micro)_var(--k-ease-enter)] ${exitFade}`;
 const sizeCls = { sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-2xl' };
 
 export type DialogProps = {
@@ -152,7 +155,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
         <RDialog.Overlay className={overlayCls} />
         <RDialog.Content
           {...(description ? {} : { 'aria-describedby': undefined })}
-          className={cn('fixed top-[15vh] left-1/2 z-dialog w-[calc(100%-2rem)] -translate-x-1/2 p-[var(--k-card-pad)]', sizeCls[size], panel)}
+          className={cn('fixed top-[15vh] left-1/2 z-dialog w-[calc(100%-2rem)] -translate-x-1/2 p-[var(--k-card-pad)]', sizeCls[size], dialogPanel)}
         >
           <div className="mb-3 flex items-start justify-between gap-2">
             <div>
@@ -226,7 +229,7 @@ export function AlertDialog({
     <RAlert.Root open={open} onOpenChange={onOpenChange}>
       <RAlert.Portal>
         <RAlert.Overlay className={overlayCls} />
-        <RAlert.Content className={cn('fixed top-[20vh] left-1/2 z-dialog w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 p-[var(--k-card-pad)]', panel)}>
+        <RAlert.Content className={cn('fixed top-[20vh] left-1/2 z-dialog w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 p-[var(--k-card-pad)]', dialogPanel)}>
           <RAlert.Title className="text-lg font-semibold text-ink">{title}</RAlert.Title>
           <RAlert.Description className="mt-1 text-base text-slate">{description ?? ''}</RAlert.Description>
           <div className="mt-4 flex justify-end gap-2">
@@ -268,7 +271,7 @@ export function Sheet({ open, onOpenChange, title, children, side = 'right', hea
           aria-describedby={undefined}
           onInteractOutside={modal ? undefined : (e) => e.preventDefault()}
           className={cn(
-            'fixed inset-y-0 z-dialog flex w-full max-w-lg flex-col bg-surface shadow-[var(--k-shadow-overlay)] animate-[k-slide-in-right_.16s_ease-out] motion-reduce:animate-none',
+            'fixed inset-y-0 z-dialog flex w-full max-w-lg flex-col bg-surface shadow-[var(--k-shadow-overlay)] animate-[k-panel-in_var(--k-dur-component)_var(--k-ease-enter)] data-[state=closed]:animate-[k-fade-out_var(--k-dur-component-exit)_var(--k-ease-exit)_forwards] motion-reduce:animate-none',
             side === 'right' ? 'right-0' : 'left-0',
             className,
           )}

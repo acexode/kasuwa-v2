@@ -3,6 +3,7 @@
   --color-*: initial;
   --color-transparent: transparent;
   --color-current: currentColor;
+  --color-overlay: var(--k-overlay);
   --color-bg: var(--k-bg);
   --color-bg-subtle: var(--k-bg-subtle);
   --color-surface: var(--k-surface);
@@ -41,6 +42,9 @@
   --color-rail-active-ring: var(--k-rail-active-ring);
   --color-rail-card: var(--k-rail-card);
   --color-rail-card-ring: var(--k-rail-card-ring);
+  --color-toast-bg: var(--k-toast-bg);
+  --color-toast-fg: var(--k-toast-fg);
+  --color-toast-action: var(--k-toast-action);
   --color-rail-kbd-fg: var(--k-rail-kbd-fg);
   --color-rail-kbd-ring: var(--k-rail-kbd-ring);
   --color-rail-scope-bg: var(--k-rail-scope-bg);
@@ -208,7 +212,31 @@
 }
 
 @keyframes k-fade-in { from { opacity: 0 } to { opacity: 1 } }
-@keyframes k-pop-in { from { opacity: 0; transform: scale(0.97) } to { opacity: 1; transform: scale(1) } }
+@keyframes k-fade-out { from { opacity: 1 } to { opacity: 0 } }
+@keyframes k-pop-in { from { opacity: 0; transform: translateY(var(--k-rise-small)) } to { opacity: 1; transform: translateY(0) } }
+@keyframes k-rise-in { from { opacity: 0; transform: translateY(var(--k-rise)) } to { opacity: 1; transform: translateY(0) } }
+@keyframes k-dialog-in { from { opacity: 0; transform: scale(var(--k-dialog-scale)) } to { opacity: 1; transform: scale(1) } }
+@keyframes k-panel-in { from { opacity: 0; transform: translateX(var(--k-panel-shift)) } to { opacity: 1; transform: translateX(0) } }
 @keyframes k-slide-in-right { from { transform: translateX(100%) } to { transform: translateX(0) } }
+@keyframes k-sheet-in { from { transform: translateY(100%) } to { transform: translateY(0) } }
 @keyframes k-shimmer { 0% { background-position: 200% 0 } 100% { background-position: -200% 0 } }
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+@keyframes k-spin { to { transform: rotate(360deg) } }
+@keyframes k-caret { 50% { opacity: 0 } }
+@keyframes k-dots { 0%, 100% { opacity: .35 } 50% { opacity: 1 } }
+@keyframes k-live-halo { 0%, 100% { box-shadow: 0 0 0 0 var(--k-jade-glow) } 50% { box-shadow: 0 0 0 4px transparent } }
+/* Live-cell highlight: jade tint holds, then fades (600 ms). Reduced motion: shows for the hold, then off. */
+@keyframes k-live-cell { 0%, 77% { background-color: var(--k-jade-tint) } 100% { background-color: transparent } }
+.k-live-cell { animation: k-live-cell calc(var(--k-live-hold) + var(--k-dur-live-fade)) linear both; }
+.k-skeleton { animation: k-fade-in var(--k-dur-micro) linear var(--k-skeleton-delay) backwards, k-shimmer var(--k-skeleton-duration) linear infinite; }
+.k-caret { animation: k-caret var(--k-dur-caret) steps(1) infinite; }
+.k-dots > * { animation: k-dots var(--k-dur-dots) ease-in-out infinite; }
+.k-dots > *:nth-child(2) { animation-delay: .15s; } .k-dots > *:nth-child(3) { animation-delay: .3s; }
+.k-spin { animation: k-spin var(--k-dur-spin) linear infinite; }
+.k-halo { animation: k-live-halo var(--k-dur-halo) ease-in-out infinite; }
+/* Reduced motion (patterns 12): slides, rises and pushes are instant; fades stay but <=120 ms; loops and shimmer go static. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .k-live-cell { animation: k-live-cell var(--k-live-hold) steps(1, end) both !important; animation-duration: var(--k-live-hold) !important; }
+  .k-skeleton { animation: none !important; background-image: none !important; background-color: var(--k-skeleton-from) !important; }
+  .k-caret, .k-dots > *, .k-spin, .k-halo { animation: none !important; }
+}

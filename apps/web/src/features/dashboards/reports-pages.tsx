@@ -17,6 +17,7 @@ import type { ChartResult } from '@/features/views/data';
 import { notify } from '@/shell/notify';
 import { Chart } from './charts-lazy';
 import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
+import { LoadError } from '@/shell/load-error';
 
 type Group = { field: string; granularity?: string };
 type Report = { id: string; name: string; type: 'TABULAR' | 'SUMMARY' | 'MATRIX'; objectId: string; columns: string[]; groupings: { rows: Group[]; columns: Group[] }; aggregates: { op: string; field?: string }[]; filter: Filter };
@@ -132,7 +133,7 @@ export function ReportBuilderPage({ id, initialResult }: { id: string; initialRe
   const [view, setView] = useState<'table' | 'bar' | 'line'>('table');
 
   if (!isNew && existing.isPending) return <div className="p-4"><Skeleton className="h-48 w-full" /></div>;
-  if (existing.error) return <div className="p-4"><Banner tone="danger" title={t('loadError')}>{existing.error.message}</Banner></div>;
+  if (existing.error) return <div className="p-4"><LoadError error={existing.error} onRetry={() => void existing.refetch()} /></div>;
   const gOpts = [{ value: NONE, label: t('none') }, ...fopts];
   const rowCount = report.type === 'MATRIX' || report.type === 'SUMMARY' ? 2 : 0;
   const labelOf = (api: string) => fields.find((f) => f.apiName === api)?.label ?? api;

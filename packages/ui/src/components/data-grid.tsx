@@ -89,6 +89,15 @@ export function DataGrid<T>({
   // Header is 8px shorter than a comfortable row but never under 32 (component page 06).
   const headerHeight = headerHeightProp ?? (densityRow <= 32 ? 32 : 40);
   const scrollRef = useRef<HTMLDivElement>(null);
+  // The empty state centres on the visible width, not on the (wider) scrolling table.
+  const [viewW, setViewW] = useState<number | null>(null);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setViewW(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const gid = useId();
   const [localWidths, setLocalWidths] = useState<Record<string, number>>({});
   const [localActive, setLocalActive] = useState<GridPosition | null>(null);
@@ -273,7 +282,7 @@ export function DataGrid<T>({
           })}
         </div>
         {rows.length === 0 && !loading ? (
-          <div className="sticky left-0 w-full">{empty}</div>
+          <div className="sticky left-0" style={{ width: viewW ?? '100%' }}>{empty}</div>
         ) : (
           <div role="rowgroup" style={{ height: bodyHeight, width: totalWidth }} className="relative">
             {vRows.map((vr) => {

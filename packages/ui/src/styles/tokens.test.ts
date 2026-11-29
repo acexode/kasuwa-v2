@@ -64,3 +64,23 @@ describe('token coverage', () => {
     for (const d of ['default', 'compact', 'comfortable']) expect(css).toContain(`[data-density="${d}"]`);
   });
 });
+
+describe('motion tokens', () => {
+  const theme = readFileSync(join(__dirname, 'theme.css'), 'utf8');
+  it('defines the catalogue durations, exits at 0.8x and the loop speeds', () => {
+    const m = block(':root');
+    expect(m['dur-micro']).toBe('120ms');
+    expect(m['dur-micro-exit']).toBe('96ms');
+    expect(m['dur-component-exit']).toBe('144ms');
+    expect(m['dur-page-exit']).toBe('192ms');
+    expect(m['skeleton-duration']).toBe('1.4s');
+    expect(m['dur-spin']).toBe('0.8s');
+    expect(m['live-hold']).toBe('2s');
+  });
+  it('turns loops and shimmer off under reduced motion', () => {
+    const rm = theme.slice(theme.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(rm).toContain('.k-skeleton { animation: none');
+    expect(rm).toContain('.k-spin');
+    expect(rm).toContain('.k-caret');
+  });
+});

@@ -9,6 +9,7 @@ import type { ItemResponse } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { LoadError } from '@/shell/load-error';
 
 type Reason = { feature: string; label: string; points: number; direction: 'positive' | 'negative' | 'neutral' };
 type Scored = { recordId: string; score: number; grade: string; explanation: string | null; reasons: Reason[]; record: { id: string; name?: unknown } };
@@ -63,7 +64,7 @@ function AnomaliesTab() {
   return (
     <div className="flex flex-col gap-3">
       <div><Button size="sm" variant="secondary" disabled={scan.isPending} onClick={() => scan.mutate()}>{t('scanNow')}</Button></div>
-      {list.isPending ? <Skeleton className="h-24 w-full" /> : list.error ? <p className="text-danger">{list.error.message}</p> : !list.data?.length ? <EmptyState title={t('noAnomalies')} /> : (
+      {list.isPending ? <Skeleton className="h-24 w-full" /> : list.error ? <LoadError error={list.error} onRetry={() => void list.refetch()} /> : !list.data?.length ? <EmptyState title={t('noAnomalies')} /> : (
         <ul className="flex flex-col gap-2">{list.data.map((a) => (
           <li key={a.id}><Card className="flex items-center justify-between gap-2 p-3">
             <span className="flex items-center gap-2"><Tag color={SEV[a.severity]}>{t(`severity.${a.severity}`)}</Tag><span>{a.details.title ?? t(`kind.${a.kind}`)}</span></span>

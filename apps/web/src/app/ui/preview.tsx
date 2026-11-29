@@ -125,6 +125,7 @@ function Showcase() {
       <Section title="Feedback">
         <Button onClick={() => toast({ title: 'Saved', description: 'Your changes are live', variant: 'success' })}>Success toast</Button>
         <Button onClick={() => toast({ title: 'Could not save', variant: 'error' })}>Error toast</Button>
+        <Button onClick={() => toast({ title: 'Deal deleted', action: { label: 'Undo', onClick: () => undefined } })}>Undo toast</Button>
         <Skeleton className="h-4 w-40" /><Spinner />
         <ProgressBar value={60} label="Progress" className="w-48" />
         <Banner tone="info" title="Heads up" className="w-full">Banner message with detail.</Banner>

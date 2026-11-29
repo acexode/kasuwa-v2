@@ -13,6 +13,7 @@ import { notify } from '@/shell/notify';
 import { ActivityEmpty } from './activity-empty';
 import { fileDownloadUrl, useDeleteFile, useFiles, type StoredFile, type Target } from './api';
 import { uploadFile, UploadError } from './upload';
+import { LoadError } from '@/shell/load-error';
 
 export const formatBytes = (n: number): string => (n < 1024 ? `${n} B` : n < 1024 ** 2 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1024 ** 2).toFixed(1)} MB`);
 
@@ -136,7 +137,7 @@ export function FilesWidget({ object, recordId, editing }: WidgetProps) {
         </div>
       ))}
 
-      {files.error && <Banner tone="danger">{files.error.message}</Banner>}
+      {files.error && <LoadError error={files.error} onRetry={() => void files.refetch()} />}
       {!files.data && !files.error && <Skeleton className="h-16 w-full" />}
       {files.data && files.data.length === 0 && pending.length === 0 && (
         <ActivityEmpty icon={AttachIcon} title={t('empty')} hint={tw('empty.files.hint')} action={tw('empty.files.action')} onAction={() => input.current?.click()} />

@@ -2,10 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Button, Field, IconButton, Input, Select, Skeleton, ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '@kasuwa/ui';
+import { Button, Field, IconButton, Input, Select, Skeleton, ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '@kasuwa/ui';
 import { notify } from '@/shell/notify';
 import type { ApiNavNode } from './nav-model';
 import { useCreateNavItem, useDeleteNavItem, useNavigationTree, useReorderNav, useUpdateNavItem } from './use-navigation';
+import { LoadError } from '@/shell/load-error';
 
 const TYPES = ['OBJECT', 'VIEW', 'RECORD', 'DASHBOARD', 'LINK', 'FOLDER', 'SECTION'] as const;
 /** Which target key each item type needs. */
@@ -26,7 +27,7 @@ export function NavEditorPage() {
   const [target, setTarget] = useState('');
   const [parentId, setParentId] = useState<string>('');
 
-  if (tree.error) return <Banner tone="danger">{tree.error.message}</Banner>;
+  if (tree.error) return <LoadError error={tree.error} onRetry={() => void tree.refetch()} />;
   if (!tree.data) return <Skeleton className="h-40 w-full" />;
 
   const containers = tree.data.tenant.filter((n) => n.type === 'FOLDER' || n.type === 'SECTION');

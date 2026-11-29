@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Banner, Button, Dialog, RadioGroup, Select, Skeleton } from '@kasuwa/ui';
+import { Button, Dialog, RadioGroup, Select, Skeleton } from '@kasuwa/ui';
 import { recordLabel } from '@/features/record-page/record-label';
 import { useObjectMeta } from '@/features/objects/use-object';
 import type { WorkflowSummary } from '@/features/workflows/api';
@@ -12,6 +12,7 @@ import type { Filter, ItemResponse, ListResponse, RecordRow } from '@/lib/contra
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
 import { openSidePanel } from '@/shell/registry/side-panels';
+import { LoadError } from '@/shell/load-error';
 
 type Common = { open: boolean; onOpenChange: (o: boolean) => void; object: string; onDone?: () => void };
 
@@ -34,7 +35,7 @@ export function MergeDialog({ open, onOpenChange, object, ids, onDone }: Common 
       notify.success(t('merged', { count: ids.length }));
       onOpenChange(false);
       onDone?.();
-      openSidePanel('record', { object, id: survivor, tenant: getTenant() });
+      openSidePanel('record.preview', { object, id: survivor, tenant: getTenant() });
     },
     onError: (e) => notify.error(e),
   });
@@ -79,7 +80,7 @@ export function WorkflowDialog({ open, onOpenChange, object, ids, onDone }: Comm
       title={t('runWorkflowTitle', { count: ids.length })}
       footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>{t('cancel')}</Button><Button variant="primary" disabled={!wf || run.isPending} onClick={() => run.mutate()}>{t('run')}</Button></>}
     >
-      {list.isPending ? <Skeleton className="h-10 w-full" /> : list.error ? <Banner tone="danger" title={t('loadFailed')}>{list.error.message}</Banner> : !list.data?.length ? (
+      {list.isPending ? <Skeleton className="h-10 w-full" /> : list.error ? <LoadError error={list.error} onRetry={() => void list.refetch()} /> : !list.data?.length ? (
         <p className="text-base text-fg-muted">{t('noManualWorkflows')}</p>
       ) : (
         <Select aria-label={t('workflow')} value={wf ?? undefined} onValueChange={setWf} placeholder={t('chooseWorkflow')} options={list.data.map((w) => ({ value: w.id, label: w.name }))} />

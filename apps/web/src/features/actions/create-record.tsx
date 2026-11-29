@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { Button, DropdownMenu, Input, Select, ChevronDownIcon, PlusIcon } from '@kasuwa/ui';
+import { KbdChip, Button, DropdownMenu, Input, Select, ChevronDownIcon, PlusIcon } from '@kasuwa/ui';
 import { api, ApiError, getTenant } from '@/lib/api';
 import type { FieldMetadata, ItemResponse, RecordRow } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
@@ -18,7 +18,7 @@ export function useCreateRecord(object: string, opts: { open?: boolean } = {}) {
     mutationFn: async (values: Record<string, unknown>) => (await api.post<ItemResponse<RecordRow>>(`/records/${object}`, values)).data,
     onSuccess: (rec) => {
       void qc.invalidateQueries({ queryKey: qk(getTenant(), 'records', object) });
-      if (opts.open !== false) openSidePanel('record', { object, id: rec.id, tenant: getTenant() });
+      if (opts.open !== false) openSidePanel('record.preview', { object, id: rec.id, tenant: getTenant() });
     },
   });
 }
@@ -31,15 +31,15 @@ export function CreateButton({ label, onInline, onForm }: { label: string; onInl
   // record-index 000: one 40px pill, "New opportunity" with a quiet C hint, and a caret for the full form.
   return (
     <span className="inline-flex h-10 items-stretch overflow-hidden rounded-[12px] bg-jade text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)]">
-      <button type="button" onClick={onInline} title={t('createShortcut')} className="inline-flex items-center gap-2 pr-3 pl-3.5 text-md font-semibold outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white">
+      <button type="button" onClick={onInline} title={t('createShortcut')} className="inline-flex items-center gap-2 pr-3 pl-3.5 text-md font-semibold outline-none max-md:min-w-11 max-md:justify-center max-md:px-0 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white">
         <PlusIcon size={14} aria-hidden />
-        {t('create', { object: label.toLowerCase() })}
-        <span aria-hidden className="font-mono text-[11px] font-medium text-white/70">C</span>
+        <span className="max-md:sr-only">{t('create', { object: label.toLowerCase() })}</span>
+        <KbdChip tone="onPrimary" className="max-md:hidden">C</KbdChip>
       </button>
-      <span aria-hidden className="my-[9px] w-px bg-white/30" />
+      <span aria-hidden className="my-[9px] w-px bg-white/30 max-md:hidden" />
       <DropdownMenu
         align="end"
-        trigger={<button type="button" aria-label={t('createOptions')} className="flex w-[34px] items-center justify-center outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"><ChevronDownIcon size={14} aria-hidden /></button>}
+        trigger={<button type="button" aria-label={t('createOptions')} className="flex w-[34px] items-center justify-center outline-none max-md:hidden hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"><ChevronDownIcon size={14} aria-hidden /></button>}
         items={[{ label: t('createWithForm'), icon: <PlusIcon size={14} aria-hidden />, onSelect: onForm }]}
       />
     </span>

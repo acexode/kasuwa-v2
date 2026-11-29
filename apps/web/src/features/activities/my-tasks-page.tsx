@@ -4,10 +4,11 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { Banner, EmptyState, Skeleton, Switch } from '@kasuwa/ui';
+import { EmptyState, Skeleton, Switch } from '@kasuwa/ui';
 import { useMembers, useMyTasks } from './api';
 import { groupTasks } from './task-groups';
 import { NewTaskForm, TaskRow } from './tasks-widget';
+import { LoadError } from '@/shell/load-error';
 
 export { groupTasks };
 
@@ -25,7 +26,7 @@ export function MyTasksPage() {
         <Switch checked={showDone} onCheckedChange={setShowDone} label={t('showCompleted')} />
       </div>
       <NewTaskForm />
-      {tasks.error && <Banner tone="danger">{tasks.error.message}</Banner>}
+      {tasks.error && <LoadError error={tasks.error} onRetry={() => void tasks.refetch()} />}
       {!tasks.data && !tasks.error && <Skeleton className="h-32 w-full" />}
       {tasks.data && tasks.data.length === 0 && <EmptyState title={t('noneMine')} description={t('noneMineHint')} />}
       {tasks.data && groupTasks(tasks.data).map((grp) => (

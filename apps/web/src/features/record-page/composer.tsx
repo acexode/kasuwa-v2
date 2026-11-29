@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { cn, Textarea, Tooltip } from '@kasuwa/ui';
+import { KbdChip, cn, Textarea, Tooltip } from '@kasuwa/ui';
 import { useCreateTask, useSaveNote, type RichDoc, type Target } from '@/features/activities/api';
 import { LinkedTo } from '@/features/activities/linked-chips';
 import { emailsToList } from '@/features/fields/codec';
@@ -194,7 +194,7 @@ export function Composer({ object, recordId, record, fields, recordLabel }: Comp
           <span className="flex-1" />
           <button type="submit" disabled={!canSubmit} className="inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-[10px] bg-ink px-3 text-[13.5px] font-semibold text-fg-on-primary disabled:opacity-50">
             {submitLabel}
-            <span className="font-mono text-[11px] font-medium opacity-70">⌘↵</span>
+            <KbdChip tone="onPrimary">⌘↵</KbdChip>
           </button>
         </div>
       </form>

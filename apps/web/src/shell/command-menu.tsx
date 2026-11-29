@@ -4,7 +4,7 @@ import { ArrowLeft, CornerDownLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { cn, fuzzyBest, KbdShortcut, Modal, Skeleton, ChevronRightIcon, ClockIcon, SearchIcon, SparklesIcon } from '@kasuwa/ui';
+import { cn, fuzzyBest, KbdShortcut, Modal, Skeleton, ChevronRightIcon, ClockIcon, NoResultsIcon, SearchIcon, SparklesIcon } from '@kasuwa/ui';
 import { useAccess } from '@/features/actions/access';
 import { CommandCatalog } from '@/features/actions/command-catalog';
 import { flagFor } from '@/features/actions/command-flags';
@@ -46,7 +46,7 @@ const fromResult = (providerLabel: string, providerId: string) => (r: SearchResu
   description: r.description,
   icon: r.icon,
   group: providerLabel,
-  kind: providerLabel,
+  kind: r.kind ?? providerLabel,
   href: r.href,
   section: 'records',
   run: (ctx) => {
@@ -320,6 +320,13 @@ export function CommandMenu() {
             </div>
           )}
           {rows.length === 0 && !showSkeleton && <div className="px-4 py-8 text-center text-md text-slate">{t('empty')}</div>}
+          {input.trim() && !showSkeleton && rows.length > 0 && rows.every((r) => r.section === 'ask') && (
+            <div className="flex flex-col items-center gap-1 px-4 py-6 text-center">
+              <NoResultsIcon size={22} className="text-slate" aria-hidden />
+              <div className="text-md font-semibold text-ink">{t('noResults', { query: input.trim() })}</div>
+              <div className="text-base text-slate">{t('noResultsHint')}</div>
+            </div>
+          )}
           {rows.map((r, i) => {
             const I = r.icon;
             const isActive = i === activeIndex;

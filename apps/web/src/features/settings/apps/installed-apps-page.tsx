@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Badge, Banner, Button, Card, EmptyState, Skeleton } from '@kasuwa/ui';
+import { Badge, Button, Card, EmptyState, Skeleton } from '@kasuwa/ui';
 import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
 import { useInstalledApps } from './use-apps';
+import { LoadError } from '@/shell/load-error';
 
 const statusTone = { installed: 'primary', failed: 'danger' } as const;
 
@@ -22,7 +23,7 @@ export function InstalledAppsPage() {
         <Link href={`/${tenant}/settings/apps/developer`}><Button variant="secondary" size="sm">{t('developer')}</Button></Link>
       </PageActions>
       <h1 className="text-xl font-semibold">{t('title')}</h1>
-      {apps.error ? <Banner tone="danger" title={t('loadError')}>{apps.error.message}</Banner> : null}
+      {apps.error ? <LoadError error={apps.error} onRetry={() => void apps.refetch()} /> : null}
       {apps.isPending ? <Skeleton className="h-24 w-full" /> : null}
       {apps.data?.length === 0 ? (
         <EmptyState title={t('empty.title')} description={t('empty.description')} action={<Link href={`/${tenant}/marketplace`}><Button variant="primary">{t('browse')}</Button></Link>} />

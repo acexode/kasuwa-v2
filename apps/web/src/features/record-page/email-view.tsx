@@ -2,13 +2,14 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Avatar, Banner, Skeleton, AttachIcon, EmailIcon } from '@kasuwa/ui';
+import { Avatar, Skeleton, AttachIcon, EmailIcon } from '@kasuwa/ui';
 import { ActivityEmpty } from '@/features/activities/activity-empty';
 import { useAction, useList } from '@/features/email/hooks';
 import type { MessageView } from '@/features/email/email-widget';
 import { api } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { useParams, useRouter } from 'next/navigation';
+import { LoadError } from '@/shell/load-error';
 
 export type Thread = { id: string; subject: string | null; messages: MessageView[]; latest: MessageView; people: string[]; unread: boolean };
 
@@ -36,7 +37,7 @@ export function EmailView({ object, recordId, readOnly }: { object: string; reco
   const msgs = useList<MessageView>(`/records/${object}/${recordId}/messages`);
   const [open, setOpen] = useState<string | null>(null);
   const read = useAction((v: { id: string; isRead: boolean }) => api.patch(`/messages/${v.id}/state`, { isRead: v.isRead }));
-  if (msgs.error) return <Banner tone="danger">{msgs.error.message}</Banner>;
+  if (msgs.error) return <LoadError error={msgs.error} onRetry={() => void msgs.refetch()} />;
   if (!msgs.data) return <Skeleton className="h-24 w-full" />;
   if (msgs.data.length === 0) {
     return (

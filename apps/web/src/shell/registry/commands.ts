@@ -97,6 +97,8 @@ export type SearchResult = {
   id: string;
   label: string;
   description?: string;
+  /** Right-aligned type label ("Contact"); defaults to the provider label. */
+  kind?: string;
   icon?: IconComponent;
   /** Either navigate... */
   href?: string;

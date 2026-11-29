@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Banner, Breadcrumb, Button, DragHandleIcon, Field, IconButton, Input, MoreIcon, Select, Sheet, Skeleton, Spinner, PlusIcon, TrashIcon } from '@kasuwa/ui';
+import { Breadcrumb, Button, DragHandleIcon, Field, IconButton, Input, MoreIcon, Select, Sheet, Skeleton, Spinner, PlusIcon, TrashIcon } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import type { Filter, ItemResponse } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
@@ -18,6 +18,7 @@ import { AdvancedWidget, type AdvancedData } from './advanced-widgets';
 import { Chart, type ChartKind } from './charts-lazy';
 import { KpiValue } from './kpi-value';
 import { moveBy, nextSlot, resizeBy, resolveCollisions, type Grid } from './grid-math';
+import { LoadError } from '@/shell/load-error';
 
 export type Widget = { id: string; dashboardId: string; type: string; title: string | null; grid: Grid; config: Record<string, unknown> };
 export type DashboardFilter = { id: string; label?: string; object: string; field: string; condition: Record<string, unknown> };
@@ -40,7 +41,7 @@ function WidgetBody({ w, filters }: { w: Widget; filters: DashboardFilter[] }) {
   if (w.type === 'IFRAME') return w.config.url ? <iframe title={w.title ?? t('embed')} src={String(w.config.url)} sandbox="allow-scripts allow-same-origin" className="size-full border-0" /> : null;
   if (!w.config.object) return <p className="text-fg-muted">{t('configure')}</p>;
   if (q.isPending) return <Skeleton className="size-full" />;
-  if (q.error) return <p className="text-danger">{q.error.message}</p>;
+  if (q.error) return <LoadError error={q.error} onRetry={() => void q.refetch()} />;
   const d = q.data!;
   if ('type' in d && d.type === 'TABLE') {
     return (
@@ -168,7 +169,7 @@ export function DashboardPage({ id, initialEditing = false }: { id: string; init
   const filterObjects = [...new Set(placed.map((w) => String(w.config.object ?? '')).filter(Boolean))];
 
   if (dash.isPending) return <div className="p-4"><Skeleton className="h-64 w-full" /></div>;
-  if (dash.error) return <div className="p-4"><Banner tone="danger" title={t('loadError')}>{dash.error.message}</Banner></div>;
+  if (dash.error) return <div className="p-4"><LoadError error={dash.error} onRetry={() => void dash.refetch()} /></div>;
   const d = dash.data!;
   const height = Math.max(4, ...placed.map((w) => w.grid.y + w.grid.h)) * ROW_H;
 

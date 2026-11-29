@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RottingBadge } from '@/features/sales/rotting-badge';
-import { Badge, Button, DropdownMenu, EmptyState, IconButton, Input, Tag, TAG_COLORS, type TagColor, MoreIcon, PlusIcon } from '@kasuwa/ui';
+import { Button, DropdownMenu, EmptyState, IconButton, Input, Tag, TAG_COLORS, type TagColor, MoreIcon, PlusIcon } from '@kasuwa/ui';
 import type { FieldMetadata, RecordRow } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { renderValue } from '@/features/objects/render-value';
@@ -134,18 +134,19 @@ export function KanbanView({ fields, settings, rows, cardFields, titleField, hid
             role="listitem"
             aria-label={g.key === EMPTY_GROUP ? t('noValue') : g.label}
             data-testid={`column-${g.key}`}
-            className={`flex w-72 shrink-0 flex-col rounded-card border px-1 ${over === g.key ? 'border-primary bg-primary-subtle' : 'border-transparent'}`}
+            className={`flex w-[272px] shrink-0 flex-col rounded-card border px-1 transition-colors duration-[var(--k-dur-component)] ${over === g.key ? 'border-jade bg-jade-tint' : 'border-transparent'}`}
             onDragOver={(e) => { e.preventDefault(); setOver(g.key); }}
             onDragLeave={() => setOver((o) => (o === g.key ? null : o))}
             onDrop={(e) => { e.preventDefault(); drop(g.key); }}
           >
-            <header className="flex items-center justify-between gap-2 px-2 pt-1 pb-1.5">
+            <header className="flex flex-col gap-1 px-2 pt-1 pb-1.5">
               <span className="flex items-center gap-1.5 font-medium">
                 {g.key === EMPTY_GROUP ? t('noValue') : <Tag color={asColor(g.color)}>{g.label}</Tag>}
-                <Badge>{count}</Badge>
+                <span className="text-base font-normal text-slate tabular-nums">{count}</span>
+                {canCreate && onCreateCard && <button type="button" aria-hidden tabIndex={-1} className="ml-auto grid size-7 place-items-center rounded-chip text-slate hover:bg-seg-track hover:text-ink" onClick={() => setComposer(g.key)}><PlusIcon size={14} /></button>}
               </span>
               {total !== null && aggField && (
-                <span className="text-sm text-fg-muted" data-testid={`total-${g.key}`}>
+                <span className="text-md font-semibold text-ink tabular-nums" data-testid={`total-${g.key}`}>
                   {aggField.type === 'CURRENCY' ? fmt.money({ amountMinor: String(Math.round(total)), currencyCode: fmt.currency }) : fmt.number(total)}
                 </span>
               )}
@@ -160,10 +161,10 @@ export function KanbanView({ fields, settings, rows, cardFields, titleField, hid
                   onDragEnd={() => { setDragId(null); setOver(null); }}
                   onDragOver={(e) => { if (dragId && dragId !== r.id) { e.preventDefault(); e.stopPropagation(); setOver(g.key); } }}
                   onDrop={(e) => { if (!dragId || dragId === r.id) return; e.preventDefault(); e.stopPropagation(); drop(g.key, r.id); }}
-                  className={`group rounded-sm border border-divider bg-surface p-2.5 ${dragId === r.id ? 'opacity-50' : ''}`}
+                  className={`group rounded-[10px] p-3 ${dragId === r.id ? 'border border-dashed border-ring-control bg-transparent [&>*]:invisible' : 'bg-surface shadow-[0_0_0_1px_var(--k-ring)] hover:shadow-[0_0_0_1px_var(--k-ring-control)]'}`}
                 >
                   <div className="flex items-start justify-between gap-1">
-                    <button type="button" className="min-w-0 truncate text-left text-md font-medium hover:underline" onClick={() => onOpenRecord(r)}>
+                    <button type="button" className="min-w-0 truncate text-left text-md font-semibold hover:underline" onClick={() => onOpenRecord(r)}>
                       {titleField ? renderValue(titleField, r[titleField.apiName], fmt) : r.id}
                     </button>
                     {r.isRotting === true && <RottingBadge since={typeof r.rottingSince === 'string' ? r.rottingSince : null} />}
@@ -183,9 +184,9 @@ export function KanbanView({ fields, settings, rows, cardFields, titleField, hid
                       }))]}
                     />
                   </div>
-                  <dl className="mt-1 flex flex-col gap-0.5 text-sm text-fg-muted">
+                  <dl className="mt-1.5 flex flex-col gap-1 text-base text-slate-strong">
                     {cardFields.map((f) => (
-                      <div key={f.id} className="flex gap-1.5"><dt className="sr-only">{f.label}</dt><dd className="truncate">{renderValue(f, r[f.apiName], fmt)}</dd></div>
+                      <div key={f.id} className="flex gap-1.5 first:font-semibold first:text-ink"><dt className="sr-only">{f.label}</dt><dd className="truncate">{renderValue(f, r[f.apiName], fmt)}</dd></div>
                     ))}
                   </dl>
                 </li>

@@ -137,6 +137,7 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
 
   useObjectNav(tenant, member);
   useS4Shell(member);
+  const tsk = useTranslations('shell');
   useShellCommands(tenant);
   useCommandScope('global');
   useShortcut('mod+k', toggleCommandMenu, { description: t('shortcuts.openCommandMenu'), allowInInput: true });
@@ -164,12 +165,13 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
   const inSettings = pathname === `/${tenant}/settings` || pathname.startsWith(`/${tenant}/settings/`);
   return (
     <PageChromeProvider>
+      <a href="#main" className="sr-only z-tooltip rounded-control bg-surface px-4 py-2 text-base font-semibold text-ink shadow-[var(--k-shadow-overlay)] focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{tsk('skipToMain')}</a>
       <div className="flex h-dvh overflow-hidden bg-bg">
         <div className={inSettings ? 'contents md:hidden' : 'contents'}><Sidebar tenant={tenant} collapsed={collapsed} onToggle={toggleCollapsed} /></div>
         <div className="flex min-w-0 flex-1 flex-col">
           <ImpersonationBanner />
           <div className={cn(inSettings && 'md:hidden', onRecord && 'max-md:hidden')}><Topbar tenant={tenant} /></div>
-          <main id="main" className="min-h-0 flex-1 overflow-auto pb-[calc(74px+env(safe-area-inset-bottom))] md:pb-0 md:pr-[var(--k-dock-w,0px)]">{children}</main>
+          <main id="main" tabIndex={-1} className="min-h-0 outline-none flex-1 overflow-auto pb-[calc(74px+env(safe-area-inset-bottom))] md:pb-0 md:pr-[var(--k-dock-w,0px)]">{children}</main>
           {!onRecord && <MobileNav tenant={tenant} />}
         </div>
       </div>

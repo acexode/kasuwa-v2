@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { PanelRight } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Banner, Button, Field, Skeleton, CloseIcon, ExpandIcon } from '@kasuwa/ui';
+import { Button, Field, Skeleton, CloseIcon, ExpandIcon } from '@kasuwa/ui';
 import { FieldInput } from '@/features/fields/field-input';
 import { createFields } from '@/features/fields/targets';
 import { useObjectMeta, useRecord } from '@/features/objects/use-object';
@@ -17,8 +17,11 @@ import { closeSidePanel, replaceSidePanel } from '@/shell/registry/side-panels';
 import { recordDock } from '@/shell/side-panel-host';
 import { useShortcut } from '@/shell/shortcuts';
 import { useRecordNeighbours } from './record-nav';
+import { RecordActionsBar } from './record-actions-bar';
 import { RecordHeader } from './record-header';
+import { labelOf } from '@/features/fields/titles';
 import { RecordTabs, useRecordLayout } from './record-tabs';
+import { LoadError } from '@/shell/load-error';
 
 export type RecordPreviewProps = { object: string; id: string; tenant?: string };
 
@@ -55,7 +58,7 @@ export function RecordPreviewPanel({ object, id }: RecordPreviewProps) {
     </div>
   );
 
-  if (meta.error || rec.error) return <>{bar}<Banner tone="danger" className="m-4">{(meta.error ?? rec.error)!.message}</Banner></>;
+  if (meta.error || rec.error) return <>{bar}<LoadError error={meta.error ?? rec.error} onRetry={() => { void meta.refetch(); void rec.refetch(); }} variant="page" /></>;
   if (!meta.data || !rec.data || layout.isPending) return <>{bar}<div className="flex flex-col gap-3 px-5 py-4" aria-busy><Skeleton className="h-10 w-1/2" /><Skeleton className="h-32 w-full" /></div></>;
   const objectMeta = { ...meta.data, fields: meta.data.fields as FieldMetadata[] };
   return (
@@ -63,6 +66,7 @@ export function RecordPreviewPanel({ object, id }: RecordPreviewProps) {
       {bar}
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-4">
         <RecordHeader object={object} objectMeta={objectMeta} recordId={id} record={rec.data} variant="panel" deleted={!!rec.data.deletedAt} />
+        <RecordActionsBar object={object} id={id} label={labelOf(objectMeta, rec.data, id.slice(0, 8))} record={rec.data} fields={objectMeta.fields} deleted={!!rec.data.deletedAt} />
         <RecordTabs object={object} objectMeta={objectMeta} recordId={id} record={rec.data} layout={layout.data} stacked />
       </div>
     </>
@@ -97,7 +101,7 @@ export function QuickCreatePanel({ object, defaults }: QuickCreateProps) {
     },
     onError: (e) => notify.error(e),
   });
-  if (meta.error) return <Banner tone="danger" className="m-4">{meta.error.message}</Banner>;
+  if (meta.error) return <LoadError error={meta.error} onRetry={() => void meta.refetch()} className="m-4" />;
   if (!meta.data) return <Skeleton className="m-4 h-40" />;
   const editable = createFields(meta.data.fields as FieldMetadata[]);
   const fields = [...editable.filter((f) => !f.isNullable), ...editable.filter((f) => f.isNullable).slice(0, 8)];

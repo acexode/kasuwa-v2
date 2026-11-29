@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Button, Card, Field, Input, Select } from '@kasuwa/ui';
+import { Button, Card, Field, Input, Select, SkeletonRows } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { useAction, useData, type Member } from '../security/use-s1';
@@ -54,6 +54,7 @@ export function TeamsPage() {
         <Field label={t('teams.name')} className="flex-1">{(id) => <Input id={id} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
         <Button variant="primary" disabled={!name} onClick={() => create.mutate()}>{t('teams.create')}</Button>
       </Card>
+      {teams.isPending && <SkeletonRows count={3} />}
       {(teams.data ?? []).map((tm) => <TeamRow key={tm.id} team={tm} members={members.data ?? []} />)}
     </div>
   );

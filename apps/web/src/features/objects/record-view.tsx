@@ -1,10 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Banner, Skeleton } from '@kasuwa/ui';
+import { Skeleton } from '@kasuwa/ui';
 import { useFormat } from '@/lib/preferences';
 import { renderValue } from './render-value';
 import { useObjectMeta, useRecord } from './use-object';
+import { LoadError } from '@/shell/load-error';
 
 /** PLACEHOLDER read-only field list, shared by the side panel and the full record page. */
 export function RecordView({ object, id }: { object: string; id: string }) {
@@ -12,7 +13,7 @@ export function RecordView({ object, id }: { object: string; id: string }) {
   const fmt = useFormat();
   const meta = useObjectMeta(object);
   const rec = useRecord(object, id);
-  if (meta.error || rec.error) return <Banner tone="danger" className="m-4">{(meta.error ?? rec.error)!.message}</Banner>;
+  if (meta.error || rec.error) return <LoadError error={meta.error ?? rec.error} onRetry={() => { void meta.refetch(); void rec.refetch(); }} variant="page" />;
   if (meta.isPending || rec.isPending || !meta.data) {
     return <div className="flex flex-col gap-3 p-4" aria-busy>{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-5 w-full" />)}</div>;
   }

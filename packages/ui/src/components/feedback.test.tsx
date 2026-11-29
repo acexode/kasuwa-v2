@@ -1,7 +1,50 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { dismissToast } from './feedback';
+import { KbdChip } from './display';
 import { Banner, EmptyState, ProgressBar, Skeleton, Spinner, toast, Toaster } from './feedback';
 
 describe('feedback', () => {
+  it('undo toast stays 6 s by default and its action fires', () => {
+    vi.useFakeTimers();
+    try {
+      const undo = vi.fn();
+      render(<Toaster />);
+      let id = 0;
+      act(() => { id = toast({ title: 'Deal deleted', action: { label: 'Undo', onClick: undo } }); });
+      act(() => { vi.advanceTimersByTime(5500); });
+      expect(screen.getByText('Deal deleted')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+      expect(undo).toHaveBeenCalled();
+      act(() => dismissToast(id));
+      act(() => { vi.advanceTimersByTime(700); });
+      expect(screen.queryByText('Deal deleted')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('stacks at most 3 toasts and collapses the rest into +N more', () => {
+    const ids: number[] = [];
+    render(<Toaster />);
+    act(() => { for (const t of ['a', 'b', 'c', 'd', 'e']) ids.push(toast({ title: `T-${t}`, duration: 0 })); });
+    expect(screen.queryByText('T-a')).toBeNull();
+    expect(screen.getByText('T-e')).toBeInTheDocument();
+    expect(screen.getByText('+2 more')).toBeInTheDocument();
+    act(() => ids.forEach(dismissToast));
+  });
+
+  it('Skeleton uses the shared shimmer class (static under reduced motion in CSS)', () => {
+    const { container } = render(<Skeleton />);
+    expect(container.firstElementChild?.className).toContain('k-skeleton');
+  });
+
+  it('KbdChip keeps a 20 px cap for a single letter', () => {
+    render(<KbdChip tone="onPrimary">C</KbdChip>);
+    const k = document.querySelector('kbd')!;
+    expect(k.className).toContain('min-w-5');
+    expect(k.className).toContain('h-5');
+  });
+
   it('toast() shows through Toaster', async () => {
     render(<Toaster />);
     act(() => void toast({ title: 'Saved', description: 'All good', variant: 'success' }));

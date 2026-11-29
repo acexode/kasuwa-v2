@@ -3,7 +3,7 @@
 import { CircleCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Avatar, Banner, Button, Checkbox, Field, IconButton, Input, Select, Skeleton, Tag, ChevronDownIcon, ChevronRightIcon, PlusIcon, TrashIcon } from '@kasuwa/ui';
+import { Avatar, Button, Checkbox, Field, IconButton, Input, Select, Skeleton, Tag, ChevronDownIcon, ChevronRightIcon, PlusIcon, TrashIcon } from '@kasuwa/ui';
 import type { WidgetProps } from '@/features/layouts/types';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
@@ -11,6 +11,7 @@ import { ActivityEmpty } from './activity-empty';
 import { useCreateTask, useDeleteTask, useMembers, useTasks, useUpdateTask, type Target, type Task } from './api';
 import { AlsoOn } from './linked-chips';
 import { groupTasks } from './task-groups';
+import { LoadError } from '@/shell/load-error';
 
 const REMINDERS = [{ v: 'none', minutes: [] as number[] }, { v: '10', minutes: [10] }, { v: '60', minutes: [60] }, { v: '1440', minutes: [1440] }] as const;
 
@@ -91,7 +92,7 @@ export function TasksWidget({ object, recordId, editing }: WidgetProps) {
   const [showDone, setShowDone] = useState(false);
   const [adding, setAdding] = useState(false);
   if (editing) return <p className="text-sm text-fg-muted">{t('title')}</p>;
-  if (tasks.error) return <Banner tone="danger">{tasks.error.message}</Banner>;
+  if (tasks.error) return <LoadError error={tasks.error} onRetry={() => void tasks.refetch()} />;
   if (!tasks.data) return <Skeleton className="h-20 w-full" />;
   const names = new Map((members.data ?? []).map((m) => [m.id, m.name]));
   const groups = groupTasks(tasks.data);

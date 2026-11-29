@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { Breadcrumb, ChevronLeftIcon, CloseIcon, DropdownMenu, LockIcon, PlusIcon, SearchIcon, Select, Skeleton, SortIcon, WebchatIcon, cn } from '@kasuwa/ui';
+import { KbdChip, Breadcrumb, ChevronLeftIcon, CloseIcon, DropdownMenu, LockIcon, PlusIcon, SearchIcon, Select, Skeleton, SortIcon, WebchatIcon, cn } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { AskAiButton } from '@/features/ai/ask-ai-button';
@@ -55,7 +55,7 @@ function Editor({ article, onClose }: { article: Article | null; onClose: () => 
         {article && actions.filter((a) => a !== primary).map((a) => (
           <button key={a} type="button" disabled={a === 'reject' && !note.trim()} onClick={() => act.mutate(a)} className={cn(btn, 'border border-ring-control bg-surface text-ink disabled:opacity-60')}>{t(`actions.${a}`)}</button>
         ))}
-        {primary && <button type="button" onClick={() => act.mutate(primary)} className={cn(btn, 'bg-jade text-fg-on-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.18)]')}>{t(`actions.${primary}`)}<span className="font-mono text-[11px] font-medium opacity-70">⌘↵</span></button>}
+        {primary && <button type="button" onClick={() => act.mutate(primary)} className={cn(btn, 'bg-jade text-fg-on-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.18)]')}>{t(`actions.${primary}`)}<KbdChip tone="onPrimary">⌘↵</KbdChip></button>}
       </div>
       <div className="mx-auto flex w-full max-w-[760px] flex-col gap-3 px-6 py-8">
         {article?.status === 'published' && <p className="m-0 text-[13px] text-champagne-text">{t('editPublishedWarning')}</p>}
@@ -107,7 +107,7 @@ export function KnowledgePage() {
       <header className="flex flex-col px-6 pt-5">
         <Eyebrow>{t('eyebrow')}</Eyebrow>
         <PageHead title={t('title')} count={t('articleCount', { count: lists.published.data?.length ?? 0 })}>
-          <button type="button" onClick={() => setEditing('new')} className={cn(btn, 'h-10 rounded-[12px] bg-jade pl-3.5 pr-3 text-fg-on-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.18)]')}><PlusIcon size={16} aria-hidden />{t('new')}<span className="font-mono text-[11px] font-medium opacity-70">C</span></button>
+          <button type="button" onClick={() => setEditing('new')} className={cn(btn, 'h-10 rounded-[12px] bg-jade pl-3.5 pr-3 text-fg-on-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.18)]')}><PlusIcon size={16} aria-hidden />{t('new')}<KbdChip tone="onPrimary">C</KbdChip></button>
           <AskAiButton />
         </PageHead>
       </header>

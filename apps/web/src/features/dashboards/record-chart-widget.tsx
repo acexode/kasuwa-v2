@@ -12,6 +12,7 @@ import type { FieldMetadata, Filter } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
 import { Chart, type ChartKind } from './charts-lazy';
 import { KpiValue } from './kpi-value';
+import { LoadError } from '@/shell/load-error';
 
 /** Turns aggregate rows into the shape the chart components draw (labels from the group field's options). */
 export function toChartResult(rows: AggRow[], groupField: FieldMetadata | undefined, valueType: ChartResult['meta']['valueType'], object: string, empty: string): ChartResult {
@@ -42,7 +43,7 @@ export function ChartWidget({ widget, object: recordObject, recordId, editing }:
   if (editing) return <p className="text-sm text-fg-muted">{t('widget.BAR')}</p>;
   if (kind !== 'KPI' && !groupBy) return <p className="text-sm text-fg-muted">{t('configure')}</p>;
   if (q.isPending || !meta.data) return <Skeleton className="h-40 w-full" />;
-  if (q.error) return <p className="text-sm text-danger">{q.error.message}</p>;
+  if (q.error) return <LoadError error={q.error} onRetry={() => void q.refetch()} />;
   const fields = meta.data.fields as FieldMetadata[];
   const valueType = fields.find((f) => f.apiName === field)?.type === 'CURRENCY' && op !== 'count' ? 'CURRENCY' : op.startsWith('percent') ? 'PERCENT' : 'NUMBER';
   const res = toChartResult(q.data, fields.find((f) => f.apiName === groupBy), valueType, object, t('none'));

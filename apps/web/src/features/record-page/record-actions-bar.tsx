@@ -3,7 +3,7 @@
 import { CircleCheck, FilePenLine, LayoutPanelLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { IconButton, type MenuItem, CallIcon, EmailIcon, SparklesIcon } from '@kasuwa/ui';
+import { KbdChip, IconButton, type MenuItem, CallIcon, EmailIcon, SparklesIcon } from '@kasuwa/ui';
 import { AskAiButton } from '@/features/ai/ask-ai-button';
 import { emailsToList, phonesToList } from '@/features/fields/codec';
 import { post, useAct } from '@/features/telephony/hooks';
@@ -67,7 +67,7 @@ export function RecordActionsBar({ object, id, label, record, fields, deleted, o
       {enabled && primary && (
         <button type="button" onClick={runPrimary} className="inline-flex h-9 items-center gap-2.5 whitespace-nowrap rounded-[10px] bg-jade px-3.5 text-[14px] font-semibold text-fg-on-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-jade-deep">
           {t(`primary.${primary.key}`)}
-          <span className="font-mono text-[11px] font-medium text-white/70">{primary.shortcut}</span>
+          <KbdChip tone="onPrimary">{primary.shortcut}</KbdChip>
         </button>
       )}
       <AskAiButton record={{ object, id, label }} />

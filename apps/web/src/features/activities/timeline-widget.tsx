@@ -3,13 +3,14 @@
 import { ArrowRightLeft, MessageCircle, MessageSquareText, SquareCheck, StickyNote } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Skeleton, AttachIcon, CallHistoryIcon, CallIcon, EmailIcon, IconComponent, LinkIcon, PlusIcon, RotateCcwIcon, TrashIcon } from '@kasuwa/ui';
+import { Skeleton, AttachIcon, CallHistoryIcon, CallIcon, EmailIcon, IconComponent, LinkIcon, PlusIcon, RotateCcwIcon, TrashIcon } from '@kasuwa/ui';
 import type { WidgetProps } from '@/features/layouts/types';
 import { useFormat } from '@/lib/preferences';
 import { ActivityEmpty } from './activity-empty';
 import { useTimeline, type TimelineEntry } from './api';
 import { CommentsThread } from './comments-widget';
 import { RelChip } from './linked-chips';
+import { LoadError } from '@/shell/load-error';
 
 /** Local-calendar key for grouping entries under day headings. */
 const dayKey = (iso: string) => {
@@ -132,7 +133,7 @@ export function TimelineWidget({ object, recordId, editing }: WidgetProps) {
         ))}
         <span className="ml-auto text-slate">{tw('newestFirst')}</span>
       </div>
-      {filter === 'comments' ? <CommentsThread target={target} /> : timeline.error ? <Banner tone="danger">{timeline.error.message}</Banner> : !timeline.data ? <Skeleton className="h-24 w-full" /> : entries.length === 0 ? <ActivityEmpty icon={CallHistoryIcon} title={t('empty')} /> : (
+      {filter === 'comments' ? <CommentsThread target={target} /> : timeline.error ? <LoadError error={timeline.error} onRetry={() => void timeline.refetch()} /> : !timeline.data ? <Skeleton className="h-24 w-full" /> : entries.length === 0 ? <ActivityEmpty icon={CallHistoryIcon} title={t('empty')} /> : (
         <div className="flex flex-col" aria-label={t('title')}>
           {groupByDay(entries).map((g) => {
             const label = dayLabel(g.at, locale, { today: t('today'), yesterday: t('yesterday') });
