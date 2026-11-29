@@ -133,7 +133,7 @@ export function NotificationsSettingsPage() {
         </AttentionBar>
       )}
       <section className="overflow-hidden rounded-card bg-surface shadow-[0_0_0_1px_var(--k-ring)]">
-        <div role="row" className={cn(GRID, 'h-10 bg-surface-sunken px-6 text-[12px] font-semibold tracking-[0.06em] text-slate uppercase')}>
+        <div role="row" className={cn(GRID, 'h-10 bg-surface-sunken px-6 text-[12px] font-semibold tracking-[0.06em] text-slate uppercase max-sm:px-4 max-sm:text-[10px] max-sm:tracking-normal')}>
           <span>{ty('notifyWhen')}</span>
           {CHANNELS.map((c) => <span key={c} className="truncate text-center">{ty(`channelShort.${c}`)}</span>)}
         </div>

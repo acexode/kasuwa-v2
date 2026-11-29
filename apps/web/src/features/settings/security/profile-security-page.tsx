@@ -210,7 +210,7 @@ export function ProfileSecurityPage() {
               </Banner>
             )}
             <div className="flex items-start gap-3"><Pill tone={on ? 'jade' : 'champagne'}>{on ? ty('on') : ty('off')}</Pill></div>
-            <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+            <div className="grid grid-cols-[1.4fr_1fr] gap-3 max-sm:grid-cols-1">
               <MethodCard icon={<LockIcon size={16} />} title={ty('authenticator')} badge={!on ? <Pill tone="jade">{ty('recommended')}</Pill> : undefined} onClick={on ? undefined : startSetup}>{ty('authenticatorHint')}</MethodCard>
               <MethodCard icon={<SmsIcon size={16} />} title={ty('sms')}>
                 {status.data?.smsPhone ? ty('smsTo', { phone: `${status.data.smsPhone.slice(0, 7)} ••• ${status.data.smsPhone.slice(-4)}` }) : ty('smsNone')} {ty('smsRisk')}

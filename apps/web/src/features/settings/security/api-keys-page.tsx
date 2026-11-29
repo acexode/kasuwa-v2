@@ -129,6 +129,7 @@ export function ApiKeysPage() {
         </AttentionBar>
       )}
       <Surface>
+        <div className="overflow-x-auto"><div className="min-w-[760px]">
         <HeadRow cols={COLS}><span>{ty('colName')}</span><span>{ty('colKey')}</span><span>{ty('colCan')}</span><span>{ty('colLast')}</span><span>{ty('colExpires')}</span><span /></HeadRow>
         {active.map((k) => {
           const c = can(k);
@@ -151,6 +152,7 @@ export function ApiKeysPage() {
           );
         })}
         {keys.data && active.length === 0 && <p className="m-0 p-6 text-[14px] text-slate">{ty('empty')}</p>}
+        </div></div>
       </Surface>
       <AsideNote>
         {ty('note')} <code className={cn(monoCls, 'text-[12px]')}>Authorization: Bearer ksw_…</code>.
