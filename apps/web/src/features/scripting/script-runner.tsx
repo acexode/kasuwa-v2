@@ -8,7 +8,7 @@ import { notify } from '@/shell/notify';
 import { fieldErrors, post } from '@/features/telephony/hooks';
 
 export type RunNode = {
-  id: string; type: 'say' | 'question' | 'branch' | 'form' | 'compliance' | 'end'; renderedText?: string; text?: string; title?: string;
+  id: string; type: 'say' | 'question' | 'branch' | 'form' | 'compliance' | 'consent' | 'callback' | 'transfer' | 'end'; renderedText?: string; text?: string; title?: string;
   variable?: string; answerType?: 'text' | 'choice' | 'yesno'; options?: string[]; required?: boolean;
   fields?: { object: string; field: string; label: string; required?: boolean }[];
 };
@@ -39,11 +39,11 @@ export function ScriptRunner({ callId, versionId, scriptId }: { callId?: string;
   if (!run) return <Banner tone="warning">{t('none')}</Banner>;
   const n = run.node;
   if (run.completed || !n) return <Banner tone="success">{n?.renderedText ? `${t('done')} ${n.renderedText}` : t('done')}</Banner>;
-  const blocked = (n.type === 'compliance' && !ack) || (n.type === 'question' && n.required !== false && !answer);
+  const blocked = (n.type === 'compliance' && !ack) || (n.type === 'question' && n.required !== false && !answer) || (n.type === 'consent' && !answer);
   return (
     <div className="flex flex-col gap-3" aria-live="polite">
       {n.type === 'compliance' && <Banner tone="warning" title={t('mustRead')}>{n.renderedText}</Banner>}
-      {n.type === 'say' && <p className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.01em]">{n.renderedText}</p>}
+      {(n.type === 'say' || n.type === 'callback') && n.renderedText && <p className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.01em]">{n.renderedText}</p>}
       {n.type === 'question' && (n.answerType === 'choice' || n.answerType === 'yesno') && (
         <div className="flex flex-col gap-3">
           <h4 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.01em]">{n.renderedText}</h4>
@@ -65,9 +65,20 @@ export function ScriptRunner({ callId, versionId, scriptId }: { callId?: string;
           {(id) => <Input id={id} value={answer} onChange={(e) => setAnswer(e.target.value)} />}
         </Field>
       )}
+      {n.type === 'consent' && (
+        <div className="flex flex-col gap-3">
+          <h4 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.01em]">{n.renderedText}</h4>
+          <div role="radiogroup" aria-label={n.renderedText ?? ''} className="grid grid-cols-2 gap-2">
+            {['yes', 'no'].map((o) => (
+              <button key={o} type="button" role="radio" aria-checked={answer === o} onClick={() => setAnswer(o)} className={`rounded-[10px] px-3 py-2.5 text-left text-[14px] font-medium ${answer === o ? 'bg-jade-tint shadow-[inset_0_0_0_1.5px_var(--k-jade)]' : 'shadow-[inset_0_0_0_1px_var(--k-ring-control)] hover:bg-surface-sunken'}`}>{t(o === 'yes' ? 'yes' : 'no')}</button>
+            ))}
+          </div>
+        </div>
+      )}
       {n.type === 'form' && (
         <div className="flex flex-col gap-2">
           <h4 className="font-medium">{n.title}</h4>
+          {n.renderedText && <p className="m-0 text-[14px] text-slate-strong">{n.renderedText}</p>}
           {n.fields?.map((f) => {
             const key = `${f.object}.${f.field}`;
             return <Field key={key} label={f.label} error={errors[key]}>{(id) => <Input id={id} value={fields[key] ?? ''} onChange={(e) => setFields({ ...fields, [key]: e.target.value })} />}</Field>;

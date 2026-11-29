@@ -7,7 +7,7 @@ import type { RequestContext } from '../../core/request-context/request-context'
 import { ScriptingService } from './scripting.service';
 
 const uuid = z.string().uuid();
-const script = z.object({ name: z.string().min(1).max(120), description: z.string().max(1000).nullable().optional(), campaign: z.string().max(120).nullable().optional(), programmeId: uuid.nullable().optional() });
+const script = z.object({ name: z.string().min(1).max(120), description: z.string().max(1000).nullable().optional(), campaign: z.string().max(120).nullable().optional(), queue: z.string().max(120).nullable().optional(), direction: z.enum(['INBOUND', 'OUTBOUND', 'BOTH']).nullable().optional(), programmeId: uuid.nullable().optional() });
 const version = z.object({ graph: z.unknown(), variant: z.string().min(1).max(20).optional(), weight: z.number().int().min(0).max(1000).optional() });
 
 @ApiTags('scripting')

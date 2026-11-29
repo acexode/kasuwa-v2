@@ -37,6 +37,9 @@ export const ISOLATION_CASES: IsolationCase[] = [
   // ---- W4-6: contact centre (telephony, dispositions, scripting, QA, wallboards)
   ...['/telephony/connections', '/telephony/agents', '/telephony/recording-policies', '/dispositions/trees', '/scripts', '/qa/scorecards', '/qa/evaluations', '/qa/sampling-rules', '/qa/disputes', '/wallboards']
     .map((p): IsolationCase => ({ name: `W4-6 list ${p}`, method: 'get', path: () => p, list: true })),
+  // ---- W14-A: call centre screens (calls overview is programme-scoped through call_record; queues and the caller journey are workspace-wide)
+  { name: 'W14-A calls overview', method: 'get', path: () => '/telephony/calls/overview?range=30d', list: true },
+  ...['/telephony/queues', '/telephony/ivr'].map((p): IsolationCase => ({ name: `W14-A list ${p}`, method: 'get', path: () => p, list: true, skip: ['otherProgramme'] })),
   { name: 'W4-6 call history of victim person', method: 'get', path: (fx) => `/telephony/history/person/${fx.victim.personId}`, list: true },
   { name: 'W4-6 GET victim call', method: 'get', path: rec('call', 'callId') },
   { name: 'W4-6 PATCH victim call', method: 'patch', path: rec('call', 'callId'), body: () => ({ notes: 'hijacked' }) },

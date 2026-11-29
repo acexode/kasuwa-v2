@@ -1070,6 +1070,124 @@ step('wallboard', async () => {
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
+// Call centre (W14-A): voice queues, the caller journey, call scripts and a day of calls to fill the Calls screen
+// ---------------------------------------------------------------------------------------------------------------------
+
+const CC_QUEUES = [
+  { name: 'Billing', menuKey: '1', routingStrategy: 'LONGEST_IDLE', requiredSkills: ['Billing', 'Pidgin'], callbackAfterSeconds: 180, voicemailAfterSeconds: 600, slTargetPct: 80, slTargetSeconds: 20 },
+  { name: 'Network faults', menuKey: '2', routingStrategy: 'SKILLS_FIRST', requiredSkills: ['Network', 'Hausa'], callbackAfterSeconds: 180, voicemailAfterSeconds: 600, slTargetPct: 80, slTargetSeconds: 30 },
+  { name: 'SIM and line', menuKey: '3', routingStrategy: 'LONGEST_IDLE', requiredSkills: ['SIM', 'ID checks'], callbackAfterSeconds: 300, voicemailAfterSeconds: null, slTargetPct: 80, slTargetSeconds: 20 },
+  { name: 'Roaming', menuKey: '4', routingStrategy: 'ROUND_ROBIN', requiredSkills: ['Roaming', 'French'], callbackAfterSeconds: null, voicemailAfterSeconds: 600, slTargetPct: 80, slTargetSeconds: 30 },
+  { name: 'Enterprise', menuKey: '0', routingStrategy: 'ACCOUNT_OWNER', requiredSkills: ['Enterprise'], callbackAfterSeconds: null, voicemailAfterSeconds: null, slTargetPct: 90, slTargetSeconds: 15 },
+];
+
+const sayNode = (id, name, text, next, extra = {}) => ({ id, type: 'say', name, text, next, ...extra });
+const SIM_SWAP_GRAPH = {
+  start: 'greet',
+  nodes: [
+    sayNode('greet', 'Greeting', 'Good morning, thank you for calling {company.name}. My name is {agent.first}. How can I help today?', 'rec'),
+    { id: 'rec', type: 'compliance', name: 'Recording notice', verbatim: true, text: 'This call is recorded for quality and training. Agent ticks once read.', next: 'verify' },
+    { id: 'verify', type: 'form', name: 'Verify identity', title: 'Verify identity', text: 'Before I make any change, I need to confirm it is you. Please give me the city you registered in and your job title.',
+      fields: [{ object: 'person', field: 'city', label: 'Registered city', kind: 'text', required: true }, { object: 'person', field: 'jobTitle', label: 'Job title', kind: 'text', required: false }], next: 'idmatch' },
+    { id: 'idmatch', type: 'branch', name: 'Did the ID match?', variable: 'idcheck', cases: [{ equals: 'match', next: 'confirm', label: 'ID matches' }], default: 'fraud', defaultLabel: 'No match' },
+    sayNode('confirm', 'Confirm the new SIM', 'Thank you, {customer.first}. I will swap your line to the new SIM now. It takes about 10 minutes.', 'book'),
+    { id: 'fraud', type: 'transfer', name: 'Transfer · Fraud desk', target: 'Fraud desk', text: 'Warm transfer with a note' },
+    { id: 'book', type: 'callback', name: 'Book activation check', text: 'Offer a call back in 15 minutes to confirm the new SIM works.', next: 'close' },
+    { id: 'close', type: 'end', name: 'End of call', text: 'Thank the caller and close the call.' },
+  ],
+  translations: { ha: { greet: 'Ina kwana, na gode da kiran {company.name}. Sunana {agent.first}. Yaya zan taimaka yau?', rec: 'Ana nadar wannan kiran don inganci da horo.' } },
+};
+const simpleGraph = (greeting, close) => ({
+  start: 'greet',
+  nodes: [sayNode('greet', 'Greeting', greeting, 'ask'),
+    { id: 'ask', type: 'question', name: 'What is the issue?', text: 'Ask what the caller needs help with.', variable: 'issue', answerType: 'text', required: true, next: 'close' },
+    { id: 'close', type: 'end', name: 'End of call', text: close }],
+  translations: { pcm: { greet: greeting, ask: 'Ask wetin dey worry di caller.', close } },
+});
+const CC_SCRIPTS = [
+  { name: 'Billing complaints, inbound', queue: 'Billing', direction: 'INBOUND', graph: simpleGraph('Thank you for calling billing support, {customer.first}.', 'Confirm the refund or fix and thank the caller.'), publish: true },
+  { name: 'SIM swap with ID check', queue: 'SIM and line', direction: 'INBOUND', graph: SIM_SWAP_GRAPH, publish: true, draft: true },
+  { name: 'Network fault triage', queue: 'Network faults', direction: 'INBOUND', graph: simpleGraph('You have reached network support. Let us find the fault together.', 'Log the ticket and share the reference.'), publish: true },
+  { name: 'Win-back, lapsed data users', campaign: 'Win-back', direction: 'OUTBOUND', graph: simpleGraph('Hello {customer.first}, we noticed you have not used data lately.', 'Thank the customer for their time.'), publish: false },
+  { name: 'Enterprise onboarding call', queue: null, direction: null, graph: simpleGraph('Welcome to your onboarding call.', 'Agree the next step and close.'), publish: true },
+];
+
+const CC_IVR = (ids) => ({
+  number: '+234 1 700 0550', lineName: 'Main line',
+  hours: { open: '07:00', close: '22:00', days: 'EVERY_DAY', zone: 'WAT' },
+  greeting: { languages: ['English', 'Pidgin'], text: 'For billing, press 1. For network and data, press 2. For SIM, swap and port-in, press 3. For roaming, press 4. To speak to someone, press 0.' },
+  keys: [
+    { key: '1', name: 'Billing and recharge', action: 'QUEUE', queueId: ids.Billing, thenQueue: false, message: { mode: 'TEXT', text: 'You have reached billing and recharge.' } },
+    { key: '2', name: 'Network and data', action: 'MENU', thenQueue: false, submenu: { name: 'Network', keys: [
+      { key: '1', name: 'No network or calls dropping', action: 'QUEUE', queueId: ids['Network faults'], thenQueue: false },
+      { key: '2', name: 'Slow data', action: 'MESSAGE', thenQueue: true, queueId: ids['Network faults'], message: { mode: 'TEXT', text: 'Try switching mobile data off and on, then restart your phone.' } },
+    ] } },
+    { key: '3', name: 'SIM, swap and port-in', action: 'QUEUE', queueId: ids['SIM and line'], thenQueue: false },
+    { key: '4', name: 'Roaming', action: 'QUEUE', queueId: ids.Roaming, thenQueue: false },
+    { key: '0', name: 'Speak to someone', action: 'QUEUE', queueId: ids.Billing, thenQueue: false },
+  ],
+  noKey: { afterSeconds: 8, times: 2, then: 'ANY_AGENT' },
+  hold: { announceEverySeconds: 60, message: 'All our agents are busy. Your call matters to us.' },
+  voicemail: { destination: 'Inbox' },
+});
+
+step('callcentre', async () => {
+  const have = Object.fromEntries(data(await api('GET', '/routing/queues')).map((q) => [q.name, q]));
+  const ids = {};
+  for (const q of CC_QUEUES) {
+    if (have[q.name]) { ids[q.name] = have[q.name].id; await api('PATCH', `/routing/queues/${have[q.name].id}`, { ...q, memberIds: [S.me] }); bump('voice queues', 'existing'); continue; }
+    const r = data(await api('POST', '/routing/queues', { ...q, mode: 'PULL', memberIds: [S.me] }));
+    ids[q.name] = r.id;
+    bump('voice queues', 'created');
+  }
+  await api('PUT', '/telephony/ivr', CC_IVR(ids));
+  bump('caller journey', 'created');
+
+  const scripts = data(await api('GET', '/scripts'));
+  for (const sc of CC_SCRIPTS) {
+    if (scripts.find((x) => x.name === sc.name)) { bump('call scripts', 'existing'); continue; }
+    const created = data(await api('POST', '/scripts', { name: sc.name, queue: sc.queue ?? null, campaign: sc.campaign ?? null, direction: sc.direction ?? null }));
+    const v1 = data(await api('POST', `/scripts/${created.id}/versions`, { graph: sc.graph }));
+    if (sc.publish) await api('POST', `/scripts/versions/${v1.id}/publish`);
+    if (sc.draft) await api('POST', `/scripts/${created.id}/versions`, { graph: sc.graph });
+    bump('call scripts', 'created');
+  }
+
+  // A day of calls on the voice queues, yesterday and today, so the Calls screen has the full range of results.
+  const OUTCOMES = ['Resolved', 'Refund raised', 'Escalated', 'Follow-up task', 'SIM swap booked', 'Ticket created'];
+  const qnames = CC_QUEUES.map((q) => q.name);
+  const callAt = (dayBack, h, m) => new Date(`${ymd(dayOffset(-dayBack))}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00+01:00`).toISOString();
+  const rows = [];
+  for (let i = 0; i < 40; i++) {
+    const dayBack = i < 24 ? 1 : 0;
+    const h = 8 + ((i * 7) % 14);
+    const m = (i * 13) % 60;
+    const outbound = i % 9 === 0;
+    const kind = outbound ? 'out' : i % 11 === 3 ? 'missed' : i % 17 === 5 ? 'voicemail' : 'answered';
+    const wait = 5 + ((i * 11) % 38);
+    const talk = 100 + ((i * 53) % 480);
+    const start = callAt(dayBack, h, m);
+    const answered = kind === 'answered' || kind === 'out';
+    rows.push({
+      externalCallId: `demo-cc-${i}`, direction: outbound ? 'OUTBOUND' : 'INBOUND', status: answered ? 'ENDED' : 'MISSED', provider: 'demo',
+      fromNumber: outbound ? '+2341700550' : phoneFor(i + 40, 'NG'), toNumber: outbound ? phoneFor(i + 40, 'NG') : '+2341700550',
+      startedAt: start, answeredAt: answered ? new Date(new Date(start).getTime() + wait * 1000).toISOString() : null,
+      endedAt: new Date(new Date(start).getTime() + (wait + (answered ? talk : 0)) * 1000).toISOString(),
+      waitSeconds: kind === 'out' ? null : wait, talkSeconds: answered ? talk : 0, durationSeconds: wait + (answered ? talk : 0),
+      agentId: answered ? S.me : null, personId: i % 3 === 0 ? null : S.person[i % S.person.length]?.id ?? null, campaign: qnames[i % qnames.length],
+      dispositionLabel: kind === 'voicemail' ? 'Voicemail left' : kind === 'missed' ? 'Abandoned in queue' : answered ? OUTCOMES[i % OUTCOMES.length] : null,
+      dispositionCode: kind === 'voicemail' ? 'VOICEMAIL' : kind === 'missed' ? 'ABANDONED' : null,
+      recordingRef: answered ? `rec-demo-${i}` : null,
+    });
+  }
+  for (const c of rows) {
+    try { await ensure('call', { externalCallId: { eq: c.externalCallId } }, c, 'cc calls'); } catch (e) { skip('cc calls', e); break; }
+  }
+}, async () => {
+  await destroy('call', { externalCallId: { startsWith: 'demo-cc-' } }, 'cc calls');
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------------------------------------------------
 

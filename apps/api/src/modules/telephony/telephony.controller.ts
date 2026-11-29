@@ -6,6 +6,8 @@ import { Ctx, TenantRoute } from '../../core/auth/guards';
 import { badRequest, notFound, parse, ProblemException } from '../../core/http/problem';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { CallsService } from './calls.service';
+import { CallsOverviewService } from './calls-overview.service';
+import { CcQueuesService } from './cc-queues.service';
 import { CampaignControlService } from './campaign-control.service';
 import { CcHub } from './cc-hub';
 import { ConnectionsService } from './connections.service';
@@ -38,6 +40,8 @@ export class TelephonyController {
     private readonly hub: CcHub,
     private readonly wfm: WfmService,
     private readonly permissions: PermissionService,
+    private readonly overview: CallsOverviewService,
+    private readonly ccQueues: CcQueuesService,
   ) {}
 
   // ---- connections (admin) ----
@@ -81,6 +85,32 @@ export class TelephonyController {
   }
 
   // ---- calls ----
+  /** The Calls screen: figures, tab counts and rows for one period. */
+  @Get('calls/overview')
+  @TenantRoute()
+  async callsOverview(@Ctx() ctx: RequestContext, @Query() query: Record<string, string>) {
+    const [data, ivr] = await Promise.all([this.overview.overview(ctx, query), this.ccQueues.getIvr(ctx)]);
+    return { data: { ...data, line: { name: ivr.config.lineName, number: ivr.config.number ?? null } } };
+  }
+
+  @Get('queues')
+  @TenantRoute()
+  async queueOverview(@Ctx() ctx: RequestContext) {
+    return { data: await this.ccQueues.overview(ctx) };
+  }
+
+  @Get('ivr')
+  @TenantRoute()
+  async getIvr(@Ctx() ctx: RequestContext) {
+    return { data: await this.ccQueues.getIvr(ctx) };
+  }
+
+  @Put('ivr')
+  @TenantRoute()
+  async putIvr(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    return { data: await this.ccQueues.putIvr(ctx, body) };
+  }
+
   @Post('calls/click-to-call')
   @TenantRoute()
   async clickToCall(@Ctx() ctx: RequestContext, @Body() body: unknown) {
