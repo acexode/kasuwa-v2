@@ -319,7 +319,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
       ) : (
         <>
           <div className="flex items-end gap-4 border-b border-divider px-6 max-sm:px-4">
-            {!trash && <ViewSwitcher object={object} objectId={meta.data.id} views={list} currentId={view.id} fields={fields} canShare onSelect={selectView} openCreate={search.get('newView') === '1'} dirty={dirty} seed={{ filter: state.filter, sorts: state.sorts, groupBy: state.groupBy }} />}
+            {!trash && <ViewSwitcher object={object} objectId={meta.data.id} views={list} currentId={view.id} fields={fields} canShare onSelect={selectView} openCreate={search.get('newView') === '1'} dirty={dirty} count={records.data ? total : undefined} seed={{ filter: state.filter, sorts: state.sorts, groupBy: state.groupBy }} />}
             <div className="mb-1 ml-auto flex items-center gap-0.5 max-sm:hidden">
               {view.type === 'TABLE' || view.type === 'LIST' ? <SortMenu fields={fields} state={state} setState={setState} /> : null}
               <ViewSettingsMenu type={view.type} fields={fields} state={state} setState={setState} />

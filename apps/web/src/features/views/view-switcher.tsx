@@ -43,9 +43,11 @@ export type ViewSwitcherProps = {
   openCreate?: boolean;
   /** The current view has unsaved changes: its tab shows a dot. */
   dirty?: boolean;
+  /** Records in the current view, shown beside its tab name. */
+  count?: number;
 };
 
-export function ViewSwitcher({ object, objectId, views, currentId, fields, canShare, onSelect, seed, openCreate, dirty }: ViewSwitcherProps) {
+export function ViewSwitcher({ object, objectId, views, currentId, fields, canShare, onSelect, seed, openCreate, dirty, count }: ViewSwitcherProps) {
   const t = useTranslations('views');
   const confirm = useConfirm();
   const m = useViewMutations(object);
@@ -79,19 +81,19 @@ export function ViewSwitcher({ object, objectId, views, currentId, fields, canSh
   return (
     <div className="flex min-w-0 items-end gap-5 overflow-x-auto" role="tablist" aria-label={t('views')}>
       {views.map((v) => {
-        const Icon = ICONS[v.type];
         const active = v.id === current?.id;
         const owns = v.ownerMemberId !== null || canShare;
         return (
           <div key={v.id} className={`flex items-center ${active ? 'shadow-[inset_0_-2px_0_var(--color-primary)]' : ''}`}>
             <button type="button" role="tab" aria-selected={active} className={`flex h-10 items-center gap-1.5 px-0.5 text-md whitespace-nowrap ${active ? 'font-semibold text-fg' : 'font-medium text-fg-muted hover:text-fg'}`} onClick={() => onSelect(v.id)}>
-              <Icon size={14} aria-hidden /> {v.name}
+              {v.name}
+              {active && count !== undefined && <span className="font-normal text-slate tabular-nums">{count}</span>}
               {active && dirty && <span role="img" aria-label={t('unsavedDot')} className="size-1.5 rounded-full bg-status-wrap" />}
               {v.visibility === 'PRIVATE' && <span className="text-sm text-fg-subtle">({t('private')})</span>}
             </button>
             {active && (
               <DropdownMenu
-                trigger={<button type="button" className="px-1" aria-label={t('viewMenu', { name: v.name })}><ChevronDownIcon size={14} /></button>}
+                trigger={<button type="button" className="px-1 text-fg-subtle hover:text-fg" aria-label={t('viewMenu', { name: v.name })}><ChevronDownIcon size={12} /></button>}
                 items={[
                   { label: t('rename'), disabled: !owns, onSelect: () => { setName(v.name); setRenaming(v); } },
                   { label: t('duplicate'), onSelect: async () => { try { const d = await m.duplicate.mutateAsync(v.id); onSelect(d.id); } catch (e) { notify.error(e); } } },

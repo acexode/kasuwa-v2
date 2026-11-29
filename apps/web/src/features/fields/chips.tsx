@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { Avatar, cn, getIcon, ApiIcon, CalendarIcon, ChatbotsIcon, EmailIcon, IconComponent, PersonIcon, SettingsIcon, UploadIcon, WorkflowsIcon } from '@kasuwa/ui';
 import { getTenant } from '@/lib/api';
 import { openSidePanel } from '@/shell/registry/side-panels';
@@ -9,21 +9,42 @@ import type { RefTarget } from './targets';
 import { useTitle } from './titles';
 
 const chipBase = 'inline-flex h-[var(--k-chip-h)] max-w-full min-w-0 items-center gap-1.5 rounded-full bg-surface-sunken pr-2.5 pl-1.5 text-sm font-medium text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] align-middle';
+// Table cells draw references as an icon tile and plain text, as the record-index design does; pills elsewhere.
+const plainBase = 'inline-flex max-w-full min-w-0 items-center gap-1.5 text-ink align-middle';
 
-/** Shared chip frame. A link when `href` is given; `onOpen` lets the app open a side panel instead of navigating. */
-export function EntityChip({ icon, children, href, onOpen, className, title }: { icon?: ReactNode; children: ReactNode; href?: string; onOpen?: () => void; className?: string; title?: string }) {
+type ChipVariant = 'pill' | 'plain';
+const ChipVariantContext = createContext<ChipVariant>('pill');
+
+/** Renders every chip inside as plain text with an icon tile (record tables). */
+export function PlainChips({ children }: { children: ReactNode }) {
+  return <ChipVariantContext.Provider value="plain">{children}</ChipVariantContext.Provider>;
+}
+
+function useChipBase() {
+  return useContext(ChipVariantContext) === 'plain' ? plainBase : chipBase;
+}
+
+/** The 20px square behind an object icon in plain chips. */
+function IconTile({ children }: { children: ReactNode }) {
+  return <span className="flex size-5 shrink-0 items-center justify-center rounded-[5px] bg-surface-sunken text-fg-muted shadow-[inset_0_0_0_1px_var(--k-ring-control)]">{children}</span>;
+}
+
+/** Shared chip frame. A link when `href` is given; `onOpen` lets the app open a side panel instead of navigating. `tile` puts the icon on a square in plain mode. */
+export function EntityChip({ icon, children, href, onOpen, className, title, tile }: { icon?: ReactNode; children: ReactNode; href?: string; onOpen?: () => void; className?: string; title?: string; tile?: boolean }) {
+  const plain = useContext(ChipVariantContext) === 'plain';
+  const base = plain ? plainBase : chipBase;
   const inner = (
     <>
-      {icon && <span className="inline-flex shrink-0 items-center">{icon}</span>}
+      {icon && (plain && tile ? <IconTile>{icon}</IconTile> : <span className="inline-flex shrink-0 items-center">{icon}</span>)}
       <span className="truncate">{children}</span>
     </>
   );
-  if (!href) return <span className={cn(chipBase, className)} title={title}>{inner}</span>;
+  if (!href) return <span className={cn(base, className)} title={title}>{inner}</span>;
   return (
     <a
       href={href}
       title={title}
-      className={cn(chipBase, 'hover:bg-seg-track focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus', className)}
+      className={cn(base, plain ? 'hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus' : 'hover:bg-seg-track focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus', className)}
       onClick={(e) => {
         e.stopPropagation();
         if (!onOpen || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -50,12 +71,14 @@ function useTenantSlug(): string {
 export function RecordChip({ object, id, labelOverride }: { object: string; id: string; labelOverride?: string }) {
   const tenant = useTenantSlug();
   const title = useTitle({ kind: 'record', object }, id);
+  const base = useChipBase();
   const label = labelOverride ?? title.data?.label;
-  if (!label) return <span className={cn(chipBase, 'text-fg-subtle')} aria-busy>…</span>;
+  if (!label) return <span className={cn(base, 'text-fg-subtle')} aria-busy>…</span>;
   const Icon = getIcon(title.data?.icon);
-  const icon = PERSON_OBJECTS.has(object) ? <Dot name={label} /> : <Icon size={14} aria-hidden className="text-fg-muted" />;
+  const person = PERSON_OBJECTS.has(object);
+  const icon = person ? <Dot name={label} /> : <Icon size={12} aria-hidden className="text-fg-muted" />;
   return (
-    <EntityChip href={`/${tenant}/objects/${object}/${id}`} icon={icon} onOpen={() => openSidePanel('record.preview', { object, id })}>
+    <EntityChip tile={!person} href={`/${tenant}/objects/${object}/${id}`} icon={icon} onOpen={() => openSidePanel('record.preview', { object, id })}>
       {label}
     </EntityChip>
   );
@@ -64,15 +87,17 @@ export function RecordChip({ object, id, labelOverride }: { object: string; id: 
 export function MemberChip({ id, name }: { id: string; name?: string }) {
   const title = useTitle(name ? null : { kind: 'member' }, id);
   const label = name ?? title.data?.label;
-  if (!label) return <span className={cn(chipBase, 'text-fg-subtle')} aria-busy>…</span>;
+  const base = useChipBase();
+  if (!label) return <span className={cn(base, 'text-fg-subtle')} aria-busy>…</span>;
   return <EntityChip icon={<Dot name={label} />}>{label}</EntityChip>;
 }
 
 export function ProgrammeChip({ id }: { id: string }) {
   const title = useTitle({ kind: 'programme' }, id);
   const Icon = getIcon('layers');
-  if (!title.data) return <span className={cn(chipBase, 'text-fg-subtle')} aria-busy>…</span>;
-  return <EntityChip icon={<Icon size={14} aria-hidden className="text-fg-muted" />}>{title.data.label}</EntityChip>;
+  const base = useChipBase();
+  if (!title.data) return <span className={cn(base, 'text-fg-subtle')} aria-busy>…</span>;
+  return <EntityChip tile icon={<Icon size={12} aria-hidden className="text-fg-muted" />}>{title.data.label}</EntityChip>;
 }
 
 /** Chip for any resolved target kind. */

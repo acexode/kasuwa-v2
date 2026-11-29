@@ -247,6 +247,11 @@ rail = """
 .k-rail-scope ::-webkit-scrollbar-track, .k-rail-scope ::-webkit-scrollbar-button { display: none; background: transparent; }
 .k-rail-scope ::-webkit-scrollbar-thumb { background: transparent; border-radius: 3px; }
 .k-rail-scope:hover ::-webkit-scrollbar-thumb { background: var(--k-rail-active-ring); }
+.k-scroll-thin { scrollbar-width: thin; scrollbar-color: var(--k-ring-control) transparent; }
+.k-scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.k-scroll-thin::-webkit-scrollbar-track, .k-scroll-thin::-webkit-scrollbar-button, .k-scroll-thin::-webkit-scrollbar-corner { display: none; background: transparent; }
+.k-scroll-thin::-webkit-scrollbar-thumb { background: var(--k-ring-control); border-radius: 4px; border: 2px solid transparent; background-clip: padding-box; }
+.k-scroll-thin:hover::-webkit-scrollbar-thumb { background-color: var(--k-slate); }
 """
 # Same scope, but only below md: the mobile top bar is dark where the desktop one is not.
 rail += "@media (max-width: 767.98px) {" + NL + rail.split("/* Rail scrolling")[0].split("*/", 1)[1].replace(".k-rail-scope", ".k-rail-scope-sm") + "}" + NL

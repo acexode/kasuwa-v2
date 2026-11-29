@@ -26,12 +26,13 @@ export const tagClass: Record<TagColor, string> = {
   brown: 'bg-tag-brown text-tag-brown-fg',
 };
 
-export type TagProps = { color?: TagColor; children: ReactNode; className?: string; onRemove?: () => void; removeLabel?: string };
+export type TagProps = { color?: TagColor; children: ReactNode; className?: string; onRemove?: () => void; removeLabel?: string; dot?: boolean };
 
-/** Select-option tag. Colours come from the option's `color` in metadata. */
-export function Tag({ color = 'gray', children, className, onRemove, removeLabel = 'Remove' }: TagProps) {
+/** Select-option tag. Colours come from the option's `color` in metadata. `dot` is the record-table form: 22px, a leading dot, semibold. */
+export function Tag({ color = 'gray', children, className, onRemove, removeLabel = 'Remove', dot }: TagProps) {
   return (
-    <span className={cn('inline-flex h-5 max-w-full items-center gap-1 rounded-tag px-1.5 text-sm font-medium', tagClass[color], className)}>
+    <span className={cn('inline-flex max-w-full items-center rounded-tag', dot ? 'h-[22px] gap-[5px] px-[7px] text-[12.5px] font-semibold' : 'h-5 gap-1 px-1.5 text-sm font-medium', tagClass[color], className)}>
+      {dot && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current opacity-60" />}
       <span className="truncate">{children}</span>
       {onRemove && (
         <button type="button" aria-label={removeLabel} onClick={onRemove} className="rounded-sm opacity-70 hover:opacity-100">

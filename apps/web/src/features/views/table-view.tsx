@@ -3,9 +3,10 @@
 import { EyeOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
-import { Avatar, Button, Checkbox, DataGrid, DropdownMenu, EmptyState, IconButton, type GridColumn, type IconComponent, ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronRightIcon, MoreIcon } from '@kasuwa/ui';
+import { Avatar, Button, Checkbox, cn, DataGrid, DropdownMenu, EmptyState, IconButton, type GridColumn, type IconComponent, ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronRightIcon, MoreIcon } from '@kasuwa/ui';
 import type { FieldMetadata, RecordRow } from '@/lib/contracts';
 import { isFieldEditable } from '@/features/fields/codec';
+import { PlainChips } from '@/features/fields/chips';
 import { FieldDisplay } from '@/features/fields/field-display';
 import { fieldIcon } from '@/features/fields/field-icons';
 import { FieldInput } from '@/features/fields/field-input';
@@ -71,7 +72,8 @@ function ColumnHeader({ field, state, setState, ariaSort }: { field: FieldMetada
       </button>
       <DropdownMenu
         align="end"
-        trigger={<IconButton label={t('columnMenu', { field: field.label })} variant="ghost" size="sm" icon={<MoreIcon size={14} />} />}
+        // The design's headers are plain labels; the menu appears on hover or keyboard focus.
+        trigger={<IconButton label={t('columnMenu', { field: field.label })} variant="ghost" size="sm" className="opacity-0 group-hover/th:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100" icon={<MoreIcon size={14} />} />}
         items={[
           { label: t('sortAsc'), onSelect: () => setState((s) => ({ ...s, sorts: [{ field: field.apiName, dir: 'asc' }] })) },
           { label: t('sortDesc'), onSelect: () => setState((s) => ({ ...s, sorts: [{ field: field.apiName, dir: 'desc' }] })) },
@@ -116,21 +118,28 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
     onSelectionChange(next);
   }, [selection, onSelectionChange]);
 
+  const anySelected = selection.size > 0;
+  // Checkboxes live in the title cell's left gutter and stay hidden until hover, focus or an active selection (record-index design).
+  const reveal = useCallback((on: boolean) => cn('flex shrink-0', !anySelected && !on && 'opacity-0 group-hover:opacity-100 group-hover/th:opacity-100 focus-within:opacity-100'), [anySelected]);
+
   const columns = useMemo<GridColumn<Item>[]>(() => {
-    const select: GridColumn<Item> = {
-      id: '__select', width: 44, minWidth: 44, resizable: false, hideActiveOutline: true,
-      header: <Checkbox aria-label={t('selectAll')} checked={allSelected} onCheckedChange={(c) => onSelectionChange(c === true ? new Set(allIds) : new Set())} />,
-      cell: ({ row }) => row.kind === 'row'
-        ? <Checkbox aria-label={t('selectRow')} checked={selection.has(row.row.id)} onCheckedChange={(c) => toggle(row.row.id, c === true)} />
-        : null,
-    };
     const dataCols = cols.map<GridColumn<Item>>(({ field, vf }, idx) => ({
       id: field.id,
       width: vf.width ?? (idx === 0 ? 300 : 180),
       resizable: true,
+      ...(idx === 0 ? { divider: true, cellClassName: 'pl-3.5', headerClassName: 'pl-10' } : {}),
       align: ['NUMBER', 'NUMERIC', 'CURRENCY', 'RATING'].includes(field.type) ? 'right' : 'left',
       footer: vf.aggregateOp && renderFooter ? renderFooter(field, vf.aggregateOp) : undefined,
-      header: <ColumnHeader field={field} state={state} setState={setState} ariaSort={state.sorts.find((s) => s.field === field.apiName)?.dir === 'asc' ? 'ascending' : state.sorts.find((s) => s.field === field.apiName)?.dir === 'desc' ? 'descending' : undefined} />,
+      header: (
+        <>
+          {idx === 0 && (
+            <span className={cn(reveal(allSelected), 'absolute top-1/2 left-3.5 -translate-y-1/2')}>
+              <Checkbox aria-label={t('selectAll')} checked={allSelected} onCheckedChange={(c) => onSelectionChange(c === true ? new Set(allIds) : new Set())} />
+            </span>
+          )}
+          <ColumnHeader field={field} state={state} setState={setState} ariaSort={state.sorts.find((s) => s.field === field.apiName)?.dir === 'asc' ? 'ascending' : state.sorts.find((s) => s.field === field.apiName)?.dir === 'desc' ? 'descending' : undefined} />
+        </>
+      ),
       cell: ({ row }) => {
         if (row.kind === 'group') {
           if (idx !== 0) return null;
@@ -156,24 +165,31 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
         // The first column is the record title: a chip that opens the record.
         if (idx === 0) {
           const name = titleText(field, r[field.apiName]);
+          const checked = selection.has(r.id);
           return (
+            <span className="flex min-w-0 items-center gap-2.5">
+            <span className={reveal(checked)} onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+              <Checkbox aria-label={t('selectRow')} checked={checked} onCheckedChange={(c) => toggle(r.id, c === true)} />
+            </span>
             <button type="button" className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-left font-medium hover:underline" onClick={(e) => { e.stopPropagation(); onOpenRecord(r); }}>
               <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-[5px] bg-surface-sunken text-fg-muted shadow-[inset_0_0_0_1px_var(--k-ring-control)]">
                 {TitleIcon ? <TitleIcon size={12} /> : <Avatar name={name || '?'} size="xs" />}
               </span>
               <span className="truncate">{name || content}</span>
             </button>
+            </span>
           );
         }
         return content;
       },
     }));
-    return [select, ...dataCols];
-  }, [TitleIcon, cols, state, setState, selection, allSelected, allIds, editing, onPatch, onOpenRecord, onSelectionChange, toggle, t, renderFooter]);
+    return dataCols;
+  }, [TitleIcon, cols, state, setState, selection, allSelected, allIds, editing, onPatch, onOpenRecord, onSelectionChange, toggle, t, renderFooter, reveal]);
 
   const widths = useMemo(() => Object.fromEntries(cols.map(({ field, vf }, i) => [field.id, vf.width ?? (i === 0 ? 300 : 180)])), [cols]);
 
   return (
+    <PlainChips>
     <DataGrid<Item>
       aria-label={ariaLabel}
       className="min-h-0 flex-1"
@@ -194,5 +210,6 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
       }}
       empty={empty ?? <EmptyState title={t('empty')} description={t('emptyHint')} action={onCreate ? <Button size="sm" onClick={onCreate}>{t('addRecord')}</Button> : undefined} />}
     />
+    </PlainChips>
   );
 }

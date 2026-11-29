@@ -1,5 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import * as React from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import filter from '../../../messages/en/filter.json';
 import views from '../../../messages/en/views.json';
@@ -51,6 +52,27 @@ describe('FilterBar', () => {
     expect(screen.getByText('20')).toBeInTheDocument();
     await userEvent.click(screen.getAllByRole('button', { name: 'Remove rule' })[0]!);
     expect(onChange).toHaveBeenCalledWith({ employees: { gte: 20 } });
+  });
+
+  it('keeps a new chip open while typing and applies the value on Enter', async () => {
+    const onChange = vi.fn();
+    // Re-render with whatever was applied, as the page does, so a premature apply would re-key and close the editor.
+    const Harness = () => {
+      const [v, setV] = React.useState<Record<string, unknown>>({});
+      return <FilterBar fields={fields} value={v} onChange={(n) => { onChange(n); setV(n); }} />;
+    };
+    renderApp(<Harness />, { msgs });
+    await userEvent.click(screen.getByRole('button', { name: 'Filter' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Name' }));
+    if (!screen.queryByLabelText('Value')) await userEvent.click(screen.getAllByRole('button', { name: /^Name\s*contains/ })[0]!);
+    const input = await screen.findByLabelText('Value');
+    onChange.mockClear();
+    await userEvent.type(input, 'Glob');
+    expect(screen.getByLabelText('Value')).toHaveValue('Glob');
+    expect(onChange).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Enter}');
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith({ name: { contains: 'Glob' } });
   });
 
   it('shows a single advanced chip for nested filters and edits the tree', async () => {

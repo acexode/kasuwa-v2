@@ -185,6 +185,9 @@ export function FilterBar({ fields, value, onChange }: { fields: FieldMetadata[]
   const [draft, setDraft] = useState<Group>(() => fromFilter(value));
   const [pick, setPick] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
+  // The open chip edits a local copy; it is applied on Enter or when the popover closes. Applying on every keystroke
+  // re-keyed the chips (new ids from the server filter) and closed the editor after the first letter.
+  const [draftCond, setDraftCond] = useState<Condition | null>(null);
   // Rows added from the picker stay local until they are complete, so half-filled chips do not hit the server.
   const [pending, setPending] = useState<Condition[]>([]);
   const conds = flat ?? [];
@@ -203,7 +206,14 @@ export function FilterBar({ fields, value, onChange }: { fields: FieldMetadata[]
     const c: Condition = { kind: 'cond', id: newId(), field: f.path, op, value: defaultValueFor(f.type, op) };
     setPick(false);
     setPending((p) => [...p, c]);
+    setDraftCond(c);
     setEditing(c.id);
+  };
+  const openChip = (c: Condition) => { setDraftCond(c); setEditing(c.id); };
+  const closeChip = () => {
+    if (draftCond) update(draftCond);
+    setDraftCond(null);
+    setEditing(null);
   };
 
   return (
@@ -219,7 +229,7 @@ export function FilterBar({ fields, value, onChange }: { fields: FieldMetadata[]
           <Popover
             key={c.id}
             open={editing === c.id}
-            onOpenChange={(o) => setEditing(o ? c.id : null)}
+            onOpenChange={(o) => (o ? openChip(c) : closeChip())}
             trigger={
               <span className={filterChip}>
                 <button type="button" aria-haspopup="dialog" className="inline-flex items-center gap-[5px] pr-1 pl-2.5 outline-none focus-visible:ring-2 focus-visible:ring-focus">
@@ -231,7 +241,9 @@ export function FilterBar({ fields, value, onChange }: { fields: FieldMetadata[]
               </span>
             }
           >
-            <ConditionEditor fields={ff} cond={c} onChange={update} />
+            <div onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); closeChip(); } }}>
+              <ConditionEditor fields={ff} cond={editing === c.id && draftCond ? draftCond : c} onChange={setDraftCond} />
+            </div>
           </Popover>
         ))
       )}

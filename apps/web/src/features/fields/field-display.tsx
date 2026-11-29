@@ -129,7 +129,7 @@ export function FieldDisplay({ field, value, mode = 'full', empty }: FieldDispla
       return <span>{fmt.dateTime(text(value))}</span>;
     case 'SELECT': {
       const o = field.options?.find((x) => x.value === value);
-      return <Tag color={asColor(o?.color)}>{o?.label ?? text(value)}</Tag>;
+      return <Tag dot={compact} color={asColor(o?.color)}>{o?.label ?? text(value)}</Tag>;
     }
     case 'MULTI_SELECT': {
       const vals = Array.isArray(value) ? value : [];

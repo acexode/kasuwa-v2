@@ -30,6 +30,11 @@ export type GridColumn<T> = {
   footer?: ReactNode;
   /** Skip the active-cell outline, e.g. for the row-selection column, whose checkbox has its own focus ring. */
   hideActiveOutline?: boolean;
+  /** Full-height rule on the column's right edge (the frozen title column). Other columns get a short header tick. */
+  divider?: boolean;
+  /** Extra classes for this column's body and header cells (e.g. a wider left gutter). */
+  cellClassName?: string;
+  headerClassName?: string;
 };
 
 export type GridPosition = { row: number; col: number };
@@ -227,6 +232,8 @@ export function DataGrid<T>({
           'flex items-center overflow-hidden border-b border-divider bg-surface px-[var(--k-cell-px)] text-base whitespace-nowrap',
           col.align === 'right' && 'justify-end tabular-nums',
           sticky && 'sticky left-0 z-sticky',
+          col.divider && 'border-r border-r-ring-control',
+          col.cellClassName,
           isActive && !col.hideActiveOutline && 'outline-2 -outline-offset-2 outline-focus',
           !isActive && 'hover:bg-surface-hover',
         )}
@@ -246,7 +253,7 @@ export function DataGrid<T>({
       aria-busy={loading || undefined}
       aria-activedescendant={active ? cellId(active.row, active.col) : undefined}
       onKeyDown={onKeyDown}
-      className={cn('relative overflow-auto bg-surface outline-none focus-visible:outline-1 focus-visible:-outline-offset-1', className)}
+      className={cn('k-scroll-thin relative overflow-auto bg-surface outline-none focus-visible:outline-1 focus-visible:-outline-offset-1', className)}
       {...aria}
     >
       <div style={{ width: totalWidth, minWidth: '100%' }}>
@@ -260,12 +267,15 @@ export function DataGrid<T>({
                 aria-colindex={i + 1}
                 style={{ width: widths[i], minWidth: widths[i] }}
                 className={cn(
-                  'k-type-th relative flex shrink-0 items-center overflow-hidden px-[var(--k-cell-px)] text-slate',
+                  'k-type-th group/th relative flex shrink-0 items-center overflow-hidden px-[var(--k-cell-px)] text-slate',
                   c.align === 'right' && 'justify-end',
                   sticky && 'sticky left-0 z-sticky bg-surface-sunken',
+                  c.divider && 'border-r border-r-ring-control',
+                  c.headerClassName,
                 )}
               >
-                <span className="truncate">{c.header}</span>
+                <span className="min-w-0 flex-1 truncate">{c.header}</span>
+                {!c.divider && i < columns.length - 1 && <span aria-hidden className="absolute top-2 right-0 bottom-2 w-px bg-divider" />}
                 {c.resizable !== false && (
                   <div
                     role="separator"
