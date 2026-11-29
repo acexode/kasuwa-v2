@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { Ctx, TenantRoute } from '../../core/auth/guards';
@@ -77,6 +77,31 @@ export class ChannelsController {
   @TenantRoute()
   async sync(@Ctx() ctx: RequestContext, @Param('id') id: string) {
     return { data: await this.accounts.syncTemplates(ctx, id) };
+  }
+
+  /** Submits one template to Meta for approval. */
+  @Post('templates/:id/submit')
+  @HttpCode(200)
+  @TenantRoute()
+  async submitTemplate(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) {
+    return { data: await this.accounts.submitTemplate(ctx, id) };
+  }
+
+  @Post('templates/standard')
+  @HttpCode(200)
+  @TenantRoute()
+  async addStandard(@Ctx() ctx: RequestContext) {
+    await this.accounts.addStandardTemplates(ctx);
+    return { data: { ok: true } };
+  }
+
+  /** Submits the unsubmitted languages of a standard template (invoice_reminder, notification) on every active WhatsApp number. */
+  @Post('templates/submit-standard')
+  @HttpCode(200)
+  @TenantRoute()
+  async submitStandard(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    const { name } = parse(z.object({ name: z.enum(['invoice_reminder', 'notification']) }), body);
+    return { data: await this.accounts.submitStandard(ctx, name) };
   }
 
   @Get('templates')

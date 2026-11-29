@@ -7,7 +7,7 @@ import { parse } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { AnswerBotService } from './answer-bot.service';
-import { ASSIST_MODES, KB_LANGUAGES, KnowledgeAuthoringService } from './knowledge-authoring.service';
+import { ASSIST_MODES, KnowledgeAuthoringService } from './knowledge-authoring.service';
 import { KnowledgeInsightsService } from './knowledge-insights.service';
 import { KnowledgeService } from './knowledge.service';
 
@@ -56,7 +56,7 @@ export class KnowledgeController {
 
   @Get('languages')
   @TenantRoute()
-  async languages() { return { data: KB_LANGUAGES }; }
+  async languages(@Ctx() ctx: RequestContext) { return { data: await this.authoring.languages(ctx) }; }
 
   @Get('categories')
   @TenantRoute()

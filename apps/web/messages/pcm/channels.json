@@ -62,5 +62,8 @@
     "meta_messenger": "Messenger",
     "meta_instagram": "Instagram",
     "telegram_bot": "Telegram bot"
-  }
+  },
+  "submit": "Send am to Meta",
+  "submitted": "Template don go Meta for approval",
+  "addStandard": "Add Kasuwa templates"
 }

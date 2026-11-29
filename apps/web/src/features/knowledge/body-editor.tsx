@@ -106,12 +106,14 @@ export type BodyEditorProps = {
   /** Hint shown on a disabled Ask AI. */
   assistHint?: string;
   onError?: (message: string) => void;
+  /** Gives an image that the public route refuses (a draft, or an Agents-only article) a signed URL, shown in the editor only. */
+  resolveImage?: (src: string) => Promise<string | null>;
 };
 
 type Panel = null | { kind: 'link'; value: string } | { kind: 'video'; url: string; title: string };
 
 /** Formatted (WYSIWYG) editor for article bodies. Markdown in, markdown out, so storage and readers are unchanged. */
-export function BodyEditor({ value, onChange, disabled = false, ariaLabel, placeholder, onUploadImage, onAssist, assistHint, onError }: BodyEditorProps) {
+export function BodyEditor({ value, onChange, disabled = false, ariaLabel, placeholder, onUploadImage, onAssist, assistHint, onError, resolveImage }: BodyEditorProps) {
   const t = useTranslations('knowledge.editor');
   const [panel, setPanel] = useState<Panel>(null);
   const [busy, setBusy] = useState(false);
@@ -133,6 +135,21 @@ export function BodyEditor({ value, onChange, disabled = false, ariaLabel, place
   });
 
   useEffect(() => { editor?.setEditable(!disabled); }, [editor, disabled]);
+
+  // The stored URL stays the stable public one; only the displayed element is swapped, once.
+  const wrap = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el || !resolveImage) return;
+    const onErr = (e: Event) => {
+      const img = e.target;
+      if (!(img instanceof HTMLImageElement) || img.dataset.resolved) return;
+      img.dataset.resolved = '1';
+      void resolveImage(img.getAttribute('src') ?? '').then((u) => { if (u) img.src = u; }).catch(() => undefined);
+    };
+    el.addEventListener('error', onErr, true);
+    return () => el.removeEventListener('error', onErr, true);
+  }, [resolveImage]);
 
   const active = useEditorState({
     editor,
@@ -274,7 +291,7 @@ export function BodyEditor({ value, onChange, disabled = false, ariaLabel, place
           <button type="button" className={miniBtn} onMouseDown={keepSelection} onClick={run((c) => c.deleteTable())}>{t('table.deleteTable')}</button>
         </div>
       )}
-      <EditorContent editor={editor} className={surface} />
+      <div ref={wrap}><EditorContent editor={editor} className={surface} /></div>
     </div>
   );
 }

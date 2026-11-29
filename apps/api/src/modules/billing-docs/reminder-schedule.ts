@@ -84,7 +84,7 @@ export const INVOICE_REMINDER_TEMPLATE = {
   name: 'invoice_reminder',
   category: 'UTILITY',
   languages: {
-    en: 'Hello {{1}}, a reminder that invoice {{2}} for {{3}} is due on {{4}}. You can view and pay it here: {{5}}',
-    fr: 'Bonjour {{1}}, un rappel : la facture {{2}} de {{3}} est due le {{4}}. Vous pouvez la consulter et la payer ici : {{5}}',
+    en: 'Hello {{1}}, a reminder that invoice {{2}} for {{3}} is due on {{4}}. You can view and pay it here: {{5}} Thank you.',
+    fr: 'Bonjour {{1}}, un rappel : la facture {{2}} de {{3}} est due le {{4}}. Vous pouvez la consulter et la payer ici : {{5}} Merci.',
   },
 } as const;

@@ -339,7 +339,8 @@ export class RecordsService {
         errors.push({ field: key, message: 'Unknown field' });
         continue;
       }
-      if (READONLY_SYSTEM_FIELDS.has(key) || f.type === 'FORMULA') {
+      // `settings.readOnly` marks fields that only a module's own ingest path writes (it uses SQL or hook values, never client input).
+      if (READONLY_SYSTEM_FIELDS.has(key) || f.type === 'FORMULA' || f.settings?.readOnly === true) {
         errors.push({ field: key, message: 'This field is read-only' });
         continue;
       }

@@ -208,6 +208,11 @@ export function ArticleEditor({ article, initialTitle, onClose, onOpenArticle }:
     const { fileId } = await uploadFile(file, { target: { object: 'knowledgeArticle', id: articleId } });
     return `/api/v1/knowledge-images/${tenantId}/${fileId}`;
   };
+  const resolveImage = async (src: string): Promise<string | null> => {
+    const m = /\/knowledge-images\/[^/]+\/([0-9a-f-]{36})/.exec(src);
+    if (!m) return null;
+    return (await api.get<{ data: { url: string } }>(`/files/${m[1]}/download-url`)).data.url;
+  };
   const assist = async (mode: AssistMode, text: string): Promise<string> => {
     try { return (await api.post<{ data: { text: string } }>('/knowledge/assist', { mode, text })).data.text; } catch (e) { throw new Error((e as Error).message || te('aiFailed'), { cause: e }); }
   };
@@ -311,6 +316,7 @@ export function ArticleEditor({ article, initialTitle, onClose, onOpenArticle }:
               ariaLabel={t('body')}
               placeholder={te('bodyHint')}
               onUploadImage={uploadImage}
+              resolveImage={resolveImage}
               onAssist={aiAvailable ? assist : undefined}
               assistHint={te('tool.askAiOff')}
               onError={(m) => notify.error(new Error(m || te('imageFailed')))}

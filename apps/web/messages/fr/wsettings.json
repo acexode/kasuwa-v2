@@ -42,7 +42,12 @@
     "ownerOnly": "Seul le propriétaire peut supprimer l'espace de travail.",
     "deleteTitle": "Supprimer l'espace de travail ?",
     "deleteBody": "Les membres perdent l'accès immédiatement. Impossible d'annuler depuis l'application.",
-    "deleteConfirm": "Supprimer l'espace de travail"
+    "deleteConfirm": "Supprimer l'espace de travail",
+    "languages": "Langues des articles",
+    "languagesHelp": "Les langues dans lesquelles la base de connaissances peut être rédigée et traduite.",
+    "languagesList": "Langues",
+    "languagesHint": "Une par ligne : un code de langue, puis son nom, par exemple pcm Nigerian Pidgin.",
+    "languagesBad": "Indiquez un code et un nom sur chaque ligne, sans code répété."
   },
   "lab": {
     "title": "Labo",

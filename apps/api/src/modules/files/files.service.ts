@@ -199,13 +199,17 @@ export class FilesService {
 
   /**
    * Bytes of an image that was uploaded onto a knowledge article, for article bodies. The URL has to stay valid for as long
-   * as the article does, so it is not a signed link; only article images are served this way, never other attachments.
+   * as the article does, so it is not a signed link. Only images of published, Everyone-visible articles in the path's own
+   * workspace are served this way; drafts and "Agents only" articles go through the signed download route.
    */
   async openArticleImage(tenantId: string, fileId: string): Promise<{ stream: Readable; name: string; mimeType: string; size: number }> {
     const ctx = systemContext(tenantId);
     const r = await this.dbs.withTenantTx(ctx, (tx) => row<FileRow>(tx, sql`
-      select f.* from stored_file f join attachment a on a.id = f.attachment_id
-      where f.id = ${fileId} and f.deleted_at is null and a.deleted_at is null and a.target_object = 'knowledgeArticle' and f.mime_type like 'image/%'`));
+      select f.* from stored_file f
+        join attachment a on a.id = f.attachment_id and a.tenant_id = f.tenant_id
+        join knowledge_article k on k.id = a.target_id and k.tenant_id = f.tenant_id
+      where f.id = ${fileId} and f.tenant_id = ${tenantId} and f.deleted_at is null and a.deleted_at is null and a.target_object = 'knowledgeArticle'
+        and f.mime_type like 'image/%' and k.deleted_at is null and k.status = 'published' and k.visibility = 'public'`));
     if (!r) throw new NotFoundException('Image not found');
     return { stream: await this.storage.get(r.storage_key), name: r.name, mimeType: r.mime_type, size: Number(r.size) };
   }

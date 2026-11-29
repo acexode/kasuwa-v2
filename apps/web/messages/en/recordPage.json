@@ -292,7 +292,9 @@
     "enablePush": "Turn on browser notifications",
     "disablePush": "Turn off browser notifications",
     "pushOn": "Browser notifications are on for this device.",
-    "pushOff": "Browser notifications are off for this device."
+    "pushOff": "Browser notifications are off for this device.",
+    "phonePrompt": "Add your phone number to get WhatsApp notifications",
+    "phonePromptLink": "Add your number"
   },
   "deleted": {
     "title": "This record was deleted",

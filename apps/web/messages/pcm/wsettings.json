@@ -42,7 +42,12 @@
     "ownerOnly": "Na only the workspace owner fit delete the workspace.",
     "deleteTitle": "Delete the workspace?",
     "deleteBody": "Members go lose access sharp-sharp. You no fit undo am from the app.",
-    "deleteConfirm": "Delete workspace"
+    "deleteConfirm": "Delete workspace",
+    "languages": "Wetin language articles fit use",
+    "languagesHelp": "The languages wey knowledge base fit write and translate go.",
+    "languagesList": "Languages",
+    "languagesHint": "One for each line: language code, then im name, like pcm Nigerian Pidgin.",
+    "languagesBad": "Put code and name for each line, no repeat code."
   },
   "lab": {
     "title": "Lab",

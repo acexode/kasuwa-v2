@@ -166,7 +166,7 @@
     "due": "Due",
     "paid": "Don pay",
     "paidOf": "{paid} from {total}",
-    "opened": "Dem open am {count, plural, one {# time} other {# times}} · last {date}"
+    "opened": "Dem open the link {count, plural, one {# time} other {# times}} · last {date}"
   },
   "billedTo": "bill {name}",
   "vatIncluded": "VAT {rate}% dey inside",
@@ -259,7 +259,7 @@
     },
     "state": {
       "read": "dem read am",
-      "opened": "dem open am",
+      "opened": "dem open the link",
       "delivered": "e don reach"
     }
   },

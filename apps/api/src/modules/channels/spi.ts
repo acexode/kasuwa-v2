@@ -82,6 +82,8 @@ export type DriverAccount = {
   config: Record<string, unknown>;
 };
 
+export type TemplateSubmission = { name: string; language: string; category: string; components: unknown };
+export type SubmittedTemplate = { externalId: string; status: string; category?: string };
 export type RemoteTemplate = { name: string; language: string; category: string; status: string; components: unknown; externalId?: string };
 
 export type FetchFn = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown>; text(): Promise<string>; arrayBuffer(): Promise<ArrayBuffer> }>;
@@ -105,6 +107,8 @@ export interface ChannelDriver {
   /** Indicative cost of one message to `country` (ISO alpha-2). Never a billing record. */
   estimateCost(country: string, msg: { template?: TemplateCall; category?: string; segments?: number }): Money;
   syncTemplates?(acct: DriverAccount): Promise<RemoteTemplate[]>;
+  /** Creates the template with the provider for approval. Throws a ChannelSendError carrying the provider's own message when refused. */
+  submitTemplate?(acct: DriverAccount, t: TemplateSubmission): Promise<SubmittedTemplate>;
   /** Fetches inbound media bytes (WhatsApp hands out media ids, not URLs). */
   downloadMedia?(acct: DriverAccount, m: InboundMedia): Promise<{ data: Buffer; mimeType: string }>;
   /** Plain body to answer the provider's webhook with (Twilio wants TwiML, others 200 OK). */

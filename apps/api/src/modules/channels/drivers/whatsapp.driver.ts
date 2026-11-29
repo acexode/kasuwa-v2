@@ -1,7 +1,7 @@
 import { whatsappCost } from '../costs';
 import {
   ChannelSendError, type ChannelCapabilities, type ChannelDriver, type DriverAccount, type FetchFn, type InboundEvent, type InboundMedia, type Interactive,
-  type OutboundMessage, type RawWebhook, type RemoteTemplate, type SendResult,
+  type OutboundMessage, type RawWebhook, type RemoteTemplate, type SendResult, type SubmittedTemplate, type TemplateSubmission,
 } from '../spi';
 import { defaultFetch, isoFromEpoch, readJson, safeEqual, verifyMetaSignature } from './util';
 
@@ -46,6 +46,32 @@ export function buildWhatsAppPayload(msg: OutboundMessage): Record<string, unkno
     return { ...base, type: t, [t]: { link: m.url, ...(m.caption || msg.text ? { caption: m.caption ?? msg.text } : {}), ...(t === 'document' && m.filename ? { filename: m.filename } : {}) } };
   }
   return { ...base, type: 'text', text: { body: msg.text ?? '', preview_url: false } };
+}
+
+const VARIABLE = /\{\{(\d+)\}\}/g;
+
+/** Meta's rules for template names and bodies, checked before the call so the admin gets a clear reason. Returns the problem, or null. */
+export function templateProblem(t: { name: string; components: unknown }): string | null {
+  if (!/^[a-z0-9_]{1,512}$/.test(t.name)) return 'Template names use lowercase letters, numbers and underscores only';
+  const body = (Array.isArray(t.components) ? (t.components as { type?: string; text?: string }[]) : []).find((c) => String(c.type).toUpperCase() === 'BODY')?.text;
+  if (!body?.trim()) return 'The template needs a body';
+  if (/^\s*\{\{\d+\}\}/.test(body) || /\{\{\d+\}\}[\s.!?]*$/.test(body)) return 'WhatsApp does not allow a variable at the very start or end of the body';
+  const nums = [...new Set([...body.matchAll(VARIABLE)].map((m) => Number(m[1])))].sort((a, b) => a - b);
+  if (nums.some((n, i) => n !== i + 1)) return 'Number the variables {{1}}, {{2}}, ... in order';
+  return null;
+}
+
+/** Local components to the Graph API shape: upper-case types, and the example values Meta requires for a body with variables. */
+export function toMetaComponents(components: unknown): Record<string, unknown>[] {
+  return (Array.isArray(components) ? (components as Record<string, unknown>[]) : []).map((c) => {
+    const type = String(c.type).toUpperCase();
+    const out: Record<string, unknown> = { ...c, type };
+    if (type === 'BODY' && typeof c.text === 'string' && !c.example) {
+      const n = new Set([...c.text.matchAll(VARIABLE)].map((m) => m[1])).size;
+      if (n) out.example = { body_text: [Array.from({ length: n }, (_, i) => `Example ${i + 1}`)] };
+    }
+    return out;
+  });
 }
 
 type WaValue = {
@@ -174,6 +200,27 @@ export class WhatsAppCloudDriver implements ChannelDriver {
       url = ((j.paging as { next?: string } | undefined)?.next) ?? null;
     }
     return out;
+  }
+
+  /** `POST /{waba-id}/message_templates`. Meta answers with the template id and its starting status (usually PENDING). */
+  async submitTemplate(acct: DriverAccount, t: TemplateSubmission): Promise<SubmittedTemplate> {
+    const waba = acct.credentials.wabaId;
+    if (!waba || !acct.credentials.accessToken) throw new ChannelSendError('WhatsApp account needs wabaId and accessToken to submit templates');
+    const problem = templateProblem(t);
+    if (problem) throw new ChannelSendError(problem);
+    const res = await this.http(`${GRAPH}/${waba}/message_templates`, {
+      method: 'POST', headers: { authorization: `Bearer ${acct.credentials.accessToken}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ name: t.name, language: t.language, category: t.category, components: toMetaComponents(t.components) }),
+    });
+    const j = await readJson(res);
+    if (!res.ok) {
+      const err = j.error as { message?: string; error_user_title?: string; error_user_msg?: string; code?: number } | undefined;
+      // Meta's own wording: the admin can act on it (for example a missing whatsapp_business_management permission).
+      throw new ChannelSendError(`Meta refused the template: ${[err?.error_user_title, err?.error_user_msg ?? err?.message ?? res.status].filter(Boolean).join(' - ')}`, res.status >= 500 || res.status === 429);
+    }
+    const id = j.id as string | undefined;
+    if (!id) throw new ChannelSendError('Meta returned no template id');
+    return { externalId: String(id), status: String(j.status ?? 'PENDING').toUpperCase(), category: typeof j.category === 'string' ? j.category : undefined };
   }
 
   async downloadMedia(acct: DriverAccount, m: InboundMedia): Promise<{ data: Buffer; mimeType: string }> {

@@ -164,6 +164,18 @@ export class InvoiceRemindersService implements OnModuleInit, OnApplicationShutd
     return res.ok;
   }
 
+  /** When the workspace sends invoices on issue, sends this one. Null when the setting is off. Never throws. */
+  async autoSendOnIssue(ctx: RequestContext, invoiceId: string): Promise<{ sent: ReminderChannel[]; failed: { channel: ReminderChannel; error: string }[] } | null> {
+    const cfg = (await this.db.withTenantTx(ctx, (tx) => this.settings.get(tx))).autoSendInvoices;
+    if (!cfg.enabled) return null;
+    try {
+      return await this.sendInvoice(ctx, invoiceId, cfg.channels);
+    } catch (e) {
+      this.log.warn(`auto-send of invoice ${invoiceId} failed: ${(e as Error).message}`);
+      return { sent: [], failed: cfg.channels.map((channel) => ({ channel, error: (e as Error).message })) };
+    }
+  }
+
   /** Sends the invoice itself on the chosen channels (the "..." menu action). Returns what went where. */
   async sendInvoice(ctx: RequestContext, invoiceId: string, channels: ReminderChannel[]): Promise<{ sent: ReminderChannel[]; failed: { channel: ReminderChannel; error: string }[] }> {
     const who = await this.tenantInfo(ctx.tenantId);

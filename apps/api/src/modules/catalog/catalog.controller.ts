@@ -24,6 +24,7 @@ const SettingsBody = z.object({
     enabled: z.boolean(), sendHour: z.number().int().min(0).max(23),
     steps: z.array(z.object({ id: z.string().min(1).max(40), offsetDays: z.number().int().min(-60).max(180), channel: z.enum(['whatsapp', 'email']) })).max(12),
   }),
+  autoSendInvoices: z.object({ enabled: z.boolean(), channels: z.array(z.enum(['whatsapp', 'email'])).min(1).max(2) }),
 }).partial();
 
 const LineBody = z.object({

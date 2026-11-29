@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { uuidv7 } from '@kasuwa/shared';
-import { DbService, row, rows } from '../../core/db/db.service';
+import { DbService, row } from '../../core/db/db.service';
 import { NIL_UUID, systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { AiAssistService } from '../ai/assist.service';
 import { AiGateway } from '../ai/gateway/gateway.service';
@@ -17,6 +17,7 @@ import { NotificationService, type EmailChannel, type WhatsappChannel } from '..
 import { INVOICE_REMINDER_TEMPLATE } from '../billing-docs/reminder-schedule';
 import type { InvoiceMessageResult, InvoiceMessenger } from '../billing-docs/invoice-messenger';
 import { ChannelSendService } from '../channels/send.service';
+import { ensureStandardTemplates, NOTIFICATION_TEMPLATE } from '../channels/standard-templates';
 import { ViewService } from '../views/view.service';
 import type { AiPort, MailerPort, NotificationPort, PortScope } from '../workflows/ports';
 import { WorkflowsService } from '../workflows/workflows.service';
@@ -84,19 +85,37 @@ export class NotificationEmailChannel implements EmailChannel {
   }
 }
 
-/** Notification `whatsapp` channel -> the member's own number (user.phone) through the workspace's WhatsApp account. */
+/** WhatsApp template variables cannot hold line breaks or long runs of spaces, and are length-limited. */
+export const templateVariable = (v: string, max = 600): string => v.replace(/\s+/g, ' ').trim().slice(0, max) || '-';
+
+/**
+ * Notification `whatsapp` channel -> the member's own number (user.phone) through the workspace's WhatsApp account.
+ * Sent as the approved "notification" template (title, body, link) so the 24-hour window never blocks it. Until that
+ * template is approved on the number, it falls back to a plain message, which only lands inside an open window.
+ */
 @Injectable()
 export class NotificationWhatsappChannel implements WhatsappChannel {
+  private readonly log = new Logger('NotificationWhatsapp');
   constructor(private readonly db: DbService, private readonly sender: ChannelSendService) {}
 
   async send(tenantId: string, memberId: string, n: { title: string; body: string; link?: string | null }): Promise<void> {
     const ctx = systemContext(tenantId);
-    const who = await this.db.withTenantTx(ctx, (tx) => row<{ phone: string | null }>(tx, sql`select u.phone from tenant_member m join "user" u on u.id = m.user_id where m.id = ${memberId}`));
+    const who = await this.db.withTenantTx(ctx, async (tx) => {
+      await ensureStandardTemplates(tx, tenantId, [NOTIFICATION_TEMPLATE.name]);
+      return row<{ phone: string | null; locale: string | null }>(tx, sql`select u.phone, u.locale from tenant_member m join "user" u on u.id = m.user_id where m.id = ${memberId}`);
+    });
     if (!who?.phone) return;
     const base = (process.env.WEB_URL ?? 'http://localhost:3100').replace(/\/$/, '');
-    const url = n.link ? (/^https?:/.test(n.link) ? n.link : `${base}${n.link}`) : null;
-    const text = [n.title, n.body, url].filter(Boolean).join('\n');
-    await this.sender.send(ctx, { channel: 'WHATSAPP', purpose: 'transactional', to: who.phone, text });
+    const url = n.link ? (/^https?:/.test(n.link) ? n.link : `${base}${n.link}`) : base;
+    const variables = [templateVariable(n.title, 120), templateVariable(n.body), url];
+    const language = who.locale?.toLowerCase().startsWith('fr') ? 'fr' : 'en';
+    const send = (lang: string) => this.sender.send(ctx, { channel: 'WHATSAPP', purpose: 'transactional', to: who.phone!, template: { name: NOTIFICATION_TEMPLATE.name, language: lang, variables }, sender: { type: 'SYSTEM' } });
+    let r = await send(language);
+    if (r.status === 'BLOCKED' && r.reason === 'TEMPLATE_NOT_APPROVED' && language !== 'en') r = await send('en');
+    if (r.status === 'BLOCKED' && r.reason === 'TEMPLATE_NOT_APPROVED') {
+      this.log.debug(`notification template not approved for tenant ${tenantId}; sending plain text`);
+      await this.sender.send(ctx, { channel: 'WHATSAPP', purpose: 'transactional', to: who.phone, text: [n.title, n.body, n.link ? url : null].filter(Boolean).join('\n') });
+    }
   }
 }
 
@@ -107,16 +126,7 @@ export class InvoiceMessengerAdapter implements InvoiceMessenger {
 
   /** Lists the reminder template against each active WhatsApp number as PENDING, so admins see the exact text to submit for approval. Never overwrites a synced status. */
   private async ensureTemplates(tenantId: string): Promise<void> {
-    await this.db.withTenantTx(systemContext(tenantId), async (tx) => {
-      const accounts = await rows<{ id: string }>(tx, sql`select id from channel_account where kind = 'WHATSAPP' and status = 'ACTIVE' and deleted_at is null`);
-      for (const a of accounts) {
-        for (const [language, body] of Object.entries(INVOICE_REMINDER_TEMPLATE.languages)) {
-          await tx.execute(sql`insert into channel_template (tenant_id, channel_account_id, name, language, category, status, components)
-            values (${tenantId}, ${a.id}, ${INVOICE_REMINDER_TEMPLATE.name}, ${language}, ${INVOICE_REMINDER_TEMPLATE.category}, 'PENDING', ${JSON.stringify([{ type: 'BODY', text: body }])}::jsonb)
-            on conflict (channel_account_id, name, language) do nothing`);
-        }
-      }
-    });
+    await this.db.withTenantTx(systemContext(tenantId), (tx) => ensureStandardTemplates(tx, tenantId, [INVOICE_REMINDER_TEMPLATE.name]));
   }
 
   private result(r: Awaited<ReturnType<ChannelSendService['send']>>): InvoiceMessageResult {

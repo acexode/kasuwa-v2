@@ -32,6 +32,10 @@ registerStandardObject({
     { apiName: 'dispositionLabel', label: 'Disposition', type: 'TEXT' },
     { apiName: 'notes', label: 'Notes', type: 'TEXT' },
     { apiName: 'campaign', label: 'Campaign', type: 'TEXT' },
+    // Filled only by the call-event ingest path; `readOnly` makes the records API refuse client writes, `isSystem` shows them locked on the record page.
+    { apiName: 'queue', label: 'Queue', type: 'TEXT', isSystem: true, settings: { readOnly: true }, description: 'The queue that handled the call.' },
+    { apiName: 'carrier', label: 'Network', type: 'TEXT', isSystem: true, settings: { readOnly: true }, description: 'The caller or callee network, reported or derived from the number prefix.' },
+    { apiName: 'wrapSeconds', label: 'Wrap time (s)', type: 'NUMBER', isSystem: true, settings: { kind: 'int', readOnly: true }, description: 'After-call work, from hang-up to disposition.' },
     { apiName: 'agentId', label: 'Agent', type: 'RELATION', relation: rel('tenantMember') },
     { apiName: 'externalCallId', label: 'Platform call id', type: 'TEXT' },
     { apiName: 'provider', label: 'Platform', type: 'TEXT' },

@@ -132,6 +132,7 @@ describe('article images', () => {
   it('serves an article image at a stable public URL, and nothing else', async () => {
     const a = await article({ title: 'With a picture' });
     const id = await upload('step.png', 'image/png', png, a.id);
+    await q((tx) => tx.execute(sql`update knowledge_article set status = 'published', visibility = 'public' where id = ${a.id}`));
     const ok = await request(app.getHttpServer()).get(`/api/v1/knowledge-images/${t.tenantId}/${id}`);
     expect(ok.status).toBe(200);
     expect(ok.headers['content-type']).toMatch(/image\/png/);
@@ -140,5 +141,78 @@ describe('article images', () => {
     const task = await A.post('/records/task', { title: 'x' });
     const onTask = await upload('t.png', 'image/png', png, task.body.data.id, 'task');
     expect((await request(app.getHttpServer()).get(`/api/v1/knowledge-images/${t.tenantId}/${onTask}`)).status).toBe(404);
+  });
+});
+
+describe('version coalescing (W16-C)', () => {
+  const versions = async (id: string) => (await A.get(`/knowledge/articles/${id}/versions`)).body.data as { version: number; body: string }[];
+
+  it('folds autosaves by one author into the current draft version', async () => {
+    const a = await article({ title: 'Autosaved' });
+    for (const body of ['one', 'two', 'three']) expect((await A.patch(`/knowledge/articles/${a.id}`, { body })).status).toBe(200);
+    const v = await versions(a.id);
+    expect(v).toHaveLength(1);
+    expect(v[0]).toMatchObject({ version: 1, body: 'three' });
+    expect((await A.get(`/records/knowledgeArticle/${a.id}`)).body.data.version).toBe(1);
+  });
+
+  it('starts a new version after review, a restore, another author, or 30 idle minutes', async () => {
+    const a = await article({ title: 'Boundaries' });
+    await A.patch(`/knowledge/articles/${a.id}`, { body: 'draft text' });
+    // submit closes the session; rejecting back to draft and editing starts version 2
+    await A.post(`/knowledge/articles/${a.id}/submit`, {});
+    await A.post(`/knowledge/articles/${a.id}/reject`, { note: 'needs work' });
+    await A.patch(`/knowledge/articles/${a.id}`, { body: 'after review' });
+    await A.patch(`/knowledge/articles/${a.id}`, { body: 'after review, again' });
+    expect((await versions(a.id)).map((x) => x.version)).toEqual([2, 1]);
+    // restore never coalesces
+    expect((await A.post(`/knowledge/articles/${a.id}/versions/1/restore`)).status).toBeLessThan(300);
+    expect((await versions(a.id)).map((x) => x.version)).toEqual([3, 2, 1]);
+    // an edit right after a restore does not rewrite the restored version either
+    await A.patch(`/knowledge/articles/${a.id}`, { body: 'post-restore' });
+    expect((await versions(a.id)).map((x) => x.version)).toEqual([4, 3, 2, 1]);
+    // idle: the session lapses after 30 minutes
+    await q((tx) => tx.execute(sql`update kb_article_version set touched_at = now() - interval '31 minutes' where article_id = ${a.id}`));
+    await A.patch(`/knowledge/articles/${a.id}`, { body: 'next morning' });
+    expect((await versions(a.id)).map((x) => x.version)).toEqual([5, 4, 3, 2, 1]);
+    // a different author starts their own version
+    await q((tx) => tx.execute(sql`update kb_article_version set created_by = gen_random_uuid() where article_id = ${a.id} and version = 5`));
+    await A.patch(`/knowledge/articles/${a.id}`, { body: 'me again' });
+    expect((await versions(a.id))[0]!.version).toBe(6);
+  });
+});
+
+describe('article image visibility (W16-C)', () => {
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+  const uploadPng = async (articleId: string) => {
+    const s = (await A.post('/uploads', { name: 'a.png', mimeType: 'image/png', size: png.length, target: { object: 'knowledgeArticle', id: articleId } })).body.data;
+    const done = await request(app.getHttpServer()).put(`/api/v1/uploads/${s.id}`).set('Authorization', `Bearer ${t.token}`).set('X-Kasuwa-Tenant', t.slug).set('Upload-Offset', '0').set('Content-Type', 'application/octet-stream').send(png);
+    return done.body.data.fileId as string;
+  };
+  const get = (tenantId: string, fileId: string) => request(app.getHttpServer()).get(`/api/v1/knowledge-images/${tenantId}/${fileId}`).then((r) => r.status);
+
+  it('serves only published, Everyone-visible articles in the right workspace', async () => {
+    const a = await article({ title: 'Image visibility' });
+    const f = await uploadPng(a.id);
+    expect(await get(t.tenantId, f)).toBe(404); // draft
+    await q((tx) => tx.execute(sql`update knowledge_article set status = 'published' where id = ${a.id}`));
+    expect(await get(t.tenantId, f)).toBe(404); // published but Agents only
+    await q((tx) => tx.execute(sql`update knowledge_article set visibility = 'public' where id = ${a.id}`));
+    expect(await get(t.tenantId, f)).toBe(200);
+    const t2 = await signup(app, 'Image Rival');
+    expect(await get(t2.tenantId, f)).toBe(404); // another workspace's id in the path
+    await q((tx) => tx.execute(sql`update knowledge_article set deleted_at = now() where id = ${a.id}`));
+    expect(await get(t.tenantId, f)).toBe(404);
+  });
+});
+
+describe('workspace languages (W16-C)', () => {
+  it('defaults to the four languages and follows the workspace setting', async () => {
+    expect((await A.get('/knowledge/languages')).body.data.map((l: { code: string }) => l.code)).toEqual(['en', 'pcm', 'yo', 'ha']);
+    const r = await A.patch('/workspace', { languages: [{ code: 'en', name: 'English' }, { code: 'fr', name: 'Français' }] });
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    expect((await A.get('/knowledge/languages')).body.data).toEqual([{ code: 'en', name: 'English' }, { code: 'fr', name: 'Français' }]);
+    expect((await A.patch('/workspace', { languages: [{ code: 'en', name: 'A' }, { code: 'en', name: 'B' }] })).status).toBe(400);
+    expect((await other.get('/knowledge/languages')).body.data).toHaveLength(4);
   });
 });

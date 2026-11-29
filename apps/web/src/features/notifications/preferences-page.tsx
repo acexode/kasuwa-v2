@@ -2,7 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { Banner, Button, Checkbox, Skeleton } from '@kasuwa/ui';
+import { useMyProfile } from '@/features/settings/profile/use-profile';
 import { notify } from '@/shell/notify';
 import { disablePush, enablePush, pushStatus, type PushStatus } from './push';
 import { usePreferences, useSetPreference, type Channel } from './use-notifications';
@@ -20,6 +23,26 @@ const TYPE_DEFAULTS: Record<string, Partial<Record<Channel, boolean>>> = { 'fore
 /** Pure: effective setting for (type, channel): type row, then wildcard row, then default. */
 export function effective(prefs: { type: string; channel: Channel; enabled: boolean }[], type: string, channel: Channel): boolean {
   return prefs.find((p) => p.type === type && p.channel === channel)?.enabled ?? prefs.find((p) => p.type === '*' && p.channel === channel)?.enabled ?? TYPE_DEFAULTS[type]?.[channel] ?? DEFAULTS[channel];
+}
+
+/** True when WhatsApp is on for at least one notification type (explicitly, or by the default for that type). */
+export function whatsappIsOn(prefs: { type: string; channel: Channel; enabled: boolean }[]): boolean {
+  const extra = [...new Set(prefs.map((p) => p.type))].filter((x) => x !== '*');
+  return [...new Set([...KNOWN_TYPES, ...extra])].some((type) => effective(prefs, type, 'whatsapp'));
+}
+
+/** Asks for a phone number when WhatsApp notifications are on but the profile has none. `link` is false on the profile page itself. */
+export function PhonePrompt({ link = true }: { link?: boolean }) {
+  const t = useTranslations('recordPage.notifications');
+  const { tenant } = useParams<{ tenant: string }>();
+  const prefs = usePreferences();
+  const profile = useMyProfile();
+  if (!prefs.data || !profile.data || profile.data.phone || !whatsappIsOn(prefs.data)) return null;
+  return (
+    <Banner tone="warning" action={link ? <Link className="text-sm font-semibold underline" href={`/${tenant}/settings/profile#phone`}>{t('phonePromptLink')}</Link> : undefined}>
+      {t('phonePrompt')}
+    </Banner>
+  );
 }
 
 export function NotificationPreferencesPage() {
@@ -49,6 +72,7 @@ export function NotificationPreferencesPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4 p-2">
       <h1 className="text-xl font-semibold">{t('preferencesTitle')}</h1>
+      <PhonePrompt />
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left text-fg-muted">

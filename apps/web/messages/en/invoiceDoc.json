@@ -166,7 +166,7 @@
     "due": "Due",
     "paid": "Paid",
     "paidOf": "{paid} of {total}",
-    "opened": "Opened {count, plural, one {# time} other {# times}} · last {date}"
+    "opened": "Opened the link {count, plural, one {# time} other {# times}} · last {date}"
   },
   "billedTo": "billed to {name}",
   "vatIncluded": "VAT {rate}% included",
@@ -259,7 +259,7 @@
     },
     "state": {
       "read": "read",
-      "opened": "opened",
+      "opened": "opened the link",
       "delivered": "delivered"
     }
   },

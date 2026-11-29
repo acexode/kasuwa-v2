@@ -5,6 +5,7 @@ import { badRequest, conflict, notFound } from '../../core/http/problem';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { aiConfigured } from '../ai/gateway/configured';
 import { AiGateway } from '../ai/gateway/gateway.service';
+import { DEFAULT_LANGUAGES, type WorkspaceLanguage } from '../workspace/workspace.service';
 import { KnowledgeService } from './knowledge.service';
 
 export type KbSources = {
@@ -13,8 +14,6 @@ export type KbSources = {
 };
 export type KbMeta = { searchTerms: string[]; factsChecked: boolean; reviewerId: string | null; sources: KbSources; aiAvailable: boolean };
 
-/** Languages a workspace can write articles in; the source language is whatever the article is written in. */
-export const KB_LANGUAGES = [{ code: 'en', name: 'English' }, { code: 'pcm', name: 'Nigerian Pidgin' }, { code: 'yo', name: 'Yorùbá' }, { code: 'ha', name: 'Hausa' }] as const;
 
 export const ASSIST_MODES = ['improve', 'extend', 'shorten', 'simplify'] as const;
 export type AssistMode = (typeof ASSIST_MODES)[number];
@@ -63,6 +62,12 @@ export class KnowledgeAuthoringService {
   private readonly log = new Logger('KnowledgeAuthoring');
 
   constructor(private readonly db: DbService, private readonly kb: KnowledgeService, private readonly gateway: AiGateway) {}
+
+  /** Languages the workspace writes articles in (a tenant setting; the default four until changed). */
+  async languages(ctx: RequestContext): Promise<WorkspaceLanguage[]> {
+    const t = await this.db.withGlobalTx((tx) => row<{ settings: Record<string, unknown> }>(tx, sql`select settings from tenant where id = ${ctx.tenantId}`));
+    return (t?.settings.languages as WorkspaceLanguage[] | undefined) ?? DEFAULT_LANGUAGES;
+  }
 
   private async assertArticle(tx: Tx, id: string): Promise<void> {
     if (!(await row(tx, sql`select 1 from knowledge_article where id = ${id} and deleted_at is null`))) throw notFound('Article not found');
@@ -125,7 +130,7 @@ export class KnowledgeAuthoringService {
     const src = await this.db.withTenantTx(ctx, (tx) => row<{ title: string; summary: string | null; body: string }>(tx, sql`select title, summary, body from knowledge_article where id = ${id} and deleted_at is null`));
     if (!src) throw notFound('Article not found');
     if (!aiConfigured()) throw conflict('AI is not set up for this workspace');
-    const name = KB_LANGUAGES.find((l) => l.code === locale)?.name ?? locale;
+    const name = (await this.languages(ctx)).find((l) => l.code === locale)?.name ?? locale;
     const res = await this.gateway.complete({
       ctx, purpose: 'kb.translate', tier: 'fast', system: `${TRANSLATE_SYSTEM}\nTranslate into ${name} (${locale}).`,
       messages: [{ role: 'user', content: JSON.stringify({ title: src.title, summary: src.summary ?? '', body: src.body.slice(0, 20_000) }) }], maxTokens: 4000,

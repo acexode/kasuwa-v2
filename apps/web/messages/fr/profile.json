@@ -55,5 +55,12 @@
     "accountsHint": "e-mail et agendas",
     "notifications": "Notifications",
     "notificationsHint": "ce qui vous parvient et où"
+  },
+  "phone": {
+    "title": "Numéro de téléphone",
+    "label": "Numéro mobile",
+    "hint": "Utilisé pour les notifications WhatsApp et le code de connexion par SMS. Format international.",
+    "invalid": "Utilisez le format international, par exemple +2348012345678.",
+    "save": "Enregistrer le numéro"
   }
 }

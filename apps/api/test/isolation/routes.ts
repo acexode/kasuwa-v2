@@ -138,6 +138,7 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'W4-5 unknown channel account', method: 'get', path: () => '/channels/accounts/00000000-0000-4000-8000-000000000001' },
   { name: 'W4-5 delete unknown channel account', method: 'delete', path: () => '/channels/accounts/00000000-0000-4000-8000-000000000001' },
   { name: 'W4-5 sync templates of unknown account', method: 'post', path: () => '/channels/accounts/00000000-0000-4000-8000-000000000001/sync-templates' },
+  { name: 'W16-C submit unknown template to Meta', method: 'post', path: () => '/channels/templates/00000000-0000-4000-8000-000000000001/submit' },
   { name: 'W4-5 unknown queue', method: 'patch', path: () => '/routing/queues/00000000-0000-4000-8000-000000000001', body: () => ({ name: 'x' }) },
   { name: 'W4-5 unknown chatbot', method: 'get', path: () => '/chatbots/00000000-0000-4000-8000-000000000001' },
   { name: 'W4-5 simulate unknown chatbot', method: 'post', path: () => '/chatbots/00000000-0000-4000-8000-000000000001/simulate', body: () => ({ inputs: [] }) },

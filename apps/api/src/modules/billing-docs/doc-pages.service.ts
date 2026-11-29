@@ -159,7 +159,7 @@ export class DocPagesService {
       const sentEvents = evs.filter((e) => e.name === 'invoice.sent');
       const sentVia = [...new Set(sentEvents.flatMap((e) => (Array.isArray(e.properties.channels) ? (e.properties.channels as string[]) : [])))];
       const state = (a: (typeof auto)[number]): 'read' | 'opened' | 'delivered' | 'sent' | 'failed' =>
-        a.status === 'failed' ? 'failed' : a.openedAt ? (a.channel === 'whatsapp' ? 'read' : 'opened') : a.msgStatus === 'READ' ? 'read' : a.msgStatus === 'DELIVERED' ? 'delivered' : 'sent';
+        a.status === 'failed' ? 'failed' : a.openedAt ? 'opened' : a.msgStatus === 'READ' ? 'read' : a.msgStatus === 'DELIVERED' ? 'delivered' : 'sent';
       const manual = evs.filter((e) => e.name === 'invoice.reminder-sent' && !e.properties.auto).map((e) => ({ at: e.at, by: e.actor, channel: String(e.properties.channel ?? 'email'), auto: false as const }));
       const automatic = auto.filter((a) => a.status === 'sent' || a.status === 'failed').map((a) => ({ at: new Date(a.sentAt ?? a.scheduledFor).toISOString(), by: null, channel: a.channel, auto: true as const, ...stepKind(a.offsetDays), state: state(a), error: a.error }));
       return {

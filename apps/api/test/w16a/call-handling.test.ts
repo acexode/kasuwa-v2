@@ -67,3 +67,25 @@ describe('call queue, carrier and wrap time', () => {
     expect((await A.get('/telephony/calls/overview?range=today&queue=Billing')).body.data.rows).toHaveLength(1);
   });
 });
+
+describe('queue, network and wrap time as call fields (W16-C)', () => {
+  it('are read-only standard fields on the call object', async () => {
+    const obj = (await A.get('/metadata/objects')).body.data.find((o: { apiName: string }) => o.apiName === 'call');
+    const fields = (await A.get(`/metadata/objects/${obj.id}/fields`)).body.data as { apiName: string; isSystem: boolean; settings: Record<string, unknown> }[];
+    for (const n of ['queue', 'carrier', 'wrapSeconds']) {
+      expect(fields.find((f) => f.apiName === n), n).toMatchObject({ isSystem: true, settings: expect.objectContaining({ readOnly: true }) });
+    }
+  });
+
+  it('show on the call record and cannot be written through the records API', async () => {
+    const id = (await dbs.withTenantTx(systemContext(a.tenantId), (tx) => rows<{ id: string }>(tx, sql`select id from call_record where external_call_id = 'w16-1'`)))[0]!.id;
+    const rec = (await A.get(`/records/call/${id}`)).body.data;
+    expect(rec).toMatchObject({ queue: 'Billing', carrier: 'Glo', wrapSeconds: 44 });
+    for (const patch of [{ queue: 'Sales' }, { carrier: 'MTN' }, { wrapSeconds: 5 }]) {
+      const r = await A.patch(`/records/call/${id}`, patch);
+      expect(r.status, JSON.stringify(patch)).toBe(400);
+    }
+    expect((await A.patch(`/records/call/${id}`, { notes: 'still editable' })).status).toBe(200);
+    expect((await A.get(`/records/call/${id}`)).body.data).toMatchObject({ queue: 'Billing', carrier: 'Glo', wrapSeconds: 44 });
+  });
+});

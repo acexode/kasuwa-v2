@@ -137,7 +137,9 @@ export class BillingController {
   @Post('invoices/:id/issue') @HttpCode(200)
   async issue(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) {
     await this.perms.assertObject(ctx, 'invoice', 'update');
-    return { data: await this.billing.issue(ctx, id) };
+    const data = await this.billing.issue(ctx, id);
+    // The invoice is already issued; a delivery problem is reported, not raised.
+    return { data, autoSend: await this.reminders.autoSendOnIssue(ctx, id) };
   }
 
   @Post('invoices/:id/void') @HttpCode(200)
