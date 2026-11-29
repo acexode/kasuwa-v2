@@ -40,6 +40,12 @@ export const ISOLATION_CASES: IsolationCase[] = [
   // ---- W14-A: call centre screens (calls overview is programme-scoped through call_record; queues and the caller journey are workspace-wide)
   { name: 'W14-A calls overview', method: 'get', path: () => '/telephony/calls/overview?range=30d', list: true },
   ...['/telephony/queues', '/telephony/ivr'].map((p): IsolationCase => ({ name: `W14-A list ${p}`, method: 'get', path: () => p, list: true, skip: ['otherProgramme'] })),
+  // ---- W14-B: wallboard, QA review and leaderboard (all programme-scoped through call_record and qa_evaluation, except the scoring weights)
+  ...['/wallboards/live', '/qa/review-queue', '/call-centre/leaderboard?period=quarter'].map((p): IsolationCase => ({ name: `W14-B list ${p}`, method: 'get', path: () => p, list: true })),
+  { name: 'W14-B GET scoring weights', method: 'get', path: () => '/call-centre/scoring', list: true, skip: ['otherProgramme'] },
+  { name: 'W14-B review of victim evaluation', method: 'get', path: (fx) => `/qa/evaluations/${fx.victim.evaluationId}/review` },
+  { name: 'W14-B coaching note on victim evaluation', method: 'post', path: (fx) => `/qa/evaluations/${fx.victim.evaluationId}/coaching-notes`, body: () => ({ atMs: 0, body: 'hijacked' }) },
+  { name: 'W14-B compliance risk on victim evaluation', method: 'post', path: (fx) => `/qa/evaluations/${fx.victim.evaluationId}/compliance-risk`, body: () => ({}) },
   { name: 'W4-6 call history of victim person', method: 'get', path: (fx) => `/telephony/history/person/${fx.victim.personId}`, list: true },
   { name: 'W4-6 GET victim call', method: 'get', path: rec('call', 'callId') },
   { name: 'W4-6 PATCH victim call', method: 'patch', path: rec('call', 'callId'), body: () => ({ notes: 'hijacked' }) },

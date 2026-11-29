@@ -22,3 +22,5 @@ The API must already be running. Defaults: `http://127.0.0.1:4100/api/v1`, tenan
 - Broadcasts have no delete endpoint; reset only cancels the draft.
 - Conversations come from signed webhooks (WhatsApp, SMS log driver) and the public web chat API. Agent replies can be refused during quiet hours.
 - The fiscal calendar, payment provider key (`log`, demo secret) and forecast adjustment history are shared settings and are not removed by reset.
+
+**Call centre board data (W14-B).** After `--only callcentre,survey`, run `node scripts/seed-callcentre-board.mjs` (`--reset` removes it). It adds 24 demo agents, a month of calls and QA scores, today's queue traffic, callers waiting, flagged calls with transcripts and a QA scorecard for the Wallboard, QA review and Leaderboard screens. The API cannot create other agents, so it writes to the database directly with the tenant context set (it reads `DATABASE_OWNER_URL` from `.env`).
