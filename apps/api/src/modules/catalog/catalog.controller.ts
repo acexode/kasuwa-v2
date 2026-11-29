@@ -20,6 +20,10 @@ const SettingsBody = z.object({
   numberPadding: z.number().int().min(1).max(12), discountThresholdPct: z.number().min(0).max(100).nullable(), discountApprovalProcessId: z.string().uuid().nullable(),
   defaultPaymentProvider: z.enum(['log', 'paystack', 'flutterwave']), einvoiceProvider: z.enum(['log', 'nrs-mbs']), sellerTin: z.string().max(40).nullable(),
   prefixes: z.object({ quote: z.string().max(12), order: z.string().max(12), po: z.string().max(12), invoice: z.string().max(12), creditNote: z.string().max(12) }).partial(),
+  invoiceReminders: z.object({
+    enabled: z.boolean(), sendHour: z.number().int().min(0).max(23),
+    steps: z.array(z.object({ id: z.string().min(1).max(40), offsetDays: z.number().int().min(-60).max(180), channel: z.enum(['whatsapp', 'email']) })).max(12),
+  }),
 }).partial();
 
 const LineBody = z.object({

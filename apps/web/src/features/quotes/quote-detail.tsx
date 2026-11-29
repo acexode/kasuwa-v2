@@ -14,6 +14,7 @@ import { notify } from '@/shell/notify';
 import { useCommerceAction, useCommerceGet, useRecords, type Money, type Row } from '@/features/catalog/commerce';
 import { Crumbs, RelayPage, relBtn, relPrimary, type PillTone } from '@/features/relay/relay-ui';
 import { dayTime, DCard, DetailGrid, Fact, FactGroup, FactsCard, FeedItem, ghostIconBtn, HeadCard, linkBtn, monoLinkCls, NameDisc, NoteBlock, recordLinkCls, shortDay, StageStrip, type Stage } from '@/features/relay/detail-ui';
+import { useTermsLabel } from '@/features/invoices/payment-terms';
 import { dayDate } from './design';
 import type { QuoteDetailData } from './types';
 
@@ -43,6 +44,7 @@ export function QuoteDetail({ quoteId }: { quoteId: string }) {
   const t = useTranslations('quoteDoc');
   const f = useFormat();
   const locale = useLocale();
+  const termsLabel = useTermsLabel();
   const tenant = getTenant();
   const quote = useCommerceGet<Quote>(`/records/quote/${quoteId}`);
   const detail = useQuery({ queryKey: qk(tenant, 'commerce', 'quotes', 'detail', quoteId), queryFn: async () => (await api.get<{ data: QuoteDetailData }>(`/quotes/${quoteId}/detail`)).data });
@@ -182,10 +184,12 @@ export function QuoteDetail({ quoteId }: { quoteId: string }) {
             <FactGroup title={t('group.customer')}>
               <Fact label={t('fact.account')}>{companyLink ?? '—'}</Fact>
               <Fact label={t('fact.contact')}>{d?.contact?.name && q.contactId ? <Link href={`/${tenant}/objects/person/${q.contactId}`} className={recordLinkCls}><NameDisc name={d.contact.name} />{d.contact.name}</Link> : '—'}</Fact>
+              {d?.poNumber && <Fact label={t('fact.po')}><span className="font-mono">{d.poNumber}</span></Fact>}
               {d?.deal && <Fact label={t('fact.deal')}><Link href={`/${tenant}/objects/opportunity/${d.deal.id}`} className="text-inherit no-underline hover:underline">{d.deal.name}</Link></Fact>}
             </FactGroup>
             <FactGroup title={t('group.pricing')}>
               {d?.priceBook && <Fact label={t('fact.priceBook')}>{d.priceBook}</Fact>}
+              {d?.paymentTerms && <Fact label={t('fact.terms')}>{termsLabel(d.paymentTerms.code, d.paymentTerms.days)}</Fact>}
               <Fact label={t('fact.currency')}>{(() => { try { return `${cur} · ${new Intl.DisplayNames(locale, { type: 'currency' }).of(cur) ?? cur}`; } catch { return cur; } })()}</Fact>
             </FactGroup>
             <FactGroup title={t('group.validity')}>

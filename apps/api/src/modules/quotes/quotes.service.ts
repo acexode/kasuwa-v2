@@ -12,6 +12,7 @@ import { CommerceSettingsService } from '../catalog/commerce-settings.service';
 import { convertMinor, PricingService, type PricedDocument, type PricedLineInput } from '../catalog/pricing.service';
 import { FxService } from '../formula/fx';
 import { ApprovalsService } from '../approvals/approvals.service';
+import { termsLabel } from '../billing-docs/payment-terms';
 import { writeTimeline } from '../workflows/timeline';
 import { DOCUMENT_PORT, type DocumentPort } from './document-port';
 import { canTransition, isExpired, isOpenForExpiry, needsApproval, type QuoteStatus } from './quote-status';
@@ -22,7 +23,7 @@ export type QuotePriceInput = { currency?: string; priceBookId?: string | null; 
 type QuoteRow = {
   id: string; name: string; quote_number: string | null; status: QuoteStatus; version: number; root_quote_id: string | null; currency: string; price_book_id: string | null;
   opportunity_id: string | null; company_id: string | null; contact_id: string | null; expiry_date: string | null; tax_inclusive: boolean; apply_wht: boolean;
-  max_discount_pct: string | null; public_token: string | null; fx_rate: string | null; terms: string | null; total: { amountMinor?: string } | null;
+  max_discount_pct: string | null; public_token: string | null; fx_rate: string | null; terms: string | null; po_number: string | null; payment_terms: string | null; payment_terms_days: number | null; total: { amountMinor?: string } | null;
   subtotal: { amountMinor?: string } | null; discount_total: { amountMinor?: string } | null; tax_total: { amountMinor?: string } | null; wht_total: { amountMinor?: string } | null;
 };
 
@@ -99,7 +100,7 @@ export class QuotesService {
     });
   }
 
-  async createFromOpportunity(ctx: RequestContext, opportunityId: string, o: { name?: string; currency?: string; priceBookId?: string | null; taxInclusive?: boolean; applyWht?: boolean } = {}) {
+  async createFromOpportunity(ctx: RequestContext, opportunityId: string, o: { name?: string; currency?: string; priceBookId?: string | null; taxInclusive?: boolean; applyWht?: boolean; poNumber?: string; paymentTerms?: string; paymentTermsDays?: number } = {}) {
     return this.t(ctx, async (tx) => {
       const opp = await this.records.get(tx, ctx, 'opportunity', opportunityId);
       const s = await this.settings.get(tx);
@@ -110,6 +111,7 @@ export class QuotesService {
       const quote = await this.records.create(tx, ctx, 'quote', {
         name: o.name ?? `${String(opp.name ?? 'Quote')}`, opportunityId, companyId: opp.companyId ?? null, contactId: opp.pointOfContactId ?? null,
         currency, priceBookId: o.priceBookId ?? null, taxInclusive: o.taxInclusive ?? s.taxInclusive, applyWht: o.applyWht ?? false,
+        poNumber: o.poNumber?.trim() || null, paymentTerms: o.paymentTerms ?? null, paymentTermsDays: o.paymentTerms === 'CUSTOM' ? (o.paymentTermsDays ?? null) : null,
       });
       await this.tx_setRoot(tx, quote.id);
       if (lineRows.length) {
@@ -244,6 +246,7 @@ export class QuotesService {
       const next = await this.records.create(tx, ctx, 'quote', {
         name: q.name, opportunityId: q.opportunity_id, companyId: q.company_id, contactId: q.contact_id, currency: q.currency, priceBookId: q.price_book_id,
         taxInclusive: q.tax_inclusive, applyWht: q.apply_wht, terms: q.terms,
+        poNumber: q.po_number, paymentTerms: q.payment_terms, paymentTermsDays: q.payment_terms_days,
       });
       const root = q.root_quote_id ?? q.id;
       // Keep the visible number's base: v2 of Q-00001 shares the root and bumps the version.
@@ -287,7 +290,7 @@ export class QuotesService {
       return { q, lines, company };
     });
     const { q, lines, company } = data;
-    const fallback = buildCommercePdf(`Quote ${q.quote_number ?? ''}`.trim(), [['Customer', company?.name ?? ''], ['Version', String(q.version)], ['Valid until', q.expiry_date ?? ''], ['Status', q.status], ['Currency', q.currency]], q,
+    const fallback = buildCommercePdf(`Quote ${q.quote_number ?? ''}`.trim(), [['Customer', company?.name ?? ''], ['Version', String(q.version)], ['Valid until', q.expiry_date ?? ''], ['Status', q.status], ['Currency', q.currency], ['PO number', q.po_number ?? ''], ['Payment terms', termsLabel(q.payment_terms, q.payment_terms_days) ?? '']], q,
       lines as never, { footer: q.terms ?? undefined });
     return this.documents.renderPdf(ctx, { templateKey: 'quote', record: { object: 'quote', id }, fallback, filename: `${q.quote_number ?? 'quote'}.pdf` });
   }
@@ -320,7 +323,7 @@ export class QuotesService {
       if (!Number(recent?.n ?? 0)) await writeTimeline(tx, { ...ctx, userName: 'Customer (public link)' }, { name: 'quote.viewed', targetObject: 'quote', targetId: q.id, properties: { number: q.quote_number } });
       const lines = await rows<Record<string, unknown>>(tx, sql`select description, quantity::text as quantity, unit_price as "unitPrice", discount_pct::text as "discountPct", line_total as "lineTotal", parent_line_id as "parentLineId" from quote_line where quote_id = ${q.id} and deleted_at is null order by position, created_at`);
       return {
-        number: q.quote_number, name: q.name, status: expired ? 'EXPIRED' : q.status, version: q.version, currency: q.currency, expiryDate: q.expiry_date, terms: q.terms,
+        number: q.quote_number, name: q.name, status: expired ? 'EXPIRED' : q.status, version: q.version, currency: q.currency, expiryDate: q.expiry_date, terms: q.terms, poNumber: q.po_number, paymentTerms: q.payment_terms, paymentTermsDays: q.payment_terms_days, paymentTermsLabel: termsLabel(q.payment_terms, q.payment_terms_days),
         subtotal: q.subtotal, discountTotal: q.discount_total, taxTotal: q.tax_total, total: q.total, lines, canRespond: q.status === 'SENT' && !expired,
       };
     });

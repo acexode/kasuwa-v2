@@ -8,6 +8,7 @@ import { useFormat } from '@/lib/preferences';
 import { relBtn, relPrimary } from '@/features/relay/relay-ui';
 import { parseAmount } from '@/features/catalog/product-panel';
 import { useCommerceAction, useCommerceGet, useRecords, type Row } from '@/features/catalog/commerce';
+import { dueFrom, daysOf, TermsField, termsBody, termsFromDays, type Terms } from './payment-terms';
 
 type Company = Row & { name: string };
 type Person = Row & { name: { firstName?: string; lastName?: string } | null; companyId: string | null };
@@ -30,17 +31,23 @@ export function NewInvoicePanel({ open, onOpenChange }: { open: boolean; onOpenC
   const [companyId, setCompanyId] = useState('');
   const [contactId, setContactId] = useState('');
   const [dueDate, setDueDate] = useState('');
+  const [po, setPo] = useState('');
+  const [terms, setTerms] = useState<Terms | null>(null);
   const [lines, setLines] = useState<Line[]>([blank()]);
   const currency = settings.data?.defaultCurrency ?? f.currency;
+  const chosen = terms ?? termsFromDays(settings.data?.paymentTermsDays);
+  const termDays = daysOf(chosen);
+  // The due date follows the terms until someone types one in.
+  const shownDue = dueDate || (termDays === null ? '' : dueFrom(termDays));
   const contacts = (people.data ?? []).filter((p) => !companyId || p.companyId === companyId);
   const parsed = lines.map((l) => ({ l, minor: parseAmount(l.price), qty: Number(l.qty) }));
-  const valid = !!companyId && parsed.some((p) => p.l.description.trim() && p.minor !== null && p.qty > 0) && parsed.every((p) => !p.l.description.trim() || (p.minor !== null && p.qty > 0));
+  const valid = !!companyId && termDays !== null && parsed.some((p) => p.l.description.trim() && p.minor !== null && p.qty > 0) && parsed.every((p) => !p.l.description.trim() || (p.minor !== null && p.qty > 0));
   const total = parsed.reduce((s, p) => s + (p.minor !== null && p.qty > 0 ? (p.minor * BigInt(Math.round(p.qty * 100))) / 100n : 0n), 0n);
-  const reset = () => { setCompanyId(''); setContactId(''); setDueDate(''); setLines([blank()]); };
+  const reset = () => { setCompanyId(''); setContactId(''); setDueDate(''); setPo(''); setTerms(null); setLines([blank()]); };
   const set = (key: number, patch: Partial<Line>) => setLines((all) => all.map((l) => (l.key === key ? { ...l, ...patch } : l)));
   const create = useCommerceAction(
     async () => (await api.post<{ data: { id: string } }>('/invoices', {
-      companyId, contactId: contactId || null, currency, dueDate: dueDate || undefined,
+      companyId, contactId: contactId || null, currency, dueDate: dueDate || undefined, poNumber: po.trim() || undefined, ...termsBody(chosen),
       lines: parsed.filter((p) => p.l.description.trim() && p.minor !== null).map((p) => ({ description: p.l.description.trim(), quantity: p.qty, unitPriceMinor: p.minor!.toString() })),
     })).data,
     { success: t('panel.created'), onDone: (r) => { reset(); onOpenChange(false); window.location.assign(`/${getTenant()}/invoices/${r.id}`); } },
@@ -71,7 +78,11 @@ export function NewInvoicePanel({ open, onOpenChange }: { open: boolean; onOpenC
             <span className={labelCls}>{t('panel.contact')}</span>
             <Select aria-label={t('panel.contact')} value={contactId} placeholder={t('panel.pickContact')} onValueChange={setContactId} options={contacts.map((p) => ({ value: p.id, label: [p.name?.firstName, p.name?.lastName].filter(Boolean).join(' ') }))} />
           </div>
-          <label className="flex w-[180px] flex-col gap-1"><span className={labelCls}>{t('panel.due')}</span><span className={fieldBox}><input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className={inputCls} /></span></label>
+          <label className="flex w-[180px] flex-col gap-1"><span className={labelCls}>{t('panel.due')}</span><span className={fieldBox}><input type="date" value={shownDue} onChange={(e) => setDueDate(e.target.value)} className={inputCls} /></span></label>
+        </div>
+        <div className="flex gap-3">
+          <TermsField value={chosen} onChange={(v) => { setTerms(v); setDueDate(''); }} label={t('panel.terms')} />
+          <label className="flex w-[180px] flex-col gap-1"><span className={labelCls}>{t('panel.po')}</span><span className={fieldBox}><input value={po} maxLength={60} onChange={(e) => setPo(e.target.value)} className={`${inputCls} font-mono`} /></span></label>
         </div>
         <div className="flex flex-col gap-2">
           <span className={labelCls}>{t('panel.lines')}</span>

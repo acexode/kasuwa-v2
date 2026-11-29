@@ -4,6 +4,9 @@ import { DbService, row, rows, type Tx } from '../../core/db/db.service';
 import { notFound } from '../../core/http/problem';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { writeTimeline } from '../workflows/timeline';
+import { CommerceSettingsService } from '../catalog/commerce-settings.service';
+import { termsDays } from './payment-terms';
+import { nextStep, stepKind } from './reminder-schedule';
 import { AGEING_BUCKETS, bucketOf, daysOverdue, type AgeingBucket } from './ageing';
 
 const DAY = 86_400_000;
@@ -29,7 +32,7 @@ type Event = { name: string; at: string; actor: string | null; properties: Recor
 /** Read models for the invoice and quote pages: index overviews and the detail side data (activity, reminders, views). */
 @Injectable()
 export class DocPagesService {
-  constructor(private readonly dbs: DbService) {}
+  constructor(private readonly dbs: DbService, private readonly settings: CommerceSettingsService) {}
 
   private t<T>(ctx: RequestContext, fn: (tx: Tx) => Promise<T>): Promise<T> {
     return this.dbs.withTenantTx(ctx, fn);
@@ -125,9 +128,10 @@ export class DocPagesService {
     return this.t(ctx, async (tx) => {
       const inv = await row<{
         id: string; number: string | null; status: string; issueDate: string | null; dueDate: string | null; createdAt: string; createdBy: { name?: string } | null; companyId: string | null; contactId: string | null;
-        quoteId: string | null; orderId: string | null; companyName: string | null;
+        quoteId: string | null; orderId: string | null; companyName: string | null; poNumber: string | null; paymentTerms: string | null; paymentTermsDays: number | null; remindersEnabled: boolean; balanceMinor: string; publicToken: string | null;
       }>(tx, sql`select i.id, i.invoice_number as number, i.status, i.issue_date::text as "issueDate", i.due_date::text as "dueDate", i.created_at as "createdAt", i.created_by as "createdBy",
-          i.company_id as "companyId", i.contact_id as "contactId", i.quote_id as "quoteId", i.sales_order_id as "orderId", c.name as "companyName"
+          i.company_id as "companyId", i.contact_id as "contactId", i.quote_id as "quoteId", i.sales_order_id as "orderId", c.name as "companyName", i.po_number as "poNumber", i.payment_terms as "paymentTerms", i.payment_terms_days as "paymentTermsDays", i.reminders_enabled as "remindersEnabled", i.public_token as "publicToken",
+          coalesce(i.balance_due->>'amountMinor', '0') as "balanceMinor"
         from invoice i left join company c on c.id = i.company_id where i.id = ${id} and i.deleted_at is null`);
       if (!inv) throw notFound('Invoice not found');
       const contact = inv.contactId
@@ -142,7 +146,29 @@ export class DocPagesService {
       const pays = await rows<{ id: string; amountMinor: string; method: string | null; provider: string; at: string }>(tx, sql`
         select id, coalesce(amount->>'amountMinor', '0') as "amountMinor", method, provider, coalesce(paid_at, created_at) as at from payment
         where invoice_id = ${id} and status = 'SUCCEEDED' and deleted_at is null order by coalesce(paid_at, created_at) desc`);
+      const auto = await rows<{ id: string; stepId: string; offsetDays: number; channel: ReminderChannel; status: string; scheduledFor: string; sentAt: string | null; openedAt: string | null; error: string | null; msgStatus: string | null }>(tx, sql`
+        select r.id, r.step_id as "stepId", r.offset_days as "offsetDays", r.channel, r.status, r.scheduled_for as "scheduledFor", r.sent_at as "sentAt", r.opened_at as "openedAt", r.error, m.status as "msgStatus"
+        from invoice_reminder r left join chat_message m on m.id = r.message_id where r.invoice_id = ${id} order by coalesce(r.sent_at, r.scheduled_for) desc`);
+      const set = await this.settings.get(tx);
+      const tz = (await row<{ tz: string }>(tx, sql`select default_time_zone as tz from tenant where id = ${ctx.tenantId}`))?.tz ?? 'UTC';
+      const open = inv.status === 'ISSUED' || inv.status === 'PARTIALLY_PAID';
+      const next = open && inv.remindersEnabled && set.invoiceReminders.enabled && inv.dueDate && big(inv.balanceMinor) > 0n
+        ? nextStep({ schedule: set.invoiceReminders, dueDate: inv.dueDate, issueDate: inv.issueDate, sentStepIds: new Set(auto.map((a) => a.stepId)), timeZone: tz }, new Date())
+        : null;
+      const viewEvents = evs.filter((e) => e.name === 'invoice.viewed');
+      const sentEvents = evs.filter((e) => e.name === 'invoice.sent');
+      const sentVia = [...new Set(sentEvents.flatMap((e) => (Array.isArray(e.properties.channels) ? (e.properties.channels as string[]) : [])))];
+      const state = (a: (typeof auto)[number]): 'read' | 'opened' | 'delivered' | 'sent' | 'failed' =>
+        a.status === 'failed' ? 'failed' : a.openedAt ? (a.channel === 'whatsapp' ? 'read' : 'opened') : a.msgStatus === 'READ' ? 'read' : a.msgStatus === 'DELIVERED' ? 'delivered' : 'sent';
+      const manual = evs.filter((e) => e.name === 'invoice.reminder-sent' && !e.properties.auto).map((e) => ({ at: e.at, by: e.actor, channel: String(e.properties.channel ?? 'email'), auto: false as const }));
+      const automatic = auto.filter((a) => a.status === 'sent' || a.status === 'failed').map((a) => ({ at: new Date(a.sentAt ?? a.scheduledFor).toISOString(), by: null, channel: a.channel, auto: true as const, ...stepKind(a.offsetDays), state: state(a), error: a.error }));
       return {
+        publicPath: inv.publicToken ? `/i/${inv.publicToken}` : null,
+        poNumber: inv.poNumber,
+        paymentTerms: inv.paymentTerms ? { code: inv.paymentTerms, days: termsDays(inv.paymentTerms, inv.paymentTermsDays) } : null,
+        views: { count: viewEvents.length, first: viewEvents.at(-1)?.at ?? null, last: viewEvents[0]?.at ?? null, lastVia: (viewEvents[0]?.properties.via as string | null | undefined) ?? null },
+        sentVia,
+        autoReminders: { enabled: inv.remindersEnabled, workspaceEnabled: set.invoiceReminders.enabled, next: next ? { stepId: next.step.id, channel: next.step.channel, at: next.at.toISOString(), ...stepKind(next.step.offsetDays) } : null },
         company: inv.companyId ? { id: inv.companyId, name: inv.companyName } : null,
         contact: inv.contactId ? { id: inv.contactId, name: personName(contact?.name ?? null), email: contact?.email ?? null } : null,
         quote: quote ? { id: quote.id, number: quote.number, version: quote.version } : null,
@@ -151,7 +177,7 @@ export class DocPagesService {
         createdAt: new Date(inv.createdAt).toISOString(),
         netDays: inv.issueDate && inv.dueDate ? dayDiff(inv.dueDate, inv.issueDate) : null,
         payBy: providers.map((p) => p.provider),
-        reminders: evs.filter((e) => e.name === 'invoice.reminder-sent').map((e) => ({ at: e.at, by: e.actor, channel: String(e.properties.channel ?? 'email') })),
+        reminders: [...manual, ...automatic].sort((a, b) => b.at.localeCompare(a.at)),
         issuedAt: evs.filter((e) => e.name === 'invoice.issued').map((e) => e.at).pop() ?? null,
         issuedBy: evs.filter((e) => e.name === 'invoice.issued').map((e) => e.actor).pop() ?? null,
         payments: pays.map((p) => ({ id: p.id, amountMinor: p.amountMinor, method: p.method ?? p.provider, at: new Date(p.at).toISOString() })),
@@ -166,6 +192,15 @@ export class DocPagesService {
       if (!inv) throw notFound('Invoice not found');
       await writeTimeline(tx, ctx, { name: 'invoice.reminder-sent', targetObject: 'invoice', targetId: id, properties: { channel, number: inv.number } });
       return { id, channel, at: new Date().toISOString() };
+    });
+  }
+
+  async setAutoReminders(ctx: RequestContext, id: string, enabled: boolean) {
+    return this.t(ctx, async (tx) => {
+      const inv = await row<{ number: string | null }>(tx, sql`update invoice set reminders_enabled = ${enabled}, updated_at = now() where id = ${id} and deleted_at is null returning invoice_number as number`);
+      if (!inv) throw notFound('Invoice not found');
+      await writeTimeline(tx, ctx, { name: 'invoice.auto-reminders', targetObject: 'invoice', targetId: id, properties: { enabled, number: inv.number } });
+      return { id, enabled };
     });
   }
 
@@ -238,9 +273,10 @@ export class DocPagesService {
       const q = await row<{
         id: string; companyId: string | null; contactId: string | null; opportunityId: string | null; priceBookId: string | null; createdBy: { name?: string } | null; responseNote: string | null;
         respondedAt: string | null; sentAt: string | null; approvalRequestId: string | null; maxDiscount: string | null; companyName: string | null; deal: string | null; book: string | null; status: string;
+        poNumber: string | null; paymentTerms: string | null; paymentTermsDays: number | null;
       }>(tx, sql`select q.id, q.company_id as "companyId", q.contact_id as "contactId", q.opportunity_id as "opportunityId", q.price_book_id as "priceBookId", q.created_by as "createdBy",
           q.response_note as "responseNote", q.responded_at as "respondedAt", q.sent_at as "sentAt", q.approval_request_id as "approvalRequestId", q.max_discount_pct::text as "maxDiscount",
-          c.name as "companyName", o.name as deal, b.name as book, q.status
+          c.name as "companyName", o.name as deal, b.name as book, q.status, q.po_number as "poNumber", q.payment_terms as "paymentTerms", q.payment_terms_days as "paymentTermsDays"
         from quote q left join company c on c.id = q.company_id left join opportunity o on o.id = q.opportunity_id left join price_book b on b.id = q.price_book_id
         where q.id = ${id} and q.deleted_at is null`);
       if (!q) throw notFound('Quote not found');
@@ -255,6 +291,7 @@ export class DocPagesService {
         company: q.companyId ? { id: q.companyId, name: q.companyName } : null,
         contact: q.contactId ? { id: q.contactId, name: personName(contact?.name ?? null), email: contact?.email ?? null, title: contact?.title ?? null } : null,
         deal: q.opportunityId ? { id: q.opportunityId, name: q.deal } : null,
+        poNumber: q.poNumber, paymentTerms: q.paymentTerms ? { code: q.paymentTerms, days: termsDays(q.paymentTerms, q.paymentTermsDays) } : null,
         priceBook: q.book, preparedBy: q.createdBy?.name || null,
         approvedByManager: !!q.approvalRequestId, maxDiscountPct: q.maxDiscount ? Number(q.maxDiscount) : 0,
         sent: q.sentAt ? { at: new Date(q.sentAt).toISOString(), by: evs.filter((e) => e.name === 'quote.sent').map((e) => e.actor).pop() ?? null } : null,

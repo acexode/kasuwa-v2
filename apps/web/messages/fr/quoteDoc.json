@@ -116,7 +116,9 @@
     "deal": "Affaire",
     "noDeal": "Aucune affaire",
     "dealHint": "Choisissez-en une pour copier ses produits et son client dans le devis.",
-    "name": "Nom du devis"
+    "name": "Nom du devis",
+    "terms": "Conditions de paiement",
+    "po": "N° de bon de commande"
   },
   "stages": "Étapes du devis",
   "stage": {
@@ -155,7 +157,9 @@
     "currency": "Devise",
     "validUntil": "Valable jusqu’au",
     "preparedBy": "Préparé par",
-    "invoice": "Facture"
+    "invoice": "Facture",
+    "po": "N° de bon de commande",
+    "terms": "Conditions de paiement"
   },
   "daysCount": "{count, plural, one {# jour} other {# jours}}",
   "validUntilShort": "valable jusqu’au {date}",

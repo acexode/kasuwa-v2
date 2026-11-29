@@ -1,0 +1,40 @@
+{
+  "nav": "Invoices",
+  "crumb": "Settings",
+  "title": "Invoices",
+  "hint": "Default payment terms and the reminders sent to customers who have not paid.",
+  "adminOnly": "Only workspace admins can change invoice settings.",
+  "saved": "Invoice settings saved",
+  "save": "Save changes",
+  "reset": "Discard changes",
+  "terms": {
+    "title": "Payment terms",
+    "hint": "New invoices and quotes start with these terms. The due date is the issue date plus the terms.",
+    "default": "Default terms",
+    "days": "Days",
+    "DUE_ON_RECEIPT": "Due on receipt",
+    "NET_7": "Net 7",
+    "NET_14": "Net 14",
+    "NET_30": "Net 30",
+    "NET_60": "Net 60",
+    "CUSTOM": "Custom days"
+  },
+  "reminders": {
+    "title": "Automatic reminders",
+    "enabled": "Send automatic reminders",
+    "hint": "Sent to the invoice contact until the invoice is paid or voided. Each invoice can switch them off on its own page.",
+    "sendAt": "Send at (workspace time zone)",
+    "when": "When",
+    "before": "Before the due date",
+    "on": "On the due date",
+    "after": "After the due date",
+    "days": "Days",
+    "channel": "Channel",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "remove": "Remove reminder",
+    "add": "Add a reminder",
+    "none": "No reminders. Invoices will not be chased automatically.",
+    "template": "WhatsApp reminders use the approved message template \"invoice_reminder\", so they reach customers outside the 24-hour reply window. Submit it for approval on your WhatsApp number, then sync templates under Channels."
+  }
+}

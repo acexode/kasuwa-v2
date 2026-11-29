@@ -22,13 +22,23 @@ export type InvoiceOverview = {
 
 export type InvoiceEvent = { name: string; at: string; actor: string | null; properties: Record<string, unknown> };
 
+export type ReminderKind = { kind: 'before' | 'on' | 'late'; days: number };
+export type ReminderState = 'read' | 'opened' | 'delivered' | 'sent' | 'failed';
+export type ReminderItem = { at: string; by: string | null; channel: string; auto: boolean; state?: ReminderState; error?: string | null } & Partial<ReminderKind>;
+
 export type InvoiceDetailData = {
   company: { id: string; name: string | null } | null;
   contact: { id: string; name: string | null; email: string | null } | null;
   quote: { id: string; number: string | null; version: number } | null;
   deal: { id: string; name: string | null } | null;
   owner: string | null; createdAt: string; netDays: number | null; payBy: string[];
-  reminders: { at: string; by: string | null; channel: string }[];
+  reminders: ReminderItem[];
+  publicPath: string | null;
+  poNumber: string | null;
+  paymentTerms: { code: string; days: number | null } | null;
+  views: { count: number; first: string | null; last: string | null; lastVia: string | null };
+  sentVia: string[];
+  autoReminders: { enabled: boolean; workspaceEnabled: boolean; next: ({ stepId: string; channel: string; at: string } & ReminderKind) | null };
   issuedAt: string | null; issuedBy: string | null;
   payments: { id: string; amountMinor: string; method: string; at: string }[];
   events: InvoiceEvent[];

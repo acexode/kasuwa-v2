@@ -133,7 +133,9 @@
     "addLine": "Ajouter une ligne",
     "subtotal": "Sous-total avant TVA",
     "vatNote": "La TVA est calculée à l’enregistrement de la facture.",
-    "created": "Brouillon de facture créé"
+    "created": "Brouillon de facture créé",
+    "terms": "Conditions de paiement",
+    "po": "N° de bon de commande"
   },
   "issued": "Facture émise",
   "voided": "Facture annulée",
@@ -163,7 +165,8 @@
     "noViews": "Aucune consultation enregistrée",
     "due": "Échéance",
     "paid": "Payée",
-    "paidOf": "{paid} sur {total}"
+    "paidOf": "{paid} sur {total}",
+    "opened": "Ouverte {count, plural, one {# fois} other {# fois}} · dernière {date}"
   },
   "billedTo": "facturée à {name}",
   "vatIncluded": "TVA {rate} % incluse",
@@ -188,7 +191,9 @@
     "payBy": "Payer par",
     "deal": "Affaire",
     "quote": "Devis",
-    "owner": "Responsable"
+    "owner": "Responsable",
+    "po": "N° de bon de commande",
+    "terms": "Conditions de paiement"
   },
   "net": "net {days}",
   "payByVia": "Carte, virement ou USSD via {providers}",
@@ -236,7 +241,27 @@
     "noneClosed": "Aucune relance n’a été envoyée.",
     "whatsapp": "Relance WhatsApp",
     "email": "Relance par e-mail",
-    "sent": "Envoyée le {date}"
+    "sent": "Envoyée le {date}",
+    "toggle": "Rappels automatiques",
+    "toggled": "Rappels automatiques mis à jour",
+    "next": "Prochain : {step}",
+    "failed": "Envoi impossible {date}",
+    "off": "Les rappels automatiques sont désactivés pour cette facture.",
+    "workspaceOff": "Les rappels automatiques sont désactivés pour cet espace de travail.",
+    "step": {
+      "before": "Avant l’échéance",
+      "on": "À l’échéance",
+      "late": "{days} jours de retard"
+    },
+    "channel": {
+      "whatsapp": "WhatsApp",
+      "email": "E-mail"
+    },
+    "state": {
+      "read": "lu",
+      "opened": "ouvert",
+      "delivered": "remis"
+    }
   },
   "activity": "Activité",
   "feed": {
@@ -248,7 +273,29 @@
     "einvoice": "Soumise à la facturation électronique",
     "credit": "Avoir créé",
     "created": "Facture créée",
-    "createdFrom": "Créée depuis {quote}"
+    "createdFrom": "Créée depuis {quote}",
+    "viewedBy": "{name} a consulté la facture",
+    "viewed": "Le client a consulté la facture",
+    "from": "depuis {channel}",
+    "sentOn": "Envoyée par {channels}",
+    "autoWhatsapp": "Rappel envoyé sur WhatsApp (automatique)",
+    "autoEmail": "Rappel envoyé par e-mail (automatique)"
   },
-  "detailFailed": "Certains détails de cette facture n’ont pas pu être chargés."
+  "detailFailed": "Certains détails de cette facture n’ont pas pu être chargés.",
+  "sendToCustomer": {
+    "menu": "Envoyer au client",
+    "sent": "Facture envoyée au client"
+  },
+  "terms": {
+    "DUE_ON_RECEIPT": "Payable à réception",
+    "NET_7": "Net 7 jours",
+    "NET_14": "Net 14 jours",
+    "NET_30": "Net 30 jours",
+    "NET_60": "Net 60 jours",
+    "CUSTOM": "Nombre de jours",
+    "customDays": "Net {days} jours",
+    "customLabel": "Nombre de jours",
+    "days": "Jours",
+    "onReceiptShort": "payable à réception"
+  }
 }

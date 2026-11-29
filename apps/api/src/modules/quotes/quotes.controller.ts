@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { PermissionFlag } from '@kasuwa/shared';
 import { Ctx, TenantRoute } from '../../core/auth/guards';
 import { notFound, parse } from '../../core/http/problem';
+import { PAYMENT_TERM_CODES } from '../billing-docs/payment-terms';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { DocPagesService } from '../billing-docs/doc-pages.service';
@@ -23,7 +24,8 @@ const Line = z.object({
 const PriceBody = z.object({
   currency: Currency.optional(), priceBookId: z.string().uuid().nullable().optional(), taxInclusive: z.boolean().optional(), applyWht: z.boolean().optional(), lines: z.array(Line).max(200),
 });
-const FromOpp = z.object({ name: z.string().min(1).optional(), currency: Currency.optional(), priceBookId: z.string().uuid().nullable().optional(), taxInclusive: z.boolean().optional(), applyWht: z.boolean().optional() });
+const FromOpp = z.object({ name: z.string().min(1).optional(), currency: Currency.optional(), priceBookId: z.string().uuid().nullable().optional(), taxInclusive: z.boolean().optional(), applyWht: z.boolean().optional(),
+  poNumber: z.string().max(60).optional(), paymentTerms: z.enum(PAYMENT_TERM_CODES).optional(), paymentTermsDays: z.number().int().min(0).max(365).optional() });
 
 const send = (res: Response, d: { filename: string; contentType: string; bytes: Buffer }) => {
   res.setHeader('Content-Type', d.contentType);
