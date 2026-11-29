@@ -2,8 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { RottingBadge } from '@/features/sales/rotting-badge';
-import { Button, DropdownMenu, EmptyState, IconButton, Input, Tag, TAG_COLORS, type TagColor, MoreIcon, PlusIcon } from '@kasuwa/ui';
+import { Button, CheckIcon, cn, DropdownMenu, EmptyState, IconButton, Input, LockIcon, MoreIcon, PlusIcon } from '@kasuwa/ui';
+import { compactMoney } from '@/features/fields/field-display';
+import { DealCard } from './deal-card';
 import type { FieldMetadata, RecordRow } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { renderValue } from '@/features/objects/render-value';
@@ -13,6 +14,12 @@ import { dropPosition, numericValueOf, sortByPosition } from './kanban-math';
 import type { ViewSettings } from './model';
 
 export type KanbanViewProps = {
+  /** The object's apiName: opportunities draw deal cards and stage headers. */
+  object?: string;
+  /** Stage option value -> number of checklist steps the stage asks for before a deal can enter it (shows a lock). */
+  gates?: ReadonlyMap<string, number>;
+  /** USD per 1 unit of the deal currency's counterpart: when set, deal cards show an approximate US$ line. */
+  usdRate?: number | null;
   fields: FieldMetadata[];
   settings: ViewSettings;
   rows: RecordRow[];
@@ -68,9 +75,7 @@ function NewCard({ onSubmit, onCancel }: { onSubmit: (title: string) => Promise<
   );
 }
 
-const asColor = (c?: string): TagColor => ((TAG_COLORS as string[]).includes(c ?? '') ? (c as TagColor) : 'gray');
-
-export function KanbanView({ fields, settings, rows, cardFields, titleField, hidden, onMove, onOpenRecord, onEndReached, totals, canCreate, onCreateCard, autoCompose, onComposeClose }: KanbanViewProps) {
+export function KanbanView({ object, gates, usdRate, fields, settings, rows, cardFields, titleField, hidden, onMove, onOpenRecord, onEndReached, totals, canCreate, onCreateCard, autoCompose, onComposeClose }: KanbanViewProps) {
   const t = useTranslations('views');
   const fmt = useFormat();
   const groupField = fields.find((f) => f.apiName === settings.kanbanField);
@@ -119,84 +124,126 @@ export function KanbanView({ fields, settings, rows, cardFields, titleField, hid
     return null;
   };
 
+  const deals = object === 'opportunity';
+  const optionOf = (key: string) => groupField.options?.find((o) => o.value === key);
+  const isWonColumn = (key: string) => deals && (key === 'WON' || optionOf(key)?.probability === 100);
+  const money = (n: number) => compactMoney({ amountMinor: String(Math.round(n)), currencyCode: fmt.currency }, fmt.money);
+  const titleOf = (r: RecordRow) => (titleField ? renderValue(titleField, r[titleField.apiName], fmt) : r.id);
+  // Deal cards need the title as plain text.
+  const titleString = (r: RecordRow) => {
+    const v = titleField ? r[titleField.apiName] : undefined;
+    if (v && typeof v === 'object') return [(v as { firstName?: string }).firstName, (v as { lastName?: string }).lastName].filter(Boolean).join(' ');
+    return typeof v === 'string' || typeof v === 'number' ? String(v) : r.id;
+  };
+
   return (
-    <div className="flex min-h-0 flex-1 gap-2 overflow-x-auto border-t border-divider px-4 py-3" role="list" aria-label={t('kanbanBoard')} onScroll={(e) => {
+    <div className="flex min-h-0 flex-1 items-start gap-3 overflow-auto" role="list" aria-label={t('kanbanBoard')} onScroll={(e) => {
       const el = e.currentTarget;
-      if (el.scrollWidth - el.scrollLeft - el.clientWidth < 200) onEndReached?.();
+      if (el.scrollWidth - el.scrollLeft - el.clientWidth < 200 || el.scrollHeight - el.scrollTop - el.clientHeight < 200) onEndReached?.();
     }}>
       {groups.map((g) => {
         const server = totals?.get(g.key === EMPTY_GROUP ? null : g.key);
         const total = server ? server.total : columnTotal(g.rows);
         const count = server ? server.count : g.rows.length;
+        const opt = optionOf(g.key);
+        const prob = deals && typeof opt?.probability === 'number' ? opt.probability : null;
+        const gate = gates?.get(g.key) ?? 0;
+        const won = isWonColumn(g.key);
+        const name = g.key === EMPTY_GROUP ? t('noValue') : g.label;
         return (
           <section
             key={g.key}
             role="listitem"
-            aria-label={g.key === EMPTY_GROUP ? t('noValue') : g.label}
+            aria-label={name}
             data-testid={`column-${g.key}`}
-            className={`flex w-[272px] shrink-0 flex-col rounded-card border px-1 transition-colors duration-[var(--k-dur-component)] ${over === g.key ? 'border-jade bg-jade-tint' : 'border-transparent'}`}
+            className={cn(
+              'group/col flex flex-col gap-3 rounded-card p-3 transition-colors duration-[var(--k-dur-component)]',
+              won ? 'w-40 flex-none shadow-[inset_0_0_0_1px_var(--k-ring)]' : 'min-w-[200px] flex-1 bg-surface-sunken shadow-[inset_0_0_0_1px_var(--k-ring)]',
+              over === g.key && 'bg-jade-tint shadow-[inset_0_0_0_1px_var(--k-jade)]',
+            )}
             onDragOver={(e) => { e.preventDefault(); setOver(g.key); }}
             onDragLeave={() => setOver((o) => (o === g.key ? null : o))}
             onDrop={(e) => { e.preventDefault(); drop(g.key); }}
           >
-            <header className="flex flex-col gap-1 px-2 pt-1 pb-1.5">
-              <span className="flex items-center gap-1.5 font-medium">
-                {g.key === EMPTY_GROUP ? t('noValue') : <Tag color={asColor(g.color)}>{g.label}</Tag>}
-                <span className="text-base font-normal text-slate tabular-nums">{count}</span>
-                {canCreate && onCreateCard && <button type="button" aria-hidden tabIndex={-1} className="ml-auto grid size-7 place-items-center rounded-chip text-slate hover:bg-seg-track hover:text-ink" onClick={() => setComposer(g.key)}><PlusIcon size={14} /></button>}
+            <header className="flex flex-col gap-1 px-1">
+              <span className="flex items-center gap-1.5 text-base font-semibold">
+                {name}
+                {gate > 0 && <LockIcon size={12} strokeWidth={2} aria-label={t('stageGate', { count: gate })} className="shrink-0 text-slate" />}
+                <span className="font-medium text-slate tabular-nums">{count}</span>
+                <span className="flex-1" />
+                {prob !== null && !won && <span className="text-sm font-medium text-slate tabular-nums">{prob}%</span>}
               </span>
-              {total !== null && aggField && (
-                <span className="text-md font-semibold text-ink tabular-nums" data-testid={`total-${g.key}`}>
-                  {aggField.type === 'CURRENCY' ? fmt.money({ amountMinor: String(Math.round(total)), currencyCode: fmt.currency }) : fmt.number(total)}
+              {won && total !== null && aggField ? (
+                <span className="text-[13px] font-semibold tabular-nums" data-testid={`total-${g.key}`}>{t('wonTotal', { amount: money(total) })}</span>
+              ) : total !== null && aggField ? (
+                <span className="flex items-baseline gap-2 text-[13px] tabular-nums" data-testid={`total-${g.key}`}>
+                  <span className="font-semibold">{aggField.type === 'CURRENCY' ? (deals ? money(total) : fmt.money({ amountMinor: String(Math.round(total)), currencyCode: fmt.currency })) : fmt.number(total)}</span>
+                  {prob !== null && prob > 0 && aggField.type === 'CURRENCY' && <span className="text-slate">{t('weighted', { amount: money((total * prob) / 100) })}</span>}
                 </span>
+              ) : null}
+              {prob !== null && !won && (
+                <span aria-hidden className="mt-0.5 h-[3px] rounded-[2px] bg-divider"><span className="block h-full rounded-[2px] bg-jade" style={{ width: `${prob}%` }} /></span>
               )}
             </header>
-            <ul className="flex min-h-12 flex-1 flex-col gap-2 overflow-y-auto p-2">
-              {g.rows.map((r) => (
-                <li
-                  key={r.id}
-                  draggable
-                  data-testid={`card-${r.id}`}
-                  onDragStart={(e) => { setDragId(r.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', r.id); }}
-                  onDragEnd={() => { setDragId(null); setOver(null); }}
-                  onDragOver={(e) => { if (dragId && dragId !== r.id) { e.preventDefault(); e.stopPropagation(); setOver(g.key); } }}
-                  onDrop={(e) => { if (!dragId || dragId === r.id) return; e.preventDefault(); e.stopPropagation(); drop(g.key, r.id); }}
-                  className={`group rounded-[10px] p-3 ${dragId === r.id ? 'border border-dashed border-ring-control bg-transparent [&>*]:invisible' : 'bg-surface shadow-[0_0_0_1px_var(--k-ring)] hover:shadow-[0_0_0_1px_var(--k-ring-control)]'}`}
-                >
-                  <div className="flex items-start justify-between gap-1">
-                    <button type="button" className="min-w-0 truncate text-left text-md font-semibold hover:underline" onClick={() => onOpenRecord(r)}>
-                      {titleField ? renderValue(titleField, r[titleField.apiName], fmt) : r.id}
-                    </button>
-                    {r.isRotting === true && <RottingBadge since={typeof r.rottingSince === 'string' ? r.rottingSince : null} />}
-                    <DropdownMenu
-                      align="end"
-                      trigger={<IconButton label={t('moveCard')} variant="ghost" size="sm" className="opacity-0 focus:opacity-100 group-hover:opacity-100" icon={<MoreIcon size={14} />} />}
-                      items={[
-                        ...(g.rows.length > 1 && g.rows.some((x) => typeof x.position === 'number')
-                          ? [
-                              { label: t('moveTop'), disabled: g.rows[0]!.id === r.id, onSelect: () => { const p = dropPosition(g.rows, r.id, g.rows.find((x) => x.id !== r.id)!.id); if (p !== undefined) onMove(r, groupField.apiName, groupValue(g.key), p); } },
-                              { label: t('moveBottom'), disabled: g.rows[g.rows.length - 1]!.id === r.id, onSelect: () => { const p = dropPosition(g.rows, r.id, null); if (p !== undefined) onMove(r, groupField.apiName, groupValue(g.key), p); } },
-                            ]
-                          : []),
-                        ...groups.filter((x) => x.key !== g.key).map((x) => ({
-                        label: t('moveTo', { column: x.key === EMPTY_GROUP ? t('noValue') : x.label }),
-                        onSelect: () => onMove(r, groupField.apiName, groupValue(x.key)),
-                      }))]}
-                    />
-                  </div>
-                  <dl className="mt-1.5 flex flex-col gap-1 text-base text-slate-strong">
-                    {cardFields.map((f) => (
-                      <div key={f.id} className="flex gap-1.5 first:font-semibold first:text-ink"><dt className="sr-only">{f.label}</dt><dd className="truncate">{renderValue(f, r[f.apiName], fmt)}</dd></div>
-                    ))}
-                  </dl>
-                </li>
-              ))}
-              {composer === g.key && onCreateCard && (
-                <NewCard onSubmit={(title) => onCreateCard(groupField.apiName, groupValue(g.key), title)} onCancel={closeComposer} />
-              )}
-            </ul>
-            {canCreate && onCreateCard && composer !== g.key && (
-              <Button size="sm" variant="ghost" className="m-2 mt-0 justify-start" leftIcon={<PlusIcon size={14} />} onClick={() => setComposer(g.key)}>
+            {won ? (
+              <div className="flex min-h-[120px] flex-col items-center justify-center gap-2 rounded-[12px] p-3 text-center text-[13px] leading-[1.5] text-slate shadow-[inset_0_0_0_1.5px_var(--k-ring-control)]">
+                <CheckIcon size={18} strokeWidth={2.2} aria-hidden className="text-jade-text" />
+                {t('wonDrop')}
+              </div>
+            ) : (
+              <ul className="flex flex-col gap-3">
+                {g.rows.map((r) => (
+                  <li
+                    key={r.id}
+                    draggable
+                    data-testid={`card-${r.id}`}
+                    onDragStart={(e) => { setDragId(r.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', r.id); }}
+                    onDragEnd={() => { setDragId(null); setOver(null); }}
+                    onDragOver={(e) => { if (dragId && dragId !== r.id) { e.preventDefault(); e.stopPropagation(); setOver(g.key); } }}
+                    onDrop={(e) => { if (!dragId || dragId === r.id) return; e.preventDefault(); e.stopPropagation(); drop(g.key, r.id); }}
+                    className={cn('group relative rounded-[12px] p-3', dragId === r.id ? 'border border-dashed border-ring-control bg-transparent [&>*]:invisible' : 'bg-surface shadow-[0_0_0_1px_var(--k-ring)] hover:shadow-[0_0_0_1px_var(--k-ring-control)]')}
+                  >
+                    {deals ? (
+                      <DealCard row={r} fields={fields} titleText={titleString(r)} usdRate={usdRate} onOpen={() => onOpenRecord(r)} />
+                    ) : (
+                      <>
+                        <div className="flex items-start justify-between gap-1">
+                          <button type="button" className="min-w-0 truncate text-left text-base leading-[1.35] font-semibold hover:underline" onClick={() => onOpenRecord(r)}>{titleOf(r)}</button>
+                        </div>
+                        <dl className="mt-1.5 flex flex-col gap-1 text-sm text-slate">
+                          {cardFields.map((f) => (
+                            <div key={f.id} className="flex gap-1.5"><dt className="sr-only">{f.label}</dt><dd className="truncate">{renderValue(f, r[f.apiName], fmt)}</dd></div>
+                          ))}
+                        </dl>
+                      </>
+                    )}
+                    <div className="absolute top-2 right-2">
+                      <DropdownMenu
+                        align="end"
+                        trigger={<IconButton label={t('moveCard')} variant="ghost" size="sm" className="opacity-0 focus:opacity-100 group-hover:opacity-100" icon={<MoreIcon size={14} />} />}
+                        items={[
+                          ...(g.rows.length > 1 && g.rows.some((x) => typeof x.position === 'number')
+                            ? [
+                                { label: t('moveTop'), disabled: g.rows[0]!.id === r.id, onSelect: () => { const p = dropPosition(g.rows, r.id, g.rows.find((x) => x.id !== r.id)!.id); if (p !== undefined) onMove(r, groupField.apiName, groupValue(g.key), p); } },
+                                { label: t('moveBottom'), disabled: g.rows[g.rows.length - 1]!.id === r.id, onSelect: () => { const p = dropPosition(g.rows, r.id, null); if (p !== undefined) onMove(r, groupField.apiName, groupValue(g.key), p); } },
+                              ]
+                            : []),
+                          ...groups.filter((x) => x.key !== g.key).map((x) => ({
+                            label: t('moveTo', { column: x.key === EMPTY_GROUP ? t('noValue') : x.label }),
+                            onSelect: () => onMove(r, groupField.apiName, groupValue(x.key)),
+                          })),
+                        ]}
+                      />
+                    </div>
+                  </li>
+                ))}
+                {composer === g.key && onCreateCard && (
+                  <NewCard onSubmit={(title) => onCreateCard(groupField.apiName, groupValue(g.key), title)} onCancel={closeComposer} />
+                )}
+              </ul>
+            )}
+            {!won && canCreate && onCreateCard && composer !== g.key && (
+              <Button size="sm" variant="ghost" className="justify-start opacity-0 transition-opacity group-hover/col:opacity-100 focus-visible:opacity-100" leftIcon={<PlusIcon size={14} />} onClick={() => setComposer(g.key)}>
                 {t('kanbanAddCard')}
               </Button>
             )}

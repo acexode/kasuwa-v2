@@ -1,0 +1,96 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useEffect, useMemo, useState } from 'react';
+import { CheckIcon, CloseIcon, IconButton, Modal, cn } from '@kasuwa/ui';
+import type { FieldMetadata, RecordRow } from '@/lib/contracts';
+import { FieldInput } from '@/features/fields/field-input';
+import { isEmptyValue } from '@/features/fields/field-display';
+
+/** One thing a stage asks for before a deal may enter it. `field` (when set) is asked for inline and counts as done once it has a value. */
+export type GateItem = { id: string; label: string; detail?: string; field?: string };
+
+export type GateState = { done: ReadonlySet<string>; remaining: GateItem[]; complete: boolean };
+
+/** Pure: which items are done given the ticks and the (possibly edited) field values. Exported for tests. */
+export function gateState(items: GateItem[], ticked: ReadonlySet<string>, values: Record<string, unknown>): GateState {
+  const done = new Set<string>();
+  for (const it of items) if (it.field ? !isEmptyValue(values[it.field]) : ticked.has(it.id)) done.add(it.id);
+  const remaining = items.filter((i) => !done.has(i.id));
+  return { done, remaining, complete: items.length > 0 && remaining.length === 0 };
+}
+
+export type StageGatePanelProps = {
+  open: boolean;
+  onClose: () => void;
+  /** The deal being moved and the move itself. */
+  row: RecordRow | null;
+  title: string;
+  fromLabel: string;
+  toLabel: string;
+  items: GateItem[];
+  fields: FieldMetadata[];
+  /** Called once every item is done, with the values typed into inline fields. Resolves when the move was sent. */
+  onComplete: (patch: Record<string, unknown>) => void;
+};
+
+/**
+ * "Complete to move to Negotiation": the steps (and inline fields) a stage asks for, as a right-hand panel.
+ * The deal moves by itself as soon as the last one is done.
+ */
+export function StageGatePanel({ open, onClose, row, title, fromLabel, toLabel, items, fields, onComplete }: StageGatePanelProps) {
+  const t = useTranslations('views');
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  const [values, setValues] = useState<Record<string, unknown>>({});
+  useEffect(() => {
+    if (!open || !row) return;
+    setTicked(new Set());
+    setValues(Object.fromEntries(items.filter((i) => i.field).map((i) => [i.field!, row[i.field!]])));
+  }, [open, row?.id]);
+  const state = useMemo(() => gateState(items, ticked, values), [items, ticked, values]);
+  useEffect(() => {
+    if (open && state.complete) {
+      const patch = Object.fromEntries(items.filter((i) => i.field && JSON.stringify(values[i.field]) !== JSON.stringify(row?.[i.field])).map((i) => [i.field!, values[i.field!]]));
+      onComplete(patch);
+    }
+  }, [open, state.complete]);
+
+  return (
+    <Modal open={open} onOpenChange={(o) => !o && onClose()} label={t('gateTitle', { stage: toLabel })} className="top-0 right-0 bottom-0 left-auto flex w-[480px] max-w-full translate-x-0 flex-col rounded-none overflow-auto">
+      <header className="flex items-start gap-3 border-b border-ring px-6 py-5">
+        <span className="flex flex-1 flex-col gap-1">
+          <span className="text-lg font-semibold">{t('gateTitle', { stage: toLabel })}</span>
+          <span className="text-[13px] text-slate">{title} · {fromLabel} → {toLabel}</span>
+        </span>
+        <IconButton label={t('gateClose')} icon={<CloseIcon size={18} strokeWidth={1.9} />} onClick={onClose} />
+      </header>
+      <ul className="flex flex-1 flex-col px-6 py-2" aria-label={t('gateSteps')}>
+        {items.map((it) => {
+          const done = state.done.has(it.id);
+          const f = it.field ? fields.find((x) => x.apiName === it.field) : undefined;
+          return (
+            <li key={it.id} className="flex gap-3 border-b border-divider py-3">
+              <button
+                type="button" role="checkbox" aria-checked={done} aria-label={it.label} disabled={!!it.field}
+                onClick={() => setTicked((s) => { const n = new Set(s); if (n.has(it.id)) n.delete(it.id); else n.add(it.id); return n; })}
+                className={cn('flex size-5 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus', done ? 'bg-jade text-fg-on-primary' : 'shadow-[inset_0_0_0_1.5px_var(--k-ring-control)]')}
+              >
+                {done && <CheckIcon size={12} strokeWidth={3} aria-hidden />}
+              </button>
+              <span className="flex flex-1 flex-col gap-2">
+                <span className={cn('text-base', done ? 'font-medium text-slate' : 'font-semibold')}>{it.label}</span>
+                {it.detail && <span className="text-[13px] text-slate">{it.detail}</span>}
+                {f && !done && (
+                  <label className="flex flex-col gap-1">
+                    <span className="text-[13px] text-slate-strong">{f.label}</span>
+                    <FieldInput field={f} value={values[f.apiName]} onCancel={() => undefined} onCommit={(v) => setValues((s) => ({ ...s, [f.apiName]: v }))} />
+                  </label>
+                )}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </Modal>
+  );
+}

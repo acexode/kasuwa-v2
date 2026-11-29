@@ -166,6 +166,8 @@ export function FieldDisplay({ field, value, mode = 'full', empty }: FieldDispla
     case 'CURRENCY': {
       if (!isObj(value) || value.amountMinor === undefined) return <span>{text(value)}</span>;
       const m = { amountMinor: String(value.amountMinor), currencyCode: text(value.currencyCode) } as Money;
+      // Record tables draw the whole amount (the deal's own amount in semibold, derived ones quieter), no trailing .00.
+      if (compact && plain) return <span className={cn('tabular-nums', field.apiName === 'amount' ? 'font-semibold' : 'text-slate-strong')}>{fmt.money(m).replace(/[.,]00$/, '')}</span>;
       if (compact) return <span className="font-medium tabular-nums" title={fmt.money(m)}>{compactMoney(m, fmt.money)}</span>;
       return <span className="tabular-nums">{fmt.money(m)} <Muted>{m.currencyCode}</Muted></span>;
     }

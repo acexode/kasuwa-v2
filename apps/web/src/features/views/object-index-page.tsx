@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Banner, Breadcrumb, Button, Dialog, DropdownMenu, EmptyState, NoResultsIcon, Select, Skeleton, DownloadIcon, PlusIcon, UploadIcon, getIcon } from '@kasuwa/ui';
 
-import type { FieldMetadata, Filter } from '@/lib/contracts';
+import type { FieldMetadata, Filter, RecordRow } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { useObjectMeta } from '@/features/objects/use-object';
 import { notify } from '@/shell/notify';
@@ -40,6 +40,8 @@ import { FieldsMenu, SearchBox, SortMenu, ViewSettingsMenu } from './toolbar';
 import { initialState, isDirty, visibleFields, type ViewState } from './view-state';
 import { ViewSwitcher, ViewTypeSwitch } from './view-switcher';
 import { idxBtn, idxPrimary } from './index-ui';
+import { DealSummary, OwnerRow, PipelineChip, UsdSwitch, pinnedPipeline, useUsdRate, usePipelines, type StageInfo } from './deals-header';
+import { StageGatePanel, type GateItem } from './stage-gate-panel';
 import { PaginationFooter, PAGE_SIZES, type PageSize } from './pagination';
 import { PERSON_LIKE } from './title-cell';
 
@@ -52,6 +54,7 @@ const EmptyLedger = () => (
   </svg>
 );
 const PEOPLE_OBJECTS = PERSON_LIKE;
+const USD_KEY = 'kasuwa.deals.showUsd';
 const PAGE_SIZE_KEY = 'kasuwa.index.pageSize';
 const readPageSize = (): PageSize => {
   try { const n = Number(localStorage.getItem(PAGE_SIZE_KEY)); return (PAGE_SIZES as readonly number[]).includes(n) ? (n as PageSize) : 25; } catch { return 25; }
@@ -191,8 +194,11 @@ export function ObjectIndexPage({ object }: { object: string }) {
     return g && view?.type !== 'KANBAN' ? [{ field: g.field, dir: g.order === 'desc' ? ('desc' as const) : ('asc' as const) }, ...state.sorts.filter((s) => s.field !== g.field)] : state.sorts;
   }, [state, view?.type]);
 
-  const kanbanAgg = view?.type === 'KANBAN' ? state?.settings.kanbanAggregate : undefined;
-  const columnTotals = useColumnAggregates(object, queryFilter, view?.type === 'KANBAN' ? state?.settings.kanbanField : undefined, kanbanAgg);
+  const deals = object === 'opportunity';
+  const stageField = deals ? (state?.settings.kanbanField ?? 'stage') : undefined;
+  // Deals show per-stage totals on the board and in the summary line of every view; other boards use the view's own aggregate.
+  const kanbanAgg = deals ? { op: 'sum', field: 'amount' } : view?.type === 'KANBAN' ? state?.settings.kanbanAggregate : undefined;
+  const columnTotals = useColumnAggregates(object, queryFilter, deals ? stageField : view?.type === 'KANBAN' ? state?.settings.kanbanField : undefined, kanbanAgg);
   const records = useRecordList(object, { filter: queryFilter, sort: sorts, withDeleted: trash }, !!state && !!view);
   const rows = useMemo(() => flattenPages(records.data), [records.data]);
   const total = records.data?.pages[0]?.totalCount ?? rows.length;
@@ -206,6 +212,30 @@ export function ObjectIndexPage({ object }: { object: string }) {
   // A new filter, search or view starts again at page 1.
   useEffect(() => setPage(1), [view?.id, JSON.stringify(state?.filter), q, trash, JSON.stringify(sorts)]);
   const onEnd = useCallback(() => { if (records.hasNextPage && !records.isFetchingNextPage) void records.fetchNextPage(); }, [records]);
+
+  const allDeals = useAggregate(object, undefined, deals ? 'count' : null, 'id');
+  const pipelines = usePipelines();
+  const [showUsd, setShowUsdRaw] = useState(false);
+  useEffect(() => { try { setShowUsdRaw(localStorage.getItem(USD_KEY) === '1'); } catch { /* storage unavailable */ } }, []);
+  const setShowUsd = (v: boolean) => { setShowUsdRaw(v); try { localStorage.setItem(USD_KEY, v ? '1' : '0'); } catch { /* storage unavailable */ } };
+  const fmtNow = useFormat();
+  const fx = useUsdRate(fmtNow.currency, deals && showUsd);
+  const usdRate = showUsd && fx.data ? fx.data.rate : null;
+  const activePipeline = useMemo(() => {
+    const list = pipelines.data ?? [];
+    return list.find((p) => p.id === pinnedPipeline(state?.filter)) ?? list.find((p) => p.isDefault) ?? list[0];
+  }, [pipelines.data, state?.filter]);
+  const stageOptions = fields.find((f) => f.apiName === (state?.settings.kanbanField ?? 'stage'))?.options ?? [];
+  const stageInfos = useMemo<StageInfo[]>(() => stageOptions.map((o) => ({ value: o.value, probability: o.probability ?? 0, won: o.value === 'WON' || o.probability === 100, lost: o.value === 'LOST' })), [stageOptions]);
+  // Stage keys of the pipeline match the stage options; a stage with a checklist is "gated" (shows a lock, asks on entry).
+  const stageSteps = useMemo(() => new Map((activePipeline?.stages ?? []).map((st) => [st.key, st.checklist])), [activePipeline]);
+  const gates = useMemo(() => new Map([...stageSteps].filter(([, c]) => c.length > 0).map(([k, c]) => [k, c.length])), [stageSteps]);
+  const [gate, setGate] = useState<{ row: RecordRow; field: string; value: string | null; position?: number } | null>(null);
+  const moveCard = (r: RecordRow, field: string, value: string | null, position?: number) => {
+    const steps = value ? (stageSteps.get(value) ?? []) : [];
+    if (deals && steps.length > 0 && r[field] !== value) { setGate({ row: r, field, value, position }); return; }
+    editPatch(r, { [field]: value, ...(position !== undefined ? { position } : {}) });
+  };
 
   // Hand the record page / side panel the ids in the order this view shows them (its sort and filter).
   const rowIdsKey = rows.map((r) => r.id).join(',');
@@ -311,16 +341,18 @@ export function ObjectIndexPage({ object }: { object: string }) {
   const createLabel = actionsT('create', { object: singular.toLowerCase() });
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-5 overflow-hidden px-8 pt-6 pb-8 max-sm:gap-3 max-sm:px-4 max-sm:pt-4 max-sm:pb-4">
+    <div className="flex h-full min-h-0 flex-col gap-5 overflow-hidden px-8 leading-[normal] pt-6 pb-8 max-sm:gap-3 max-sm:px-4 max-sm:pt-4 max-sm:pb-4">
       <BreadcrumbSlot><Breadcrumb items={[{ label: title }, ...(view && !trash ? [{ label: view.name }] : [])]} navLabel={t('breadcrumb')} /></BreadcrumbSlot>
       <header className="flex shrink-0 flex-wrap items-end gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-baseline gap-3">
             <h1 className="m-0 text-2xl leading-[1.25] font-semibold tracking-[-0.02em]">{trash ? t('trashHeading', { object: title }) : title}</h1>
-            {view && state && !trash && !loadError && (
+            {deals && view && state && !trash && !loadError ? (
+              <PipelineChip filter={state.filter} onChange={setUrlFilter} />
+            ) : view && state && !trash && !loadError && (
               <ViewSwitcher object={object} objectId={meta.data!.id} views={list} currentId={view.id} fields={fields} canShare onSelect={selectView} openCreate={search.get('newView') === '1'} dirty={dirty} seed={{ filter: state.filter, sorts: state.sorts, groupBy: state.groupBy }} />
             )}
-            {meta.data && !loadError && <span className="text-lg font-medium text-slate tabular-nums" data-testid="header-count">{total}</span>}
+            {meta.data && !loadError && (deals ? <span className="sr-only" data-testid="header-count">{total}</span> : <span className="text-lg font-medium text-slate tabular-nums" data-testid="header-count">{total}</span>)}
             {dirty && !trash && (
               <span className="inline-flex items-center gap-3 text-[13px] whitespace-nowrap">
                 <span className="inline-flex items-center gap-1.5 text-fg-muted"><span aria-hidden className="size-1.5 rounded-full bg-champagne" />{t('unsaved')}</span>
@@ -330,6 +362,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
             )}
           </div>
           {trash && <p className="m-0 text-base text-fg-muted">{t('trashSub')}</p>}
+          {deals && !trash && !loadError && state && <DealSummary totals={columnTotals.data} stages={stageInfos} fx={showUsd && fx.data ? { rate: fx.data.rate, source: fx.data.source, date: fx.data.date } : null} showUsd={showUsd} />}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {trash ? (
@@ -337,8 +370,9 @@ export function ObjectIndexPage({ object }: { object: string }) {
           ) : (
             view && state && (
               <>
-                <ViewTypeSwitch object={object} objectId={meta.data!.id} views={list} currentId={view.id} fields={fields} canShare onSelect={selectView} labels={object === 'opportunity' ? { KANBAN: t('board'), TABLE: t('list') } : undefined} />
-                {(has('IMPORT_CSV') && can(object, 'create')) || has('EXPORT_CSV') ? (
+                <ViewTypeSwitch object={object} objectId={meta.data!.id} views={list} currentId={view.id} fields={fields} canShare onSelect={selectView} labels={deals ? { KANBAN: t('board'), TABLE: t('list') } : undefined} order={deals ? ['KANBAN', 'TABLE'] : undefined} />
+                {deals && <UsdSwitch on={showUsd} onChange={setShowUsd} />}
+                {!deals && ((has('IMPORT_CSV') && can(object, 'create')) || has('EXPORT_CSV')) ? (
                   <DropdownMenu
                     align="end"
                     trigger={<button type="button" className={idxBtn}><DownloadIcon size={16} strokeWidth={2} aria-hidden className="shrink-0" />{t('importExport')}</button>}
@@ -368,12 +402,15 @@ export function ObjectIndexPage({ object }: { object: string }) {
           <div className="shrink-0">
             <FilterBar
               object={object} fields={fields} value={state.filter} onChange={setUrlFilter}
-              leading={<SearchBox value={q} onChange={setQ} placeholder={searchHint} />}
+              leading={deals ? <OwnerRow field={fields.find((f) => f.apiName === 'ownerId')} filter={state.filter} onChange={setUrlFilter} /> : <SearchBox value={q} onChange={setQ} placeholder={searchHint} />}
+              hiddenPaths={deals ? ['pipelineId', 'ownerId'] : undefined}
               trailing={
                 <>
+                  {deals && <span className="text-[13px] text-slate tabular-nums" data-testid="deals-count">{t('dealsCount', { shown: total, total: allDeals.data ?? total })}</span>}
+                  {deals && <SearchBox collapsed value={q} onChange={setQ} placeholder={searchHint} />}
                   {view.type === 'TABLE' || view.type === 'LIST' ? <SortMenu fields={fields} state={state} setState={setState} /> : null}
                   <ViewSettingsMenu type={view.type} fields={fields} state={state} setState={setState} />
-                  {view.type === 'TABLE' && <FieldsMenu fields={fields} state={state} setState={setState} />}
+                  {view.type === 'TABLE' && <FieldsMenu iconOnly={deals} fields={fields} state={state} setState={setState} />}
                   <ObjectOptionsMenu
                     object={object} tenant={tenant} view={view} fields={fields} state={state} setState={setState} trash={trash} onToggleTrash={() => setTrash(!trash)}
                     selected={selectedCount} onImport={() => router.push(`/${tenant}/objects/${object}/import`)} onExport={() => setExporting(true)} onCreateForm={canCreate ? () => openForm() : undefined}
@@ -397,10 +434,11 @@ export function ObjectIndexPage({ object }: { object: string }) {
             <div className="flex flex-col gap-2 p-4" aria-busy>{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-8 w-full" />)}</div>
           ) : !trash && view.type === 'KANBAN' ? (
             <KanbanView
+              object={object} gates={gates} usdRate={usdRate}
               fields={fields} settings={state.settings} rows={rows} titleField={titleField} cardFields={cols.map((c) => c.field).filter((f) => f.id !== titleField?.id).slice(0, 3)}
               hidden={state.groupBy[0]?.hidden} onOpenRecord={open} onEndReached={onEnd} totals={columnTotals.data}
               canCreate={canCreate} autoCompose={creating} onComposeClose={() => setCreating(false)} onCreateCard={createCard}
-              onMove={(r, field, value, position) => editPatch(r, { [field]: value, ...(position !== undefined ? { position } : {}) })}
+              onMove={moveCard}
             />
           ) : !trash && view.type === 'CALENDAR' ? (
             <CalendarView
@@ -445,6 +483,20 @@ export function ObjectIndexPage({ object }: { object: string }) {
         </>
       )}
 
+      {gate && (
+        <StageGatePanel
+          open row={gate.row} fields={fields}
+          title={recordLabel(meta.data, gate.row, gate.row.id.slice(0, 8))}
+          fromLabel={stageOptions.find((o) => o.value === gate.row[gate.field])?.label ?? ''}
+          toLabel={stageOptions.find((o) => o.value === gate.value)?.label ?? ''}
+          items={(stageSteps.get(gate.value ?? '') ?? []).map<GateItem>((c) => ({ id: c.id, label: c.label }))}
+          onClose={() => setGate(null)}
+          onComplete={(patch) => {
+            editPatch(gate.row, { [gate.field]: gate.value, ...patch, ...(gate.position !== undefined ? { position: gate.position } : {}) });
+            setGate(null);
+          }}
+        />
+      )}
       {recordActions.dialogs}
       <ExportDialog open={exporting} onOpenChange={setExporting} object={object} viewId={view?.id} filter={selection.size ? undefined : queryFilter} sort={state?.sorts} columns={state ? cols.map((c) => c.field.apiName) : undefined} ids={selection.size && !allMatching ? [...selection] : undefined} />
       <Dialog

@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { initials, type IconComponent } from '@kasuwa/ui';
+import { cn, initials, type IconComponent } from '@kasuwa/ui';
 import type { FieldMetadata, RecordRow } from '@/lib/contracts';
 import { refTarget } from '@/features/fields/targets';
 import { useTitle } from '@/features/fields/titles';
@@ -28,7 +28,7 @@ export function subLineFields(object: string, fields: FieldMetadata[]): { via?: 
 }
 
 /** "via Missed call · Ikeja, Lagos": only the parts the record has. */
-export function SubLine({ object, fields, row }: { object: string; fields: FieldMetadata[]; row: RecordRow }) {
+export function SubLine({ object, fields, row, wrap }: { object: string; fields: FieldMetadata[]; row: RecordRow; wrap?: boolean }) {
   const t = useTranslations('views');
   const { via, parts } = subLineFields(object, fields);
   const nodes: ReactNode[] = [];
@@ -43,7 +43,7 @@ export function SubLine({ object, fields, row }: { object: string; fields: Field
     else if (text(v)) nodes.push(<span key={f.apiName}>{text(v)}</span>);
   }
   if (!nodes.length) return null;
-  return <span className="truncate text-sm text-slate [&>span+span]:before:content-['_·_']">{nodes}</span>;
+  return <span className={cn("text-sm text-slate [&>span+span]:before:content-['_·_']", !wrap && 'truncate')}>{nodes}</span>;
 }
 
 /** The 28px initials disc of a person-like title cell. */

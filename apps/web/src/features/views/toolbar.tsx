@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useShortcut } from '@/shell/shortcuts';
 import { Button, Checkbox, Field, IconButton, Popover, Select, ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, DragHandleIcon, GroupIcon, SearchIcon, SortIcon, TableIcon } from '@kasuwa/ui';
 import { idxBtn } from './index-ui';
@@ -9,14 +9,21 @@ import type { FieldMetadata } from '@/lib/contracts';
 import { gridFields, moveField, setFieldProp, type ViewState } from './view-state';
 import type { ViewType } from './model';
 
-export function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
+export function SearchBox({ value, onChange, placeholder, collapsed }: { value: string; onChange: (v: string) => void; placeholder?: string; collapsed?: boolean }) {
   const t = useTranslations('views');
   const ref = useRef<HTMLInputElement>(null);
-  useShortcut('/', () => ref.current?.focus(), { description: t('searchInView'), scope: 'global', allowInInput: false, preventDefault: true });
+  const [open, setOpen] = useState(false);
+  // Deals draw no search box: it folds into a quiet icon that opens on click or "/".
+  const shown = !collapsed || open || value !== '';
+  const openIt = () => { setOpen(true); setTimeout(() => ref.current?.focus(), 0); };
+  useShortcut('/', openIt, { description: t('searchInView'), scope: 'global', allowInInput: false, preventDefault: true });
+  if (!shown) {
+    return <button type="button" aria-label={t('searchInView')} title={t('searchInView')} className={quietBtn} onClick={openIt}><SearchIcon size={16} strokeWidth={2} aria-hidden /></button>;
+  }
   return (
     <label className="flex h-8 w-[284px] max-w-full items-center gap-2 rounded-[8px] bg-surface px-3 text-[13px] text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)] focus-within:shadow-[inset_0_0_0_2px_var(--k-focus)]">
       <SearchIcon size={14} strokeWidth={2} aria-hidden className="shrink-0" />
-      <input ref={ref} type="search" aria-label={t('searchInView')} placeholder={placeholder ?? t('searchInView')} value={value} onChange={(e) => onChange(e.target.value)} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-slate" />
+      <input ref={ref} type="search" onBlur={() => { if (collapsed && !value) setOpen(false); }} aria-label={t('searchInView')} placeholder={placeholder ?? t('searchInView')} value={value} onChange={(e) => onChange(e.target.value)} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-slate" />
     </label>
   );
 }
@@ -50,10 +57,12 @@ export function FieldsList({ fields, state, setState }: StateProps) {
   );
 }
 
-export function FieldsMenu(props: StateProps) {
+export function FieldsMenu({ iconOnly, ...props }: StateProps & { iconOnly?: boolean }) {
   const t = useTranslations('views');
   return (
-    <Popover align="end" className="w-[280px]" trigger={<button type="button" className={idxBtn}><TableIcon size={16} strokeWidth={2} aria-hidden className="shrink-0" />{t('columns')}</button>}>
+    <Popover align="end" className="w-[280px]" trigger={iconOnly
+      ? <button type="button" aria-label={t('columns')} title={t('columns')} className={quietBtn}><TableIcon size={16} strokeWidth={2} aria-hidden /></button>
+      : <button type="button" className={idxBtn}><TableIcon size={16} strokeWidth={2} aria-hidden className="shrink-0" />{t('columns')}</button>}>
       <FieldsList {...props} />
     </Popover>
   );

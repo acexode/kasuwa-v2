@@ -14,7 +14,7 @@ export type ItemResponse<T> = { data: T };
 
 export type Money = { amountMinor: string; currencyCode: string };
 
-export type SelectOption = { value: string; label: string; color?: string; position?: number };
+export type SelectOption = { value: string; label: string; color?: string; position?: number; /** Pipeline stages carry the win probability (percent). */ probability?: number };
 
 export type FieldMetadata = {
   id: string;

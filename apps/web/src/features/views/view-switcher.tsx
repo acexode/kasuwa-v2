@@ -153,12 +153,12 @@ export function ViewSwitcher({ object, objectId, views, currentId, fields, canSh
 }
 
 /** The Table / Kanban / Map segmented switch: each tab opens the first saved view of that type, or makes one. */
-export function ViewTypeSwitch({ object, objectId, views, currentId, fields, canShare, onSelect, labels }: Pick<ViewSwitcherProps, 'object' | 'objectId' | 'views' | 'currentId' | 'fields' | 'canShare' | 'onSelect'> & { labels?: Partial<Record<ViewType, string>> }) {
+export function ViewTypeSwitch({ object, objectId, views, currentId, fields, canShare, onSelect, labels, order }: Pick<ViewSwitcherProps, 'object' | 'objectId' | 'views' | 'currentId' | 'fields' | 'canShare' | 'onSelect'> & { labels?: Partial<Record<ViewType, string>>; order?: ViewType[] }) {
   const t = useTranslations('views');
   const m = useViewMutations(object);
   const current = views.find((v) => v.id === currentId) ?? views[0];
   // Table and Kanban are always offered; the rest only once a view of that type exists.
-  const types = (['TABLE', 'KANBAN', 'MAP', 'CALENDAR', 'LIST'] as const).filter((x) => x === 'TABLE' || x === 'KANBAN' || views.some((v) => v.type === x));
+  const types = (order ?? ['TABLE', 'KANBAN', 'MAP', 'CALENDAR', 'LIST']).filter((x) => x === 'TABLE' || x === 'KANBAN' || views.some((v) => v.type === x));
   const label = (x: ViewType) => labels?.[x] ?? t(`type.${x}`);
   const pick = async (type: ViewType) => {
     const existing = views.find((v) => v.type === type);

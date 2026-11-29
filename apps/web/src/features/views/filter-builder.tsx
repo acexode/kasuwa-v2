@@ -255,7 +255,7 @@ function QuickChip({ q, cond, ff, names, members, onApply }: { q: QuickFilter; c
   );
 }
 
-export function FilterBar({ fields, value, onChange, object, leading, trailing }: { fields: FieldMetadata[]; value: Filter; onChange: (f: Filter) => void; object?: string; leading?: ReactNode; trailing?: ReactNode }) {
+export function FilterBar({ fields, value, onChange, object, leading, trailing, hiddenPaths }: { fields: FieldMetadata[]; value: Filter; onChange: (f: Filter) => void; object?: string; leading?: ReactNode; trailing?: ReactNode; hiddenPaths?: string[] }) {
   const t = useTranslations('filter');
   const ff = useMemo(() => filterableFields(fields), [fields]);
   const quick = useMemo(() => (object ? quickFiltersFor(object, fields) : []), [object, fields]);
@@ -305,7 +305,7 @@ export function FilterBar({ fields, value, onChange, object, leading, trailing }
     setDraftCond(null);
     setEditing(null);
   };
-  const generic = flat === null ? [] : all.filter((c) => !quickPaths.has(c.field));
+  const generic = flat === null ? [] : all.filter((c) => !quickPaths.has(c.field) && !hiddenPaths?.includes(c.field));
   const openAdvanced = () => { setDraft(fromFilter(value)); setAdvanced(true); };
 
   return (

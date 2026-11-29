@@ -81,11 +81,11 @@ export function RecordChip({ object, id, labelOverride }: { object: string; id: 
   const tenant = useTenantSlug();
   const title = useTitle({ kind: 'record', object }, id);
   const base = useChipBase();
+  const plain = useContext(ChipVariantContext) === 'plain';
   const label = labelOverride ?? title.data?.label;
   if (!label) return <span className={cn(base, 'text-fg-subtle')} aria-busy>…</span>;
   const Icon = getIcon(title.data?.icon);
   const person = PERSON_OBJECTS.has(object);
-  const plain = useContext(ChipVariantContext) === 'plain';
   // In tables a related record is plain text, as drawn; chips elsewhere keep their icon.
   const icon = plain && !person ? undefined : person ? <Dot name={label} /> : <Icon size={12} aria-hidden className="text-fg-muted" />;
   return (
