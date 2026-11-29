@@ -518,7 +518,12 @@
       "failedLabel": "Échecs",
       "waitingLabel": "En attente ici",
       "costSoFar": "Coût à ce jour",
-      "listRate": "tarif public"
+      "listRate": "tarif public",
+      "whatsapp": "{sent} envoyés · {delivered} remis · {read} lus",
+      "email": "{sent} envoyés · {pct} % ouverts",
+      "sms": "{sent} envoyés · {clicked} clics",
+      "created": "{n} créées",
+      "enteredSkipped": "{n} entrés · {skipped} ignorés, sans numéro"
     },
     "panel": {
       "buildTitle": "Construire",

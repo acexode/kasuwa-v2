@@ -19,7 +19,7 @@ import { Crumbs, Pill, RelayPage, Seg, relBtn, relPrimary, type PillTone } from 
 type Entry = { kind: string; segmentId?: string; formId?: string; event?: string };
 type Goal = { kind: string; segmentId?: string; event?: string; filter?: Record<string, unknown> } | null;
 type JourneyRec = { id: string; name: string; status: string; entry: Entry | null; definition: JourneyDefinition; goal: Goal };
-type Live = { skippedWeek: number; enrolled: number; active: number; goalReached: number; steps: Record<string, StepLive>; exits: { reason: string | null; n: number }[]; sends: number; status: string };
+type Live = { skippedWeek: number; skippedNoNumber?: number; enrolled: number; active: number; goalReached: number; steps: Record<string, StepLive>; exits: { reason: string | null; n: number }[]; sends: number; status: string };
 type Template = { id: string; name: string; language: string; category: string; status: string; components: { type: string; text?: string; buttons?: { text: string }[] }[] };
 type Rate = { unitMinor: number; currencyCode: string };
 
@@ -150,13 +150,18 @@ export function JourneyBuilderPage({ id }: { id?: string }) {
       case 'add_to_list': return { title: nm || t('def.addToList'), sub: '' };
     }
   };
+  // The live counts show on the cards in Build mode too (the design's card footers); Results mode adds the waiting and checked lines.
   const stepStats = (s: JourneyStep, l: StepLive | undefined): ReactNode => {
-    if (mode !== 'results') return null;
+    if (!live.data || !l) return null;
     const n = (x: number | undefined) => f.number(x ?? 0);
-    if (s.type === 'send_whatsapp' || s.type === 'send_sms' || s.type === 'send_email') return t('stats.sent', { sent: n(l?.sent), failed: n(l?.failed) });
-    if (s.type === 'branch') return t('stats.checked', { n: n(l?.reached) });
-    if (s.type === 'wait' || s.type === 'wait_until_event') return t('stats.waiting', { n: n(l?.waiting), reached: n(l?.reached) });
-    return t('stats.reached', { n: n(l?.reached) });
+    if (s.type === 'send_whatsapp') return t('stats.whatsapp', { sent: n(l.sent), delivered: n(l.delivered), read: n(l.read) });
+    if (s.type === 'send_email') return t('stats.email', { sent: n(l.sent), pct: l.sent ? Math.round(((l.opened ?? 0) / l.sent) * 100) : 0 });
+    if (s.type === 'send_sms') return t('stats.sms', { sent: n(l.sent), clicked: n(l.clicked) });
+    if (s.type === 'notify_owner') return t('stats.created', { n: n(l.reached) });
+    if (mode !== 'results') return null;
+    if (s.type === 'branch') return t('stats.checked', { n: n(l.reached) });
+    if (s.type === 'wait' || s.type === 'wait_until_event') return t('stats.waiting', { n: n(l.waiting), reached: n(l.reached) });
+    return t('stats.reached', { n: n(l.reached) });
   };
   const L = live.data;
   const entryTitle = entry.kind === 'segment' ? t('trigger.segment', { name: segments.data?.find((s) => s.id === entry.segmentId)?.name ?? '—' }) : entry.kind === 'form' ? t('trigger.form', { name: forms.data?.find((s) => s.id === entry.formId)?.name ?? '—' }) : entry.kind === 'event' ? t('trigger.event', { event: t(`event.${entry.event ?? 'form_submitted'}`) }) : t('trigger.manual');
@@ -217,13 +222,13 @@ export function JourneyBuilderPage({ id }: { id?: string }) {
       {problems.length > 0 && <Banner tone="warning" title={t('problems')}><ul className="list-disc pl-4">{problems.map((p) => <li key={p}>{p}</li>)}</ul></Banner>}
       <div className="grid grid-cols-[minmax(0,1fr)_380px] items-start gap-5 max-lg:grid-cols-1">
         <JourneyTree
-          start={definition.start} steps={steps} selected={selected} onSelect={(sid) => setSelected(sid === selected ? null : sid)} describe={describe} live={mode === 'results' ? L?.steps : undefined} stats={stepStats}
+          start={definition.start} steps={steps} selected={selected} onSelect={(sid) => setSelected(sid === selected ? null : sid)} describe={describe} live={L?.steps} stats={stepStats}
           onInsert={mode === 'build' ? insert : undefined}
-          trigger={{ title: entryTitle, sub: entry.kind === 'segment' ? t('trigger.segmentSub') : entry.kind === 'manual' ? t('trigger.manualSub') : '', stats: mode === 'results' && L ? t('stats.entered', { n: f.number(L.enrolled) }) : undefined }}
+          trigger={{ title: entryTitle, sub: entry.kind === 'segment' ? t('trigger.segmentSub') : entry.kind === 'manual' ? t('trigger.manualSub') : '', stats: L ? (L.skippedNoNumber ? t('stats.enteredSkipped', { n: f.number(L.enrolled), skipped: f.number(L.skippedNoNumber) }) : t('stats.entered', { n: f.number(L.enrolled) })) : undefined }}
           triggerSelected={selected === 'trigger'} onSelectTrigger={() => setSelected(selected === 'trigger' ? null : 'trigger')}
-          goal={goalText ? { title: goalText, sub: t('goalSub'), stats: mode === 'results' && L ? t('stats.goalReached', { n: f.number(L.goalReached), pct }) : undefined } : { title: t('goalNone'), sub: t('goalNoneSub') }}
+          goal={goalText ? { title: goalText, sub: t('goalSub'), stats: L ? t('stats.goalReached', { n: f.number(L.goalReached), pct }) : undefined } : { title: t('goalNone'), sub: t('goalNoneSub') }}
           goalSelected={selected === 'goal'} onSelectGoal={() => setSelected(selected === 'goal' ? null : 'goal')}
-          edgeLabel={mode === 'results' ? (s, slot, l) => { const total = (l?.yes ?? 0) + (l?.no ?? 0); const n = slot === 'yes' ? l?.yes ?? 0 : l?.no ?? 0; return `${t(`edge.${slot}`)} · ${total ? Math.round((n / total) * 100) : 0}%`; } : undefined}
+          edgeLabel={L ? (s, slot, l) => { const total = (l?.yes ?? 0) + (l?.no ?? 0); const n = slot === 'yes' ? l?.yes ?? 0 : l?.no ?? 0; return `${t(`edge.${slot}`)} · ${total ? Math.round((n / total) * 100) : 0}%`; } : undefined}
         />
         {panel}
       </div>

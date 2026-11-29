@@ -53,8 +53,8 @@ export class MarketingOverviewService {
       if (!j) throw notFound('Journey not found');
       const enrol = await rows<{ status: string; current_step: string | null; history: { step: string; result: string }[] }>(tx, sql`select status, current_step, history from journey_enrolment where journey_id = ${id} limit 50000`);
       const sends = await rows<{ step_id: string; channel: string; status: string; n: number }>(tx, sql`select step_id, channel, status, count(*)::int n from journey_send where journey_id = ${id} group by step_id, channel, status`);
-      const steps: Record<string, { reached: number; waiting: number; yes: number; no: number; sent: number; failed: number }> = {};
-      const at = (s: string) => (steps[s] ??= { reached: 0, waiting: 0, yes: 0, no: 0, sent: 0, failed: 0 });
+      const steps: Record<string, { reached: number; waiting: number; yes: number; no: number; sent: number; failed: number; delivered: number; read: number; opened: number; clicked: number }> = {};
+      const at = (s: string) => (steps[s] ??= { reached: 0, waiting: 0, yes: 0, no: 0, sent: 0, failed: 0, delivered: 0, read: 0, opened: 0, clicked: 0 });
       for (const e of enrol) {
         const seen = new Set<string>();
         for (const h of e.history ?? []) {
@@ -65,11 +65,21 @@ export class MarketingOverviewService {
         if (e.status === 'active' && e.current_step) { at(e.current_step).waiting++; if (!seen.has(e.current_step)) at(e.current_step).reached++; }
       }
       for (const s of sends) { if (s.status === 'sent') at(s.step_id).sent += s.n; else at(s.step_id).failed += s.n; }
+      // Engagement per step: email opens and clicks come from the tracking pixel (bots excluded); WhatsApp delivery and read come from
+      // the receipt on the message sent to that person around the send time.
+      const eng = await rows<{ step_id: string; opened: number; clicked: number; delivered: number; read: number }>(tx, sql`select js.step_id,
+          count(distinct js.id) filter (where js.channel = 'email' and exists (select 1 from email_event ee where ee.delivery_id = js.id and ee.kind = 'open' and not ee.is_bot))::int opened,
+          count(distinct js.id) filter (where exists (select 1 from email_event ee where ee.delivery_id = js.id and ee.kind = 'click' and not ee.is_bot))::int clicked,
+          count(distinct js.id) filter (where js.channel = 'whatsapp' and exists (select 1 from chat_message m join conversation c on c.id = m.conversation_id where c.person_id = js.person_id and m.direction = 'OUT' and m.delivered_at is not null and m.created_at between js.sent_at - interval '2 minutes' and js.sent_at + interval '2 minutes'))::int delivered,
+          count(distinct js.id) filter (where js.channel = 'whatsapp' and exists (select 1 from chat_message m join conversation c on c.id = m.conversation_id where c.person_id = js.person_id and m.direction = 'OUT' and m.read_at is not null and m.created_at between js.sent_at - interval '2 minutes' and js.sent_at + interval '2 minutes'))::int "read"
+        from journey_send js where js.journey_id = ${id} and js.status = 'sent' group by js.step_id`);
+      for (const x of eng) Object.assign(at(x.step_id), { opened: x.opened, clicked: x.clicked, delivered: x.delivered, read: x.read });
       const total = enrol.length;
       const exited = await rows<{ reason: string | null; n: number }>(tx, sql`select exit_reason reason, count(*)::int n from journey_enrolment where journey_id = ${id} and status = 'exited' group by exit_reason`);
       const skipped = await row<{ n: number }>(tx, sql`select count(*)::int n from journey_enrolment where journey_id = ${id} and status = 'exited' and exit_reason in (select jsonb_array_elements_text(${JSON.stringify(STUCK_REASONS)}::jsonb)) and finished_at >= now() - interval '7 days'`);
+      const noNumber = exited.filter((x) => x.reason === 'no_phone' || x.reason === 'no_address').reduce((n, x) => n + x.n, 0);
       return {
-        skippedWeek: skipped?.n ?? 0, enrolled: total, active: enrol.filter((e) => e.status === 'active').length, goalReached: enrol.filter((e) => e.status === 'goal_reached').length,
+        skippedWeek: skipped?.n ?? 0, skippedNoNumber: noNumber, enrolled: total, active: enrol.filter((e) => e.status === 'active').length, goalReached: enrol.filter((e) => e.status === 'goal_reached').length,
         steps, exits: exited, sends: sends.reduce((n, s) => (s.status === 'sent' ? n + s.n : n), 0),
         status: j.status,
       };

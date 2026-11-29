@@ -518,7 +518,12 @@
       "failedLabel": "Fail",
       "waitingLabel": "Dey wait here now",
       "costSoFar": "Cost so far",
-      "listRate": "list rate"
+      "listRate": "list rate",
+      "whatsapp": "{sent} don go · {delivered} don reach · {read} don read",
+      "email": "{sent} don go · {pct}% don open",
+      "sms": "{sent} don go · {clicked} don click",
+      "created": "{n} don create",
+      "enteredSkipped": "{n} enter · {skipped} skip, no number"
     },
     "panel": {
       "buildTitle": "Build",
