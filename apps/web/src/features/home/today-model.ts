@@ -155,7 +155,8 @@ export function resolveLayout(s: LayoutSignals): TodayLayout {
   if (s.override && (TODAY_LAYOUTS as string[]).includes(s.override)) return s.override as TodayLayout;
   if (s.tasks + s.conversations + s.deals + s.pendingPayments + s.records === 0) return 'firstRun';
   if (s.manager) return 'manager';
-  if (s.floorPowers) return 'floor';
+  // Admins hold every permission, so floor powers alone mean "runs a floor" only for someone who is not selling.
+  if (s.floorPowers && s.deals === 0) return 'floor';
   if (s.deals === 0 && s.conversations > 0) return 'shift';
   if (s.deals === 0 && s.pendingPayments > 0) return 'shop';
   return 'sales';

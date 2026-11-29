@@ -125,5 +125,8 @@ describe('layout', () => {
     expect(resolveLayout({ ...base, pendingPayments: 1 })).toBe('shop');
     expect(resolveLayout({ ...base, deals: 3, conversations: 2 })).toBe('sales');
   });
+  it('an admin who sells (every permission, open deals) gets the sales Home, not the floor', () => {
+    expect(resolveLayout({ ...base, floorPowers: true, deals: 5, conversations: 2 })).toBe('sales');
+  });
   it('honours a stored override', () => expect(resolveLayout({ ...base, override: 'shop' })).toBe('shop'));
 });
