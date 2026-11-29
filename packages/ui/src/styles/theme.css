@@ -43,6 +43,7 @@
   --color-rail-active-ring: var(--k-rail-active-ring);
   --color-rail-card: var(--k-rail-card);
   --color-rail-card-ring: var(--k-rail-card-ring);
+  --color-rail-disc: var(--k-rail-disc);
   --color-toast-bg: var(--k-toast-bg);
   --color-toast-fg: var(--k-toast-fg);
   --color-toast-action: var(--k-toast-action);

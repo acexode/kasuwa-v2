@@ -1,10 +1,11 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, Req, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { Ctx, TenantRoute } from '../../core/auth/guards';
 import { parse } from '../../core/http/problem';
 import type { RequestContext } from '../../core/request-context/request-context';
+import { WallboardLiveService } from './live.service';
 import { WallboardsService } from './wallboards.service';
 
 const uuid = z.string().uuid();
@@ -16,12 +17,27 @@ const board = z.object({
 @ApiTags('wallboards')
 @Controller('wallboards')
 export class WallboardsController {
-  constructor(private readonly svc: WallboardsService) {}
+  constructor(private readonly svc: WallboardsService, private readonly liveSvc: WallboardLiveService) {}
 
   @Get()
   @TenantRoute()
   async list(@Ctx() ctx: RequestContext) {
     return { data: await this.svc.list(ctx) };
+  }
+
+  /** The in-app Wallboard: figures, queue table, agent states and items needing attention. `queue` limits it to one voice queue. */
+  @Get('live')
+  @TenantRoute()
+  async live(@Ctx() ctx: RequestContext, @Query('queue') queue?: string) {
+    return { data: await this.liveSvc.live(ctx, queue ? parse(uuid, queue, 'queue') : undefined) };
+  }
+
+  @Post('live/nudge')
+  @TenantRoute()
+  @HttpCode(200)
+  async nudge(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    const b = parse(z.object({ memberId: uuid, kind: z.literal('break_over') }), body);
+    return { data: await this.liveSvc.nudge(ctx, b.memberId, b.kind) };
   }
 
   @Post()

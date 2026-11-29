@@ -16,7 +16,7 @@ type ScorecardRow = { id: string; programme_id: string | null; name: string; sec
 type EvalRow = {
   id: string; programme_id: string | null; call_id: string; scorecard_id: string; evaluator_id: string | null; agent_id: string | null; status: string; answers: Answers;
   score: string | null; auto_failed: boolean; passed: boolean | null; ai_generated: boolean; ai_model: string | null; feedback: string | null; coaching_notes: string | null;
-  calibration_id: string | null; submitted_at: string | null; created_at: string;
+  calibration_id: string | null; submitted_at: string | null; created_at: string; notes: Record<string, string>;
 };
 type RuleRow = { id: string; programme_id: string | null; name: string; scorecard_id: string; criteria: SamplingCriteria; percent: string; per_agent_max: number | null; evaluator_id: string | null; active: boolean; last_run_at: string | null };
 
@@ -25,7 +25,7 @@ export type SamplingCriteria = { campaign?: string; direction?: 'INBOUND' | 'OUT
 const evalView = (e: EvalRow) => ({
   id: e.id, callId: e.call_id, scorecardId: e.scorecard_id, evaluatorId: e.evaluator_id, agentId: e.agent_id, status: e.status, answers: e.answers,
   score: e.score === null ? null : Number(e.score), autoFailed: e.auto_failed, passed: e.passed, aiGenerated: e.ai_generated, aiModel: e.ai_model, feedback: e.feedback,
-  coachingNotes: e.coaching_notes, calibrationId: e.calibration_id, submittedAt: e.submitted_at ? toIso(e.submitted_at) : null, createdAt: toIso(e.created_at),
+  coachingNotes: e.coaching_notes, notes: e.notes ?? {}, calibrationId: e.calibration_id, submittedAt: e.submitted_at ? toIso(e.submitted_at) : null, createdAt: toIso(e.created_at),
 });
 
 @Injectable()
@@ -153,7 +153,7 @@ export class QaService {
     }
   }
 
-  async updateEvaluation(ctx: RequestContext, id: string, patch: { answers?: Answers; feedback?: string | null; coachingNotes?: string | null }) {
+  async updateEvaluation(ctx: RequestContext, id: string, patch: { answers?: Answers; feedback?: string | null; coachingNotes?: string | null; notes?: Record<string, string> }) {
     return this.db.withTenantTx(ctx, async (tx) => {
       const e = await this.loadEval(tx, id);
       if (!this.visible(ctx, e)) throw notFound('Evaluation not found');
@@ -166,7 +166,7 @@ export class QaService {
       const r = scoreEvaluation(s.sections, answers);
       const resubmit = e.status === 'SUBMITTED';
       const u = await row<EvalRow>(tx, sql`update qa_evaluation set answers = ${JSON.stringify(answers)}::jsonb, feedback = ${patch.feedback === undefined ? e.feedback : patch.feedback},
-        coaching_notes = ${patch.coachingNotes === undefined ? e.coaching_notes : patch.coachingNotes},
+        coaching_notes = ${patch.coachingNotes === undefined ? e.coaching_notes : patch.coachingNotes}, notes = ${JSON.stringify(patch.notes ? { ...e.notes, ...patch.notes } : e.notes ?? {})}::jsonb,
         score = ${resubmit || e.status === 'DRAFT' ? r.score : e.score}, auto_failed = ${r.autoFailed}, passed = ${resubmit ? !r.autoFailed && r.score >= Number(s.pass_mark) : e.passed}, updated_at = now() where id = ${id} returning *`);
       return { ...evalView(u!), result: r };
     });
@@ -267,6 +267,7 @@ export class QaService {
       for (const p of picked) {
         await tx.execute(sql`insert into qa_evaluation (tenant_id, programme_id, call_id, scorecard_id, evaluator_id, agent_id)
           values (${ctx.tenantId}, ${p.programmeId}, ${p.id}, ${r.scorecard_id}, ${r.evaluator_id}, ${p.agentId})`);
+        await tx.execute(sql`insert into qa_call_flag (tenant_id, programme_id, call_id, kind, severity) values (${ctx.tenantId}, ${p.programmeId}, ${p.id}, 'random_sample', 'info') on conflict (call_id, kind) do nothing`);
       }
       await tx.execute(sql`update qa_sampling_rule set last_run_at = now() where id = ${id}`);
       return { eligible: eligible.length, created: picked.length, callIds: picked.map((p) => p.id) };

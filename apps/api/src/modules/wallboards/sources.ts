@@ -53,12 +53,15 @@ export async function computedMetrics(tx: Tx, scope: BoardScope, now = new Date(
     from call_record where deleted_at is null and started_at >= ${start}
       and (${scope.programmeId}::uuid is null or programme_id = ${scope.programmeId}::uuid) and (${scope.campaign}::text is null or campaign = ${scope.campaign})`);
   const x = r!;
+  // Callers holding in a voice queue are conversations waiting for an agent; the in-app wallboard counts them the same way.
+  const q = await row<{ n: number; oldest: string | null }>(tx, sql`select count(*)::int as n, max(extract(epoch from (${now.toISOString()}::timestamptz - coalesce(queued_at, created_at)))) as oldest
+    from conversation where status = 'OPEN' and assignee_id is null and queue_id is not null and deleted_at is null`);
   return {
-    callsWaiting: x.waiting,
-    longestWaitSeconds: Math.round(Number(x.longest ?? 0)),
+    callsWaiting: x.waiting + (q?.n ?? 0),
+    longestWaitSeconds: Math.round(Math.max(Number(x.longest ?? 0), Number(q?.oldest ?? 0))),
     asaSeconds: x.asa === null ? null : Math.round(Number(x.asa)),
     ahtSeconds: x.aht === null ? null : Math.round(Number(x.aht)),
-    slaPercent: pct(x.in_sla, x.inbound_answered + x.missed),
+    slaPercent: pct(x.in_sla, x.inbound),
     abandonPercent: pct(x.missed, x.inbound),
     callsToday: x.total,
     answeredToday: x.answered,
@@ -69,15 +72,17 @@ export class ComputedSource implements WallboardSource {
   readonly id = 'computed';
   async snapshot(tx: Tx, scope: BoardScope): Promise<WallboardSnapshot> {
     const m = await computedMetrics(tx, scope);
-    const list = await rows<{ external_agent_id: string; member_id: string | null; state: AgentState; campaign: string | null; since: string }>(tx, sql`
-      select external_agent_id, member_id, state, campaign, since from telephony_agent where (${scope.campaign}::text is null or campaign = ${scope.campaign} or campaign is null) order by external_agent_id`);
+    const list = await rows<{ external_agent_id: string; member_id: string | null; name: string | null; state: AgentState; campaign: string | null; since: string }>(tx, sql`
+      select a.external_agent_id, a.member_id, nullif(u.name, '') as name, a.state, a.campaign, a.since from telephony_agent a
+      left join tenant_member tm on tm.id = a.member_id left join "user" u on u.id = tm.user_id
+      where (${scope.campaign}::text is null or a.campaign = ${scope.campaign} or a.campaign is null) order by a.external_agent_id`);
     const byState = emptyStates();
     for (const a of list) byState[a.state] = (byState[a.state] ?? 0) + 1;
     return {
       at: new Date().toISOString(),
       source: this.id,
       ...m,
-      agents: { total: list.length, byState, list: list.map((a) => ({ externalAgentId: a.external_agent_id, memberId: a.member_id, state: a.state, campaign: a.campaign, since: new Date(a.since).toISOString() })) },
+      agents: { total: list.length, byState, list: list.map((a) => ({ externalAgentId: a.external_agent_id, memberId: a.member_id, ...(a.name ? { name: a.name } : {}), state: a.state, campaign: a.campaign, since: new Date(a.since).toISOString() })) },
       coverage: { waiting: 'computed', asa: 'computed', aht: 'computed', sla: 'computed', abandon: 'computed', agents: 'computed' },
     };
   }

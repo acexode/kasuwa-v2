@@ -1,13 +1,15 @@
 import { Module } from '@nestjs/common';
+import { S4Module } from '../common/s4.module';
 import { ConnectionsService } from '../telephony/connections.service';
 import { TelephonyModule } from '../telephony/telephony.module';
 import { DiallerSource } from './dialler.source';
 import { ComputedSource, WALLBOARD_SOURCES, type WallboardSource } from './sources';
+import { WallboardLiveService } from './live.service';
 import { WallboardsController } from './wallboards.controller';
 import { WallboardsService } from './wallboards.service';
 
 @Module({
-  imports: [TelephonyModule],
+  imports: [TelephonyModule, S4Module],
   controllers: [WallboardsController],
   providers: [
     {
@@ -19,6 +21,7 @@ import { WallboardsService } from './wallboards.service';
       },
     },
     WallboardsService,
+    WallboardLiveService,
   ],
   exports: [WallboardsService, WALLBOARD_SOURCES],
 })

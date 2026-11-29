@@ -44,6 +44,7 @@
   --k-rail-active-ring: #222B3A;
   --k-rail-card: #121823;
   --k-rail-card-ring: #1E2633;
+  --k-rail-disc: #1F2937;
   --k-toast-bg: #0B0F17;
   --k-toast-fg: #E8EBF0;
   --k-toast-action: #5FD3C2;
@@ -218,6 +219,7 @@
   --k-rail-active-ring: #222B3A;
   --k-rail-card: #121823;
   --k-rail-card-ring: #1E2633;
+  --k-rail-disc: #1F2937;
   --k-toast-bg: #0B0F17;
   --k-toast-fg: #E8EBF0;
   --k-toast-action: #5FD3C2;
@@ -393,6 +395,7 @@
     --k-rail-active-ring: #222B3A;
     --k-rail-card: #121823;
     --k-rail-card-ring: #1E2633;
+    --k-rail-disc: #1F2937;
     --k-toast-bg: #0B0F17;
     --k-toast-fg: #E8EBF0;
     --k-toast-action: #5FD3C2;
@@ -568,6 +571,7 @@
   --k-rail-active-ring: #222B3A;
   --k-rail-card: #121823;
   --k-rail-card-ring: #1E2633;
+  --k-rail-disc: #1F2937;
   --k-toast-bg: #0B0F17;
   --k-toast-fg: #E8EBF0;
   --k-toast-action: #5FD3C2;

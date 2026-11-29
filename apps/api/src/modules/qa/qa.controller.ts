@@ -5,6 +5,7 @@ import { Ctx, TenantRoute } from '../../core/auth/guards';
 import { parse } from '../../core/http/problem';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { QaService } from './qa.service';
+import { REVIEW_TABS, QaReviewService } from './review.service';
 
 const uuid = z.string().uuid();
 const answers = z.record(z.string(), z.union([z.boolean(), z.number(), z.null()]));
@@ -14,7 +15,7 @@ const criteria = z.object({ campaign: z.string().optional(), direction: z.enum([
 @ApiTags('qa')
 @Controller('qa')
 export class QaController {
-  constructor(private readonly svc: QaService) {}
+  constructor(private readonly svc: QaService, private readonly review: QaReviewService) {}
 
   @Get('scorecards')
   @TenantRoute()
@@ -59,6 +60,32 @@ export class QaController {
     return { data: await this.svc.aiScore(ctx, parse(z.object({ callId: uuid, scorecardId: uuid }), body)) };
   }
 
+  /** The QA review queue (tabs: to_review, reviewed, all), flagged calls first. */
+  @Get('review-queue')
+  @TenantRoute()
+  async reviewQueue(@Ctx() ctx: RequestContext, @Query('tab') tab = 'to_review', @Query('q') q?: string) {
+    return { data: await this.review.queue(ctx, { tab: parse(z.enum(REVIEW_TABS), tab, 'tab'), q: q?.trim().slice(0, 80) || undefined }) };
+  }
+
+  @Get('evaluations/:id/review')
+  @TenantRoute()
+  async evaluationReview(@Ctx() ctx: RequestContext, @Param('id') id: string) {
+    return { data: await this.review.review(ctx, id) };
+  }
+
+  @Post('evaluations/:id/coaching-notes')
+  @TenantRoute()
+  async coachingNote(@Ctx() ctx: RequestContext, @Param('id') id: string, @Body() body: unknown) {
+    return { data: await this.review.addCoachingNote(ctx, id, parse(z.object({ atMs: z.number().int().min(0).max(86_400_000), body: z.string().trim().min(1).max(2000), shared: z.boolean().default(false) }), body)) };
+  }
+
+  @Post('evaluations/:id/compliance-risk')
+  @TenantRoute()
+  @HttpCode(200)
+  async complianceRisk(@Ctx() ctx: RequestContext, @Param('id') id: string, @Body() body: unknown) {
+    return { data: await this.review.raiseRisk(ctx, id, parse(z.object({ note: z.string().max(2000).optional() }), body ?? {}).note) };
+  }
+
   @Get('evaluations/:id')
   @TenantRoute()
   async evaluation(@Ctx() ctx: RequestContext, @Param('id') id: string) {
@@ -68,7 +95,7 @@ export class QaController {
   @Patch('evaluations/:id')
   @TenantRoute()
   async updateEvaluation(@Ctx() ctx: RequestContext, @Param('id') id: string, @Body() body: unknown) {
-    return { data: await this.svc.updateEvaluation(ctx, id, parse(z.object({ answers: answers.optional(), feedback: z.string().max(5000).nullable().optional(), coachingNotes: z.string().max(5000).nullable().optional() }), body)) };
+    return { data: await this.svc.updateEvaluation(ctx, id, parse(z.object({ answers: answers.optional(), feedback: z.string().max(5000).nullable().optional(), coachingNotes: z.string().max(5000).nullable().optional(), notes: z.record(z.string().max(40), z.string().max(500)).optional() }), body)) };
   }
 
   @Post('evaluations/:id/submit')

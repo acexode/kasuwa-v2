@@ -34,6 +34,6 @@ import { WfmService } from './wfm.service';
     TelephonyPortService, { provide: TELEPHONY_PORT, useExisting: TelephonyPortService },
     RecordsTicketLookup, { provide: OPEN_TICKETS_PORT, useExisting: RecordsTicketLookup },
   ],
-  exports: [TELEPHONY_PORT, TELEPHONY_PROVIDERS, ConnectionsService, CallsService, ScreenPopService, RecordingsService, CampaignControlService, TranscriptsService, CcHub, WfmService],
+  exports: [TELEPHONY_PORT, TELEPHONY_PROVIDERS, ConnectionsService, CallsService, ScreenPopService, RecordingsService, CampaignControlService, TranscriptsService, CcHub, WfmService, CcQueuesService],
 })
 export class TelephonyModule {}

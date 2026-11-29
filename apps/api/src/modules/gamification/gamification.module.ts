@@ -8,6 +8,7 @@ import { RecordWriteHookRegistry } from '../../core/records/write-hooks';
 import { RedisService } from '../../core/redis/redis.module';
 import { S2CommonModule } from '../common/s2-common.module';
 import { S4Module } from '../common/s4.module';
+import { CallCentreBoardService } from './call-centre-board.service';
 import { GamificationController } from './gamification.controller';
 import { BadgeRuleSchema, METRICS } from './gamification.logic';
 import { GamificationService } from './gamification.service';
@@ -119,7 +120,7 @@ export class GamificationSchedules implements OnModuleInit, OnApplicationShutdow
 @Module({
   imports: [S2CommonModule, S4Module],
   controllers: [GamificationController],
-  providers: [GamificationService, GamificationHooks, GamificationSchedules],
+  providers: [GamificationService, CallCentreBoardService, GamificationHooks, GamificationSchedules],
   exports: [GamificationService],
 })
 export class GamificationModule {}
