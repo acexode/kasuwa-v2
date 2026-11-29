@@ -11,6 +11,7 @@ import { AbTestService } from './ab-tests.service';
 import { AttributionReportsService } from './attribution-reports.service';
 import { AttributionService } from './attribution.service';
 import { BroadcastsService } from './broadcasts.service';
+import { MarketingSettingsService } from './marketing-settings.service';
 import { MarketingEventsService } from './events.service';
 import { EnrolInput, JourneysService } from './journeys.service';
 import { OptOutService } from './optout.service';
@@ -37,6 +38,7 @@ export class MarketingController {
     private readonly experiments: AbExperimentsService,
     private readonly attributionReports: AttributionReportsService,
     private readonly broadcasts: BroadcastsService,
+    private readonly settingsSvc: MarketingSettingsService,
     private readonly optouts: OptOutService,
     private readonly events: MarketingEventsService,
     private readonly overview: MarketingOverviewService,
@@ -396,8 +398,8 @@ export class MarketingController {
   @TenantRoute()
   async broadcastStart(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
     this.send(ctx);
-    const b = parse(z.object({ at: z.string().datetime().optional() }), body ?? {});
-    return { data: await this.broadcasts.start(ctx, id, b.at ? new Date(b.at) : undefined) };
+    const b = parse(z.object({ at: z.string().datetime().optional(), overBudgetConfirmed: z.boolean().optional() }), body ?? {});
+    return { data: await this.broadcasts.start(ctx, id, b.at ? new Date(b.at) : undefined, { overBudgetConfirmed: b.overBudgetConfirmed }) };
   }
 
   @Post('broadcasts/:id/cancel')
@@ -414,6 +416,28 @@ export class MarketingController {
     this.manage(ctx);
     await this.broadcasts.setRate(ctx, body);
     return { data: { ok: true } };
+  }
+
+  /** "Send a test to my WhatsApp": goes to the signed-in member's own phone; never counted in results, the cap or the budget. */
+  @Post('test-send')
+  @TenantRoute()
+  async testSend(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.send(ctx);
+    return { data: await this.broadcasts.testSend(ctx, body) };
+  }
+
+  // ---- sending controls (frequency cap, budgets) ------------------------------------------------------------
+  @Get('settings')
+  @TenantRoute()
+  async marketingSettings(@Ctx() ctx: RequestContext) {
+    return { data: await this.settingsSvc.get(ctx) };
+  }
+
+  @Put('settings')
+  @TenantRoute()
+  async setMarketingSettings(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.manage(ctx);
+    return { data: await this.settingsSvc.put(ctx, body) };
   }
 
   // ---- opt-outs ------------------------------------------------------------------------------------------
@@ -510,6 +534,28 @@ export class MarketingController {
   async deleteReminder(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
     await this.permissions.assertObject(ctx, 'marketingEvent', 'update');
     await this.screens.deleteReminder(ctx, id);
+    return { data: { ok: true } };
+  }
+
+  @Get('events/:id/costs')
+  @TenantRoute()
+  async eventCosts(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    await this.permissions.assertObject(ctx, 'marketingEvent', 'read');
+    return { data: await this.screens.eventCosts(ctx, id) };
+  }
+
+  @Post('events/:id/costs')
+  @TenantRoute()
+  async addEventCost(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    await this.permissions.assertObject(ctx, 'marketingEvent', 'update');
+    return { data: await this.screens.addEventCost(ctx, id, body) };
+  }
+
+  @Delete('events/:id/costs/:costId')
+  @TenantRoute()
+  async deleteEventCost(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Param('costId', uuid) costId: string) {
+    await this.permissions.assertObject(ctx, 'marketingEvent', 'update');
+    await this.screens.deleteEventCost(ctx, id, costId);
     return { data: { ok: true } };
   }
 

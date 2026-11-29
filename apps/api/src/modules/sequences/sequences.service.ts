@@ -11,6 +11,7 @@ import { ComposerService } from '../messaging/composer.service';
 import { renderMergeFields } from '../messaging/merge-fields';
 import { writeTimeline } from '../workflows/timeline';
 import { CHANNEL_SEND_PORT, CONSENT_PORT, denyConsentFallback, unavailableChannelFallback, type ChannelSendPort, type ConsentPort } from '../marketing/ports';
+import { SendGateService } from '../marketing/send-gate';
 import { addMinutes, primaryEmail, primaryPhone, quietHoursEnd, sendWindowOpening } from '../marketing/util';
 
 export const SequenceEnrolInput = z.object({
@@ -36,6 +37,8 @@ export class SequencesService {
     @Optional() @Inject(CONSENT_PORT) private readonly consentPort?: ConsentPort,
     @Optional() @Inject(CHANNEL_SEND_PORT) private readonly channelPort?: ChannelSendPort,
   ) {}
+
+  private readonly gate = new SendGateService();
 
   private get consent(): ConsentPort { return this.consentPort ?? denyConsentFallback; }
   private get channels(): ChannelSendPort { return this.channelPort ?? unavailableChannelFallback; }
@@ -191,6 +194,9 @@ export class SequencesService {
         // WhatsApp and SMS always need an affirmative decision.
         if (!(step.kind === 'email' && d.reason === 'not_configured')) return this.stop(tenantId, e.id, 'stopped', d.reason ?? 'no_consent');
       }
+      // The weekly marketing cap counts sequence messages too; a person at the cap waits for the next free slot.
+      const cap = await this.db.withTenantTx(sys, (tx) => this.gate.capCheck(tx, tenantId, person.id, { allowed: true }, true, now));
+      if (!cap.allowed && cap.retryAt) return this.defer(tenantId, e.id, cap.retryAt);
     }
 
     const ownerCtx: RequestContext = { ...sys, memberId: e.owner_member_id };
@@ -226,6 +232,7 @@ export class SequencesService {
       } else {
         await tx.execute(sql`insert into sequence_send_log (tenant_id, enrolment_id, person_id, account_id, channel, step_index, message_id, provider_message_id) values (${tenantId}, ${e.id}, ${person.id}, ${e.account_id}, ${step.kind}, ${e.step_index}, ${messageId}, ${providerMessageId})`);
       }
+      if (isMessage) await this.gate.record(tx, tenantId, { personId: person.id, channel: step.kind as 'email' | 'whatsapp' | 'sms', source: 'sequence', sourceId: seq.id });
       await writeTimeline(tx, sys, { name: 'sequence.step', targetObject: 'person', targetId: person.id, properties: { sequenceId: seq.id, sequence: seq.name, step: e.step_index + 1, kind: step.kind } });
       await this.advanceTo(tx, e, steps);
     });

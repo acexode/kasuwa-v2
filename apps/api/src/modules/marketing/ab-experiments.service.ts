@@ -10,6 +10,7 @@ import { AbTestService } from './ab-tests.service';
 import { BroadcastsService } from './broadcasts.service';
 import { STAGE_TYPE } from './opportunity-stage';
 import { CHANNEL_SEND_PORT, CONSENT_PORT, denyConsentFallback, unavailableChannelFallback, type ChannelSendPort, type ConsentPort } from './ports';
+import { SendGateService } from './send-gate';
 
 const BATCH = 200;
 const BOUGHT_WINDOW_MS = 14 * 86_400_000;
@@ -82,6 +83,8 @@ export class AbExperimentsService {
   ) {}
 
   private get consent(): ConsentPort { return this.consentPort ?? denyConsentFallback; }
+  private readonly gate = new SendGateService();
+
   private get channels(): ChannelSendPort { return this.channelPort ?? unavailableChannelFallback; }
 
   // ---- definition -----------------------------------------------------------------------------------------
@@ -208,7 +211,7 @@ export class AbExperimentsService {
         try {
           const optedOut = await this.db.withTenantTx(ctx, (tx) => row(tx, sql`select 1 from marketing_optout where tenant_id = ${tenantId} and channel = ${t.channel} and phone = ${d.phone}`));
           if (optedOut) { await set('skipped', 'opted_out'); out.skipped++; continue; }
-          const decision = await this.db.withTenantTx(ctx, (tx) => this.consent.canContact(tx, tenantId, { personId: d.person_id, channel: t.channel, purpose: 'marketing' }));
+          const decision = await this.db.withTenantTx(ctx, (tx) => this.gate.check(tx, tenantId, this.consent, { personId: d.person_id, channel: t.channel, purpose: 'marketing' }));
           if (!decision.allowed) {
             if (decision.reason === 'quiet_hours' && decision.retryAt) {
               await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`update ab_test_delivery set not_before = ${decision.retryAt!.toISOString()}, reason = 'quiet_hours' where id = ${d.id}`));
@@ -226,6 +229,7 @@ export class AbExperimentsService {
             ...(t.channel === 'whatsapp' && v.template_name ? { template: { name: v.template_name, language: v.template_language, params: [text] } } : { text }),
           });
           await set('sent', null, res.messageId);
+          if (d.person_id) await this.db.withTenantTx(ctx, (tx) => this.gate.record(tx, tenantId, { personId: d.person_id, channel: t.channel, source: 'ab_test', sourceId: t.id }));
           out.sent++;
         } catch (e) {
           await set('failed', (e as Error).message.slice(0, 200));
