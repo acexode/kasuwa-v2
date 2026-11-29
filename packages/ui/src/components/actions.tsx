@@ -1,19 +1,28 @@
 'use client';
 
 import * as RCheckbox from '@radix-ui/react-checkbox';
+import * as RPopover from '@radix-ui/react-popover';
 import * as RRadio from '@radix-ui/react-radio-group';
 import * as RSelect from '@radix-ui/react-select';
 import * as RSwitch from '@radix-ui/react-switch';
-import { CheckIcon, ChevronDownIcon, IconComponent, MinusIcon, SpinnerIcon } from '../icons';
+import { CheckIcon, ChevronDownIcon, IconComponent, MinusIcon, SearchIcon, SpinnerIcon } from '../icons';
 import {
+  createContext,
   forwardRef,
+  useContext,
+  useEffect,
   useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
   type TextareaHTMLAttributes,
 } from 'react';
 import { cn } from '../lib/cn';
+import { fuzzyScore } from '../lib/fuzzy';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'tertiary' | 'danger' | 'confirm' | 'accent';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -89,20 +98,23 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
 export const fullUnlessSized = (className?: string) => (className && /(^|\s)(w-|flex-1|size-)/.test(className) ? undefined : 'w-full');
 
 export const fieldControl =
-  'min-w-0 rounded-[var(--k-ctl-r)] border border-ring-control bg-field px-3 text-base text-ink placeholder:text-text-disabled hover:border-slate focus-visible:border-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:border-divider disabled:bg-surface-sunken disabled:text-text-disabled read-only:border-transparent read-only:bg-transparent read-only:px-0 aria-[invalid=true]:border-danger';
+  'min-w-0 rounded-[var(--k-ctl-r)] border border-ring-control bg-field px-3 text-base text-ink placeholder:text-text-disabled hover:border-slate focus-visible:border-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:border-divider disabled:bg-surface-sunken disabled:text-text-disabled aria-[invalid=true]:border-danger';
+
+// Only real inputs: buttons and divs also match :read-only, which stripped the border and padding off Select and DatePicker triggers.
+const readOnlyText = 'read-only:border-transparent read-only:bg-transparent read-only:px-0';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input(
   { className, ...rest },
   ref,
 ) {
-  return <input ref={ref} className={cn(fieldControl, 'h-[var(--k-ctl-h)]', fullUnlessSized(className), className)} {...rest} />;
+  return <input ref={ref} className={cn(fieldControl, readOnlyText, 'h-[var(--k-ctl-h)]', fullUnlessSized(className), className)} {...rest} />;
 });
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea(
   { className, rows = 3, ...rest },
   ref,
 ) {
-  return <textarea ref={ref} rows={rows} className={cn(fieldControl, 'min-h-20 py-2.5', fullUnlessSized(className), className)} {...rest} />;
+  return <textarea ref={ref} rows={rows} className={cn(fieldControl, readOnlyText, 'min-h-20 py-2.5', fullUnlessSized(className), className)} {...rest} />;
 });
 
 export type NumberInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'type'> & {
@@ -265,16 +277,39 @@ export type SelectProps = {
   'aria-label'?: string;
   /** Compact text for the closed trigger (e.g. just the dial code); defaults to the option label. */
   triggerLabel?: (o: SelectOption) => string;
+  /** Show a search box above the options. Defaults to on when there are more than SELECT_SEARCH_AFTER options. */
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  emptyText?: string;
 };
 
-/** Single-select on Radix Select. Option values must be non-empty strings. */
-export function Select({ options, placeholder, className, id, disabled, value, onValueChange, triggerLabel, ...rest }: SelectProps) {
+/** Translated labels for built-in control text; the app sets them once near the root. */
+export type UiLabels = { search: string; noResults: string };
+const UiLabelsContext = createContext<UiLabels>({ search: 'Search', noResults: 'No results' });
+export function UiLabelsProvider({ labels, children }: { labels: UiLabels; children: ReactNode }) {
+  return <UiLabelsContext.Provider value={labels}>{children}</UiLabelsContext.Provider>;
+}
+
+/** Long lists get a search box; short ones stay a plain menu. */
+export const SELECT_SEARCH_AFTER = 8;
+
+const selectTrigger = 'inline-flex h-[var(--k-ctl-h)] items-center justify-between gap-2 text-left';
+const selectPanel = 'z-popover min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-menu bg-surface shadow-[0_0_0_1px_var(--k-ring),var(--k-shadow-overlay)]';
+const selectItem = 'relative flex h-9 cursor-default items-center rounded-chip px-2 pr-7 text-base outline-none';
+
+/** Single-select. Option values must be non-empty strings. */
+export function Select(props: SelectProps) {
+  const { options, searchable } = props;
+  return (searchable ?? options.length > SELECT_SEARCH_AFTER) ? <SearchSelect {...props} /> : <MenuSelect {...props} />;
+}
+
+function MenuSelect({ options, placeholder, className, id, disabled, value, onValueChange, triggerLabel, ...rest }: SelectProps) {
   return (
     <RSelect.Root value={value} onValueChange={onValueChange} disabled={disabled}>
       <RSelect.Trigger
         id={id}
         aria-label={rest['aria-label']}
-        className={cn(fieldControl, 'inline-flex h-[var(--k-ctl-h)] items-center justify-between gap-2 text-left data-[placeholder]:text-fg-subtle', fullUnlessSized(className), className)}
+        className={cn(fieldControl, selectTrigger, 'data-[placeholder]:text-fg-subtle', fullUnlessSized(className), className)}
       >
         <RSelect.Value placeholder={placeholder}>
           {(() => {
@@ -287,14 +322,14 @@ export function Select({ options, placeholder, className, id, disabled, value, o
         </RSelect.Icon>
       </RSelect.Trigger>
       <RSelect.Portal>
-        <RSelect.Content position="popper" sideOffset={4} className="z-popover max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-menu bg-surface shadow-[var(--k-shadow-overlay)]">
+        <RSelect.Content position="popper" sideOffset={4} className={cn(selectPanel, 'max-h-72')}>
           <RSelect.Viewport className="p-1">
             {options.map((o) => (
               <RSelect.Item
                 key={o.value}
                 value={o.value}
                 disabled={o.disabled}
-                className="relative flex h-9 cursor-default items-center rounded-chip px-2 pr-7 text-base outline-none data-[disabled]:text-text-disabled data-[highlighted]:bg-seg-track"
+                className={cn(selectItem, 'data-[disabled]:text-text-disabled data-[highlighted]:bg-seg-track')}
               >
                 <RSelect.ItemText>{o.label}</RSelect.ItemText>
                 <RSelect.ItemIndicator className="absolute right-2">
@@ -306,6 +341,92 @@ export function Select({ options, placeholder, className, id, disabled, value, o
         </RSelect.Content>
       </RSelect.Portal>
     </RSelect.Root>
+  );
+}
+
+/** The long-list form: same trigger, and a popover with a search box over the options (the shadcn combobox pattern). */
+function SearchSelect({ options, placeholder, className, id, disabled, value, onValueChange, triggerLabel, searchPlaceholder, emptyText, ...rest }: SelectProps) {
+  const labels = useContext(UiLabelsContext);
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const listId = useId();
+  const listRef = useRef<HTMLUListElement>(null);
+  const current = options.find((o) => o.value === value);
+  const visible = useMemo(() => {
+    if (!query.trim()) return options;
+    return options.map((o) => ({ o, s: fuzzyScore(query, o.label) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).map((x) => x.o);
+  }, [options, query]);
+
+  const openChange = (next: boolean) => {
+    setOpen(next);
+    setQuery('');
+    if (next) setActive(Math.max(0, options.findIndex((o) => o.value === value)));
+  };
+  const choose = (o: SelectOption | undefined) => {
+    if (!o || o.disabled) return;
+    onValueChange?.(o.value);
+    openChange(false);
+  };
+  const move = (i: number) => {
+    const n = Math.max(0, Math.min(visible.length - 1, i));
+    setActive(n);
+    listRef.current?.children[n]?.scrollIntoView({ block: 'nearest' });
+  };
+  // Open on the current choice, like a native select.
+  useEffect(() => {
+    if (!open) return;
+    const id = requestAnimationFrame(() => listRef.current?.children[active]?.scrollIntoView({ block: 'center' }));
+    return () => cancelAnimationFrame(id);
+    // Only when opening; arrow keys scroll themselves.
+  }, [open]);
+  const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); move(active + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); move(active - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); move(0); }
+    else if (e.key === 'End') { e.preventDefault(); move(visible.length - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); choose(visible[active]); }
+  };
+
+  return (
+    <RPopover.Root open={open && !disabled} onOpenChange={openChange}>
+      <RPopover.Trigger asChild>
+        <button
+          type="button" id={id} role="combobox" aria-label={rest['aria-label']} aria-expanded={open} aria-haspopup="listbox" aria-controls={open ? listId : undefined} disabled={disabled}
+          data-placeholder={current ? undefined : ''}
+          className={cn(fieldControl, selectTrigger, !current && 'text-fg-subtle', fullUnlessSized(className), className)}
+        >
+          <span className="min-w-0 truncate">{current ? (triggerLabel ? triggerLabel(current) : current.label) : placeholder}</span>
+          <ChevronDownIcon size={14} className="shrink-0 text-fg-subtle" aria-hidden />
+        </button>
+      </RPopover.Trigger>
+      <RPopover.Portal>
+        <RPopover.Content align="start" sideOffset={4} className={cn(selectPanel, 'flex max-h-80 w-max max-w-[min(24rem,calc(100vw-2rem))] min-w-[max(var(--radix-popover-trigger-width),12rem)] flex-col')}>
+          <div className="flex h-10 shrink-0 items-center gap-2 border-b border-divider px-3">
+            <SearchIcon size={14} className="shrink-0 text-fg-subtle" aria-hidden />
+            <input
+              autoFocus value={query} placeholder={searchPlaceholder ?? labels.search} aria-label={searchPlaceholder ?? labels.search} aria-controls={listId} aria-autocomplete="list"
+              aria-activedescendant={visible[active] ? `${listId}-${visible[active]!.value}` : undefined}
+              onChange={(e) => { setQuery(e.target.value); setActive(0); }} onKeyDown={onKey}
+              className="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-text-disabled"
+            />
+          </div>
+          <ul ref={listRef} id={listId} role="listbox" aria-label={rest['aria-label']} className="min-h-0 flex-1 overflow-y-auto p-1">
+            {visible.length === 0 && <li className="px-2 py-2 text-base text-fg-subtle">{emptyText ?? labels.noResults}</li>}
+            {visible.map((o, i) => (
+              <li
+                key={o.value} id={`${listId}-${o.value}`} role="option" aria-selected={o.value === value} aria-disabled={o.disabled || undefined}
+                onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(o)}
+                className={cn(selectItem, i === active && 'bg-seg-track', o.disabled && 'text-text-disabled')}
+              >
+                <span className="truncate">{o.label}</span>
+                {o.value === value && <CheckIcon size={14} className="absolute right-2 text-jade-text" aria-hidden />}
+              </li>
+            ))}
+          </ul>
+        </RPopover.Content>
+      </RPopover.Portal>
+    </RPopover.Root>
   );
 }
 

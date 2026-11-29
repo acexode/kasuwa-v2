@@ -70,6 +70,35 @@ describe('actions', () => {
     expect(fn).toHaveBeenCalledWith('b');
   });
 
+  it('Select and other non-input controls keep the field border and padding (no read-only stripping)', () => {
+    render(<><Select aria-label="Stage" options={[{ value: 'a', label: 'A' }]} /><Input aria-label="Name" readOnly /></>);
+    expect(screen.getByRole('combobox', { name: 'Stage' }).className).not.toContain('read-only:');
+    expect(screen.getByRole('textbox', { name: 'Name' }).className).toContain('read-only:border-transparent');
+  });
+
+  it('Select adds a search box for long lists, filters, and picks with the keyboard', async () => {
+    const fn = vi.fn();
+    const options = ['Abia', 'Adamawa', 'Bauchi', 'Benue', 'Borno', 'Delta', 'Edo', 'Ekiti', 'Kano', 'Lagos'].map((s) => ({ value: s.toLowerCase(), label: s }));
+    render(<Select aria-label="State" placeholder="Pick a state" options={options} onValueChange={fn} />);
+    await userEvent.click(screen.getByRole('combobox', { name: 'State' }));
+    const search = screen.getByRole('textbox', { name: 'Search' });
+    expect(search).toHaveFocus();
+    await userEvent.type(search, 'lag');
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Lagos']);
+    await userEvent.keyboard('{Enter}');
+    expect(fn).toHaveBeenCalledWith('lagos');
+    await userEvent.click(screen.getByRole('combobox', { name: 'State' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Search' }), 'zzz');
+    expect(screen.getByText('No results')).toBeInTheDocument();
+  });
+
+  it('Select stays a plain menu for short lists unless asked', () => {
+    const { rerender } = render(<Select aria-label="S" options={[{ value: 'a', label: 'A' }]} />);
+    expect(screen.getByRole('combobox', { name: 'S' })).not.toHaveAttribute('aria-haspopup', 'listbox');
+    rerender(<Select aria-label="S" searchable options={[{ value: 'a', label: 'A' }]} />);
+    expect(screen.getByRole('combobox', { name: 'S' })).toHaveAttribute('aria-haspopup', 'listbox');
+  });
+
   it('Select renders the trigger with a placeholder', () => {
     render(<Select aria-label="Stage" placeholder="Pick" options={[{ value: 'a', label: 'A' }]} />);
     expect(screen.getByRole('combobox', { name: 'Stage' })).toHaveTextContent('Pick');

@@ -3,7 +3,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
-import { Toaster, TooltipProvider } from '@kasuwa/ui';
+import { Toaster, TooltipProvider, UiLabelsProvider } from '@kasuwa/ui';
 import { AuthProvider } from '@/lib/auth';
 import { PreferencesProvider, PreferencesSync } from '@/lib/preferences';
 import { makeQueryClient } from '@/lib/query-client';
@@ -18,6 +18,11 @@ function ToasterWithI18n() {
   return <Toaster dismissLabel={t('close')} moreLabel={(count) => t('toastMore', { count })} />;
 }
 
+function UiLabelsWithI18n({ children }: { children: ReactNode }) {
+  const t = useTranslations('common');
+  return <UiLabelsProvider labels={{ search: t('search'), noResults: t('noResults') }}>{children}</UiLabelsProvider>;
+}
+
 export function Providers({ children }: { children: ReactNode }) {
   const [qc] = useState(makeQueryClient);
   return (
@@ -27,10 +32,12 @@ export function Providers({ children }: { children: ReactNode }) {
           <AuthProvider>
             <PreferencesSync />
             <TooltipProvider>
-              <ConfirmProvider>
-                {children}
-                <ToasterWithI18n />
-              </ConfirmProvider>
+              <UiLabelsWithI18n>
+                <ConfirmProvider>
+                  {children}
+                  <ToasterWithI18n />
+                </ConfirmProvider>
+              </UiLabelsWithI18n>
             </TooltipProvider>
           </AuthProvider>
         </PreferencesProvider>
