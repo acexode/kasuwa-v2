@@ -18,6 +18,7 @@ import { NotificationService } from '../notifications/notifications.service';
 import { writeTimeline } from '../workflows/timeline';
 import { emitMarketing } from './emit';
 import { CHANNEL_SEND_PORT, CONSENT_PORT, denyConsentFallback, unavailableChannelFallback, type ChannelSendPort, type ConsentPort, type MarketingChannel } from './ports';
+import { SendGateService } from './send-gate';
 import { addMinutes, normalisePhone, primaryEmail, primaryPhone } from './util';
 
 const MAX_STEPS_PER_RUN = 50;
@@ -49,6 +50,8 @@ export class JourneysService {
     @Optional() @Inject(CONSENT_PORT) private readonly consentPort?: ConsentPort,
     @Optional() @Inject(CHANNEL_SEND_PORT) private readonly channelPort?: ChannelSendPort,
   ) {}
+
+  private readonly gate = new SendGateService();
 
   private get consent(): ConsentPort { return this.consentPort ?? denyConsentFallback; }
   private get channels(): ChannelSendPort { return this.channelPort ?? unavailableChannelFallback; }
@@ -297,9 +300,10 @@ export class JourneysService {
     if (!person) { await this.finish(tx, e.id, 'exited', 'person_missing'); return false; }
 
     // Marketing sends need an affirmative consent decision. The fallback port denies, so nothing is sent until consent is wired.
-    const decision = await this.consent.canContact(tx, ctx.tenantId, { personId: person.id, channel, purpose: 'marketing' });
+    const decision = await this.gate.check(tx, ctx.tenantId, this.consent, { personId: person.id, channel, purpose: 'marketing' });
     if (!decision.allowed) {
-      if (decision.reason === 'quiet_hours' && decision.retryAt) {
+      // Quiet hours and a full frequency cap both wait: the person keeps their place and the step runs at the next free slot.
+      if ((decision.reason === 'quiet_hours' || decision.reason === 'frequency_cap') && decision.retryAt) {
         await tx.execute(sql`update journey_enrolment set next_run_at = ${decision.retryAt.toISOString()} where id = ${e.id}`);
         return false;
       }
@@ -344,6 +348,7 @@ export class JourneysService {
       await this.note(tx, e, step, `send failed: ${(err as Error).message.slice(0, 120)}`, step.next);
       return true;
     }
+    await this.gate.record(tx, ctx.tenantId, { personId: person.id, channel, source: 'journey', sourceId: j.id });
     await tx.execute(sql`insert into journey_send (id, tenant_id, journey_id, enrolment_id, step_id, person_id, channel, to_address) values (${sendId}, ${ctx.tenantId}, ${j.id}, ${e.id}, ${step.id}, ${person.id}, ${channel}, ${to})`);
     await writeTimeline(tx, ctx, { name: 'marketing.journey-sent', targetObject: 'person', targetId: person.id, properties: { journeyId: j.id, journey: j.name, step: step.id, channel } });
     await this.note(tx, e, step, `sent ${channel}`, step.next);

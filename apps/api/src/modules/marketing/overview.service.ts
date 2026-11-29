@@ -95,11 +95,13 @@ export class MarketingOverviewService {
       }>(tx, sql`select b.id, b.name, b.channel, b.status, b.scheduled_at, b.completed_at, b.created_at, b.updated_at, b.estimate, b.segment_id, s.name as segment_name,
           count(d.id)::int recipients,
           count(d.id) filter (where d.status = 'sent')::int sent, count(d.id) filter (where d.status = 'skipped')::int skipped, count(d.id) filter (where d.status = 'failed')::int failed,
-          count(m.id) filter (where m.delivered_at is not null)::int delivered, count(m.id) filter (where m.read_at is not null)::int "read",
-          count(d.id) filter (where exists (select 1 from chat_message r where r.conversation_id = m.conversation_id and r.direction = 'IN' and r.created_at > d.sent_at))::int replied
+          count(d.id) filter (where m.delivered_at is not null or cd.status = 'delivered' or cd.opened_at is not null)::int delivered, count(d.id) filter (where m.read_at is not null or cd.opened_at is not null)::int "read",
+          count(d.id) filter (where exists (select 1 from chat_message r where r.conversation_id = m.conversation_id and r.direction = 'IN' and r.created_at > d.sent_at)
+            or (b.channel = 'email' and exists (select 1 from message_participant mp join message ms on ms.id = mp.message_id where mp.role = 'from' and mp.person_id = d.person_id and ms.sent_at > d.sent_at)))::int replied
         from broadcast b left join segment s on s.id = b.segment_id
         left join broadcast_delivery d on d.broadcast_id = b.id
-        left join chat_message m on m.external_id = d.provider_message_id and m.direction = 'OUT' and m.tenant_id = b.tenant_id
+        left join chat_message m on m.external_id = d.provider_message_id and m.direction = 'OUT' and m.tenant_id = b.tenant_id and b.channel <> 'email'
+        left join campaign_delivery cd on b.channel = 'email' and cd.id::text = d.provider_message_id and cd.tenant_id = b.tenant_id
         where b.tenant_id = ${ctx.tenantId} group by b.id, s.name order by coalesce(b.scheduled_at, b.created_at) desc`);
       const t = await row<{ default_currency: string }>(tx, sql`select default_currency from tenant where id = ${ctx.tenantId}`);
       const data = list.map((b) => ({
@@ -141,10 +143,14 @@ export class MarketingOverviewService {
       const b = await row<{ id: string; name: string; channel: string; status: string; scheduled_at: string | null; completed_at: string | null; template: { name?: string }; estimate: { totalMinor?: string; currencyCode?: string; breakdown?: { unitMinor: number; recipients: number }[] } | null; segment_name: string | null }>(
         tx, sql`select b.id, b.name, b.channel, b.status, b.scheduled_at, b.completed_at, b.template, b.estimate, s.name as segment_name from broadcast b left join segment s on s.id = b.segment_id where b.id = ${id} and b.tenant_id = ${ctx.tenantId}`);
       if (!b) throw notFound('Broadcast not found');
+      const email = b.channel === 'email';
       const f = await row<Record<string, number>>(tx, sql`select count(d.id)::int recipients, count(d.id) filter (where d.status = 'sent')::int sent, count(d.id) filter (where d.status = 'failed')::int failed, count(d.id) filter (where d.status = 'skipped')::int skipped,
-          count(m.id) filter (where m.delivered_at is not null)::int delivered, count(m.id) filter (where m.read_at is not null)::int "read",
-          count(d.id) filter (where exists (select 1 from chat_message r where r.conversation_id = m.conversation_id and r.direction = 'IN' and r.created_at > d.sent_at))::int replied
-        from broadcast_delivery d left join chat_message m on m.external_id = d.provider_message_id and m.direction = 'OUT' and m.tenant_id = d.tenant_id where d.broadcast_id = ${id}`);
+          count(d.id) filter (where m.delivered_at is not null or cd.status = 'delivered' or cd.opened_at is not null)::int delivered, count(d.id) filter (where m.read_at is not null or cd.opened_at is not null)::int "read",
+          count(d.id) filter (where cd.clicked_at is not null)::int clicked,
+          count(d.id) filter (where exists (select 1 from chat_message r where r.conversation_id = m.conversation_id and r.direction = 'IN' and r.created_at > d.sent_at)
+            or (${email} and exists (select 1 from message_participant mp join message ms on ms.id = mp.message_id where mp.role = 'from' and mp.person_id = d.person_id and ms.sent_at > d.sent_at)))::int replied
+        from broadcast_delivery d left join chat_message m on m.external_id = d.provider_message_id and m.direction = 'OUT' and m.tenant_id = d.tenant_id and not ${email}
+          left join campaign_delivery cd on ${email} and cd.id::text = d.provider_message_id and cd.tenant_id = d.tenant_id where d.broadcast_id = ${id}`);
       const reasons = await rows<{ reason: string | null; status: string; n: number }>(tx, sql`select reason, status, count(*)::int n from broadcast_delivery where broadcast_id = ${id} and status in ('failed', 'skipped') group by reason, status order by n desc`);
       const optOut = await row<{ n: number }>(tx, sql`select count(*)::int n from marketing_optout o where o.tenant_id = ${ctx.tenantId} and o.channel = ${b.channel} and o.created_at >= ${b.scheduled_at ?? b.completed_at ?? new Date(0).toISOString()} and exists (select 1 from broadcast_delivery d where d.broadcast_id = ${id} and d.phone = o.phone)`);
       const replies = await rows<{ id: string; body: string | null; at: string; first: string | null; last: string | null; company: string | null }>(tx, sql`
@@ -157,7 +163,7 @@ export class MarketingOverviewService {
       const chargedMinor = unitMinor === null ? null : Math.round(unitMinor * (f?.delivered ?? 0));
       return {
         id: b.id, name: b.name, channel: b.channel, status: b.status, scheduledAt: b.scheduled_at, completedAt: b.completed_at, templateName: b.template?.name ?? null, segmentName: b.segment_name,
-        funnel: { recipients: f?.recipients ?? 0, sent, delivered: f?.delivered ?? 0, read: f?.read ?? 0, replied: f?.replied ?? 0, optedOut: optOut?.n ?? 0, failed: f?.failed ?? 0, skipped: f?.skipped ?? 0 },
+        funnel: { recipients: f?.recipients ?? 0, sent, delivered: f?.delivered ?? 0, read: f?.read ?? 0, clicked: f?.clicked ?? 0, replied: f?.replied ?? 0, optedOut: optOut?.n ?? 0, failed: f?.failed ?? 0, skipped: f?.skipped ?? 0 },
         cost: { chargedMinor: chargedMinor === null ? null : String(chargedMinor), unitMinor: unitMinor === null ? null : Math.round(unitMinor * 100) / 100, currencyCode: b.estimate?.currencyCode ?? 'NGN' },
         notDelivered: reasons, latestReplies: replies.map((r) => ({ id: r.id, body: r.body, at: r.at, name: [r.first, r.last].filter(Boolean).join(' ') || null })),
       };

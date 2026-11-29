@@ -128,7 +128,7 @@ export class CampaignsService {
   }
 
   list(ctx: RequestContext) {
-    return this.db.withTenantTx(ctx, (tx) => rows(tx, sql`select id, name, subject, status, scheduled_at, sent_at, list_id, topic_id, created_at from message_campaign where tenant_id = ${ctx.tenantId} order by created_at desc`));
+    return this.db.withTenantTx(ctx, (tx) => rows(tx, sql`select id, name, subject, status, scheduled_at, sent_at, list_id, topic_id, created_at from message_campaign where tenant_id = ${ctx.tenantId} and broadcast_id is null and event_reminder_id is null order by created_at desc`));
   }
 
   get(ctx: RequestContext, id: string) {
@@ -229,6 +229,20 @@ export class CampaignsService {
       }
     }
     return { sent, failed, completed };
+  }
+
+  /**
+   * Sends one email of a broadcast through the campaign pipeline (tracking links, unsubscribe, bounce handling), recording a delivery row
+   * on the broadcast's hidden campaign. The broadcast does its own consent and cap checks first.
+   */
+  async sendForBroadcast(ctx: RequestContext, campaignId: string, to: { email: string; personId: string | null }): Promise<{ ok: boolean; deliveryId: string; status: string; error?: string }> {
+    const c = await this.db.withTenantTx(ctx, (tx) => row<CampaignRow>(tx, sql`select * from message_campaign where id = ${campaignId} and tenant_id = ${ctx.tenantId}`));
+    if (!c) throw new Error('Campaign not found');
+    const ins = await this.db.withTenantTx(ctx, (tx) => row<{ id: string }>(tx, sql`insert into campaign_delivery (tenant_id, campaign_id, email, person_id) values (${ctx.tenantId}, ${campaignId}, ${normalizeEmail(to.email)}, ${to.personId})
+      on conflict (campaign_id, email) do update set person_id = excluded.person_id returning id`));
+    const ok = await this.sendOne(ctx, c, { id: ins!.id, email: normalizeEmail(to.email), person_id: to.personId, merge_data: {} });
+    const after = await this.db.withTenantTx(ctx, (tx) => row<{ status: string; error: string | null }>(tx, sql`select status, error from campaign_delivery where id = ${ins!.id}`));
+    return { ok: ok && after?.status !== 'suppressed', deliveryId: ins!.id, status: after?.status ?? 'failed', ...(after?.error ? { error: after.error } : {}) };
   }
 
   private async sendOne(ctx: RequestContext, c0: CampaignRow, d: { id: string; email: string; person_id: string | null; merge_data: Record<string, unknown>; variant_id?: string | null }): Promise<boolean> {

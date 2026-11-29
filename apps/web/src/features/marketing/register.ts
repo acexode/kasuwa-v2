@@ -3,6 +3,7 @@ import { getTenant } from '@/lib/api';
 import { registerCommand } from '@/shell/registry/commands';
 import { registerCustomWidget } from '@/features/layouts/widget-registry';
 import { registerNavItem } from '@/shell/registry/nav';
+import { registerSettingsPage } from '@/features/settings/nav/registry';
 import { MarketingSummaryWidget } from './summary-widget';
 
 registerNavItem({ id: 'marketing', labelKey: 'marketing.nav', icon: 'broadcasts', href: (t) => `/${t}/marketing`, section: 'main', order: 45 });
@@ -29,3 +30,5 @@ for (const [id, label, path, keywords] of COMMANDS) registerCommand({ id: `marke
 
 // Usable in any record layout as a CUSTOM widget with config { component: 'marketing-summary' }.
 registerCustomWidget('marketing-summary', MarketingSummaryWidget);
+
+registerSettingsPage({ group: 'integrations', id: 'marketing', labelKey: 'mktD.settings.nav', icon: 'target', flag: 'MARKETING_MANAGE', href: (t) => `/${t}/settings/marketing`, order: 37 });

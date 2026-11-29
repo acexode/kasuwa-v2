@@ -9,6 +9,7 @@ import { api, getTenant } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { MarketingNav } from '@/features/marketing/marketing-nav';
 import { useMk, useMkAction, useRecords } from '@/features/marketing/hooks';
+import { TestSendButton } from '@/features/marketing/test-send-button';
 import { KIND_ICON, SwitchRow, fieldBox, fieldLabel, tzShort } from '@/features/marketing/mkt-b-ui';
 import { Crumbs, Pill, RelayPage, relBtn, relPrimary, type PillTone } from '@/features/relay/relay-ui';
 
@@ -54,6 +55,7 @@ function StepSheet({ step, onClose, onSave }: { step: Step | null; onClose: () =
         {isTask(s.kind) && <Field label={t('taskTitle')}>{(id) => <Input id={id} value={s.title ?? ''} onChange={(e) => set({ title: e.target.value })} />}</Field>}
         <Field label={isTask(s.kind) ? t('taskNote') : t('message')} hint={isTask(s.kind) ? undefined : t('mergeHint')}>{(id) => <Textarea id={id} rows={6} value={s.body ?? ''} onChange={(e) => set({ body: e.target.value })} />}</Field>
         {s.kind === 'whatsapp' && <Field label={t('template')} hint={t('templateHint')}>{(id) => <Input id={id} value={s.template?.name ?? ''} onChange={(e) => set({ template: e.target.value ? { name: e.target.value, language: s.template?.language ?? 'en', params: s.template?.params } : undefined })} />}</Field>}
+        {(s.kind === 'whatsapp' || s.kind === 'sms') && <TestSendButton payload={s.kind === 'whatsapp' && s.template?.name ? { channel: 'whatsapp', template: { name: s.template.name, language: s.template.language ?? 'en', params: s.template.params ?? [] } } : (s.body ?? '').trim() ? { channel: s.kind, text: s.body ?? '' } : null} />}
       </div>
     </Sheet>
   );

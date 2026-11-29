@@ -10,6 +10,7 @@ import { AbExperimentsService } from './ab-experiments.service';
 import { AbTestService } from './ab-tests.service';
 import { ActivityService } from './activity.service';
 import { BroadcastsService } from './broadcasts.service';
+import { EventRemindersService } from './event-reminders.service';
 import { JourneysService } from './journeys.service';
 import { ScoringService } from './scoring.service';
 
@@ -41,6 +42,7 @@ export class MarketingWorkers implements OnModuleInit, OnApplicationShutdown {
     private readonly journeys: JourneysService,
     private readonly sequences: SequencesService,
     private readonly broadcasts: BroadcastsService,
+    private readonly eventReminders: EventRemindersService,
     private readonly ab: AbTestService,
     private readonly experiments: AbExperimentsService,
     private readonly activity: ActivityService,
@@ -83,7 +85,7 @@ export class MarketingWorkers implements OnModuleInit, OnApplicationShutdown {
         if (job === 'segment-refresh') await this.segments.refreshDue(tenantId);
         else if (job === 'journey-tick') await this.journeys.tick(tenantId);
         else if (job === 'sequence-tick') await this.sequences.tick(tenantId);
-        else if (job === 'broadcast-send') { await this.broadcasts.sendTick(tenantId); await this.experiments.sendTick(tenantId); }
+        else if (job === 'broadcast-send') { await this.broadcasts.sendTick(tenantId); await this.experiments.sendTick(tenantId); await this.eventReminders.tick(tenantId); }
         else if (job === 'ab-decide') { await this.ab.decideDue(tenantId); await this.experiments.autoSendDue(tenantId); }
         else if (job === 'activity-sync') await this.activity.syncEmailActivity(tenantId);
         else if (job === 'score-recompute') await this.scoring.recomputeDue(tenantId);

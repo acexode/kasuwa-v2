@@ -731,7 +731,7 @@
     "pickTime": "Choisir une heure",
     "pickTimeSub": "Choisissez une date et une heure",
     "bestTime": "Meilleur moment par personne",
-    "bestTimeSub": "Pas encore disponible",
+    "bestTimeSub": "Chacun à sa meilleure heure, sous 24 h",
     "date": "Date",
     "time": "Heure",
     "holdQuiet": "Retenir les messages des contacts pendant les heures calmes ({window})",
@@ -745,7 +745,8 @@
       "business": "Votre entreprise",
       "account": "Compte professionnel",
       "sms": "Expéditeur SMS",
-      "empty": "Le message apparaît ici au fil de votre rédaction."
+      "empty": "Le message apparaît ici au fil de votre rédaction.",
+      "email": "Expéditeur e-mail"
     },
     "before": {
       "title": "Avant l’envoi",
@@ -761,7 +762,20 @@
       "templateApproved": "Le modèle {name} est approuvé.",
       "scheduleFor": "Planifier pour {when}",
       "sendNow": "Envoyer maintenant",
-      "nobody": "Personne dans ce segment ne peut être contacté sur ce canal."
+      "nobody": "Personne dans ce segment ne peut être contacté sur ce canal.",
+      "inEvent": "Participants de {name}",
+      "emailCost": "L’e-mail n’est pas facturé au message.",
+      "capApplied": "Plafond de fréquence appliqué",
+      "capBody": "{n, plural, one {# personne avait déjà reçu} other {# personnes avaient déjà reçu}} {max, plural, one {# message marketing} other {# messages marketing}} cette semaine",
+      "capOff": "Le plafond de fréquence est désactivé",
+      "budget": "Budget",
+      "budgetThisSend": "Cet envoi {send} · {left} restants ce mois-ci",
+      "budgetUses": "Utilise {pct} % du budget {channel} de {month} ({budget})",
+      "budgetOver": "Dépasse le budget {channel} de ce mois-ci. Vous pouvez quand même envoyer.",
+      "overTitle": "Cet envoi dépasse le budget",
+      "overBody": "Il dépasse de {over} le budget {channel} du mois ({budget}). Envoyer quand même ? C’est consigné dans le journal d’audit.",
+      "sendAnyway": "Envoyer quand même",
+      "nobodyEvent": "Personne dans ce groupe ne peut être contacté sur ce canal."
     },
     "reason": {
       "no_consent": "Aucun accord marketing {channel}",
@@ -778,9 +792,31 @@
       "not_contactable": "Ne peut pas être contacté",
       "no_contact": "Aucune fiche contact",
       "not_configured": "Consentement non configuré",
-      "person_not_found": "Contact supprimé"
+      "person_not_found": "Contact supprimé",
+      "frequency_cap": "Plafond de fréquence atteint",
+      "no_email": "Aucune adresse e-mail",
+      "duplicate_email": "Adresses en double"
     },
-    "started": "La diffusion est en route"
+    "started": "La diffusion est en route",
+    "channelNoteEmail": "L’e-mail part par votre domaine d’envoi connecté, avec un lien suivi et un lien de désabonnement dans chaque message.",
+    "emailSubject": "Objet",
+    "emailBody": "Texte de l’e-mail",
+    "emailHint": "Texte brut. Les liens deviennent cliquables et suivis. Utilisez {merge} pour personnaliser.",
+    "emailFrom": "Adresse d’expédition",
+    "emailFromHint": "Laissez vide pour utiliser l’adresse d’expédition de l’espace de travail.",
+    "bestTimeNote": "Chaque personne le reçoit à l’heure où elle lit le plus (à partir de 3 lectures) ; les autres reçoivent la meilleure heure de l’audience. Toujours sous 24 heures, et les heures calmes s’appliquent.",
+    "event": {
+      "label": "Événement",
+      "attendees": "Participants à l’événement",
+      "useSegment": "Utiliser un segment à la place",
+      "who": "Quels participants",
+      "status": {
+        "registered": "Tous les inscrits",
+        "confirmed": "Participants confirmés",
+        "checked_in": "Participants pointés",
+        "no_show": "Absents"
+      }
+    }
   },
   "results": {
     "crumb": {
@@ -806,7 +842,9 @@
       "delivered": "Délivrés",
       "read": "Lus",
       "replied": "Réponses",
-      "optedOut": "Désabonnés"
+      "optedOut": "Désabonnés",
+      "opened": "Lien ouvert",
+      "clicked": "Clics"
     },
     "of": {
       "sent": "des envoyés",
@@ -836,7 +874,9 @@
       "skipped": "Ignorés",
       "consent_withdrawn": "Consentement retiré",
       "suppressed": "Adresse supprimée",
-      "channel_not_configured": "Canal non connecté"
+      "channel_not_configured": "Canal non connecté",
+      "frequency_cap": "Retenus par le plafond de fréquence",
+      "no_email": "Aucune adresse e-mail"
     },
     "optOuts": "Désabonnements · {n}",
     "optOutBody": "Pris en compte immédiatement. Ils ont été retirés des parcours et ne recevront plus de marketing sur aucun canal tant qu’ils ne se réabonnent pas.",
@@ -849,6 +889,8 @@
     "csv": {
       "stage": "Étape",
       "count": "Nombre"
-    }
+    },
+    "emailLabel": "E-mail",
+    "emailText": "e-mail"
   }
 }

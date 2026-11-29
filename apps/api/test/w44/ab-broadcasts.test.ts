@@ -96,6 +96,57 @@ describe('A/B tests on email campaigns', () => {
     expect(await ab.decideDue(t.tenantId)).toBe(0); // done
   });
 
+  it('does not auto-send a winner that is not clearly ahead: keeps testing, then ends with no clear winner and sends nothing more', async () => {
+    const id = await mkCampaign(Array.from({ length: 24 }, (_, i) => `close${i}@x.com`));
+    await put(`/marketing/campaigns/${id}/ab-test`, { variants, testPercent: 50, winnerMetric: 'open', winnerAfterHours: 2, confidenceThreshold: 95, deadlineHours: 6 });
+    await A.post(`/marketing/campaigns/${id}/ab-test/start`);
+    const campaigns = app.get(CampaignsService);
+    await campaigns.sendTick(t.tenantId);
+    // B opens 7 of 12, A opens 5 of 12: a gap well inside luck
+    const open = (label: string, n: number) => exec(app, t.tenantId, sql`update campaign_delivery set opened_at = now() where id in (select id from campaign_delivery where campaign_id = ${id} and status = 'sent' and variant_id = (select id from campaign_variant where campaign_id = ${id} and label = ${label}) limit ${n})`);
+    await open('B', 7);
+    await open('A', 5);
+    await exec(app, t.tenantId, sql`update campaign_ab_test set started_at = now() - interval '3 hours' where campaign_id = ${id}`);
+    const ab = app.get(AbTestService);
+    expect(await ab.decideDue(t.tenantId)).toBe(0); // past the waiting period but below the bar: keep testing
+    let res = (await A.get(`/marketing/campaigns/${id}/ab-test`)).body.data;
+    expect(res.status).toBe('testing');
+    expect(res.verdict.significant).toBe(false);
+    expect(res.confidenceThreshold).toBe(95);
+    mailer.sent.length = 0;
+    await campaigns.sendTick(t.tenantId);
+    expect(mailer.sent).toHaveLength(0); // the held recipients are still held
+
+    // the deadline passes with no clear winner
+    await exec(app, t.tenantId, sql`update campaign_ab_test set started_at = now() - interval '9 hours' where campaign_id = ${id}`);
+    expect(await ab.decideDue(t.tenantId)).toBe(1);
+    res = (await A.get(`/marketing/campaigns/${id}/ab-test`)).body.data;
+    expect(res.status).toBe('no_winner');
+    expect(res.winnerVariantId).toBeNull();
+    await campaigns.sendTick(t.tenantId);
+    expect(mailer.sent).toHaveLength(0);
+    const left = await deliveries(id);
+    expect(left.filter((x) => x.status === 'sent')).toHaveLength(12);
+    expect(left.filter((x) => x.status === 'suppressed')).toHaveLength(12);
+    expect((await campaigns.get(systemContext(t.tenantId), id))!.status).toBe('sent');
+    expect(await ab.decideDue(t.tenantId)).toBe(0);
+  });
+
+  it('a lower confidence bar lets the same gap through', async () => {
+    const id = await mkCampaign(Array.from({ length: 24 }, (_, i) => `bar${i}@x.com`));
+    await put(`/marketing/campaigns/${id}/ab-test`, { variants, testPercent: 50, winnerMetric: 'open', winnerAfterHours: 2, confidenceThreshold: 90 });
+    await A.post(`/marketing/campaigns/${id}/ab-test/start`);
+    await app.get(CampaignsService).sendTick(t.tenantId);
+    const open = (label: string, n: number) => exec(app, t.tenantId, sql`update campaign_delivery set opened_at = now() where id in (select id from campaign_delivery where campaign_id = ${id} and status = 'sent' and variant_id = (select id from campaign_variant where campaign_id = ${id} and label = ${label}) limit ${n})`);
+    await open('B', 9);
+    await open('A', 4);
+    await exec(app, t.tenantId, sql`update campaign_ab_test set started_at = now() - interval '3 hours' where campaign_id = ${id}`);
+    expect(await app.get(AbTestService).decideDue(t.tenantId)).toBe(1);
+    const res = (await A.get(`/marketing/campaigns/${id}/ab-test`)).body.data;
+    expect(res.status).toBe('decided');
+    expect(res.variants.find((v: { id: string }) => v.id === res.winnerVariantId).label).toBe('B');
+  });
+
   it('lets an operator pick the winner early', async () => {
     const id = await mkCampaign(['p@x.com', 'q@x.com', 'r@x.com', 's@x.com']);
     await put(`/marketing/campaigns/${id}/ab-test`, { variants, testPercent: 50 });

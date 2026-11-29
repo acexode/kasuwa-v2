@@ -584,12 +584,38 @@
       "scheduled": "At a set time",
       "sendAt": "Send at",
       "cancel": "Cancel",
-      "added": "Reminder added"
+      "added": "Reminder added",
+      "template": "WhatsApp template",
+      "templateHint": "Optional. Without one the message text below is sent.",
+      "noTemplate": "No template, send the text",
+      "subject": "Email subject",
+      "message": "Message",
+      "messageHint": "You can use {tokens}. Leave blank to send the reminder name with the event details.",
+      "skipped": "{n} skipped"
     },
     "sources": {
       "title": "Where registrations came from",
       "empty": "No registrations yet.",
       "direct": "Direct"
+    },
+    "cost": {
+      "title": "Cost",
+      "edit": "Edit",
+      "done": "Done",
+      "empty": "No costs yet.",
+      "remove": "Remove cost",
+      "total": "Total",
+      "add": "Add a cost",
+      "footnote": "Venue, catering, ads and so on. Attribution and Campaign influence count these as this event’s spend.",
+      "addTitle": "Add a cost",
+      "addSubtitle": "Money spent on this event.",
+      "label": "What was it for",
+      "labelHint": "For example Venue, Catering or Ads.",
+      "amount": "Amount ({currency})",
+      "note": "Note",
+      "cancel": "Cancel",
+      "add2": "Add",
+      "added": "Cost added"
     }
   }
 }

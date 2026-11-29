@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { DbService, row, rows } from '../../core/db/db.service';
-import { badRequest, notFound } from '../../core/http/problem';
+import { badRequest, notFound, parse } from '../../core/http/problem';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { parseFields } from '../forms/form-validation';
 import { FormSettings, SequenceStep } from '@kasuwa/shared';
@@ -10,12 +10,24 @@ import { FormSettings, SequenceStep } from '@kasuwa/shared';
 const PERSON_NAME = sql`trim(coalesce(p.name->>'firstName', '') || ' ' || coalesce(p.name->>'lastName', ''))`;
 const DAY = 86_400_000;
 
+export const EventCostInput = z.object({
+  label: z.string().trim().min(1).max(200),
+  note: z.string().trim().max(500).nullable().optional(),
+  amountMinor: z.string().regex(/^\d{1,15}$/),
+  incurredOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+});
+
 export const ReminderInput = z.object({
   title: z.string().trim().min(1).max(200),
   channel: z.enum(['whatsapp', 'sms', 'email']),
   audience: z.enum(['registered', 'confirmed', 'checked_in']).default('registered'),
   trigger: z.enum(['on_registration', 'scheduled']).default('scheduled'),
   sendAt: z.string().datetime().nullable().optional(),
+  /** What goes out. Email: subject and text. WhatsApp: an approved template (or text inside a session). SMS: text. Blank text uses a default built from the title. */
+  subject: z.string().trim().max(300).nullable().optional(),
+  body: z.string().trim().max(1600).nullable().optional(),
+  templateName: z.string().trim().max(120).nullable().optional(),
+  templateLanguage: z.string().trim().max(10).optional(),
 });
 
 /**
@@ -189,7 +201,7 @@ export class MarketingScreensService {
           count(*) filter (where status = 'waitlist')::int waitlist, count(*)::int total from event_registration where event_id = ${id} and deleted_at is null`);
       const pipe = await row<{ minor: string; accounts: number; currency: string | null }>(tx, sql`select coalesce(sum((o.amount->>'amountMinor')::numeric), 0)::text minor, count(distinct o.company_id)::int accounts, max(o.amount->>'currencyCode') currency
         from opportunity o where o.deleted_at is null and o.stage not in ('WON', 'LOST') and o.company_id in (select p.company_id from event_registration r join person p on p.id = r.person_id where r.event_id = ${id} and r.deleted_at is null and p.company_id is not null)`);
-      const reminders = await rows(tx, sql`select id, title, channel, audience, trigger, send_at as "sendAt", sent_count as "sentCount", read_count as "readCount", status from event_reminder where event_id = ${id} order by position, created_at`);
+      const reminders = await rows(tx, sql`select id, title, channel, audience, trigger, send_at as "sendAt", sent_count as "sentCount", read_count as "readCount", skipped_count as "skippedCount", status, subject, body, template_name as "templateName" from event_reminder where event_id = ${id} order by position, created_at`);
       const sources = await rows<{ label: string; n: number }>(tx, sql`select coalesce(nullif(source, ''), 'Direct') as label, count(*)::int n from event_registration where event_id = ${id} and deleted_at is null group by 1 order by n desc`);
       return {
         event: { id: e.id, name: e.name, kind: e.kind, status: e.status, startsAt: e.starts_at, endsAt: e.ends_at, place: e.kind === 'online' ? e.join_url : e.location, capacity: e.capacity, host: e.host, closesAt: e.closes, formId: e.form_id },
@@ -221,7 +233,7 @@ export class MarketingScreensService {
       if (!(await row(tx, sql`select 1 from marketing_event where id = ${eventId} and deleted_at is null`))) throw notFound('Event not found');
       if (input.trigger === 'scheduled' && !input.sendAt) throw badRequest('Pick when it sends', [{ field: 'sendAt', message: 'Required' }]);
       const pos = await row<{ n: number }>(tx, sql`select coalesce(max(position), -1) + 1 as n from event_reminder where event_id = ${eventId}`);
-      const r = await row<{ id: string }>(tx, sql`insert into event_reminder (tenant_id, event_id, title, channel, audience, trigger, send_at, position) values (${ctx.tenantId}, ${eventId}, ${input.title}, ${input.channel}, ${input.audience}, ${input.trigger}, ${input.trigger === 'scheduled' ? input.sendAt! : null}, ${pos!.n}) returning id`);
+      const r = await row<{ id: string }>(tx, sql`insert into event_reminder (tenant_id, event_id, title, channel, audience, trigger, send_at, position, subject, body, template_name, template_language) values (${ctx.tenantId}, ${eventId}, ${input.title}, ${input.channel}, ${input.audience}, ${input.trigger}, ${input.trigger === 'scheduled' ? input.sendAt! : null}, ${pos!.n}, ${input.subject ?? null}, ${input.body ?? null}, ${input.templateName ?? null}, ${input.templateLanguage ?? 'en'}) returning id`);
       return { id: r!.id };
     });
   }
@@ -230,6 +242,38 @@ export class MarketingScreensService {
     await this.db.withTenantTx(ctx, async (tx) => {
       const r = await tx.execute(sql`delete from event_reminder where id = ${reminderId}`);
       if (!r.rowCount) throw notFound('Reminder not found');
+    });
+  }
+
+  // ---- event costs --------------------------------------------------------------------------------------------
+  /** Cost lines for an event (venue, catering, ads...). They live in `marketing_cost`, so Attribution and Campaign influence count them as the event's spend. */
+  async eventCosts(ctx: RequestContext, eventId: string) {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      if (!(await row(tx, sql`select 1 from marketing_event where id = ${eventId} and deleted_at is null`))) throw notFound('Event not found');
+      const lines = await rows<{ id: string; label: string; note: string | null; amountMinor: string; currency: string; incurredOn: string }>(tx, sql`select id, label, note, amount_minor::text as "amountMinor", currency, incurred_on::text as "incurredOn" from marketing_cost where tenant_id = ${ctx.tenantId} and ref_type = 'event' and ref_id = ${eventId} order by created_at`);
+      const cur = (await row<{ default_currency: string }>(tx, sql`select default_currency from tenant where id = ${ctx.tenantId}`))!.default_currency;
+      const totalMinor = lines.filter((l) => l.currency === cur).reduce((n, l) => n + BigInt(l.amountMinor), 0n);
+      return { lines, totalMinor: String(totalMinor), currencyCode: cur };
+    });
+  }
+
+  async addEventCost(ctx: RequestContext, eventId: string, body: unknown) {
+    const b = parse(EventCostInput, body);
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const ev = await row<{ starts_at: string | null }>(tx, sql`select starts_at from marketing_event where id = ${eventId} and deleted_at is null`);
+      if (!ev) throw notFound('Event not found');
+      const cur = (await row<{ default_currency: string }>(tx, sql`select default_currency from tenant where id = ${ctx.tenantId}`))!.default_currency;
+      // Dated on the event day by default, so the cost lands in the period the event's results are reported in.
+      const on = b.incurredOn ?? (ev.starts_at ? ev.starts_at.slice(0, 10) : null);
+      const r = await row<{ id: string }>(tx, sql`insert into marketing_cost (tenant_id, ref_type, ref_id, label, note, amount_minor, currency, incurred_on, created_by) values (${ctx.tenantId}, 'event', ${eventId}, ${b.label}, ${b.note ?? null}, ${b.amountMinor}, ${cur}, ${on ?? sql`current_date`}, ${ctx.memberId ?? null}) returning id`);
+      return { id: r!.id };
+    });
+  }
+
+  async deleteEventCost(ctx: RequestContext, eventId: string, costId: string): Promise<void> {
+    await this.db.withTenantTx(ctx, async (tx) => {
+      const r = await tx.execute(sql`delete from marketing_cost where id = ${costId} and tenant_id = ${ctx.tenantId} and ref_type = 'event' and ref_id = ${eventId}`);
+      if (!r.rowCount) throw notFound('Cost not found');
     });
   }
 }

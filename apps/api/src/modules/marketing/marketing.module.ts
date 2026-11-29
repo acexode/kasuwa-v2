@@ -20,6 +20,8 @@ import { AttributionReportsService } from './attribution-reports.service';
 import { ActivityService } from './activity.service';
 import { AttributionService } from './attribution.service';
 import { BroadcastsService } from './broadcasts.service';
+import { EventRemindersService } from './event-reminders.service';
+import { MarketingSettingsService } from './marketing-settings.service';
 import { MarketingEventsService } from './events.service';
 import { JourneysService } from './journeys.service';
 import { FallbackLeadPort } from './lead-fallback';
@@ -73,7 +75,7 @@ class MarketingMetadataBootstrap implements OnApplicationBootstrap {
     TrackingService,
     { provide: CAMPAIGN_SECRET, useFactory: () => process.env.CAMPAIGN_SECRET ?? process.env.ENCRYPTION_KEY ?? '' },
     FallbackLeadPort, ScoringService, JourneysService, ActivityService, AttributionService, VisitorsService, SegmentsService, SequencesService, FormsService,
-    AbTestService, AbExperimentsService, AttributionReportsService, MarketingOverviewService, MarketingScreensService, BroadcastsService, OptOutService, MarketingEventsService, MarketingRegistrations, MarketingWorkers, MarketingMetadataBootstrap,
+    AbTestService, AbExperimentsService, AttributionReportsService, MarketingOverviewService, MarketingScreensService, BroadcastsService, MarketingSettingsService, EventRemindersService, OptOutService, MarketingEventsService, MarketingRegistrations, MarketingWorkers, MarketingMetadataBootstrap,
   ],
   exports: [SegmentsService, JourneysService, SequencesService, ScoringService, OptOutService, BroadcastsService, ActivityService],
 })

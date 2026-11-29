@@ -731,7 +731,7 @@
     "pickTime": "Pick a time",
     "pickTimeSub": "Choose a date and time",
     "bestTime": "Best time per person",
-    "bestTimeSub": "Not available yet",
+    "bestTimeSub": "Each person at their own best hour, within 24 h",
     "date": "Date",
     "time": "Time",
     "holdQuiet": "Hold messages for contacts in quiet hours ({window})",
@@ -745,7 +745,8 @@
       "business": "Your business",
       "account": "Business account",
       "sms": "SMS sender",
-      "empty": "The message appears here as you write it."
+      "empty": "The message appears here as you write it.",
+      "email": "Email sender"
     },
     "before": {
       "title": "Before you send",
@@ -761,7 +762,20 @@
       "templateApproved": "Template {name} is approved.",
       "scheduleFor": "Schedule for {when}",
       "sendNow": "Send now",
-      "nobody": "Nobody in this segment can be messaged on this channel."
+      "nobody": "Nobody in this segment can be messaged on this channel.",
+      "inEvent": "Attendees of {name}",
+      "emailCost": "Email has no per-message charge.",
+      "capApplied": "Frequency cap applied",
+      "capBody": "{n, plural, one {# person already had} other {# people already had}} {max, plural, one {# marketing message} other {# marketing messages}} this week",
+      "capOff": "Frequency cap is off",
+      "budget": "Budget",
+      "budgetThisSend": "This send {send} · {left} left this month",
+      "budgetUses": "Uses {pct}% of {month}’s {budget} {channel} budget",
+      "budgetOver": "Goes over this month’s {channel} budget. You can still send.",
+      "overTitle": "This send goes over budget",
+      "overBody": "It takes you {over} past this month’s {channel} budget of {budget}. Send anyway? This is recorded in the audit log.",
+      "sendAnyway": "Send anyway",
+      "nobodyEvent": "Nobody in this group can be messaged on this channel."
     },
     "reason": {
       "no_consent": "No {channel} marketing opt-in",
@@ -778,9 +792,31 @@
       "not_contactable": "Cannot be contacted",
       "no_contact": "No contact record",
       "not_configured": "Consent not configured",
-      "person_not_found": "Contact removed"
+      "person_not_found": "Contact removed",
+      "frequency_cap": "Hit the frequency cap",
+      "no_email": "No email address",
+      "duplicate_email": "Duplicate addresses"
     },
-    "started": "Broadcast on its way"
+    "started": "Broadcast on its way",
+    "channelNoteEmail": "Email goes out through your connected sending domain, with a tracked link and an unsubscribe link on every message.",
+    "emailSubject": "Subject",
+    "emailBody": "Email text",
+    "emailHint": "Plain text. Links become clickable and tracked. Use {merge} to personalise.",
+    "emailFrom": "From address",
+    "emailFromHint": "Leave blank to use the workspace sender address.",
+    "bestTimeNote": "Each person gets it at the hour they read most (from at least 3 reads); people with fewer reads get the audience’s best hour. Always within 24 hours, and quiet hours still apply.",
+    "event": {
+      "label": "Event",
+      "attendees": "Event attendees",
+      "useSegment": "Use a segment instead",
+      "who": "Which attendees",
+      "status": {
+        "registered": "Everyone registered",
+        "confirmed": "Confirmed attendees",
+        "checked_in": "Checked-in attendees",
+        "no_show": "No-shows"
+      }
+    }
   },
   "results": {
     "crumb": {
@@ -806,7 +842,9 @@
       "delivered": "Delivered",
       "read": "Read",
       "replied": "Replied",
-      "optedOut": "Opted out"
+      "optedOut": "Opted out",
+      "opened": "Opened the link",
+      "clicked": "Clicked"
     },
     "of": {
       "sent": "of sent",
@@ -836,7 +874,9 @@
       "skipped": "Skipped",
       "consent_withdrawn": "Consent withdrawn",
       "suppressed": "Address suppressed",
-      "channel_not_configured": "Channel not connected"
+      "channel_not_configured": "Channel not connected",
+      "frequency_cap": "Held back by the frequency cap",
+      "no_email": "No email address"
     },
     "optOuts": "Opt-outs · {n}",
     "optOutBody": "Honoured immediately. They were removed from journeys and won’t get marketing on any channel until they opt back in.",
@@ -849,6 +889,8 @@
     "csv": {
       "stage": "Stage",
       "count": "Count"
-    }
+    },
+    "emailLabel": "Email",
+    "emailText": "email"
   }
 }
