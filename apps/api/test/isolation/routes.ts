@@ -80,6 +80,8 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'W15 invoice detail of a victim id', method: 'get', path: (fx) => `/invoices/${fx.victim.companyId}/detail` },
   { name: 'W15 quote detail of a victim id', method: 'get', path: (fx) => `/quotes/${fx.victim.companyId}/detail` },
   { name: 'W15 reminder on a victim id', method: 'post', path: (fx) => `/invoices/${fx.victim.companyId}/reminders`, body: () => ({ channel: 'email' }) },
+  { name: 'W16-B auto-reminders toggle on a victim id', method: 'post', path: (fx) => `/invoices/${fx.victim.companyId}/auto-reminders`, body: () => ({ enabled: false }) },
+  { name: 'W16-B send a victim id as an invoice', method: 'post', path: (fx) => `/invoices/${fx.victim.companyId}/send`, body: () => ({ channels: ['email'] }) },
   { name: 'W15 tickets linked to a victim id as article', method: 'get', path: (fx) => `/knowledge/articles/${fx.victim.companyId}/tickets` },
   ...['/service/queue-health', '/knowledge/overview'].map((p): IsolationCase => ({ name: 'W13-B read ' + p, method: 'get', path: () => p, list: true })),
   { name: 'W13-B group comments of unknown survey', method: 'post', path: () => '/surveys/00000000-0000-4000-8000-000000000001/themes', body: () => ({}) },

@@ -28,9 +28,9 @@ export class PublicInvoicesService {
 
   private async tenantOf(token: string): Promise<string> {
     if (!TOKEN.test(token)) throw notFound();
-    const r = await row<{ tenant_id: string }>(this.dbs.ownerDb, sql`select tenant_id from invoice where public_token = ${token} and deleted_at is null and status <> 'DRAFT'`);
-    if (!r) throw notFound();
-    return r.tenant_id;
+    const r = await this.dbs.withGlobalTx((tx) => row<{ id: string | null }>(tx, sql`select kasuwa_invoice_tenant_by_token(${token}) as id`));
+    if (!r?.id) throw notFound();
+    return r.id;
   }
 
   async view(token: string, q: { r?: string; v?: string }) {

@@ -128,9 +128,9 @@ export class DocPagesService {
     return this.t(ctx, async (tx) => {
       const inv = await row<{
         id: string; number: string | null; status: string; issueDate: string | null; dueDate: string | null; createdAt: string; createdBy: { name?: string } | null; companyId: string | null; contactId: string | null;
-        quoteId: string | null; orderId: string | null; companyName: string | null; poNumber: string | null; paymentTerms: string | null; paymentTermsDays: number | null; remindersEnabled: boolean; balanceMinor: string;
+        quoteId: string | null; orderId: string | null; companyName: string | null; poNumber: string | null; paymentTerms: string | null; paymentTermsDays: number | null; remindersEnabled: boolean; balanceMinor: string; publicToken: string | null;
       }>(tx, sql`select i.id, i.invoice_number as number, i.status, i.issue_date::text as "issueDate", i.due_date::text as "dueDate", i.created_at as "createdAt", i.created_by as "createdBy",
-          i.company_id as "companyId", i.contact_id as "contactId", i.quote_id as "quoteId", i.sales_order_id as "orderId", c.name as "companyName", i.po_number as "poNumber", i.payment_terms as "paymentTerms", i.payment_terms_days as "paymentTermsDays", i.reminders_enabled as "remindersEnabled",
+          i.company_id as "companyId", i.contact_id as "contactId", i.quote_id as "quoteId", i.sales_order_id as "orderId", c.name as "companyName", i.po_number as "poNumber", i.payment_terms as "paymentTerms", i.payment_terms_days as "paymentTermsDays", i.reminders_enabled as "remindersEnabled", i.public_token as "publicToken",
           coalesce(i.balance_due->>'amountMinor', '0') as "balanceMinor"
         from invoice i left join company c on c.id = i.company_id where i.id = ${id} and i.deleted_at is null`);
       if (!inv) throw notFound('Invoice not found');
@@ -163,6 +163,7 @@ export class DocPagesService {
       const manual = evs.filter((e) => e.name === 'invoice.reminder-sent' && !e.properties.auto).map((e) => ({ at: e.at, by: e.actor, channel: String(e.properties.channel ?? 'email'), auto: false as const }));
       const automatic = auto.filter((a) => a.status === 'sent' || a.status === 'failed').map((a) => ({ at: new Date(a.sentAt ?? a.scheduledFor).toISOString(), by: null, channel: a.channel, auto: true as const, ...stepKind(a.offsetDays), state: state(a), error: a.error }));
       return {
+        publicPath: inv.publicToken ? `/i/${inv.publicToken}` : null,
         poNumber: inv.poNumber,
         paymentTerms: inv.paymentTerms ? { code: inv.paymentTerms, days: termsDays(inv.paymentTerms, inv.paymentTermsDays) } : null,
         views: { count: viewEvents.length, first: viewEvents.at(-1)?.at ?? null, last: viewEvents[0]?.at ?? null, lastVia: (viewEvents[0]?.properties.via as string | null | undefined) ?? null },
