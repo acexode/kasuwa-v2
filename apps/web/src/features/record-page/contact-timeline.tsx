@@ -89,7 +89,8 @@ export function PaymentRow({ payment, last }: { payment: ReceivedPayment; last?:
 export function NoteRow({ note, last, entry }: { note: Note; last?: boolean; entry: TimelineEntry }) {
   const t = useTranslations('contact360.timeline');
   const fmt = useFormat();
-  const author = note.createdBy?.name || entry.actor?.name || '';
+  const named = (n?: string | null) => (n && !/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(n) ? n : '');
+  const author = named(note.createdBy?.name) || named(entry.actor?.name);
   const text = (note.bodyText || note.title || '').trim();
   return (
     <TimelineRow icon={NoteBoxIcon} last={last} testId="note-entry" title={author ? t('internalNoteBy', { name: author }) : t('internalNote')} meta={fmt.time(entry.happenedAt)}>

@@ -138,6 +138,45 @@ describe('ContactTimelineCard', () => {
     expect(screen.queryByText('TASKS VIEW')).toBeNull();
   });
 
+  const callEntries = [entry('c1', 'call.ended', '2026-11-29T09:30:00Z', { properties: { callId: 'call-1', direction: 'OUTBOUND', durationSeconds: 444 } })];
+  const serveCall = (summary: string[] | null, configured = true) => {
+    serve({ entries: callEntries, threads: [], payments: [], notes: [] });
+    server.use(
+      http.get('*/ai/status', () => ok({ configured, isAdmin: false, creditsExhausted: false, credits: null })),
+      http.get('*/telephony/history/person/p1', () => ok([{ id: 'call-1', direction: 'OUTBOUND', status: 'COMPLETED', startedAt: null, durationSeconds: 444, hasRecording: false }])),
+      http.post('*/contacts/p1/calls/call-1/summary', () => ok({ summary })),
+      http.get('*/telephony/calls/call-1/transcript', () => ok([{ speaker: 'customer', text: 'Please hold the list.' }, { speaker: 'agent', text: 'I will send it by 17:00.' }])),
+    );
+  };
+
+  it('puts an AI summary inside the call entry when the call has a transcript and AI is set up', async () => {
+    serveCall(['Wants the price list held until Friday.', 'Agreed: Tunde sends the revised list by 17:00.']);
+    renderS4(<ContactTimelineCard personId="p1" extraViews={[]} />);
+    const box = within(await screen.findByTestId('call-summary'));
+    expect(box.getByText('AI call summary')).toBeInTheDocument();
+    expect(box.getByText(/Wants the price list held until Friday/)).toBeInTheDocument();
+    expect(box.getByText(/From the transcript · check before sharing/)).toBeInTheDocument();
+    await userEvent.click(box.getByRole('button', { name: 'Transcript' }));
+    expect(await box.findByText('I will send it by 17:00.')).toBeInTheDocument();
+  });
+
+  it('leaves the summary out when there is no transcript or no AI provider', async () => {
+    serveCall(null);
+    const { unmount } = renderS4(<ContactTimelineCard personId="p1" extraViews={[]} />);
+    await screen.findByTestId('call-entry');
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByTestId('call-summary')).toBeNull();
+    unmount();
+    let asked = false;
+    serveCall(['x'], false);
+    server.use(http.post('*/contacts/p1/calls/call-1/summary', () => { asked = true; return ok({ summary: ['x'] }); }));
+    renderS4(<ContactTimelineCard personId="p1" extraViews={[]} />);
+    await screen.findByTestId('call-entry');
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByTestId('call-summary')).toBeNull();
+    expect(asked).toBe(false);
+  });
+
   it('labels payment methods', () => {
     expect(methodLabel('bank_transfer', { bank_transfer: 'Bank transfer' })).toBe('Bank transfer');
     expect(methodLabel('pos_terminal', {})).toBe('Pos terminal');
@@ -349,7 +388,7 @@ describe('contact header summary', () => {
   const f = (apiName: string, type: string, position: number) => ({ id: apiName, objectId: 'o', apiName, label: apiName, type, isSystem: false, isCustom: false, isNullable: true, isActive: true, position } as FieldMetadata);
   it('leaves the language and address out of the one-line summary on the contact page', () => {
     const meta = { labelIdentifierField: 'name', fields: [f('name', 'FULL_NAME', 0), f('jobTitle', 'TEXT', 1), f('preferredLanguage', 'SELECT', 2), f('address', 'ADDRESS', 3), f('city', 'TEXT', 4)] };
-    const rec = { jobTitle: 'Head', preferredLanguage: 'yo', address: { street1: 'x' }, city: 'Lagos' };
+    const rec = { id: 'p1', jobTitle: 'Head', preferredLanguage: 'yo', address: { street1: 'x' }, city: 'Lagos' };
     expect(summaryFields(meta, rec, 5, true).map((x) => x.apiName)).toEqual(['jobTitle', 'city']);
     expect(summaryFields(meta, rec, 5, false).map((x) => x.apiName)).toContain('preferredLanguage');
   });

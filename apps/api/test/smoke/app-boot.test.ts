@@ -43,6 +43,7 @@ const PROBES: Record<string, string> = {
   MarketingModule: '/segments/status',
   OmnichannelModule: '/channels/accounts',
   CommerceModule: '/commerce/settings',
+  Contact360Module: '/contacts/{personId}/profile',
 };
 
 let app: NestExpressApplication;
@@ -81,7 +82,9 @@ describe('full app boot', () => {
   it.each(Object.entries(PROBES))('%s answers %s', async (_name, path) => {
     const objects = await A.get('/metadata/objects');
     const companyId = (objects.body.data as { id: string; apiName: string }[]).find((o) => o.apiName === 'company')!.id;
-    const res = await A.get(path.replace('{companyId}', companyId));
+    // The contact page routes are keyed on a record, so that probe makes a contact first.
+    const personId = path.includes('{personId}') ? ((await A.post('/records/person', { name: { firstName: 'Probe', lastName: 'Contact' } })).body.data.id as string) : '';
+    const res = await A.get(path.replace('{companyId}', companyId).replace('{personId}', personId));
     expect(res.status, `${path}: ${JSON.stringify(res.body).slice(0, 300)}`).toBe(200);
   });
 
