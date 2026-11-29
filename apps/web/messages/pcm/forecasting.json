@@ -91,6 +91,7 @@
   "reminderToday": "Reminder don go today",
   "reminderSent": "Reminder go {when}",
   "reopen": "Open again",
+  "lockedBanner": "This forecast don lock on {when}. Ask a manager make dem open am again if you wan change anything.",
   "reopenTitle": "Open {period} again",
   "reopenHint": "Reps and managers fit submit and adjust again till e close. We go write the reopening inside audit log.",
   "reopenHours": "Open for",

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
@@ -172,6 +172,7 @@ describe('forecast lock on the Forecast screen', () => {
     wireForecast([], lockOf({ locked: true, lockAt: '2026-11-20T16:00:00Z' }));
     const { unmount } = renderApp(<ForecastPage />, { msgs });
     expect(await screen.findByText(/· locked$/)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/This forecast locked on Fri 20 Nov, 1[67]:00\. Ask a manager to reopen it to make changes\./);
     expect(screen.getByRole('button', { name: 'Submit team forecast' })).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Reopen' })).not.toBeInTheDocument();
     unmount();
@@ -180,7 +181,8 @@ describe('forecast lock on the Forecast screen', () => {
     wireForecast(['FORECAST_ADJUST'], lockOf({ locked: true, lockAt: '2026-11-20T16:00:00Z' }));
     server.use(http.post('/api/v1/forecast/periods/q/reopen', async ({ request }) => { body = await request.json(); return HttpResponse.json({ data: lockOf({}) }); }));
     renderApp(<ForecastPage />, { msgs });
-    await userEvent.click(await screen.findByRole('button', { name: 'Reopen' }));
+    expect(within(await screen.findByRole('status')).getByRole('button', { name: 'Reopen' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Reopen' }));
     await userEvent.type(await screen.findByLabelText('Reason'), 'Late deal');
     await userEvent.click(screen.getByRole('button', { name: 'Reopen forecast' }));
     await waitFor(() => expect(body).toEqual({ hours: 48, reason: 'Late deal' }));
@@ -191,6 +193,7 @@ describe('forecast lock on the Forecast screen', () => {
     renderApp(<ForecastPage />, { msgs });
     expect(await screen.findByText(/· reopened until Sun 6 Dec, 1[67]:00$/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Submit team forecast' })).toBeEnabled();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 });
 

@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Button, CalendarIcon, CheckIcon, ChevronDownIcon, Dialog, DownloadIcon, DropdownMenu, EmptyState, Field, initials, Input, Select, Skeleton } from '@kasuwa/ui';
+import { Button, CalendarIcon, CheckIcon, ChevronDownIcon, Dialog, DownloadIcon, DropdownMenu, EmptyState, Field, initials, Input, LockIcon, Select, Skeleton } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import type { ItemResponse, ListResponse } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
@@ -129,11 +129,17 @@ export function ForecastPage() {
                 />
                 <Seg label={t('title')} value={tab} onChange={setTab} options={[{ value: 'role', label: t('byRep') }, { value: 'territory', label: t('byTerritory') }]} />
                 <button type="button" className={relBtn} onClick={exportCsv}><DownloadIcon size={16} aria-hidden />{t('export')}</button>
-                {lock?.locked && isManager && <button type="button" className={relBtn} onClick={() => setReopening(true)}>{t('reopen')}</button>}
                 <button type="button" className={relPrimary} disabled={submit.isPending || !rows.length || !!lock?.locked} onClick={() => submit.mutate()}>{t('submitTeam')}</button>
               </>
             }
           />
+          {lock?.locked && (
+            <div role="status" className="flex flex-wrap items-center gap-3 rounded-[12px] bg-champagne-tint px-4 py-3 text-md text-champagne-text shadow-[inset_2px_0_0_var(--k-champagne)]">
+              <LockIcon size={16} aria-hidden className="flex-none" />
+              <span className="min-w-0 flex-1">{t('lockedBanner', { when: whenText(lock.lockAt, fmt.timeZone, fmt.locale) })}</span>
+              {isManager && <button type="button" className={relBtn} onClick={() => setReopening(true)}>{t('reopen')}</button>}
+            </div>
+          )}
           <StatCards
             items={[
               { key: 'quota', label: t('stat.quota'), value: M(total.quota), sub: t('stat.quotaSub', { count: rows.length }) },
