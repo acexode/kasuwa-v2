@@ -26,8 +26,34 @@ export const preferencesSchema = z.object({
   numberFormat: z.enum(['auto', 'comma-dot', 'dot-comma', 'space-comma', 'apostrophe-dot']),
   firstDayOfWeek: z.enum(['auto', '0', '1', '6']),
   currency: z.string().regex(/^[A-Z]{3}$/),
-  openRecordsIn: z.enum(['panel', 'page']),
+  openRecordsIn: z.enum(['panel', 'page', 'split']),
   labs: z.record(z.string().regex(/^[a-z0-9._-]{1,60}$/), z.boolean()),
+  // App preferences (W20-A). Plain values the web app reads; the server only validates and stores them.
+  newTabOnModClick: z.boolean(),
+  startPage: z.enum(['home', 'deals', 'inbox', 'contacts', 'tasks']),
+  rowsPerPage: z.union([z.literal(25), z.literal(50), z.literal(100)]),
+  dealsView: z.enum(['board', 'list']),
+  inboxView: z.enum(['assigned', 'all', 'unassigned']),
+  clickToCall: z.enum(['softphone', 'whatsapp', 'device']),
+  openCallerRecord: z.boolean(),
+  confirmTemplate: z.boolean(),
+  confirmBulk: z.boolean(),
+  confirmLeave: z.boolean(),
+  reduceMotion: z.boolean(),
+  largerText: z.boolean(),
+  underlineLinks: z.boolean(),
+  keyboardShortcuts: z.boolean(),
+  // What teammates see on the profile card.
+  profile: z.object({
+    jobTitle: z.string().trim().max(120),
+    pronunciation: z.string().trim().max(120),
+    languages: z.array(z.enum(['en', 'fr', 'pcm', 'ha', 'yo', 'ig'])).max(6),
+    workingHours: z.object({ days: z.enum(['weekdays', 'everyday', 'weekends']), from: z.string().regex(/^\d{2}:\d{2}$/), to: z.string().regex(/^\d{2}:\d{2}$/) }).partial().strict(),
+  }).partial().strict(),
+  // Quiet hours are enforced when push and WhatsApp alerts go out (see notifications/quiet-hours.ts).
+  notifications: z.object({
+    quiet: z.object({ on: z.boolean(), from: z.string().regex(/^\d{2}:\d{2}$/), to: z.string().regex(/^\d{2}:\d{2}$/), weekends: z.boolean(), urgent: z.boolean() }).partial().strict(),
+  }).partial().strict(),
 }).partial().strict();
 export type UserPreferences = z.infer<typeof preferencesSchema>;
 
@@ -97,7 +123,12 @@ export class UserProfileService {
     const structured = p.givenNames !== undefined || p.familyName !== undefined;
     const display = p.name ?? (structured ? composeDisplayName(given, family) || cur.name : cur.name);
     const before = cur.preferences ?? {};
-    const prefs: UserPreferences = p.preferences ? { ...before, ...p.preferences, ...(p.preferences.labs ? { labs: { ...before.labs, ...p.preferences.labs } } : {}) } : before;
+    const prefs: UserPreferences = p.preferences ? {
+      ...before, ...p.preferences,
+      ...(p.preferences.labs ? { labs: { ...before.labs, ...p.preferences.labs } } : {}),
+      ...(p.preferences.profile ? { profile: { ...before.profile, ...p.preferences.profile } } : {}),
+      ...(p.preferences.notifications ? { notifications: { quiet: { ...before.notifications?.quiet, ...p.preferences.notifications.quiet } } } : {}),
+    } : before;
     await this.db.withGlobalTx((tx) => tx.execute(sql`
       update "user" set name = ${display}, given_names = ${given.length ? given.join('\n') : null}, family_name = ${family},
         avatar_url = ${p.avatarUrl === undefined ? cur.avatar_url : p.avatarUrl}, locale = ${p.locale ?? cur.locale}, time_zone = ${p.timeZone ?? cur.time_zone}, phone = ${p.phone === undefined ? cur.phone : p.phone},
