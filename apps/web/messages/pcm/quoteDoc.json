@@ -116,7 +116,9 @@
     "deal": "Deal",
     "noDeal": "No deal",
     "dealHint": "Pick one make we copy im products and customer enter the quote.",
-    "name": "Quote name"
+    "name": "Quote name",
+    "terms": "Payment terms",
+    "po": "PO number"
   },
   "stages": "Quote stages",
   "stage": {
@@ -155,7 +157,9 @@
     "currency": "Currency",
     "validUntil": "Valid until",
     "preparedBy": "Prepared by",
-    "invoice": "Invoice"
+    "invoice": "Invoice",
+    "po": "PO number",
+    "terms": "How to pay"
   },
   "daysCount": "{count, plural, one {# day} other {# days}}",
   "validUntilShort": "valid until {date}",

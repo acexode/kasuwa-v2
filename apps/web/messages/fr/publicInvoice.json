@@ -1,0 +1,45 @@
+{
+  "brand": "Facture",
+  "poweredBy": "Propulsé par Kasuwa",
+  "invalid": "Ce lien de facture n’est pas valide.",
+  "invoice": "Facture",
+  "creditNote": "Avoir",
+  "billedTo": "Facturé à {name}",
+  "balanceDue": "Solde dû",
+  "overdue": "En retard",
+  "issued": "Émise le",
+  "due": "Échéance",
+  "po": "N° de bon de commande",
+  "col": {
+    "item": "Article",
+    "qty": "Qté",
+    "unit": "Prix unitaire",
+    "amount": "Montant"
+  },
+  "totals": {
+    "subtotal": "Sous-total",
+    "tax": "Taxe",
+    "wht": "Retenue à la source",
+    "total": "Total",
+    "paid": "Payé",
+    "balance": "Solde dû"
+  },
+  "note": "Note",
+  "pay": "Payer {amount}",
+  "pdf": "Télécharger le PDF",
+  "payFailed": "Impossible d’ouvrir la page de paiement. Veuillez payer par virement ou contacter l’émetteur.",
+  "paidThanks": "Payée en totalité. Merci.",
+  "status": {
+    "PAID": "Payée",
+    "VOID": "Annulée"
+  },
+  "terms": {
+    "label": "Conditions de paiement",
+    "DUE_ON_RECEIPT": "Payable à réception",
+    "NET_7": "Net 7 jours",
+    "NET_14": "Net 14 jours",
+    "NET_30": "Net 30 jours",
+    "NET_60": "Net 60 jours",
+    "customDays": "Net {days} jours"
+  }
+}

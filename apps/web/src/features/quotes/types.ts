@@ -25,6 +25,8 @@ export type QuoteDetailData = {
   company: { id: string; name: string | null } | null;
   contact: { id: string; name: string | null; email: string | null; title: string | null } | null;
   deal: { id: string; name: string | null } | null;
+  poNumber: string | null;
+  paymentTerms: { code: string; days: number | null } | null;
   priceBook: string | null; preparedBy: string | null; approvedByManager: boolean; maxDiscountPct: number;
   sent: { at: string; by: string | null } | null; approvedAt: string | null;
   views: { count: number; first: string | null; last: string | null };

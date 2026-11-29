@@ -133,7 +133,9 @@
     "addLine": "Add line",
     "subtotal": "Subtotal before VAT",
     "vatNote": "We go calculate VAT when invoice save.",
-    "created": "Draft invoice don create"
+    "created": "Draft invoice don create",
+    "terms": "Payment terms",
+    "po": "PO number"
   },
   "issued": "Invoice don issue",
   "voided": "Invoice don cancel",
@@ -163,7 +165,8 @@
     "noViews": "Nobody don open am",
     "due": "Due",
     "paid": "Don pay",
-    "paidOf": "{paid} from {total}"
+    "paidOf": "{paid} from {total}",
+    "opened": "Dem open am {count, plural, one {# time} other {# times}} · last {date}"
   },
   "billedTo": "bill {name}",
   "vatIncluded": "VAT {rate}% dey inside",
@@ -188,7 +191,9 @@
     "payBy": "Pay by",
     "deal": "Deal",
     "quote": "Quote",
-    "owner": "Owner"
+    "owner": "Owner",
+    "po": "PO number",
+    "terms": "How to pay"
   },
   "net": "net {days}",
   "payByVia": "Card, transfer or USSD through {providers}",
@@ -236,7 +241,27 @@
     "noneClosed": "We no send any reminder.",
     "whatsapp": "WhatsApp reminder",
     "email": "Email reminder",
-    "sent": "Send am {date}"
+    "sent": "Send am {date}",
+    "toggle": "Automatic reminders",
+    "toggled": "Automatic reminders don change",
+    "next": "Next: {step}",
+    "failed": "E no go {date}",
+    "off": "Automatic reminders dey off for this invoice.",
+    "workspaceOff": "Automatic reminders dey off for this workspace.",
+    "step": {
+      "before": "Before due",
+      "on": "Na due date",
+      "late": "{days} days late"
+    },
+    "channel": {
+      "whatsapp": "WhatsApp",
+      "email": "Email"
+    },
+    "state": {
+      "read": "dem read am",
+      "opened": "dem open am",
+      "delivered": "e don reach"
+    }
   },
   "activity": "Activity",
   "feed": {
@@ -248,7 +273,29 @@
     "einvoice": "E-invoice don submit",
     "credit": "Credit note don create",
     "created": "Invoice don create",
-    "createdFrom": "Create am from {quote}"
+    "createdFrom": "Create am from {quote}",
+    "viewedBy": "{name} see the invoice",
+    "viewed": "Customer see the invoice",
+    "from": "from {channel}",
+    "sentOn": "Send am for {channels}",
+    "autoWhatsapp": "Reminder go through WhatsApp (automatic)",
+    "autoEmail": "Reminder go through email (automatic)"
   },
-  "detailFailed": "We no fit load some details of this invoice."
+  "detailFailed": "We no fit load some details of this invoice.",
+  "sendToCustomer": {
+    "menu": "Send to customer",
+    "sent": "Invoice don go to the customer"
+  },
+  "terms": {
+    "DUE_ON_RECEIPT": "Pay when you receive am",
+    "NET_7": "Net 7",
+    "NET_14": "Net 14",
+    "NET_30": "Net 30",
+    "NET_60": "Net 60",
+    "CUSTOM": "Your own days",
+    "customDays": "Net {days} days",
+    "customLabel": "Number of days",
+    "days": "Days",
+    "onReceiptShort": "pay when you receive am"
+  }
 }

@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
-  AccountsIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, ConversationsIcon, CopyIcon, DropdownMenu, EmailIcon, EmptyState, LinkIcon, MoreIcon, PaperPlaneIcon, PlusIcon, PreviewIcon, RecordPaymentIcon, Skeleton, ViewedIcon,
+  AccountsIcon, CheckIcon, ChevronDownIcon, ClockIcon, ChevronUpIcon, CloseIcon, ConversationsIcon, CopyIcon, DropdownMenu, EmailIcon, EmptyState, LinkIcon, MoreIcon, PaperPlaneIcon, PlusIcon, PreviewIcon, RecordPaymentIcon, Skeleton, Switch, ViewedIcon,
 } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -59,6 +59,10 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
   const voidIt = useCommerceAction(() => api.post(`/invoices/${invoiceId}/void`), { success: t('voided') });
   const credit = useCommerceAction(() => api.post(`/invoices/${invoiceId}/credit-note`, {}), { success: t('creditCreated') });
   const einvoice = useCommerceAction(() => api.post(`/invoices/${invoiceId}/einvoice`), { success: t('einvoiceDone') });
+  const toggleAuto = useCommerceAction((enabled: boolean) => api.post(`/invoices/${invoiceId}/auto-reminders`, { enabled }), { success: t('reminders.toggled') });
+  const sendNow = useCommerceAction((channels: string[]) => api.post<{ data: { sent: string[]; failed: { channel: string; error: string }[] } }>(`/invoices/${invoiceId}/send`, { channels }), {
+    onDone: (r) => { if (r.data.sent.length) notify.success(t('sendToCustomer.sent')); if (r.data.failed.length) notify.error(new Error(r.data.failed.map((x) => `${t(`reminders.channel.${x.channel}`)}: ${x.error}`).join('; '))); },
+  });
   const pay = useCommerceAction(() => api.post(`/invoices/${invoiceId}/payments`, { amountMinor: String(Math.round(Number(amount) * 100)), method: 'bank_transfer' }), { success: t('paymentRecorded'), onDone: () => { setAmount(''); setPanel(null); } });
   const i = inv.data;
   const d = detail.data;
@@ -110,11 +114,21 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
               : { tone: 'neutral', text: dueDays === 0 ? t('pill.dueToday') : dueDays !== null && dueDays > 0 ? t('pill.dueIn', { count: dueDays }) : t('status.UNPAID') };
 
   const sentDone = i.status !== 'DRAFT';
+  const views = d?.views;
+  const channelName = (c: string) => t(`reminders.channel.${c}`);
+  const channelInline = (c: string) => (c === 'whatsapp' ? channelName(c) : channelName(c).toLowerCase());
+  const sentVia = d?.sentVia?.length ? new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(d.sentVia.map(channelInline)) : '';
+  const nextAt = (iso: string) => {
+    const d = new Date(iso);
+    const wk = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: f.timeZone }).format(d);
+    return `${wk} ${dayTime(d, locale, f.timeZone)}`;
+  };
+  const stepName = (k: { kind?: string; days?: number }) => t(`reminders.step.${k.kind ?? 'on'}`, { days: k.days ?? 0 });
   const createdSub = [t('stage.created', { date: shortOnly(d?.createdAt ?? i.createdAt) }), d?.owner ? t('stage.by', { name: d.owner }) : ''].filter(Boolean).join(' ');
   const stages: Stage[] = [
     { key: 'draft', label: t('stage.draft'), state: 'done', sub: createdSub },
-    { key: 'sent', label: t('stage.sent'), state: sentDone ? 'done' : 'todo', sub: sentDone ? [shortOnly(d?.issuedAt ?? i.issueDate), d?.issuedBy].filter(Boolean).join(' · ') : t('stage.notSent') },
-    { key: 'viewed', label: t('stage.viewed'), state: 'todo', sub: t('stage.noViews') },
+    { key: 'sent', label: t('stage.sent'), state: sentDone ? 'done' : 'todo', sub: sentDone ? [shortOnly(d?.issuedAt ?? i.issueDate), sentVia || d?.issuedBy].filter(Boolean).join(' · ') : t('stage.notSent') },
+    { key: 'viewed', label: t('stage.viewed'), state: views?.count ? 'done' : 'todo', sub: views?.count ? t('stage.opened', { count: views.count, date: shortOnly(views.last) }) : t('stage.noViews') },
     {
       key: 'due', label: t('stage.due'), state: late ? 'late' : i.status === 'PAID' || i.status === 'VOID' ? 'done' : sentDone ? 'current' : 'todo',
       sub: i.dueDate ? `${dayDate(i.dueDate, locale, { year: false })}${late ? ` · ${t('due.late', { count: lateDays })}` : dueDays !== null && dueDays >= 0 && i.status !== 'PAID' ? ` · ${dueDays === 0 ? t('due.today') : t('due.in', { count: dueDays })}` : ''}` : '—',
@@ -126,7 +140,10 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
   for (const e of d?.events ?? []) {
     const by = e.actor ? ` · ${e.actor}` : '';
     const sub = `${when(e.at)}${by}`;
-    if (e.name === 'invoice.reminder-sent') feed.push({ key: `${e.at}r`, icon: e.properties.channel === 'whatsapp' ? <ConversationsIcon size={14} strokeWidth={2} /> : <EmailIcon size={14} strokeWidth={2} />, title: t(e.properties.channel === 'whatsapp' ? 'feed.reminderWhatsapp' : 'feed.reminderEmail'), sub });
+    if (e.name === 'invoice.viewed') feed.push({ key: `${e.at}w`, icon: <ViewedIcon size={14} strokeWidth={2} />, title: t(contactName ? 'feed.viewedBy' : 'feed.viewed', { name: contactName.split(' ')[0] ?? '' }), sub: `${when(e.at)}${e.properties.via ? ` · ${t('feed.from', { channel: channelInline(String(e.properties.via)) })}` : ''}` });
+    else if (e.name === 'invoice.sent') feed.push({ key: `${e.at}s`, icon: <PaperPlaneIcon size={14} strokeWidth={2} />, title: t('feed.sentOn', { channels: new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(((e.properties.channels as string[] | undefined) ?? []).map(channelInline)) }), sub });
+    else if (e.name === 'invoice.reminder-sent' && e.properties.auto) feed.push({ key: `${e.at}ra`, icon: e.properties.channel === 'whatsapp' ? <ConversationsIcon size={14} strokeWidth={2} /> : <EmailIcon size={14} strokeWidth={2} />, title: t(e.properties.channel === 'whatsapp' ? 'feed.autoWhatsapp' : 'feed.autoEmail'), sub: when(e.at) });
+    else if (e.name === 'invoice.reminder-sent') feed.push({ key: `${e.at}r`, icon: e.properties.channel === 'whatsapp' ? <ConversationsIcon size={14} strokeWidth={2} /> : <EmailIcon size={14} strokeWidth={2} />, title: t(e.properties.channel === 'whatsapp' ? 'feed.reminderWhatsapp' : 'feed.reminderEmail'), sub });
     else if (e.name === 'payment.received') feed.push({ key: `${e.at}p`, icon: <RecordPaymentIcon size={14} strokeWidth={2} />, title: t('feed.payment', { amount: f.money({ amountMinor: String(e.properties.amountMinor ?? '0'), currencyCode: cur }) }), sub });
     else if (e.name === 'invoice.issued') feed.push({ key: `${e.at}i`, icon: <PaperPlaneIcon size={14} strokeWidth={2} />, title: t('feed.issued'), sub });
     else if (e.name === 'invoice.void') feed.push({ key: `${e.at}v`, icon: <CloseIcon size={14} strokeWidth={2} />, title: t('feed.void'), sub });
@@ -136,6 +153,7 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
   feed.push({ key: 'created', icon: <PlusIcon size={14} strokeWidth={2} />, title: d?.quote ? t('feed.createdFrom', { quote: `${d.quote.number ?? ''} v${d.quote.version}` }) : t('feed.created'), sub: [when(d?.createdAt ?? i.createdAt), d?.owner].filter(Boolean).join(' · ') });
 
   const menu = [
+    ...(i.status !== 'DRAFT' && i.status !== 'VOID' && i.kind === 'INVOICE' ? [{ label: t('sendToCustomer.menu'), onSelect: () => sendNow.mutate(['whatsapp', 'email']) }] : []),
     ...(open && i.kind === 'INVOICE' ? [{ label: t('actions.creditNote'), onSelect: () => credit.mutate(undefined) }] : []),
     ...(i.status !== 'DRAFT' && i.status !== 'VOID' && !i.irn ? [{ label: t('actions.einvoice'), onSelect: () => einvoice.mutate(undefined) }] : []),
     ...(open ? [{ label: t('actions.void'), danger: true, onSelect: async () => { if (await confirm({ title: t('voidConfirm'), danger: true })) voidIt.mutate(undefined); } }] : []),
@@ -194,10 +212,11 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
               <Fact label={t('fact.billTo')}>{companyLink ?? '—'}</Fact>
               <Fact label={t('fact.contact')}>{d?.contact?.name && i.contactId ? <Link href={`/${tenant}/objects/person/${i.contactId}`} className={recordLinkCls}><NameDisc name={d.contact.name} />{d.contact.name}</Link> : '—'}</Fact>
               {d?.contact?.email && <Fact label={t('fact.email')}>{d.contact.email}</Fact>}
+              {d?.poNumber && <Fact label={t('fact.po')}><span className="font-mono">{d.poNumber}</span></Fact>}
             </FactGroup>
             <FactGroup title={t('group.terms')}>
               <Fact label={t('fact.issued')}>{i.issueDate ? dayDate(i.issueDate, locale) : '—'}</Fact>
-              <Fact label={t('fact.due')}>{i.dueDate ? `${dayDate(i.dueDate, locale)}${d?.netDays && d.netDays > 0 ? ` · ${t('net', { days: d.netDays })}` : ''}` : '—'}</Fact>
+              <Fact label={t('fact.due')}>{i.dueDate ? `${dayDate(i.dueDate, locale)}${d?.paymentTerms ? ` · ${d.paymentTerms.days === 0 ? t('terms.onReceiptShort') : t('net', { days: d.paymentTerms.days ?? 0 })}` : d?.netDays && d.netDays > 0 ? ` · ${t('net', { days: d.netDays })}` : ''}` : '—'}</Fact>
               <Fact label={t('fact.currency')}>{cur} · {currencyName}</Fact>
               <Fact label={t('fact.payBy')}>{providers ? t('payByVia', { providers }) : t('payByTransfer')}</Fact>
             </FactGroup>
@@ -226,7 +245,7 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
             )}
             <DCard
               title={t('lines')}
-              action={<button type="button" className="inline-flex h-8 items-center gap-2 rounded-[10px] bg-transparent px-3 text-md font-medium text-slate-strong hover:bg-surface-sunken" onClick={() => window.open(`/api/v1/invoices/${invoiceId}/pdf`, '_blank', 'noopener')}><ViewedIcon size={16} strokeWidth={2} aria-hidden />{t('previewAsCustomer')}</button>}
+              action={<button type="button" className="inline-flex h-8 items-center gap-2 rounded-[10px] bg-transparent px-3 text-md font-medium text-slate-strong hover:bg-surface-sunken" onClick={() => (d?.publicPath ? window.open(d.publicPath, '_blank', 'noopener') : window.open(`/api/v1/invoices/${invoiceId}/pdf`, '_blank', 'noopener'))}><ViewedIcon size={16} strokeWidth={2} aria-hidden />{t('previewAsCustomer')}</button>}
             >
               <div className="overflow-x-auto">
                 <div className="min-w-[560px]">
@@ -310,10 +329,27 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
                 {i.qrPayload && <span className="text-[13px] text-slate">{t('einvoice.qr')}</span>}
               </DCard>
             )}
-            <DCard title={t('reminders.title')} gap={1}>
-              {!d?.reminders.length ? <p className="m-0 py-1 text-md text-slate-strong">{open ? t('reminders.none') : t('reminders.noneClosed')}</p> : d.reminders.map((r) => (
-                <FeedItem key={r.at} icon={r.channel === 'whatsapp' ? <ConversationsIcon size={14} strokeWidth={2} /> : <EmailIcon size={14} strokeWidth={2} />} title={t(r.channel === 'whatsapp' ? 'reminders.whatsapp' : 'reminders.email')} sub={`${t('reminders.sent', { date: when(r.at) })}${r.by ? ` · ${r.by}` : ''}`} />
+            <DCard
+              title={t('reminders.title')}
+              gap={1}
+              action={canLink && d?.autoReminders?.workspaceEnabled ? <Switch aria-label={t('reminders.toggle')} checked={d.autoReminders?.enabled} disabled={toggleAuto.isPending} onCheckedChange={(c) => toggleAuto.mutate(c)} /> : undefined}
+            >
+              {!d?.reminders.length && !d?.autoReminders?.next && <p className="m-0 py-1 text-md text-slate-strong">{open ? t('reminders.none') : t('reminders.noneClosed')}</p>}
+              {[...(d?.reminders ?? [])].reverse().map((r) => r.auto ? (
+                <FeedItem
+                  key={`${r.at}a`}
+                  icon={<CheckIcon size={14} strokeWidth={2} />}
+                  title={`${stepName(r)} · ${channelInline(r.channel)}`}
+                  sub={r.state === 'failed' ? t('reminders.failed', { date: shortOnly(r.at) }) : `${t('reminders.sent', { date: shortOnly(r.at) })}${r.state && r.state !== 'sent' ? ` · ${t(`reminders.state.${r.state}`)}` : ''}`}
+                />
+              ) : (
+                <FeedItem key={`${r.at}m`} icon={r.channel === 'whatsapp' ? <ConversationsIcon size={14} strokeWidth={2} /> : <EmailIcon size={14} strokeWidth={2} />} title={t(r.channel === 'whatsapp' ? 'reminders.whatsapp' : 'reminders.email')} sub={`${t('reminders.sent', { date: when(r.at) })}${r.by ? ` · ${r.by}` : ''}`} />
               ))}
+              {d?.autoReminders?.next && (
+                <FeedItem icon={<ClockIcon size={14} strokeWidth={2} />} title={`${t('reminders.next', { step: stepName(d.autoReminders?.next) })} · ${channelInline(d.autoReminders?.next.channel)}`} sub={nextAt(d.autoReminders?.next.at)} />
+              )}
+              {open && d?.autoReminders && !d.autoReminders.enabled && d.autoReminders?.workspaceEnabled && <p className="m-0 py-1 text-[13px] text-slate">{t('reminders.off')}</p>}
+              {open && d?.autoReminders && !d.autoReminders.workspaceEnabled && <p className="m-0 py-1 text-[13px] text-slate">{t('reminders.workspaceOff')}</p>}
             </DCard>
             <DCard title={t('activity')} gap={1}>
               {feed.map((e) => <FeedItem key={e.key} icon={e.icon} title={e.title} sub={e.sub} />)}
