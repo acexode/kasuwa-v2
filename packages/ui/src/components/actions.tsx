@@ -169,9 +169,13 @@ export function Field({ label, hint, error, children, className }: FieldProps) {
   );
 }
 
-export type CheckboxProps = Omit<RCheckbox.CheckboxProps, 'onChange'> & { label?: ReactNode };
+export type CheckboxProps = Omit<RCheckbox.CheckboxProps, 'onChange'> & {
+  label?: ReactNode;
+  /** `table` is the record-list form: 16px, 3px corners, a 1.5px inset ring (record-index design). */
+  look?: 'default' | 'table';
+};
 
-export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Checkbox({ label, className, id, ...rest }, ref) {
+export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Checkbox({ label, look, className, id, ...rest }, ref) {
   const gen = useId();
   const cid = id ?? gen;
   const box = (
@@ -181,12 +185,13 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
       className={cn(
         'flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border border-ring-control bg-field hover:border-slate data-[state=checked]:border-jade data-[state=checked]:bg-jade data-[state=indeterminate]:border-jade data-[state=indeterminate]:bg-jade disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:opacity-60',
         focusRing,
+        look === 'table' && '!size-4 !rounded-[3px] !border-0 bg-surface shadow-[inset_0_0_0_1.5px_var(--k-ring-control)] hover:border-0 hover:bg-surface hover:shadow-[inset_0_0_0_1.5px_var(--k-slate)] data-[state=checked]:bg-jade data-[state=checked]:shadow-none data-[state=indeterminate]:bg-jade data-[state=indeterminate]:shadow-none',
         className,
       )}
       {...rest}
     >
       <RCheckbox.Indicator className="text-fg-on-primary">
-        <CheckIcon size={12} strokeWidth={3} className="in-data-[state=indeterminate]:hidden" />
+        <CheckIcon size={look === 'table' ? 11 : 12} strokeWidth={3} className="in-data-[state=indeterminate]:hidden" />
         <MinusIcon size={12} strokeWidth={3} className="hidden in-data-[state=indeterminate]:block" />
       </RCheckbox.Indicator>
     </RCheckbox.Root>

@@ -10,7 +10,7 @@ import { useTitle } from './titles';
 
 const chipBase = 'inline-flex h-[var(--k-chip-h)] max-w-full min-w-0 items-center gap-1.5 rounded-full bg-surface-sunken pr-2.5 pl-1.5 text-sm font-medium text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] align-middle';
 // Table cells draw references as an icon tile and plain text, as the record-index design does; pills elsewhere.
-const plainBase = 'inline-flex max-w-full min-w-0 items-center gap-1.5 text-ink align-middle';
+const plainBase = 'inline-flex max-w-full min-w-0 items-center gap-2 text-ink align-middle';
 
 type ChipVariant = 'pill' | 'plain';
 const ChipVariantContext = createContext<ChipVariant>('pill');
@@ -19,6 +19,8 @@ const ChipVariantContext = createContext<ChipVariant>('pill');
 export function PlainChips({ children }: { children: ReactNode }) {
   return <ChipVariantContext.Provider value="plain">{children}</ChipVariantContext.Provider>;
 }
+
+export const usePlainChips = () => useContext(ChipVariantContext) === 'plain';
 
 function useChipBase() {
   return useContext(ChipVariantContext) === 'plain' ? plainBase : chipBase;
@@ -58,7 +60,14 @@ export function EntityChip({ icon, children, href, onOpen, className, title, til
 }
 
 /** Decorative avatar: the label next to it already names the chip, so hide it from assistive tech. */
-const Dot = ({ name }: { name: string }) => <span aria-hidden className="inline-flex"><Avatar name={name} size="xs" /></span>;
+const Dot = ({ name }: { name: string }) => {
+  // Record tables draw owners as a 24px grey initials disc (record-index design); chips elsewhere keep the jade avatar.
+  if (useContext(ChipVariantContext) === 'plain') {
+    const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => Array.from(w)[0]).join('').toUpperCase();
+    return <span aria-hidden className="flex size-6 shrink-0 items-center justify-center rounded-full bg-divider text-sm font-semibold text-slate-strong">{ini}</span>;
+  }
+  return <span aria-hidden className="inline-flex"><Avatar name={name} size="xs" /></span>;
+};
 
 const PERSON_OBJECTS = new Set(['person', 'contact', 'lead', 'user']);
 
@@ -76,7 +85,9 @@ export function RecordChip({ object, id, labelOverride }: { object: string; id: 
   if (!label) return <span className={cn(base, 'text-fg-subtle')} aria-busy>…</span>;
   const Icon = getIcon(title.data?.icon);
   const person = PERSON_OBJECTS.has(object);
-  const icon = person ? <Dot name={label} /> : <Icon size={12} aria-hidden className="text-fg-muted" />;
+  const plain = useContext(ChipVariantContext) === 'plain';
+  // In tables a related record is plain text, as drawn; chips elsewhere keep their icon.
+  const icon = plain && !person ? undefined : person ? <Dot name={label} /> : <Icon size={12} aria-hidden className="text-fg-muted" />;
   return (
     <EntityChip tile={!person} href={`/${tenant}/objects/${object}/${id}`} icon={icon} onOpen={() => openSidePanel('record.preview', { object, id })}>
       {label}

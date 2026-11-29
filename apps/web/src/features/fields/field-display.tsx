@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { cn, Tag, TAG_COLORS, type TagColor, CheckIcon, CloseIcon, FileTextIcon, OpenIcon, StarIcon, TerritoriesIcon } from '@kasuwa/ui';
 import type { FieldMetadata, Money } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
-import { ActorChip, EntityChip, RecordChip, RefChip } from './chips';
+import { ActorChip, EntityChip, RecordChip, RefChip, usePlainChips } from './chips';
 import { refTarget } from './targets';
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -42,6 +42,12 @@ export function domainOf(url: string): string {
 }
 
 export const hrefOf = (url: string): string => (/^[a-z][a-z0-9+.-]*:/i.test(url) ? url : `https://${url}`);
+
+/** "+2348033141234" -> "+234 803 314 1234" (Nigerian mobile numbers, as the record tables draw them); anything else is left alone. */
+export function groupPhone(p: string): string {
+  const m = /^\+234(\d{3})(\d{3})(\d{4})$/.exec(p.replace(/\s+/g, ''));
+  return m ? `+234 ${m[1]} ${m[2]} ${m[3]}` : p;
+}
 
 export function phoneLabel(calling: unknown, number: unknown): string {
   return [text(calling), text(number)].map((s) => s.trim()).filter(Boolean).join(' ');
@@ -97,6 +103,11 @@ export function FieldDisplay({ field, value, mode = 'full', empty }: FieldDispla
   const t = useTranslations('fields');
   const fmt = useFormat();
   const compact = mode === 'compact';
+  const plain = usePlainChips();
+  // An empty owner reads "Unassigned" next to a dashed disc in record tables (record-index design).
+  if (isEmptyValue(value) && plain && refTarget(field)?.kind === 'member') {
+    return <span className="inline-flex items-center gap-2 text-slate"><span aria-hidden className="size-6 shrink-0 rounded-full border border-dashed border-ring-control" />{t('unassigned')}</span>;
+  }
   if (isEmptyValue(value)) return <>{empty ?? <span className="text-slate">–</span>}</>;
 
   const target = refTarget(field);
@@ -163,13 +174,13 @@ export function FieldDisplay({ field, value, mode = 'full', empty }: FieldDispla
     case 'EMAILS': {
       if (!isObj(value)) return <span>{text(value)}</span>;
       const all = [text(value.primaryEmail), ...(Array.isArray(value.additionalEmails) ? value.additionalEmails.map(text) : [])].filter(Boolean);
-      return <ChipRow compact={compact} items={all.map((e) => <EntityChip key={e} href={`mailto:${e}`} className="text-jade-text">{e}</EntityChip>)} />;
+      return <ChipRow compact={compact} items={all.map((e) => <EntityChip key={e} href={`mailto:${e}`} className={plain ? 'text-slate-strong' : 'text-jade-text'}>{e}</EntityChip>)} />;
     }
     case 'PHONES': {
       if (!isObj(value)) return <span>{text(value)}</span>;
       const first = phoneLabel(value.primaryPhoneCallingCode, value.primaryPhoneNumber);
       const more = (Array.isArray(value.additionalPhones) ? value.additionalPhones : []).filter(isObj).map((p) => phoneLabel(p.callingCode, p.number));
-      return <ChipRow compact={compact} items={[first, ...more].filter(Boolean).map((p) => <EntityChip key={p} href={`tel:${p.replace(/\s+/g, '')}`}>{p}</EntityChip>)} />;
+      return <ChipRow compact={compact} items={[first, ...more].filter(Boolean).map((p) => <EntityChip key={p} href={`tel:${p.replace(/\s+/g, '')}`}>{plain ? groupPhone(p) : p}</EntityChip>)} />;
     }
     case 'LINKS': {
       if (!isObj(value)) return <span>{text(value)}</span>;

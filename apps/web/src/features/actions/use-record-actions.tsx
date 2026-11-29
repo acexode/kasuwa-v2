@@ -1,10 +1,9 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { GitMerge, Heart, UserCog, XCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
-import { DownloadIcon, EditIcon, PlayIcon, RotateCcwIcon, TrashIcon, type IconComponent, type MenuItem } from '@kasuwa/ui';
+import { AssignIcon, BanIcon, DownloadIcon, EditIcon, PlayIcon, ReplyIcon, RotateCcwIcon, StarIcon, TrashIcon, type IconComponent, type MenuItem } from '@kasuwa/ui';
 import { useFavourites } from '@/features/navigation/use-favourites';
 import { useBulk } from '@/features/views/data';
 import { api, getTenant } from '@/lib/api';
@@ -111,14 +110,14 @@ export function useRecordActions(o: RecordActionsOptions): { actions: ActionDef[
 
   const meta: Record<ActionId, { label: string; icon: IconComponent; danger?: boolean }> = {
     update: { label: t('update'), icon: EditIcon },
-    assignOwner: { label: t('assignOwner'), icon: UserCog },
-    favourite: { label: t('addToFavourites'), icon: Heart },
-    merge: { label: t('merge'), icon: GitMerge },
+    assignOwner: { label: t('assignOwner'), icon: AssignIcon },
+    favourite: { label: t('addToFavourites'), icon: StarIcon },
+    merge: { label: t('merge'), icon: ReplyIcon },
     runWorkflow: { label: t('runWorkflow'), icon: PlayIcon },
     export: { label: t('export'), icon: DownloadIcon },
     delete: { label: t('delete'), icon: TrashIcon, danger: true },
     restore: { label: t('restore'), icon: RotateCcwIcon },
-    destroy: { label: t('destroy'), icon: XCircle, danger: true },
+    destroy: { label: t('destroy'), icon: BanIcon, danger: true },
   };
 
   const actions = ids

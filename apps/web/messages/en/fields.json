@@ -65,5 +65,6 @@
     "files": "Files",
     "emails": "Emails",
     "calendar": "Calendar"
-  }
+  },
+  "unassigned": "Unassigned"
 }

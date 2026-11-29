@@ -30,5 +30,7 @@
     "isEmpty": "est vide", "isNotEmpty": "n'est pas vide", "between": "est entre", "relative": "se situe dans"
   },
   "relative": { "past": "les derniers", "next": "les prochains", "this": "ce" },
-  "unit": { "day": "jours", "week": "semaines", "month": "mois", "quarter": "trimestres", "year": "ans" }
+  "unit": { "day": "jours", "week": "semaines", "month": "mois", "quarter": "trimestres", "year": "ans" },
+  "moreFilters": "Plus de filtres",
+  "noOptions": "Aucune option"
 }

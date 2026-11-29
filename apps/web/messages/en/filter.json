@@ -31,5 +31,7 @@
     "isEmpty": "is empty", "isNotEmpty": "is not empty", "between": "is between", "relative": "is within"
   },
   "relative": { "past": "the last", "next": "the next", "this": "this" },
-  "unit": { "day": "days", "week": "weeks", "month": "months", "quarter": "quarters", "year": "years" }
+  "unit": { "day": "days", "week": "weeks", "month": "months", "quarter": "quarters", "year": "years" },
+  "moreFilters": "More filters",
+  "noOptions": "No options"
 }

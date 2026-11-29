@@ -42,7 +42,7 @@
   "removeViewFavourite": "Retirer la vue des favoris",
   "bulkActions": "Actions sur les enregistrements sélectionnés",
   "selected": "{count} sélectionné(s)",
-  "selectAllMatching": "Sélectionner les {count} correspondants",
+  "selectAllMatching": "Tout sélectionner ({count})",
   "clearSelection": "Effacer la sélection",
   "update": "Définir un champ",
   "assignOwner": "Assigner un propriétaire",

@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { Banner, Breadcrumb, Button, Dialog, EmptyState, NoResultsIcon, Select, Skeleton, getIcon } from '@kasuwa/ui';
+import { Banner, Breadcrumb, Button, Dialog, DropdownMenu, EmptyState, NoResultsIcon, Select, Skeleton, DownloadIcon, PlusIcon, UploadIcon, getIcon } from '@kasuwa/ui';
 
 import type { FieldMetadata, Filter } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
@@ -13,7 +13,7 @@ import { notify } from '@/shell/notify';
 import { useAccess } from '@/features/actions/access';
 import { titleValue } from '@/features/actions/action-model';
 import { ApiError } from '@/lib/api';
-import { CreateButton, InlineNewRow, useCreateRecord } from '@/features/actions/create-record';
+import { InlineNewRow, useCreateRecord } from '@/features/actions/create-record';
 import { ObjectOptionsMenu } from '@/features/actions/options-menu';
 import { RowContextMenu } from '@/features/actions/row-context-menu';
 import { SelectionBar } from '@/features/actions/selection-bar';
@@ -24,7 +24,6 @@ import { setRecordNavContext } from '@/features/record-page/record-nav';
 import { useShortcut } from '@/shell/shortcuts';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { openSidePanel } from '@/shell/registry/side-panels';
-import { AskAiButton } from '@/features/ai/ask-ai-button';
 import { publishAiContext, registerFilterApplier } from '@/features/ai/context';
 import { AGGREGATE_LABELS, formatAggregate } from './aggregates';
 import { CalendarView } from './calendar-view';
@@ -39,7 +38,10 @@ import { combineFilters, decodeFilter, encodeFilter, isEmptyFilter, searchFilter
 import { TableView } from './table-view';
 import { FieldsMenu, SearchBox, SortMenu, ViewSettingsMenu } from './toolbar';
 import { initialState, isDirty, visibleFields, type ViewState } from './view-state';
-import { ViewSwitcher } from './view-switcher';
+import { ViewSwitcher, ViewTypeSwitch } from './view-switcher';
+import { idxBtn, idxPrimary } from './index-ui';
+import { PaginationFooter, PAGE_SIZES, type PageSize } from './pagination';
+import { PERSON_LIKE } from './title-cell';
 
 
 /** The ledger drawn in the record-index empty design (monochrome stroke, one jade tick). */
@@ -49,6 +51,11 @@ const EmptyLedger = () => (
     <path d="M84 52l6 6 12-14" fill="none" stroke="var(--k-jade)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
+const PEOPLE_OBJECTS = PERSON_LIKE;
+const PAGE_SIZE_KEY = 'kasuwa.index.pageSize';
+const readPageSize = (): PageSize => {
+  try { const n = Number(localStorage.getItem(PAGE_SIZE_KEY)); return (PAGE_SIZES as readonly number[]).includes(n) ? (n as PageSize) : 25; } catch { return 25; }
+};
 const TEXT_TYPES = ['TEXT', 'FULL_NAME', 'EMAILS', 'PHONES'];
 const textPath = (f: FieldMetadata) => (f.type === 'FULL_NAME' ? [`${f.apiName}.firstName`, `${f.apiName}.lastName`] : f.type === 'EMAILS' ? [`${f.apiName}.primaryEmail`] : f.type === 'PHONES' ? [`${f.apiName}.primaryPhoneNumber`] : [f.apiName]);
 
@@ -110,8 +117,17 @@ export function ObjectIndexPage({ object }: { object: string }) {
   const [setValue, setSetValue] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const trash = search.get('deleted') === '1';
-  const { can } = useAccess();
+  const { can, has } = useAccess();
+  const actionsT = useTranslations('actions');
   const narrow = useNarrow();
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<PageSize>(25);
+  useEffect(() => setPageSize(readPageSize()), []);
+  const changePageSize = (n: PageSize) => {
+    setPageSize(n);
+    setPage(1);
+    try { localStorage.setItem(PAGE_SIZE_KEY, String(n)); } catch { /* storage unavailable */ }
+  };
 
   // Re-seed the editable state when the user switches views or the saved view / metadata changes.
   useEffect(() => {
@@ -181,6 +197,14 @@ export function ObjectIndexPage({ object }: { object: string }) {
   const rows = useMemo(() => flattenPages(records.data), [records.data]);
   const total = records.data?.pages[0]?.totalCount ?? rows.length;
   const dirty = !!(state && view && isDirty(state, view, fields));
+  const showsTable = trash || (view?.type === 'TABLE' && !narrow);
+  const pageRows = useMemo(() => (showsTable ? rows.slice((page - 1) * pageSize, page * pageSize) : rows), [showsTable, rows, page, pageSize]);
+  // Rows arrive in cursor pages of 100; load on until the page being shown is full.
+  useEffect(() => {
+    if (showsTable && rows.length < page * pageSize && records.hasNextPage && !records.isFetchingNextPage) void records.fetchNextPage();
+  }, [showsTable, rows.length, page, pageSize, records.hasNextPage, records.isFetchingNextPage]);
+  // A new filter, search or view starts again at page 1.
+  useEffect(() => setPage(1), [view?.id, JSON.stringify(state?.filter), q, trash, JSON.stringify(sorts)]);
   const onEnd = useCallback(() => { if (records.hasNextPage && !records.isFetchingNextPage) void records.fetchNextPage(); }, [records]);
 
   // Hand the record page / side panel the ids in the order this view shows them (its sort and filter).
@@ -234,7 +258,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
   });
 
   useActionCommands('selection', recordActions.actions, selectedCount, { object, ids: [...selection] });
-  const singular = meta.data?.labelSingular ?? object;
+  const singular = object === 'opportunity' && meta.data?.labelSingular === 'Opportunity' ? t('dealsSingular') : (meta.data?.labelSingular ?? object);
   const canCreate = can(object, 'create') && !trash;
   const openForm = useCallback((defaults?: Record<string, unknown>) => { setCreating(false); openSidePanel('actions.create', { object, defaults }); }, [object]);
   const createRecord = useCreateRecord(object);
@@ -249,7 +273,9 @@ export function ObjectIndexPage({ object }: { object: string }) {
   useShortcut('c', () => setCreating(true), { description: t('createShortcutHelp'), scope: 'global', allowInInput: false });
   useShortcut('mod+enter', () => setCreating(true), { description: t('createShortcutHelp'), scope: 'global', allowInInput: false });
 
-  const title = meta.data?.labelPlural ?? object;
+  // The product calls opportunities "Deals" (nav, home, reports); a tenant that renamed the object keeps its own label.
+  const rawTitle = meta.data?.labelPlural ?? object;
+  const title = object === 'opportunity' && rawTitle === 'Opportunities' ? t('dealsPlural') : rawTitle;
 
   // Ask AI reads what this page shows and can change its unsaved filter (the Undo restores the previous one).
   const filterNow = useRef<Filter | undefined>(undefined);
@@ -281,34 +307,55 @@ export function ObjectIndexPage({ object }: { object: string }) {
   const objectIcon = meta.data?.icon ? getIcon(meta.data.icon) : undefined;
   const setTarget = fields.find((f) => f.apiName === setField);
 
+  const searchHint = PEOPLE_OBJECTS.has(object) ? t('searchPlaceholderPeople') : t('searchPlaceholderObject', { object: title.toLowerCase() });
+  const createLabel = actionsT('create', { object: singular.toLowerCase() });
+
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col gap-5 overflow-hidden px-8 pt-6 pb-8 max-sm:gap-3 max-sm:px-4 max-sm:pt-4 max-sm:pb-4">
       <BreadcrumbSlot><Breadcrumb items={[{ label: title }, ...(view && !trash ? [{ label: view.name }] : [])]} navLabel={t('breadcrumb')} /></BreadcrumbSlot>
-      <header className="flex flex-col px-6 pt-5 max-sm:px-4 max-sm:pt-4">
-        <div className="flex flex-wrap items-center gap-4 pb-2">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <h1 className="m-0 flex items-baseline gap-3 text-[length:var(--k-type-title,32px)] leading-[1.15] font-semibold tracking-[-0.025em] max-sm:text-2xl">
-              {trash ? t('trashHeading', { object: title }) : title}
-              {meta.data && !loadError && <span className="text-lg font-normal tracking-normal text-fg-muted tabular-nums" data-testid="header-count">{total}</span>}
-            </h1>
-            {trash && <p className="m-0 text-base text-fg-muted">{t('trashSub')}</p>}
+      <header className="flex shrink-0 flex-wrap items-end gap-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex flex-wrap items-baseline gap-3">
+            <h1 className="m-0 text-2xl leading-[1.25] font-semibold tracking-[-0.02em]">{trash ? t('trashHeading', { object: title }) : title}</h1>
+            {view && state && !trash && !loadError && (
+              <ViewSwitcher object={object} objectId={meta.data!.id} views={list} currentId={view.id} fields={fields} canShare onSelect={selectView} openCreate={search.get('newView') === '1'} dirty={dirty} seed={{ filter: state.filter, sorts: state.sorts, groupBy: state.groupBy }} />
+            )}
+            {meta.data && !loadError && <span className="text-lg font-medium text-slate tabular-nums" data-testid="header-count">{total}</span>}
+            {dirty && !trash && (
+              <span className="inline-flex items-center gap-3 text-[13px] whitespace-nowrap">
+                <span className="inline-flex items-center gap-1.5 text-fg-muted"><span aria-hidden className="size-1.5 rounded-full bg-champagne" />{t('unsaved')}</span>
+                <button type="button" className="font-semibold text-jade-text hover:underline disabled:opacity-50" onClick={save} disabled={mutations.update.isPending}>{t('saveView')}</button>
+                <button type="button" className="text-fg-muted hover:text-ink" onClick={() => { setStateRaw(initialState(view!, fields, null)); router.replace(pathname, { scroll: false }); }}>{t('reset')}</button>
+              </span>
+            )}
           </div>
-          <div className="flex items-center gap-2">
-            {trash ? (
-              <Button variant="secondary" leftIcon={<ArrowLeft size={14} />} onClick={() => setTrash(false)}>{t('backTo', { object: title })}</Button>
-            ) : (
+          {trash && <p className="m-0 text-base text-fg-muted">{t('trashSub')}</p>}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {trash ? (
+            <Button variant="secondary" leftIcon={<ArrowLeft size={14} />} onClick={() => setTrash(false)}>{t('backTo', { object: title })}</Button>
+          ) : (
+            view && state && (
               <>
-                {canCreate && view && <CreateButton label={singular} onInline={() => setCreating(true)} onForm={() => openForm()} />}
-                {view && <AskAiButton />}
+                <ViewTypeSwitch object={object} objectId={meta.data!.id} views={list} currentId={view.id} fields={fields} canShare onSelect={selectView} labels={object === 'opportunity' ? { KANBAN: t('board'), TABLE: t('list') } : undefined} />
+                {(has('IMPORT_CSV') && can(object, 'create')) || has('EXPORT_CSV') ? (
+                  <DropdownMenu
+                    align="end"
+                    trigger={<button type="button" className={idxBtn}><DownloadIcon size={16} strokeWidth={2} aria-hidden className="shrink-0" />{t('importExport')}</button>}
+                    items={[
+                      ...(has('IMPORT_CSV') && can(object, 'create') ? [{ label: actionsT('import'), icon: <UploadIcon size={14} aria-hidden />, onSelect: () => router.push(`/${tenant}/objects/${object}/import`) }] : []),
+                      ...(has('EXPORT_CSV') ? [{ label: selectedCount ? actionsT('exportSelection', { count: selectedCount }) : actionsT('exportView'), icon: <DownloadIcon size={14} aria-hidden />, onSelect: () => setExporting(true) }] : []),
+                    ]}
+                  />
+                ) : null}
+                {canCreate && (
+                  <button type="button" className={idxPrimary} onClick={() => setCreating(true)} title={actionsT('createShortcut')}>
+                    <PlusIcon size={16} strokeWidth={2} aria-hidden className="shrink-0" />{createLabel}
+                  </button>
+                )}
               </>
-            )}
-            {view && state && (
-              <ObjectOptionsMenu
-                object={object} tenant={tenant} view={view} fields={fields} state={state} setState={setState} trash={trash} onToggleTrash={() => setTrash(!trash)}
-                selected={selectedCount} onImport={() => router.push(`/${tenant}/objects/${object}/import`)} onExport={() => setExporting(true)}
-              />
-            )}
-          </div>
+            )
+          )}
         </div>
       </header>
 
@@ -318,29 +365,22 @@ export function ObjectIndexPage({ object }: { object: string }) {
         meta.data === null ? <EmptyState title={t('unknownObject', { object })} /> : <div className="flex flex-col gap-2 p-4" aria-busy>{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-8 w-full" />)}</div>
       ) : (
         <>
-          <div className="flex items-end gap-4 border-b border-divider px-6 max-sm:px-4">
-            {!trash && <ViewSwitcher object={object} objectId={meta.data.id} views={list} currentId={view.id} fields={fields} canShare onSelect={selectView} openCreate={search.get('newView') === '1'} dirty={dirty} count={records.data ? total : undefined} seed={{ filter: state.filter, sorts: state.sorts, groupBy: state.groupBy }} />}
-            <div className="mb-1 ml-auto flex items-center gap-0.5 max-sm:hidden">
-              {view.type === 'TABLE' || view.type === 'LIST' ? <SortMenu fields={fields} state={state} setState={setState} /> : null}
-              <ViewSettingsMenu type={view.type} fields={fields} state={state} setState={setState} />
-              {view.type === 'TABLE' && <FieldsMenu fields={fields} state={state} setState={setState} />}
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 px-6 py-2.5 max-sm:px-4">
-            <FilterBar fields={fields} value={state.filter} onChange={setUrlFilter} />
-            <div className="ml-auto flex shrink-0 items-center gap-3">
-              {dirty && (
+          <div className="shrink-0">
+            <FilterBar
+              object={object} fields={fields} value={state.filter} onChange={setUrlFilter}
+              leading={<SearchBox value={q} onChange={setQ} placeholder={searchHint} />}
+              trailing={
                 <>
-                  <span className="inline-flex items-center gap-3 text-[13px] whitespace-nowrap">
-                    <span className="inline-flex items-center gap-1.5 text-fg-muted"><span aria-hidden className="size-1.5 rounded-full bg-champagne" />{t('unsaved')}</span>
-                    <button type="button" className="font-semibold text-jade-text hover:underline disabled:opacity-50" onClick={save} disabled={mutations.update.isPending}>{t('saveView')}</button>
-                    <button type="button" className="text-fg-muted hover:text-ink" onClick={() => { setStateRaw(initialState(view, fields, null)); router.replace(pathname, { scroll: false }); }}>{t('reset')}</button>
-                  </span>
-                  <span aria-hidden className="h-5 w-px bg-divider" />
+                  {view.type === 'TABLE' || view.type === 'LIST' ? <SortMenu fields={fields} state={state} setState={setState} /> : null}
+                  <ViewSettingsMenu type={view.type} fields={fields} state={state} setState={setState} />
+                  {view.type === 'TABLE' && <FieldsMenu fields={fields} state={state} setState={setState} />}
+                  <ObjectOptionsMenu
+                    object={object} tenant={tenant} view={view} fields={fields} state={state} setState={setState} trash={trash} onToggleTrash={() => setTrash(!trash)}
+                    selected={selectedCount} onImport={() => router.push(`/${tenant}/objects/${object}/import`)} onExport={() => setExporting(true)} onCreateForm={canCreate ? () => openForm() : undefined}
+                  />
                 </>
-              )}
-              <SearchBox value={q} onChange={setQ} />
-            </div>
+              }
+            />
           </div>
 
           <SelectionBar
@@ -376,27 +416,32 @@ export function ObjectIndexPage({ object }: { object: string }) {
               onToggle={(id, on) => setSelection((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; })} onOpenRecord={open} onEndReached={onEnd}
             />
           ) : (
-            <RowContextMenu
-              enabled={!state.groupBy.length} rowIds={rows.map((r) => r.id)} selection={selection} items={recordActions.menuItems}
-              onSelectOnly={(id) => { setSelection(new Set([id])); setAllMatching(false); }} onOpen={(id) => open({ id })} onOpenFull={(id) => router.push(`/${tenant}/objects/${object}/${id}`)}
-            >
-            <TableView
-              titleIcon={objectIcon}
-              ariaLabel={title} fields={fields} state={state} setState={setState} rows={rows} loading={records.isFetchingNextPage} onEndReached={onEnd}
-              selection={selection} onSelectionChange={(s) => { setSelection(s); setAllMatching(false); }} onOpenRecord={open} onPatch={trash ? noPatch : editPatch} onCreate={canCreate ? () => setCreating(true) : undefined}
-              empty={trash ? <EmptyState align="center" icon={<NoResultsIcon size={22} aria-hidden />} title={t('trashEmpty')} /> : isEmptyFilter(queryFilter) ? (
-                <EmptyState align="center" icon={<EmptyLedger />} title={t('emptyObject', { object: title })} description={t('emptyObjectHint', { object: title.toLowerCase() })} action={canCreate ? <div className="flex gap-2"><Button onClick={() => setCreating(true)}>{t('addRecord')}</Button><Button variant="secondary" onClick={() => router.push(`/${tenant}/objects/${object}/import`)}>{t('importCsv')}</Button></div> : undefined} />
-              ) : (
-                <EmptyState align="center" icon={<NoResultsIcon size={22} aria-hidden />} title={t('noMatchesObject', { object: title.toLowerCase() })} description={t('noMatchesHint')} action={<Button variant="secondary" onClick={() => { setQ(''); setUrlFilter({}); }}>{t('clearFilters')}</Button>} />
-              )}
-              renderFooter={(f, op) => <FooterAggregate object={object} filter={queryFilter} field={f} op={op} />}
-            />
-            </RowContextMenu>
+            <section className="flex min-h-0 flex-col overflow-hidden rounded-card bg-surface shadow-[0_0_0_1px_var(--k-ring)]">
+              <RowContextMenu
+                enabled={!state.groupBy.length} rowIds={pageRows.map((r) => r.id)} selection={selection} items={recordActions.menuItems}
+                onSelectOnly={(id) => { setSelection(new Set([id])); setAllMatching(false); }} onOpen={(id) => open({ id })} onOpenFull={(id) => router.push(`/${tenant}/objects/${object}/${id}`)}
+              >
+                <TableView
+                  object={object} titleIcon={objectIcon}
+                  ariaLabel={title} fields={fields} state={state} setState={setState} rows={pageRows} loading={records.isFetchingNextPage}
+                  selection={selection} onSelectionChange={(s) => { setSelection(s); setAllMatching(false); }} onOpenRecord={open} onPatch={trash ? noPatch : editPatch} onCreate={canCreate ? () => setCreating(true) : undefined}
+                  empty={trash ? <EmptyState align="center" icon={<NoResultsIcon size={22} aria-hidden />} title={t('trashEmpty')} /> : isEmptyFilter(queryFilter) ? (
+                    <EmptyState align="center" icon={<EmptyLedger />} title={t('emptyObject', { object: title })} description={t('emptyObjectHint', { object: title.toLowerCase() })} action={canCreate ? <div className="flex gap-2"><Button onClick={() => setCreating(true)}>{t('addRecord')}</Button><Button variant="secondary" onClick={() => router.push(`/${tenant}/objects/${object}/import`)}>{t('importCsv')}</Button></div> : undefined} />
+                  ) : (
+                    <EmptyState align="center" icon={<NoResultsIcon size={22} aria-hidden />} title={t('noMatchesObject', { object: title.toLowerCase() })} description={t('noMatchesHint')} action={<Button variant="secondary" onClick={() => { setQ(''); setUrlFilter({}); }}>{t('clearFilters')}</Button>} />
+                  )}
+                  renderFooter={(f, op) => <FooterAggregate object={object} filter={queryFilter} field={f} op={op} />}
+                />
+              </RowContextMenu>
+              <PaginationFooter page={page} size={pageSize} total={total} onPage={setPage} onSize={changePageSize} />
+            </section>
           )}
 
-          <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border px-3 py-1.5 text-sm">
-            <span data-testid="row-count">{t('rowCount', { loaded: rows.length, total })}</span>
-          </footer>
+          {!showsTable && view.type !== 'KANBAN' && (
+            <footer className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate">
+              <span data-testid="row-count">{t('rowCount', { loaded: rows.length, total })}</span>
+            </footer>
+          )}
         </>
       )}
 

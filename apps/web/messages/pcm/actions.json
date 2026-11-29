@@ -42,7 +42,7 @@
   "removeViewFavourite": "Comot di view from favourites",
   "bulkActions": "Wetin you fit do for di records wey you select",
   "selected": "{count} don select",
-  "selectAllMatching": "Select all {count} wey match",
+  "selectAllMatching": "Select all {count}",
   "clearSelection": "Clear selection",
   "update": "Set field",
   "assignOwner": "Give owner",
