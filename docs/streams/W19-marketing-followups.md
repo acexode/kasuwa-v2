@@ -56,6 +56,12 @@ The user approved items 1–2 directly. For the others, the user said "go with y
     - Settings → QA gets "Use AI to double-check borderline compliance matches", off by default.
     - It only shows when an AI provider is configured.
 
+15. **Default email sender.**
+    - Settings → Marketing (built in W19-A, `settings-marketing-page.tsx`) gets "Default sender": a from-name and a from-address, validated as an email.
+    - The broadcast composer's From field is pre-filled from it and can still be changed per broadcast.
+    - Starting an email broadcast uses the composer value, then the setting, then `MARKETING_FROM_EMAIL`. Only if all three are empty does it return the existing 400, which the UI shows as "Set a default sender in Settings → Marketing" with a link.
+16. **Event reminders keep counting toward the frequency cap** (decided, no change). Make sure Settings → Marketing says so in the cap's help text.
+
 ## Rules
 - Same bar as W18 (`docs/streams/W18-marketing.md`):
   - exact Relay styling with tokens only, i18n in en, fr and pcm, dark mode and phone width;
