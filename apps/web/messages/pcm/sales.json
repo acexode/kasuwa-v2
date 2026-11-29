@@ -30,6 +30,7 @@
     "newName": "Name of new pipeline", "create": "Create pipeline", "name": "Pipeline name", "active": "Active", "delete": "Delete",
     "stageName": "Stage", "stageKey": "Key", "type": "Type", "types": { "OPEN": "Open", "WON": "We win", "LOST": "We lose" }, "probability": "Chance %", "rotAfter": "Rot after (days)",
     "up": "Up", "down": "Down", "remove": "Comot", "checklist": "Checklist", "checklistHint": "Use semicolon separate the items", "tips": "Tips for sales people",
+    "requiredFields": "Fields wey must dey", "requiredFieldsHint": "Fields wey must dey filled before deal fit enter this stage. To go back or to Lost no dey blocked.",
     "addStage": "Add stage", "save": "Save stages", "saved": "Pipeline don save",
     "problem": { "required": "E must dey", "key": "Use UPPER_SNAKE_CASE", "duplicate": "Key don repeat", "range": "0 to 100", "open": "Keep at least one open stage", "count": "Pipeline need at least two stages" }
   },

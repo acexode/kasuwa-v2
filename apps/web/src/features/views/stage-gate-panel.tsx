@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { CheckIcon, CloseIcon, IconButton, Modal, cn } from '@kasuwa/ui';
 import type { FieldMetadata, RecordRow } from '@/lib/contracts';
+import { ApiError } from '@/lib/api';
 import { FieldInput } from '@/features/fields/field-input';
 import { isEmptyValue } from '@/features/fields/field-display';
 
@@ -32,7 +33,8 @@ export type StageGatePanelProps = {
   items: GateItem[];
   fields: FieldMetadata[];
   /** Called once every item is done, with the values typed into inline fields. Resolves when the move was sent. */
-  onComplete: (patch: Record<string, unknown>) => void;
+  /** A rejected promise keeps the panel open and shows the server's reason (and the fields it names). */
+  onComplete: (patch: Record<string, unknown>) => void | Promise<unknown>;
 };
 
 /**
@@ -48,12 +50,19 @@ export function StageGatePanel({ open, onClose, row, title, fromLabel, toLabel, 
     setTicked(new Set());
     setValues(Object.fromEntries(items.filter((i) => i.field).map((i) => [i.field!, row[i.field!]])));
   }, [open, row?.id]);
+  const [failure, setFailure] = useState<{ detail: string; fields: string[] } | null>(null);
+  const [sending, setSending] = useState(false);
   const state = useMemo(() => gateState(items, ticked, values), [items, ticked, values]);
+  const send = () => {
+    const patch = Object.fromEntries(items.filter((i) => i.field && JSON.stringify(values[i.field]) !== JSON.stringify(row?.[i.field])).map((i) => [i.field!, values[i.field!]]));
+    setFailure(null);
+    setSending(true);
+    Promise.resolve(onComplete(patch))
+      .catch((e: unknown) => setFailure({ detail: e instanceof Error ? e.message : String(e), fields: e instanceof ApiError ? e.errors.map((x) => x.field) : [] }))
+      .finally(() => setSending(false));
+  };
   useEffect(() => {
-    if (open && state.complete) {
-      const patch = Object.fromEntries(items.filter((i) => i.field && JSON.stringify(values[i.field]) !== JSON.stringify(row?.[i.field])).map((i) => [i.field!, values[i.field!]]));
-      onComplete(patch);
-    }
+    if (open && state.complete) send();
   }, [open, state.complete]);
 
   return (
@@ -92,6 +101,14 @@ export function StageGatePanel({ open, onClose, row, title, fromLabel, toLabel, 
           );
         })}
       </ul>
+      {failure && (
+        <div role="alert" className="flex flex-col gap-2 border-t border-ring px-6 py-4 text-[13px]">
+          <span className="font-semibold text-danger">{t('gateRejected')}</span>
+          <span className="text-slate-strong">{failure.detail}</span>
+          {failure.fields.length > 0 && <span className="text-slate">{t('gateMissing', { fields: failure.fields.join(', ') })}</span>}
+          <button type="button" onClick={send} disabled={sending} className="self-start rounded-md px-3 py-1.5 font-semibold text-jade outline-none focus-visible:ring-2 focus-visible:ring-focus">{t('gateRetry')}</button>
+        </div>
+      )}
     </Modal>
   );
 }

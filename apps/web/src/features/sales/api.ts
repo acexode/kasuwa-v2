@@ -5,6 +5,8 @@ export type Totals = Record<string, string>;
 export type Stage = {
   id: string; key: string; name: string; probability: number; type: 'OPEN' | 'WON' | 'LOST'; rotAfterDays: number | null;
   color: string | null; checklist: { id: string; label: string }[]; tips: string | null; position: number;
+  /** Deal field API names that must be filled before a deal may enter this stage. */
+  requiredFields: string[];
 };
 export type Pipeline = { id: string; name: string; description: string | null; isDefault: boolean; isActive: boolean; blueprintId: string | null; stages: Stage[] };
 export type BoardStage = Stage & { count: number; rottingCount: number; total: Totals; weighted: Totals };

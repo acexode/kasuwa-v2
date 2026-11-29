@@ -42,6 +42,7 @@ import { ViewSwitcher, ViewTypeSwitch } from './view-switcher';
 import { idxBtn, idxPrimary } from './index-ui';
 import { DealSummary, OwnerRow, PipelineChip, UsdSwitch, pinnedPipeline, useUsdRate, usePipelines, type StageInfo } from './deals-header';
 import { StageGatePanel, type GateItem } from './stage-gate-panel';
+import { gateItemsFor, gateSize } from './stage-requirements';
 import { PaginationFooter, PAGE_SIZES, type PageSize } from './pagination';
 import { PERSON_LIKE } from './title-cell';
 
@@ -227,13 +228,12 @@ export function ObjectIndexPage({ object }: { object: string }) {
   }, [pipelines.data, state?.filter]);
   const stageOptions = fields.find((f) => f.apiName === (state?.settings.kanbanField ?? 'stage'))?.options ?? [];
   const stageInfos = useMemo<StageInfo[]>(() => stageOptions.map((o) => ({ value: o.value, probability: o.probability ?? 0, won: o.value === 'WON' || o.probability === 100, lost: o.value === 'LOST' })), [stageOptions]);
-  // Stage keys of the pipeline match the stage options; a stage with a checklist is "gated" (shows a lock, asks on entry).
-  const stageSteps = useMemo(() => new Map((activePipeline?.stages ?? []).map((st) => [st.key, st.checklist])), [activePipeline]);
-  const gates = useMemo(() => new Map([...stageSteps].filter(([, c]) => c.length > 0).map(([k, c]) => [k, c.length])), [stageSteps]);
-  const [gate, setGate] = useState<{ row: RecordRow; field: string; value: string | null; position?: number } | null>(null);
+  // Stage keys of the pipeline match the stage options; a stage with a checklist or required fields is "gated" (shows a lock, asks on entry).
+  const gates = useMemo(() => new Map((activePipeline?.stages ?? []).filter((st) => gateSize(st) > 0).map((st) => [st.key, gateSize(st)])), [activePipeline]);
+  const [gate, setGate] = useState<{ row: RecordRow; field: string; value: string | null; position?: number; items: GateItem[] } | null>(null);
   const moveCard = (r: RecordRow, field: string, value: string | null, position?: number) => {
-    const steps = value ? (stageSteps.get(value) ?? []) : [];
-    if (deals && steps.length > 0 && r[field] !== value) { setGate({ row: r, field, value, position }); return; }
+    const items = deals && value && r[field] !== value ? gateItemsFor(activePipeline?.stages ?? [], value, r, typeof r[field] === 'string' ? (r[field] as string) : null, fields) : [];
+    if (items.length > 0) { setGate({ row: r, field, value, position, items }); return; }
     editPatch(r, { [field]: value, ...(position !== undefined ? { position } : {}) });
   };
 
@@ -489,10 +489,11 @@ export function ObjectIndexPage({ object }: { object: string }) {
           title={recordLabel(meta.data, gate.row, gate.row.id.slice(0, 8))}
           fromLabel={stageOptions.find((o) => o.value === gate.row[gate.field])?.label ?? ''}
           toLabel={stageOptions.find((o) => o.value === gate.value)?.label ?? ''}
-          items={(stageSteps.get(gate.value ?? '') ?? []).map<GateItem>((c) => ({ id: c.id, label: c.label }))}
+          items={gate.items}
           onClose={() => setGate(null)}
-          onComplete={(patch) => {
-            editPatch(gate.row, { [gate.field]: gate.value, ...patch, ...(gate.position !== undefined ? { position: gate.position } : {}) });
+          // The panel stays open with the server's reason if the API still rejects the move.
+          onComplete={async (typed) => {
+            await patch.mutateAsync({ id: gate.row.id, patch: { [gate.field]: gate.value, ...typed, ...(gate.position !== undefined ? { position: gate.position } : {}) }, updatedAt: gate.row.updatedAt });
             setGate(null);
           }}
         />

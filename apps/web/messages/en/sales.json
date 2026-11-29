@@ -30,6 +30,7 @@
     "newName": "New pipeline name", "create": "Create pipeline", "name": "Pipeline name", "active": "Active", "delete": "Delete",
     "stageName": "Stage", "stageKey": "Key", "type": "Type", "types": { "OPEN": "Open", "WON": "Won", "LOST": "Lost" }, "probability": "Probability %", "rotAfter": "Rot after (days)",
     "up": "Up", "down": "Down", "remove": "Remove", "checklist": "Checklist", "checklistHint": "Separate items with semicolons", "tips": "Tips for reps",
+    "requiredFields": "Required fields", "requiredFieldsHint": "Fields that must be filled before a deal can move into this stage. Moving back or to Lost is never blocked.",
     "addStage": "Add stage", "save": "Save stages", "saved": "Pipeline saved",
     "problem": { "required": "Required", "key": "Use UPPER_SNAKE_CASE", "duplicate": "Duplicate key", "range": "0 to 100", "open": "Keep at least one open stage", "count": "A pipeline needs at least two stages" }
   },

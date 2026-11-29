@@ -14,7 +14,7 @@ import { parseCriteria } from './assignment-admin-page';
 import { LeadConvertDialog } from './lead-convert';
 import { buildOrgTree } from './org-tree';
 import { PipelineBoardPage } from './pipeline-board-page';
-import { keyFromName, moveItem, toDraft, toPayload, validateDraft } from './stage-draft';
+import { keyFromName, moveItem, requirableFields, toDraft, toPayload, validateDraft } from './stage-draft';
 import { formatTotals, moveTargets, needsReason } from './totals';
 import { HierarchyWidget, OrgChartWidget } from './widgets';
 import type { WidgetProps } from '@/features/layouts/types';
@@ -38,7 +38,7 @@ const useAbsoluteFetch = () => {
   vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => real(typeof input === 'string' ? new URL(input, 'http://localhost').toString() : input, init));
 };
 
-const stage = (key: string, over: Partial<Stage> = {}): Stage => ({ id: key, key, name: key, probability: 10, type: 'OPEN', rotAfterDays: null, color: null, checklist: [], tips: null, position: 0, ...over });
+const stage = (key: string, over: Partial<Stage> = {}): Stage => ({ id: key, key, name: key, probability: 10, type: 'OPEN', rotAfterDays: null, color: null, checklist: [], tips: null, position: 0, requiredFields: [], ...over });
 
 describe('catalogs', () => {
   const DIR = join(__dirname, '../../../messages');
@@ -84,8 +84,8 @@ describe('pure helpers', () => {
 
   it('validates and serialises stage drafts', () => {
     const drafts = [
-      { key: 'NEW', name: 'New', probability: '10', type: 'OPEN' as const, rotAfterDays: '7', tips: ' call ', checklist: 'Find budget; Book demo' },
-      { key: 'NEW', name: '', probability: '200', type: 'OPEN' as const, rotAfterDays: '', tips: '', checklist: '' },
+      { key: 'NEW', name: 'New', probability: '10', type: 'OPEN' as const, rotAfterDays: '7', tips: ' call ', checklist: 'Find budget; Book demo', requiredFields: ['amount'] },
+      { key: 'NEW', name: '', probability: '200', type: 'OPEN' as const, rotAfterDays: '', tips: '', checklist: '', requiredFields: [] },
     ];
     const p = validateDraft(drafts);
     expect(p).toEqual(expect.arrayContaining([{ index: 1, field: 'key', code: 'duplicate' }, { index: 1, field: 'name', code: 'required' }, { index: 1, field: 'probability', code: 'range' }]));
@@ -93,11 +93,12 @@ describe('pure helpers', () => {
     expect(validateDraft([{ ...drafts[0]!, type: 'WON' }, { ...drafts[0]!, key: 'LOST', type: 'LOST' }]).some((x) => x.code === 'open')).toBe(true);
 
     const prev = [stage('NEW', { checklist: [{ id: 'keep-me', label: 'Find budget' }] })];
-    const payload = toPayload([drafts[0]!, { key: 'WON', name: 'Won', probability: '5', type: 'WON', rotAfterDays: '9', tips: '', checklist: '' }], prev);
+    const payload = toPayload([drafts[0]!, { key: 'WON', name: 'Won', probability: '5', type: 'WON', rotAfterDays: '9', tips: '', checklist: '', requiredFields: ['x'] }], prev);
     expect(payload[0]).toMatchObject({ rotAfterDays: 7, tips: 'call', probability: 10 });
     expect(payload[0]!.checklist[0]).toEqual({ id: 'keep-me', label: 'Find budget' });
     expect(payload[0]!.checklist[1]!.id).toMatch(/^new_2_/);
-    expect(payload[1]).toMatchObject({ probability: 100, rotAfterDays: null });
+    expect(payload[1]).toMatchObject({ probability: 100, rotAfterDays: null, requiredFields: ['x'] });
+    expect(payload[0]).toMatchObject({ requiredFields: ['amount'] });
     expect(toDraft(stage('Z', { rotAfterDays: 3, tips: 't', checklist: [{ id: 'a', label: 'One' }, { id: 'b', label: 'Two' }] }))).toMatchObject({ rotAfterDays: '3', checklist: 'One; Two' });
   });
 
@@ -134,7 +135,7 @@ describe('PipelineBoardPage', () => {
       http.get('*/api/v1/sales/pipelines', () => HttpResponse.json({ data: pipelines })),
       http.get('*/api/v1/sales/pipelines/p1/board', () => HttpResponse.json({ data: board })),
       http.get('*/api/v1/records/opportunity', () => HttpResponse.json({ data: [{ id: 'o1', name: 'Big deal', stage: 'QUALIFICATION', amount: { amountMinor: '100000', currencyCode: 'NGN' }, isRotting: true, rottingSince: '2026-11-01T00:00:00Z', updatedAt: 'v1' }], pageInfo: { hasNextPage: false }, totalCount: 1 })),
-      http.get('*/api/v1/metadata/objects', () => HttpResponse.json({ data: [{ id: 'obj', apiName: 'opportunity', labelSingular: 'Opportunity', labelPlural: 'Opportunities', isActive: true, fields: [{ id: 'f', apiName: 'winLossReason', label: 'Reason', type: 'SELECT', isActive: true, position: 1, options: [{ value: 'PRICE', label: 'Price' }] }] }], pageInfo: { hasNextPage: false }, totalCount: 1 })),
+      http.get('*/api/v1/metadata/objects', () => HttpResponse.json({ data: [{ id: 'obj', apiName: 'opportunity', labelSingular: 'Deal', labelPlural: 'Deals', isActive: true, fields: [{ id: 'f', apiName: 'winLossReason', label: 'Reason', type: 'SELECT', isActive: true, position: 1, options: [{ value: 'PRICE', label: 'Price' }] }] }], pageInfo: { hasNextPage: false }, totalCount: 1 })),
       http.patch('*/api/v1/records/opportunity/o1', async ({ request }) => { patched.push(await request.json()); return HttpResponse.json({ data: {} }); }),
     );
     return renderIt(<PipelineBoardPage />);
@@ -227,7 +228,7 @@ describe('LeadConvertDialog', () => {
     expect(within(step1).queryByText('99999999')).toBeNull(); // below the duplicate threshold
     await userEvent.click(within(step1).getByRole('checkbox'));
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Create an opportunity' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Create a deal' }));
     await userEvent.type(screen.getByLabelText('Amount'), '1,500.50');
     await userEvent.click(screen.getByRole('button', { name: 'Convert' }));
     const result = await screen.findByTestId('convert-result');
@@ -242,5 +243,12 @@ describe('LeadConvertDialog', () => {
     renderIt(<LeadConvertDialog leadId="l2" open onOpenChange={() => undefined} />);
     expect(await screen.findByText('This lead is already converted.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+  });
+});
+
+describe('required fields per stage', () => {
+  it('offers only fields an admin can require', () => {
+    const f = (apiName: string, type = 'TEXT') => ({ apiName, type, isActive: true });
+    expect(requirableFields([f('amount'), f('stage'), f('createdAt'), f('probability'), f('weightedAmount'), f('closeDate'), f('position', 'POSITION')]).map((x) => x.apiName)).toEqual(['amount', 'closeDate']);
   });
 });

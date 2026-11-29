@@ -30,6 +30,7 @@
     "newName": "Nom du nouveau pipeline", "create": "Créer le pipeline", "name": "Nom du pipeline", "active": "Actif", "delete": "Supprimer",
     "stageName": "Étape", "stageKey": "Clé", "type": "Type", "types": { "OPEN": "Ouverte", "WON": "Gagnée", "LOST": "Perdue" }, "probability": "Probabilité %", "rotAfter": "Stagnation après (jours)",
     "up": "Monter", "down": "Descendre", "remove": "Retirer", "checklist": "Liste de contrôle", "checklistHint": "Séparez les éléments par des points-virgules", "tips": "Conseils pour les commerciaux",
+    "requiredFields": "Champs obligatoires", "requiredFieldsHint": "Champs à renseigner avant qu’une affaire puisse entrer dans cette étape. Revenir en arrière ou passer à Perdue n’est jamais bloqué.",
     "addStage": "Ajouter une étape", "save": "Enregistrer les étapes", "saved": "Pipeline enregistré",
     "problem": { "required": "Obligatoire", "key": "Utilisez MAJUSCULES_AVEC_TIRETS_BAS", "duplicate": "Clé en double", "range": "0 à 100", "open": "Gardez au moins une étape ouverte", "count": "Un pipeline a besoin d'au moins deux étapes" }
   },
