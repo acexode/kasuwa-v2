@@ -138,6 +138,8 @@ describe('email HTTP API', () => {
     const list = await A.post('/campaigns/lists', { name: 'News' });
     const added = await A.post(`/campaigns/lists/${list.body.data.id}/members`, { members: [{ email: 'r1@x.com', mergeData: { first: 'R1' } }, { email: 'r2@x.com' }, { email: 'bad' }] });
     expect(added.body.data).toMatchObject({ added: 2, invalid: ['bad'] });
+    // Mail only goes out from a verified domain once one is registered (DNS can't be checked here, so mark it verified).
+    await app.get(DbService).withTenantTx(systemContext(a.tenantId), (tx) => tx.execute(sql`update sending_domain set status = 'verified' where domain = 'mail.alpha.com'`));
     const topic = await A.post('/campaigns/topics', { name: 'Newsletter' });
     const c = await A.post('/campaigns', { name: 'Nov', subject: 'Hi {{first | friend}}', bodyHtml: '<p>News</p>', fromEmail: 'news@mail.alpha.com', listId: list.body.data.id, topicId: topic.body.data.id });
     expect(c.status).toBe(201);
