@@ -37,7 +37,7 @@ function SettingsAside({ tenant, groups, current, openSearch }: { tenant: string
   const currentGroup = groups.find((g) => g.pages.some((p) => p.id === current?.id))?.group;
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const isOpen = (g: string) => open[g] ?? g === currentGroup;
-  const initials = workspace.split(/s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const initials = workspace.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   return (
     <aside aria-label={t('title')} className="hidden w-[280px] shrink-0 flex-col gap-3 overflow-y-auto border-r border-rail-border bg-rail px-3 py-4 text-rail-text md:flex">
       <Link href={`/${tenant}`} className="flex h-8 items-center gap-2 rounded-menu px-2 text-[14px] font-semibold text-rail-text-strong no-underline hover:bg-rail-active-bg">
@@ -61,11 +61,11 @@ function SettingsAside({ tenant, groups, current, openSearch }: { tenant: string
                 type="button"
                 aria-expanded={expanded}
                 onClick={() => setOpen((o) => ({ ...o, [g.group]: !expanded }))}
-                className={cn('flex h-9 w-full items-center gap-2.5 rounded-menu pl-2.5 pr-2 text-left text-[12px] font-semibold uppercase tracking-[0.04em] hover:bg-rail-active-bg', expanded ? 'text-rail-text-strong' : 'text-rail-text')}
+                className={cn('flex h-9 w-full items-center gap-2.5 rounded-menu pl-2.5 pr-2 text-left text-[12px] font-medium hover:bg-rail-active-bg hover:text-rail-text-strong', expanded ? 'text-rail-text-strong' : 'text-rail-text')}
               >
                 <span className="flex-1 truncate">{tr(g.labelKey)}</span>
                 {!expanded && needs && dot}
-                {!expanded && <span className="font-medium tracking-normal text-rail-label tabular-nums">{g.pages.length}</span>}
+                {!expanded && <span className="text-rail-label tabular-nums">{g.pages.length}</span>}
                 {expanded ? <ChevronDownIcon size={12} className="flex-none text-rail-label" /> : <ChevronRightIcon size={12} className="flex-none text-rail-label" />}
               </button>
               <div hidden={!expanded} className="flex flex-col gap-0.5">
@@ -77,8 +77,9 @@ function SettingsAside({ tenant, groups, current, openSearch }: { tenant: string
                       href={p.href(tenant)}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'ml-[18px] flex h-8 items-center gap-2 rounded-menu pl-4 pr-2.5 text-[14px] no-underline hover:bg-rail-active-bg hover:text-fg-on-primary',
-                        active ? 'bg-rail-active-bg font-semibold text-fg-on-primary' : 'font-medium text-rail-text',
+                        // Same type as the main navigation rail: 12px medium, the current page semibold white on the active tile.
+                        'ml-[18px] flex h-8 items-center gap-2 rounded-menu pl-4 pr-2.5 text-[12px] no-underline hover:bg-rail-active-bg hover:text-rail-text-strong',
+                        active ? 'bg-rail-active-bg font-semibold text-white shadow-[inset_0_0_0_1px_var(--k-rail-active-ring)]' : 'font-medium text-rail-text',
                       )}
                     >
                       <span className="flex-1 truncate">{label(p)}</span>
@@ -94,7 +95,7 @@ function SettingsAside({ tenant, groups, current, openSearch }: { tenant: string
       <div className="flex items-center gap-2.5 border-t border-rail-border px-2 pb-1 pt-3">
         <span className="flex size-8 flex-none items-center justify-center rounded-menu bg-rail-card text-[11px] font-bold text-rail-text-strong">{initials}</span>
         <span className="flex min-w-0 flex-col">
-          <span className="truncate text-[13px] font-semibold text-rail-text-strong">{workspace}</span>
+          <span className="truncate text-[12px] font-semibold text-rail-text-strong">{workspace}</span>
           {who ? <span className="truncate text-[12px] text-rail-label">{who}</span> : null}
         </span>
       </div>
