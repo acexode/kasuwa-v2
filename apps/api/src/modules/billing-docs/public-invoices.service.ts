@@ -46,10 +46,10 @@ export class PublicInvoicesService {
       if (q.r && UUID.test(q.r)) await tx.execute(sql`update invoice_reminder set opened_at = coalesce(opened_at, now()) where id = ${q.r} and invoice_id = ${i.id}`);
       const lines = await rows<Record<string, unknown>>(tx, sql`select description, quantity::text as quantity, unit_price as "unitPrice", discount_pct::text as "discountPct", line_total as "lineTotal" from invoice_line where invoice_id = ${i.id} and deleted_at is null order by position, created_at`);
       const company = i.company_id ? await row<{ name: string }>(tx, sql`select name from company where id = ${i.company_id}`) : undefined;
-      const seller = await row<{ name: string }>(this.dbs.ownerDb, sql`select name from tenant where id = ${tenantId}`);
+      const seller = await row<{ name: string; logo: string | null }>(this.dbs.ownerDb, sql`select name, settings->>'logoUrl' as logo from tenant where id = ${tenantId}`);
       const open = i.kind === 'INVOICE' && ['ISSUED', 'PARTIALLY_PAID'].includes(i.status) && big((i.balance_due as { amountMinor?: string } | null)?.amountMinor) > 0n;
       return {
-        seller: seller?.name ?? '', billTo: company?.name ?? null, number: i.invoice_number, kind: i.kind, status: i.status, currency: i.currency, issueDate: i.issue_date, dueDate: i.due_date,
+        seller: seller?.name ?? '', sellerLogoUrl: seller?.logo ?? null, billTo: company?.name ?? null, number: i.invoice_number, kind: i.kind, status: i.status, currency: i.currency, issueDate: i.issue_date, dueDate: i.due_date,
         poNumber: i.po_number, paymentTerms: i.payment_terms, paymentTermsDays: i.payment_terms_days, paymentTermsLabel: termsLabel(i.payment_terms, i.payment_terms_days), notes: i.notes, irn: i.irn,
         subtotal: i.subtotal, discountTotal: i.discount_total, taxTotal: i.tax_total, whtTotal: i.wht_total, total: i.total, amountPaid: i.amount_paid, balanceDue: i.balance_due, lines, canPay: open,
       };
