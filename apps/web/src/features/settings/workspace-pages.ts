@@ -4,7 +4,6 @@ import { registerSettingsPage, type SettingsGroup } from './nav/registry';
 const PAGES: [group: SettingsGroup, id: string, path: string, icon: string, flag?: string][] = [
   ['channels', 'communication', 'communication', 'broadcasts', 'MARKETING_MANAGE'],
   ['data', 'translations', 'translations', 'translate', 'DATA_MODEL'],
-  ['compliance', 'legal', 'legal', 'scale', 'WORKSPACE'],
   ['workspace', 'lab', 'lab', 'ab-tests', 'WORKSPACE'],
 ];
 PAGES.forEach(([group, id, path, icon, flag], i) =>

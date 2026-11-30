@@ -16,4 +16,6 @@ const go = (path: string) => ({ push, close }: { push: (h: string) => void; clos
   push(`/${getTenant()}${path}`);
 };
 registerCommand({ id: 'settings.compliance', label: 'Settings: Compliance and data protection', keywords: ['consent', 'dnd', 'retention', 'legal hold', 'encryption', 'dpa'], group: 'Settings', scope: 'global', icon: ShieldCheckIcon, run: go('/settings/compliance') });
-registerCommand({ id: 'settings.legal-holds', label: 'Settings: Legal holds', keywords: ['litigation', 'hold'], group: 'Settings', scope: 'global', icon: Gavel, run: go('/settings/compliance') });
+registerCommand({ id: 'settings.legal-holds', label: 'Settings: Legal holds', keywords: ['litigation', 'hold'], group: 'Settings', scope: 'global', icon: Gavel, run: go('/settings/compliance/retention') });
+registerCommand({ id: 'settings.dnd', label: 'Settings: Do not disturb', keywords: ['dnd', 'ncc', 'opt out', 'stop'], group: 'Settings', scope: 'global', icon: ShieldCheckIcon, run: go('/settings/compliance/dnd') });
+registerCommand({ id: 'settings.audit', label: 'Settings: Audit log', keywords: ['audit', 'history', 'who changed'], group: 'Settings', scope: 'global', icon: ShieldCheckIcon, run: go('/settings/audit') });
