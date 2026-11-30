@@ -2,13 +2,20 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Button, EmptyState, Field, Input, Select, Skeleton } from '@kasuwa/ui';
+import { CopyIcon, EmptyState, Skeleton } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { useCommerceAction, useCommerceGet } from '@/features/catalog/commerce';
-import { Crumbs, Pill, RelayHeader, RelayPage, SideCard } from '@/features/relay/relay-ui';
+import { useQuery } from '@tanstack/react-query';
+import { qk } from '@/lib/query-client';
+import { notify } from '@/shell/notify';
+import { relPrimary, Surface } from '@/features/relay/relay-ui';
+import { StatusDot } from '@/features/channels/ch-ui';
+import { SettingsBlock, SettingsCard, SettingsPage } from '@/features/settings/chrome';
+import { LetterMark } from '@/features/settings/integrations/intg-ui';
+import { Labelled, LabelledSelect, YouInput } from '@/features/settings/you-ui';
 import { useMyProfile } from '@/features/settings/profile/use-profile';
-import type { Settlement } from './types';
+import type { Overview, Settlement } from './types';
 import { providerLabel } from './util';
 
 type Provider = { provider: string; configured: boolean; isActive: boolean; publicKey: string | null; feePercentBps: number; feeFlatMinor: string; feeCapMinor: string | null };
@@ -65,58 +72,105 @@ export function SettingsPaymentsPage() {
   const bankValid = bank.trim().length > 0 && /^\d{4}$/.test(last4) && /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
   const saveBank = useCommerceAction(() => api.put('/payments/settlement', { bankName: bank.trim(), accountLast4: last4, payoutTime: time, payoutDays: days, timeZone: settlement.data?.timeZone ?? f.timeZone }), { success: t('settings.settlementSaved') });
 
+  const ti = useTranslations('intg.payments');
+  const overview = useQuery({ queryKey: qk(getTenant(), 'commerce', 'payments', 'overview'), enabled: isAdmin, queryFn: async () => (await api.get<{ data: Overview }>('/payments/reconciliation')).data });
+  const money = (minor: string, cur: string) => f.money({ amountMinor: minor, currencyCode: cur });
+  const feeText = (r?: Provider) => {
+    if (!r || (!r.feePercentBps && r.feeFlatMinor === '0')) return ti('feesNone');
+    const cur = overview.data?.currency ?? 'NGN';
+    return [r.feePercentBps ? `${r.feePercentBps / 100}%` : null, r.feeFlatMinor !== '0' ? money(r.feeFlatMinor, cur) : null].filter(Boolean).join(' + ') + (r.feeCapMinor ? `, ${ti('feesMax', { amount: money(r.feeCapMinor, cur) })}` : `, ${ti('feesNoCap')}`);
+  };
+  const copy = (text: string) => { void navigator.clipboard?.writeText(text); notify.success(ti('copied')); };
+  const tile = (label: string, value: string) => <div className="flex min-w-0 flex-col gap-0.5 rounded-[10px] bg-surface-sunken p-3"><span className="text-[12px] text-slate">{label}</span><span className="truncate text-[14px] font-semibold tabular-nums">{value}</span></div>;
+  const ov = overview.data;
+
   return (
-    <RelayPage>
-      <Crumbs items={[t('settings.crumb'), t('settings.title')]} />
-      <RelayHeader title={t('settings.title')} subtitle={t('settings.hint')} />
-      {profile.isPending ? <Skeleton className="h-40 w-full" /> : !isAdmin ? (
-        <EmptyState title={t('settings.adminOnly')} />
-      ) : (
-        <div className="grid max-w-[720px] gap-5">
-          <SideCard title={t('providers.title')}>
-            {PROVIDERS.map((p) => {
-              const r = providers.data?.find((x) => x.provider === p);
+    <SettingsPage wide title={t('settings.title')} description={ti('description')}
+      aside={isAdmin ? (
+        <>
+          <Surface className="flex flex-col gap-3 p-5">
+            <span className="text-[12px] font-semibold tracking-[0.06em] text-slate uppercase">{ti('webhooks')}</span>
+            <span className="text-[13px] leading-normal text-slate">{ti('webhooksHint')}</span>
+            {PROVIDERS.filter((p) => p !== 'log').map((p) => {
+              const url = `${origin}/api/v1/payments/webhooks/${p}/${getTenant()}`;
               return (
-                <div key={p} className="flex flex-col gap-1 border-b border-divider pb-3 last:border-b-0 last:pb-0">
-                  <div className="flex min-h-8 items-center gap-3 text-md">
-                    <span className="flex-1 font-medium">{providerLabel(p)}</span>
-                    <Pill tone={r?.configured ? 'jade' : 'neutral'}>{r?.configured ? t('settings.connected') : t('settings.notConfigured')}</Pill>
-                  </div>
-                  {p !== 'log' && <span className="text-[13px] text-slate">{t('settings.webhook')}: <code className="font-mono">{`${origin}/api/v1/payments/webhooks/${p}/${getTenant()}`}</code></span>}
+                <div key={p} className="flex items-center gap-2 rounded-[10px] bg-surface-sunken px-3 py-2">
+                  <span className="min-w-0 flex-1 break-all font-mono text-[11px] leading-snug">{url}</span>
+                  <button type="button" aria-label={ti('copy', { name: providerLabel(p) })} title={ti('copy', { name: providerLabel(p) })} className="flex size-6 flex-none items-center justify-center border-0 bg-transparent text-slate-strong" onClick={() => copy(url)}><CopyIcon size={14} /></button>
                 </div>
               );
             })}
-          </SideCard>
-          <SideCard title={t('settings.save')}>
-            <div className="flex flex-wrap items-end gap-3">
-              <Field label={t('settings.provider')}>{(id) => <Select id={id} value={provider} onValueChange={setProvider} options={PROVIDERS.map((p) => ({ value: p, label: providerLabel(p) }))} />}</Field>
-              <Field label={t('settings.secret')}>{(id) => <Input id={id} type="password" autoComplete="off" value={secret} onChange={(e) => setSecret(e.target.value)} />}</Field>
-              <Field label={t('settings.publicKey')}>{(id) => <Input id={id} value={publicKey} onChange={(e) => setPublicKey(e.target.value)} />}</Field>
-              <Button variant="primary" disabled={!secret || save.isPending} onClick={() => save.mutate(undefined)}>{t('settings.save')}</Button>
-            </div>
-          </SideCard>
-          <SideCard title={t('settings.feesTitle')}>
-            <span className="text-[13px] leading-normal text-slate">{t('settings.feesHint')}</span>
-            <div className="flex flex-wrap items-end gap-3">
-              <Field label={t('settings.provider')}>{(id) => <Select id={id} value={feeProvider} onValueChange={setFeeProvider} options={PROVIDERS.map((p) => ({ value: p, label: providerLabel(p) }))} />}</Field>
-              <Field label={t('settings.feePercent')}>{(id) => <Input id={id} inputMode="decimal" value={pct} onChange={(e) => setPct(e.target.value)} />}</Field>
-              <Field label={t('settings.feeFlat')}>{(id) => <Input id={id} inputMode="decimal" value={flat} onChange={(e) => setFlat(e.target.value)} />}</Field>
-              <Field label={t('settings.feeCap')}>{(id) => <Input id={id} inputMode="decimal" value={cap} onChange={(e) => setCap(e.target.value)} />}</Field>
-              <Button variant="primary" disabled={!feesValid || saveFees.isPending} onClick={() => saveFees.mutate(undefined)}>{t('settings.saveFees')}</Button>
-            </div>
-          </SideCard>
-          <SideCard title={t('settings.settlementTitle')}>
-            <span className="text-[13px] leading-normal text-slate">{t('settings.settlementHint')}</span>
-            <div className="flex flex-wrap items-end gap-3">
-              <Field label={t('settings.bankName')}>{(id) => <Input id={id} value={bank} maxLength={80} onChange={(e) => setBank(e.target.value)} />}</Field>
-              <Field label={t('settings.last4')}>{(id) => <Input id={id} inputMode="numeric" maxLength={4} value={last4} onChange={(e) => setLast4(e.target.value.replace(/\D/g, '').slice(0, 4))} />}</Field>
-              <Field label={t('settings.payoutTime')}>{(id) => <Input id={id} type="time" value={time} onChange={(e) => setTime(e.target.value)} />}</Field>
-              <Field label={t('settings.payoutDays')}>{(id) => <Select id={id} value={days} onValueChange={(v) => setDays(v as 'DAILY' | 'WEEKDAYS')} options={[{ value: 'DAILY', label: t('settings.daily') }, { value: 'WEEKDAYS', label: t('settings.weekdays') }]} />}</Field>
-              <Button variant="primary" disabled={!bankValid || saveBank.isPending} onClick={() => saveBank.mutate(undefined)}>{t('settings.saveSettlement')}</Button>
-            </div>
-          </SideCard>
-        </div>
+          </Surface>
+          {ov ? (
+            <Surface className="flex flex-col gap-2 p-5">
+              <span className="text-[12px] font-semibold tracking-[0.06em] text-slate uppercase">{ti('today')}</span>
+              {[[ti('received'), money(ov.summary.receivedToday.amountMinor, ov.currency)], [ti('matched'), money(ov.summary.matchedToday.amountMinor, ov.currency)], [ti('unmatched'), ti('transfers', { count: ov.summary.needsMatching.count })]].map(([k, v]) => (
+                <div key={k} className="flex justify-between text-[14px]"><span className="text-slate">{k}</span><span className="font-medium tabular-nums">{v}</span></div>
+              ))}
+            </Surface>
+          ) : null}
+        </>
+      ) : undefined}>
+      {profile.isPending ? <Skeleton className="h-40 w-full" /> : !isAdmin ? (
+        <Surface className="p-6"><EmptyState title={t('settings.adminOnly')} /></Surface>
+      ) : (
+        <>
+          {PROVIDERS.map((p) => {
+            const r = providers.data?.find((x) => x.provider === p);
+            const test = p === 'log';
+            return (
+              <Surface key={p} className="flex flex-col gap-3 px-6 py-5">
+                <div className="flex items-center gap-3">
+                  <LetterMark name={test ? ti('testGateway') : providerLabel(p)} />
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="flex flex-wrap items-center gap-x-2.5 text-lg font-semibold">{test ? ti('testGateway') : providerLabel(p)}{test ? <span className="inline-flex h-6 items-center rounded-full bg-champagne-tint px-2 text-[12px] font-semibold text-champagne-text">{ti('testMode')}</span> : null}</span>
+                    <span className="truncate text-[13px] text-slate">{test ? ti('testHint') : settlement.data ? ti('settlesTo', { bank: settlement.data.bankName, last4: settlement.data.accountLast4 }) : ti('noSettlement')}</span>
+                  </div>
+                  <StatusDot tone={r?.configured ? 'ok' : 'off'}>{r?.configured ? t('settings.connected') : t('settings.notConfigured')}</StatusDot>
+                </div>
+                {!test && (
+                  <div className="grid grid-cols-3 gap-3 max-sm:grid-cols-1">
+                    {tile(ti('feesLabel'), feeText(r))}
+                    {tile(ti('keyLabel'), r?.publicKey ? `${r.publicKey.slice(0, 8)}••••` : r?.configured ? ti('keySet') : '—')}
+                    {tile(ti('statusLabel'), r?.isActive ? ti('active') : ti('inactive'))}
+                  </div>
+                )}
+              </Surface>
+            );
+          })}
+          <SettingsCard>
+            <SettingsBlock title={t('settings.save')} description={ti('keysHint')}>
+              <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+                <LabelledSelect label={t('settings.provider')} value={provider} onValueChange={setProvider} options={PROVIDERS.map((p) => ({ value: p, label: providerLabel(p) }))} />
+                <Labelled label={t('settings.secret')}>{(id) => <YouInput id={id} type="password" autoComplete="off" value={secret} onChange={(e) => setSecret(e.target.value)} />}</Labelled>
+                <Labelled label={t('settings.publicKey')}>{(id) => <YouInput id={id} value={publicKey} onChange={(e) => setPublicKey(e.target.value)} />}</Labelled>
+              </div>
+              <div><button type="button" className={relPrimary} disabled={!secret || save.isPending} onClick={() => save.mutate(undefined)}>{t('settings.save')}</button></div>
+            </SettingsBlock>
+            <SettingsBlock title={t('settings.feesTitle')} description={t('settings.feesHint')}>
+              <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+                <LabelledSelect label={t('settings.provider')} value={feeProvider} onValueChange={setFeeProvider} options={PROVIDERS.map((p) => ({ value: p, label: providerLabel(p) }))} />
+                <Labelled label={t('settings.feePercent')}>{(id) => <YouInput id={id} inputMode="decimal" value={pct} onChange={(e) => setPct(e.target.value)} />}</Labelled>
+                <Labelled label={t('settings.feeFlat')}>{(id) => <YouInput id={id} inputMode="decimal" value={flat} onChange={(e) => setFlat(e.target.value)} />}</Labelled>
+                <Labelled label={t('settings.feeCap')}>{(id) => <YouInput id={id} inputMode="decimal" value={cap} onChange={(e) => setCap(e.target.value)} />}</Labelled>
+              </div>
+              <div><button type="button" className={relPrimary} disabled={!feesValid || saveFees.isPending} onClick={() => saveFees.mutate(undefined)}>{t('settings.saveFees')}</button></div>
+            </SettingsBlock>
+            <SettingsBlock title={t('settings.settlementTitle')} description={t('settings.settlementHint')}>
+              <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+                <Labelled label={t('settings.bankName')}>{(id) => <YouInput id={id} value={bank} maxLength={80} onChange={(e) => setBank(e.target.value)} />}</Labelled>
+                <Labelled label={t('settings.last4')}>{(id) => <YouInput id={id} inputMode="numeric" maxLength={4} value={last4} onChange={(e) => setLast4(e.target.value.replace(/\D/g, '').slice(0, 4))} />}</Labelled>
+                <Labelled label={t('settings.payoutTime')}>{(id) => <YouInput id={id} type="time" value={time} onChange={(e) => setTime(e.target.value)} />}</Labelled>
+                <LabelledSelect label={t('settings.payoutDays')} value={days} onValueChange={(v) => setDays(v as 'DAILY' | 'WEEKDAYS')} options={[{ value: 'DAILY', label: t('settings.daily') }, { value: 'WEEKDAYS', label: t('settings.weekdays') }]} />
+              </div>
+              <div><button type="button" className={relPrimary} disabled={!bankValid || saveBank.isPending} onClick={() => saveBank.mutate(undefined)}>{t('settings.saveSettlement')}</button></div>
+            </SettingsBlock>
+            <SettingsBlock title={ti('matching.title')} description={ti('matching.hint')}>
+              <span className="text-[13px] leading-normal text-slate">{ti('matching.notYet')}</span>
+            </SettingsBlock>
+          </SettingsCard>
+        </>
       )}
-    </RelayPage>
+    </SettingsPage>
   );
 }

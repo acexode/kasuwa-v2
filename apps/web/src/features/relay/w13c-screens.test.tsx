@@ -14,13 +14,14 @@ import { SettingsForecastingPage } from '../forecasting/settings-forecasting-pag
 import { PaymentsPage } from '../payments/payments-page';
 import { SettingsPaymentsPage } from '../payments/settings-payments-page';
 import { arrivalText } from '../payments/util';
+import intg from '../../../messages/en/intg.json';
 
 vi.mock('next/navigation', async () => {
   const m = await import('@/test/navigation-mock');
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => '/', useParams: () => ({ tenant: 'acme' }) };
 });
 
-const msgs = { ...messages, payments, forecasting, dataSettings, wsettings };
+const msgs = { ...messages, payments, forecasting, dataSettings, wsettings, intg };
 const signedIn = (flags: string[]) => [
   http.post('/api/v1/auth/refresh', () => HttpResponse.json({ accessToken: 'jwt' })),
   http.get('/api/v1/auth/me', () => HttpResponse.json({ data: { user: { id: 'u1', email: 'ada@acme.test', name: 'Ada' }, memberships: [{ memberId: 'm1', status: 'active', tenant: { id: 't1', slug: 'acme', name: 'Acme' } }] } })),

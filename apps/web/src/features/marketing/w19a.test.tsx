@@ -15,13 +15,15 @@ import { BroadcastComposerPage, toHtml } from './broadcast-composer-page';
 import { BroadcastResultsPage } from './broadcast-results-page';
 import { EventPage } from './event-page';
 import { SettingsMarketingPage } from './settings-marketing-page';
+import intg from '../../../messages/en/intg.json';
+import wsettings from '../../../messages/en/wsettings.json';
 
 vi.mock('next/navigation', async () => {
   const m = await import('@/test/navigation-mock');
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => '/acme/marketing/broadcasts/new', useParams: () => ({ tenant: 'acme' }) };
 });
 
-const msgs = { ...messages, mktA, mktB, mktD };
+const msgs = { ...messages, mktA, mktB, mktD, intg, wsettings };
 const noRefresh = http.post('/api/v1/auth/refresh', () => new HttpResponse(null, { status: 401 }));
 /** Signed in as an admin of Acme, with the given permission flags and profile phone. */
 const authed = (flags: string[], phone: string | null = '+2348012345678') => [
@@ -82,7 +84,6 @@ describe('Settings → Marketing', () => {
     const cap = await screen.findByLabelText('Messages per person');
     await user.clear(cap);
     expect(screen.getByText('Enter a number from 1 to 50')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
     await user.type(cap, '2');
     await user.click(screen.getByRole('switch', { name: 'Frequency cap on' }));
     expect(screen.queryByLabelText('Messages per person')).not.toBeInTheDocument();

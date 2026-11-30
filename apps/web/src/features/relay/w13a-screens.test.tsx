@@ -12,13 +12,15 @@ import { PaymentsPage } from '../payments/payments-page';
 import { SettingsPaymentsPage } from '../payments/settings-payments-page';
 import { reasonText } from '../payments/util';
 import { niceStep } from '../forecasting/forecast-chart';
+import intg from '../../../messages/en/intg.json';
+import wsettings from '../../../messages/en/wsettings.json';
 
 vi.mock('next/navigation', async () => {
   const m = await import('@/test/navigation-mock');
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => '/', useParams: () => ({ tenant: 'acme' }) };
 });
 
-const msgs = { ...messages, catalog, payments };
+const msgs = { ...messages, catalog, payments, intg, wsettings };
 /** A signed-in member with the given permission flags. */
 const signedIn = (flags: string[]) => [
   http.post('/api/v1/auth/refresh', () => HttpResponse.json({ accessToken: 'jwt' })),

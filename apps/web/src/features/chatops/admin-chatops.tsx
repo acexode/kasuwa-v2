@@ -1,89 +1,160 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Button, Card, EmptyState, Field, Input, Select, Skeleton, Tag } from '@kasuwa/ui';
+import { PlusIcon, Sheet, Skeleton, Switch } from '@kasuwa/ui';
 import { api } from '@/lib/api';
-import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { relRowBtn, Surface } from '@/features/relay/relay-ui';
+import { btnPrimary32, CardHead, MoreMenu, shortDate, StatusDot } from '@/features/channels/ch-ui';
+import { SettingsPage } from '@/features/settings/chrome';
+import { LetterMark } from '@/features/settings/integrations/intg-ui';
+import { Labelled, YouInput } from '@/features/settings/you-ui';
 import { useAdminAction, useAdminList } from '../portal/admin-hooks';
 
-type Install = { id: string; provider: 'slack' | 'teams' | 'log'; teamName: string | null; externalTeamId: string; defaultChannel: string | null };
+type Install = { id: string; provider: 'slack' | 'teams' | 'log'; teamName: string | null; externalTeamId: string; defaultChannel: string | null; createdAt?: string };
 type Route = { eventType: string; channel: string };
 type Msg = { id: string; eventType: string; channel: string | null; status: string; error: string | null; createdAt: string };
-const EVENTS = ['assignment', 'mention', 'approval', 'sla.warning', 'sla.breached'];
+type Link = { id: string; provider: string; teamName: string | null; createdAt?: string };
+const EVENTS = ['assignment', 'mention', 'approval', 'sla.warning', 'sla.breached'] as const;
+const COMMANDS = ['search', 'task', 'approve', 'link'] as const;
+const COMMAND_TEXT: Record<(typeof COMMANDS)[number], string> = { search: '/kasuwa search acme', task: '/kasuwa task Call Ada', approve: '/kasuwa approve <id>', link: '/kasuwa link' };
 
+/** One row per event: the switch is on when a route exists; the channel is what the alert is posted to. */
 function Routes({ install }: { install: Install }) {
   const t = useTranslations('chatops.routes');
+  const ti = useTranslations('intg.chat');
   const q = useAdminList<(Route & { enabled: boolean })[]>('chatops', `/chatops/installs/${install.id}/routes`);
-  const [draft, setDraft] = useState({ eventType: 'approval', channel: install.defaultChannel ?? '' });
   const save = useAdminAction('chatops', (routes: Route[]) => api.put(`/chatops/installs/${install.id}/routes`, routes), { success: t('saved') });
+  const [typed, setTyped] = useState<Record<string, string>>({});
   const current: Route[] = (q.data ?? []).map((r) => ({ eventType: r.eventType, channel: r.channel }));
+  if (q.isLoading) return <Skeleton className="m-6 h-24" />;
   return (
-    <div className="flex flex-col gap-2">
-      <ul className="flex flex-wrap gap-2">{current.map((r) => <li key={`${r.eventType}:${r.channel}`}><Tag onRemove={() => save.mutate(current.filter((x) => x !== r))} removeLabel={t('remove')}>{t(`events.${r.eventType}`)} → {r.channel}</Tag></li>)}</ul>
-      <div className="flex flex-wrap items-end gap-2">
-        <Field label={t('event')}>{() => <Select value={draft.eventType} onValueChange={(v) => setDraft({ ...draft, eventType: v })} options={EVENTS.map((e) => ({ value: e, label: t(`events.${e}`) }))} />}</Field>
-        <Field label={install.provider === 'slack' ? t('slackChannel') : t('channel')}>{(id) => <Input id={id} value={draft.channel} onChange={(e) => setDraft({ ...draft, channel: e.target.value })} />}</Field>
-        <Button variant="secondary" disabled={!draft.channel} onClick={() => save.mutate([...current, draft])}>{t('add')}</Button>
-      </div>
+    <div role="list" aria-label={ti('rulesFor', { name: install.teamName ?? install.externalTeamId })} className="flex flex-col border-t border-ring px-6">
+      {EVENTS.map((e) => {
+        const route = current.find((r) => r.eventType === e);
+        const channel = route?.channel ?? typed[e] ?? install.defaultChannel ?? '';
+        return (
+          <div key={e} role="listitem" className="grid min-h-[52px] grid-cols-[minmax(0,1fr)_minmax(0,220px)_44px] items-center gap-4 border-b border-divider last:border-b-0 max-sm:grid-cols-[minmax(0,1fr)_44px]">
+            <span className="text-[14px]">{t(`events.${e}`)}</span>
+            <YouInput aria-label={ti('channelOf', { event: t(`events.${e}`) })} className="!h-8 font-mono !text-[13px] max-sm:col-span-2 max-sm:order-last" value={channel} placeholder={install.provider === 'slack' ? '#channel' : t('channel')}
+              onChange={(ev) => setTyped({ ...typed, [e]: ev.target.value })}
+              onBlur={() => { if (route && channel && channel !== route.channel) save.mutate(current.map((r) => (r.eventType === e ? { eventType: e, channel } : r))); }} />
+            <Switch aria-label={t(`events.${e}`)} checked={!!route} disabled={!route && !channel}
+              onCheckedChange={(on) => save.mutate(on ? [...current, { eventType: e, channel }] : current.filter((r) => r.eventType !== e))} />
+          </div>
+        );
+      })}
     </div>
   );
 }
 
+function TeamsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const t = useTranslations('chatops.admin');
+  const ti = useTranslations('intg.chat');
+  const [f, setF] = useState({ externalTeamId: '', teamName: '', webhookUrl: '', securityToken: '' });
+  const add = useAdminAction('chatops', () => api.post('/chatops/installs', { provider: 'teams', externalTeamId: f.externalTeamId, teamName: f.teamName || undefined, secrets: { webhookUrl: f.webhookUrl, securityToken: f.securityToken || undefined } }), { success: t('teamsAdded'), onDone: () => { setF({ externalTeamId: '', teamName: '', webhookUrl: '', securityToken: '' }); onOpenChange(false); } });
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange} title={ti('teamsTitle')} subtitle={ti('teamsHint')} closeLabel={ti('close')} className="!max-w-[480px]"
+      footer={<><button type="button" className={relRowBtn} onClick={() => onOpenChange(false)}>{ti('cancel')}</button><button type="button" className={`${btnPrimary32} !h-9`} disabled={!f.externalTeamId || !f.webhookUrl || add.isPending} onClick={() => add.mutate(undefined)}>{t('addTeams')}</button></>}>
+      <div className="flex flex-col gap-5 p-6">
+        <Labelled label={t('teamsId')}>{(id) => <YouInput id={id} value={f.externalTeamId} onChange={(e) => setF({ ...f, externalTeamId: e.target.value })} />}</Labelled>
+        <Labelled label={t('teamsName')}>{(id) => <YouInput id={id} value={f.teamName} onChange={(e) => setF({ ...f, teamName: e.target.value })} />}</Labelled>
+        <Labelled label={t('webhook')} hint={t('webhookHint')}>{(id) => <YouInput id={id} type="url" value={f.webhookUrl} onChange={(e) => setF({ ...f, webhookUrl: e.target.value })} />}</Labelled>
+        <Labelled label={t('securityToken')} hint={t('securityHint')}>{(id) => <YouInput id={id} type="password" autoComplete="off" value={f.securityToken} onChange={(e) => setF({ ...f, securityToken: e.target.value })} />}</Labelled>
+      </div>
+    </Sheet>
+  );
+}
+
+/** Settings → Chat integrations: connected Slack and Teams workspaces, what each posts where, and the member's own chat link. */
 export function ChatOpsAdminPage() {
   const t = useTranslations('chatops.admin');
+  const ti = useTranslations('intg.chat');
+  const locale = useLocale();
   const installs = useAdminList<Install[]>('chatops', '/chatops/installs');
-  const links = useAdminList<{ id: string; provider: string; teamName: string | null }[]>('chatops', '/chatops/links');
+  const links = useAdminList<Link[]>('chatops', '/chatops/links');
   const log = useAdminList<Msg[]>('chatops', '/chatops/messages');
-  const [teams, setTeams] = useState({ externalTeamId: '', teamName: '', webhookUrl: '', securityToken: '' });
+  const [teams, setTeams] = useState(false);
   const [code, setCode] = useState('');
   const slack = useAdminAction('chatops', async () => (await api.get<{ data: { url: string } }>('/chatops/slack/install-url')).data.url, { onDone: (url) => { window.location.href = url; } });
-  const addTeams = useAdminAction('chatops', () => api.post('/chatops/installs', { provider: 'teams', externalTeamId: teams.externalTeamId, teamName: teams.teamName || undefined, secrets: { webhookUrl: teams.webhookUrl, securityToken: teams.securityToken || undefined } }), { success: t('teamsAdded'), onDone: () => setTeams({ externalTeamId: '', teamName: '', webhookUrl: '', securityToken: '' }) });
   const revoke = useAdminAction('chatops', (id: string) => api.delete(`/chatops/installs/${id}`));
   const test = useAdminAction('chatops', (id: string) => api.post(`/chatops/installs/${id}/test`), { success: t('testSent') });
   const confirm = useAdminAction('chatops', () => api.post('/chatops/links/confirm', { code }), { success: t('linked'), onDone: () => setCode('') });
   const unlink = useAdminAction('chatops', (id: string) => api.delete(`/chatops/links/${id}`));
+  const list = installs.data ?? [];
+  const hasTeams = list.some((i) => i.provider === 'teams');
+  const failed = (log.data ?? []).filter((m) => m.status === 'failed').length;
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6 p-6">
-      <BreadcrumbSlot><span className="font-medium">{t('title')}</span></BreadcrumbSlot>
-      <h1 className="text-xl font-semibold">{t('title')}</h1>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="font-semibold">{t('connect')}</h2>
-        <div className="grid gap-3 md:grid-cols-2">
-          <Card className="flex flex-col gap-2"><h3 className="font-medium">Slack</h3><p className="text-sm text-fg-muted">{t('slackHint')}</p><Button variant="primary" className="self-start" loading={slack.isPending} onClick={() => slack.mutate(undefined)}>{t('addSlack')}</Button></Card>
-          <Card className="flex flex-col gap-2">
-            <h3 className="font-medium">Microsoft Teams</h3>
-            <Field label={t('teamsId')}>{(id) => <Input id={id} value={teams.externalTeamId} onChange={(e) => setTeams({ ...teams, externalTeamId: e.target.value })} />}</Field>
-            <Field label={t('teamsName')}>{(id) => <Input id={id} value={teams.teamName} onChange={(e) => setTeams({ ...teams, teamName: e.target.value })} />}</Field>
-            <Field label={t('webhook')} hint={t('webhookHint')}>{(id) => <Input id={id} type="url" value={teams.webhookUrl} onChange={(e) => setTeams({ ...teams, webhookUrl: e.target.value })} />}</Field>
-            <Field label={t('securityToken')} hint={t('securityHint')}>{(id) => <Input id={id} type="password" value={teams.securityToken} onChange={(e) => setTeams({ ...teams, securityToken: e.target.value })} />}</Field>
-            <Button variant="primary" className="self-start" disabled={!teams.externalTeamId || !teams.webhookUrl} loading={addTeams.isPending} onClick={() => addTeams.mutate(undefined)}>{t('addTeams')}</Button>
-          </Card>
-        </div>
-      </section>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="font-semibold">{t('installed')}</h2>
-        {installs.isLoading ? <Skeleton className="h-24" /> : !installs.data?.length ? <EmptyState title={t('none')} /> : installs.data.map((i) => (
-          <Card key={i.id} className="flex flex-col gap-3">
-            <div className="flex items-center gap-2"><span className="font-medium">{i.teamName ?? i.externalTeamId}</span><Tag>{i.provider}</Tag><span className="ml-auto flex gap-2"><Button size="sm" variant="secondary" onClick={() => test.mutate(i.id)}>{t('test')}</Button><Button size="sm" variant="danger" onClick={() => revoke.mutate(i.id)}>{t('remove')}</Button></span></div>
+    <SettingsPage wide title={t('title')} description={ti('description')}
+      actions={<button type="button" className={`${btnPrimary32} !h-9`} disabled={slack.isPending} onClick={() => slack.mutate(undefined)}><PlusIcon size={16} />{t('addSlack')}</button>}
+      aside={
+        <>
+          <Surface className="flex flex-col gap-3 p-5">
+            <span className="text-[12px] font-semibold tracking-[0.06em] text-slate uppercase">{ti('account')}</span>
+            {links.data?.length ? links.data.map((l) => (
+              <div key={l.id} className="flex items-center gap-3">
+                <LetterMark name={l.provider} size={32} />
+                <span className="flex min-w-0 flex-1 flex-col"><span className="truncate text-[14px] font-semibold">{l.teamName ?? l.provider}</span><span className="truncate text-[12px] text-slate">{ti('linkedVia', { provider: l.provider === 'teams' ? 'Teams' : 'Slack', date: shortDate(l.createdAt, locale) })}</span></span>
+                <button type="button" className="border-0 bg-transparent px-2 text-md font-medium text-slate-strong hover:underline" onClick={() => unlink.mutate(l.id)}>{t('unlink')}</button>
+              </div>
+            )) : <span className="text-[13px] leading-normal text-slate">{t('linkHint')}</span>}
+            <div className="flex items-end gap-2">
+              <Labelled label={t('code')} className="flex-1">{(id) => <YouInput id={id} className="!h-9 font-mono" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />}</Labelled>
+              <button type="button" className={relRowBtn} disabled={code.length < 4 || confirm.isPending} onClick={() => confirm.mutate(undefined)}>{t('link')}</button>
+            </div>
+          </Surface>
+          <Surface className="flex flex-col gap-3 p-5">
+            <span className="text-[12px] font-semibold tracking-[0.06em] text-slate uppercase">{ti('commands')}</span>
+            {COMMANDS.map((c) => (
+              <span key={c} className="flex flex-col gap-0.5"><code className="font-mono text-[13px] font-semibold">{COMMAND_TEXT[c]}</code><span className="text-[12px] text-slate">{ti(`command.${c}`)}</span></span>
+            ))}
+          </Surface>
+        </>
+      }
+    >
+      {installs.isLoading ? <Skeleton className="h-40 w-full" /> : null}
+      {!installs.isLoading && list.length === 0 ? <Surface className="p-6"><span className="text-[14px] text-slate-strong">{t('none')}</span></Surface> : null}
+      {list.map((i) => {
+        const name = i.teamName ?? i.externalTeamId;
+        return (
+          <Surface key={i.id} className="flex flex-col">
+            <div className="px-6 py-5">
+              <div className="flex items-start gap-3">
+                <LetterMark name={i.provider === 'teams' ? 'T' : '#'} />
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="flex flex-wrap items-center gap-x-2.5 text-lg font-semibold">{i.provider === 'teams' ? 'Microsoft Teams' : 'Slack'} · {name}<StatusDot tone={failed > 0 ? 'attention' : 'ok'}>{failed > 0 ? ti('needsAttention') : ti('working')}</StatusDot></span>
+                  <span className="truncate text-[13px] text-slate">{ti('added', { date: shortDate(i.createdAt, locale) })}</span>
+                </div>
+                <button type="button" className={relRowBtn} onClick={() => test.mutate(i.id)}>{t('test')}</button>
+                <MoreMenu label={ti('actions')} items={[{ label: t('remove'), danger: true, onSelect: () => revoke.mutate(i.id) }]} />
+              </div>
+            </div>
             <Routes install={i} />
-          </Card>
-        ))}
-      </section>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="font-semibold">{t('myAccount')}</h2>
-        <Banner tone="info">{t('linkHint')}</Banner>
-        <div className="flex items-end gap-2"><Field label={t('code')}>{(id) => <Input id={id} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />}</Field><Button variant="primary" disabled={code.length < 4} loading={confirm.isPending} onClick={() => confirm.mutate(undefined)}>{t('link')}</Button></div>
-        <ul className="flex flex-col gap-2">{links.data?.map((l) => <li key={l.id}><Card className="flex items-center gap-2"><Tag>{l.provider}</Tag>{l.teamName}<Button className="ml-auto" size="sm" variant="ghost" onClick={() => unlink.mutate(l.id)}>{t('unlink')}</Button></Card></li>)}</ul>
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">{t('log')}</h2>
-        <ul className="flex flex-col gap-1">{log.data?.slice(0, 20).map((m) => <li key={m.id} className="flex gap-2 text-sm"><Tag color={m.status === 'sent' ? 'green' : m.status === 'failed' ? 'red' : 'gray'}>{m.status}</Tag><span>{m.eventType}</span><span className="text-fg-muted">{m.channel}</span>{m.error && <span className="text-danger">{m.error}</span>}</li>)}</ul>
-      </section>
-    </div>
+          </Surface>
+        );
+      })}
+      {!hasTeams && (
+        <Surface className="px-6 py-5">
+          <CardHead title={<span className="flex items-center gap-3"><LetterMark name="T" />Microsoft Teams</span>} hint={ti('teamsPitch')} actions={<button type="button" className={relRowBtn} onClick={() => setTeams(true)}>{ti('connectTeams')}</button>} />
+        </Surface>
+      )}
+      <TeamsSheet open={teams} onOpenChange={setTeams} />
+      {log.data && log.data.length > 0 ? (
+        <Surface className="flex flex-col gap-2 p-6">
+          <CardHead title={t('log')} />
+          <ul className="m-0 flex list-none flex-col gap-1 p-0">
+            {log.data.slice(0, 8).map((m) => (
+              <li key={m.id} className="flex flex-wrap items-center gap-3 text-[13px]">
+                <StatusDot tone={m.status === 'sent' ? 'ok' : m.status === 'failed' ? 'bad' : 'off'}>{m.status}</StatusDot>
+                <span className="font-mono">{m.eventType}</span>
+                <span className="font-mono text-slate">{m.channel}</span>
+                {m.error ? <span className="text-status-critical-text">{m.error}</span> : null}
+                <span className="ml-auto text-slate">{shortDate(m.createdAt, locale)}</span>
+              </li>
+            ))}
+          </ul>
+        </Surface>
+      ) : null}
+    </SettingsPage>
   );
 }

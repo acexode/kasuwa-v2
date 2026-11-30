@@ -8,13 +8,15 @@ import { server } from '@/test/msw';
 import apps from '../../../../messages/en/apps.json';
 import marketplace from '../../../../messages/en/marketplace.json';
 import { InstalledAppsPage } from './installed-apps-page';
+import intg from '../../../../messages/en/intg.json';
+import wsettings from '../../../../messages/en/wsettings.json';
 
 vi.mock('next/navigation', async () => {
   const m = await import('@/test/navigation-mock');
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => '/', useParams: () => ({ tenant: 'acme' }) };
 });
 
-const msgs = { ...messages, apps, marketplace };
+const msgs = { ...messages, apps, marketplace, intg, wsettings };
 const render = (ui: React.ReactElement) => renderApp(ui, { msgs });
 
 const billing = { model: 'free' as const };
@@ -32,10 +34,11 @@ describe('installed apps', () => {
     ] })));
     render(<InstalledAppsPage />);
     expect(await screen.findByText('Hello World')).toBeInTheDocument();
-    expect(screen.getByText('Healthy')).toBeInTheDocument();
+    expect(screen.getByText('Last health check passed')).toBeInTheDocument();
+    expect(screen.getByText('Working')).toBeInTheDocument();
     expect(screen.getByText('Failed')).toBeInTheDocument();
     expect(screen.getByText('postInstall hook failed')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Hello World/ })).toHaveAttribute('href', '/acme/settings/apps/i1');
+    expect(screen.getByRole('link', { name: 'Settings of Hello World' })).toHaveAttribute('href', '/acme/settings/apps/i1');
   });
 
   it('shows an empty state with a link to the marketplace', async () => {

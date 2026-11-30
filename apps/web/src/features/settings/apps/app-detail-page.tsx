@@ -3,10 +3,11 @@
 import { useRouter, useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Badge, Banner, Breadcrumb, Button, Card, Field, Input, Skeleton, Tabs } from '@kasuwa/ui';
+import { Badge, Banner, Button, Field, Input, Skeleton, Tabs } from '@kasuwa/ui';
 import { useConfirm } from '@/shell/confirm';
 import { notify } from '@/shell/notify';
-import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { Surface } from '@/features/relay/relay-ui';
+import { SettingsPage } from '../chrome';
 import { BillingLabel, PermissionSummary } from './permission-summary';
 import type { VariableView } from './types';
 import { useAppJobs, useAppLogs, useHealthCheck, useInstalledApp, useSetVariable, useUninstallApp, useUpgradeApp } from './use-apps';
@@ -94,8 +95,8 @@ export function AppDetailPage({ id }: { id: string }) {
   const upgrade = useUpgradeApp(id);
   const uninstall = useUninstallApp(id);
 
-  if (app.isPending) return <div className="p-6"><Skeleton className="h-32 w-full" /></div>;
-  if (app.error || !app.data) return <div className="p-6"><Banner tone="danger" title={t('loadError')}>{app.error?.message}</Banner></div>;
+  if (app.isPending) return <SettingsPage wide title={t('title')}><Skeleton className="h-32 w-full" /></SettingsPage>;
+  if (app.error || !app.data) return <SettingsPage wide title={t('title')}><Banner tone="danger" title={t('loadError')}>{app.error?.message}</Banner></SettingsPage>;
   const a = app.data;
 
   const onUninstall = async () => {
@@ -107,30 +108,25 @@ export function AppDetailPage({ id }: { id: string }) {
   const onUpgrade = () => upgrade.mutate(false, { onSuccess: () => notify.success(t('upgrade.done')), onError: (e) => notify.error(e) });
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-6">
-      <BreadcrumbSlot><Breadcrumb items={[{ label: t('title'), href: `/${tenant}/settings/apps` }, { label: a.name }]} navLabel={t('title')} /></BreadcrumbSlot>
-      <div>
-        <h1 className="text-xl font-semibold">{a.name} <span className="text-base font-normal text-fg-muted">v{a.version}</span></h1>
-        <p className="text-fg-muted">{a.description}</p>
-      </div>
+    <SettingsPage wide title={a.name} description={`v${a.version} · ${a.description}`} crumbs={[{ label: t('title'), href: `/${tenant}/settings/apps` }]}>
       <Tabs
         defaultValue="overview"
         items={[
           {
             value: 'overview', label: t('tabs.overview'), content: (
               <div className="flex flex-col gap-4 pt-3">
-                <Card className="flex flex-col gap-2 p-4">
+                <Surface className="flex flex-col gap-2 p-5">
                   <h3 className="font-medium">{t('pricing')}</h3>
                   <p><BillingLabel billing={a.billing} /></p>
-                </Card>
-                <Card className="flex flex-col gap-2 p-4">
+                </Surface>
+                <Surface className="flex flex-col gap-2 p-5">
                   <h3 className="font-medium">{t('permissions.title')}</h3>
                   <PermissionSummary permissions={a.permissions} />
-                </Card>
-                <Card className="flex flex-col gap-2 p-4">
+                </Surface>
+                <Surface className="flex flex-col gap-2 p-5">
                   <h3 className="font-medium">{t('functions')}</h3>
                   {a.functions?.length ? a.functions.map((f) => <div key={f.universalId} className="flex gap-2 text-sm"><span className="font-mono">{f.name}</span>{f.triggers.map((x) => <Badge key={x}>{x}</Badge>)}</div>) : <p className="text-fg-muted">{t('noFunctions')}</p>}
-                </Card>
+                </Surface>
                 <div className="flex gap-2">
                   <Button variant="secondary" disabled={health.isPending} onClick={() => health.mutate(undefined, { onSuccess: () => notify.success(t('healthChecked')), onError: (e) => notify.error(e) })}>{t('checkHealth')}</Button>
                   <Button variant="secondary" disabled={upgrade.isPending} onClick={onUpgrade}>{t('upgrade.action')}</Button>
@@ -158,6 +154,6 @@ export function AppDetailPage({ id }: { id: string }) {
           },
         ]}
       />
-    </div>
+    </SettingsPage>
   );
 }
