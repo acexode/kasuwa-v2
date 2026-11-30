@@ -5,6 +5,7 @@ import { badRequest } from './errors';
 import { isLocked, LockoutState, progressiveDelayMs, recordFailure } from './lib/lockout';
 import { isIpAllowed } from './lib/ip-allowlist';
 import { PasswordPolicy, validatePassword } from './lib/password-policy';
+import { invalidateUserPassword } from './lib/policy-cache';
 import { hashPassword, verifyPassword } from './lib/tokens';
 
 type LockRow = { failures: number; last_failed_at: string | null; locked_until: string | null };
@@ -90,6 +91,7 @@ export class LoginGuardService {
       await tx.execute(sql`update "user" set password_hash = ${h}, password_changed_at = now(), updated_at = now() where id = ${userId}`);
       await tx.execute(sql`delete from password_history where user_id = ${userId} and id not in (select id from password_history where user_id = ${userId} order by created_at desc limit 24)`);
     });
+    invalidateUserPassword(userId);
   }
 
   /** IP allowlist verdict for a request. `bypass` is true for break-glass members. */

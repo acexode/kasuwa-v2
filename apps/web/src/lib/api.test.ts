@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/msw';
-import { api, ApiError, setAccessToken, setOnAuthFailure, setTenant } from './api';
+import { api, ApiError, setAccessToken, setOnAuthFailure, setPolicyGateNavigation, setTenant } from './api';
 
 beforeEach(() => {
   setAccessToken('tok1');
@@ -88,5 +88,19 @@ describe('api client', () => {
   it('returns undefined for 204', async () => {
     server.use(http.delete('/api/v1/records/person/1', () => new HttpResponse(null, { status: 204 })));
     await expect(api.delete('/records/person/1')).resolves.toBeUndefined();
+  });
+
+  it('sends people to their security page when a workspace policy gate blocks them', async () => {
+    const to = vi.fn();
+    setPolicyGateNavigation(to);
+    server.use(
+      http.get('/api/v1/gated', () => HttpResponse.json({ type: 'https://kasuwa.dev/problems/password-expired', title: 'Forbidden', status: 403 }, { status: 403 })),
+      http.get('/api/v1/other', () => HttpResponse.json({ type: 'https://kasuwa.dev/problems/forbidden', title: 'Forbidden', status: 403 }, { status: 403 })),
+    );
+    await expect(api.get('/gated')).rejects.toMatchObject({ status: 403 });
+    expect(to).toHaveBeenCalledWith('/acme/settings/profile/security?required=password');
+    to.mockClear();
+    await expect(api.get('/other')).rejects.toMatchObject({ status: 403 });
+    expect(to).not.toHaveBeenCalled();
   });
 });

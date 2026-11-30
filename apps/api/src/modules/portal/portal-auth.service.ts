@@ -60,12 +60,13 @@ export class PortalAuthService {
 
   /** Resolves `/portal/public/:tenant/:portal` and also the custom-domain form (`host` query). Same 404 for every miss. */
   async resolve(tenantSlug: string, portalSlug: string): Promise<Resolved> {
-    const t = await row<{ id: string; slug: string; status: string; settings: { legal?: { privacyPolicyUrl?: string; termsUrl?: string } } }>(this.dbs.db, sql`select id, slug, status, settings from tenant where slug = ${tenantSlug.toLowerCase()}`);
+    const t = await row<{ id: string; slug: string; status: string; settings: { logoUrl?: string; legal?: { privacyPolicyUrl?: string; termsUrl?: string } } }>(this.dbs.db, sql`select id, slug, status, settings from tenant where slug = ${tenantSlug.toLowerCase()}`);
     if (!t || t.status !== 'active') throw notFound('Portal not found');
     const p = await this.dbs.withTenantTx(this.sys(t.id), (tx) => row<{ id: string; kind: PortalKind; name: string; slug: string; branding: Record<string, unknown>; auth_settings: Record<string, unknown>; settings: { features?: Record<string, boolean> }; status: string }>(tx, sql`select id, kind, name, slug, branding, auth_settings, settings, status from portal where slug = ${portalSlug.toLowerCase()}`));
     if (!p || p.status !== 'active') throw notFound('Portal not found');
     const legal = { privacyPolicyUrl: t.settings?.legal?.privacyPolicyUrl ?? null, termsUrl: t.settings?.legal?.termsUrl ?? null };
-    return { legal, tenantId: t.id, tenantSlug: t.slug, portalId: p.id, kind: p.kind, name: p.name, slug: p.slug, branding: p.branding, auth: p.auth_settings, features: p.settings?.features ?? {}, locale: 'en' };
+    const logo = t.settings?.logoUrl ?? null; // portals without their own logo fall back to the workspace logo
+    return { legal, tenantId: t.id, tenantSlug: t.slug, portalId: p.id, kind: p.kind, name: p.name, slug: p.slug, branding: logo && !p.branding.logoUrl ? { ...p.branding, logoUrl: logo } : p.branding, auth: p.auth_settings, features: p.settings?.features ?? {}, locale: 'en' };
   }
 
   async resolveHost(host: string): Promise<{ tenantSlug: string; portalSlug: string }> {

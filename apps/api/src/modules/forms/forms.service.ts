@@ -42,6 +42,13 @@ export class FormsService {
   private get lead(): LeadPort { return this.leadPort ?? this.fallbackLead; }
   private get consent(): ConsentPort { return this.consentPort ?? denyConsentFallback; }
 
+  /** Origins from Settings > Workspace that may frame hosted pages (CSP `frame-ancestors`). Only plain origins are returned. */
+  async embedOrigins(tenantId: string): Promise<string[]> {
+    const t = await this.db.withGlobalTx((tx) => row<{ settings: Record<string, unknown> | null }>(tx, sql`select settings from tenant where id = ${tenantId}`));
+    const list = t?.settings?.embedAllowlist;
+    return Array.isArray(list) ? list.filter((o): o is string => typeof o === 'string' && /^https?:\/\/[^/\s;,']+$/.test(o)) : [];
+  }
+
   private async publishedForm(tenantId: string, slug: string): Promise<FormRow> {
     const f = await this.db.withTenantTx(systemContext(tenantId), (tx) => row<FormRow>(tx, sql`select id, name, slug, status, target, fields, settings from marketing_form where slug = ${slug} and status = 'published' and deleted_at is null`));
     if (!f) throw notFound('Form not found');

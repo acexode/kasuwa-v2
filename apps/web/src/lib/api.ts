@@ -126,6 +126,17 @@ async function send(method: string, path: string, o: RequestOptions): Promise<Re
   });
 }
 
+/** Workspace policy gates (expired password, required two-factor) leave one place to fix it: the user's own security page. */
+let goTo = (url: string) => window.location.assign(url);
+/** Tests swap the navigation out. */
+export const setPolicyGateNavigation = (fn: (url: string) => void) => { goTo = fn; };
+function sendToSecuritySetup(p: ApiError) {
+  if (typeof window === 'undefined' || p.status !== 403 || !tenantSlug) return;
+  if (!/(password-expired|two-factor-required)$/.test(p.type ?? '')) return;
+  const target = `/${tenantSlug}/settings/profile/security`;
+  if (!window.location.pathname.startsWith(target)) goTo(`${target}?required=${p.type?.endsWith('password-expired') ? 'password' : '2fa'}`);
+}
+
 export async function request<T>(method: string, path: string, o: RequestOptions = {}): Promise<T> {
   let res = await send(method, path, o);
   if (res.status === 401 && impersonating) onImpersonationEnd?.();
@@ -134,7 +145,11 @@ export async function request<T>(method: string, path: string, o: RequestOptions
     if (t) res = await send(method, path, o);
     if (res.status === 401) onAuthFailure?.();
   }
-  if (!res.ok) throw await parseProblem(res);
+  if (!res.ok) {
+    const problem = await parseProblem(res);
+    sendToSecuritySetup(problem);
+    throw problem;
+  }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }

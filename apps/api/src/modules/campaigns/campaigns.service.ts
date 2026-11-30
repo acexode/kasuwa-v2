@@ -3,6 +3,7 @@ import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common'
 import { PUBLIC_BASE_URL } from '../mail-common/tokens';
 import { sql } from 'drizzle-orm';
 import { DbService, row, rows, type Tx } from '../../core/db/db.service';
+import { badRequest } from '../../core/http/problem';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { normalizeEmail, isValidEmail } from '../mail-common/addresses';
 import { emitMailEvent } from '../mail-common/events';
@@ -10,6 +11,7 @@ import { json } from '../mail-common/sql';
 import { MAILER, type Mailer } from '../messaging/mailer/mailer';
 import { renderMergeFields } from '../messaging/merge-fields';
 import { TrackingService } from '../messaging/tracking.service';
+import { UsageService } from '../usage/usage.service';
 import { signUnsubscribe } from './unsubscribe-token';
 
 export const CAMPAIGN_SECRET = Symbol('CAMPAIGN_SECRET');
@@ -37,6 +39,8 @@ export class CampaignsService {
     private readonly tracking: TrackingService,
     @Inject(CAMPAIGN_SECRET) private readonly secret: string,
     @Optional() @Inject(PUBLIC_BASE_URL) private readonly publicBaseUrl: string = process.env.PUBLIC_BASE_URL ?? 'http://localhost:4100',
+    // Settings > Usage limits on `email_sent` apply to every campaign email.
+    @Optional() private readonly usage?: UsageService,
   ) {}
 
   // Lists ------------------------------------------------------------------
@@ -151,12 +155,21 @@ export class CampaignsService {
   }
 
   /** Schedules (or starts immediately when `at` is omitted/past). Fails without a list or recipients. */
+  /** Once a workspace registers sending domains (Settings > Channels > Sending domains), mail may only go out from a verified one. */
+  private async senderBlocked(tx: Tx, fromEmail: string): Promise<boolean> {
+    const domains = await rows<{ domain: string; status: string }>(tx, sql`select domain, status from sending_domain`);
+    if (domains.length === 0) return false;
+    const d = fromEmail.split('@')[1]?.toLowerCase();
+    return !domains.some((x) => x.domain.toLowerCase() === d && x.status === 'verified');
+  }
+
   async schedule(ctx: RequestContext, id: string, at?: Date, afterMaterialise?: (tx: Tx, campaignId: string) => Promise<void>): Promise<{ status: string; recipients: number; suppressed: number }> {
     return this.db.withTenantTx(ctx, async (tx) => {
       const c = await row<CampaignRow>(tx, sql`select * from message_campaign where id = ${id} and tenant_id = ${ctx.tenantId} for update`);
       if (!c) throw new Error('Campaign not found');
       if (c.status !== 'draft') throw new Error(`Campaign is ${c.status}, only drafts can be scheduled`);
       if (!c.list_id) throw new Error('Campaign has no audience list');
+      if (await this.senderBlocked(tx, c.from_email)) throw badRequest('The sender address is on a domain that is not verified yet. Verify it in Settings > Sending domains.', [{ field: 'fromEmail', message: 'sender_domain_not_verified' }]);
       const mat = await this.materialize(tx, c);
       if (mat.recipients === 0) throw new Error('The audience list has no members');
       await afterMaterialise?.(tx, id); // W4-4: A/B tests assign variants and hold the remainder before anything can be sent
@@ -231,6 +244,8 @@ export class CampaignsService {
         ),
       );
       for (const d of batch) {
+        // A usage limit pauses the campaign: the rest stay queued and go out when the window opens again.
+        if (this.usage && !(await this.usage.check({ tenantId, metric: 'email_sent', quantity: 1 })).allowed) break;
         if (await this.sendOne(ctx, c, d)) sent++;
         else failed++;
       }
@@ -253,6 +268,10 @@ export class CampaignsService {
   async sendForBroadcast(ctx: RequestContext, campaignId: string, to: { email: string; personId: string | null }): Promise<{ ok: boolean; deliveryId: string; status: string; error?: string }> {
     const c = await this.db.withTenantTx(ctx, (tx) => row<CampaignRow>(tx, sql`select * from message_campaign where id = ${campaignId} and tenant_id = ${ctx.tenantId}`));
     if (!c) throw new Error('Campaign not found');
+    if (this.usage) {
+      const gate = await this.usage.check({ tenantId: ctx.tenantId, metric: 'email_sent', quantity: 1 });
+      if (!gate.allowed) return { ok: false, deliveryId: '', status: 'failed', error: `usage_limit:${gate.reason}` };
+    }
     const ins = await this.db.withTenantTx(ctx, (tx) => row<{ id: string }>(tx, sql`insert into campaign_delivery (tenant_id, campaign_id, email, person_id) values (${ctx.tenantId}, ${campaignId}, ${normalizeEmail(to.email)}, ${to.personId})
       on conflict (campaign_id, email) do update set person_id = excluded.person_id returning id`));
     const ok = await this.sendOne(ctx, c, { id: ins!.id, email: normalizeEmail(to.email), person_id: to.personId, merge_data: {} });
@@ -267,6 +286,7 @@ export class CampaignsService {
         const v = await this.db.withTenantTx(ctx, (tx) => row<{ subject: string; body_html: string }>(tx, sql`select subject, body_html from campaign_variant where id = ${d.variant_id}`));
         if (v) c = { ...c0, subject: v.subject, body_html: v.body_html };
       }
+      if (await this.db.withTenantTx(ctx, (tx) => this.senderBlocked(tx, c.from_email))) throw new Error('sender_domain_not_verified');
       // A suppression added after scheduling still wins.
       const blocked = await this.db.withTenantTx(ctx, async (tx) =>
         !!(await row(tx, sql`select 1 from email_suppression where tenant_id = ${ctx.tenantId} and email = ${d.email}`)) ||
@@ -292,6 +312,7 @@ export class CampaignsService {
         await tx.execute(sql`update campaign_delivery set status = 'sent', sent_at = now(), provider_message_id = ${res.messageId}, error = null where id = ${d.id}`);
         await tx.execute(sql`insert into delivery_ref (provider_message_id, tenant_id, delivery_id) values (${res.messageId}, ${ctx.tenantId}, ${d.id}) on conflict do nothing`);
       });
+      await this.usage?.record({ tenantId: ctx.tenantId, kind: 'email_sent', quantity: 1, meta: { campaignId: c.id } }).catch(() => undefined);
       return true;
     } catch (e) {
       await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`update campaign_delivery set status = 'failed', error = ${(e as Error).message.slice(0, 300)} where id = ${d.id}`));

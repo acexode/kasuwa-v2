@@ -9,9 +9,12 @@ export const LAB_FLAGS = [
 
 export const LAB_KEYS: string[] = LAB_FLAGS.map((f) => f.key);
 
+/** Listed so the page can show them, but nothing in the app reads them yet: they cannot be switched on. */
+export const LAB_UNAVAILABLE: string[] = ['kanban-wip-limits', 'workflow-versions-diff'];
+
 export function presentLab(settings: Record<string, unknown>) {
   const on = (settings.lab as Record<string, boolean> | undefined) ?? {};
-  return LAB_FLAGS.map((f) => ({ ...f, enabled: on[f.key] === true }));
+  return LAB_FLAGS.map((f) => { const available = !LAB_UNAVAILABLE.includes(f.key); return { ...f, available, enabled: available && on[f.key] === true }; });
 }
 
 export const SECRET_NAME = /(key|secret|password|token|pass|private|credential)/i;

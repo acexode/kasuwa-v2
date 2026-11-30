@@ -30,5 +30,13 @@
   "byMemberHelp": "Who use the credits.",
   "limitsHelp": "Limits dey stop metered work when dem reach.",
   "of": "of {max}",
-  "usedPct": "{pct}% used"
+  "usedPct": "{pct}% used",
+  "metrics": {
+    "ai_tokens": "AI tokens",
+    "ai_call": "AI requests",
+    "agent_run": "Agent runs",
+    "api_request": "API requests",
+    "email_sent": "Emails wey don go",
+    "seats": "Seats (members and open invitations)"
+  }
 }

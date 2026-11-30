@@ -5,7 +5,7 @@
     "description": "Who go sign off on discounts, refunds and other risky changes.",
     "edit": "Edit process",
     "start": "When e go start?",
-    "startHelp": "We go check am when person save {object}",
+    "startHelp": "We go check am when person submit {object} for approval",
     "startAll": "Every time. This process no get entry condition.",
     "locked": "The record go lock while e dey wait for approval.",
     "who": "Who go approve?",
@@ -38,7 +38,12 @@
       "isNotEmpty": "no empty",
       "between": "dey between",
       "relative": "dey within"
-    }
+    },
+    "delete": "Delete process",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteBody": "Request wey dey wait go continue; new one no fit use this process.",
+    "pickApprover": "Choose…",
+    "pickObject": "Choose object"
   },
   "community": {
     "title": "Community",
@@ -132,7 +137,8 @@
     "aboutTitle": "About Lab",
     "about1": "Switches dey save as you flip dem.",
     "about2": "Feature dey apply to the whole workspace.",
-    "about3": "{on} for {total} features dey on."
+    "about3": "{on} for {total} features dey on.",
+    "notYet": "No dey available yet"
   },
   "members": {
     "summary": "{people, plural, one {# person} other {# people}} dey this workspace, {invites, plural, =0 {no invite dey wait} one {# invite dey wait} other {# invites dey wait}}.",

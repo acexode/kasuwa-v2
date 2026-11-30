@@ -102,6 +102,7 @@ export const wfApi = {
 
   approvalProcesses: () => list<ApprovalProcess>('/approval-processes'),
   saveApprovalProcess: (p: Omit<ApprovalProcess, 'id'> & { id?: string }) => (p.id ? item(put<ItemResponse<ApprovalProcess>>(`/approval-processes/${p.id}`, { body: p })) : item(post<ItemResponse<ApprovalProcess>>('/approval-processes', { body: p }))),
+  deleteApprovalProcess: (id: string) => api.delete(`/approval-processes/${id}`),
   inbox: () => list<ApprovalItem>('/approvals/inbox'),
   decide: (id: string, decision: 'approve' | 'reject', comment: string) => item(post<ItemResponse<ApprovalItem>>(`/approvals/${id}/${decision}`, { body: { comment } })),
 

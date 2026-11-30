@@ -85,8 +85,8 @@ describe('instance admin', () => {
     expect(JSON.stringify(cfg)).not.toContain('kasuwa_owner_dev');
     const ws = (await adminA.get('/admin/workspaces')).body.data as { id: string }[];
     expect(ws.length).toBeGreaterThanOrEqual(2);
-    expect((await adminA.put(`/admin/workspaces/${b.tenantId}/flags/kanban-wip-limits`, { enabled: true })).status).toBe(204);
-    expect((await adminB.get('/workspace/lab')).body.data.find((f: { key: string }) => f.key === 'kanban-wip-limits').enabled).toBe(true);
+    expect((await adminA.put(`/admin/workspaces/${b.tenantId}/flags/timeline-grouping`, { enabled: true })).status).toBe(204);
+    expect((await adminB.get('/workspace/lab')).body.data.find((f: { key: string }) => f.key === 'timeline-grouping').enabled).toBe(true);
     // a second user in the same tenant is still not an instance admin
     const m = await addMember(app, a, { role: 'Admin' });
     expect((await api(app, m.token, a.slug).get('/admin/health')).status).toBe(403);

@@ -33,6 +33,8 @@ import { SidePanelHost } from './side-panel-host';
 import { ShortcutHost, useShortcut } from './shortcuts';
 import { LabelledRail } from './labelled-rail';
 import { Topbar } from './topbar';
+import { loadTranslations, localizeObjects } from '@/features/objects/translate-meta';
+import { useLabFlagsSync } from '@/features/settings/lab/use-lab-flag';
 
 // Built-in nav. Feature streams add theirs in features/<x>/register.ts.
 let defaultsRegistered = false;
@@ -57,7 +59,10 @@ function useObjectNav(tenant: string, enabled: boolean) {
   const q = useQuery({
     queryKey: qk(tenant, 'metadata', 'objects'),
     enabled,
-    queryFn: () => api.get<ListResponse<ObjectMetadata>>('/metadata/objects'),
+    queryFn: async () => {
+      const r = await api.get<ListResponse<ObjectMetadata>>('/metadata/objects');
+      return Array.isArray(r.data) ? { ...r, data: localizeObjects(r.data, await loadTranslations()) } : r;
+    },
     staleTime: 5 * 60_000,
   });
   useEffect(() => {
@@ -125,6 +130,7 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
   }, [state, member, router]);
 
   useObjectNav(tenant, member);
+  useLabFlagsSync(member);
   useS4Shell(member);
   const tsk = useTranslations('shell');
   useShellCommands(tenant);

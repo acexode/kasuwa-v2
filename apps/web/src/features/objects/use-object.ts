@@ -2,6 +2,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { api, getTenant } from '@/lib/api';
 import type { FieldMetadata, ItemResponse, ListResponse, ObjectMetadata, RecordRow } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
+import { loadTranslations, localizeObjects } from './translate-meta';
 
 // PLACEHOLDER data hooks (wave 2 / S2 replaces these with the real view engine).
 
@@ -13,7 +14,8 @@ export const objectMetaOptions = (object: string) => ({
     const meta = objs.data.find((o) => o.apiName === object);
     if (!meta) return null;
     const fields = meta.fields ?? (await api.get<ListResponse<FieldMetadata>>(`/metadata/objects/${meta.id}/fields`)).data;
-    return { ...meta, fields: fields.filter((f) => f.isActive).sort((a, b) => a.position - b.position) };
+    const [localized] = localizeObjects([{ ...meta, fields }], await loadTranslations());
+    return { ...meta, ...localized!, fields: (localized!.fields ?? fields).filter((f) => f.isActive).sort((a, b) => a.position - b.position) };
   },
   staleTime: 5 * 60_000,
 });

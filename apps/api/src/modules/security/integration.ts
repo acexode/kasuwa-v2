@@ -18,7 +18,8 @@ import { SecuritySettings, SettingsService } from './settings.service';
 import { SsoService } from './sso/sso.service';
 import { TwoFactorService } from './two-factor.service';
 import { sha256 } from './lib/tokens';
-import { Cached, POLICY_TTL_MS as TTL_MS, settingsCache } from './lib/policy-cache';
+import { Cached, POLICY_TTL_MS as TTL_MS, passwordChangedCache, settingsCache } from './lib/policy-cache';
+import { isPasswordExpired } from './lib/password-policy';
 
 /** `Authorization: Bearer ksw_...` authenticates as an API key bound to its tenant and role. */
 @Injectable()
@@ -159,6 +160,11 @@ export class TenantPolicyInterceptor implements NestInterceptor {
     }
     if (s.ssoRequired && sess.auth_method === 'password' && !SsoService.passwordLoginAllowed(true, ctx.permissionFlags)) {
       throw new ProblemException(403, 'Forbidden', 'This workspace requires single sign-on', undefined, 'sso-required');
+    }
+    // An expired password locks everything but the profile and sign-in routes, so the user can set a new one.
+    if (s.passwordPolicy.expiryDays && sess.auth_method === 'password' && !/\/(me|auth)(\/|$)/.test(req.path)) {
+      const changed = await this.cached(passwordChangedCache, ctx.userId, async () => (await row<{ at: string }>(this.dbs.db, sql`select password_changed_at as at from "user" where id = ${ctx.userId}`))?.at ?? null);
+      if (changed && isPasswordExpired(s.passwordPolicy, new Date(changed))) throw new ProblemException(403, 'Forbidden', 'Your password has expired; choose a new one to continue', undefined, 'password-expired');
     }
     if (s.require2fa && !/\/me\/security|\/auth\//.test(req.path)) {
       const enrolled = await this.cached(this.enrolCache, ctx.userId, async () => (await this.twoFactor.status(ctx.userId)).enrolled);

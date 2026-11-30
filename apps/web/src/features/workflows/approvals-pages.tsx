@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button, CheckIcon, Field, Input, NumberInput, PlusIcon, Select, Sheet, Textarea, cn } from '@kasuwa/ui';
 import { notify } from '@/shell/notify';
+import { useConfirm } from '@/shell/confirm';
 import { SettingsPage } from '@/features/settings/chrome';
 import { useData, type Member, type Role } from '@/features/settings/security/use-s1';
 import { TokenChip } from '@/features/settings/ws-ui';
@@ -21,12 +22,20 @@ export function ApprovalProcessBuilder({ initial, onSaved }: { initial?: Approva
   const t = useTranslations('approvals');
   const [p, setP] = useState<Omit<ApprovalProcess, 'id'> & { id?: string }>(initial ?? { object: 'opportunity', name: '', steps: [blankStep(1)] });
   const save = useWfMutation(() => wfApi.saveApprovalProcess(p), [['approval-processes']]);
+  const tn = useTranslations('w20b');
+  const members = useData<Member[]>('/members/admin');
+  const roles = useData<Role[]>('/roles');
+  const teams = useData<{ id: string; name: string }[]>('/teams');
+  const objects = useData<{ apiName: string; labelSingular: string; isActive: boolean }[]>('/metadata/objects');
+  const idOptions = (type: ApproverRef['type']) => type === 'user' ? (members.data ?? []).filter((m) => m.status === 'active').map((m) => ({ value: m.userId, label: m.name || m.email }))
+    : type === 'role' ? (roles.data ?? []).map((r) => ({ value: r.id, label: r.label }))
+    : (teams.data ?? []).map((x) => ({ value: x.id, label: x.name }));
   const patchStep = (i: number, s: Partial<ApprovalStepDef>) => setP({ ...p, steps: p.steps.map((x, j) => (j === i ? { ...x, ...s } : x)) });
 
   return (
     <div className="flex max-w-2xl flex-col gap-4" data-testid="approval-builder">
       <Field label={t('builder.name')}>{(id) => <Input id={id} value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} />}</Field>
-      <Field label={t('builder.object')}>{(id) => <Input id={id} value={p.object} onChange={(e) => setP({ ...p, object: e.target.value })} />}</Field>
+      <Field label={t('builder.object')}>{(id) => <Select id={id} value={p.object} placeholder={tn('approvals.pickObject')} options={(objects.data ?? []).filter((o) => o.isActive).map((o) => ({ value: o.apiName, label: o.labelSingular }))} onValueChange={(v) => setP({ ...p, object: v })} />}</Field>
       <Field label={t('builder.entryCriteria')} hint={t('builder.entryHint')}>
         {(id) => <Textarea id={id} className="font-mono" rows={3} defaultValue={p.entryCriteria ? JSON.stringify(p.entryCriteria, null, 2) : ''} onBlur={(e) => { try { setP({ ...p, entryCriteria: e.target.value.trim() ? JSON.parse(e.target.value) : undefined }); } catch { notify.error(t('builder.invalidJson')); } }} />}
       </Field>
@@ -36,11 +45,11 @@ export function ApprovalProcessBuilder({ initial, onSaved }: { initial?: Approva
           {s.approvers.map((a, ai) => (
             <div key={ai} className="flex items-end gap-2">
               <Field label={t('builder.approverType')} className="w-36">
-                {(id) => <Select id={id} value={a.type} onValueChange={(v) => patchStep(i, { approvers: s.approvers.map((x, k) => (k === ai ? { ...x, type: v as ApprovalStepDef['approvers'][number]['type'] } : x)) })} options={APPROVER_TYPES.map((v) => ({ value: v, label: t(`builder.types.${v}`) }))} />}
+                {(id) => <Select id={id} value={a.type} onValueChange={(v) => patchStep(i, { approvers: s.approvers.map((x, k) => (k === ai ? { ...x, type: v as ApprovalStepDef['approvers'][number]['type'], id: '' } : x)) })} options={APPROVER_TYPES.map((v) => ({ value: v, label: t(`builder.types.${v}`) }))} />}
               </Field>
               {a.type !== 'manager' && (
                 <Field label={t('builder.approverId')} className="flex-1">
-                  {(id) => <Input id={id} value={a.id ?? ''} onChange={(e) => patchStep(i, { approvers: s.approvers.map((x, k) => (k === ai ? { ...x, id: e.target.value } : x)) })} />}
+                  {(id) => <Select id={id} value={a.id ?? ''} placeholder={tn('approvals.pickApprover')} options={idOptions(a.type)} onValueChange={(v) => patchStep(i, { approvers: s.approvers.map((x, k) => (k === ai ? { ...x, id: v } : x)) })} />}
                 </Field>
               )}
             </div>
@@ -56,7 +65,7 @@ export function ApprovalProcessBuilder({ initial, onSaved }: { initial?: Approva
       ))}
       <div className="flex gap-2">
         <Button variant="secondary" onClick={() => setP({ ...p, steps: [...p.steps, blankStep(p.steps.length + 1)] })}>{t('builder.addStep')}</Button>
-        <Button disabled={!p.name.trim() || save.isPending} onClick={() => save.mutate(undefined, { onSuccess: (saved) => { notify.success(t('builder.saved')); onSaved?.(saved); } })}>{t('builder.save')}</Button>
+        <Button disabled={!p.name.trim() || !p.object || p.steps.some((st) => st.approvers.some((a) => a.type !== 'manager' && !a.id)) || save.isPending} onClick={() => save.mutate(undefined, { onSuccess: (saved) => { notify.success(t('builder.saved')); onSaved?.(saved); }, onError: (e) => notify.error(e) })}>{t('builder.save')}</Button>
       </div>
     </div>
   );
@@ -87,6 +96,8 @@ export function ApprovalProcessesPage() {
   const inbox = useWfQuery(['approval-inbox'], wfApi.inbox);
   const members = useData<Member[]>('/members/admin');
   const roles = useData<Role[]>('/roles');
+  const confirm = useConfirm();
+  const remove = useWfMutation((id: string) => wfApi.deleteApprovalProcess(id), [['approval-processes']]);
   const [editing, setEditing] = useState<ApprovalProcess | 'new' | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const processes = list.data ?? [];
@@ -128,6 +139,7 @@ export function ApprovalProcessesPage() {
             <div className="flex flex-wrap items-center gap-3">
               <h2 className="m-0 flex-1 text-[24px] font-semibold tracking-[-0.02em]">{current.name}</h2>
               <button type="button" className={relBtn} onClick={() => setEditing(current)}>{tn('approvals.edit')}</button>
+              <button type="button" className={relBtn} disabled={remove.isPending} onClick={async () => { if (await confirm({ title: tn('approvals.deleteTitle', { name: current.name }), description: tn('approvals.deleteBody'), confirmLabel: tn('approvals.delete'), danger: true })) remove.mutate(current.id, { onSuccess: () => setPicked(null), onError: (e) => notify.error(e) }); }}>{tn('approvals.delete')}</button>
             </div>
 
             <section className={panel}>

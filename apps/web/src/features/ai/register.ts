@@ -5,6 +5,7 @@ import { registerSidePanelPage } from '@/shell/registry/side-panels';
 import type { ChatViewProps } from './chat-view';
 import { getAiContext } from './context';
 import type { SummaryPanelProps } from './summary-panel';
+import { isLabOn } from '@/features/settings/lab/use-lab-flag';
 
 /** Reads `/<tenant>/objects/<object>/<id>` from the address bar: the record page the user is looking at. */
 export function currentRecord(pathname: string = typeof window === 'undefined' ? '' : window.location.pathname): { object: string; id: string } | null {
@@ -35,6 +36,7 @@ registerCommand({
   icon: Sparkles,
   keywords: ['assistant', 'chat', 'copilot'],
   shortcut: 'g a',
+  when: () => isLabOn('command-menu-ask-ai'),
   run: ({ close, openSidePanel }) => {
     close();
     const rec = currentRecord();
@@ -50,7 +52,7 @@ registerCommand({
   scope: 'global',
   icon: WandSparkles,
   keywords: ['summary', 'tldr'],
-  when: () => currentRecord() !== null,
+  when: () => currentRecord() !== null && isLabOn('ai-record-summaries'),
   run: ({ close, openSidePanel }) => {
     close();
     const rec = currentRecord();

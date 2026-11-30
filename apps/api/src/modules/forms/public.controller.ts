@@ -71,7 +71,7 @@ export class MarketingPublicController {
     const nonce = randomBytes(12).toString('base64');
     const endpoint = `${base()}${API}/forms/${encodeURIComponent(tenant)}/${encodeURIComponent(slug)}/submit`;
     const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(d.form.name)}</title><style nonce="${nonce}">body{margin:0;padding:24px;font-family:system-ui,sans-serif}${FORM_CSS}</style></head><body><h1>${esc(d.form.name)}</h1>${renderFormMarkup(d.form)}<script nonce="${nonce}">${formScript(endpoint, d.form.redirectUrl).replace('%ID%', JSON.stringify('kf'))}</script></body></html>`;
-    this.page(res, html, nonce);
+    await this.page(res, html, nonce, d.tenantId);
   }
 
   // ---- landing pages -------------------------------------------------------------------------------------
@@ -83,15 +83,16 @@ export class MarketingPublicController {
     const endpoint = p.formSlug ? `${base()}${API}/forms/${encodeURIComponent(tenant)}/${encodeURIComponent(p.formSlug)}/submit` : null;
     const siteKey = await this.visitors.siteKeyOf(p.tenantId);
     const tracker = siteKey ? `${base()}${API}/track/${siteKey}/k.js` : undefined;
-    this.page(res, renderLandingPage(p.page, p.form, endpoint, nonce, tracker), nonce);
+    await this.page(res, renderLandingPage(p.page, p.form, endpoint, nonce, tracker), nonce, p.tenantId);
   }
 
-  private page(res: Response, html: string, nonce: string): void {
+  private async page(res: Response, html: string, nonce: string, tenantId: string): Promise<void> {
+    const ancestors = ["'self'", ...(await this.forms.embedOrigins(tenantId))].join(' ');
     res.set({
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-store',
       // Blocks are escaped text, so the only script is ours (nonce); forms may only post back to this API.
-      'content-security-policy': `default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}' 'self' ${base()}; img-src https: http: data:; connect-src ${base()}; form-action 'none'; base-uri 'none'; frame-ancestors 'self'`,
+      'content-security-policy': `default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}' 'self' ${base()}; img-src https: http: data:; connect-src ${base()}; form-action 'none'; base-uri 'none'; frame-ancestors ${ancestors}`,
       'x-content-type-options': 'nosniff',
     }).send(html);
   }

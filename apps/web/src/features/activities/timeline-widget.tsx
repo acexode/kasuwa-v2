@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowRightLeft, MessageCircle, MessageSquareText, SquareCheck, StickyNote } from 'lucide-react';
+import { useLabFlag } from '@/features/settings/lab/use-lab-flag';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { cn, Skeleton, AttachIcon, CallHistoryIcon, CallIcon, EmailIcon, IconComponent, LinkIcon, PlusIcon, RotateCcwIcon, TrashIcon } from '@kasuwa/ui';
@@ -161,6 +162,7 @@ function Entry({ e, call, object }: { e: TimelineEntry; call?: CallBrief; object
 export function TimelineWidget({ object, recordId, editing }: WidgetProps) {
   const t = useTranslations('recordPage.timeline');
   const tw = useTranslations('recordPage.ws');
+  const grouped = useLabFlag('timeline-grouping');
   const locale = useLocale();
   const target = { object, id: recordId };
   const timeline = useTimeline(target);
@@ -190,11 +192,11 @@ export function TimelineWidget({ object, recordId, editing }: WidgetProps) {
       </div>
       {filter === 'comments' ? <CommentsThread target={target} /> : timeline.error ? <LoadError error={timeline.error} onRetry={() => void timeline.refetch()} /> : !timeline.data ? <Skeleton className="h-24 w-full" /> : entries.length === 0 ? <ActivityEmpty icon={CallHistoryIcon} title={t('empty')} /> : (
         <div className="flex flex-col" aria-label={t('title')}>
-          {groupByDay(entries).map((g) => {
-            const label = dayLabel(g.at, locale, { today: t('today'), yesterday: t('yesterday') });
+          {(grouped ? groupByDay(entries) : [{ key: 'all', at: entries[0]!.happenedAt, entries }]).map((g) => {
+            const label = grouped ? dayLabel(g.at, locale, { today: t('today'), yesterday: t('yesterday') }) : t('title');
             return (
               <section key={g.key} aria-label={label} className="flex flex-col">
-                <h3 className="sticky top-0 z-[1] flex items-center gap-2.5 bg-surface pb-1.5 pt-3.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-slate">{label}</h3>
+                {grouped && <h3 className="sticky top-0 z-[1] flex items-center gap-2.5 bg-surface pb-1.5 pt-3.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-slate">{label}</h3>}
                 <ol className="relative flex flex-col before:absolute before:bottom-0 before:left-[15px] before:top-0 before:w-px before:bg-divider">
                   {g.entries.map((e) => <Entry key={e.id} e={e} object={object} call={isCallEntry(e) ? callById.get(e.properties!.callId!) : undefined} />)}
                 </ol>

@@ -9,7 +9,7 @@ import { PublicFrame, PublicHeader, publicPrimary, publicSecondary } from '@/fea
 
 type Money = { amountMinor?: string; currencyCode?: string } | null;
 type View = {
-  seller: string; billTo: string | null; number: string | null; kind: string; status: string; currency: string; issueDate: string | null; dueDate: string | null; poNumber: string | null;
+  seller: string; sellerLogoUrl?: string | null; billTo: string | null; number: string | null; kind: string; status: string; currency: string; issueDate: string | null; dueDate: string | null; poNumber: string | null;
   paymentTerms: string | null; paymentTermsDays: number | null; notes: string | null; irn: string | null;
   subtotal: Money; discountTotal: Money; taxTotal: Money; whtTotal: Money; total: Money; amountPaid: Money; balanceDue: Money;
   lines: { description: string | null; quantity: string; unitPrice: Money; lineTotal: Money }[]; canPay: boolean;
@@ -38,9 +38,9 @@ export function PublicInvoicePage({ token }: { token: string }) {
     api.get<{ data: View }>(`${path}${suffix ? `?${suffix}` : ''}`).then((x) => setView(x.data)).catch(() => setError(true));
   }, [path, r, v]);
 
-  const frame = (body: ReactNode, name = '') => (
+  const frame = (body: ReactNode, name = '', logoUrl?: string | null) => (
     <PublicFrame poweredBy={t('poweredBy')} wide>
-      <PublicHeader name={name || t('brand')} />
+      <PublicHeader name={name || t('brand')} logoUrl={logoUrl} />
       {body}
     </PublicFrame>
   );
@@ -141,5 +141,6 @@ export function PublicInvoicePage({ token }: { token: string }) {
       {paid && <p className="m-0 text-[14px] text-jade-text">{t('paidThanks')}</p>}
     </div>,
     view.seller,
+    view.sellerLogoUrl,
   );
 }

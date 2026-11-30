@@ -5,7 +5,7 @@
     "description": "Who signs off on discounts, refunds and other risky changes.",
     "edit": "Edit process",
     "start": "When does it start?",
-    "startHelp": "Checked when someone saves a {object}",
+    "startHelp": "Checked when someone submits a {object} for approval",
     "startAll": "Every time. This process has no entry conditions.",
     "locked": "The record is locked while it waits for approval.",
     "who": "Who approves?",
@@ -38,7 +38,12 @@
       "isNotEmpty": "is not empty",
       "between": "is between",
       "relative": "is within"
-    }
+    },
+    "delete": "Delete process",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteBody": "Requests already waiting keep going; no new ones can use this process.",
+    "pickApprover": "Choose…",
+    "pickObject": "Choose an object"
   },
   "community": {
     "title": "Community",
@@ -132,7 +137,8 @@
     "aboutTitle": "About Lab",
     "about1": "Switches save as soon as you flip them.",
     "about2": "A feature applies to the whole workspace.",
-    "about3": "{on} of {total} features are on."
+    "about3": "{on} of {total} features are on.",
+    "notYet": "Not available yet"
   },
   "members": {
     "summary": "{people, plural, one {# person} other {# people}} in this workspace, {invites, plural, =0 {no invites waiting} one {# invite waiting} other {# invites waiting}}.",

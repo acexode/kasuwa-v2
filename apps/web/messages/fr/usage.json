@@ -30,5 +30,13 @@
   "byMemberHelp": "Qui a utilisé les crédits.",
   "limitsHelp": "Les limites arrêtent les tâches mesurées une fois atteintes.",
   "of": "sur {max}",
-  "usedPct": "{pct} % utilisé"
+  "usedPct": "{pct} % utilisé",
+  "metrics": {
+    "ai_tokens": "Jetons IA",
+    "ai_call": "Requêtes IA",
+    "agent_run": "Exécutions d’agents",
+    "api_request": "Requêtes API",
+    "email_sent": "E-mails envoyés",
+    "seats": "Postes (membres et invitations en cours)"
+  }
 }

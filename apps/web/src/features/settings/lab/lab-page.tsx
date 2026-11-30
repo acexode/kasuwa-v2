@@ -7,7 +7,7 @@ import { SettingsPage } from '../chrome';
 import { useAction, useData } from '../security/use-s1';
 import { AsideCard, AttentionBar } from '../you-ui';
 
-export type LabFlag = { key: string; label: string; description: string; enabled: boolean };
+export type LabFlag = { key: string; label: string; description: string; enabled: boolean; available?: boolean };
 
 /** One drawn icon per known flag; a flag the page has never heard of gets the sparkle. */
 const ICONS: Record<string, IconComponent> = {
@@ -54,7 +54,7 @@ export function LabPage() {
                 <h2 className="m-0 text-[16px] font-semibold">{f.label}</h2>
                 <p className="m-0 text-[14px] text-slate">{f.description}</p>
               </div>
-              <Switch label={f.label} checked={f.enabled} onCheckedChange={(enabled) => toggle.mutate({ key: f.key, enabled })} />
+              {f.available === false ? <span className="flex-none self-center text-[13px] font-medium text-slate">{tn('lab.notYet')}</span> : <Switch label={f.label} checked={f.enabled} onCheckedChange={(enabled) => toggle.mutate({ key: f.key, enabled })} />}
             </section>
           );
         })}

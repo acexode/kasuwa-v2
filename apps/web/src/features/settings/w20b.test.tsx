@@ -402,6 +402,40 @@ describe('approvals', () => {
   });
 });
 
+describe('approvals: removing and editing a process', () => {
+  const proc = { id: 'a1', object: 'opportunity', name: 'Big discount', steps: [{ id: 's1', approvers: [{ type: 'role', id: 'r1' }], mode: 'any', order: 'parallel' }] };
+  it('deletes the process after a confirmation', async () => {
+    let deleted = false;
+    server.use(
+      http.get('/api/v1/approval-processes', () => ok(deleted ? [] : [proc])),
+      http.delete('/api/v1/approval-processes/a1', () => { deleted = true; return new HttpResponse(null, { status: 204 }); }),
+      http.get('/api/v1/approvals/inbox', () => ok([])),
+      http.get('/api/v1/members/admin', () => ok([])),
+      http.get('/api/v1/roles', () => ok([{ id: 'r1', label: 'Finance' }])),
+    );
+    renderApp(<ApprovalProcessesPage />, { msgs });
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete process' }));
+    await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete process' }));
+    await waitFor(() => expect(deleted).toBe(true));
+    expect(await screen.findByText('No approval processes yet')).toBeTruthy();
+  });
+
+  it('lets the builder pick approvers from members and roles instead of typing ids', async () => {
+    server.use(
+      http.get('/api/v1/approval-processes', () => ok([proc])),
+      http.get('/api/v1/approvals/inbox', () => ok([])),
+      http.get('/api/v1/members/admin', () => ok([member({ id: 'm9', userId: 'u9', name: 'Bisi Akande' })])),
+      http.get('/api/v1/roles', () => ok([{ id: 'r1', label: 'Finance' }])),
+      http.get('/api/v1/teams', () => ok([])),
+      http.get('/api/v1/metadata/objects', () => ok([{ apiName: 'opportunity', labelSingular: 'Deal', isActive: true }])),
+    );
+    renderApp(<ApprovalProcessesPage />, { msgs });
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit process' }));
+    expect(await screen.findByRole('combobox', { name: 'User, role or queue id' })).toBeTruthy();
+    expect(screen.queryByRole('textbox', { name: 'User, role or queue id' })).toBeNull();
+  });
+});
+
 describe('community moderation', () => {
   it('approves a waiting post and switches review on for a category', async () => {
     let approved = false;
