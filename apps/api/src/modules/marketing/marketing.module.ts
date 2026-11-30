@@ -5,6 +5,7 @@ import { MetadataService } from '../../core/metadata/metadata.service';
 import { systemContext } from '../../core/request-context/request-context';
 import { CAMPAIGN_SECRET } from '../campaigns/campaigns.service';
 import { S4Module } from '../common/s4.module';
+import { JourneyHooks } from './journey.hooks';
 import { FormsController } from '../forms/forms.controller';
 import { FormsService } from '../forms/forms.service';
 import { MarketingPublicController } from '../forms/public.controller';
@@ -74,7 +75,7 @@ class MarketingMetadataBootstrap implements OnApplicationBootstrap {
     // The S6 module does not export these two, so this module owns its own instances (same values).
     TrackingService,
     { provide: CAMPAIGN_SECRET, useFactory: () => process.env.CAMPAIGN_SECRET ?? process.env.ENCRYPTION_KEY ?? '' },
-    FallbackLeadPort, ScoringService, JourneysService, ActivityService, AttributionService, VisitorsService, SegmentsService, SequencesService, FormsService,
+    JourneyHooks, FallbackLeadPort, ScoringService, JourneysService, ActivityService, AttributionService, VisitorsService, SegmentsService, SequencesService, FormsService,
     AbTestService, AbExperimentsService, AttributionReportsService, MarketingOverviewService, MarketingScreensService, BroadcastsService, MarketingSettingsService, EventRemindersService, OptOutService, MarketingEventsService, MarketingRegistrations, MarketingWorkers, MarketingMetadataBootstrap,
   ],
   exports: [SegmentsService, JourneysService, SequencesService, ScoringService, OptOutService, BroadcastsService, ActivityService],

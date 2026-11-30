@@ -100,6 +100,13 @@ describe('journey versions (item 11)', () => {
     expect(v.versions.map((x: { version: number; entered: number }) => [x.version, x.entered])).toEqual([[2, 1], [1, 1]]);
   });
 
+  it('a generic record update cannot change the steps of a live journey, but status and description still can', async () => {
+    const res = await A.patch(`/records/journey/${journey}`, { definition: def('Sneaky') });
+    expect(res.status).toBe(409);
+    expect(res.body.errors?.[0]?.field).toBe('definition');
+    expect((await A.patch(`/records/journey/${journey}`, { description: 'Spring nurture' })).status).toBe(200);
+  });
+
   it('results can be filtered by version', async () => {
     const all = (await A.get(`/marketing/journeys/${journey}/live`)).body.data;
     const v1 = (await A.get(`/marketing/journeys/${journey}/live?version=1`)).body.data;
