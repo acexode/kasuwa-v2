@@ -6,6 +6,13 @@ describe('deriveFlags', () => {
     const f = deriveFlags([{ speaker: 'agent', text: 'a', atMs: 0 }, { speaker: 'customer', text: 'b', atMs: 10_000 }, { speaker: 'agent', text: 'c', atMs: 58_000 }], null);
     expect(f).toEqual([{ kind: 'long_silence', severity: 'warning', atMs: 10_000, value: 48 }]);
   });
+  it('uses the workspace threshold: 45 s is quiet at 60 s, long at 40 s and at the 30 s default', () => {
+    const lines = [{ speaker: 'agent' as const, text: 'a', atMs: 0 }, { speaker: 'agent' as const, text: 'b', atMs: 45_000 }];
+    expect(deriveFlags(lines, null, 60_000)).toEqual([]);
+    expect(deriveFlags(lines, null, 40_000)).toHaveLength(1);
+    expect(deriveFlags(lines, null)).toHaveLength(1);
+    expect(deriveFlags(lines, null, 45_000)).toHaveLength(1); // exactly the threshold counts
+  });
   it('ignores short gaps and untimed lines', () => {
     expect(deriveFlags([{ speaker: 'agent', text: 'a', atMs: 0 }, { speaker: 'customer', text: 'b', atMs: 20_000 }, { speaker: 'agent', text: 'c' }], null)).toEqual([]);
   });

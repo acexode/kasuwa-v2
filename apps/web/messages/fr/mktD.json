@@ -23,7 +23,8 @@
       "invalid": "Saisissez un nombre de 1 à 50",
       "window": "sur 7 jours glissants",
       "off": "Le plafond est désactivé. Une personne peut être contactée aussi souvent que vos parcours et diffusions le demandent.",
-      "transactional": "Les factures, rappels, tickets et notifications ne comptent jamais et ne sont jamais retenus."
+      "transactional": "Les factures, rappels de paiement, tickets et notifications ne comptent jamais et ne sont jamais retenus.",
+      "eventReminders": "Les rappels d'événement sont des messages marketing : ils comptent dans le plafond comme les autres."
     },
     "budget": {
       "title": "Budget mensuel",
@@ -37,6 +38,15 @@
         "email": "E-mail",
         "events_ads": "Événements et publicité"
       }
+    },
+    "sender": {
+      "title": "Expéditeur par défaut",
+      "hint": "L'expéditeur de vos envois d'e-mails. Le compositeur le remplit, et vous pouvez le changer pour un seul envoi.",
+      "name": "Nom de l'expéditeur",
+      "namePlaceholder": "Acme Actualités",
+      "email": "Adresse de l'expéditeur",
+      "invalid": "Saisissez une adresse e-mail valide",
+      "note": "Si un envoi n'a pas d'expéditeur propre, celui-ci est utilisé. Laissez les deux champs vides pour utiliser l'adresse configurée par votre administrateur."
     }
   }
 }

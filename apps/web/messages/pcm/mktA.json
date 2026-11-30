@@ -529,7 +529,7 @@
       "buildTitle": "Build",
       "resultsTitle": "Results",
       "pickStep": "Pick step make you edit am, or di plus between steps make you add one.",
-      "note": "Di counts dey refresh every minute. Edits to live journey go work for people wey still dey inside.",
+      "note": "Counts dey refresh every minute. If you change live journey, e go publish as new version; people wey don dey inside go finish for the version wey dem enter.",
       "stepOf": "Step · {type}",
       "stepTitle": "{type} step",
       "stepOf2": "Step {n} of {total}",
@@ -595,6 +595,16 @@
       "segment": "Dem join segment",
       "segmentLabel": "Segment",
       "note": "Dem go check am before each step."
+    },
+    "version": "Version {n}",
+    "unpublishedNext": "Changes no publish yet · draft of version {n}",
+    "versionPublished": "E don publish as new version",
+    "draftDiscarded": "Changes don comot",
+    "discardChanges": "Remove changes",
+    "versionFilter": {
+      "label": "Version",
+      "all": "All versions",
+      "one": "Version {n} · {entered} don enter"
     }
   },
   "broadcasts": {
@@ -803,7 +813,7 @@
     "emailBody": "Email text",
     "emailHint": "Plain text. Links go dey clickable and tracked. Use {merge} to put person name.",
     "emailFrom": "From address",
-    "emailFromHint": "Leave am blank make e use the workspace sender address.",
+    "emailFromHint": "Leave am blank make e use the default sender from Settings → Marketing.",
     "bestTimeNote": "Each person go get am for the hour wey dem de read pass (after at least 3 reads); people wey read less go get the audience best hour. E dey always inside 24 hours, and quiet hours still dey work.",
     "event": {
       "label": "Event",
@@ -816,7 +826,9 @@
         "checked_in": "Checked-in attendees",
         "no_show": "No-shows"
       }
-    }
+    },
+    "senderMissing": "Set default sender for Settings → Marketing",
+    "senderMissingLink": "Open Settings → Marketing"
   },
   "results": {
     "crumb": {

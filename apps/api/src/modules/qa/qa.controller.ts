@@ -1,9 +1,10 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { Ctx, TenantRoute } from '../../core/auth/guards';
 import { parse } from '../../core/http/problem';
 import type { RequestContext } from '../../core/request-context/request-context';
+import { QaSettingsService } from './qa-settings.service';
 import { QaService } from './qa.service';
 import { REVIEW_TABS, QaReviewService } from './review.service';
 import { TranscriptCheckService } from './transcript-check.service';
@@ -16,7 +17,7 @@ const criteria = z.object({ campaign: z.string().optional(), direction: z.enum([
 @ApiTags('qa')
 @Controller('qa')
 export class QaController {
-  constructor(private readonly svc: QaService, private readonly review: QaReviewService, private readonly checks: TranscriptCheckService) {}
+  constructor(private readonly svc: QaService, private readonly review: QaReviewService, private readonly checks: TranscriptCheckService, private readonly qaSettings: QaSettingsService) {}
 
   @Get('scorecards')
   @TenantRoute()
@@ -74,6 +75,26 @@ export class QaController {
   @HttpCode(200)
   async startReview(@Ctx() ctx: RequestContext, @Param('callId', ParseUUIDPipe) callId: string) {
     return { data: await this.review.startReview(ctx, callId) };
+  }
+
+  /** A supervisor flags a call for QA; it shows in the queue as Not scored with the reason. */
+  @Post('calls/:callId/request-review')
+  @TenantRoute()
+  @HttpCode(200)
+  async requestReview(@Ctx() ctx: RequestContext, @Param('callId', ParseUUIDPipe) callId: string, @Body() body: unknown) {
+    return { data: await this.review.requestReview(ctx, callId, parse(z.object({ note: z.string().trim().max(500).optional() }), body ?? {}).note) };
+  }
+
+  @Get('settings')
+  @TenantRoute()
+  async settings(@Ctx() ctx: RequestContext) {
+    return { data: await this.qaSettings.get(ctx) };
+  }
+
+  @Put('settings')
+  @TenantRoute()
+  async putSettings(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    return { data: await this.qaSettings.put(ctx, body) };
   }
 
   /** Runs the transcript compliance check over recent calls that have not been checked (default 30 days). */

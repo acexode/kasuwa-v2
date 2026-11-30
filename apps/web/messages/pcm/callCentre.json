@@ -631,7 +631,8 @@
       "long_silence": "Long silence {time}",
       "supervisor_request": "Customer asked for supervisor",
       "random_sample": "Random sample",
-      "sampled": "Sampled"
+      "sampled": "Sampled",
+      "review_requested": "Supervisor ask make dem review am"
     },
     "today": "today",
     "yesterday": "yesterday",

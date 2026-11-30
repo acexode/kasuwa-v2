@@ -4,9 +4,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckIcon, ChevronDownIcon, DatePicker, Select, Skeleton, Switch, WarningIcon, cn, initials } from '@kasuwa/ui';
+import Link from 'next/link';
+import { Banner, CheckIcon, ChevronDownIcon, DatePicker, Select, Skeleton, Switch, WarningIcon, cn, initials } from '@kasuwa/ui';
 import { useConfirm } from '@/shell/confirm';
-import { api, getTenant } from '@/lib/api';
+import { ApiError, api, getTenant } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat } from '@/lib/preferences';
 import { qk } from '@/lib/query-client';
@@ -80,6 +81,10 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
   const [channel, setChannel] = useState<Channel>(['sms', 'email'].includes(search.get('channel') ?? '') ? (search.get('channel') as Channel) : 'whatsapp');
   const [emailSubject, setEmailSubject] = useState('');
   const [fromEmail, setFromEmail] = useState('');
+  // Starting an email with no sender anywhere (composer, workspace default, deployment address) is answered with a pointer to Settings.
+  const [senderMissing, setSenderMissing] = useState(false);
+  const mkSettings = useMk<{ defaultFromEmail: string | null }>('/marketing/settings');
+  const prefilled = useRef(false);
   const [bestTime, setBestTime] = useState(false);
   // "Message attendees" on an event page opens the composer with the event's people already chosen.
   const [eventAud, setEventAud] = useState<EventAud | null>(search.get('event') ? { eventId: search.get('event')!, status: (EVENT_STATUSES as readonly string[]).includes(search.get('status') ?? '') ? (search.get('status') as EventAud['status']) : 'registered' } : null);
@@ -123,6 +128,14 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
   const scheduledAt = mode === 'at' && date ? new Date(`${date}T${time}:00`) : null;
   const ready = (!!segmentId || !!eventAud) && messageDone && (mode === 'now' || !!scheduledAt);
   const title = name.trim() || t('untitled');
+
+  // The From field starts from the workspace's default sender; typing over it (or clearing it) is respected from then on.
+  useEffect(() => {
+    const d = mkSettings.data?.defaultFromEmail;
+    if (prefilled.current || !loaded || !d) return;
+    prefilled.current = true;
+    if (!fromEmail.trim()) setFromEmail(d);
+  }, [mkSettings.data, loaded]);
 
   const payload = () => ({
     name: name.trim() || title, channel, segmentId: eventAud ? null : segmentId, eventAudience: eventAud, bestTime,
@@ -171,7 +184,12 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
 
   const start = useMkAction(async (overBudgetConfirmed: boolean) => {
     const nid = await saveRef.current(undefined);
-    await api.post(`/marketing/broadcasts/${nid}/start`, { ...(scheduledAt ? { at: scheduledAt.toISOString() } : {}), ...(overBudgetConfirmed ? { overBudgetConfirmed } : {}) });
+    try {
+      await api.post(`/marketing/broadcasts/${nid}/start`, { ...(scheduledAt ? { at: scheduledAt.toISOString() } : {}), ...(overBudgetConfirmed ? { overBudgetConfirmed } : {}) });
+    } catch (e) {
+      if (e instanceof ApiError && e.errors.some((x) => x.field === 'template.fromEmail')) { setSenderMissing(true); setStep('message'); }
+      throw e;
+    }
     return nid;
   }, { success: t('started'), onDone: () => router.push(`/${tenant}/marketing/broadcasts`) });
 
@@ -290,7 +308,8 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
                     <textarea rows={8} value={body} onChange={(e) => setBody(e.target.value)} className="min-h-[160px] rounded-[10px] bg-surface px-3 py-2.5 text-[14px] leading-[1.55] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus:shadow-[inset_0_0_0_2px_var(--k-jade)]" />
                     <span className="text-[12px] text-slate">{t('emailHint', { merge: MERGE[0].value })}</span>
                   </label>
-                  <label className="flex flex-col gap-1"><span className="text-[13px] font-medium">{t('emailFrom')}</span><input type="email" value={fromEmail} onChange={(e) => setFromEmail(e.target.value)} placeholder="news@yourcompany.com" className={box} /><span className="text-[12px] text-slate">{t('emailFromHint')}</span></label>
+                  <label className="flex flex-col gap-1"><span className="text-[13px] font-medium">{t('emailFrom')}</span><input type="email" value={fromEmail} onChange={(e) => { setFromEmail(e.target.value); setSenderMissing(false); }} placeholder="news@yourcompany.com" className={box} /><span className="text-[12px] text-slate">{t('emailFromHint')}</span></label>
+                  {senderMissing && !fromEmail.trim() && <Banner tone="warning" title={t('senderMissing')}><Link href={`/${tenant}/settings/marketing`} className="font-medium underline">{t('senderMissingLink')}</Link></Banner>}
                 </>
               ) : (
                 <label className="flex flex-col gap-1"><span className="text-[13px] font-medium">{t('smsBody')}</span>

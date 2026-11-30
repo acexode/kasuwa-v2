@@ -23,7 +23,8 @@
       "invalid": "Enter number from 1 to 50",
       "window": "for any rolling 7 days",
       "off": "The cap don off. We fit message anybody as often as your journeys and broadcasts want.",
-      "transactional": "Invoices, reminders, tickets and notifications no dey count and dem no dey hold dem back."
+      "transactional": "Invoice, payment reminder, ticket and notification no dey count and dem no dey hold dem back.",
+      "eventReminders": "Event reminder na marketing message, so e dey count for the cap like the rest."
     },
     "budget": {
       "title": "Monthly budget",
@@ -37,6 +38,15 @@
         "email": "Email",
         "events_ads": "Events and ads"
       }
+    },
+    "sender": {
+      "title": "Default sender",
+      "hint": "Na the From for your email broadcast. Composer go fill am, and you fit still change am for one broadcast.",
+      "name": "From name",
+      "namePlaceholder": "Acme News",
+      "email": "From address",
+      "invalid": "Put correct email address",
+      "note": "If broadcast no get him own sender, we go use this one. Leave the two blank make we use the address wey your admin set."
     }
   }
 }

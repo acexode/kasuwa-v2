@@ -66,13 +66,13 @@ describe('Settings → Marketing', () => {
     expect(screen.getByText('in any rolling 7 days')).toBeInTheDocument();
     expect(screen.getByLabelText('WhatsApp')).toHaveValue('1200000');
     expect(screen.getByText(/₦408,000\.00 spent this month/)).toBeInTheDocument();
-    expect(screen.getByText(/Invoices, reminders, tickets and notifications never count/)).toBeInTheDocument();
+    expect(screen.getByText(/Invoices, payment reminders, tickets and notifications never count/)).toBeInTheDocument();
 
     await user.clear(cap);
     await user.type(cap, '5');
     await user.type(screen.getByLabelText('SMS'), '50000');
     await user.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(saved).toEqual({ frequencyCapEnabled: true, frequencyCapMax: 5, budgets: { whatsapp: '120000000', sms: '5000000', email: null, events_ads: null } }));
+    await waitFor(() => expect(saved).toEqual({ frequencyCapEnabled: true, frequencyCapMax: 5, budgets: { whatsapp: '120000000', sms: '5000000', email: null, events_ads: null }, defaultFromName: null, defaultFromEmail: null }));
   });
 
   it('refuses a cap outside 1 to 50 and lets an admin switch the cap off', async () => {

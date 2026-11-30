@@ -41,7 +41,9 @@
     "transcript": "Transcription",
     "noTranscript": "Pas de transcription pour cet appel.",
     "outcome": "Résultat",
-    "legalHold": "Conservation légale (garder cet enregistrement)"
+    "legalHold": "Conservation légale (garder cet enregistrement)",
+    "requestReview": "Demander une revue QA",
+    "reviewRequested": "Envoyé dans la file QA comme Non noté."
   },
   "disposition": {
     "saved": "Résultat enregistré.",

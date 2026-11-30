@@ -8,6 +8,7 @@ import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { LOW_CSAT, callRef, deriveFlags, flagRank, orderFlags, type CallFlag, type FlagKind, type FlagSeverity, type TranscriptLine } from './review.logic';
 import { QaService } from './qa.service';
+import { QaSettingsService } from './qa-settings.service';
 
 export const REVIEW_TABS = ['to_review', 'reviewed', 'all'] as const;
 export type ReviewTab = (typeof REVIEW_TABS)[number];
@@ -24,7 +25,7 @@ type QueueOut = {
 type StoredFlag = { call_id: string; kind: FlagKind; severity: FlagSeverity; at_ms: number | null; evidence: Record<string, unknown> | null };
 
 /** Reads the stored flags, the transcript and the CSAT answer of the given calls, and returns each call's flags, most serious first. */
-async function flagsFor(tx: Tx, callIds: string[]): Promise<Map<string, CallFlag[]>> {
+async function flagsFor(tx: Tx, callIds: string[], silenceMs: number): Promise<Map<string, CallFlag[]>> {
   const out = new Map<string, CallFlag[]>(callIds.map((id) => [id, []]));
   if (!callIds.length) return out;
   const list = sql.join(callIds.map((id) => sql`${id}::uuid`), sql`, `);
@@ -36,7 +37,7 @@ async function flagsFor(tx: Tx, callIds: string[]): Promise<Map<string, CallFlag
   const score = new Map(csat.map((c) => [c.call_id, c.score]));
   for (const id of callIds) {
     const mine: CallFlag[] = stored.filter((f) => f.call_id === id).map((f) => ({ kind: f.kind, severity: f.severity, atMs: f.at_ms, value: null, evidence: f.evidence }));
-    mine.push(...deriveFlags(lines.get(id) ?? [], score.get(id) ?? null));
+    mine.push(...deriveFlags(lines.get(id) ?? [], score.get(id) ?? null, silenceMs));
     out.set(id, orderFlags(mine));
   }
   return out;
@@ -49,6 +50,7 @@ export class QaReviewService {
     private readonly permissions: PermissionService,
     private readonly outbox: OutboxService,
     private readonly qa: QaService,
+    private readonly settings: QaSettingsService,
   ) {}
 
   private canManage(ctx: RequestContext): boolean {
@@ -70,8 +72,9 @@ export class QaReviewService {
       const rs = await rows<QueueRow>(tx, sql`select e.id, e.status, e.call_id, e.score, c.campaign, c.started_at, c.duration_seconds, c.ticket_id, coalesce(nullif(u.name, ''), u.email) as agent_name
         ${base} and ${tab} and ${search} order by c.started_at desc nulls last limit 200`);
       // Flagged calls nobody has evaluated yet. Only managers see them, since there is no evaluator to own them.
-      const unscored = this.canManage(ctx) && f.tab !== 'reviewed' ? await this.notScored(tx, f.q ? like : null) : [];
-      const flags = await flagsFor(tx, [...rs.map((r) => r.call_id), ...unscored.map((r) => r.call_id)]);
+      const silenceSeconds = (await this.settings.load(tx)).longSilenceSeconds;
+      const unscored = this.canManage(ctx) && f.tab !== 'reviewed' ? await this.notScored(tx, f.q ? like : null, silenceSeconds) : [];
+      const flags = await flagsFor(tx, [...rs.map((r) => r.call_id), ...unscored.map((r) => r.call_id)], silenceSeconds * 1000);
       const items: QueueOut[] = rs.map((r) => ({
         evaluationId: r.id as string | null, callId: r.call_id, ref: callRef(r.call_id), status: r.status, score: r.score === null ? null : Number(r.score), agentName: r.agent_name, queue: r.campaign,
         startedAt: r.started_at ? toIso(r.started_at) : null, durationSeconds: r.duration_seconds, flags: flags.get(r.call_id) ?? [],
@@ -82,28 +85,43 @@ export class QaReviewService {
       })));
       items.sort((a, b) => Math.min(...a.flags.map(flagRank), 3) - Math.min(...b.flags.map(flagRank), 3));
       const active = await row<{ name: string }>(tx, sql`select name from qa_scorecard where active order by created_at desc limit 1`);
-      const extra = this.canManage(ctx) ? await this.notScoredCount(tx) : 0;
+      const extra = this.canManage(ctx) ? await this.notScoredCount(tx, silenceSeconds) : 0;
       return { counts: { toReview: Number(counts.to_review) + extra, reviewed: Number(counts.reviewed), all: Number(counts.total) + extra }, scorecard: active?.name ?? null, items };
     });
   }
 
-  private notScoredWhere(like: string | null) {
+  private notScoredWhere(like: string | null, silenceSeconds: number) {
     const search = like ? sql`(coalesce(u.name, '') ilike ${like} or coalesce(c.campaign, '') ilike ${like} or replace(c.id::text, '-', '') ilike ${like})` : sql`true`;
     return sql`from call_record c left join tenant_member tm on tm.id = c.agent_id left join "user" u on u.id = tm.user_id
       where c.deleted_at is null and c.started_at >= now() - make_interval(days => ${NOT_SCORED_DAYS})
         and not exists (select 1 from qa_evaluation e where e.call_id = c.id and e.calibration_id is null)
-        and (exists (select 1 from qa_call_flag f where f.call_id = c.id and f.kind in ('notice_not_played', 'id_check_skipped'))
+        and (exists (select 1 from qa_call_flag f where f.call_id = c.id and f.kind in ('notice_not_played', 'id_check_skipped', 'review_requested'))
+          or exists (select 1 from call_transcript t where t.call_id = c.id and exists (
+            select 1 from (select (l->>'atMs')::numeric as at_ms, lag((l->>'atMs')::numeric) over (order by (l->>'atMs')::numeric) as prev_ms
+              from jsonb_array_elements(t.lines) l where jsonb_typeof(l->'atMs') = 'number') g where g.at_ms - g.prev_ms >= ${silenceSeconds * 1000}))
           or exists (select 1 from survey_response sr where (sr.call_id = c.id or (sr.ticket_id is not null and sr.ticket_id = c.ticket_id)) and sr.kind = 'csat' and sr.score <= ${LOW_CSAT} and sr.deleted_at is null))
         and ${search}`;
   }
 
-  private notScored(tx: Tx, like: string | null) {
+  private notScored(tx: Tx, like: string | null, silenceSeconds: number) {
     return rows<{ call_id: string; campaign: string | null; started_at: string | null; duration_seconds: number | null; agent_name: string | null }>(tx, sql`select c.id as call_id, c.campaign, c.started_at, c.duration_seconds,
-      coalesce(nullif(u.name, ''), u.email) as agent_name ${this.notScoredWhere(like)} order by c.started_at desc nulls last limit 100`);
+      coalesce(nullif(u.name, ''), u.email) as agent_name ${this.notScoredWhere(like, silenceSeconds)} order by c.started_at desc nulls last limit 100`);
   }
 
-  private async notScoredCount(tx: Tx): Promise<number> {
-    return Number((await row<{ n: string }>(tx, sql`select count(*) as n ${this.notScoredWhere(null)}`))?.n ?? 0);
+  private async notScoredCount(tx: Tx, silenceSeconds: number): Promise<number> {
+    return Number((await row<{ n: string }>(tx, sql`select count(*) as n ${this.notScoredWhere(null, silenceSeconds)}`))?.n ?? 0);
+  }
+
+  /** A supervisor asks for a call to be scored: it enters the queue as Not scored with that reason, until someone scores it. */
+  async requestReview(ctx: RequestContext, callId: string, note?: string): Promise<{ requested: boolean }> {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const call = await row<{ programme_id: string | null }>(tx, sql`select programme_id from call_record where id = ${callId} and deleted_at is null`);
+      if (!call) throw notFound('Call not found');
+      const evidence = { requestedBy: ctx.memberId ?? null, ...(note ? { note } : {}) };
+      const r = await tx.execute(sql`insert into qa_call_flag (tenant_id, programme_id, call_id, kind, severity, source, evidence)
+        values (${ctx.tenantId}, ${call.programme_id}, ${callId}, 'review_requested', 'warning', 'manual', ${JSON.stringify(evidence)}::jsonb) on conflict (call_id, kind) do nothing`);
+      return { requested: (r.rowCount ?? 0) > 0 };
+    });
   }
 
   /** Opens a flagged call that has no evaluation yet: creates a draft with the default (newest active) scorecard, or returns the one that exists. */
@@ -133,7 +151,7 @@ export class QaReviewService {
           coalesce(nullif(u.name, ''), u.email) as agent_name, nullif(concat_ws(' ', p.name->>'firstName', p.name->>'lastName'), '') as contact_name
         from call_record c left join tenant_member tm on tm.id = ${base.agentId} left join "user" u on u.id = tm.user_id left join person p on p.id = c.person_id where c.id = ${base.callId}`);
       if (!c) throw notFound('Call not found');
-      const flags = (await flagsFor(tx, [c.id])).get(c.id) ?? [];
+      const flags = (await flagsFor(tx, [c.id], (await this.settings.load(tx)).longSilenceSeconds * 1000)).get(c.id) ?? [];
       const notes = await rows<{ id: string; at_ms: number; body: string; shared: boolean; author: string | null; created_at: string }>(tx, sql`select n.id, n.at_ms, n.body, n.shared, coalesce(nullif(u.name, ''), u.email) as author, n.created_at
         from qa_coaching_note n left join tenant_member tm on tm.id = n.author_id left join "user" u on u.id = tm.user_id
         where n.evaluation_id = ${id} ${this.canManage(ctx) || base.evaluatorId === ctx.memberId ? sql`` : sql`and n.shared`} order by n.at_ms, n.created_at`);

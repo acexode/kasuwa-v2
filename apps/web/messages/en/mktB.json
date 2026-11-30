@@ -113,7 +113,22 @@
       "meeting": "Stop when a meeting is booked",
       "deal": "Stop if the deal is won or lost",
       "daily": "Daily limit per mailbox",
-      "perMinute": "Messages per minute"
+      "perMinute": "Messages per minute",
+      "window": "{days}, {from}–{to} {tz}",
+      "windowDays": "Days",
+      "windowFrom": "From",
+      "windowTo": "Until",
+      "windowZone": "Time zone",
+      "windowZoneHint": "The workspace time zone is {zone}.",
+      "day": {
+        "0": "Sun",
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat"
+      }
     },
     "people": {
       "title": "In this sequence",

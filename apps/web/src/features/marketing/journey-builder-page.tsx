@@ -23,6 +23,8 @@ type JourneyRec = { id: string; name: string; status: string; entry: Entry | nul
 type Live = { skippedWeek: number; skippedNoNumber?: number; enrolled: number; active: number; goalReached: number; steps: Record<string, StepLive>; exits: { reason: string | null; n: number }[]; sends: number; status: string };
 type Template = { id: string; name: string; language: string; category: string; status: string; components: { type: string; text?: string; buttons?: { text: string }[] }[] };
 type Rate = { unitMinor: number; currencyCode: string };
+type Versions = { current: number; hasDraft: boolean; versions: { version: number; publishedAt: string; steps: number; entered: number; active: number; current: boolean }[] };
+type DraftOut = { version: number; status: string; draft: { name?: string; entry: Entry | null; definition: JourneyDefinition; goal: Goal } | null };
 
 const ENTRY_EVENTS = ['email_opened', 'email_clicked', 'form_submitted', 'page_visited', 'event_registered'] as const;
 const TONE: Record<string, PillTone> = { active: 'jade', paused: 'champagne', draft: 'neutral', archived: 'neutral' };
@@ -61,7 +63,10 @@ export function JourneyBuilderPage({ id }: { id?: string }) {
   const f = useFormat();
   const tenant = getTenant();
   const saved = useQuery({ queryKey: qk(tenant, 'marketing', 'journey', id ?? 'new'), enabled: !!id, queryFn: async () => (await api.get<{ data: JourneyRec }>(`/records/journey/${id}`)).data });
-  const live = useMk<Live>(id ? `/marketing/journeys/${id}/live` : null);
+  const [versionFilter, setVersionFilter] = useState<number | null>(null);
+  const live = useMk<Live>(id ? `/marketing/journeys/${id}/live${versionFilter ? `?version=${versionFilter}` : ''}` : null);
+  const versions = useMk<Versions>(id ? `/marketing/journeys/${id}/versions` : null);
+  const draftQ = useMk<DraftOut>(id ? `/marketing/journeys/${id}/draft` : null);
   const stats = useMk<{ enrolled: number; active: number; goalReached: number }>(id ? `/marketing/journeys/${id}/stats` : null);
   const segments = useRecords<{ name: string }>('segment');
   const forms = useRecords<{ name: string }>('marketingForm');
@@ -82,12 +87,18 @@ export function JourneyBuilderPage({ id }: { id?: string }) {
   const snapshot = JSON.stringify([name, entry, start, steps, goal]);
   const dirty = loaded && snapshot !== initial;
   const status = saved.data?.status ?? 'draft';
+  // A live journey is never edited in place: changes are kept as a draft of the next version until they are published.
+  const isLive = status === 'active' || status === 'paused';
+  const version = versions.data?.current ?? draftQ.data?.version ?? 1;
 
   useEffect(() => {
     if (id) {
-      if (!saved.data || loaded) return;
+      if (!saved.data || loaded || saved.isFetching) return;
       const d = saved.data;
-      setName(d.name); setEntry(d.entry ?? { kind: 'manual' }); setSteps(norm(d.definition?.steps)); setStart(d.definition?.start ?? null); setGoal(d.goal ?? null);
+      if ((d.status === 'active' || d.status === 'paused') && !draftQ.data) return;
+      const dr = d.status === 'active' || d.status === 'paused' ? draftQ.data?.draft ?? null : null;
+      const src = dr ? { name: dr.name ?? d.name, entry: dr.entry, definition: dr.definition, goal: dr.goal } : d;
+      setName(src.name); setEntry(src.entry ?? { kind: 'manual' }); setSteps(norm(src.definition?.steps)); setStart(src.definition?.start ?? null); setGoal(src.goal ?? null);
       setInitial(JSON.stringify([d.name, d.entry ?? { kind: 'manual' }, d.definition?.start ?? null, norm(d.definition?.steps), d.goal ?? null]));
       setLoaded(true);
       return;
@@ -100,7 +111,7 @@ export function JourneyBuilderPage({ id }: { id?: string }) {
     setEntry(e); setSteps(st); setStart(st[0]?.id ?? null); setName(tpl ? t(`templates.${tpl.key}`) : '');
     setInitial(JSON.stringify([tpl ? t(`templates.${tpl.key}`) : '', e, st[0]?.id ?? null, st, null]));
     setLoaded(true);
-  }, [id, saved.data]);
+  }, [id, saved.data, saved.isFetching, draftQ.data]);
 
   const definition: JourneyDefinition = { start: start ?? steps[0]?.id ?? null, steps };
   const problems = steps.length ? validateJourney(definition) : [];
@@ -111,6 +122,19 @@ export function JourneyBuilderPage({ id }: { id?: string }) {
     return r.data.id;
   }, { success: t('saved'), onDone: (jid) => { setInitial(snapshot); if (!id) router.replace(`/${tenant}/marketing/journeys/${jid}`); } });
   const pause = useMkAction((verb: 'pause' | 'activate') => api.post(`/marketing/journeys/${id}/${verb}`));
+  const draftBody = () => ({ name: name.trim() || undefined, entry, definition, goal });
+  // Edits to a live journey are kept as the draft of its next version as they are made.
+  useEffect(() => {
+    if (!id || !isLive || !loaded || !dirty) return;
+    const h = setTimeout(() => { api.put(`/marketing/journeys/${id}/draft`, draftBody()).catch(() => undefined); }, 800);
+    return () => clearTimeout(h);
+  }, [snapshot, loaded, dirty, isLive, id]);
+  const reload = async () => { setLoaded(false); setSelected(null); await Promise.all([saved.refetch(), draftQ.refetch(), versions.refetch()]); };
+  const publishChanges = useMkAction(async () => {
+    await api.put(`/marketing/journeys/${id}/draft`, draftBody());
+    return (await api.post<{ data: { version: number } }>(`/marketing/journeys/${id}/publish-changes`)).data.version;
+  }, { success: t('versionPublished'), onDone: () => void reload() });
+  const discard = useMkAction(() => api.delete(`/marketing/journeys/${id}/draft`), { success: t('draftDiscarded'), onDone: () => void reload() });
 
   const insert = (after: { id: string; slot: Slot } | 'start', type: JourneyStep['type']) => {
     const nid = nextStepId(steps);
@@ -203,16 +227,24 @@ export function JourneyBuilderPage({ id }: { id?: string }) {
           <div className="flex flex-wrap items-center gap-3">
             <input aria-label={t('name')} placeholder={t('namePlaceholder')} value={name} onChange={(e) => setName(e.target.value)} className="m-0 min-w-[8ch] max-w-full flex-[0_1_auto] bg-transparent [field-sizing:content] text-2xl leading-[1.25] font-semibold tracking-[-0.02em] outline-none placeholder:text-text-disabled" />
             {id && <Pill tone={TONE[status] ?? 'neutral'}>{t(`status.${status}`)}</Pill>}
-            {dirty && <Pill tone="champagne">{t('unpublished')}</Pill>}
+            {id && isLive && <Pill tone="neutral">{t('version', { n: version })}</Pill>}
+            {dirty && <Pill tone="champagne">{isLive ? t('unpublishedNext', { n: version + 1 }) : t('unpublished')}</Pill>}
           </div>
           {id && <span className="text-md text-slate tabular-nums">{goalText ? t('sub.withGoal', { active: f.number(stats.data?.active ?? 0), enrolled: f.number(enrolled), goal: goalText.toLowerCase(), pct }) : t('sub.noGoal', { active: f.number(stats.data?.active ?? 0), enrolled: f.number(enrolled) })}</span>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {id && mode === 'results' && (versions.data?.versions.length ?? 0) > 1 && (
+            <Select aria-label={t('versionFilter.label')} className="w-44" searchable={false} value={String(versionFilter ?? 'all')} onValueChange={(v) => setVersionFilter(v === 'all' ? null : Number(v))}
+              options={[{ value: 'all', label: t('versionFilter.all') }, ...versions.data!.versions.map((v) => ({ value: String(v.version), label: t('versionFilter.one', { n: v.version, entered: f.number(v.entered) }) }))]} />
+          )}
           {id && <Seg size={32} label={t('mode.label')} value={mode} onChange={setMode} options={[{ value: 'build', label: t('mode.build') }, { value: 'results', label: t('mode.results') }]} />}
           {id && status === 'active' && <button type="button" className={relBtn} onClick={() => pause.mutate('pause')}><PauseIcon size={16} aria-hidden />{t('pause')}</button>}
           {id && status === 'paused' && <button type="button" className={relBtn} onClick={() => pause.mutate('activate')}>{t('resume')}</button>}
-          {status !== 'active' && <button type="button" className={relBtn} disabled={!name.trim() || save.isPending} onClick={() => save.mutate(false)}>{t('saveDraft')}</button>}
-          <button type="button" className={relPrimary} disabled={!name.trim() || (status === 'active' && !dirty) || problems.length > 0 || save.isPending} onClick={() => save.mutate(true)}>{status === 'active' ? t('publish') : t('activate')}</button>
+          {isLive && dirty && <button type="button" className={relBtn} disabled={discard.isPending} onClick={() => discard.mutate(undefined)}>{t('discardChanges')}</button>}
+          {!isLive && <button type="button" className={relBtn} disabled={!name.trim() || save.isPending} onClick={() => save.mutate(false)}>{t('saveDraft')}</button>}
+          {isLive
+            ? <button type="button" className={relPrimary} disabled={!name.trim() || !dirty || problems.length > 0 || publishChanges.isPending} onClick={() => publishChanges.mutate(undefined)}>{t('publish')}</button>
+            : <button type="button" className={relPrimary} disabled={!name.trim() || problems.length > 0 || save.isPending} onClick={() => save.mutate(true)}>{t('activate')}</button>}
         </div>
       </div>
       <div className="flex flex-wrap gap-x-6 gap-y-1 text-[13px] text-slate">

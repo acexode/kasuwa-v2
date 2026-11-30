@@ -6,7 +6,7 @@ import { CampaignsService } from '../campaigns/campaigns.service';
 import { renderMergeFields } from '../messaging/merge-fields';
 import { CHANNEL_SEND_PORT, CONSENT_PORT, denyConsentFallback, unavailableChannelFallback, type ChannelSendPort, type ConsentPort } from './ports';
 import { SendGateService } from './send-gate';
-import { primaryEmail, primaryPhone } from './util';
+import { defaultSender, primaryEmail, primaryPhone } from './util';
 
 type Reminder = {
   id: string; event_id: string; title: string; channel: 'whatsapp' | 'sms' | 'email'; audience: 'registered' | 'confirmed' | 'checked_in'; trigger: 'on_registration' | 'scheduled';
@@ -100,7 +100,7 @@ export class EventRemindersService {
       let messageId: string;
       if (rem.channel === 'email') {
         if (!this.campaigns) throw new Error('email_not_configured');
-        const from = process.env.MARKETING_FROM_EMAIL;
+        const from = (await this.db.withTenantTx(ctx, (tx) => defaultSender(tx, tenantId))).email || process.env.MARKETING_FROM_EMAIL;
         if (!from) throw new Error('no_from_address');
         // The campaign body is shared by every recipient, so only the event fields are filled in here; the campaign mailer fills in the person.
         const eventOnly = (t: string) => t.replace(/\{\{\s*event\.(\w+)\s*\}\}/g, (_m, k: string) => String((mergeCtx.event as Record<string, unknown>)[k] ?? ''));

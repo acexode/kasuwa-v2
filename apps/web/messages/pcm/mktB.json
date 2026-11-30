@@ -113,7 +113,22 @@
       "meeting": "Stop when meeting don book",
       "deal": "Stop if di deal win or lose",
       "daily": "Daily limit per mailbox",
-      "perMinute": "Messages per minute"
+      "perMinute": "Messages per minute",
+      "window": "{days}, {from}–{to} {tz}",
+      "windowDays": "Days",
+      "windowFrom": "From",
+      "windowTo": "Till",
+      "windowZone": "Time zone",
+      "windowZoneHint": "Workspace time zone na {zone}.",
+      "day": {
+        "0": "Sun",
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat"
+      }
     },
     "people": {
       "title": "Inside dis sequence",

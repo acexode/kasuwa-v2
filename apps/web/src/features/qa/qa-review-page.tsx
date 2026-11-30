@@ -14,9 +14,9 @@ import { patch, post, useAct, useGet } from '@/features/telephony/hooks';
 import { BARS, useReviewAudio, type Channel } from './review-audio';
 import type { Answers, AnswerValue, Question, Section } from './scoring';
 
-export type FlagKind = 'notice_not_played' | 'id_check_skipped' | 'low_csat' | 'long_silence' | 'supervisor_request' | 'random_sample' | 'sampled';
+export type FlagKind = 'notice_not_played' | 'id_check_skipped' | 'low_csat' | 'long_silence' | 'supervisor_request' | 'review_requested' | 'random_sample' | 'sampled';
 /** What the transcript check found: the line the script asked for and the closest line the agent said. */
-export type FlagEvidence = { expected?: string; closest?: { text: string; atMs: number | null } | null; score?: number };
+export type FlagEvidence = { note?: string; expected?: string; closest?: { text: string; atMs: number | null } | null; score?: number };
 export type Flag = { kind: FlagKind; severity: 'critical' | 'warning' | 'info'; atMs: number | null; value: number | null; evidence?: FlagEvidence | null };
 type QueueItem = { evaluationId: string | null; callId: string; ref: string; status: string; score: number | null; agentName: string | null; queue: string | null; startedAt: string | null; durationSeconds: number | null; flags: Flag[] };
 type Queue = { counts: { toReview: number; reviewed: number; all: number }; scorecard: string | null; items: QueueItem[] };
@@ -160,7 +160,7 @@ export function QaReviewPage() {
                     <span className="text-[12px] text-slate tabular-nums">{[i.queue, i.durationSeconds !== null ? clock(i.durationSeconds) : null, when(i.startedAt)].filter(Boolean).join(' · ')}</span>
                     {i.flags.length > 0 && (
                       <span className="flex flex-wrap gap-1">
-                        {i.flags.map((f) => <span key={f.kind} className={cn('inline-flex h-6 flex-none items-center rounded-[3px] px-2 text-[12px] font-medium whitespace-nowrap', FLAG_TONE[f.severity])}>{flagText(f, t)}</span>)}
+                        {i.flags.map((f) => <span key={f.kind} title={f.evidence?.note} className={cn('inline-flex h-6 flex-none items-center rounded-[3px] px-2 text-[12px] font-medium whitespace-nowrap', FLAG_TONE[f.severity])}>{flagText(f, t)}</span>)}
                       </span>
                     )}
                   </button>

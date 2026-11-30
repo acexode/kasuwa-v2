@@ -122,7 +122,9 @@ export const SequenceSettings = z.object({
   /** Local quiet hours, e.g. 21:00-07:00 in the given time zone. */
   quietHours: z.object({ start: z.string().regex(/^\d{2}:\d{2}$/), end: z.string().regex(/^\d{2}:\d{2}$/), timeZone: z.string().default('Africa/Lagos') }).optional(),
   /** Only send inside this local window (e.g. 08:00-18:00, weekdays). Steps outside it wait for the next opening. */
-  sendWindow: z.object({ start: z.string().regex(/^\d{2}:\d{2}$/), end: z.string().regex(/^\d{2}:\d{2}$/), timeZone: z.string().default('Africa/Lagos'), weekdaysOnly: z.boolean().default(true) }).optional(),
+  sendWindow: z.object({ start: z.string().regex(/^\d{2}:\d{2}$/), end: z.string().regex(/^\d{2}:\d{2}$/), timeZone: z.string().default('Africa/Lagos'), weekdaysOnly: z.boolean().default(true),
+    /** Days the window is open, 0 = Sunday to 6 = Saturday. When set it wins over `weekdaysOnly`. */
+    days: z.array(z.number().int().min(0).max(6)).min(1).max(7).optional() }).optional(),
   /** A reply on any channel stops the cadence (default on). */
   stopOnReply: z.boolean().default(true),
   /** Stop when the person books a meeting after being enrolled. */

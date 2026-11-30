@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { PermissionFlag } from '@kasuwa/shared';
 import { z } from 'zod';
@@ -21,6 +21,8 @@ import { ScoringService } from './scoring.service';
 import { VisitorsService } from './visitors.service';
 
 const uuid = new ParseUUIDPipe();
+/** `?version=3` filters journey reads to one version; anything else means all versions. */
+const versionParam = (v?: string): number | undefined => (v && /^\d{1,6}$/.test(v) && Number(v) > 0 ? Number(v) : undefined);
 
 /**
  * Marketing actions. Definitions (journeys, segments, forms, events...) are standard objects served by the generic records API;
@@ -66,9 +68,47 @@ export class MarketingController {
 
   @Get('journeys/:id/live')
   @TenantRoute()
-  async journeyLive(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+  async journeyLive(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Query('version') version?: string) {
     await this.permissions.assertObject(ctx, 'journey', 'read');
-    return { data: await this.overview.journeyLive(ctx, id) };
+    return { data: await this.overview.journeyLive(ctx, id, versionParam(version)) };
+  }
+
+  @Get('journeys/:id/versions')
+  @TenantRoute()
+  async journeyVersions(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    await this.permissions.assertObject(ctx, 'journey', 'read');
+    return { data: await this.journeys.versions(ctx, id) };
+  }
+
+  @Get('journeys/:id/draft')
+  @TenantRoute()
+  async journeyDraft(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    await this.permissions.assertObject(ctx, 'journey', 'read');
+    return { data: await this.journeys.getDraft(ctx, id) };
+  }
+
+  @Put('journeys/:id/draft')
+  @TenantRoute()
+  async saveJourneyDraft(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Body() body: unknown) {
+    this.manage(ctx);
+    return { data: await this.journeys.saveDraft(ctx, id, body) };
+  }
+
+  @Delete('journeys/:id/draft')
+  @TenantRoute()
+  @HttpCode(200)
+  async discardJourneyDraft(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    this.manage(ctx);
+    await this.journeys.discardDraft(ctx, id);
+    return { data: { ok: true } };
+  }
+
+  @Post('journeys/:id/publish-changes')
+  @TenantRoute()
+  @HttpCode(200)
+  async publishJourneyChanges(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string) {
+    this.manage(ctx);
+    return { data: await this.journeys.publishChanges(ctx, id) };
   }
 
   @Post('journeys/validate')
@@ -110,9 +150,9 @@ export class MarketingController {
 
   @Get('journeys/:id/enrolments')
   @TenantRoute()
-  async enrolments(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Query('status') status?: string) {
+  async enrolments(@Ctx() ctx: RequestContext, @Param('id', uuid) id: string, @Query('status') status?: string, @Query('version') version?: string) {
     await this.permissions.assertObject(ctx, 'journey', 'read');
-    return { data: await this.journeys.enrolments(ctx, id, status) };
+    return { data: await this.journeys.enrolments(ctx, id, status, 100, versionParam(version)) };
   }
 
   @Get('journeys/:id/stats')

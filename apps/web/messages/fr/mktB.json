@@ -113,7 +113,22 @@
       "meeting": "Arrêter quand un rendez-vous est pris",
       "deal": "Arrêter si l’affaire est gagnée ou perdue",
       "daily": "Limite quotidienne par boîte mail",
-      "perMinute": "Messages par minute"
+      "perMinute": "Messages par minute",
+      "window": "{days}, {from}–{to} {tz}",
+      "windowDays": "Jours",
+      "windowFrom": "De",
+      "windowTo": "Jusqu'à",
+      "windowZone": "Fuseau horaire",
+      "windowZoneHint": "Le fuseau de l'espace de travail est {zone}.",
+      "day": {
+        "0": "Dim",
+        "1": "Lun",
+        "2": "Mar",
+        "3": "Mer",
+        "4": "Jeu",
+        "5": "Ven",
+        "6": "Sam"
+      }
     },
     "people": {
       "title": "Dans cette séquence",
