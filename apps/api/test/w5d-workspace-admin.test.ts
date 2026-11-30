@@ -25,13 +25,14 @@ describe('lab toggles', () => {
   it('lists, toggles per workspace, and is isolated between tenants', async () => {
     const before = await adminA.get('/workspace/lab');
     expect(before.status).toBe(200);
-    expect(before.body.data.every((f: { enabled: boolean }) => f.enabled === false)).toBe(true);
-    const key = before.body.data[0].key as string;
-    const on = await adminA.put(`/workspace/lab/${key}`, { enabled: true });
-    expect(on.status).toBe(200);
-    expect(on.body.data.find((f: { key: string }) => f.key === key).enabled).toBe(true);
+    // Already-shipped features start on; the rest start off.
+    expect(before.body.data.filter((f: { enabled: boolean }) => f.enabled).map((f: { key: string }) => f.key).sort()).toEqual(['ai-record-summaries', 'command-menu-ask-ai', 'timeline-grouping']);
+    const key = 'timeline-grouping';
+    const off = await adminA.put(`/workspace/lab/${key}`, { enabled: false });
+    expect(off.status).toBe(200);
+    expect(off.body.data.find((f: { key: string }) => f.key === key).enabled).toBe(false);
     const other = await adminB.get('/workspace/lab');
-    expect(other.body.data.find((f: { key: string }) => f.key === key).enabled).toBe(false);
+    expect(other.body.data.find((f: { key: string }) => f.key === key).enabled).toBe(true);
     expect((await adminA.put('/workspace/lab/nope', { enabled: true })).status).toBe(404);
   });
 

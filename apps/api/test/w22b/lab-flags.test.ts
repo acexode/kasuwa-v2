@@ -22,10 +22,17 @@ describe('lab flags only offer what the app reads', () => {
     expect(after.find((f) => f.key === 'kanban-wip-limits')!.enabled).toBe(false);
   });
 
-  it('still switches the wired ones on and off', async () => {
+  it('keeps already-shipped features on until a workspace opts out', async () => {
+    const list = (await A.get('/workspace/lab')).body.data as { key: string; enabled: boolean }[];
+    expect(list.filter((f) => f.enabled).map((f) => f.key).sort()).toEqual(['ai-record-summaries', 'command-menu-ask-ai', 'timeline-grouping']);
+  });
+
+  it('still switches the wired ones off and on', async () => {
+    expect((await A.put('/workspace/lab/timeline-grouping', { enabled: false })).status).toBe(200);
+    const off = (await A.get('/workspace/lab')).body.data as { key: string; enabled: boolean }[];
+    expect(off.find((f) => f.key === 'timeline-grouping')!.enabled).toBe(false);
     expect((await A.put('/workspace/lab/timeline-grouping', { enabled: true })).status).toBe(200);
     const on = (await A.get('/workspace/lab')).body.data as { key: string; enabled: boolean }[];
     expect(on.find((f) => f.key === 'timeline-grouping')!.enabled).toBe(true);
-    expect((await A.put('/workspace/lab/timeline-grouping', { enabled: false })).status).toBe(200);
   });
 });
