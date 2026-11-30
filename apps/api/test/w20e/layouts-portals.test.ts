@@ -107,3 +107,23 @@ describe('Booking questions and portal features (W20-E)', () => {
     expect((await request(app.getHttpServer()).get(`/api/v1/portal/public/${slug}/help-w20e`)).body.data.features).toEqual({ tickets: false, help: true });
   });
 });
+
+describe('Portal feature switches are enforced by the API (W22-C)', () => {
+  it('turned-off tickets, help and community answer 403 to signed-in users', async () => {
+    const { makeContact, makePortal, pget, portalUser } = await import('../w48-fixture');
+    const t = await signup(app, 'Portal Switch Co');
+    const A2 = api(app, t.token, t.slug);
+    const portal = await makePortal(app, t, 'customer');
+    const c = await makeContact(app, t, 'sw');
+    const u = await portalUser(app, t, portal, { email: c.email, personId: c.personId });
+    expect((await pget(app, u.token, '/portal/community/categories')).status).toBe(200);
+    expect((await pget(app, u.token, '/portal/kb/search?q=reset')).status).toBe(200);
+    expect((await A2.patch(`/portals/${portal.portalId}`, { settings: { features: { tickets: false, help: false, community: false } } })).status).toBe(200);
+    for (const path of ['/portal/tickets', '/portal/kb/search?q=reset', '/portal/community/categories']) {
+      expect((await pget(app, u.token, path)).status, path).toBe(403);
+    }
+    expect((await pget(app, u.token, '/portal/me')).status).toBe(200);
+    const pub = await request(app.getHttpServer()).get(`/api/v1/portal/public/${t.slug}/${portal.slug}/community/categories`);
+    expect(pub.status).toBe(403);
+  });
+});
