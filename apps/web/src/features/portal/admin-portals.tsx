@@ -1,23 +1,73 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
-import { Badge, Button, Card, EmptyState, Field, Input, Select, Skeleton, Switch, Tabs, Tag, Textarea } from '@kasuwa/ui';
-import { api } from '@/lib/api';
-import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Button, cn, CheckIcon, Dialog, OpenIcon, PlusIcon, Select, Skeleton, Switch, Textarea } from '@kasuwa/ui';
+import { api, getTenant } from '@/lib/api';
+import { Pill } from '@/features/relay/relay-ui';
+import { SaveBar, SettingsBlock, SettingsCard, SettingsPage } from '@/features/settings/chrome';
+import { ghostBtn, jadeBtn, MiniTag, outlineBtn, PickCard, SplitBody, Unavailable } from '@/features/settings/layouts-portals/lp-ui';
+import { Labelled, LabelledSelect, selectCls, YouInput } from '@/features/settings/you-ui';
 import { useAdminAction, useAdminList } from './admin-hooks';
 import { ACCENTS } from './portal-client';
 
+type Features = { tickets?: boolean; help?: boolean; community?: boolean };
 type Portal = {
   id: string; kind: 'customer' | 'partner' | 'bpo'; name: string; slug: string; status: string; branding: { accent?: string; title?: string; welcome?: string; logoUrl?: string | null };
   customDomain: string | null; domainStatus: string; domainVerification?: { recordName: string; recordType: string; recordValue: string };
-  authSettings: { password?: boolean; emailOtp?: boolean; otpAfterPassword?: boolean };
+  authSettings: { password?: boolean; emailOtp?: boolean; otpAfterPassword?: boolean; sso?: unknown };
+  settings: Record<string, unknown> & { features?: Features };
 };
 type PortalUser = { id: string; email: string; name: string; status: string; roleKey: string; lastLoginAt: string | null };
 type Role = { id: string; key: string; label: string; permissions: string[]; isSystem: boolean };
 type Option = { id: string; name: unknown; [k: string]: unknown };
 
+const KINDS = ['customer', 'partner', 'bpo'] as const;
 const personName = (n: unknown) => (n && typeof n === 'object' ? `${(n as { firstName?: string }).firstName ?? ''} ${(n as { lastName?: string }).lastName ?? ''}`.trim() : String(n ?? ''));
+const address = (p: Portal) => p.customDomain ?? `/portal/${getTenant()}/${p.slug}`;
+const accentVar = (a?: string) => `var(--k-tag-${a && (ACCENTS as readonly string[]).includes(a) ? a : 'teal'}-fg)`;
+
+/** The portal's coloured initial: the accent token behind a white letter. */
+function Disc({ portal, size = 32 }: { portal: Pick<Portal, 'name' | 'branding'>; size?: 28 | 32 }) {
+  return (
+    <span aria-hidden style={{ background: accentVar(portal.branding.accent) }} className={cn('flex flex-none items-center justify-center font-bold text-white', size === 28 ? 'size-7 rounded-[6px] text-[13px]' : 'size-8 rounded-[10px] text-[14px]')}>
+      {(portal.branding.title || portal.name).slice(0, 1).toUpperCase()}
+    </span>
+  );
+}
+
+function StatusDot({ status }: { status: string }) {
+  const t = useTranslations('settingsLayouts.portals');
+  const live = status === 'active';
+  return (
+    <span className={cn('inline-flex items-center gap-1.5 text-[13px] font-semibold', live ? 'text-jade-text' : 'text-slate')}>
+      <span aria-hidden className={cn('size-2 rounded-full', live ? 'bg-jade' : 'bg-text-disabled')} />{live ? t('live') : t('disabled')}
+    </span>
+  );
+}
+
+function PortalCard({ portal, selected, onSelect }: { portal: Portal; selected: boolean; onSelect: () => void }) {
+  const t = useTranslations('settingsLayouts.portals');
+  const users = useAdminList<PortalUser[]>('portals', `/portals/${portal.id}/users`);
+  const f = portal.settings.features ?? {};
+  const tags = portal.kind === 'customer'
+    ? [f.tickets !== false && t('tag.tickets'), f.help !== false && t('tag.help'), f.community !== false && t('tag.community')]
+    : portal.kind === 'partner' ? [t('tag.deals'), t('tag.leads'), t('tag.mdf'), t('tag.assets')] : [t('tag.client')];
+  return (
+    <PickCard selected={selected} onSelect={onSelect} label={portal.name}>
+      <span className="flex items-center gap-2.5">
+        <Disc portal={portal} />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[14px] font-semibold">{portal.name}</span>
+          <span className="truncate font-mono text-[12px] text-slate">{address(portal)}</span>
+        </span>
+        <StatusDot status={portal.status} />
+      </span>
+      <span className="text-[12px] tabular-nums text-slate">{users.data ? t(`people.${portal.kind}`, { n: users.data.length }) : ' '}</span>
+      <span className="flex flex-wrap gap-1">{tags.filter(Boolean).map((x) => <MiniTag key={String(x)}>{x}</MiniTag>)}</span>
+    </PickCard>
+  );
+}
 
 function Users({ portal }: { portal: Portal }) {
   const t = useTranslations('portal.admin.users');
@@ -38,27 +88,25 @@ function Users({ portal }: { portal: Portal }) {
   const resend = useAdminAction('portals', (id: string) => api.post(`/portals/${portal.id}/users/${id}/resend`), { success: t('resent') });
   const linkOptions = portal.kind === 'customer' ? people.data?.map((p) => ({ value: p.id, label: personName(p.name) })) : portal.kind === 'partner' ? partners.data?.map((p) => ({ value: p.id, label: String(p.name) })) : programmes.data?.map((p) => ({ value: p.id, label: String(p.name) }));
   return (
-    <div className="flex flex-col gap-3">
-      <Card className="grid gap-3 sm:grid-cols-2">
-        <Field label={t('email')}>{(id) => <Input id={id} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />}</Field>
-        <Field label={t('name')}>{(id) => <Input id={id} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}</Field>
-        <Field label={t(`link.${portal.kind}`)}>{() => <Select value={form.link} onValueChange={(v) => setForm({ ...form, link: v })} options={linkOptions ?? []} placeholder={t('choose')} />}</Field>
-        <Field label={t('role')}>{() => <Select value={form.roleKey} onValueChange={(v) => setForm({ ...form, roleKey: v })} options={(roles.data ?? []).map((r) => ({ value: r.key, label: r.label }))} placeholder={t('defaultRole')} />}</Field>
-        <div className="sm:col-span-2"><Button variant="primary" loading={invite.isPending} disabled={!form.email || !form.link} onClick={() => invite.mutate(undefined)}>{t('invite')}</Button></div>
-      </Card>
-      {users.isLoading ? <Skeleton className="h-24" /> : !users.data?.length ? <EmptyState title={t('empty')} /> : (
-        <ul className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+        <Labelled label={t('email')}>{(id) => <YouInput id={id} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />}</Labelled>
+        <Labelled label={t('name')}>{(id) => <YouInput id={id} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}</Labelled>
+        <Labelled label={t(`link.${portal.kind}`)}>{() => <Select className={selectCls} value={form.link} onValueChange={(v) => setForm({ ...form, link: v })} options={linkOptions ?? []} placeholder={t('choose')} />}</Labelled>
+        <Labelled label={t('role')}>{() => <Select className={selectCls} value={form.roleKey} onValueChange={(v) => setForm({ ...form, roleKey: v })} options={(roles.data ?? []).map((r) => ({ value: r.key, label: r.label }))} placeholder={t('defaultRole')} />}</Labelled>
+      </div>
+      <div><Button variant="primary" loading={invite.isPending} disabled={!form.email || !form.link} onClick={() => invite.mutate(undefined)}>{t('invite')}</Button></div>
+      {users.isLoading ? <Skeleton className="h-16" /> : !users.data?.length ? <p className="m-0 text-[13px] text-slate">{t('empty')}</p> : (
+        <ul className="m-0 flex list-none flex-col p-0">
           {users.data.map((u) => (
-            <li key={u.id}>
-              <Card className="flex flex-wrap items-center gap-2">
-                <span className="font-medium">{u.name || u.email}</span><span className="text-fg-muted">{u.email}</span><Tag>{u.roleKey}</Tag>
-                <Badge>{t(`status.${u.status}`)}</Badge>
-                <span className="ml-auto flex gap-2">
-                  {u.status === 'invited' && <Button size="sm" variant="secondary" onClick={() => resend.mutate(u.id)}>{t('resend')}</Button>}
-                  {u.status === 'active' && <Button size="sm" variant="ghost" onClick={() => update.mutate({ id: u.id, status: 'disabled' })}>{t('disable')}</Button>}
-                  {u.status === 'disabled' && <Button size="sm" variant="ghost" onClick={() => update.mutate({ id: u.id, status: 'active' })}>{t('enable')}</Button>}
-                </span>
-              </Card>
+            <li key={u.id} className="flex flex-wrap items-center gap-2 border-t border-divider py-2.5 first:border-t-0">
+              <span className="text-[14px] font-medium">{u.name || u.email}</span><span className="text-[13px] text-slate">{u.email}</span><MiniTag>{u.roleKey}</MiniTag>
+              <Pill tone={u.status === 'active' ? 'jade' : u.status === 'invited' ? 'champagne' : 'neutral'}>{t(`status.${u.status}`)}</Pill>
+              <span className="ml-auto flex gap-1">
+                {u.status === 'invited' && <button type="button" className={ghostBtn} onClick={() => resend.mutate(u.id)}>{t('resend')}</button>}
+                {u.status === 'active' && <button type="button" className={ghostBtn} onClick={() => update.mutate({ id: u.id, status: 'disabled' })}>{t('disable')}</button>}
+                {u.status === 'disabled' && <button type="button" className={ghostBtn} onClick={() => update.mutate({ id: u.id, status: 'active' })}>{t('enable')}</button>}
+              </span>
             </li>
           ))}
         </ul>
@@ -67,83 +115,194 @@ function Users({ portal }: { portal: Portal }) {
   );
 }
 
-function Branding({ portal }: { portal: Portal }) {
-  const t = useTranslations('portal.admin.branding');
-  const [b, setB] = useState({ title: portal.branding.title ?? '', welcome: portal.branding.welcome ?? '', logoUrl: portal.branding.logoUrl ?? '', accent: portal.branding.accent ?? '' });
-  const [auth, setAuth] = useState(portal.authSettings);
-  const [host, setHost] = useState(portal.customDomain ?? '');
-  const save = useAdminAction('portals', () => api.patch(`/portals/${portal.id}`, { branding: { title: b.title || undefined, welcome: b.welcome || undefined, logoUrl: b.logoUrl || undefined, accent: b.accent || undefined }, authSettings: auth }), { success: t('saved') });
-  const setDomain = useAdminAction('portals', () => api.put(`/portals/${portal.id}/domain`, { host: host || null }));
-  const verify = useAdminAction('portals', () => api.post(`/portals/${portal.id}/domain/verify`), { success: t('verified') });
-  const status = useAdminAction('portals', () => api.patch(`/portals/${portal.id}`, { status: portal.status === 'active' ? 'disabled' : 'active' }));
-  return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <Card className="flex flex-col gap-3">
-        <Field label={t('title')}>{(id) => <Input id={id} value={b.title} onChange={(e) => setB({ ...b, title: e.target.value })} />}</Field>
-        <Field label={t('welcome')}>{(id) => <Textarea id={id} rows={2} value={b.welcome} onChange={(e) => setB({ ...b, welcome: e.target.value })} />}</Field>
-        <Field label={t('logo')} hint={t('logoHint')}>{(id) => <Input id={id} value={b.logoUrl} onChange={(e) => setB({ ...b, logoUrl: e.target.value })} />}</Field>
-        <Field label={t('accent')}>{() => <Select value={b.accent} onValueChange={(v) => setB({ ...b, accent: v })} options={ACCENTS.map((a) => ({ value: a, label: t(`accents.${a}`) }))} placeholder={t('defaultAccent')} />}</Field>
-        <Button variant="primary" loading={save.isPending} onClick={() => save.mutate(undefined)}>{t('save')}</Button>
-      </Card>
-      <Card className="flex flex-col gap-3">
-        <h3 className="font-medium">{t('signIn')}</h3>
-        <label className="flex items-center gap-2"><Switch checked={auth.password !== false} onCheckedChange={(v) => setAuth({ ...auth, password: v })} />{t('password')}</label>
-        <label className="flex items-center gap-2"><Switch checked={auth.emailOtp !== false} onCheckedChange={(v) => setAuth({ ...auth, emailOtp: v })} />{t('emailOtp')}</label>
-        <label className="flex items-center gap-2"><Switch checked={!!auth.otpAfterPassword} onCheckedChange={(v) => setAuth({ ...auth, otpAfterPassword: v })} />{t('otpAfterPassword')}</label>
-        <h3 className="mt-2 font-medium">{t('domain')}</h3>
-        <Field label={t('host')} hint={t('hostHint')}>{(id) => <Input id={id} value={host} placeholder="support.example.com" onChange={(e) => setHost(e.target.value)} />}</Field>
-        <div className="flex gap-2"><Button variant="secondary" onClick={() => setDomain.mutate(undefined)}>{t('setDomain')}</Button>{portal.customDomain && portal.domainStatus !== 'verified' && <Button variant="secondary" onClick={() => verify.mutate(undefined)}>{t('verifyDomain')}</Button>}</div>
-        {portal.domainVerification && <p className="text-sm text-fg-muted">{t('addTxt', { name: portal.domainVerification.recordName, value: portal.domainVerification.recordValue })}</p>}
-        {portal.customDomain && <Tag color={portal.domainStatus === 'verified' ? 'green' : 'orange'}>{t(`domainStatus.${portal.domainStatus}`)}</Tag>}
-        <Button variant={portal.status === 'active' ? 'danger' : 'primary'} onClick={() => status.mutate(undefined)}>{portal.status === 'active' ? t('disablePortal') : t('enablePortal')}</Button>
-      </Card>
-    </div>
-  );
-}
-
-function Roles({ portal }: { portal: Portal }) {
+function RolesList({ portal }: { portal: Portal }) {
   const t = useTranslations('portal.admin.roles');
   const roles = useAdminList<Role[]>('portals', `/portals/${portal.id}/roles`);
   return (
-    <ul className="flex flex-col gap-2">
-      {roles.data?.map((r) => <li key={r.id}><Card><div className="flex items-center gap-2"><span className="font-medium">{r.label}</span><Tag>{r.key}</Tag>{r.isSystem && <Badge>{t('builtIn')}</Badge>}</div><p className="mt-1 text-sm text-fg-muted">{r.permissions.join(', ')}</p></Card></li>)}
+    <ul className="m-0 flex list-none flex-col p-0">
+      {roles.data?.map((r) => (
+        <li key={r.id} className="flex flex-col gap-1 border-t border-divider py-2.5 first:border-t-0">
+          <span className="flex items-center gap-2"><span className="text-[14px] font-medium">{r.label}</span><MiniTag>{r.key}</MiniTag>{r.isSystem && <Pill tone="neutral">{t('builtIn')}</Pill>}</span>
+          <span className="text-[13px] text-slate">{r.permissions.join(', ')}</span>
+        </li>
+      ))}
     </ul>
   );
 }
 
-export function PortalsAdminPage() {
-  const t = useTranslations('portal.admin');
-  const portals = useAdminList<Portal[]>('portals', '/portals');
-  const [selected, setSelected] = useState<string>('');
-  const [form, setForm] = useState({ kind: 'customer', name: '', slug: '' });
-  const create = useAdminAction('portals', () => api.post<{ data: Portal }>('/portals', form), { success: t('created'), onDone: (r) => { setSelected(r.data.id); setForm({ kind: 'customer', name: '', slug: '' }); } });
-  const current = portals.data?.find((p) => p.id === selected) ?? portals.data?.[0];
-  const url = (p: Portal) => `/portal/${typeof window === 'undefined' ? '' : window.location.pathname.split('/')[1]}/${p.slug}`;
+/** A switch row in the design's two-column grid: bold label, one line of help, the switch on the right. */
+function Feature({ title, hint, checked, onChange, off }: { title: string; hint?: ReactNode; checked: boolean; onChange?: (v: boolean) => void; off?: boolean }) {
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-4 p-6">
-      <BreadcrumbSlot><span className="font-medium">{t('title')}</span></BreadcrumbSlot>
-      <h1 className="text-xl font-semibold">{t('title')}</h1>
-      <Card className="grid gap-3 sm:grid-cols-4">
-        <Field label={t('kind')}>{() => <Select value={form.kind} onValueChange={(v) => setForm({ ...form, kind: v })} options={['customer', 'partner', 'bpo'].map((k) => ({ value: k, label: t(`kinds.${k}`) }))} />}</Field>
-        <Field label={t('name')}>{(id) => <Input id={id} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}</Field>
-        <Field label={t('slug')} hint={t('slugHint')}>{(id) => <Input id={id} value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value.toLowerCase() })} />}</Field>
-        <div className="flex items-end"><Button variant="primary" loading={create.isPending} disabled={!form.name || form.slug.length < 3} onClick={() => create.mutate(undefined)}>{t('create')}</Button></div>
-      </Card>
-      {portals.isLoading ? <Skeleton className="h-40" /> : !portals.data?.length ? <EmptyState title={t('empty')} /> : (
-        <>
-          <div className="flex flex-wrap gap-2">{portals.data.map((p) => <Button key={p.id} variant={p.id === current?.id ? 'primary' : 'secondary'} onClick={() => setSelected(p.id)}>{p.name} <Tag className="ml-2">{t(`kinds.${p.kind}`)}</Tag></Button>)}</div>
-          {current && (
-            <>
-              <p className="text-sm text-fg-muted">{t('address')}: <code>{url(current)}</code></p>
-              <Tabs key={current.id} items={[
-                { value: 'users', label: t('tabs.users'), content: <Users portal={current} /> },
-                { value: 'branding', label: t('tabs.branding'), content: <Branding portal={current} /> },
-                { value: 'roles', label: t('tabs.roles'), content: <Roles portal={current} /> },
-              ]} />
-            </>
-          )}
-        </>
-      )}
+    <div className="flex items-start gap-3">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-[14px] font-medium">{title}</span>
+        {hint ? <span className="text-[13px] leading-normal text-slate">{hint}</span> : null}
+      </span>
+      <Switch checked={checked && !off} disabled={off} onCheckedChange={onChange} aria-label={title} />
     </div>
+  );
+}
+
+/** A sign-in method as a tick card: jade ring and tint when on. */
+function MethodCard({ title, hint, on, disabled, onToggle }: { title: string; hint: string; on: boolean; disabled?: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={on}
+      disabled={disabled}
+      onClick={onToggle}
+      className={cn('flex min-w-0 flex-1 flex-col gap-1 rounded-nav border-0 p-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-60', on ? 'bg-jade-tint shadow-[inset_0_0_0_2px_var(--k-jade)]' : 'bg-surface shadow-[inset_0_0_0_1px_var(--k-ring-control)]')}
+    >
+      <span className="flex items-center gap-2 text-[14px] font-semibold">
+        <span className={cn('flex size-[18px] flex-none items-center justify-center rounded-[6px]', on ? 'bg-jade text-white' : 'shadow-[inset_0_0_0_1px_var(--k-ring-control)]')}>{on ? <CheckIcon size={12} strokeWidth={3} aria-hidden /> : null}</span>
+        {title}
+      </span>
+      <span className="text-[12px] text-slate">{hint}</span>
+    </button>
+  );
+}
+
+function PortalEditor({ portal }: { portal: Portal }) {
+  const t = useTranslations('settingsLayouts.portals');
+  const baseline = useMemo(() => ({
+    name: portal.name, title: portal.branding.title ?? '', welcome: portal.branding.welcome ?? '', logoUrl: portal.branding.logoUrl ?? '', accent: portal.branding.accent ?? '',
+    password: portal.authSettings.password !== false, emailOtp: portal.authSettings.emailOtp !== false, otpAfterPassword: !!portal.authSettings.otpAfterPassword,
+    tickets: portal.settings.features?.tickets !== false, help: portal.settings.features?.help !== false, community: portal.settings.features?.community !== false,
+  }), [portal]);
+  const [d, setD] = useState(baseline);
+  const [host, setHost] = useState(portal.customDomain ?? '');
+  const dirty = JSON.stringify(d) !== JSON.stringify(baseline);
+  const set = <K extends keyof typeof d>(k: K, v: (typeof d)[K]) => setD({ ...d, [k]: v });
+  const noMethod = !d.password && !d.emailOtp && !portal.authSettings.sso;
+
+  const save = useAdminAction('portals', () => api.patch(`/portals/${portal.id}`, {
+    name: d.name.trim() || portal.name,
+    branding: { title: d.title || undefined, welcome: d.welcome || undefined, logoUrl: d.logoUrl || undefined, accent: d.accent || undefined },
+    authSettings: { password: d.password, emailOtp: d.emailOtp, otpAfterPassword: d.otpAfterPassword },
+    settings: { ...portal.settings, features: { tickets: d.tickets, help: d.help, community: d.community } },
+  }), { success: t('saved') });
+  const setDomain = useAdminAction('portals', () => api.put(`/portals/${portal.id}/domain`, { host: host || null }));
+  const verify = useAdminAction('portals', () => api.post(`/portals/${portal.id}/domain/verify`), { success: t('verified') });
+  const status = useAdminAction('portals', () => api.patch(`/portals/${portal.id}`, { status: portal.status === 'active' ? 'disabled' : 'active' }));
+  const preview = { name: d.title || d.name, branding: { ...portal.branding, accent: d.accent || undefined, title: d.title || undefined } };
+  const who = t(`who.${portal.kind}`);
+  const changed = Object.keys(d).filter((k) => (d as Record<string, unknown>)[k] !== (baseline as Record<string, unknown>)[k]);
+  const summary = changed.length === 1 ? t(`field.${changed[0]}`) : t('changeCount', { n: changed.length });
+  const open = typeof window === 'undefined' ? '#' : portal.customDomain ? `https://${portal.customDomain}` : `${window.location.origin}/portal/${getTenant()}/${portal.slug}`;
+
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-4">
+      <div className="flex items-center gap-3">
+        <h2 className="m-0 flex flex-1 items-center gap-2.5 text-[24px] font-semibold tracking-[-0.02em]">{portal.name}<Pill tone={portal.status === 'active' ? 'jade' : 'neutral'}>{portal.status === 'active' ? t('live') : t('disabled')}</Pill></h2>
+        <a className={cn(outlineBtn, 'no-underline')} href={open} target="_blank" rel="noreferrer"><OpenIcon size={14} aria-hidden />{t('openPortal')}</a>
+      </div>
+      <SettingsCard>
+        <SettingsBlock title={t('look')} description={t('lookHelp')}>
+          <div className="flex flex-col overflow-hidden rounded-[12px] shadow-[0_0_0_1px_var(--k-ring)]">
+            <div className="flex h-14 items-center gap-2.5 px-4 text-[14px] font-semibold text-white" style={{ background: accentVar(d.accent) }}>
+              <span className="flex size-7 items-center justify-center rounded-[6px] bg-white/20">{preview.name.slice(0, 1).toUpperCase()}</span>{preview.name}
+            </div>
+            <div className="grid grid-cols-3 gap-2 bg-surface-sunken p-4 max-sm:grid-cols-1">
+              {(portal.kind === 'customer' ? [d.tickets && t('card.tickets'), d.help && t('card.help'), d.community && t('card.community')] : portal.kind === 'partner' ? [t('tag.deals'), t('tag.leads'), t('tag.assets')] : [t('tag.client')]).filter(Boolean).map((c) => (
+                <span key={String(c)} className="flex flex-col gap-1 rounded-[8px] bg-surface p-3 shadow-[0_0_0_1px_var(--k-ring)]"><b className="text-[13px]">{c}</b></span>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+            <Labelled label={t('name')}>{(id) => <YouInput id={id} value={d.name} onChange={(e) => set('name', e.target.value)} />}</Labelled>
+            <Labelled label={t('titleField')} hint={t('titleHint')}>{(id) => <YouInput id={id} value={d.title} onChange={(e) => set('title', e.target.value)} />}</Labelled>
+            <Labelled label={t('address')} hint={portal.customDomain ? t(`domainStatus.${portal.domainStatus}`) : t('addressDefault')}>
+              {(id) => <YouInput id={id} value={host} placeholder={address({ ...portal, customDomain: null })} onChange={(e) => setHost(e.target.value)} className="!font-mono" />}
+            </Labelled>
+            <LabelledSelect label={t('accent')} value={d.accent} options={[{ value: '', label: t('defaultAccent') }, ...ACCENTS.map((a) => ({ value: a, label: t(`accents.${a}`) }))]} onValueChange={(v) => set('accent', v)} />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" className={outlineBtn} disabled={setDomain.isPending || host === (portal.customDomain ?? '')} onClick={() => setDomain.mutate(undefined)}>{t('setDomain')}</button>
+            {portal.customDomain && portal.domainStatus !== 'verified' ? <button type="button" className={outlineBtn} onClick={() => verify.mutate(undefined)}>{t('verifyDomain')}</button> : null}
+          </div>
+          {portal.domainVerification ? <p className="m-0 text-[13px] text-slate">{t('addTxt', { name: portal.domainVerification.recordName, value: portal.domainVerification.recordValue })}</p> : null}
+          <Labelled label={t('welcome')}>{(id) => <Textarea id={id} rows={2} value={d.welcome} onChange={(e) => set('welcome', e.target.value)} />}</Labelled>
+          <Labelled label={t('logo')} hint={t('logoHint')}>{(id) => <YouInput id={id} value={d.logoUrl} onChange={(e) => set('logoUrl', e.target.value)} />}</Labelled>
+        </SettingsBlock>
+        <SettingsBlock title={t('canDo', { who })}>
+          <div className="grid grid-cols-2 gap-x-8 gap-y-3 max-sm:grid-cols-1">
+            {portal.kind === 'customer' ? <Feature title={t('can.tickets')} checked={d.tickets} onChange={(v) => set('tickets', v)} /> : null}
+            <Feature title={t('can.help')} hint={t('can.helpHint')} checked={d.help} onChange={(v) => set('help', v)} />
+            <Feature title={t('can.community')} checked={d.community} onChange={(v) => set('community', v)} />
+            {portal.kind === 'customer' ? (
+              <>
+                <Feature title={t('can.invoices')} hint={<Unavailable>{t('notYet')}</Unavailable>} checked={false} off />
+                <Feature title={t('can.contact')} hint={<Unavailable>{t('notYet')}</Unavailable>} checked={false} off />
+                <Feature title={t('can.callback')} hint={<Unavailable>{t('notYet')}</Unavailable>} checked={false} off />
+                <Feature title={t('can.chat')} hint={<Unavailable>{t('notYet')}</Unavailable>} checked={false} off />
+              </>
+            ) : null}
+          </div>
+        </SettingsBlock>
+        <SettingsBlock title={t('signIn')} description={t(`signInHelp.${portal.kind}`)}>
+          <div className="flex gap-2 max-sm:flex-col">
+            <MethodCard title={t('method.emailOtp')} hint={t('method.emailOtpHint')} on={d.emailOtp} onToggle={() => set('emailOtp', !d.emailOtp)} />
+            <MethodCard title={t('method.password')} hint={t('method.passwordHint')} on={d.password} onToggle={() => set('password', !d.password)} />
+            <MethodCard title={t('method.sso')} hint={t('notYet')} on={!!portal.authSettings.sso} disabled onToggle={() => undefined} />
+          </div>
+          {noMethod ? <p role="alert" className="m-0 text-[12px] text-status-critical-text">{t('keepOne')}</p> : null}
+          <Feature title={t('otpAfterPassword')} checked={d.otpAfterPassword && d.password} off={!d.password} onChange={(v) => set('otpAfterPassword', v)} />
+        </SettingsBlock>
+        <SettingsBlock title={t('peopleBlock')} description={t('peopleBlockHelp')}><Users portal={portal} /></SettingsBlock>
+        <SettingsBlock title={t('rolesBlock')} description={t('rolesBlockHelp')}><RolesList portal={portal} /></SettingsBlock>
+        <SettingsBlock title={t('statusTitle')} description={t('statusHelp')} danger={portal.status === 'active'}>
+          <div><Button variant={portal.status === 'active' ? 'danger' : 'primary'} loading={status.isPending} onClick={() => status.mutate(undefined)}>{portal.status === 'active' ? t('disablePortal') : t('enablePortal')}</Button></div>
+        </SettingsBlock>
+      </SettingsCard>
+      <SaveBar dirty={dirty && !noMethod} saving={save.isPending} summary={summary} onSave={() => save.mutate(undefined)} onDiscard={() => setD(baseline)} />
+    </div>
+  );
+}
+
+/** Settings > Portals: the branded sites customers and partners sign in to, one editor per portal. */
+export function PortalsAdminPage() {
+  const t = useTranslations('settingsLayouts.portals');
+  const tk = useTranslations('portal.admin');
+  const portals = useAdminList<Portal[]>('portals', '/portals');
+  const [selected, setSelected] = useState('');
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState<{ kind: string; name: string; slug: string }>({ kind: 'customer', name: '', slug: '' });
+  const create = useAdminAction('portals', () => api.post<{ data: Portal }>('/portals', form), { success: tk('created'), onDone: (r) => { setSelected(r.data.id); setForm({ kind: 'customer', name: '', slug: '' }); setOpen(false); } });
+  const current = portals.data?.find((p) => p.id === selected) ?? portals.data?.[0];
+  const newBtn = <button type="button" className={ghostBtn} onClick={() => setOpen(true)}><PlusIcon size={16} aria-hidden />{t('newPortal')}</button>;
+
+  return (
+    <SettingsPage
+      title={t('title')}
+      description={t('description')}
+      wide
+      actions={<button type="button" className={jadeBtn} onClick={() => setOpen(true)}><PlusIcon size={16} aria-hidden />{t('newPortal')}</button>}
+    >
+      {portals.isLoading ? <Skeleton className="h-64 w-full" /> : !portals.data?.length ? (
+        <div className="flex flex-col items-start gap-3 rounded-card bg-surface p-6 shadow-[0_0_0_1px_var(--k-ring)]"><p className="m-0 text-[14px] text-slate">{tk('empty')}</p>{newBtn}</div>
+      ) : (
+        <SplitBody list={<>{portals.data.map((p) => <PortalCard key={p.id} portal={p} selected={p.id === current?.id} onSelect={() => setSelected(p.id)} />)}<div className="self-center">{newBtn}</div></>}>
+          {current ? <PortalEditor key={`${current.id}:${JSON.stringify([current.branding, current.authSettings, current.settings, current.name])}`} portal={current} /> : null}
+        </SplitBody>
+      )}
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        title={t('newPortal')}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setOpen(false)}>{t('cancel')}</Button>
+            <Button variant="primary" loading={create.isPending} disabled={!form.name || form.slug.length < 3} onClick={() => create.mutate(undefined)}>{tk('create')}</Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <LabelledSelect label={tk('kind')} value={form.kind} options={KINDS.map((k) => ({ value: k, label: tk(`kinds.${k}`) }))} onValueChange={(v) => setForm({ ...form, kind: v })} />
+          <Labelled label={tk('name')}>{(id) => <YouInput id={id} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}</Labelled>
+          <Labelled label={tk('slug')} hint={tk('slugHint')}>{(id) => <YouInput id={id} value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value.toLowerCase() })} />}</Labelled>
+        </div>
+      </Dialog>
+    </SettingsPage>
   );
 }

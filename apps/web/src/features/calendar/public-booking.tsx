@@ -6,7 +6,7 @@ import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, GlobeTimezoneI
 import { api } from '@/lib/api';
 import { BrandTile, PublicFrame } from '@/features/public/public-frame';
 
-type Page = { title: string; description: string | null; durationMinutes: number; timeZone: string };
+type Page = { title: string; description: string | null; durationMinutes: number; timeZone: string; questions?: { id: string; label: string; required: boolean }[] };
 type Slot = { start: string; end: string };
 type Step = 'date' | 'time' | 'details' | 'done';
 
@@ -25,6 +25,7 @@ export function PublicBooking({ tenant, slug }: { tenant: string; slug: string }
   const [error, setError] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [form, setForm] = useState({ name: '', email: '' });
+  const [answers, setAnswers] = useState<Record<string, string>>({});
   const [step, setStep] = useState<Step>('date');
   const [day, setDay] = useState<Date | null>(null);
   const [month, setMonth] = useState(() => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), 1); });
@@ -58,7 +59,7 @@ export function PublicBooking({ tenant, slug }: { tenant: string; slug: string }
   const book = async () => {
     setBusy(true);
     try {
-      await api.post(`${base}/book`, { name: form.name, email: form.email, startsAt: chosen });
+      await api.post(`${base}/book`, { name: form.name, email: form.email, startsAt: chosen, answers: (page?.questions ?? []).map((q) => ({ questionId: q.id, answer: answers[q.id] ?? '' })) });
       setStep('done');
     } catch (e) {
       setError((e as { status?: number }).status === 409 ? t('taken') : t('failed'));
@@ -136,7 +137,10 @@ export function PublicBooking({ tenant, slug }: { tenant: string; slug: string }
       {summary}
       <label className="flex flex-col gap-1.5 text-[13px] font-semibold">{t('name')}<input className={field} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
       <label className="flex flex-col gap-1.5 text-[13px] font-semibold">{t('email')}<input className={field} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
-      <button type="button" disabled={busy || !form.name || !form.email} onClick={() => void book()} className={primaryBtn}>{t('book')}</button>
+      {(page?.questions ?? []).map((q) => (
+        <label key={q.id} className="flex flex-col gap-1.5 text-[13px] font-semibold">{q.label}{q.required ? ' *' : ''}<input className={field} value={answers[q.id] ?? ''} onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })} /></label>
+      ))}
+      <button type="button" disabled={busy || !form.name || !form.email || (page?.questions ?? []).some((q) => q.required && !(answers[q.id] ?? '').trim())} onClick={() => void book()} className={primaryBtn}>{t('book')}</button>
     </section>
   );
   const done = (

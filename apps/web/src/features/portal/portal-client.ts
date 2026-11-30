@@ -47,6 +47,8 @@ export async function portalFetch<T>(path: string, init: Init = {}): Promise<T> 
 export type PortalInfo = {
   name: string; kind: 'customer' | 'partner' | 'bpo'; slug: string; tenant: string;
   branding: { logoUrl?: string | null; accent?: string; radius?: string; title?: string; welcome?: string; supportEmail?: string };
+  /** What the portal turns on for its users (Settings > Portals). Missing means on. */
+  features?: { tickets?: boolean; help?: boolean; community?: boolean };
   signIn: { password: boolean; emailOtp: boolean; otpAfterPassword: boolean; sso: boolean };
 };
 
