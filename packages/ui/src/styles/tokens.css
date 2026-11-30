@@ -120,6 +120,10 @@
   --k-ch-facebook: #1877F2;
   --k-ch-instagram: #C13584;
   --k-ch-ussd: #5B6472;
+  --k-ai-anthropic: #C96442;
+  --k-ai-openai: #10A37F;
+  --k-ai-google: #4285F4;
+  --k-ai-server-disc: #111111;
   --k-skeleton-from: #EEF0F3;
   --k-skeleton-to: #F7F8FA;
   --k-seq-1: #86C2B9;
@@ -303,6 +307,10 @@
   --k-ch-facebook: #1877F2;
   --k-ch-instagram: #C13584;
   --k-ch-ussd: #5B6472;
+  --k-ai-anthropic: #C96442;
+  --k-ai-openai: #10A37F;
+  --k-ai-google: #4285F4;
+  --k-ai-server-disc: #111111;
   --k-skeleton-from: #EEF0F3;
   --k-skeleton-to: #F7F8FA;
   --k-seq-1: #86C2B9;
@@ -487,6 +495,10 @@
     --k-ch-facebook: #1877F2;
     --k-ch-instagram: #C13584;
     --k-ch-ussd: #5B6472;
+    --k-ai-anthropic: #C96442;
+    --k-ai-openai: #10A37F;
+    --k-ai-google: #4285F4;
+    --k-ai-server-disc: #2A3342;
     --k-skeleton-from: #1D2532;
     --k-skeleton-to: #232C3A;
     --k-seq-1: #1F7067;
@@ -671,6 +683,10 @@
   --k-ch-facebook: #1877F2;
   --k-ch-instagram: #C13584;
   --k-ch-ussd: #5B6472;
+  --k-ai-anthropic: #C96442;
+  --k-ai-openai: #10A37F;
+  --k-ai-google: #4285F4;
+  --k-ai-server-disc: #2A3342;
   --k-skeleton-from: #1D2532;
   --k-skeleton-to: #232C3A;
   --k-seq-1: #1F7067;

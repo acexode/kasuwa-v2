@@ -1,0 +1,336 @@
+{
+  "models": {
+    "title": "Models and data rules",
+    "crumb": "Models",
+    "description": "Which AI models this workspace fit use, and wetin dem fit see.",
+    "defaults": {
+      "title": "Defaults",
+      "description": "Which model go answer when feature ask for Smart or Fast.",
+      "smart": "Smart work: writing, summaries, agents",
+      "fast": "Fast work: tagging, routing, search",
+      "auto": "Automatic",
+      "fallback": "Use another enabled model if one don spoil",
+      "fallbackSoon": "E never dey yet. Today, call go fail if im model don spoil."
+    },
+    "working": "E dey work",
+    "keyNeeded": "Key dey needed",
+    "workingHint": "Key don set for this installation · data dey process for {region}",
+    "noKey": "No key yet · models go stay off until dem add one",
+    "keysSoon": "Workspace keys never dey yet. Instance admin dey set provider keys.",
+    "key": "Key",
+    "addKey": "Add API key",
+    "addEndpoint": "Add endpoint",
+    "own": {
+      "title": "Your own model",
+      "hint": "Any OpenAI-compatible endpoint, for example one wey dem host for Lagos for data residency"
+    },
+    "tier": { "smart": "Smart", "fast": "Fast" },
+    "region": { "us": "US", "eu": "EU", "global": "Global", "local": "Own endpoint" },
+    "spend": "{amount} · {pct}% of use",
+    "use": {
+      "title": "AI use · {month}",
+      "credits": "Credits",
+      "left": "remain",
+      "used": "{n} don use this month",
+      "chats": "Assistant chats",
+      "summaries": "Record summaries",
+      "runs": "Agent runs",
+      "cost": "Cost"
+    },
+    "mockNote": "Test models (mock) no show here. Developers fit turn dem on for sandbox.",
+    "regions": {
+      "title": "Where data fit go",
+      "description": "Calls to providers wey no dey inside these regions dem block am.",
+      "add": "Add region",
+      "any": "No limit: calls fit go any region.",
+      "providers": "Only these providers",
+      "addProvider": "Add provider",
+      "anyProvider": "No limit: any provider."
+    },
+    "never": {
+      "title": "Never send to model",
+      "description": "Dem go comot these fields before any call.",
+      "add": "Add field",
+      "placeholder": "Field name",
+      "mask": "Also hide card numbers, phone numbers and emails inside free text",
+      "maskHint": "Dem go put placeholder, then return the real thing for the answer"
+    },
+    "cost": {
+      "title": "Cost and caching",
+      "description": "Make sure AI wallet no dry.",
+      "cache": "Use the same answer again for 24 hours",
+      "retention": "Keep record of each AI call for (days)",
+      "retentionHint": "Between 1 and 1,095 days.",
+      "limit": "Monthly limit never dey yet. Dem dey take credits from your balance for Usage and billing."
+    },
+    "remove": "Remove {name}",
+    "summary": {
+      "defaults": "Defaults",
+      "models": "Models",
+      "regions": "Regions",
+      "masking": "Masking",
+      "cost": "Cost and caching"
+    },
+    "saved": "AI settings don save"
+  },
+  "agents": {
+    "title": "Agents",
+    "description": "AI colleagues wey dey do one work by dem self, inside the limit wey you set.",
+    "new": "New agent",
+    "active": "Active",
+    "paused": "Paused",
+    "noBrief": "No instructions yet",
+    "untitled": "New agent",
+    "runsIn7": "{n, plural, one {# run} other {# runs}} · 7 d",
+    "more": "More",
+    "pause": "Pause agent",
+    "resume": "Resume agent",
+    "delete": "Delete agent",
+    "deleted": "Agent don delete",
+    "saved": "{name} don save",
+    "nameRequired": "Give the agent name",
+    "empty": "No agent yet. Make one with New agent.",
+    "job": {
+      "title": "Job",
+      "description": "Write am like brief for new colleague.",
+      "name": "Name",
+      "instructions": "Instructions",
+      "model": "Model",
+      "smart": "Smart",
+      "fast": "Fast"
+    },
+    "can": {
+      "title": "Wetin e fit do",
+      "description": "E no fit ever do pass wetin im role allow.",
+      "role": "E dey work with permissions of",
+      "noRole": "No role",
+      "asks": "Person must approve first",
+      "alone": "E dey run by imself",
+      "unknown": "E no dey again",
+      "none": "No tool yet. Agent wey no get tool fit only write reply.",
+      "add": "Add tool",
+      "remove": "Remove {name}"
+    },
+    "kind": { "read": "Read", "write": "Write", "pause": "Ask person", "meta": "Helper" },
+    "when": {
+      "title": "When e dey run",
+      "none": "E dey run only when you start am.",
+      "add": "Add trigger",
+      "remove": "Remove trigger"
+    },
+    "trigger": {
+      "title": "Add trigger",
+      "cancel": "Cancel",
+      "add": "Add trigger",
+      "kind": "Kind of trigger",
+      "schedule": "For fixed time",
+      "event": "When something happen",
+      "days": "Days",
+      "weekdays": "Every weekday",
+      "daily": "Every day",
+      "custom": "Custom (cron)",
+      "cron": "Cron expression",
+      "cronHint": "Five fields: minute, hour, day of month, month, day of week.",
+      "time": "Time",
+      "utc": "Time dey for UTC.",
+      "whichEvent": "Wetin go happen",
+      "object": "Object (if you want)",
+      "objectHint": "The object API name, for example deal. If you leave am empty, any object go work.",
+      "events": {
+        "record": {
+          "created": "Dem create record",
+          "updated": "Dem update record",
+          "deleted": "Dem delete record"
+        }
+      },
+      "words": {
+        "daily": "Every day by {time} UTC",
+        "weekdays": "Every weekday by {time} UTC",
+        "custom": "Cron {cron} (UTC)",
+        "event": "When {what}",
+        "eventOn": "When {what} for {object}"
+      }
+    },
+    "try": {
+      "title": "Try am now",
+      "none": "No run yet.",
+      "note": "E go run the agent one time, now. Anything wey go change data go wait for approval.",
+      "run": "Run now",
+      "started": "Run don start"
+    },
+    "week": {
+      "title": "Last 7 days",
+      "runs": "Runs",
+      "completed": "Finish",
+      "waiting": "Dey wait for person",
+      "failed": "Fail"
+    },
+    "runStatus": {
+      "running": "Dey run",
+      "completed": "Finish",
+      "failed": "Fail",
+      "paused": "Dey wait",
+      "throttled": "Slow down",
+      "skipped": "Skip"
+    },
+    "history": {
+      "open": "Run history",
+      "title": "Run history",
+      "none": "This agent never run yet.",
+      "close": "Close"
+    },
+    "summary": {
+      "name": "Name",
+      "instructions": "Instructions",
+      "model": "Model",
+      "tools": "Tools",
+      "role": "Role",
+      "triggers": "Triggers",
+      "status": "Status"
+    }
+  },
+  "prompts": {
+    "title": "Prompts",
+    "description": "The instructions wey dey behind every AI feature. Every save na new version wey you fit restore.",
+    "listLabel": "Prompts",
+    "names": {
+      "chat": { "title": "Assistant system prompt", "where": "Every chat with Kasuwa AI", "used": "Dem dey use am for every chat with Kasuwa AI" },
+      "agent": { "title": "Agent preamble", "where": "Start of every agent run", "used": "Dem put am before each agent own instructions" },
+      "reply": { "title": "Email drafting", "where": "Draft email button", "used": "Dem dey use am when person ask AI to draft reply" },
+      "call": { "title": "Call summary", "where": "After every recorded call", "used": "Dem dey use am to summarise call transcript" },
+      "record": { "title": "Record summary", "where": "Top of records", "used": "Dem dey use am for the short summary wey dey top of record" }
+    },
+    "edited": "v{n} · edited",
+    "builtinShort": "Built-in",
+    "locale": "Language",
+    "locales": { "en": "English", "fr": "Français", "pcm": "Pidgin" },
+    "fallback": "No {locale} version dey for this prompt, so dem dey use this one.",
+    "text": "Prompt text",
+    "insert": "Insert variable",
+    "versions": { "title": "Versions", "live": "Live", "restore": "Restore", "restoreVersion": "Restore version {n}", "none": "No version yet." },
+    "saved": "Prompt don save",
+    "restored": "Version don restore",
+    "empty": "Prompt no fit empty"
+  },
+  "tools": {
+    "title": "Tools",
+    "description": "Wetin the assistant and agents fit do, and when person must approve first.",
+    "find": "Find tool",
+    "status": "Status",
+    "anyStatus": "Any status",
+    "turnedOn": "Turned on",
+    "turnedOff": "Turned off",
+    "kindLabel": "Kind",
+    "anyKind": "Any kind",
+    "group": {
+      "read": { "title": "Look things up", "note": "Read only", "filter": "Dey look things up" },
+      "write": { "title": "Change data", "note": "E go show preview first", "filter": "Dey change data" },
+      "pause": { "title": "Ask person", "note": "E go stop and wait for answer", "filter": "Dey ask person" },
+      "meta": { "title": "Helpers", "note": "Find other tools", "filter": "Helpers" }
+    },
+    "col": { "tool": "Tool", "does": "Wetin e dey do", "ask": "Ask person first", "uses": "Uses · 30 d", "on": "On" },
+    "external": "External",
+    "always": "Always on",
+    "alwaysAsks": "Always dey ask",
+    "neverAsks": "Never dey ask",
+    "none": "No tool match.",
+    "shown": "{shown} of {total} tools dey show",
+    "turned": "{name} turned {state}",
+    "stateOn": "on",
+    "stateOff": "off",
+    "changedMany": "{n} tools don change",
+    "saved": "Tool settings don save"
+  },
+  "skills": {
+    "title": "Skills",
+    "description": "Playbooks wey you fit use again, wey the assistant dey follow for common work. You fit copy the built-in ones and change dem.",
+    "new": "New skill",
+    "listLabel": "Skills",
+    "builtin": "Built-in",
+    "custom": "Custom",
+    "off": "Off",
+    "noDescription": "No description yet",
+    "untitled": "New skill",
+    "empty": "No skill yet.",
+    "duplicate": "Duplicate",
+    "more": "More",
+    "delete": "Delete skill",
+    "deleted": "Skill don delete",
+    "saved": "{name} don save",
+    "required": "Skill need label and playbook",
+    "badName": "Short name fit only get small letters, numbers and dash",
+    "about": {
+      "title": "About",
+      "description": "How people and the AI go find am.",
+      "label": "Label",
+      "name": "Short name",
+      "nameHint": "Small letters and dash",
+      "when": "When to use am",
+      "active": "Assistant fit use am",
+      "activeHint": "Turn am off make the assistant no load am again."
+    },
+    "playbook": {
+      "title": "Playbook",
+      "description": "Step-by-step instructions wey the AI dey follow. Markdown, preview dey the right.",
+      "preview": "Preview",
+      "empty": "Nothing to preview yet."
+    },
+    "who": {
+      "title": "Who fit use am",
+      "note": "Everybody for the workspace fit use every skill. To limit skill to roles or teams never dey yet."
+    },
+    "summary": { "about": "About", "playbook": "Playbook", "status": "Availability" }
+  },
+  "mcp": {
+    "title": "MCP",
+    "description": "Join Kasuwa to other AI tools, both ways.",
+    "use": {
+      "title": "Use Kasuwa from Claude, Cursor or any MCP client",
+      "description": "Your AI tools fit look up and update CRM records as you, with your permissions",
+      "newKey": "New key",
+      "address": "Address",
+      "copy": "Copy",
+      "copied": "Dem don copy am",
+      "keys": "Your keys",
+      "sameAsMe": "Same as me",
+      "keyActions": "Key actions",
+      "revoke": "Revoke key",
+      "noKeys": "You no get key yet."
+    },
+    "newKey": {
+      "title": "New key",
+      "description": "Give the key name wey go tell you where e dey work.",
+      "label": "Name",
+      "placeholder": "Claude Desktop · laptop",
+      "cancel": "Cancel",
+      "create": "Create key",
+      "once": "Copy this key now. Dem no go show am again.",
+      "done": "Done"
+    },
+    "bring": {
+      "title": "Bring other tools enter Kasuwa AI",
+      "description": "Connect MCP servers make the assistant fit use dem for chat. Admin must approve each server first.",
+      "tools": "{count, plural, one {# tool} other {# tools}}",
+      "ask": "Ask before each use",
+      "state": { "working": "E dey work", "unsynced": "Never sync yet", "off": "Off" },
+      "serverActions": "Server actions",
+      "sync": "Sync tools",
+      "synced": "{name} don sync",
+      "remove": "Remove server",
+      "none": "No server don connect yet.",
+      "add": "Add server",
+      "off": "Turn this on to connect MCP servers."
+    },
+    "addServer": {
+      "title": "Add server",
+      "description": "Im tools go dey for chat once e don sync.",
+      "name": "Name",
+      "url": "Server address",
+      "token": "Bearer token (if you want)",
+      "tokenHint": "Dem store am encrypted.",
+      "cancel": "Cancel",
+      "add": "Add server",
+      "added": "{name} don add"
+    }
+  }
+}

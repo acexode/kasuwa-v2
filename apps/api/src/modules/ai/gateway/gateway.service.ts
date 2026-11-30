@@ -21,6 +21,9 @@ export type AiSettings = {
   cacheEnabled: boolean;
   auditRetentionDays: number;
   mcpClientEnabled: boolean;
+  /** Model that answers Smart / Fast work; null follows the built-in preference order. */
+  defaultSmartModel: string | null;
+  defaultFastModel: string | null;
 };
 
 export const DEFAULT_AI_SETTINGS: AiSettings = {
@@ -32,6 +35,8 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   cacheEnabled: true,
   auditRetentionDays: 90,
   mcpClientEnabled: false,
+  defaultSmartModel: null,
+  defaultFastModel: null,
 };
 
 export class AiPolicyError extends Error {
@@ -122,11 +127,12 @@ export class AiGateway {
     const s = { ...(await this.getSettings(ctx.tenantId)), ...patch };
     await this.dbs.withTenantTx(ctx, (tx) =>
       tx.execute(
-        sql`insert into ai_settings (tenant_id, enabled_models, allowed_providers, allowed_regions, redaction_enabled, sensitive_fields, cache_enabled, audit_retention_days, mcp_client_enabled)
-            values (${ctx.tenantId}, ${pgArr(s.enabledModels)}, ${pgArr(s.allowedProviders)}, ${pgArr(s.allowedRegions)}, ${s.redactionEnabled}, ${JSON.stringify(s.sensitiveFields)}::jsonb, ${s.cacheEnabled}, ${s.auditRetentionDays}, ${s.mcpClientEnabled})
+        sql`insert into ai_settings (tenant_id, enabled_models, allowed_providers, allowed_regions, redaction_enabled, sensitive_fields, cache_enabled, audit_retention_days, mcp_client_enabled, default_smart_model, default_fast_model)
+            values (${ctx.tenantId}, ${pgArr(s.enabledModels)}, ${pgArr(s.allowedProviders)}, ${pgArr(s.allowedRegions)}, ${s.redactionEnabled}, ${JSON.stringify(s.sensitiveFields)}::jsonb, ${s.cacheEnabled}, ${s.auditRetentionDays}, ${s.mcpClientEnabled}, ${s.defaultSmartModel}, ${s.defaultFastModel})
             on conflict (tenant_id) do update set enabled_models = excluded.enabled_models, allowed_providers = excluded.allowed_providers,
               allowed_regions = excluded.allowed_regions, redaction_enabled = excluded.redaction_enabled, sensitive_fields = excluded.sensitive_fields,
-              cache_enabled = excluded.cache_enabled, audit_retention_days = excluded.audit_retention_days, mcp_client_enabled = excluded.mcp_client_enabled, updated_at = now()`,
+              cache_enabled = excluded.cache_enabled, audit_retention_days = excluded.audit_retention_days, mcp_client_enabled = excluded.mcp_client_enabled,
+              default_smart_model = excluded.default_smart_model, default_fast_model = excluded.default_fast_model, updated_at = now()`,
       ),
     );
     return s;
@@ -174,7 +180,9 @@ export class AiGateway {
       model = candidates.find((m) => m.id === req.model);
       if (!model) throw new AiPolicyError(`Model ${req.model} is not allowed by this workspace data policy`);
     } else {
-      model = defaultModel(req.tier ?? 'smart', candidates) ?? candidates.find((m) => m.tier === (req.tier ?? 'smart')) ?? candidates[0];
+      const tier = req.tier ?? 'smart';
+      const chosen = tier === 'smart' ? settings.defaultSmartModel : settings.defaultFastModel;
+      model = candidates.find((m) => m.id === chosen && m.tier === tier) ?? defaultModel(tier, candidates) ?? candidates.find((m) => m.tier === (req.tier ?? 'smart')) ?? candidates[0];
     }
     if (!model) throw new AiPolicyError('No matching model');
 
@@ -331,6 +339,8 @@ function toSettings(r: Record<string, unknown>): AiSettings {
     cacheEnabled: r.cache_enabled as boolean,
     auditRetentionDays: r.audit_retention_days as number,
     mcpClientEnabled: r.mcp_client_enabled as boolean,
+    defaultSmartModel: (r.default_smart_model as string | null) ?? null,
+    defaultFastModel: (r.default_fast_model as string | null) ?? null,
   };
 }
 

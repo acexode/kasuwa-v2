@@ -24,7 +24,7 @@
     "security": "Security policy",
     "data-model": "Data model",
     "navigation": "Navigation and layout",
-    "ai": "Models",
+    "ai": "Models and data rules",
     "apps": "Marketplace apps",
     "api-keys": "API keys",
     "webhooks": "Webhooks",
@@ -56,7 +56,12 @@
     "layout": "Page layouts",
     "legal": "Legal",
     "admin": "Instance admin",
-    "views": "Saved views"
+    "views": "Saved views",
+    "ai-agents": "Agents",
+    "ai-prompts": "Prompts",
+    "ai-tools": "Tools",
+    "ai-skills": "Skills",
+    "ai-mcp": "MCP"
   },
   "groupDesc": {
     "you": "Na only for you",
@@ -103,7 +108,7 @@
     "layout": "Fields on each record page",
     "portals": "Customer and partner portals",
     "booking-pages": "Public scheduling links",
-    "ai": "Which provider, and limits",
+    "ai": "Which models dey work, and wetin dem fit see",
     "apps": "Installed apps",
     "chat": "Slack and Teams",
     "webhooks": "Outgoing events",
@@ -114,7 +119,12 @@
     "audit": "Every change, who and when",
     "legal": "DPA, terms, sub-processors",
     "admin": "Health, queues, config and flags",
-    "views": "Shared views and who dey see dem"
+    "views": "Shared views and who dey see dem",
+    "ai-agents": "AI colleagues wey dey do one work by dem self",
+    "ai-prompts": "The instructions wey dey behind every AI feature",
+    "ai-tools": "Wetin the assistant and agents fit do",
+    "ai-skills": "Playbooks wey you fit use again for common work",
+    "ai-mcp": "Join Kasuwa to other AI tools"
   },
   "back": "Go back to app",
   "search": "Search settings",

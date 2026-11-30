@@ -123,10 +123,17 @@ export class AiController {
         cacheEnabled: z.boolean(),
         auditRetentionDays: z.number().int().min(1).max(1095),
         mcpClientEnabled: z.boolean(),
+        defaultSmartModel: z.string().nullable(),
+        defaultFastModel: z.string().nullable(),
       })
       .partial()
       .parse(body);
     return { data: await this.gateway.setSettings(ctx, b) };
+  }
+
+  @Get('usage')
+  async usageSummary() {
+    return { data: await this.admin.usageSummary(ctxFor(PermissionFlag.AI_SETTINGS)) };
   }
 
   @Get('call-logs')

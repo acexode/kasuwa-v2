@@ -1,5 +1,5 @@
-import { AiSettingsPage } from '@/features/settings/ai/ai-settings-page';
+import { ModelsPage } from '@/features/settings/ai/models-page';
 
 export default function Page() {
-  return <AiSettingsPage />;
+  return <ModelsPage />;
 }

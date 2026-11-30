@@ -106,6 +106,11 @@ RAW = {
     "ch-facebook": ("#1877F2", "#1877F2"),
     "ch-instagram": ("#C13584", "#C13584"),
     "ch-ussd": ("#5B6472", "#5B6472"),
+    # AI provider marks (settings, AI): each provider's own colour, plus the dark initial disc of a connected MCP server
+    "ai-anthropic": ("#C96442", "#C96442"),
+    "ai-openai": ("#10A37F", "#10A37F"),
+    "ai-google": ("#4285F4", "#4285F4"),
+    "ai-server-disc": ("#111111", "#2A3342"),
     # skeleton shimmer
     "skeleton-from": ("#EEF0F3", "#1D2532"),
     "skeleton-to": ("#F7F8FA", "#232C3A"),

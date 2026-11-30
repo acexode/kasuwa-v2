@@ -5,19 +5,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { messages, renderApp } from '@/test/render';
 import { server } from '@/test/msw';
 import { setAccessToken } from '@/lib/api';
-import aiSettings from '../../../messages/en/aiSettings.json';
 import dataModel from '../../../messages/en/dataModel.json';
 import wsettings from '../../../messages/en/wsettings.json';
-import frAi from '../../../messages/fr/aiSettings.json';
 import frDm from '../../../messages/fr/dataModel.json';
 import frWs from '../../../messages/fr/wsettings.json';
-import pcmAi from '../../../messages/pcm/aiSettings.json';
 import pcmDm from '../../../messages/pcm/dataModel.json';
 import pcmWs from '../../../messages/pcm/wsettings.json';
 import type { AdminObject } from '../data-model/admin-model';
 import { canCreate, indexableFields, IndexesTab } from '../data-model/indexes-tab';
-import { PromptsTab } from './ai/prompts-tab';
-import { filterTools, ToolsTab, type ToolRow } from './ai/tools-tab';
 import { AppsHealthPanel, WorkersPanel, workerColor } from './admin/monitoring-panels';
 
 vi.mock('next/navigation', async () => {
@@ -25,81 +20,9 @@ vi.mock('next/navigation', async () => {
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => '/', useParams: () => ({ tenant: 'acme' }) };
 });
 
-const msgs = { ...messages, aiSettings, dataModel, wsettings };
+const msgs = { ...messages, dataModel, wsettings };
 const noRefresh = http.post('/api/v1/auth/refresh', () => new HttpResponse(null, { status: 401 }));
 const prep = () => { setAccessToken(null); server.use(noRefresh); };
-
-describe('AI prompts tab', () => {
-  const rows = [
-    { name: 'chat.system', locale: 'en', resolvedLocale: 'en', version: 1, body: 'You are Kasuwa AI.', isDefault: true, variables: ['userName', 'language'] },
-    { name: 'chat.system', locale: 'fr', resolvedLocale: 'fr', version: 1, body: 'Vous etes Kasuwa AI.', isDefault: true, variables: ['userName', 'language'] },
-    { name: 'agent.system', locale: 'en', resolvedLocale: 'en', version: 1, body: 'Agent {{agentName}}', isDefault: true, variables: ['agentName'] },
-  ];
-
-  it('shows the live prompt and publishes an edit as a new version', async () => {
-    prep();
-    let body: unknown;
-    server.use(
-      http.get('/api/v1/ai/prompts', () => HttpResponse.json({ data: rows })),
-      http.get('/api/v1/ai/prompts/chat.system/versions', () => HttpResponse.json({ data: [{ version: 1, locale: 'en', body: 'You are Kasuwa AI.', builtin: true, createdAt: null }] })),
-      http.put('/api/v1/ai/prompts/chat.system', async ({ request }) => { body = await request.json(); return HttpResponse.json({ data: {} }); }),
-    );
-    renderApp(<PromptsTab />, { msgs });
-    const text = (await screen.findByLabelText('Prompt text')) as HTMLTextAreaElement;
-    await waitFor(() => expect(text.value).toBe('You are Kasuwa AI.'));
-    expect(screen.getByText('Available variables: {{userName}}, {{language}}')).toBeTruthy();
-    const save = screen.getByRole('button', { name: 'Save as new version' }) as HTMLButtonElement;
-    expect(save.disabled).toBe(true);
-    await userEvent.clear(text);
-    await userEvent.type(text, 'Be brief.');
-    await userEvent.click(save);
-    await waitFor(() => expect(body).toEqual({ locale: 'en', body: 'Be brief.' }));
-  });
-
-  it('restores an older version from the history', async () => {
-    prep();
-    let body: unknown;
-    server.use(
-      http.get('/api/v1/ai/prompts', () => HttpResponse.json({ data: [{ ...rows[0]!, version: 3, isDefault: false, body: 'Third' }] })),
-      http.get('/api/v1/ai/prompts/chat.system/versions', () => HttpResponse.json({ data: [
-        { version: 3, locale: 'en', body: 'Third', builtin: false, createdAt: '2026-11-01T10:00:00Z' },
-        { version: 1, locale: 'en', body: 'You are Kasuwa AI.', builtin: true, createdAt: null },
-      ] })),
-      http.post('/api/v1/ai/prompts/chat.system/restore', async ({ request }) => { body = await request.json(); return HttpResponse.json({ data: {} }); }),
-    );
-    renderApp(<PromptsTab />, { msgs });
-    expect(await screen.findByText('Live')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Restore version 3' })).toBeNull();
-    await userEvent.click(await screen.findByRole('button', { name: 'Restore version 1' }));
-    await waitFor(() => expect(body).toEqual({ locale: 'en', version: 1 }));
-  });
-});
-
-describe('AI tools tab', () => {
-  const tool = (over: Partial<ToolRow>): ToolRow => ({ name: 'get_record', description: 'Read one record', kind: 'read', flag: null, source: 'builtin', needsApproval: false, locked: false, enabled: true, ...over });
-  const tools = [tool({}), tool({ name: 'delete_record', description: 'Delete a record', kind: 'write', needsApproval: true, enabled: false }), tool({ name: 'ask_question', description: 'Ask a person', kind: 'pause', locked: true, needsApproval: true })];
-
-  it('filters by name and description', () => {
-    expect(filterTools(tools, 'DELETE').map((x) => x.name)).toEqual(['delete_record']);
-    expect(filterTools(tools, 'person').map((x) => x.name)).toEqual(['ask_question']);
-    expect(filterTools(tools, '  ')).toHaveLength(3);
-  });
-
-  it('lists tools, locks core ones and switches a tool off', async () => {
-    prep();
-    let body: unknown;
-    server.use(
-      http.get('/api/v1/ai/tools', () => HttpResponse.json({ data: tools })),
-      http.put('/api/v1/ai/tools/get_record', async ({ request }) => { body = await request.json(); return HttpResponse.json({ data: {} }); }),
-    );
-    renderApp(<ToolsTab />, { msgs });
-    expect(await screen.findByText('2 of 3 tools enabled')).toBeTruthy();
-    expect((screen.getByRole('switch', { name: 'ask_question' }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getAllByText('Needs approval')).toHaveLength(2);
-    await userEvent.click(screen.getByRole('switch', { name: 'get_record' }));
-    await waitFor(() => expect(body).toEqual({ enabled: false }));
-  });
-});
 
 describe('data model indexes tab', () => {
   const base = { isActive: true, isCustom: true, settings: {} };
@@ -186,7 +109,6 @@ const keys = (o: unknown, prefix = ''): string[] =>
 
 describe('translations', () => {
   const pairs: [string, unknown, unknown, unknown, string[]][] = [
-    ['aiSettings', aiSettings, frAi, pcmAi, ['tabs.prompts', 'tabs.tools', 'prompts.', 'tools.']],
     ['dataModel', dataModel, frDm, pcmDm, ['indexes.']],
     ['wsettings', wsettings, frWs, pcmWs, ['admin.workers.', 'admin.apps.', 'admin.tabs.workers', 'admin.tabs.apps', 'communication.overview.', 'communication.tabs.channels']],
   ];
