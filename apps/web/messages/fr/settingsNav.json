@@ -24,7 +24,7 @@
     "security": "Politique de sécurité",
     "data-model": "Modèle de données",
     "navigation": "Navigation et mise en page",
-    "ai": "Modèles",
+    "ai": "Modèles et politique de données",
     "apps": "Applications",
     "api-keys": "Clés API",
     "webhooks": "Webhooks",
@@ -55,7 +55,12 @@
     "communication": "Vue d’ensemble des communications",
     "layout": "Mises en page",
     "legal": "Mentions légales",
-    "admin": "Administration de l’instance"
+    "admin": "Administration de l’instance",
+    "ai-agents": "Agents",
+    "ai-prompts": "Instructions",
+    "ai-tools": "Outils",
+    "ai-skills": "Compétences",
+    "ai-mcp": "MCP"
   },
   "groupDesc": {
     "you": "Rien que pour vous",
@@ -102,7 +107,7 @@
     "layout": "Champs de chaque fiche",
     "portals": "Portails clients et partenaires",
     "booking-pages": "Liens de prise de rendez-vous publics",
-    "ai": "Quel fournisseur, et les limites",
+    "ai": "Quels modèles, et quelles données ils peuvent voir",
     "apps": "Applications installées",
     "chat": "Slack et Teams",
     "webhooks": "Événements sortants",
@@ -112,7 +117,12 @@
     "privacy": "Accès et suppression NDPA",
     "audit": "Chaque changement, qui et quand",
     "legal": "DPA, conditions, sous-traitants",
-    "admin": "État, files, config et indicateurs"
+    "admin": "État, files, config et indicateurs",
+    "ai-agents": "Des collègues IA qui font un travail précis de façon autonome",
+    "ai-prompts": "Les consignes permanentes derrière chaque fonction IA",
+    "ai-tools": "Ce que l’assistant et les agents peuvent faire",
+    "ai-skills": "Des marches à suivre réutilisables pour les tâches courantes",
+    "ai-mcp": "Connecter Kasuwa à d’autres outils IA"
   },
   "back": "Retour à l’app",
   "search": "Rechercher dans les paramètres",

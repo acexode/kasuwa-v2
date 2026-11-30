@@ -1,0 +1,336 @@
+{
+  "models": {
+    "title": "Models and data policy",
+    "crumb": "Models",
+    "description": "Which AI models this workspace may use, and what data they’re allowed to see.",
+    "defaults": {
+      "title": "Defaults",
+      "description": "Which model answers when a feature asks for Smart or Fast.",
+      "smart": "Smart work: drafting, summaries, agents",
+      "fast": "Fast work: tagging, routing, search",
+      "auto": "Automatic",
+      "fallback": "Fall back to another enabled model if one is down",
+      "fallbackSoon": "Not available yet. Today a call fails if its model is down."
+    },
+    "working": "Working",
+    "keyNeeded": "Key needed",
+    "workingHint": "Key set up for this installation · data processed in {region}",
+    "noKey": "No key yet · models stay off until one is added",
+    "keysSoon": "Workspace keys are not available yet. An instance admin sets provider keys.",
+    "key": "Key",
+    "addKey": "Add API key",
+    "addEndpoint": "Add endpoint",
+    "own": {
+      "title": "Your own model",
+      "hint": "Any OpenAI-compatible endpoint, for example one hosted in Lagos for data residency"
+    },
+    "tier": { "smart": "Smart", "fast": "Fast" },
+    "region": { "us": "US", "eu": "EU", "global": "Global", "local": "Own endpoint" },
+    "spend": "{amount} · {pct}% of use",
+    "use": {
+      "title": "AI use · {month}",
+      "credits": "Credits",
+      "left": "left",
+      "used": "{n} used this month",
+      "chats": "Assistant chats",
+      "summaries": "Record summaries",
+      "runs": "Agent runs",
+      "cost": "Cost"
+    },
+    "mockNote": "Test models (mock) are hidden here. Developers can turn them on in a sandbox.",
+    "regions": {
+      "title": "Where data may go",
+      "description": "Calls to providers outside these regions are blocked.",
+      "add": "Add region",
+      "any": "No limit: calls may go to any region.",
+      "providers": "Only these providers",
+      "addProvider": "Add provider",
+      "anyProvider": "No limit: any provider."
+    },
+    "never": {
+      "title": "Never send to a model",
+      "description": "These fields are removed before any call.",
+      "add": "Add field",
+      "placeholder": "Field name",
+      "mask": "Also mask card numbers, phone numbers and emails in free text",
+      "maskHint": "Replaced with placeholders, restored in the answer"
+    },
+    "cost": {
+      "title": "Cost and caching",
+      "description": "Keeps the AI wallet in check.",
+      "cache": "Reuse identical answers for 24 hours",
+      "retention": "Keep the record of each AI call for (days)",
+      "retentionHint": "Between 1 and 1,095 days.",
+      "limit": "A monthly limit is not available yet. Credits are drawn from your balance in Usage and billing."
+    },
+    "remove": "Remove {name}",
+    "summary": {
+      "defaults": "Defaults",
+      "models": "Models",
+      "regions": "Regions",
+      "masking": "Masking",
+      "cost": "Cost and caching"
+    },
+    "saved": "AI settings saved"
+  },
+  "agents": {
+    "title": "Agents",
+    "description": "AI colleagues that do one job on their own, inside the limits you set.",
+    "new": "New agent",
+    "active": "Active",
+    "paused": "Paused",
+    "noBrief": "No instructions yet",
+    "untitled": "New agent",
+    "runsIn7": "{n} runs · 7 d",
+    "more": "More",
+    "pause": "Pause agent",
+    "resume": "Resume agent",
+    "delete": "Delete agent",
+    "deleted": "Agent deleted",
+    "saved": "{name} saved",
+    "nameRequired": "Give the agent a name",
+    "empty": "No agents yet. Create one with New agent.",
+    "job": {
+      "title": "Job",
+      "description": "Write it like a brief for a new colleague.",
+      "name": "Name",
+      "instructions": "Instructions",
+      "model": "Model",
+      "smart": "Smart",
+      "fast": "Fast"
+    },
+    "can": {
+      "title": "What it can do",
+      "description": "It can never do more than its role allows.",
+      "role": "Acts with the permissions of",
+      "noRole": "No role",
+      "asks": "A person approves first",
+      "alone": "Runs on its own",
+      "unknown": "No longer available",
+      "none": "No tools yet. An agent without tools can only write a reply.",
+      "add": "Add a tool",
+      "remove": "Remove {name}"
+    },
+    "kind": { "read": "Read", "write": "Write", "pause": "Asks a person", "meta": "Helper" },
+    "when": {
+      "title": "When it runs",
+      "none": "It only runs when you start it.",
+      "add": "Add a trigger",
+      "remove": "Remove trigger"
+    },
+    "trigger": {
+      "title": "Add a trigger",
+      "cancel": "Cancel",
+      "add": "Add trigger",
+      "kind": "Kind of trigger",
+      "schedule": "On a schedule",
+      "event": "When something happens",
+      "days": "Days",
+      "weekdays": "Every weekday",
+      "daily": "Every day",
+      "custom": "Custom (cron)",
+      "cron": "Cron expression",
+      "cronHint": "Five fields: minute, hour, day of month, month, day of week.",
+      "time": "Time",
+      "utc": "Times are in UTC.",
+      "whichEvent": "What happens",
+      "object": "Object (optional)",
+      "objectHint": "The object’s API name, for example deal. Empty means any object.",
+      "events": {
+        "record": {
+          "created": "A record is created",
+          "updated": "A record is updated",
+          "deleted": "A record is deleted"
+        }
+      },
+      "words": {
+        "daily": "Every day at {time} UTC",
+        "weekdays": "Every weekday at {time} UTC",
+        "custom": "Cron {cron} (UTC)",
+        "event": "When {what}",
+        "eventOn": "When {what} in {object}"
+      }
+    },
+    "try": {
+      "title": "Try it now",
+      "none": "No runs yet.",
+      "note": "Runs the agent once, now. Anything that changes data waits for approval.",
+      "run": "Run now",
+      "started": "Run started"
+    },
+    "week": {
+      "title": "Last 7 days",
+      "runs": "Runs",
+      "completed": "Completed",
+      "waiting": "Waiting for a person",
+      "failed": "Failed"
+    },
+    "runStatus": {
+      "running": "Running",
+      "completed": "Completed",
+      "failed": "Failed",
+      "paused": "Waiting",
+      "throttled": "Slowed down",
+      "skipped": "Skipped"
+    },
+    "history": {
+      "open": "Run history",
+      "title": "Run history",
+      "none": "This agent has not run yet.",
+      "close": "Close"
+    },
+    "summary": {
+      "name": "Name",
+      "instructions": "Instructions",
+      "model": "Model",
+      "tools": "Tools",
+      "role": "Role",
+      "triggers": "Triggers",
+      "status": "Status"
+    }
+  },
+  "prompts": {
+    "title": "Prompts",
+    "description": "The standing instructions behind each AI feature. Every save is a new version you can restore.",
+    "listLabel": "Prompts",
+    "names": {
+      "chat": { "title": "Assistant system prompt", "where": "Every chat with Kasuwa AI", "used": "Used in every chat with Kasuwa AI" },
+      "agent": { "title": "Agent preamble", "where": "Start of every agent run", "used": "Placed before each agent’s own instructions" },
+      "reply": { "title": "Email drafting", "where": "Draft email button", "used": "Used when someone asks AI to draft a reply" },
+      "call": { "title": "Call summary", "where": "After every recorded call", "used": "Used to summarise a call transcript" },
+      "record": { "title": "Record summary", "where": "Top of records", "used": "Used for the short summary at the top of a record" }
+    },
+    "edited": "v{n} · edited",
+    "builtinShort": "Built-in",
+    "locale": "Language",
+    "locales": { "en": "English", "fr": "Français", "pcm": "Pidgin" },
+    "fallback": "No {locale} version exists for this prompt, so this one is used.",
+    "text": "Prompt text",
+    "insert": "Insert a variable",
+    "versions": { "title": "Versions", "live": "Live", "restore": "Restore", "restoreVersion": "Restore version {n}", "none": "No versions yet." },
+    "saved": "Prompt saved",
+    "restored": "Version restored",
+    "empty": "A prompt cannot be empty"
+  },
+  "tools": {
+    "title": "Tools",
+    "description": "What the assistant and agents are allowed to do, and when a person must approve first.",
+    "find": "Find a tool",
+    "status": "Status",
+    "anyStatus": "Any status",
+    "turnedOn": "Turned on",
+    "turnedOff": "Turned off",
+    "kindLabel": "Kind",
+    "anyKind": "Any kind",
+    "group": {
+      "read": { "title": "Look things up", "note": "Read only", "filter": "Looks things up" },
+      "write": { "title": "Change data", "note": "Shows a preview first", "filter": "Changes data" },
+      "pause": { "title": "Ask a person", "note": "Stops and waits for an answer", "filter": "Asks a person" },
+      "meta": { "title": "Helpers", "note": "Find other tools", "filter": "Helpers" }
+    },
+    "col": { "tool": "Tool", "does": "What it does", "ask": "Ask a person first", "uses": "Uses · 30 d", "on": "On" },
+    "external": "External",
+    "always": "Always on",
+    "alwaysAsks": "Always asks",
+    "neverAsks": "Never asks",
+    "none": "No tools match.",
+    "shown": "{shown} of {total} tools shown",
+    "turned": "{name} turned {state}",
+    "stateOn": "on",
+    "stateOff": "off",
+    "changedMany": "{n} tools changed",
+    "saved": "Tool settings saved"
+  },
+  "skills": {
+    "title": "Skills",
+    "description": "Reusable playbooks the assistant follows for common jobs. Built-in ones can be copied and changed.",
+    "new": "New skill",
+    "listLabel": "Skills",
+    "builtin": "Built-in",
+    "custom": "Custom",
+    "off": "Off",
+    "noDescription": "No description yet",
+    "untitled": "New skill",
+    "empty": "No skills yet.",
+    "duplicate": "Duplicate",
+    "more": "More",
+    "delete": "Delete skill",
+    "deleted": "Skill deleted",
+    "saved": "{name} saved",
+    "required": "A skill needs a label and a playbook",
+    "badName": "The short name can only use lowercase letters, numbers and dashes",
+    "about": {
+      "title": "About",
+      "description": "How people and the AI find it.",
+      "label": "Label",
+      "name": "Short name",
+      "nameHint": "Lowercase and dashes",
+      "when": "When to use it",
+      "active": "Available to the assistant",
+      "activeHint": "Turn off to stop the assistant from loading it."
+    },
+    "playbook": {
+      "title": "Playbook",
+      "description": "Step-by-step instructions the AI follows. Markdown, preview on the right.",
+      "preview": "Preview",
+      "empty": "Nothing to preview yet."
+    },
+    "who": {
+      "title": "Who can use it",
+      "note": "Everyone in the workspace can use every skill. Limiting a skill to roles or teams is not available yet."
+    },
+    "summary": { "about": "About", "playbook": "Playbook", "status": "Availability" }
+  },
+  "mcp": {
+    "title": "MCP",
+    "description": "Connect Kasuwa to other AI tools, in both directions.",
+    "use": {
+      "title": "Use Kasuwa from Claude, Cursor or any MCP client",
+      "description": "Your AI tools can look up and update CRM records as you, with your permissions",
+      "newKey": "New key",
+      "address": "Address",
+      "copy": "Copy",
+      "copied": "Copied to the clipboard",
+      "keys": "Your keys",
+      "sameAsMe": "Same as me",
+      "keyActions": "Key actions",
+      "revoke": "Revoke key",
+      "noKeys": "You have no keys yet."
+    },
+    "newKey": {
+      "title": "New key",
+      "description": "Give the key a name that tells you where it is used.",
+      "label": "Name",
+      "placeholder": "Claude Desktop · laptop",
+      "cancel": "Cancel",
+      "create": "Create key",
+      "once": "Copy this key now. It will not be shown again.",
+      "done": "Done"
+    },
+    "bring": {
+      "title": "Bring other tools into Kasuwa AI",
+      "description": "Connect MCP servers so the assistant can use them in chat. An admin approves each server first.",
+      "tools": "{count, plural, one {# tool} other {# tools}}",
+      "ask": "Ask before each use",
+      "state": { "working": "Working", "unsynced": "Not synced yet", "off": "Off" },
+      "serverActions": "Server actions",
+      "sync": "Sync tools",
+      "synced": "{name} synced",
+      "remove": "Remove server",
+      "none": "No servers connected yet.",
+      "add": "Add server",
+      "off": "Turn this on to connect MCP servers."
+    },
+    "addServer": {
+      "title": "Add server",
+      "description": "Its tools become available in chat once it is synced.",
+      "name": "Name",
+      "url": "Server address",
+      "token": "Bearer token (optional)",
+      "tokenHint": "Stored encrypted.",
+      "cancel": "Cancel",
+      "add": "Add server",
+      "added": "{name} added"
+    }
+  }
+}

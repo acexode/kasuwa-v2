@@ -42,7 +42,12 @@ const ROWS: Row[] = [
   ['layouts', 'portals', 'portals', 'webchat'],
   ['layouts', 'booking-pages', 'booking-pages', 'calendar'],
 
-  ['ai', 'ai', 'ai', 'chatbots', 'AI_SETTINGS'],
+  ['ai', 'ai', 'ai', 'chatbots', 'AI_SETTINGS', 'exact'],
+  ['ai', 'ai-agents', 'ai/agents', 'agent-console', 'AI_SETTINGS'],
+  ['ai', 'ai-prompts', 'ai/prompts', 'script-doc', 'AI_SETTINGS'],
+  ['ai', 'ai-tools', 'ai/tools', 'bundle', 'AI_SETTINGS'],
+  ['ai', 'ai-skills', 'ai/skills', 'sparkles', 'AI_SETTINGS'],
+  ['ai', 'ai-mcp', 'ai/mcp', 'transfer', 'AI_SETTINGS'],
 
   ['integrations', 'apps', 'apps', 'apps', 'APPLICATIONS'],
   ['integrations', 'chat', 'chat', 'sms'],

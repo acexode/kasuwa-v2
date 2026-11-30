@@ -24,7 +24,7 @@
     "security": "Security policy",
     "data-model": "Data model",
     "navigation": "Navigation and layout",
-    "ai": "Models",
+    "ai": "Models and data policy",
     "apps": "Marketplace apps",
     "api-keys": "API keys",
     "webhooks": "Webhooks",
@@ -55,7 +55,12 @@
     "communication": "Communication overview",
     "layout": "Page layouts",
     "legal": "Legal",
-    "admin": "Instance admin"
+    "admin": "Instance admin",
+    "ai-agents": "Agents",
+    "ai-prompts": "Prompts",
+    "ai-tools": "Tools",
+    "ai-skills": "Skills",
+    "ai-mcp": "MCP"
   },
   "groupDesc": {
     "you": "Just for you",
@@ -102,7 +107,7 @@
     "layout": "Fields on each record page",
     "portals": "Customer and partner portals",
     "booking-pages": "Public scheduling links",
-    "ai": "Which provider, and limits",
+    "ai": "Which models, and what data they may see",
     "apps": "Installed apps",
     "chat": "Slack and Teams",
     "webhooks": "Outgoing events",
@@ -112,7 +117,12 @@
     "privacy": "NDPA access and deletion",
     "audit": "Every change, who and when",
     "legal": "DPA, terms, sub-processors",
-    "admin": "Health, queues, config and flags"
+    "admin": "Health, queues, config and flags",
+    "ai-agents": "AI colleagues that do one job on their own",
+    "ai-prompts": "The standing instructions behind each AI feature",
+    "ai-tools": "What the assistant and agents may do",
+    "ai-skills": "Reusable playbooks for common jobs",
+    "ai-mcp": "Connect Kasuwa to other AI tools"
   },
   "back": "Back to app",
   "search": "Search settings",

@@ -14,10 +14,25 @@ export type AiSettings = {
   cacheEnabled: boolean;
   auditRetentionDays: number;
   mcpClientEnabled: boolean;
+  defaultSmartModel: string | null;
+  defaultFastModel: string | null;
 };
 export type AgentTrigger = { type: 'record_event'; event: string; object?: string; batchSeconds?: number } | { type: 'cron'; cron: string };
 export type Agent = { id: string; name: string; prompt: string; modelTier: 'fast' | 'smart'; model: string | null; tools: string[]; responseSchema: Record<string, unknown> | null; roleId: string | null; triggers: AgentTrigger[]; isActive: boolean };
 export type AgentRun = { id: string; status: string; trigger: unknown; output: unknown; error: string | null; created_at: string };
+/** This month's AI use for the settings pages: spend by model, feature counts and tool calls over 30 days. */
+export type AiUsage = {
+  month: string;
+  credits: { used: number; balance: number | null; currency: string; costMinor: number };
+  counts: { chats: number; summaries: number; agentRuns: number };
+  models: Array<{ model: string; credits: number; calls: number; costMinor: number }>;
+  tools: Record<string, number>;
+};
+export type ToolRow = {
+  name: string; description: string; kind: 'read' | 'write' | 'pause' | 'meta'; flag: string | null; source: 'builtin' | 'mcp';
+  needsApproval: boolean; locked: boolean; enabled: boolean;
+};
+export type McpApiKey = { id: string; label: string; createdAt: string | null; revoked: boolean };
 export type McpServer = { id: string; name: string; url: string; isActive: boolean; authType: string; tools: Array<{ name: string; description: string }>; lastSyncedAt: string | null };
 
 /** Whether chat can answer: provider set up, credits left, and whether the caller can fix it. */
@@ -35,6 +50,9 @@ export const aiKeys = {
   runs: (id: string) => ['ai', 'runs', id] as const,
   servers: ['ai', 'mcp-servers'] as const,
   status: ['ai', 'status'] as const,
+  usage: ['ai', 'usage'] as const,
+  tools: ['ai', 'tools'] as const,
+  mcpKeys: ['ai', 'mcp-keys'] as const,
 };
 
 export const useThreads = () => useQuery({ queryKey: aiKeys.threads, queryFn: async () => unwrap(await api.get<ItemResponse<Thread[]>>('/ai/threads')) });
@@ -45,6 +63,10 @@ export const useAiSettings = () => useQuery({ queryKey: aiKeys.settings, queryFn
 export const useAgents = () => useQuery({ queryKey: aiKeys.agents, queryFn: async () => unwrap(await api.get<ItemResponse<Agent[]>>('/ai/agents')) });
 export const useAgentRuns = (id: string | null) => useQuery({ queryKey: aiKeys.runs(id ?? ''), enabled: !!id, queryFn: async () => unwrap(await api.get<ItemResponse<AgentRun[]>>(`/ai/agents/${id}/runs`)) });
 export const useMcpServers = () => useQuery({ queryKey: aiKeys.servers, queryFn: async () => unwrap(await api.get<ItemResponse<McpServer[]>>('/mcp/servers')) });
+
+export const useAiUsage = () => useQuery({ queryKey: aiKeys.usage, queryFn: async () => unwrap(await api.get<ItemResponse<AiUsage>>('/ai/usage')) });
+export const useAiTools = () => useQuery({ queryKey: aiKeys.tools, queryFn: async () => unwrap(await api.get<ItemResponse<ToolRow[]>>('/ai/tools')) });
+export const useMcpKeys = () => useQuery({ queryKey: aiKeys.mcpKeys, queryFn: async () => unwrap(await api.get<ItemResponse<McpApiKey[]>>('/mcp/api-keys')) });
 
 export function useSaveSettings() {
   const qc = useQueryClient();

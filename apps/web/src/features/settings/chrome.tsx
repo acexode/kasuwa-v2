@@ -23,7 +23,7 @@ function useInstanceAdminNav() {
 export type Crumb = { label: string; href?: string };
 
 /** Shared page chrome (Settings design): in-page breadcrumb, 32px title, one-line description, actions, then the content. */
-export function SettingsPage({ title, description, crumbs, actions, children, wide, tabs, aside }: { title: string; description?: string; crumbs?: Crumb[]; actions?: ReactNode; children: ReactNode; wide?: boolean; tabs?: ReactNode; aside?: ReactNode }) {
+export function SettingsPage({ title, description, crumbs, actions, children, wide, tabs, aside, crumb }: { title: string; description?: string; crumbs?: Crumb[]; actions?: ReactNode; children: ReactNode; wide?: boolean; tabs?: ReactNode; aside?: ReactNode; /** Shorter text for the last breadcrumb when the design's differs from the title. */ crumb?: string }) {
   const t = useTranslations('wsettings');
   const tr = useTranslations();
   const { tenant } = useParams<{ tenant: string }>();
@@ -31,7 +31,7 @@ export function SettingsPage({ title, description, crumbs, actions, children, wi
   useInstanceAdminNav();
   const group = nav?.groups.find((g) => g.pages.some((p) => p.id === nav.current?.id));
   const home = !group && !crumbs && title === t('settings');
-  const items: Crumb[] = home ? [{ label: title }] : [{ label: t('settings'), href: tenant ? `/${tenant}/settings` : undefined }, ...(group ? [{ label: tr(group.labelKey) }] : []), ...(crumbs ?? []), { label: title }];
+  const items: Crumb[] = home ? [{ label: title }] : [{ label: t('settings'), href: tenant ? `/${tenant}/settings` : undefined }, ...(group ? [{ label: tr(group.labelKey) }] : []), ...(crumbs ?? []), { label: crumb ?? title }];
   return (
     <div className="flex w-full flex-col gap-6 px-10 pb-24 pt-8 max-sm:px-4 max-sm:pb-10">
       <header className="flex flex-col gap-2">
