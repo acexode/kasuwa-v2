@@ -160,7 +160,7 @@ describe('AI prompts', () => {
     const bad = await A.put('/ai/prompts/chat.system', { locale: 'en', body: 'Hi {{secret}}' });
     expect(bad.status).toBe(422);
     expect((await A.put('/ai/prompts/chat.system', { locale: 'en', body: '   ' })).status).toBe(422);
-    expect((await A.put('/ai/prompts/record.summary', { locale: 'en', body: 'x' })).status).toBe(404);
+    expect((await A.put('/ai/prompts/thread.title', { locale: 'en', body: 'x' })).status).toBe(404);
 
     const v2 = await A.put('/ai/prompts/chat.system', { locale: 'en', body: 'Custom for {{userName}} in {{language}}' });
     expect(v2.body.data.version).toBe(2);

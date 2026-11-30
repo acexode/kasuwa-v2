@@ -102,6 +102,10 @@
   --color-ch-facebook: var(--k-ch-facebook);
   --color-ch-instagram: var(--k-ch-instagram);
   --color-ch-ussd: var(--k-ch-ussd);
+  --color-ai-anthropic: var(--k-ai-anthropic);
+  --color-ai-openai: var(--k-ai-openai);
+  --color-ai-google: var(--k-ai-google);
+  --color-ai-server-disc: var(--k-ai-server-disc);
   --color-funnel-1: var(--k-funnel-1);
   --color-funnel-2: var(--k-funnel-2);
   --color-funnel-3: var(--k-funnel-3);

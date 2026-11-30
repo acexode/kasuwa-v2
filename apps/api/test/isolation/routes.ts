@@ -53,7 +53,7 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'W20-A GET my recent sign-in activity', method: 'get', path: () => '/me/security/activity', list: true },
   { name: 'W5-C GET my profile', method: 'get', path: () => '/me/profile', list: true },
   // ---- W6-D: AI prompts and tools, channel overview (tenant-wide settings: the other-programme attacker is a member without the admin flags)
-  ...['/ai/prompts', '/ai/tools', '/channels/overview'].map((p): IsolationCase => ({ name: `W6-D list ${p}`, method: 'get', path: () => p, list: true, skip: ['otherProgramme'] })),
+  ...['/ai/prompts', '/ai/tools', '/ai/usage', '/channels/overview'].map((p): IsolationCase => ({ name: `W6-D list ${p}`, method: 'get', path: () => p, list: true, skip: ['otherProgramme'] })),
   // ---- W4-6: contact centre (telephony, dispositions, scripting, QA, wallboards)
   ...['/telephony/connections', '/telephony/agents', '/telephony/recording-policies', '/dispositions/trees', '/scripts', '/qa/scorecards', '/qa/evaluations', '/qa/sampling-rules', '/qa/disputes', '/wallboards']
     .map((p): IsolationCase => ({ name: `W4-6 list ${p}`, method: 'get', path: () => p, list: true })),
