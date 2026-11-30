@@ -145,6 +145,8 @@
     "title": "WhatsApp templates",
     "search": "Search templates",
     "onlyApproved": "Na only templates wey Meta approve dey here.",
+    "confirmTitle": "Send dis template?",
+    "confirmBody": "“{name}” go reach di customer for WhatsApp now. Templates dey cost money and you no fit unsend am.",
     "approved": "Approved · {category}",
     "slot": "Template value {n}",
     "template": "template",

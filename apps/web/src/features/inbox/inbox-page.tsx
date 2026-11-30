@@ -1,11 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Breadcrumb, CheckIcon, ChevronDownIcon, LockIcon, MoreIcon, OfflineIcon, OpportunitiesIcon, SearchIcon, Skeleton, cn } from '@kasuwa/ui';
 import { getTenant } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { useFormat } from '@/lib/preferences';
+import { useFormat, usePreferences } from '@/lib/preferences';
+import { inboxTabFor } from '@/lib/personal-behaviour';
 import { useOnline } from '@/features/offline/offline-api';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { openProgrammeSwitcher, useCurrentProgramme } from '@/shell/programme-switcher';
@@ -145,7 +146,11 @@ function ContactPanel({ id }: { id: string }) {
 
 export function InboxPage() {
   const t = useTranslations('inbox');
-  const [tab, setTab] = useState<Tab>('mine');
+  const { inboxView, ready } = usePreferences();
+  const [tab, setTab] = useState<Tab>(() => inboxTabFor(inboxView));
+  // The saved choice may arrive just after first paint (server copy on a new device); apply it once unless the agent already picked a tab.
+  const tabTouched = useRef(false);
+  useEffect(() => { if (ready && !tabTouched.current) setTab(inboxTabFor(inboxView)); }, [ready, inboxView]);
   const [off, setOff] = useState<Set<string>>(new Set());
   const [status, setStatus] = useState<StatusTab>('OPEN');
   const [mentions, setMentions] = useState(false);
@@ -234,7 +239,7 @@ export function InboxPage() {
                   type="button"
                   role="tab"
                   aria-selected={tab === x.id}
-                  onClick={() => setTab(x.id)}
+                  onClick={() => { tabTouched.current = true; setTab(x.id); }}
                   className={cn('inline-flex h-7 flex-1 items-center justify-center gap-[5px] rounded-[7px] text-[13px]', tab === x.id ? 'bg-surface font-semibold text-ink shadow-[0_1px_2px_rgb(16_24_40/0.08),0_0_0_1px_rgb(16_24_40/0.04)]' : 'font-medium text-slate-strong')}
                 >
                   {x.label}{x.count !== undefined && <span className="font-normal tabular-nums text-slate">{x.count}</span>}

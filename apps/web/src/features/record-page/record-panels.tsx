@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { PanelRight } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useLeaveGuard } from '@/lib/use-leave-guard';
 import { Button, Field, Skeleton, CloseIcon, ExpandIcon } from '@kasuwa/ui';
 import { FieldInput } from '@/features/fields/field-input';
 import { createFields } from '@/features/fields/targets';
@@ -101,6 +102,7 @@ export function QuickCreatePanel({ object, defaults }: QuickCreateProps) {
     },
     onError: (e) => notify.error(e),
   });
+  useLeaveGuard(JSON.stringify(values) !== JSON.stringify(defaults ?? {}) && !create.isSuccess);
   if (meta.error) return <LoadError error={meta.error} onRetry={() => void meta.refetch()} className="m-4" />;
   if (!meta.data) return <Skeleton className="m-4 h-40" />;
   const editable = createFields(meta.data.fields as FieldMetadata[]);

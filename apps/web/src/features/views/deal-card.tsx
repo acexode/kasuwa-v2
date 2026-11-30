@@ -61,7 +61,7 @@ export function DealCard({ row, fields, titleText, usdRate, onOpen }: { row: Rec
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex flex-col gap-0.5">
-        <button type="button" className="text-left text-base leading-[1.35] font-semibold text-ink hover:underline" onClick={onOpen}>{titleText}</button>
+        <button type="button" data-record-id={row.id} className="text-left text-base leading-[1.35] font-semibold text-ink hover:underline" onClick={onOpen}>{titleText}</button>
         <SubLine object="opportunity" fields={fields} row={row} wrap />
       </div>
       {amount && <span className="text-lg font-semibold tabular-nums">{fmt.money(amount).replace(/[.,]00$/, '')}</span>}

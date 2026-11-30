@@ -1,5 +1,6 @@
 'use client';
 
+import { usePlaceCall } from '@/lib/use-place-call';
 import { CircleCheck, FilePenLine, LayoutPanelLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
@@ -53,6 +54,8 @@ export function RecordActionsBar({ object, id, label, record, fields, deleted, o
   const phone = phoneField ? phonesToList(record[phoneField.apiName])[0] : undefined;
   const email = emailField ? emailsToList(record[emailField.apiName])[0] : undefined;
   const call = useAct(() => post('/telephony/calls/click-to-call', { to: phone, ...(object === 'person' ? { personId: id } : object === 'company' ? { companyId: id } : {}) }), { success: t('callPlaced') });
+  const place = usePlaceCall();
+  const dial = () => (phone ? place(phone, () => call.mutate(undefined)) : undefined);
   const primary = primaryActionFor(object);
   const enabled = !deleted;
   const runPrimary = () => {
@@ -87,7 +90,7 @@ export function RecordActionsBar({ object, id, label, record, fields, deleted, o
           <KbdChip tone="onPrimary">{primary.shortcut}</KbdChip>
         </button>
       )}
-      {enabled && phone && lbtn(t('actions.call'), <CallIcon size={16} strokeWidth={2} />, () => call.mutate(undefined), 'call')}
+      {enabled && phone && lbtn(t('actions.call'), <CallIcon size={16} strokeWidth={2} />, dial, 'call')}
       {enabled && object === 'person' && lbtn(t('actions.sms'), <SmsIcon size={16} strokeWidth={2} />, () => focusComposer('sms'), 'sms')}
       {enabled && email && lbtn(t('actions.email'), <EmailIcon size={16} strokeWidth={2} />, () => openSidePanel('email.composer', { links: [{ object, recordId: id }], to: [email] }), 'email')}
       {enabled && lbtn(t('actions.log'), <LogActivityIcon size={16} strokeWidth={2} />, () => focusComposer('note'), 'log')}
@@ -107,7 +110,7 @@ export function RecordActionsBar({ object, id, label, record, fields, deleted, o
         </button>
       )}
       <AskAiButton record={{ object, id, label }} />
-      {enabled && phone && btn(t('actions.call'), <CallIcon size={16} />, () => call.mutate(undefined))}
+      {enabled && phone && btn(t('actions.call'), <CallIcon size={16} />, dial)}
       {enabled && email && btn(t('actions.email'), <EmailIcon size={16} />, () => openSidePanel('email.composer', { links: [{ object, recordId: id }], to: [email] }))}
       {enabled && btn(`${t('actions.log')} · L`, <FilePenLine size={16} />, () => focusComposer('note'))}
       {enabled && btn(`${t('actions.addTask')} · T`, <CircleCheck size={16} />, () => focusComposer('task'))}

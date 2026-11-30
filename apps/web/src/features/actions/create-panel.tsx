@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useLeaveGuard } from '@/lib/use-leave-guard';
 import { Button, Field, Skeleton } from '@kasuwa/ui';
 import { FieldInput } from '@/features/fields/field-input';
 import { createFields } from '@/features/fields/targets';
@@ -32,6 +33,7 @@ export default function CreateRecordPanel({ object, defaults }: CreateRecordPane
   const [values, setValues] = useState<Record<string, unknown>>(defaults ?? {});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const create = useCreateRecord(object, { open: false });
+  useLeaveGuard(JSON.stringify(values) !== JSON.stringify(defaults ?? {}) && !create.isSuccess);
 
   if (meta.error) return <LoadError error={meta.error} onRetry={() => void meta.refetch()} className="m-4" />;
   if (!meta.data) return <Skeleton className="m-4 h-40" />;

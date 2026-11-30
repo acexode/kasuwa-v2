@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { createContext, Fragment, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button, Dialog, Input } from '@kasuwa/ui';
-import { usePreferences } from '@/lib/preferences';
+import { useLeaveGuard } from '@/lib/use-leave-guard';
 import { useSettingsNav } from './nav/settings-shell';
 import { registerAdminPage } from './workspace-pages';
 import { useData } from './security/use-s1';
@@ -109,14 +109,7 @@ export function SaveBar({ dirty, saving, onSave, onDiscard, summary }: { dirty: 
   const t = useTranslations('wsettings');
   const saveRef = useRef(onSave);
   saveRef.current = onSave;
-  const { confirmLeave } = usePreferences();
-  // App preferences > "Ask before leaving a page with unsaved changes".
-  useEffect(() => {
-    if (!dirty || !confirmLeave) return;
-    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty, confirmLeave]);
+  useLeaveGuard(dirty);
   useEffect(() => {
     if (!dirty) return;
     const onKey = (e: KeyboardEvent) => {

@@ -62,6 +62,8 @@ const PLAIN_KEYS = ['newTabOnModClick', 'startPage', 'rowsPerPage', 'dealsView',
 type SavePatch = Partial<Prefs> & { theme?: 'light' | 'dark' | 'system'; locale?: Locale };
 
 type PrefsContext = Prefs & {
+  /** True once the saved choices (device cache or server) are loaded, so start-up behaviour can trust them. */
+  ready: boolean;
   /** Resolved IANA time zone (never 'auto'). */
   timeZone: string;
   /** Resolved first day of week, 0 = Sunday. */
@@ -127,12 +129,13 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [prefs, setPrefsState] = useState<Prefs>(DEFAULTS);
   const [deviceTz, setDeviceTz] = useState('Africa/Lagos');
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     setDeviceTz(browserTz());
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as (Partial<Prefs> & { densityVersion?: number }) | null;
-      if (saved) setPrefsState((p) => ({ ...p, ...saved, density: migrateDensity(saved.density, saved.densityVersion) }));
+      if (saved) { setPrefsState((p) => ({ ...p, ...saved, density: migrateDensity(saved.density, saved.densityVersion) })); setReady(true); }
     } catch { /* storage blocked */ }
   }, []);
 
@@ -177,6 +180,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const hydrate = useCallback<PrefsContext['hydrate']>((user, tenantDefaults) => {
     const next = fromServer(user, tenantDefaults);
     setPrefsState(next);
+    setReady(true);
     remember({ ...next, densityVersion: 2 } as Prefs);
   }, [remember]);
 
@@ -195,7 +199,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   fmtRef.current = { locale, timeZone, dateFormat: prefs.dateFormat, timeFormat: prefs.timeFormat, numberFormat: prefs.numberFormat };
   useEffect(() => installLocaleDefaults(() => fmtRef.current), []);
 
-  const value = useMemo(() => ({ ...prefs, timeZone, weekStartsOn, setPrefs, save, setLocale, hydrate }), [prefs, timeZone, weekStartsOn, setPrefs, save, setLocale, hydrate]);
+  const value = useMemo(() => ({ ...prefs, ready, timeZone, weekStartsOn, setPrefs, save, setLocale, hydrate }), [prefs, ready, timeZone, weekStartsOn, setPrefs, save, setLocale, hydrate]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
