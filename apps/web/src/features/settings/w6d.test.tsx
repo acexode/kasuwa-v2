@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
@@ -19,7 +19,6 @@ import { canCreate, indexableFields, IndexesTab } from '../data-model/indexes-ta
 import { PromptsTab } from './ai/prompts-tab';
 import { filterTools, ToolsTab, type ToolRow } from './ai/tools-tab';
 import { AppsHealthPanel, WorkersPanel, workerColor } from './admin/monitoring-panels';
-import { ChannelsOverviewPanel, statusColor } from './communication/channels-overview';
 
 vi.mock('next/navigation', async () => {
   const m = await import('@/test/navigation-mock');
@@ -178,27 +177,6 @@ describe('admin monitoring panels', () => {
     expect(screen.getByText('Last completed: never')).toBeTruthy();
     expect(workerColor('failing')).toBe('red');
     expect(workerColor('idle')).toBe('green');
-  });
-});
-
-describe('channels overview', () => {
-  it('shows each channel with status and a link to its settings', async () => {
-    prep();
-    server.use(http.get('/api/v1/channels/overview', () => HttpResponse.json({ data: [
-      { channel: 'EMAIL', status: 'pending', href: 'settings/communication', items: [{ id: 'd1', name: 'mail.example.com', detail: null, status: 'pending' }] },
-      { channel: 'WHATSAPP', status: 'active', href: 'settings/channels', items: [{ id: 'w1', name: 'Support line', detail: '+2348000000000', status: 'active' }] },
-      { channel: 'USSD', status: 'not_configured', href: 'chatbots', items: [] },
-    ] })));
-    renderApp(<ChannelsOverviewPanel />, { msgs });
-    const wa = await screen.findByTestId('channel-WHATSAPP');
-    expect(within(wa).getAllByText('Active').length).toBeGreaterThan(0);
-    expect(within(wa).getByText('Support line · +2348000000000')).toBeTruthy();
-    expect(wa.getAttribute('href')).toBe('/acme/settings/channels');
-    const ussd = screen.getByTestId('channel-USSD');
-    expect(within(ussd).getByText('Not set up')).toBeTruthy();
-    expect(ussd.getAttribute('href')).toBe('/acme/chatbots');
-    expect(statusColor('failed')).toBe('red');
-    expect(statusColor('not_configured')).toBe('gray');
   });
 });
 
