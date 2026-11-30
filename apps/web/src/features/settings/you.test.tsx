@@ -287,7 +287,7 @@ describe('settings home and shell', () => {
     expect(await screen.findByText('Turn on two-factor sign-in')).toBeInTheDocument();
     expect(await screen.findByText('Verify your email address')).toBeInTheDocument();
     expect(await screen.findByText('Add a phone number for WhatsApp alerts')).toBeInTheDocument();
-    expect(await screen.findByText('role.updated', { exact: false })).toBeInTheDocument();
+    expect(await screen.findByText('updated role', { exact: false })).toBeInTheDocument();
     const nav = screen.getAllByRole('navigation', { name: 'Settings' }).find((n) => n.querySelector('[data-group]'))!;
     expect(nav.querySelectorAll('[data-group]').length).toBeGreaterThanOrEqual(7);
     // Pages registered outside nav/pages.ts stay in the sidebar and in the counts.

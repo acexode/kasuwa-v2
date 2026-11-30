@@ -20,6 +20,20 @@ import { useMyProfile } from '../profile/use-profile';
 import { useData } from '../security/use-s1';
 
 type Workspace = { name: string; slug: string; defaultCurrency: string; defaultTimeZone: string };
+const AUDIT_VERBS = ['changed', 'updated', 'created', 'added', 'deleted', 'removed', 'enabled', 'disabled', 'invited', 'revoked', 'connected', 'disconnected', 'published', 'restored', 'exported', 'imported'];
+
+/** Pure: turns an audit code into a short phrase, e.g. `admin.payment_settlement_changed` → "changed payment settlement". The raw code stays in the title. */
+export function auditPhrase(type: string): string {
+  const parts = type.split('.');
+  const words = (parts.pop() ?? type).split(/[_-]+/).filter(Boolean);
+  const verbAt = words.findIndex((w) => AUDIT_VERBS.includes(w));
+  // "role.updated": the last part is only a verb, so the area before it is the noun.
+  if (verbAt === 0 && words.length === 1 && parts.length) return [words[0], ...parts[parts.length - 1]!.split(/[_-]+/)].join(' ');
+  if (verbAt <= 0) return words.join(' ');
+  const verb = words[verbAt]!;
+  return [verb, ...words.slice(0, verbAt), ...words.slice(verbAt + 1)].join(' ');
+}
+
 type AuditEvent = { id: string; type: string; createdAt?: string; occurredAt?: string; actor: { type: string; id: string; name?: string } };
 
 /** The three columns of group cards in the design: pages of one group stay together, shorter groups stack. */
@@ -155,10 +169,10 @@ export function SettingsHome() {
             {audit.data?.length ? audit.data.map((e) => (
               <div key={e.id} className="flex gap-3">
                 <span aria-hidden className="flex size-7 flex-none items-center justify-center rounded-full bg-seg-track text-[11px] font-semibold text-slate-strong">
-                  {(e.actor.name ?? '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
+                  {(e.actor.name ?? ty('system')).split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
                 </span>
                 <span className="flex min-w-0 flex-col text-[13px] leading-normal">
-                  <span><b className="font-semibold">{e.actor.name ?? ty('system')}</b> {e.type}</span>
+                  <span><b className="font-semibold">{e.actor.name ?? ty('system')}</b> <span title={e.type}>{auditPhrase(e.type)}</span></span>
                   {(e.createdAt ?? e.occurredAt) && <span className="text-slate">{f.dateTime((e.createdAt ?? e.occurredAt)!)}</span>}
                 </span>
               </div>
