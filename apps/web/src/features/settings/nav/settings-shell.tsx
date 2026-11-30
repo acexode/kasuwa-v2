@@ -78,7 +78,7 @@ function SettingsAside({ tenant, groups, current, openSearch }: { tenant: string
                       aria-current={active ? 'page' : undefined}
                       className={cn(
                         // Same type as the main navigation rail: 12px medium, the current page semibold white on the active tile.
-                        'ml-[18px] flex h-8 items-center gap-2 rounded-menu pl-4 pr-2.5 text-[12px] no-underline hover:bg-rail-active-bg hover:text-rail-text-strong',
+                        'ml-[18px] flex h-8 items-center gap-2 rounded-menu pl-4 pr-2.5 text-[13px] no-underline hover:bg-rail-active-bg hover:text-rail-text-strong',
                         active ? 'bg-rail-active-bg font-semibold text-white shadow-[inset_0_0_0_1px_var(--k-rail-active-ring)]' : 'font-medium text-rail-text',
                       )}
                     >
