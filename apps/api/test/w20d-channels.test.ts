@@ -42,7 +42,7 @@ describe('W20-D email topics', () => {
     expect((await svc.updateTopic(t.ctx, topic.id, { alwaysSent: true })).alwaysSent).toBe(true);
     const campaign = await svc.createList(t.ctx, 'L');
     await svc.addMembers(t.ctx, campaign.id, [{ email: 'rcpt@x.com' }]);
-    const token = (await import('../src/modules/campaigns/unsubscribe-token')).signUnsubscribe('w20d-secret', { t: t.tenantId, e: 'rcpt@x.com' });
+    const token = (await import('../src/modules/campaigns/unsubscribe-token.js')).signUnsubscribe('w20d-secret', { t: t.tenantId, e: 'rcpt@x.com' });
     await expect(unsub.unsubscribe(token, topic.id)).rejects.toThrow(/Unknown topic/);
   });
 });
