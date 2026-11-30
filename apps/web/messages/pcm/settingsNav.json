@@ -55,7 +55,8 @@
     "communication": "Communication overview",
     "layout": "Page layouts",
     "legal": "Legal",
-    "admin": "Instance admin"
+    "admin": "Instance admin",
+    "views": "Saved views"
   },
   "groupDesc": {
     "you": "Na only for you",
@@ -112,7 +113,8 @@
     "privacy": "NDPA access and deletion",
     "audit": "Every change, who and when",
     "legal": "DPA, terms, sub-processors",
-    "admin": "Health, queues, config and flags"
+    "admin": "Health, queues, config and flags",
+    "views": "Shared views and who dey see dem"
   },
   "back": "Go back to app",
   "search": "Search settings",

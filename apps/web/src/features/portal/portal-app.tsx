@@ -230,9 +230,9 @@ export function PortalApp({ tenant, portal, path }: { tenant: string; portal: st
 
   const kind = ctx.info.kind;
   const links: NavLink[] = [
-    { path: '/tickets', label: t('nav.tickets'), show: kind === 'customer' && ctx.can('tickets.read') },
-    { path: '/help', label: t('nav.help'), show: ctx.can('kb.read') },
-    { path: '/community', label: t('nav.community'), show: ctx.can('community.read') },
+    { path: '/tickets', label: t('nav.tickets'), show: kind === 'customer' && ctx.can('tickets.read') && ctx.info.features?.tickets !== false },
+    { path: '/help', label: t('nav.help'), show: ctx.can('kb.read') && ctx.info.features?.help !== false },
+    { path: '/community', label: t('nav.community'), show: ctx.can('community.read') && ctx.info.features?.community !== false },
     { path: '/deals', label: t('nav.deals'), show: kind === 'partner' && ctx.can('partner.deals') },
     { path: '/leads', label: t('nav.leads'), show: kind === 'partner' && ctx.can('partner.leads') },
     { path: '/mdf', label: t('nav.mdf'), show: kind === 'partner' && ctx.can('partner.mdf') },

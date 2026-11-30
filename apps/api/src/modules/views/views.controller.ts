@@ -25,6 +25,12 @@ export class ViewsController {
     return { data: await this.views.list(ctx, obj.id) };
   }
 
+  /** Settings > Saved views: every shared view in the workspace (needs the VIEWS flag). */
+  @Get('views/overview')
+  async overview(@Ctx() ctx: RequestContext) {
+    return { data: await this.views.overview(ctx) };
+  }
+
   @Post('views')
   async create(@Ctx() ctx: RequestContext, @Body() body: unknown) {
     const input = parse(CreateViewSchema, body, 'View');

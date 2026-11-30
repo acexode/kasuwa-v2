@@ -23,7 +23,7 @@
     "roles": "Roles and permissions",
     "security": "Security policy",
     "data-model": "Data model",
-    "navigation": "Navigation and layout",
+    "navigation": "Navigation",
     "ai": "Models",
     "apps": "Marketplace apps",
     "api-keys": "API keys",
@@ -55,7 +55,8 @@
     "communication": "Communication overview",
     "layout": "Page layouts",
     "legal": "Legal",
-    "admin": "Instance admin"
+    "admin": "Instance admin",
+    "views": "Saved views"
   },
   "groupDesc": {
     "you": "Just for you",
@@ -98,9 +99,9 @@
     "routing": "Queues and skills",
     "dispositions": "Call and chat outcomes",
     "scripts": "What agents say on the line",
-    "navigation": "Sidebar hubs by role",
-    "layout": "Fields on each record page",
-    "portals": "Customer and partner portals",
+    "navigation": "The sidebar each role sees",
+    "layout": "Fields on each record page, by role",
+    "portals": "Branded customer and partner sites",
     "booking-pages": "Public scheduling links",
     "ai": "Which provider, and limits",
     "apps": "Installed apps",
@@ -112,7 +113,8 @@
     "privacy": "NDPA access and deletion",
     "audit": "Every change, who and when",
     "legal": "DPA, terms, sub-processors",
-    "admin": "Health, queues, config and flags"
+    "admin": "Health, queues, config and flags",
+    "views": "Shared views and who sees them"
   },
   "back": "Back to app",
   "search": "Search settings",

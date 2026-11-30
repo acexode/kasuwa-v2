@@ -14,11 +14,15 @@ import { buildIcs } from './drivers';
 export type BookingPageInput = {
   slug: string; title: string; description?: string; durationMinutes?: number; bufferBeforeMinutes?: number; bufferAfterMinutes?: number;
   minNoticeMinutes?: number; maxDaysAhead?: number; timeZone?: string; availability: AvailabilityRule[]; hostEmail: string; ownerMemberId?: string | null; isActive?: boolean;
+  questions?: BookingQuestion[];
 };
+
+/** An extra question on the public booking form. `id` is stable so answers stay attached when labels change. */
+export type BookingQuestion = { id: string; label: string; required: boolean };
 
 type PageRow = {
   id: string; tenant_id: string; owner_member_id: string | null; slug: string; title: string; description: string | null; duration_minutes: number; buffer_before_minutes: number; buffer_after_minutes: number;
-  min_notice_minutes: number; max_days_ahead: number; time_zone: string; availability: AvailabilityRule[]; host_email: string; is_active: boolean;
+  min_notice_minutes: number; max_days_ahead: number; time_zone: string; availability: AvailabilityRule[]; host_email: string; is_active: boolean; questions: BookingQuestion[];
 };
 
 const cfgOf = (p: PageRow): SlotConfig => ({
@@ -40,9 +44,9 @@ export class BookingService {
     return this.db.withTenantTx(ctx, async (tx) =>
       (await row<{ id: string }>(
         tx,
-        sql`insert into booking_page (tenant_id, owner_member_id, slug, title, description, duration_minutes, buffer_before_minutes, buffer_after_minutes, min_notice_minutes, max_days_ahead, time_zone, availability, host_email)
+        sql`insert into booking_page (tenant_id, owner_member_id, slug, title, description, duration_minutes, buffer_before_minutes, buffer_after_minutes, min_notice_minutes, max_days_ahead, time_zone, availability, host_email, questions)
             values (${ctx.tenantId}, ${i.ownerMemberId === undefined ? ctx.memberId : i.ownerMemberId}, ${i.slug}, ${i.title}, ${i.description ?? null}, ${i.durationMinutes ?? 30}, ${i.bufferBeforeMinutes ?? 0}, ${i.bufferAfterMinutes ?? 0},
-                    ${i.minNoticeMinutes ?? 60}, ${i.maxDaysAhead ?? 60}, ${i.timeZone ?? 'UTC'}, ${json(rules)}, ${normalizeEmail(i.hostEmail)}) returning id`,
+                    ${i.minNoticeMinutes ?? 60}, ${i.maxDaysAhead ?? 60}, ${i.timeZone ?? 'UTC'}, ${json(rules)}, ${normalizeEmail(i.hostEmail)}, ${json(i.questions ?? [])}) returning id`,
       ))!,
     );
   }
@@ -53,12 +57,12 @@ export class BookingService {
       tx.execute(sql`update booking_page set title = coalesce(${i.title ?? null}, title), description = coalesce(${i.description ?? null}, description), duration_minutes = coalesce(${i.durationMinutes ?? null}, duration_minutes),
         buffer_before_minutes = coalesce(${i.bufferBeforeMinutes ?? null}, buffer_before_minutes), buffer_after_minutes = coalesce(${i.bufferAfterMinutes ?? null}, buffer_after_minutes),
         min_notice_minutes = coalesce(${i.minNoticeMinutes ?? null}, min_notice_minutes), max_days_ahead = coalesce(${i.maxDaysAhead ?? null}, max_days_ahead), time_zone = coalesce(${i.timeZone ?? null}, time_zone),
-        availability = coalesce(${rules ? json(rules) : null}::jsonb, availability), is_active = coalesce(${i.isActive ?? null}, is_active) where id = ${id} and tenant_id = ${ctx.tenantId}`),
+        availability = coalesce(${rules ? json(rules) : null}::jsonb, availability), is_active = coalesce(${i.isActive ?? null}, is_active), questions = coalesce(${i.questions ? json(i.questions) : null}::jsonb, questions) where id = ${id} and tenant_id = ${ctx.tenantId}`),
     );
   }
 
   listPages(ctx: RequestContext): Promise<PageRow[]> {
-    return this.db.withTenantTx(ctx, (tx) => rows<PageRow>(tx, sql`select * from booking_page where tenant_id = ${ctx.tenantId} order by created_at`));
+    return this.db.withTenantTx(ctx, (tx) => rows<PageRow & { bookings_this_month: number }>(tx, sql`select p.*, (select count(*)::int from booking b where b.page_id = p.id and b.status = 'confirmed' and b.starts_at >= date_trunc('month', now())) as bookings_this_month from booking_page p where p.tenant_id = ${ctx.tenantId} order by p.created_at`));
   }
 
   async deletePage(ctx: RequestContext, id: string): Promise<void> {
@@ -77,9 +81,9 @@ export class BookingService {
     return withTenantOwnerTx(this.db, t.id, (tx) => row<PageRow>(tx, sql`select * from booking_page where tenant_id = ${t.id} and slug = ${slug} and is_active`));
   }
 
-  async publicPage(tenantSlug: string, slug: string): Promise<{ title: string; description: string | null; durationMinutes: number; timeZone: string } | undefined> {
+  async publicPage(tenantSlug: string, slug: string): Promise<{ title: string; description: string | null; durationMinutes: number; timeZone: string; questions: BookingQuestion[] } | undefined> {
     const p = await this.resolve(tenantSlug, slug);
-    return p && { title: p.title, description: p.description, durationMinutes: p.duration_minutes, timeZone: p.time_zone };
+    return p && { title: p.title, description: p.description, durationMinutes: p.duration_minutes, timeZone: p.time_zone, questions: p.questions };
   }
 
   private async busy(tx: Tx, p: PageRow, from: Date, to: Date): Promise<{ start: Date; end: Date }[]> {
@@ -104,12 +108,17 @@ export class BookingService {
   }
 
   /** Books a slot atomically: re-checks availability under a per-page advisory lock so two guests cannot take one slot. */
-  async book(tenantSlug: string, slug: string, input: { name: string; email: string; startsAt: Date; notes?: string }): Promise<{ bookingId: string; eventId: string; startsAt: string; endsAt: string }> {
+  async book(tenantSlug: string, slug: string, input: { name: string; email: string; startsAt: Date; notes?: string; answers?: { questionId: string; answer: string }[] }): Promise<{ bookingId: string; eventId: string; startsAt: string; endsAt: string }> {
     const p = await this.resolve(tenantSlug, slug);
     if (!p) throw new Error('Booking page not found');
     if (!isValidEmail(input.email) || !input.name.trim()) throw new Error('Name and a valid email are required');
     const guest = normalizeEmail(input.email);
     const ends = new Date(input.startsAt.getTime() + p.duration_minutes * 60000);
+    // Only questions the page asks are kept; a missing required answer is refused.
+    const answers = p.questions.map((q) => ({ questionId: q.id, label: q.label, answer: (input.answers?.find((a) => a.questionId === q.id)?.answer ?? '').trim().slice(0, 1000) }));
+    const missing = p.questions.find((q) => q.required && !answers.find((a) => a.questionId === q.id)?.answer);
+    if (missing) throw new Error(`Please answer: ${missing.label}`);
+    const notes = [input.notes, ...answers.filter((a) => a.answer).map((a) => `${a.label}: ${a.answer}`)].filter(Boolean).join('\n') || null;
     const sys = systemContext(p.tenant_id);
 
     const out = await withTenantOwnerTx(this.db, p.tenant_id, async (tx) => {
@@ -121,7 +130,7 @@ export class BookingService {
       const ev = await row<{ id: string }>(
         tx,
         sql`insert into calendar_event (tenant_id, title, description, starts_at, ends_at, organizer_email, source, created_by_member_id, ical_uid)
-            values (${p.tenant_id}, ${`${p.title}: ${input.name}`}, ${input.notes ?? null}, ${input.startsAt.toISOString()}, ${ends.toISOString()}, ${p.host_email}, 'booking', ${p.owner_member_id}, ${`booking-${p.id}-${input.startsAt.getTime()}@kasuwa`}) returning id`,
+            values (${p.tenant_id}, ${`${p.title}: ${input.name}`}, ${notes}, ${input.startsAt.toISOString()}, ${ends.toISOString()}, ${p.host_email}, 'booking', ${p.owner_member_id}, ${`booking-${p.id}-${input.startsAt.getTime()}@kasuwa`}) returning id`,
       );
       const matched = await this.participants.match(tx, p.tenant_id, [guest, p.host_email]);
       const created = await this.participants.autoCreate(tx, p.tenant_id, 'sent_and_received', 'incoming', [{ email: guest, name: input.name }], matched);
@@ -135,7 +144,7 @@ export class BookingService {
         await tx.execute(sql`insert into timeline_activity (tenant_id, name, properties, happened_at, target_object, target_id, linked_object, linked_id, linked_cached_name)
           values (${p.tenant_id}, 'calendar_event.linked', ${json({ booking: true })}, ${input.startsAt.toISOString()}, ${object}, ${id}, 'calendar_event', ${ev!.id}, ${p.title})`);
       }
-      const b = await row<{ id: string }>(tx, sql`insert into booking (tenant_id, page_id, event_id, guest_name, guest_email, starts_at, ends_at) values (${p.tenant_id}, ${p.id}, ${ev!.id}, ${input.name.trim()}, ${guest}, ${input.startsAt.toISOString()}, ${ends.toISOString()}) returning id`);
+      const b = await row<{ id: string }>(tx, sql`insert into booking (tenant_id, page_id, event_id, guest_name, guest_email, starts_at, ends_at, answers) values (${p.tenant_id}, ${p.id}, ${ev!.id}, ${input.name.trim()}, ${guest}, ${input.startsAt.toISOString()}, ${ends.toISOString()}, ${json(answers)}) returning id`);
       for (const id of created) await emitMailEvent(tx, p.tenant_id, sys.actor, 'record.created', 'person', id, { record: { id, source: 'booking' }, programmeId: null });
       // onBooked: workflows subscribe to this outbox event.
       await emitMailEvent(tx, p.tenant_id, sys.actor, 'calendar.booked', 'booking', b!.id, {

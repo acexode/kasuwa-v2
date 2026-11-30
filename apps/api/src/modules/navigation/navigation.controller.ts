@@ -15,6 +15,17 @@ export class NavigationController {
     return { data: await this.nav.get(getRequestContext()) };
   }
 
+  @Get('admin')
+  async admin() {
+    return { data: await this.nav.getForEditing(getRequestContext()) };
+  }
+
+  @Put('hidden')
+  @HttpCode(204)
+  async hidden(@Body() body: { roleId: string | null; itemIds: string[] }) {
+    await this.nav.setHidden(getRequestContext(), body.roleId ?? null, Array.isArray(body.itemIds) ? body.itemIds.filter((x) => typeof x === 'string') : []);
+  }
+
   @Post('seed')
   @HttpCode(200)
   async seed() {
@@ -78,3 +89,4 @@ export class CommandsController {
     await this.commands.remove(getRequestContext(), id);
   }
 }
+
