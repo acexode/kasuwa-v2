@@ -46,7 +46,7 @@ describe('translations', () => {
 
 const settings = (over: Partial<AiSettings> = {}): AiSettings => ({
   enabledModels: null, allowedProviders: null, allowedRegions: ['us'], redactionEnabled: true, sensitiveFields: ['card_number'], cacheEnabled: true,
-  auditRetentionDays: 90, mcpClientEnabled: false, defaultSmartModel: null, defaultFastModel: null, ...over,
+  auditRetentionDays: 90, mcpClientEnabled: false, defaultSmartModel: null, defaultFastModel: null, monthlyCreditLimit: null, ...over,
 });
 const model = (over: Partial<ModelInfo>): ModelInfo => ({ id: 'claude-sonnet-5-5', provider: 'anthropic', region: 'us', tier: 'smart', label: 'Claude Sonnet 5.5', contextWindow: 1, creditsPer1kInput: 1, creditsPer1kOutput: 1, eligible: true, available: true, ...over });
 const catalogue = [
@@ -57,7 +57,7 @@ const catalogue = [
 ];
 const usage: AiUsage = {
   month: '2026-11-01T00:00:00.000Z',
-  credits: { used: 26_000, balance: 74_000, currency: 'NGN', costMinor: 4_808_000 },
+  credits: { used: 26_000, balance: 74_000, currency: 'NGN', costMinor: 4_808_000, limit: null, percentUsed: null, limitState: 'none' },
   counts: { chats: 12, summaries: 4, agentRuns: 3 },
   models: [{ model: 'claude-sonnet-5-5', credits: 20_000, calls: 10, costMinor: 3_000_000 }, { model: 'claude-haiku-5-5', credits: 6_000, calls: 5, costMinor: 1_000_000 }],
   tools: { get_record: 4210, delete_record: 3 },
@@ -109,6 +109,45 @@ describe('models and data policy', () => {
     await userEvent.click(screen.getByRole('button', { name: /^Save/ }));
     await waitFor(() => expect(body).toBeTruthy());
     expect(body).toMatchObject({ enabledModels: ['claude-sonnet-5-5', 'gpt-4.1', 'mock-smart'], sensitiveFields: ['card_number', 'dob'], allowedRegions: ['us'] });
+  });
+
+  it('turns the monthly limit into the API body and counts it as a cost change', () => {
+    const base = toDraft(settings({ monthlyCreditLimit: 100_000 }));
+    expect(base.limit).toBe('100000');
+    expect(toPatch(base).monthlyCreditLimit).toBe(100_000);
+    expect(toPatch({ ...base, limit: '' }).monthlyCreditLimit).toBeNull();
+    expect(changedParts(base, { ...base, limit: '' })).toEqual(['cost']);
+  });
+
+  it('saves a monthly limit chosen from the field', async () => {
+    base();
+    let body: Record<string, unknown> | undefined;
+    server.use(http.put('/api/v1/ai/settings', async ({ request }) => { body = (await request.json()) as Record<string, unknown>; return ok(settings({ monthlyCreditLimit: 100_000 })); }));
+    renderApp(<ModelsPage />, { msgs });
+    await userEvent.click(await screen.findByRole('combobox', { name: 'Monthly AI limit' }));
+    await userEvent.click(await screen.findByRole('option', { name: '100,000 credits · then stop and notify admins' }));
+    expect(await screen.findByText('Unsaved changes')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: /^Save/ }));
+    await waitFor(() => expect(body).toBeTruthy());
+    expect(body).toMatchObject({ monthlyCreditLimit: 100_000 });
+    expect(screen.queryByText(/not available yet/)).toBeNull();
+  });
+
+  it('shows used against the limit, with the 80% warning and the reached state', async () => {
+    const withLimit = (used: number, percentUsed: number, limitState: AiUsage['credits']['limitState']): AiUsage => ({ ...usage, credits: { ...usage.credits, used, balance: null, limit: 100_000, percentUsed, limitState } });
+    base();
+    server.use(http.get('/api/v1/ai/settings', () => ok(settings({ monthlyCreditLimit: 100_000 }))), http.get('/api/v1/ai/usage', () => ok(withLimit(74_000, 74, 'ok'))));
+    const first = renderApp(<ModelsPage />, { msgs });
+    expect(await screen.findByText('of 100,000')).toBeTruthy();
+    expect(screen.queryByRole('status')).toBeNull();
+    first.unmount();
+    server.use(http.get('/api/v1/ai/usage', () => ok(withLimit(85_000, 85, 'warning'))));
+    const second = renderApp(<ModelsPage />, { msgs });
+    expect(await screen.findByText('85% of the monthly limit is used. AI stops at 100%.')).toBeTruthy();
+    second.unmount();
+    server.use(http.get('/api/v1/ai/usage', () => ok(withLimit(100_000, 100, 'reached'))));
+    renderApp(<ModelsPage />, { msgs });
+    expect(await screen.findByText(/Monthly limit reached/)).toBeTruthy();
   });
 
   it('discarding puts every control back', async () => {

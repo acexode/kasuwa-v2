@@ -450,6 +450,7 @@ function ChatRow({ item, busy, onDecide, onRetry, status, locale }: { item: Chat
   const t = useTranslations('ai');
   if (item.kind === 'user') return <div className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-xl bg-surface-sunken px-3 py-2 text-base text-ink">{item.text}</div>;
   if (item.kind === 'assistant') return <div className="whitespace-pre-wrap text-base leading-relaxed text-ink">{item.text}{item.streaming ? <span aria-hidden className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse bg-jade" /> : null}</div>;
+  if (item.kind === 'error' && item.code === 'ai_monthly_limit') return <div role="alert" className="rounded-lg bg-champagne-tint px-3 py-2 text-base text-ink">{t('monthlyLimit')}</div>;
   if (item.kind === 'error' && (item.code === 'ai_limit' || item.code === 'ai_policy')) return status ? <CreditsBanner status={status} locale={locale} /> : <div role="alert" className="rounded-lg bg-danger-subtle px-3 py-2 text-base text-danger">{item.message}</div>;
   if (item.kind === 'error')
     return (

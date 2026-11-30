@@ -30,11 +30,11 @@ describe('MonthlyUsageCache', () => {
 });
 
 describe('AiMonthlyLimitError', () => {
-  it('is a 429 problem with the ai_limit code', () => {
+  it('is a 429 problem with the ai_monthly_limit code', () => {
     const e = new AiMonthlyLimitError(120, 100);
     expect(e.getStatus()).toBe(429);
     expect(e.slug).toBe('ai_limit_reached');
-    expect(e.code).toBe('ai_limit');
+    expect(e.code).toBe('ai_monthly_limit');
     expect(e.detail).toContain('Settings');
   });
 });

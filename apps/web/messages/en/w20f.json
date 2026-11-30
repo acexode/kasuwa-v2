@@ -35,7 +35,10 @@
       "chats": "Assistant chats",
       "summaries": "Record summaries",
       "runs": "Agent runs",
-      "cost": "Cost"
+      "cost": "Cost",
+      "of": "of {n}",
+      "warning": "{pct}% of the monthly limit is used. AI stops at 100%.",
+      "reached": "Monthly limit reached. AI is paused until next month, or until an admin raises the limit."
     },
     "mockNote": "Test models (mock) are hidden here. Developers can turn them on in a sandbox.",
     "regions": {
@@ -61,7 +64,9 @@
       "cache": "Reuse identical answers for 24 hours",
       "retention": "Keep the record of each AI call for (days)",
       "retentionHint": "Between 1 and 1,095 days.",
-      "limit": "A monthly limit is not available yet. Credits are drawn from your balance in Usage and billing."
+      "limitLabel": "Monthly AI limit",
+      "limitNone": "No limit",
+      "limitOption": "{n} credits · then stop and notify admins"
     },
     "remove": "Remove {name}",
     "summary": {

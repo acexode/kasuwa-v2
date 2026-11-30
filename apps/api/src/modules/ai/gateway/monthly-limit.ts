@@ -14,7 +14,7 @@ export function limitStatus(used: number, limit: number | null): { limit: number
 
 /** 429 in the standard problem envelope. `code` lets chat streams recognise it like other AI limits. */
 export class AiMonthlyLimitError extends ProblemException {
-  readonly code = 'ai_limit';
+  readonly code = 'ai_monthly_limit';
   constructor(readonly used: number, readonly limit: number) {
     super(
       429,

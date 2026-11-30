@@ -22,6 +22,8 @@ export type ModelsDraft = {
   retention: string;
   smart: string;
   fast: string;
+  /** Monthly credit limit as a digit string; empty means no limit. */
+  limit: string;
 };
 
 const AUTO = '__auto';
@@ -38,6 +40,7 @@ export const toDraft = (s: AiSettings): ModelsDraft => ({
   retention: String(s.auditRetentionDays),
   smart: s.defaultSmartModel ?? '',
   fast: s.defaultFastModel ?? '',
+  limit: s.monthlyCreditLimit === null ? '' : String(s.monthlyCreditLimit),
 });
 
 /** Pure: the API body for a draft. An empty list of regions or providers means "no limit" (null). */
@@ -51,7 +54,10 @@ export const toPatch = (d: ModelsDraft): Partial<AiSettings> => ({
   auditRetentionDays: Math.min(1095, Math.max(1, Number(d.retention) || 90)),
   defaultSmartModel: d.smart || null,
   defaultFastModel: d.fast || null,
+  monthlyCreditLimit: Number(d.limit) > 0 ? Math.round(Number(d.limit)) : null,
 });
+
+export const LIMIT_PRESETS = [10_000, 50_000, 100_000, 250_000, 500_000, 1_000_000];
 
 /** Pure: which parts of the page changed, for the "Unsaved changes" pill. */
 export function changedParts(a: ModelsDraft, b: ModelsDraft): Array<'defaults' | 'models' | 'regions' | 'masking' | 'cost'> {
@@ -61,7 +67,7 @@ export function changedParts(a: ModelsDraft, b: ModelsDraft): Array<'defaults' |
   if (!same(a.enabled, b.enabled)) out.push('models');
   if (!same([a.regions, a.providers], [b.regions, b.providers])) out.push('regions');
   if (!same([a.sensitive, a.redaction], [b.sensitive, b.redaction])) out.push('masking');
-  if (!same([a.cache, a.retention], [b.cache, b.retention])) out.push('cost');
+  if (!same([a.cache, a.retention, a.limit], [b.cache, b.retention, b.limit])) out.push('cost');
   return out;
 }
 
@@ -152,7 +158,14 @@ export function ModelsPage() {
   const month = u ? new Date(u.month).toLocaleDateString(f.locale, { month: 'long', timeZone: 'UTC' }) : '';
   const left = u?.credits.balance ?? null;
   const used = u?.credits.used ?? 0;
-  const pct = left === null ? 0 : (used / Math.max(1, used + left)) * 100;
+  const lim = u?.credits.limit ?? null;
+  const limState = u?.credits.limitState ?? 'none';
+  const pct = lim !== null ? (u?.credits.percentUsed ?? 0) : left === null ? 0 : (used / Math.max(1, used + left)) * 100;
+  const limitOptions = [
+    { value: '', label: t('cost.limitNone') },
+    ...[...new Set([...LIMIT_PRESETS, ...(Number(d.limit) > 0 ? [Number(d.limit)] : [])])].sort((x, y) => x - y).map((n) => ({ value: String(n), label: t('cost.limitOption', { n: f.number(n) }) })),
+  ];
+  const barTone = limState === 'reached' ? 'bg-danger' : limState === 'warning' ? 'bg-champagne' : 'bg-jade';
   const nf = (n: number) => f.number(Math.round(n));
 
   return (
@@ -166,9 +179,12 @@ export function ModelsPage() {
             <div className="flex flex-col gap-1.5">
               <div className="flex items-baseline gap-2 text-[14px] tabular-nums">
                 <span className="flex-1 font-medium">{t('use.credits')}</span>
-                {left === null ? <span className="font-semibold">{nf(used)}</span> : <><span className="font-semibold">{nf(left)}</span><span className="text-slate">{t('use.left')}</span></>}
+                {lim !== null ? <><span className="font-semibold">{nf(used)}</span><span className="text-slate">{t('use.of', { n: nf(lim) })}</span></> : left === null ? <span className="font-semibold">{nf(used)}</span> : <><span className="font-semibold">{nf(left)}</span><span className="text-slate">{t('use.left')}</span></>}
               </div>
-              {left !== null ? <span role="presentation" className="block h-2 overflow-hidden rounded-full bg-divider"><span className="block h-full rounded-full bg-jade" style={{ width: `${Math.min(100, pct)}%` }} /></span> : null}
+              {left !== null || lim !== null ? <span role="presentation" className="block h-2 overflow-hidden rounded-full bg-divider"><span className={cn('block h-full rounded-full', barTone)} style={{ width: `${Math.min(100, pct)}%` }} /></span> : null}
+              {limState === 'reached' || limState === 'warning' ? (
+                <span role="status" className={cn('text-[12px] font-medium', limState === 'reached' ? 'text-danger' : 'text-ink')}>{limState === 'reached' ? t('use.reached') : t('use.warning', { pct: Math.round(u?.credits.percentUsed ?? 0) })}</span>
+              ) : null}
               <span className="text-[12px] text-slate">{t('use.used', { n: nf(used) })}</span>
             </div>
             <div>
@@ -221,7 +237,9 @@ export function ModelsPage() {
             />
             <span className="text-[12px] text-slate">{t('cost.retentionHint')}</span>
           </label>
-          <p className="m-0 text-[13px] text-slate">{t('cost.limit')}</p>
+          <div className="w-[420px] max-w-full">
+            <LabelledSelect label={t('cost.limitLabel')} value={d.limit} options={limitOptions} onValueChange={(limit) => set({ limit })} />
+          </div>
         </SettingsBlock>
       </SettingsCard>
 
