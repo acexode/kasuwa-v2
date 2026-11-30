@@ -11,6 +11,7 @@ import { CallCentreNav } from '@/features/relay/call-centre-nav';
 import { BodyRow, FilterChip, HeadRow, Initials, Pill, RelayHeader, RelayPage, RelayTabs, SearchBox, StatCards, Surface, relBtn, relChip, relPrimary, relRowBtn, type PillTone } from '@/features/relay/relay-ui';
 import { CallDetail } from './call-detail';
 import type { CallRecord } from './types';
+import { prettyNumber } from './phone-format';
 
 type Range = 'today' | 'yesterday' | '7d' | '30d';
 type Tab = 'all' | 'missed' | 'voicemail' | 'outbound' | 'recorded';
@@ -32,10 +33,7 @@ const COLS = '64px 32px minmax(0,1.4fr) 112px minmax(0,1fr) 112px 56px 56px minm
 const TZ = 'Africa/Lagos';
 const RESULT_TONE: Record<Result, PillTone> = { ANSWERED: 'neutral', MISSED: 'critical', VOICEMAIL: 'champagne', NO_ANSWER: 'neutral', RINGING: 'neutral' };
 /** Pure: groups a Nigerian number (+2348111007919 becomes +234 811 100 7919); anything else is shown as given. */
-export function prettyNumber(n: string | null): string | null {
-  const m = /^\+234(\d{3})(\d{3})(\d{3,4})$/.exec(n ?? '');
-  return m ? `+234 ${m[1]} ${m[2]} ${m[3]}` : n;
-}
+export { prettyNumber };
 export const mss = (s: number | null): string => (s === null ? '—' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
 
 /** Pure: "2 h 14 min" / "14 min" from a number of minutes. */

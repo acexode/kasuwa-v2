@@ -11,6 +11,7 @@ import { useConfirm } from '@/shell/confirm';
 import type { ConsentSummary } from './consent-page';
 import { dayMonth, RowMenu, TableFrame } from './cp-ui';
 import { useData, useDo, usePaged } from './hooks';
+import { prettyNumber } from '@/features/telephony/phone-format';
 
 type Entry = { id: string; e164: string; source: string; reason: string | null; createdAt: string };
 type ImportResult = { total: number; added: number; updated: number; invalid: { line: number; value: string }[] };
@@ -106,7 +107,7 @@ export function DndPage() {
           const s = sinceLabel(e.createdAt, locale);
           return (
             <BodyRow key={e.id} cols={COLS} min={52}>
-              <span className="font-mono text-[13px]">{e.e164}</span>
+              <span className="font-mono text-[13px]">{prettyNumber(e.e164)}</span>
               <Pill tone={e.source === 'NCC' ? 'jade' : 'neutral'} className="!h-[22px] !rounded-tag !font-medium">{why(e)}</Pill>
               <span className="text-slate-strong">{t('dnd.blocksAll')}</span>
               <span className="text-slate-strong tabular-nums">{s.today ? t('dnd.today') : s.text}</span>
