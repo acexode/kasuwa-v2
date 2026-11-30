@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { HelpIcon, ICON_MAP, getIcon } from '@kasuwa/ui';
@@ -107,7 +108,8 @@ describe('rail icons', () => {
 });
 
 describe('rail labels', () => {
-  const dir = join(process.cwd(), 'messages');
+  // Resolved from this file, not the working directory, so the test passes however vitest is started.
+  const dir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'messages');
   const catalogue = (locale: string) =>
     Object.fromEntries(readdirSync(join(dir, locale)).filter((f) => f.endsWith('.json')).map((f) => [f.slice(0, -5), JSON.parse(readFileSync(join(dir, locale, f), 'utf8'))]));
   const lookup = (cat: Record<string, unknown>, key: string) => key.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], cat);
