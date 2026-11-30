@@ -35,7 +35,10 @@
       "chats": "Assistant chats",
       "summaries": "Record summaries",
       "runs": "Agent runs",
-      "cost": "Cost"
+      "cost": "Cost",
+      "of": "for {n}",
+      "warning": "{pct}% of the monthly limit don use. AI go stop for 100%.",
+      "reached": "Monthly limit don reach. AI don pause until next month, or until admin raise the limit."
     },
     "mockNote": "Test models (mock) no show here. Developers fit turn dem on for sandbox.",
     "regions": {
@@ -61,7 +64,9 @@
       "cache": "Use the same answer again for 24 hours",
       "retention": "Keep record of each AI call for (days)",
       "retentionHint": "Between 1 and 1,095 days.",
-      "limit": "Monthly limit never dey yet. Dem dey take credits from your balance for Usage and billing."
+      "limitLabel": "Monthly AI limit",
+      "limitNone": "No limit",
+      "limitOption": "{n} credits · then stop and tell admins"
     },
     "remove": "Remove {name}",
     "summary": {

@@ -84,6 +84,7 @@
   "voice": "Voice input",
   "voiceStop": "Stop voice input",
   "retry": "Retry",
+  "monthlyLimit": "This workspace has used its monthly AI limit. AI answers resume next month, or an admin can raise the limit in Settings, AI, Models.",
   "networkError": "Could not reach the server.",
   "filterApplied": "Filter applied to this view",
   "undo": "Undo",

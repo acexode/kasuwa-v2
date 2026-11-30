@@ -10,6 +10,7 @@ import { defaultModel, MODEL_CATALOGUE, providerAvailability } from '../llm/cata
 import { MockProvider } from '../llm/mock.provider';
 import type { CatalogueModel, LlmMessage, LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent, LlmToolSpec, ModelTier } from '../llm/types';
 import { BUILTIN_TEMPLATES, LANGUAGE_NAMES, PromptTemplate, pickTemplate, renderTemplate } from './prompts';
+import { AiMonthlyLimitError, MonthlyUsageCache } from './monthly-limit';
 import { createRedactor, Redactor } from './redact';
 
 export type AiSettings = {
@@ -24,6 +25,8 @@ export type AiSettings = {
   /** Model that answers Smart / Fast work; null follows the built-in preference order. */
   defaultSmartModel: string | null;
   defaultFastModel: string | null;
+  /** Credits the workspace may spend per calendar month; null means no limit. */
+  monthlyCreditLimit: number | null;
 };
 
 export const DEFAULT_AI_SETTINGS: AiSettings = {
@@ -37,6 +40,7 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   mcpClientEnabled: false,
   defaultSmartModel: null,
   defaultFastModel: null,
+  monthlyCreditLimit: null,
 };
 
 export class AiPolicyError extends Error {
@@ -97,6 +101,7 @@ export function eligibleModels(settings: AiSettings, catalogue: CatalogueModel[]
 @Injectable()
 export class AiGateway {
   private readonly providers = new Map<string, LlmProvider>();
+  private readonly monthly = new MonthlyUsageCache();
 
   constructor(
     private readonly dbs: DbService,
@@ -127,15 +132,33 @@ export class AiGateway {
     const s = { ...(await this.getSettings(ctx.tenantId)), ...patch };
     await this.dbs.withTenantTx(ctx, (tx) =>
       tx.execute(
-        sql`insert into ai_settings (tenant_id, enabled_models, allowed_providers, allowed_regions, redaction_enabled, sensitive_fields, cache_enabled, audit_retention_days, mcp_client_enabled, default_smart_model, default_fast_model)
-            values (${ctx.tenantId}, ${pgArr(s.enabledModels)}, ${pgArr(s.allowedProviders)}, ${pgArr(s.allowedRegions)}, ${s.redactionEnabled}, ${JSON.stringify(s.sensitiveFields)}::jsonb, ${s.cacheEnabled}, ${s.auditRetentionDays}, ${s.mcpClientEnabled}, ${s.defaultSmartModel}, ${s.defaultFastModel})
+        sql`insert into ai_settings (tenant_id, enabled_models, allowed_providers, allowed_regions, redaction_enabled, sensitive_fields, cache_enabled, audit_retention_days, mcp_client_enabled, default_smart_model, default_fast_model, monthly_credit_limit)
+            values (${ctx.tenantId}, ${pgArr(s.enabledModels)}, ${pgArr(s.allowedProviders)}, ${pgArr(s.allowedRegions)}, ${s.redactionEnabled}, ${JSON.stringify(s.sensitiveFields)}::jsonb, ${s.cacheEnabled}, ${s.auditRetentionDays}, ${s.mcpClientEnabled}, ${s.defaultSmartModel}, ${s.defaultFastModel}, ${s.monthlyCreditLimit})
             on conflict (tenant_id) do update set enabled_models = excluded.enabled_models, allowed_providers = excluded.allowed_providers,
               allowed_regions = excluded.allowed_regions, redaction_enabled = excluded.redaction_enabled, sensitive_fields = excluded.sensitive_fields,
               cache_enabled = excluded.cache_enabled, audit_retention_days = excluded.audit_retention_days, mcp_client_enabled = excluded.mcp_client_enabled,
-              default_smart_model = excluded.default_smart_model, default_fast_model = excluded.default_fast_model, updated_at = now()`,
+              default_smart_model = excluded.default_smart_model, default_fast_model = excluded.default_fast_model, monthly_credit_limit = excluded.monthly_credit_limit, updated_at = now()`,
       ),
     );
+    this.monthly.clear(ctx.tenantId);
     return s;
+  }
+
+  /** This month's credits spent, from the call audit (the same figure the usage panel shows). */
+  async monthCredits(tenantId: string): Promise<number> {
+    const r = await this.dbs.withTenantTx(systemContext(tenantId), (tx) => row<{ c: string }>(tx, sql`select coalesce(sum(credits), 0) c from ai_call_log where created_at >= date_trunc('month', now())`));
+    return Number(r?.c ?? 0);
+  }
+
+  /** Refuses new calls once this month's credits reach the workspace limit. Cached for a few seconds. */
+  private async assertWithinMonthlyLimit(tenantId: string): Promise<void> {
+    let e = this.monthly.get(tenantId);
+    if (!e) {
+      const limit = (await this.getSettings(tenantId)).monthlyCreditLimit;
+      this.monthly.set(tenantId, limit, limit === null ? 0 : await this.monthCredits(tenantId));
+      e = this.monthly.get(tenantId)!;
+    }
+    if (e.limit !== null && e.used >= e.limit) throw new AiMonthlyLimitError(e.used, e.limit);
   }
 
   async listModels(ctx: RequestContext) {
@@ -213,6 +236,7 @@ export class AiGateway {
   }
 
   private async gate(req: GatewayRequest): Promise<void> {
+    await this.assertWithinMonthlyLimit(req.ctx.tenantId);
     const res = await this.usage.check({ tenantId: req.ctx.tenantId, metric: 'ai_tokens', quantity: 0, memberId: req.ctx.memberId, subjects: req.subjects });
     if (!res.allowed) throw new AiLimitError(res);
     // A per-call rate limit (metric `ai_call`) can be configured separately from the token quota.
@@ -283,6 +307,7 @@ export class AiGateway {
     const m = p.model;
     const credits = (res.usage.input / 1000) * m.creditsPer1kInput + (res.usage.output / 1000) * m.creditsPer1kOutput + ((res.usage.cacheRead + res.usage.cacheWrite) / 1000) * m.creditsPer1kCache;
     if (!cacheHit) {
+      this.monthly.add(req.ctx.tenantId, credits);
       await this.usage.record({
         tenantId: req.ctx.tenantId,
         kind: 'ai_tokens',
@@ -341,6 +366,7 @@ function toSettings(r: Record<string, unknown>): AiSettings {
     mcpClientEnabled: r.mcp_client_enabled as boolean,
     defaultSmartModel: (r.default_smart_model as string | null) ?? null,
     defaultFastModel: (r.default_fast_model as string | null) ?? null,
+    monthlyCreditLimit: r.monthly_credit_limit == null ? null : Number(r.monthly_credit_limit),
   };
 }
 

@@ -84,6 +84,7 @@
   "voice": "Voice input",
   "voiceStop": "Stop voice input",
   "retry": "Try again",
+  "monthlyLimit": "This workspace don use its monthly AI limit. AI go answer again next month, or admin fit raise the limit for Settings, AI, Models.",
   "networkError": "Network no reach server.",
   "filterApplied": "Filter don apply for dis view",
   "undo": "Undo",

@@ -35,7 +35,10 @@
       "chats": "Conversations avec l’assistant",
       "summaries": "Résumés de fiches",
       "runs": "Exécutions d’agents",
-      "cost": "Coût"
+      "cost": "Coût",
+      "of": "sur {n}",
+      "warning": "{pct} % de la limite mensuelle est utilisé. L’IA s’arrête à 100 %.",
+      "reached": "Limite mensuelle atteinte. L’IA est en pause jusqu’au mois prochain, ou jusqu’à ce qu’un admin relève la limite."
     },
     "mockNote": "Les modèles de test (mock) sont masqués ici. Les développeurs peuvent les activer dans un bac à sable.",
     "regions": {
@@ -61,7 +64,9 @@
       "cache": "Réutiliser les réponses identiques pendant 24 heures",
       "retention": "Conserver la trace de chaque appel IA pendant (jours)",
       "retentionHint": "Entre 1 et 1 095 jours.",
-      "limit": "Une limite mensuelle n’est pas encore disponible. Les crédits sont prélevés sur votre solde dans Usage et facturation."
+      "limitLabel": "Limite mensuelle d’IA",
+      "limitNone": "Aucune limite",
+      "limitOption": "{n} crédits · puis arrêt et alerte aux admins"
     },
     "remove": "Retirer {name}",
     "summary": {

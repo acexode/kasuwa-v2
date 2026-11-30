@@ -84,6 +84,7 @@
   "voice": "Saisie vocale",
   "voiceStop": "Arrêter la saisie vocale",
   "retry": "Réessayer",
+  "monthlyLimit": "Cet espace a atteint sa limite mensuelle d’IA. Les réponses reprennent le mois prochain, ou un admin peut relever la limite dans Paramètres, IA, Modèles.",
   "networkError": "Impossible de joindre le serveur.",
   "filterApplied": "Filtre appliqué à cette vue",
   "undo": "Annuler",

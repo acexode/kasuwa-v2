@@ -16,6 +16,8 @@ export type AiSettings = {
   mcpClientEnabled: boolean;
   defaultSmartModel: string | null;
   defaultFastModel: string | null;
+  /** Credits per month before AI stops for the workspace; null means no limit. */
+  monthlyCreditLimit: number | null;
 };
 export type AgentTrigger = { type: 'record_event'; event: string; object?: string; batchSeconds?: number } | { type: 'cron'; cron: string };
 export type Agent = { id: string; name: string; prompt: string; modelTier: 'fast' | 'smart'; model: string | null; tools: string[]; responseSchema: Record<string, unknown> | null; roleId: string | null; triggers: AgentTrigger[]; isActive: boolean };
@@ -23,7 +25,7 @@ export type AgentRun = { id: string; status: string; trigger: unknown; output: u
 /** This month's AI use for the settings pages: spend by model, feature counts and tool calls over 30 days. */
 export type AiUsage = {
   month: string;
-  credits: { used: number; balance: number | null; currency: string; costMinor: number };
+  credits: { used: number; balance: number | null; currency: string; costMinor: number; limit: number | null; percentUsed: number | null; limitState: 'none' | 'ok' | 'warning' | 'reached' };
   counts: { chats: number; summaries: number; agentRuns: number };
   models: Array<{ model: string; credits: number; calls: number; costMinor: number }>;
   tools: Record<string, number>;
@@ -75,6 +77,7 @@ export function useSaveSettings() {
     onSuccess: (data) => {
       qc.setQueryData(aiKeys.settings, data);
       void qc.invalidateQueries({ queryKey: aiKeys.models });
+      void qc.invalidateQueries({ queryKey: aiKeys.usage });
     },
   });
 }

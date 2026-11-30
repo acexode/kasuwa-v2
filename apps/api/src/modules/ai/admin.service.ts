@@ -6,6 +6,7 @@ import { systemContext, type RequestContext } from '../../core/request-context/r
 import { AiGateway } from './gateway/gateway.service';
 import { BUILTIN_TEMPLATES, pickTemplate } from './gateway/prompts';
 import { UsageService } from '../usage/usage.service';
+import { limitStatus } from './gateway/monthly-limit';
 import { LOCKED_TOOLS, ToolRegistry } from './tools/registry';
 
 /** Prompts a workspace admin may rewrite, with the variables each one receives. */
@@ -141,9 +142,10 @@ export class AiAdminService {
     });
     const credits = Number(d.totals?.credits ?? 0);
     const price = balance?.creditPriceMinor ?? 100;
+    const limit = limitStatus(credits, (await this.gateway.getSettings(ctx.tenantId)).monthlyCreditLimit);
     return {
       month: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1)).toISOString(),
-      credits: { used: credits, balance: balance?.balance ?? null, currency: balance?.currency ?? 'NGN', costMinor: Math.round(credits * price) },
+      credits: { used: credits, balance: balance?.balance ?? null, currency: balance?.currency ?? 'NGN', costMinor: Math.round(credits * price), limit: limit.limit, percentUsed: limit.percentUsed, limitState: limit.state },
       counts: { chats: Number(d.chats?.n ?? 0), summaries: Number(d.totals?.summaries ?? 0), agentRuns: Number(d.runs?.n ?? 0) },
       models: d.models.map((m) => ({ model: m.model, credits: Number(m.credits), calls: Number(m.calls), costMinor: Math.round(Number(m.credits) * price) })),
       tools: Object.fromEntries(d.tools.map((t) => [t.name, Number(t.uses)])),
