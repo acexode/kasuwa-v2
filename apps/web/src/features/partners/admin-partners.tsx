@@ -29,11 +29,11 @@ const DEAL_COLS = 'minmax(0,1.3fr) minmax(0,1.3fr) 130px 110px minmax(0,1fr) 120
 const MDF_COLS = 'minmax(0,1.3fr) minmax(0,1.4fr) 130px 130px 120px';
 
 function PartnerCell({ partner }: { partner?: Partner }) {
-  const t = useTranslations('intg.partners');
+  const ti = useTranslations('intg.partners');
   return (
     <span className="flex min-w-0 items-center gap-3">
       <Initials name={partner?.name ?? '?'} />
-      <span className="flex min-w-0 flex-col"><span className="truncate text-[14px] font-semibold">{partner?.name ?? t('unknownPartner')}</span>{partner?.tier ? <span className="truncate text-[12px] text-slate">{t('tier', { tier: partner.tier.charAt(0) + partner.tier.slice(1).toLowerCase() })}</span> : null}</span>
+      <span className="flex min-w-0 flex-col"><span className="truncate text-[14px] font-semibold">{partner?.name ?? ti('unknownPartner')}</span>{partner?.tier ? <span className="truncate text-[12px] text-slate">{ti('tier', { tier: partner.tier.charAt(0) + partner.tier.slice(1).toLowerCase() })}</span> : null}</span>
     </span>
   );
 }
