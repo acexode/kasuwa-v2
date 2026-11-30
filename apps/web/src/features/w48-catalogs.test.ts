@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 // W4-8 (portals, partners, community, chat integrations): catalog parity plus "every key the code uses exists".
 const MESSAGES = join(__dirname, '../../messages');
-const OWNED = ['portal', 'partners', 'community', 'chatops'];
+const OWNED = ['portal', 'partners', 'community', 'chatops', 'settingsLayouts'];
 const FOLDERS = ['portal', 'partners', 'community', 'chatops'];
 
 type Json = { [k: string]: string | Json };

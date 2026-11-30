@@ -22,6 +22,8 @@ type PortalUser = { id: string; email: string; name: string; status: string; rol
 type Role = { id: string; key: string; label: string; permissions: string[]; isSystem: boolean };
 type Option = { id: string; name: unknown; [k: string]: unknown };
 
+/** Radix Select refuses an empty item value, so "no accent" travels as this sentinel. */
+const DEFAULT_ACCENT = '_default';
 const KINDS = ['customer', 'partner', 'bpo'] as const;
 const personName = (n: unknown) => (n && typeof n === 'object' ? `${(n as { firstName?: string }).firstName ?? ''} ${(n as { lastName?: string }).lastName ?? ''}`.trim() : String(n ?? ''));
 const address = (p: Portal) => p.customDomain ?? `/portal/${getTenant()}/${p.slug}`;
@@ -215,7 +217,7 @@ function PortalEditor({ portal }: { portal: Portal }) {
             <Labelled label={t('address')} hint={portal.customDomain ? t(`domainStatus.${portal.domainStatus}`) : t('addressDefault')}>
               {(id) => <YouInput id={id} value={host} placeholder={address({ ...portal, customDomain: null })} onChange={(e) => setHost(e.target.value)} className="!font-mono" />}
             </Labelled>
-            <LabelledSelect label={t('accent')} value={d.accent} options={[{ value: '', label: t('defaultAccent') }, ...ACCENTS.map((a) => ({ value: a, label: t(`accents.${a}`) }))]} onValueChange={(v) => set('accent', v)} />
+            <LabelledSelect label={t('accent')} value={d.accent || DEFAULT_ACCENT} options={[{ value: DEFAULT_ACCENT, label: t('defaultAccent') }, ...ACCENTS.map((a) => ({ value: a, label: t(`accents.${a}`) }))]} onValueChange={(v) => set('accent', v === DEFAULT_ACCENT ? '' : v)} />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" className={outlineBtn} disabled={setDomain.isPending || host === (portal.customDomain ?? '')} onClick={() => setDomain.mutate(undefined)}>{t('setDomain')}</button>

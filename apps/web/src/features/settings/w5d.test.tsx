@@ -18,6 +18,7 @@ import { MemberDetailPage } from './members/member-detail-page';
 import { LegalPage } from './privacy/legal-page';
 import { AssignmentTab } from './roles/assignment-tab';
 import { getSettingsPages } from './nav/registry';
+import './nav/pages';
 import './workspace-pages';
 
 vi.mock('next/navigation', async () => {

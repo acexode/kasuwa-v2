@@ -189,6 +189,7 @@
       "pink": "Rose",
       "gray": "Gris"
     },
+    "verified": "Domaine vérifié",
     "setDomain": "Enregistrer l’adresse",
     "verifyDomain": "Vérifier l’enregistrement DNS",
     "addTxt": "Ajoutez un enregistrement TXT nommé {name} avec la valeur {value}, puis vérifiez.",

@@ -40,7 +40,7 @@ const ROWS: Row[] = [
 
   ['layouts', 'navigation', 'navigation', 'sitemap', 'LAYOUTS'],
   ['layouts', 'layout', 'layout', 'page-layout', 'LAYOUTS'],
-  ['layouts', 'views', 'views', 'board', 'VIEWS'],
+  ['layouts', 'views', 'views', 'table', 'VIEWS'],
   ['layouts', 'portals', 'portals', 'webchat'],
   ['layouts', 'booking-pages', 'booking-pages', 'calendar'],
 

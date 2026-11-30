@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { BoardIcon, Button, CalendarIcon, Dialog, DropdownMenu, ListIcon, MoreIcon, MultiSelect, Skeleton, TableIcon } from '@kasuwa/ui';
+import { BoardIcon, Button, cn, CalendarIcon, Dialog, DropdownMenu, ListIcon, MoreIcon, MultiSelect, Skeleton, TableIcon } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { useConfirm } from '@/shell/confirm';
-import { BodyRow, FilterChip, HeadRow, Initials, Pill, SearchBox, Surface } from '@/features/relay/relay-ui';
+import { FilterChip, Initials, Pill, SearchBox, Surface } from '@/features/relay/relay-ui';
 import { SettingsPage } from '../chrome';
 import { useAction, useData, type Role } from '../security/use-s1';
 import { AsideNote, Labelled, YouInput } from '../you-ui';
@@ -20,7 +20,8 @@ type OverviewView = {
 type Overview = { views: OverviewView[]; personalCount: number };
 type Team = { id: string; name: string };
 
-const COLS = 'minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,2.4fr) 40px';
+// A phone keeps the name and the menu; the rest folds into one line under the name.
+const COLS = 'grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,2.4fr)_40px] max-sm:grid-cols-[minmax(0,1fr)_40px]';
 const TYPE_ICON: Record<string, typeof TableIcon> = { TABLE: TableIcon, KANBAN: BoardIcon, CALENDAR: CalendarIcon, LIST: ListIcon };
 const OPS: Record<string, string> = { eq: 'is', neq: 'is not', gt: '>', gte: '≥', lt: '<', lte: '≤', contains: 'contains', notContains: 'does not contain', startsWith: 'starts with', in: 'is one of', nin: 'is not one of', isEmpty: 'is empty', isNotEmpty: 'is set', between: 'between' };
 
@@ -110,26 +111,29 @@ export function ViewsSettingsPage() {
 
       <Surface>
         <div role="table" aria-label={t('title')}>
-          <HeadRow cols={COLS}>
+          <div role="row" className={cn('grid h-[37px] items-center gap-3 border-b border-ring bg-surface-sunken px-4 text-[12px] font-medium tracking-[0.06em] text-slate uppercase max-sm:hidden', COLS)}>
             <span>{t('col.view')}</span><span>{t('col.object')}</span><span>{t('col.type')}</span><span>{t('col.sharedWith')}</span><span>{t('col.shows')}</span><span />
-          </HeadRow>
+          </div>
           {q.isPending ? <div className="p-4"><Skeleton className="h-24 w-full" /></div> : null}
           {q.error ? <p role="alert" className="m-0 p-4 text-[13px] text-status-critical-text">{t('forbidden')}</p> : null}
           {rows.map((v) => {
             const Icon = TYPE_ICON[v.type] ?? TableIcon;
             const who = audience(v);
             return (
-              <BodyRow key={v.id} cols={COLS} min={56}>
+              <div key={v.id} role="row" className={cn('grid min-h-[57px] items-center gap-3 border-b border-divider px-4 text-[14px] max-sm:py-3', COLS)}>
                 <span className="flex min-w-0 items-center gap-2.5">
                   <Initials name={v.ownerName ?? v.name} />
-                  <Link href={`/${tenant}/objects/${v.objectApiName}?view=${v.id}`} className="min-w-0 truncate font-semibold text-ink no-underline hover:underline">{v.name}</Link>
+                  <span className="flex min-w-0 flex-col">
+                    <Link href={`/${tenant}/objects/${v.objectApiName}?view=${v.id}`} className="min-w-0 truncate font-semibold text-ink no-underline hover:underline">{v.name}</Link>
+                    <span className="truncate text-[12px] text-slate sm:hidden">{v.objectLabel} · {t(`type.${v.type}`)} · {who.length ? who.join(', ') : t('everyone')}</span>
+                  </span>
                 </span>
-                <span className="truncate text-slate-strong">{v.objectLabel}</span>
-                <span className="inline-flex h-6 w-fit items-center gap-1 rounded-tag bg-divider px-2 text-[12px] font-medium text-slate-strong"><Icon size={12} aria-hidden />{t(`type.${v.type}`)}</span>
-                <span className="flex min-w-0 flex-wrap gap-1">
+                <span className="truncate text-slate-strong max-sm:hidden">{v.objectLabel}</span>
+                <span className="inline-flex h-6 w-fit items-center gap-1 rounded-tag bg-divider px-2 text-[12px] font-medium text-slate-strong max-sm:hidden"><Icon size={12} aria-hidden />{t(`type.${v.type}`)}</span>
+                <span className="flex min-w-0 flex-wrap gap-1 max-sm:hidden">
                   {who.length ? who.map((n) => <Pill key={n} tone="neutral">{n}</Pill>) : <Pill tone="jade">{t('everyone')}</Pill>}
                 </span>
-                <span className="truncate text-slate-strong">{summariseFilter(v.filter, v.sorts, filterText)}</span>
+                <span className="truncate text-slate-strong max-sm:hidden">{summariseFilter(v.filter, v.sorts, filterText)}</span>
                 <DropdownMenu
                   align="end"
                   trigger={<button type="button" aria-label={t('menu', { name: v.name })} className="flex size-8 items-center justify-center rounded-[8px] border-0 bg-transparent text-slate outline-none hover:bg-surface-sunken focus-visible:ring-2 focus-visible:ring-focus"><MoreIcon size={16} aria-hidden /></button>}
@@ -139,7 +143,7 @@ export function ViewsSettingsPage() {
                     { type: 'item' as const, label: t('removeForAll'), onSelect: async () => { if (await confirm({ title: t('removeTitle', { name: v.name }), description: t('removeHint'), danger: true, confirmLabel: t('remove') })) remove.mutate(v.id); } },
                   ]}
                 />
-              </BodyRow>
+              </div>
             );
           })}
           {!q.isPending && !q.error && rows.length === 0 ? <p className="m-0 p-4 text-[13px] text-slate">{total ? t('noMatch') : t('none')}</p> : null}

@@ -189,6 +189,7 @@
       "pink": "Pink",
       "gray": "Gray"
     },
+    "verified": "Domain verified",
     "setDomain": "Save address",
     "verifyDomain": "Check the DNS record",
     "addTxt": "Add a TXT record named {name} with the value {value}, then check it.",
