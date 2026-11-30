@@ -178,6 +178,7 @@
     "shown": "{n} for {total} dey show"
   },
   "roles": {
+    "matrixHelp": "Choose how far this role reach for each action. Faded “All records” dey follow the role-wide switches for Settings tab.",
     "scope": {
       "all": "All records",
       "inherit": "Role default",

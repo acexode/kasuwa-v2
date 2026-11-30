@@ -20,7 +20,7 @@ const initialsOf = (n: string) => n.split(/[\s@.]+/).filter(Boolean).slice(0, 2)
 /** Overlapping initials discs, then "+N" for the rest. */
 function Stack({ names, extra }: { names: string[]; extra: number }) {
   return (
-    <span className="flex items-center">
+    <span className="flex h-7 items-center">
       {names.map((n, i) => (
         <span key={i} aria-hidden title={n} className="-ml-1.5 inline-flex size-7 flex-none items-center justify-center rounded-full bg-seg-track text-[11px] font-semibold text-slate-strong ring-2 ring-surface first:ml-0">{initialsOf(n)}</span>
       ))}

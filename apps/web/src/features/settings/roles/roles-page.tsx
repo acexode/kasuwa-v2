@@ -164,7 +164,7 @@ function RoleEditor({ id, role, roles, objects, flagNames, onDeleted, onDuplicat
               )}
             </div>
           </Surface>
-          <p className="m-0 text-[13px] text-slate-strong">{t('roles.matrixHelp')}</p>
+          <p className="m-0 text-[13px] text-slate-strong">{tn('roles.matrixHelp')}</p>
 
           <Surface className="p-6">
             <h3 className="m-0 text-[16px] font-semibold">{tn('roles.abilities')}</h3>

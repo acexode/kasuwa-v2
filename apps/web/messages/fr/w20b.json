@@ -178,6 +178,7 @@
     "shown": "{n} sur {total} affichés"
   },
   "roles": {
+    "matrixHelp": "Choisissez jusqu’où ce rôle va pour chaque action. Un « Tous les enregistrements » estompé suit les réglages globaux de l’onglet Réglages.",
     "scope": {
       "all": "Tous les enregistrements",
       "inherit": "Défaut du rôle",
