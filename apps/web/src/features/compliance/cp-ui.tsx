@@ -23,7 +23,12 @@ export function CpCard({ title, sub, action, children, className, label }: { tit
 }
 
 /** A list row inside a CpCard: hairline above, 14px of air. */
-export const cpRow = 'flex items-center gap-4 border-t border-divider py-3.5 first:border-t-0 max-sm:flex-wrap';
+export const cpRow = 'flex items-center gap-4 border-t border-divider py-3.5 max-sm:flex-wrap';
+
+/** The quiet line a card shows when its list is empty. */
+export function CpEmpty({ children }: { children: ReactNode }) {
+  return <p className="m-0 border-t border-divider py-4 text-[13px] text-slate">{children}</p>;
+}
 
 /** The "..." button at the end of a row, opening a small menu. */
 export function RowMenu({ label, items }: { label: string; items: MenuItem[] }) {
@@ -79,8 +84,15 @@ export const COUNTRY_ZONE: Record<string, string> = {
   RW: 'Africa/Kigali', ET: 'Africa/Addis_Ababa', SN: 'Africa/Dakar', CI: 'Africa/Abidjan', EG: 'Africa/Cairo',
 };
 
+/** Zone abbreviations the designs use; Intl only knows them for a few locales, so the African zones are named here. */
+const ZONE_ABBR: Record<string, string> = {
+  'Africa/Lagos': 'WAT', 'Africa/Accra': 'GMT', 'Africa/Nairobi': 'EAT', 'Africa/Johannesburg': 'SAST', 'Africa/Dar_es_Salaam': 'EAT', 'Africa/Kampala': 'EAT',
+  'Africa/Kigali': 'CAT', 'Africa/Addis_Ababa': 'EAT', 'Africa/Dakar': 'GMT', 'Africa/Abidjan': 'GMT', 'Africa/Cairo': 'EET',
+};
+
 /** Short zone label ("WAT") for a zone at the moment `at`. */
 export function zoneLabel(zone: string, locale: string, at = new Date()): string {
+  if (ZONE_ABBR[zone]) return ZONE_ABBR[zone]!;
   try {
     return new Intl.DateTimeFormat(locale, { timeZone: zone, timeZoneName: 'short' }).formatToParts(at).find((p) => p.type === 'timeZoneName')?.value ?? zone;
   } catch {

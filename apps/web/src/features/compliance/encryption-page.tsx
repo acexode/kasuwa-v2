@@ -14,10 +14,12 @@ import { useData, useDo } from './hooks';
 export type FieldRow = { object: string; objectLabel: string; field: string; label: string; type: string; encrypted: boolean };
 
 const COLS = '120px minmax(0,1fr) 200px 90px 130px 90px 56px';
-const SENSITIVE = /(birth|dob|passport|national|tax|account|iban|card|salary|licen[cs]e|ssn|social|secret|password|pin)/i;
+const SENSITIVE = /\b(birth|dob|passport|national id|id number|tax id|tax number|tin|iban|account number|account no|bank|card|salary|licen[cs]e|ssn|social security|secret|password|pin)\b/;
+/** camelCase and snake_case read as plain words, so "linkedObject" does not contain "dob". */
+const words = (s: string): string => s.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase();
 
 /** A field "looks sensitive" by its name; phones and emails are personal data but not flagged as unprotected. */
-export const looksSensitive = (r: Pick<FieldRow, 'field' | 'label'>): boolean => SENSITIVE.test(r.field) || SENSITIVE.test(r.label);
+export const looksSensitive = (r: Pick<FieldRow, 'field' | 'label'>): boolean => SENSITIVE.test(words(r.field)) || SENSITIVE.test(words(r.label));
 const personal = (r: FieldRow): boolean => r.encrypted || looksSensitive(r) || r.type === 'PHONES' || r.type === 'EMAILS';
 export const keyOf = (r: Pick<FieldRow, 'object' | 'field'>): string => `${r.object}.${r.field}`;
 

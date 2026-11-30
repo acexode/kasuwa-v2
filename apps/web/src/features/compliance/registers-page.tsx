@@ -7,7 +7,7 @@ import { api } from '@/lib/api';
 import { BodyRow, HeadRow, Pill, type PillTone } from '@/features/relay/relay-ui';
 import { SettingsPage } from '@/features/settings/chrome';
 import { outlineBtn } from '@/features/settings/layouts-portals/lp-ui';
-import { CountryTag, CpCard, cpRow, countryParts, RowMenu, TableFrame } from './cp-ui';
+import { CountryTag, CpCard, CpEmpty, cpRow, countryParts, RowMenu, TableFrame } from './cp-ui';
 import { useData, useDo } from './hooks';
 
 export type Transfer = { id: string; destinationCountry: string; recipient: string; dataCategories: string[]; purpose: string; mechanism: string; status: string };
@@ -135,7 +135,7 @@ function Dpias() {
   const save = useDo(() => api.put('/compliance/registers/dpias', { title, template, answers }), { success: t('saved'), onDone: () => { setOpen(false); setTitle(''); setAnswers({}); } });
   return (
     <CpCard title={t('registers.dpias')} sub={t('registers.dpiasSub')} action={addBtn(t('registers.newDpia'), () => setOpen(true))}>
-      {list && list.length === 0 ? <EmptyState title={t('registers.dpiasEmpty')} /> : null}
+      {list && list.length === 0 ? <CpEmpty>{t('registers.dpiasEmpty')}</CpEmpty> : null}
       <div className="flex flex-col">
         {list?.map((d) => (
           <div key={d.id} className={cpRow}>
@@ -173,7 +173,7 @@ function Dpas() {
   const current = (open && list?.find((d) => d.id === open.id)) || open;
   return (
     <CpCard title={t('registers.dpas')} sub={t('registers.dpasSub')} action={addBtn(t('registers.newDpa'), () => setGen(true))}>
-      {list && list.length === 0 ? <EmptyState title={t('registers.dpasEmpty')} /> : null}
+      {list && list.length === 0 ? <CpEmpty>{t('registers.dpasEmpty')}</CpEmpty> : null}
       <div className="flex flex-col">
         {list?.map((d) => (
           <div key={d.id} className={cpRow}>

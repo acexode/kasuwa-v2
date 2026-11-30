@@ -57,7 +57,11 @@ export function describe(r: AuditRow): { verb: string; target: string } {
     case 'sensitive_field.viewed': return { verb: `read encrypted field ${humanise(String(r.payload.field ?? ''))} on`.replace('  ', ' '), target };
     case 'auth.login': case 'auth.sign_in': case 'auth.signed_in': return { verb: 'signed in', target: '' };
     case 'auth.logout': case 'auth.sign_out': return { verb: 'signed out', target: '' };
-    default: return { verb: auditPhrase(r.type), target };
+    default: {
+      // "changed payment settlement" already names the object, so it is not repeated after it.
+      const verb = auditPhrase(r.type);
+      return { verb, target: r.object && verb.includes(humanise(r.object)) && !r.recordId ? '' : target };
+    }
   }
 }
 

@@ -388,6 +388,7 @@ describe('Audit log', () => {
     expect(changeDetail(row({}))).toBe('Proposal → Negotiation');
     expect(describeEvent(row({ type: 'auth.login', object: null, recordId: null, payload: {} }))).toEqual({ verb: 'signed in', target: '' });
     expect(describeEvent(row({ type: 'admin.payment_settlement_changed', object: null, recordId: null, payload: {} })).verb).toBe('changed payment settlement');
+    expect(describeEvent(row({ type: 'admin.payment_settlement_changed', object: 'payment_settlement', recordId: null, payload: {} }))).toEqual({ verb: 'changed payment settlement', target: '' });
   });
 
   it('shows the chain banner, the events, expands one and filters by search', async () => {

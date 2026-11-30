@@ -2,12 +2,12 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Button, Dialog, EmptyState, Field, Input, LockIcon, PlayIcon, PlusIcon, PreviewIcon, Select, Switch, Textarea } from '@kasuwa/ui';
+import { Banner, Button, Dialog, Field, Input, LockIcon, PlayIcon, PlusIcon, PreviewIcon, Select, Switch, Textarea } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { SettingsPage } from '@/features/settings/chrome';
 import { outlineBtn } from '@/features/settings/layouts-portals/lp-ui';
 import { useConfirm } from '@/shell/confirm';
-import { CpCard, cpRow, dayMonth, RowMenu } from './cp-ui';
+import { CpCard, CpEmpty, cpRow, dayMonth, RowMenu } from './cp-ui';
 import { useData, useDo } from './hooks';
 
 type Policy = {
@@ -79,7 +79,7 @@ function RetentionRules() {
           </div>
         </Banner>
       ) : null}
-      {list && list.length === 0 ? <EmptyState title={t('retention.empty')} /> : null}
+      {list && list.length === 0 ? <CpEmpty>{t('retention.empty')}</CpEmpty> : null}
       <div className="flex flex-col">
         {list?.map((p) => (
           <div key={p.id} className={cpRow}>
@@ -156,7 +156,7 @@ function LegalHolds() {
       sub={t('holds.sub')}
       action={<button type="button" className={outlineBtn} onClick={() => setOpen(true)}><LockIcon size={16} aria-hidden />{t('holds.place')}</button>}
     >
-      {holds && holds.length === 0 ? <EmptyState title={tc('holdEmpty')} /> : null}
+      {holds && holds.length === 0 ? <CpEmpty>{tc('holdEmpty')}</CpEmpty> : null}
       <div className="flex flex-col">
         {holds?.map((h) => {
           const released = h.status === 'RELEASED';
@@ -216,7 +216,7 @@ function Certificates() {
   const list = useData<Cert[]>('/compliance/certificates').data;
   return (
     <CpCard title={t('certs.title')} sub={t('certs.sub')}>
-      {list && list.length === 0 ? <EmptyState title={tc('certificatesEmpty')} /> : null}
+      {list && list.length === 0 ? <CpEmpty>{tc('certificatesEmpty')}</CpEmpty> : null}
       <div className="flex flex-col">
         {list?.map((c) => (
           <div key={c.id} className={cpRow}>
