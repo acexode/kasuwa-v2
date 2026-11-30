@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { clearTranslationCache } from '@/features/objects/translate-meta';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { Banner, Button, Card, Field, Input, Select, Skeleton, toast } from '@kasuwa/ui';
@@ -62,7 +63,7 @@ export function TranslationsTab({ object }: { object: AdminObject }) {
       if (put.length) await api.put('/metadata/translations', { locale, entries: put });
       for (const r of remove) await api.delete('/metadata/translations', { query: { locale, entityType: r.entityType, entityId: r.entityId, key: r.key } });
     },
-    onSuccess: async () => { setEdits({}); await invalidate('metadata'); toast({ title: t('saved'), variant: 'success' }); },
+    onSuccess: async () => { setEdits({}); clearTranslationCache(); await invalidate('metadata'); toast({ title: t('saved'), variant: 'success' }); },
   });
 
   const valueOf = (r: TranslationRow) => edits[r.id] ?? storedMap.get(r.id) ?? '';

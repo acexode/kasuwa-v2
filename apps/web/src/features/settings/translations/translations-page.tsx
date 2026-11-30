@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
+import { clearTranslationCache } from '@/features/objects/translate-meta';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { AbTestsIcon, Banner, CheckIcon, DropdownMenu, PlusIcon, SparklesIcon, Skeleton, cn } from '@kasuwa/ui';
@@ -80,6 +81,7 @@ export function TranslationsPage() {
     },
     onSuccess: async () => {
       setEdits((e) => ({ ...e, [cur]: {} }));
+      clearTranslationCache();
       await qc.invalidateQueries({ queryKey: qk(getTenant(), 'metadata', 'translations') });
       await invalidate('metadata');
       notify.success(lt('saved'));
