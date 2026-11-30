@@ -5,7 +5,7 @@
     "description": "Qui valide les remises, remboursements et autres changements risqués.",
     "edit": "Modifier le processus",
     "start": "Quand démarre-t-il ?",
-    "startHelp": "Vérifié quand quelqu’un enregistre : {object}",
+    "startHelp": "Vérifié quand quelqu’un soumet : {object} pour approbation",
     "startAll": "À chaque fois. Ce processus n’a pas de condition d’entrée.",
     "locked": "L’enregistrement est verrouillé pendant l’attente d’approbation.",
     "who": "Qui approuve ?",
@@ -38,7 +38,12 @@
       "isNotEmpty": "n’est pas vide",
       "between": "est entre",
       "relative": "est dans"
-    }
+    },
+    "delete": "Supprimer le processus",
+    "deleteTitle": "Supprimer « {name} » ?",
+    "deleteBody": "Les demandes déjà en attente continuent ; aucune nouvelle ne pourra utiliser ce processus.",
+    "pickApprover": "Choisir…",
+    "pickObject": "Choisir un objet"
   },
   "community": {
     "title": "Communauté",

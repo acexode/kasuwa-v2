@@ -45,10 +45,16 @@ export class ApprovalsService implements OnModuleInit {
     return this.dbs.withTenantTx(ctx, fn);
   }
 
-  /** user -> itself; role -> members assigned the role; queue -> team members; manager -> not modelled yet (S1). */
+  /** user -> itself; role -> members assigned the role; queue -> team members; manager -> the leads of the submitter's teams, else the workspace owner. */
   private resolver(tx: Tx): ApproverResolver {
-    return async (ref: ApproverRef) => {
+    return async (ref: ApproverRef, submitterId: string) => {
       if (ref.type === 'user') return ref.id ? [ref.id] : [];
+      if (ref.type === 'manager') {
+        const leads = await rows<{ user_id: string }>(tx, sql`select distinct lead.user_id from team_member me join team_member lead on lead.team_id = me.team_id and lead.role = 'lead' where me.user_id = ${submitterId} and lead.user_id <> ${submitterId}`);
+        if (leads.length) return leads.map((r) => r.user_id);
+        const owner = await row<{ user_id: string }>(tx, sql`select user_id from tenant_member where status = 'active' and user_id <> ${submitterId} order by created_at asc, id asc limit 1`);
+        return owner ? [owner.user_id] : [];
+      }
       if (ref.type === 'role' && ref.id) {
         return (await rows<{ user_id: string }>(tx, sql`select m.user_id from role_assignment ra join tenant_member m on m.id = ra.target_id where ra.role_id = ${ref.id} and ra.target_type = 'member' and m.status = 'active'`)).map((r) => r.user_id);
       }

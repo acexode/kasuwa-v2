@@ -5,7 +5,7 @@
     "description": "Who signs off on discounts, refunds and other risky changes.",
     "edit": "Edit process",
     "start": "When does it start?",
-    "startHelp": "Checked when someone saves a {object}",
+    "startHelp": "Checked when someone submits a {object} for approval",
     "startAll": "Every time. This process has no entry conditions.",
     "locked": "The record is locked while it waits for approval.",
     "who": "Who approves?",
@@ -38,7 +38,12 @@
       "isNotEmpty": "is not empty",
       "between": "is between",
       "relative": "is within"
-    }
+    },
+    "delete": "Delete process",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteBody": "Requests already waiting keep going; no new ones can use this process.",
+    "pickApprover": "Choose…",
+    "pickObject": "Choose an object"
   },
   "community": {
     "title": "Community",
