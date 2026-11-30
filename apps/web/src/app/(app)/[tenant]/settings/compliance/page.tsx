@@ -1,5 +1,5 @@
-import { CompliancePage } from '@/features/compliance/compliance-page';
+import { ConsentPage } from '@/features/compliance/consent-page';
 
 export default function Page() {
-  return <CompliancePage />;
+  return <ConsentPage />;
 }

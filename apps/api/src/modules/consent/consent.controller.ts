@@ -66,6 +66,12 @@ export class ConsentController {
     return { data: await this.dbs.withTenantTx(ctx, (tx) => this.consent.settings(tx)) };
   }
 
+  @Get('summary')
+  @ApiOperation({ summary: 'Headline consent and DND figures for the settings pages (counts only)' })
+  async summary(@Ctx() ctx: RequestContext) {
+    return { data: await this.dbs.withTenantTx(ctx, (tx) => this.consent.summary(tx)) };
+  }
+
   @Put('settings')
   @ApiOperation({ summary: 'Update opt-in mode (POPIA s.69), default country, quiet hours and DSAR clocks' })
   async updateSettings(@Ctx() ctx: RequestContext, @Body() body: unknown) {

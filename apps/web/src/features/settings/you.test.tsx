@@ -296,7 +296,7 @@ describe('settings home and shell', () => {
     expect(pages('data')).toEqual(expect.arrayContaining(['Translations', 'Forecasting']));
     expect(pages('layouts')).toContain('Page layouts');
     expect(pages('channels')).toContain('Communication overview');
-    expect(pages('compliance')).toContain('Legal');
+    expect(pages('compliance')).toContain('Legal and DPA');
     expect(pages('workspace')).toContain('Lab');
     await waitFor(() => expect(within(nav).getAllByText('Profile').length).toBeGreaterThan(0));
     act(() => setSettingsAttention('experience', true));

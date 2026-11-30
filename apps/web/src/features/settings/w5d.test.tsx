@@ -6,6 +6,7 @@ import { server } from '@/test/msw';
 import { setAccessToken } from '@/lib/api';
 import dataModel from '../../../messages/en/dataModel.json';
 import wsettings from '../../../messages/en/wsettings.json';
+import settingsCompliance from '../../../messages/en/settingsCompliance.json';
 import fr from '../../../messages/fr/wsettings.json';
 import pcm from '../../../messages/pcm/wsettings.json';
 import { relationEdges, layoutBoxes } from '../data-model/overview-page';
@@ -25,7 +26,7 @@ vi.mock('next/navigation', async () => {
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => '/', useParams: () => ({ tenant: 'acme' }) };
 });
 
-const msgs = { ...messages, wsettings, dataModel, accounts: { domains: { title: 'Sending domains' } } };
+const msgs = { ...messages, wsettings, settingsCompliance, dataModel, accounts: { domains: { title: 'Sending domains' } } };
 
 beforeEach(() => {
   setAccessToken(null);
@@ -103,12 +104,12 @@ describe('privacy and legal', () => {
   it('saves policy links', async () => {
     let put: Record<string, unknown> | undefined;
     server.use(
-      http.get('/api/v1/workspace/legal', () => HttpResponse.json({ data: { privacyPolicyUrl: null, termsUrl: null, dpaContactEmail: null, dataProcessingRegion: null, dpaAcceptedAt: null, dpaAcceptedBy: null } })),
+      http.get('/api/v1/workspace/legal', () => HttpResponse.json({ data: { privacyPolicyUrl: null, termsUrl: null, dpaContactEmail: null, dataProcessingRegion: null, dpaAcceptedAt: null, dpaAcceptedBy: null, dpoName: null, ndpcCategory: null, ndpcRegistrationNumber: null } })),
       http.put('/api/v1/workspace/legal', async ({ request }) => { put = (await request.json()) as Record<string, unknown>; return HttpResponse.json({ data: {} }); }),
     );
     renderApp(<LegalPage />, { msgs });
-    await userEvent.type(await screen.findByLabelText('Privacy policy URL'), 'https://acme.test/privacy');
-    await userEvent.click(await screen.findByRole('button', { name: 'Save' }));
+    await userEvent.type(await screen.findByLabelText('Privacy policy'), 'https://acme.test/privacy');
+    await userEvent.click(await screen.findByRole('button', { name: /^Save/ }));
     await waitFor(() => expect(put?.privacyPolicyUrl).toBe('https://acme.test/privacy'));
     expect(put?.termsUrl).toBeNull();
   });

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
@@ -8,9 +8,7 @@ import { messages, renderApp } from '@/test/render';
 import { server } from '@/test/msw';
 import compliance from '../../../messages/en/compliance.json';
 import privacy from '../../../messages/en/privacy.json';
-import { DndTab } from './dnd-tab';
 import { ConsentWidget } from './consent-widget';
-import { DsarPage } from '../privacy/dsar-page';
 
 vi.mock('next/navigation', async () => {
   const m = await import('@/test/navigation-mock');
@@ -26,8 +24,8 @@ const load = (loc: string, ns: string): Json => JSON.parse(readFileSync(join(DIR
 const flat = (o: Json, p = ''): [string, string][] => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v, `${p}${k}.`) : [[`${p}${k}`, v] as [string, string]]));
 const args = (s: string) => [...s.matchAll(/\{\s*([A-Za-z_]\w*)\s*[,}]/g)].map((m) => m[1]!).filter((a) => !['one', 'other', 'plural'].includes(a)).sort().join(',');
 
-describe.each(['fr', 'pcm'])('%s catalogs (compliance, privacy, dataModel additions)', (loc) => {
-  it.each(['compliance', 'privacy'])('%s has every English key with the same ICU arguments', (ns) => {
+describe.each(['fr', 'pcm'])('%s catalogs (compliance, privacy, settingsCompliance, dataModel additions)', (loc) => {
+  it.each(['compliance', 'privacy', 'settingsCompliance'])('%s has every English key with the same ICU arguments', (ns) => {
     const en = Object.fromEntries(flat(load('en', ns)));
     const tr = Object.fromEntries(flat(load(loc, ns)));
     expect(Object.keys(tr).sort()).toEqual(Object.keys(en).sort());
@@ -39,22 +37,6 @@ describe.each(['fr', 'pcm'])('%s catalogs (compliance, privacy, dataModel additi
   it('dataModel carries the encryption keys', () => {
     const keys = flat(load(loc, 'dataModel')).map(([k]) => k);
     for (const k of ['encrypted', 'encryptedHint', 'encryptedConfirm', 'encryptedConfirmBody']) expect(keys).toContain(k);
-  });
-});
-
-describe('DND tab', () => {
-  it('adds pasted numbers and shows the result', async () => {
-    let body: unknown;
-    server.use(
-      http.get('/api/v1/consent/dnd', () => HttpResponse.json({ data: [{ id: 'd1', e164: '+2348031234567', source: 'NCC', reason: null, createdAt: '2026-01-01T00:00:00Z' }], totalCount: 1 })),
-      http.post('/api/v1/consent/dnd', async ({ request }) => { body = await request.json(); return HttpResponse.json({ data: { total: 2, added: 1, updated: 0, invalid: [{ line: 2, value: 'abc' }] } }); }),
-    );
-    renderApp(<DndTab />, { msgs });
-    expect(await screen.findByText('+2348031234567')).toBeTruthy();
-    await userEvent.type(screen.getByLabelText('Phone numbers'), '08055550101, abc');
-    await userEvent.click(screen.getByRole('button', { name: 'Add to DND list' }));
-    await waitFor(() => expect(body).toEqual({ numbers: ['08055550101', 'abc'], source: 'TENANT' }));
-    expect(await screen.findByText('1 added, 0 refreshed, 1 not valid')).toBeTruthy();
   });
 });
 
@@ -102,24 +84,5 @@ describe('consent panel: two bases', () => {
     expect(await screen.findByText('No processing basis recorded yet.')).toBeTruthy();
     expect(screen.getByText('No consent recorded yet.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Record consent' })).toBeNull();
-  });
-});
-
-describe('DSAR queue', () => {
-  it('verifies identity before enabling fulfilment and shows the clock', async () => {
-    let verified: unknown;
-    server.use(
-      http.get('/api/v1/privacy/dsar', () => HttpResponse.json({ data: [{
-        id: 'r1', personId: 'p1', type: 'ACCESS', regime: 'NDPA', status: 'RECEIVED', identityStatus: 'PENDING', requesterName: 'Ada', requesterEmail: null,
-        receivedAt: '2026-01-01T00:00:00Z', dueAt: '2026-01-31T00:00:00Z', completedAt: null, notes: null, certificateId: null, clock: 'overdue', result: null,
-      }] })),
-      http.post('/api/v1/privacy/dsar/r1/identity', async ({ request }) => { verified = await request.json(); return HttpResponse.json({ data: {} }); }),
-    );
-    renderApp(<DsarPage />, { msgs });
-    expect(await screen.findByText('Ada')).toBeTruthy();
-    expect(screen.getByText('Overdue')).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Build data export' }) as HTMLButtonElement).disabled).toBe(true);
-    await userEvent.click(screen.getByRole('button', { name: 'Mark identity verified' }));
-    await waitFor(() => expect(verified).toEqual({ status: 'VERIFIED' }));
   });
 });

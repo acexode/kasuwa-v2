@@ -57,9 +57,14 @@ const ROWS: Row[] = [
   ['integrations', 'functions', 'developers/functions', 'api', 'API_KEYS_AND_WEBHOOKS'], // not in the design
   ['integrations', 'partners', 'partners', 'partners'],
 
-  ['compliance', 'compliance', 'compliance', 'shield-check'],
+  ['compliance', 'compliance', 'compliance', 'shield-check', undefined, 'exact'],
+  ['compliance', 'dnd', 'compliance/dnd', 'dnd-alert'],
+  ['compliance', 'retention', 'compliance/retention', 'archive'],
+  ['compliance', 'encryption', 'compliance/encryption', 'hash'],
   ['compliance', 'privacy', 'privacy', 'file-lock'],
+  ['compliance', 'registers', 'compliance/registers', 'globe-meridian'],
   ['compliance', 'audit', 'audit', 'audit-log', 'SECURITY'],
+  ['compliance', 'legal', 'legal', 'scale', 'WORKSPACE'],
 ];
 
 ROWS.forEach(([group, id, path, icon, flag, match], i) =>
