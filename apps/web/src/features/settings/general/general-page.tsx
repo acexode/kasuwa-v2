@@ -39,7 +39,6 @@ const sameList = (a: unknown[], b: unknown[]) => JSON.stringify(a) === JSON.stri
 /** Logo tile: the uploaded picture, or the workspace initials on the dark tile the design uses. */
 function LogoTile({ name, src, size }: { name: string; src: string | null; size: 56 | 40 }) {
   const cls = size === 56 ? 'size-14 rounded-[14px] text-[20px]' : 'size-10 rounded-[10px] text-[14px]';
-  // eslint-disable-next-line @next/next/no-img-element -- a data URL the user just picked; next/image cannot optimise it
   if (src) return <img src={src} alt="" className={`${cls} flex-none object-cover`} />;
   return <span aria-hidden className={`flex flex-none items-center justify-center bg-ink font-bold text-surface ${cls}`}>{initials(name)}</span>;
 }
