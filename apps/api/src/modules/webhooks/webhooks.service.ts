@@ -10,7 +10,7 @@ import { badRequest, notFound } from '../../core/http/problem';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { WorkflowQueues } from '../workflows/queues';
 import { textArray } from '../workflows/sql';
-import { attemptDelivery, matchesPattern, type Delivery } from './delivery';
+import { attemptDelivery, buildTestPayload, matchesPattern, newDelivery, TEST_EVENT_TYPE, TEST_TIMEOUT_MS, type Delivery, type Sender } from './delivery';
 
 const PRIVATE_HOST = /^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.0\.0\.0|\[?::1\]?$|172\.(1[6-9]|2\d|3[01])\.)/;
 
@@ -25,7 +25,7 @@ type HookRow = { id: string; url: string; event_patterns: string[]; secret_enc: 
 type DeliveryRow = { id: string; webhook_id: string; event_type: string; payload: unknown; status: Delivery['status']; attempts: number; next_attempt_at: unknown; log: Delivery['log']; created_at: unknown };
 
 const hookDto = (h: HookRow) => ({ id: h.id, url: h.url, eventPatterns: h.event_patterns, isActive: h.is_active, description: h.description });
-const deliveryDto = (d: DeliveryRow) => ({ id: d.id, eventType: d.event_type, status: d.status, attempts: d.attempts, nextAttemptAt: d.next_attempt_at ? toIso(d.next_attempt_at) : null, createdAt: toIso(d.created_at), log: d.log });
+const deliveryDto = (d: DeliveryRow) => ({ id: d.id, eventType: d.event_type, status: d.status, attempts: d.attempts, nextAttemptAt: d.next_attempt_at ? toIso(d.next_attempt_at) : null, createdAt: toIso(d.created_at), isTest: d.event_type === TEST_EVENT_TYPE, log: d.log });
 
 @Injectable()
 export class WebhooksService {
@@ -35,6 +35,13 @@ export class WebhooksService {
     private readonly crypto: EncryptionService,
     private readonly queues: WorkflowQueues,
   ) {}
+
+  /** Every outbound request goes through the URL safety check first, then a plain fetch without redirects. */
+  sender: Sender = async (url, headers, body, timeoutMs) => {
+    try { assertPublicUrl(url); } catch { throw new Error('URL not allowed: must be a public http(s) address'); }
+    const res = await fetch(url, { method: 'POST', headers, body, signal: AbortSignal.timeout(timeoutMs), redirect: 'manual' });
+    return { status: res.status };
+  };
 
   async list(ctx: RequestContext) {
     return this.dbs.withTenantTx(ctx, async (tx) => (await rows<HookRow>(tx, sql`select * from webhook order by created_at desc`)).map(hookDto));
@@ -82,6 +89,22 @@ export class WebhooksService {
     return { id: created, status: 'PENDING' };
   }
 
+  /**
+   * Sends one clearly marked sample event through the same signing and sender as real deliveries and waits for the result.
+   * Logged like any delivery (event type `webhook.test`) but never retried.
+   */
+  async sendTest(ctx: RequestContext, webhookId: string) {
+    const h = await this.dbs.withTenantTx(ctx, (tx) => row<HookRow>(tx, sql`select * from webhook where id = ${webhookId}`));
+    if (!h) throw notFound('Webhook not found');
+    const now = new Date();
+    const delivery = newDelivery(h.id, TEST_EVENT_TYPE, buildTestPayload(now));
+    await attemptDelivery(delivery, { url: h.url, secret: this.crypto.decrypt(h.secret_enc) }, this.sender, now, { timeoutMs: TEST_TIMEOUT_MS, retry: false });
+    await this.dbs.withTenantTx(ctx, (tx) => tx.execute(sql`insert into webhook_delivery (id, tenant_id, webhook_id, event_type, payload, status, attempts, log)
+      values (${delivery.id}, ${ctx.tenantId}, ${h.id}, ${TEST_EVENT_TYPE}, ${JSON.stringify(delivery.payload)}::jsonb, ${delivery.status}, ${delivery.attempts}, ${JSON.stringify(delivery.log)}::jsonb)`));
+    const last = delivery.log[delivery.log.length - 1]!;
+    return { deliveryId: delivery.id, ok: delivery.status === 'DELIVERED', status: last.status ?? null, durationMs: last.durationMs, error: last.error ?? null };
+  }
+
   /** Fans every event out to matching active webhooks. Idempotent per (webhook, event) through the delivery id. */
   @OnKasuwaEvent('*')
   async onEvent(event: KasuwaEvent): Promise<void> {
@@ -116,11 +139,7 @@ export class WebhooksService {
     await attemptDelivery(
       delivery,
       { url: h.url, secret: this.crypto.decrypt(h.secret_enc) },
-      async (url, headers, body, timeoutMs) => {
-        assertPublicUrl(url);
-        const res = await fetch(url, { method: 'POST', headers, body, signal: AbortSignal.timeout(timeoutMs), redirect: 'manual' });
-        return { status: res.status };
-      },
+      this.sender,
       new Date(),
     );
     await this.dbs.withTenantTx(ctx, (tx) => tx.execute(sql`update webhook_delivery set status = ${delivery.status}, attempts = ${delivery.attempts}, next_attempt_at = ${delivery.nextAttemptAt ?? null}::timestamptz,

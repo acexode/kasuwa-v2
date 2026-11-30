@@ -3,7 +3,7 @@
 import { useQueries } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { AlertIcon, EmptyState, PlusIcon, RetryIcon, Sheet, Skeleton, Switch, ViewedIcon } from '@kasuwa/ui';
+import { AlertIcon, EmptyState, PaperPlaneIcon, PlusIcon, RetryIcon, Sheet, Skeleton, Switch, ViewedIcon } from '@kasuwa/ui';
 import { getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
@@ -14,7 +14,7 @@ import { SettingsPage } from '../chrome';
 import { Labelled, YouInput } from '../you-ui';
 import { MonoChip } from '../integrations/intg-ui';
 import { relRowBtn } from '@/features/relay/relay-ui';
-import { useWfMutation, useWfQuery, wfApi, type Delivery, type Webhook } from './../../workflows/api';
+import { useWfMutation, useWfQuery, wfApi, type Delivery, type TestResult, type Webhook } from './../../workflows/api';
 
 const COLS = 'minmax(0,1.6fr) minmax(0,1.5fr) 96px 150px 40px';
 const DAY = 86_400_000;
@@ -57,13 +57,25 @@ function Deliveries({ hook }: { hook: Webhook }) {
   const list = useWfQuery(['deliveries', hook.id], () => wfApi.deliveries(hook.id));
   const replay = useWfMutation((id: string) => wfApi.replay(id), [['deliveries', hook.id]]);
   const [open, setOpen] = useState<string | null>(null);
+  const [result, setResult] = useState<TestResult | null>(null);
+  const sendTest = useWfMutation((id: string) => wfApi.sendTest(id), [['deliveries', hook.id]]);
   const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
   return (
     <Surface className="flex flex-col gap-1 p-6">
-      <div className="flex flex-col gap-0.5 pb-2">
-        <span className="text-lg font-semibold">{ti('recent', { name: hook.description || hook.url })}</span>
-        <span className="text-[13px] text-slate">{ti('signed')}</span>
+      <div className="flex items-center gap-3 pb-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-lg font-semibold">{ti('recent', { name: hook.description || hook.url })}</span>
+          <span className="text-[13px] text-slate">{ti('signed')}</span>
+        </div>
+        <button type="button" className={relRowBtn} disabled={sendTest.isPending} aria-busy={sendTest.isPending} onClick={() => { setResult(null); sendTest.mutate(hook.id, { onSuccess: setResult, onError: () => setResult({ deliveryId: '', ok: false, status: null, durationMs: 0, error: ti('testUnreachable') }) }); }}>
+          <PaperPlaneIcon size={16} />{sendTest.isPending ? ti('testSending') : ti('sendTest')}
+        </button>
       </div>
+      {result && (
+        <p role="status" className={`m-0 pb-2 text-[13px] ${result.ok ? 'text-jade-deep' : 'text-status-critical-text'}`}>
+          {result.ok ? ti('testOk', { status: result.status ?? 0, ms: result.durationMs }) : ti('testFailed', { detail: result.status ? `HTTP ${result.status}` : result.error ?? '' })}
+        </p>
+      )}
       {list.isLoading ? <Skeleton className="h-16 w-full" /> : !list.data?.length ? <p className="m-0 border-t border-divider pt-4 text-[14px] text-slate">{t('webhooks.noDeliveries')}</p> : (
         <ul className="m-0 list-none p-0">
           {list.data.map((d) => {
@@ -73,7 +85,7 @@ function Deliveries({ hook }: { hook: Webhook }) {
               <li key={d.id} className="border-t border-divider">
                 <div className="grid min-h-12 grid-cols-[56px_minmax(0,1fr)_90px_130px_40px] items-center gap-3 text-[14px] max-sm:grid-cols-[56px_minmax(0,1fr)_40px]">
                   <span className={`font-mono text-[13px] font-semibold ${ok ? 'text-jade-deep' : 'text-status-critical-text'}`}>{last?.status ?? '—'}</span>
-                  <button type="button" className="min-w-0 truncate border-0 bg-transparent p-0 text-left font-mono text-[13px] text-ink" onClick={() => setOpen(open === d.id ? null : d.id)}>{d.eventType} · {t('webhooks.attempts', { n: d.attempts })}</button>
+                  <button type="button" className="min-w-0 truncate border-0 bg-transparent p-0 text-left font-mono text-[13px] text-ink" onClick={() => setOpen(open === d.id ? null : d.id)}>{d.eventType} · {t('webhooks.attempts', { n: d.attempts })}{d.isTest ? <span className="ml-2 align-middle"><MonoChip>{ti('testBadge')}</MonoChip></span> : null}</button>
                   <span className="text-[13px] text-slate tabular-nums max-sm:hidden">{time.format(new Date(d.createdAt))}</span>
                   <span className={`text-[13px] max-sm:hidden ${ok ? 'text-slate' : 'text-status-critical-text'}`}>{ok ? (last ? `${last.durationMs} ms` : '') : t(`deliveryStatus.${d.status}`)}</span>
                   {ok ? (

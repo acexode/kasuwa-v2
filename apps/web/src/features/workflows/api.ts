@@ -31,6 +31,7 @@ import { qk } from '@/lib/query-client';
  *  POST   /records/:object/:id/transitions/:tid/checklist {itemId, done}
  *  (the stage change itself is an ordinary PATCH /records/:object/:id; the server returns 422 + errors when gated)
  *
+ *  POST /webhooks/:id/test (sample event, result returned synchronously) ;
  *  GET|POST /webhooks ; PATCH|DELETE /webhooks/:id ; GET /webhooks/:id/deliveries ; POST /webhook-deliveries/:id/replay
  *  GET|POST /logic-functions ; PUT /logic-functions/:id ; GET /logic-functions/:id/logs ; POST /logic-functions/:id/test
  */
@@ -73,7 +74,8 @@ export type MissingRequirement =
 export type TransitionOption = { transition: TransitionDef; missing: MissingRequirement[]; allowed: boolean; overdue?: boolean };
 
 export type Webhook = { id: string; url: string; eventPatterns: string[]; isActive: boolean; description?: string | null; secret?: string };
-export type Delivery = { id: string; eventType: string; status: 'PENDING' | 'DELIVERED' | 'RETRYING' | 'DEAD'; attempts: number; nextAttemptAt?: string | null; createdAt: string; log: { at: string; attempt: number; status?: number; error?: string; durationMs: number }[] };
+export type TestResult = { deliveryId: string; ok: boolean; status: number | null; durationMs: number; error: string | null };
+export type Delivery = { id: string; isTest?: boolean; eventType: string; status: 'PENDING' | 'DELIVERED' | 'RETRYING' | 'DEAD'; attempts: number; nextAttemptAt?: string | null; createdAt: string; log: { at: string; attempt: number; status?: number; error?: string; durationMs: number }[] };
 export type LogicFunction = { id: string; name: string; code: string; timeoutMs: number; isActive: boolean; triggers: { http?: { path: string }; cron?: { expression: string }; event?: { pattern: string } }; env?: { name: string; isSecret: boolean; value?: string }[] };
 export type FunctionLog = { id: string; triggerType: string; ok: boolean; durationMs: number; logs: string[]; error?: string | null; createdAt: string };
 
@@ -112,6 +114,7 @@ export const wfApi = {
   saveWebhook: (w: Partial<Webhook> & { url: string; eventPatterns: string[] }) => (w.id ? item(patch<ItemResponse<Webhook>>(`/webhooks/${w.id}`, { body: w })) : item(post<ItemResponse<Webhook>>('/webhooks', { body: w }))),
   deleteWebhook: (id: string) => api.delete<unknown>(`/webhooks/${id}`),
   deliveries: (id: string) => list<Delivery>(`/webhooks/${id}/deliveries`),
+  sendTest: (id: string) => item(post<ItemResponse<TestResult>>(`/webhooks/${id}/test`)),
   replay: (deliveryId: string) => item(post<ItemResponse<Delivery>>(`/webhook-deliveries/${deliveryId}/replay`)),
 
   functions: () => list<LogicFunction>('/logic-functions'),

@@ -78,7 +78,13 @@
     "pause": "Suspendre",
     "resume": "Reprendre",
     "deleteTitle": "Supprimer {name} ?",
-    "deleteBody": "Il cesse de recevoir des événements immédiatement. Les livraisons passées sont aussi supprimées."
+    "deleteBody": "Il cesse de recevoir des événements immédiatement. Les livraisons passées sont aussi supprimées.",
+    "sendTest": "Envoyer un événement de test",
+    "testSending": "Envoi…",
+    "testOk": "Événement de test livré · HTTP {status} · {ms} ms",
+    "testFailed": "Échec de l'événement de test · {detail}",
+    "testUnreachable": "Impossible de joindre Kasuwa. Réessayez.",
+    "testBadge": "Test"
   },
   "functions": {
     "title": "Fonctions",

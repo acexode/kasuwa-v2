@@ -78,7 +78,13 @@
     "pause": "Pause",
     "resume": "Resume",
     "deleteTitle": "Delete {name}?",
-    "deleteBody": "It stops receiving events straight away. Past deliveries are removed too."
+    "deleteBody": "It stops receiving events straight away. Past deliveries are removed too.",
+    "sendTest": "Send test event",
+    "testSending": "Sending…",
+    "testOk": "Test event delivered · HTTP {status} · {ms} ms",
+    "testFailed": "Test event failed · {detail}",
+    "testUnreachable": "Could not reach Kasuwa. Try again.",
+    "testBadge": "Test"
   },
   "functions": {
     "title": "Functions",
