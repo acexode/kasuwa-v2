@@ -15,6 +15,7 @@
     "hint": "drag to reorder, switch off to hide",
     "addLink": "Add link",
     "addFolder": "Add folder",
+    "seed": "Start from my objects",
     "fixed": "Fixed",
     "empty": "The workspace menu is empty. Add a link or a folder.",
     "saved": "Navigation saved",

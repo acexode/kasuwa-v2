@@ -18,7 +18,7 @@ export type LegalLinks = { privacyPolicyUrl?: string | null; termsUrl?: string |
 /** The workspace's own policy links (Settings > Legal), when it has set them. Only http(s) addresses are linked. */
 export function LegalFooter({ links }: { links?: LegalLinks }) {
   if (!links) return null;
-  const safe = (u?: string | null) => (u && /^https?:///i.test(u) ? u : null);
+  const safe = (u?: string | null) => (u && /^https?:\/\//i.test(u) ? u : null);
   const items = [[safe(links.privacyPolicyUrl), links.privacyLabel], [safe(links.termsUrl), links.termsLabel]].filter((x): x is [string, string] => !!x[0]);
   if (!items.length) return null;
   return (
