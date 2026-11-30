@@ -78,7 +78,13 @@
     "pause": "Pause",
     "resume": "Resume",
     "deleteTitle": "Delete {name}?",
-    "deleteBody": "E go stop to receive events now now. Dem go remove the old deliveries too."
+    "deleteBody": "E go stop to receive events now now. Dem go remove the old deliveries too.",
+    "sendTest": "Send test event",
+    "testSending": "E dey send…",
+    "testOk": "Test event don reach · HTTP {status} · {ms} ms",
+    "testFailed": "Test event no work · {detail}",
+    "testUnreachable": "We no fit reach Kasuwa. Try again.",
+    "testBadge": "Test"
   },
   "functions": {
     "title": "Functions",

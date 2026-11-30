@@ -260,3 +260,36 @@ describe.each(['fr', 'pcm'])('%s catalog (W20-G)', (loc) => {
     }
   });
 });
+
+describe('Webhooks: send test event', () => {
+  const hook = { id: 'h1', url: 'https://etl.sahel.ng/kasuwa', eventPatterns: ['deal.*'], isActive: true, description: 'Data warehouse sync' };
+  const testRow = { id: 't1', isTest: true, eventType: 'webhook.test', status: 'DELIVERED', attempts: 1, createdAt: new Date().toISOString(), log: [{ at: new Date().toISOString(), attempt: 1, status: 200, durationMs: 41 }] };
+
+  it('shows a pending state, then the status and time, and the new test row', async () => {
+    let rowsNow: unknown[] = [];
+    let release: () => void = () => {};
+    server.use(
+      http.get('*/api/v1/webhooks', () => list([hook])),
+      http.get('*/api/v1/webhooks/h1/deliveries', () => list(rowsNow)),
+      http.post('*/api/v1/webhooks/h1/test', async () => { await new Promise<void>((r) => { release = r; }); rowsNow = [testRow]; return HttpResponse.json({ data: { deliveryId: 't1', ok: true, status: 200, durationMs: 41, error: null } }); }),
+    );
+    renderApp(<WebhooksPage />, { msgs });
+    await userEvent.click(await screen.findByRole('button', { name: 'Send test event' }));
+    expect(await screen.findByRole('button', { name: 'Sending…' })).toBeDisabled();
+    release();
+    expect(await screen.findByRole('status')).toHaveTextContent('Test event delivered · HTTP 200 · 41 ms');
+    expect(await screen.findByText('webhook.test · 1 attempt')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send test event' })).toBeEnabled();
+  });
+
+  it('reports a failure with its status or error', async () => {
+    server.use(
+      http.get('*/api/v1/webhooks', () => list([hook])),
+      http.get('*/api/v1/webhooks/h1/deliveries', () => list([])),
+      http.post('*/api/v1/webhooks/h1/test', () => HttpResponse.json({ data: { deliveryId: 't2', ok: false, status: null, durationMs: 12, error: 'ECONNREFUSED' } })),
+    );
+    renderApp(<WebhooksPage />, { msgs });
+    await userEvent.click(await screen.findByRole('button', { name: 'Send test event' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Test event failed · ECONNREFUSED');
+  });
+});

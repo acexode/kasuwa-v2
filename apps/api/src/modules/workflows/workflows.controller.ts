@@ -159,6 +159,7 @@ export class WebhooksController {
   @Patch('webhooks/:id') async update(@Ctx() ctx: RequestContext, @Param('id') id: string, @Body() b: unknown) { this.guard(ctx); return item(await this.svc.update(ctx, parse(IdParam, id), parse(this.Body.partial(), b))); }
   @Delete('webhooks/:id') @HttpCode(204) async remove(@Ctx() ctx: RequestContext, @Param('id') id: string) { this.guard(ctx); await this.svc.remove(ctx, parse(IdParam, id)); }
   @Get('webhooks/:id/deliveries') async deliveries(@Ctx() ctx: RequestContext, @Param('id') id: string) { this.guard(ctx); return list(await this.svc.deliveries(ctx, parse(IdParam, id))); }
+  @Post('webhooks/:id/test') @HttpCode(200) async sendTest(@Ctx() ctx: RequestContext, @Param('id') id: string) { this.guard(ctx); return item(await this.svc.sendTest(ctx, parse(IdParam, id))); }
   @Post('webhook-deliveries/:id/replay') async replay(@Ctx() ctx: RequestContext, @Param('id') id: string) { this.guard(ctx); return item(await this.svc.replay(ctx, parse(IdParam, id))); }
 }
 

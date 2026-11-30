@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attemptDelivery, BACKOFF_SECONDS, buildHeaders, matchesPattern, MAX_ATTEMPTS, newDelivery, replay, signPayload, verifySignature } from './delivery';
+import { attemptDelivery, BACKOFF_SECONDS, buildHeaders, buildTestPayload, TEST_EVENT_TYPE, matchesPattern, MAX_ATTEMPTS, newDelivery, replay, signPayload, verifySignature } from './delivery';
 
 const now = new Date('2026-03-01T00:00:00Z');
 const hook = { url: 'https://x.test/h', secret: 's3cret' };
@@ -63,5 +63,28 @@ describe('delivery', () => {
     const r = replay(d);
     expect(r).toMatchObject({ status: 'PENDING', attempts: 0, payload: { k: 1 } });
     expect(r.id).not.toBe(d.id);
+  });
+});
+
+describe('test events', () => {
+  it('builds a clearly marked sample payload', () => {
+    const p = buildTestPayload(now);
+    expect(p.test).toBe(true);
+    expect(p.message).toMatch(/test event/i);
+    expect(p.sample.occurredAt).toBe(now.toISOString());
+  });
+  it('marks the envelope, signs it and does not retry on failure', async () => {
+    let sent: { headers: Record<string, string>; body: string } | undefined;
+    const d = newDelivery('w', TEST_EVENT_TYPE, buildTestPayload(now));
+    await attemptDelivery(d, hook, async (_u, headers, body) => { sent = { headers, body }; return { status: 500 }; }, now, { retry: false });
+    expect(JSON.parse(sent!.body)).toMatchObject({ type: 'webhook.test', test: true, data: { test: true } });
+    expect(verifySignature(hook.secret, sent!.headers, sent!.body, now)).toBe(true);
+    expect(d.status).toBe('DEAD');
+    expect(d.nextAttemptAt).toBeUndefined();
+  });
+  it('real events carry no test flag', async () => {
+    let body = '';
+    await attemptDelivery(newDelivery('w', 'deal.won', {}), hook, async (_u, _h, b) => { body = b; return { status: 200 }; }, now);
+    expect(JSON.parse(body).test).toBeUndefined();
   });
 });
