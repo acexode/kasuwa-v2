@@ -168,7 +168,7 @@ describe('Do not disturb', () => {
       http.post('/api/v1/consent/dnd/sync-registry', () => { synced = true; return HttpResponse.json({ data: { total: 0, added: 0, updated: 0, invalid: [] } }); }),
     );
     renderApp(<DndPage />, { msgs });
-    expect(await screen.findByText('+2348031234567')).toBeInTheDocument();
+    expect(await screen.findByText('+234 803 123 4567')).toBeInTheDocument();
     expect(screen.getByText('NCC · full DND')).toBeInTheDocument();
     expect(screen.getByText('Replied STOP on SMS')).toBeInTheDocument();
     expect(screen.getByText('2 of 14 shown')).toBeInTheDocument();
