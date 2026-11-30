@@ -93,7 +93,7 @@ export function SettingsMarketingPage() {
               <ToggleRow title={t('cap.enabled')} hint={t('cap.hint')} checked={cap.enabled} onChange={(c) => patch({ cap: { ...cap, enabled: c } })} />
               {cap.enabled ? (
                 <div className="flex flex-wrap items-end gap-3">
-                  <div className="w-28"><Labelled label={t('cap.max')} error={Number.isInteger(max) && max >= 1 && max <= 50 ? undefined : t('cap.invalid')}>{(id) => <YouInput id={id} inputMode="numeric" value={cap.max} onChange={(e) => patch({ cap: { ...cap, max: e.target.value.replace(/\D/g, '').slice(0, 2) } })} />}</Labelled></div>
+                  <div className="w-40"><Labelled label={t('cap.max')} error={Number.isInteger(max) && max >= 1 && max <= 50 ? undefined : t('cap.invalid')}>{(id) => <YouInput id={id} inputMode="numeric" value={cap.max} onChange={(e) => patch({ cap: { ...cap, max: e.target.value.replace(/\D/g, '').slice(0, 2) } })} />}</Labelled></div>
                   <span className="pb-2.5 text-md text-slate-strong">{t('cap.window', { days: settings.data?.windowDays ?? 7 })}</span>
                 </div>
               ) : <span className="text-md text-slate-strong">{t('cap.off')}</span>}

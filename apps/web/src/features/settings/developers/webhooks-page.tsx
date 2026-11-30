@@ -129,8 +129,8 @@ export function WebhooksPage() {
       {list.isLoading ? <Skeleton className="h-32 w-full" /> : hooks.length === 0 ? (
         <Surface className="p-6"><EmptyState title={t('webhooks.empty')} description={ti('emptyHint')} /></Surface>
       ) : (
-        <Surface>
-          <div role="table" aria-label={t('webhooks.title')}>
+        <Surface className="overflow-x-auto">
+          <div role="table" aria-label={t('webhooks.title')} className="min-w-[760px]">
             <HeadRow cols={COLS}><span>{ti('col.endpoint')}</span><span>{ti('col.events')}</span><span>{ti('col.success')}</span><span>{ti('col.status')}</span><span /></HeadRow>
             {hooks.map((h) => {
               const v = health.get(h.id)!;

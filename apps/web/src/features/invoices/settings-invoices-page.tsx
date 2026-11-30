@@ -92,7 +92,7 @@ export function SettingsInvoicesPage() {
             <Labelled label={t('terms.default')} hint={ti('terms.help')}>
               {() => (
                 <div className="flex flex-wrap items-center gap-3">
-                  <Seg label={t('terms.default')} size={32} value={terms.code} onChange={(v) => patch({ terms: { code: v, custom: terms.custom } })}
+                  <Seg className="max-w-full overflow-x-auto" label={t('terms.default')} size={32} value={terms.code} onChange={(v) => patch({ terms: { code: v, custom: terms.custom } })}
                     options={TERM_CODES.map((c) => ({ value: c, label: t(`terms.${c}`) }))} />
                   {terms.code === 'CUSTOM' && <div className="w-24"><YouInput aria-label={t('terms.days')} inputMode="numeric" value={terms.custom} onChange={(e) => patch({ terms: { code: 'CUSTOM', custom: e.target.value.replace(/\D/g, '').slice(0, 3) } })} /></div>}
                 </div>

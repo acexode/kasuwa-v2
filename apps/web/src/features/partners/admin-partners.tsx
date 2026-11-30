@@ -68,8 +68,8 @@ function Deals({ partners }: { partners: Map<string, Partner> }) {
   if (q.isLoading) return <Skeleton className="h-40" />;
   if (!q.data?.length) return <Surface className="p-6"><EmptyState title={t('empty')} /></Surface>;
   return (
-    <Surface>
-      <div role="table" aria-label={t('empty')}>
+    <Surface className="overflow-x-auto">
+      <div role="table" aria-label={t('empty')} className="min-w-[860px]">
         <HeadRow cols={DEAL_COLS}><span>{ti('col.partner')}</span><span>{ti('col.deal')}</span><span className="text-right">{ti('col.value')}</span><span>{ti('col.status')}</span><span /><span /></HeadRow>
         {q.data.map((d) => (
           <BodyRow key={d.id} cols={DEAL_COLS} min={64} className="last:border-b-0">
@@ -110,9 +110,9 @@ function MdfAdmin({ partners }: { partners: Map<string, Partner> }) {
   if (q.isLoading) return <Skeleton className="h-40" />;
   if (!q.data?.length) return <Surface className="p-6"><EmptyState title={t('empty')} /></Surface>;
   return (
-    <Surface className="flex flex-col">
+    <Surface className="flex flex-col overflow-x-auto">
       <div className="px-6 py-5"><CardHead title={ti('mdf.title')} hint={ti('mdf.hint')} /></div>
-      <div role="table" aria-label={ti('mdf.title')} className="border-t border-ring">
+      <div role="table" aria-label={ti('mdf.title')} className="min-w-[760px] overflow-x-auto border-t border-ring">
         {q.data.map((m) => (
           <BodyRow key={m.id} cols={MDF_COLS} min={64} className="last:border-b-0">
             <PartnerCell partner={partners.get(m.partnerId)} />

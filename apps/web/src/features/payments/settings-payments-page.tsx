@@ -95,7 +95,7 @@ export function SettingsPaymentsPage() {
               const url = `${origin}/api/v1/payments/webhooks/${p}/${getTenant()}`;
               return (
                 <div key={p} className="flex items-center gap-2 rounded-[10px] bg-surface-sunken px-3 py-2">
-                  <span className="min-w-0 flex-1 truncate font-mono text-[12px]">{url}</span>
+                  <span className="min-w-0 flex-1 break-all font-mono text-[11px] leading-snug">{url}</span>
                   <button type="button" aria-label={ti('copy', { name: providerLabel(p) })} title={ti('copy', { name: providerLabel(p) })} className="flex size-6 flex-none items-center justify-center border-0 bg-transparent text-slate-strong" onClick={() => copy(url)}><CopyIcon size={14} /></button>
                 </div>
               );

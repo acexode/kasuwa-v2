@@ -150,7 +150,7 @@ describe('Functions', () => {
 
 describe('Partner programme', () => {
   const deal = { id: 'd1', name: 'Support desk', customerName: 'Lekki Health', partnerId: 'p1', amount: { amountMinor: '840000000', currencyCode: 'NGN' }, status: 'SUBMITTED', conflicts: [{ type: 'opportunity', name: 'Lekki deal', stage: 'Proposal' }], approvalRequestId: null };
-  const wire = (extra: unknown[] = []) => server.use(
+  const wire = (extra: Parameters<typeof server.use> = []) => server.use(
     http.get('/api/v1/records/partner', () => HttpResponse.json({ data: [{ id: 'p1', name: 'Zenith Tech Solutions', tier: 'GOLD' }, { id: 'p2', name: 'Accra Cloud', tier: 'SILVER' }] })),
     http.get('/api/v1/partners/deals', () => HttpResponse.json({ data: [deal] })),
     http.get('/api/v1/partners/mdf', () => HttpResponse.json({ data: [{ id: 'm1', title: 'Lagos CIO breakfast', partnerId: 'p1', status: 'SUBMITTED', budget: { amountMinor: '150000000', currencyCode: 'NGN' }, approvedAmount: null, claimAmount: null }] })),
