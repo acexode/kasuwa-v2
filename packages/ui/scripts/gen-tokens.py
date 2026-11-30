@@ -99,6 +99,13 @@ RAW = {
     # WhatsApp message preview (marketing composer and journey step): chat wallpaper and the button link colour
     "wa-wallpaper": ("#EFEAE2", "#1A2230"),
     "wa-link": ("#027EB5", "#5BB8E0"),
+    # Channel marks (settings, channels): each channel's own brand colour, the same in both themes
+    "ch-whatsapp": ("#1DA851", "#1DA851"),
+    "ch-sms": ("#3E6FB0", "#3E6FB0"),
+    "ch-voice": ("#7A3E1D", "#7A3E1D"),
+    "ch-facebook": ("#1877F2", "#1877F2"),
+    "ch-instagram": ("#C13584", "#C13584"),
+    "ch-ussd": ("#5B6472", "#5B6472"),
     # skeleton shimmer
     "skeleton-from": ("#EEF0F3", "#1D2532"),
     "skeleton-to": ("#F7F8FA", "#232C3A"),

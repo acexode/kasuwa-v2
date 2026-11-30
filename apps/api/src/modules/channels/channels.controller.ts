@@ -42,6 +42,12 @@ export class ChannelsController {
     return { data: await this.accounts.overview(ctx) };
   }
 
+  @Get('summary')
+  @TenantRoute()
+  async summary(@Ctx() ctx: RequestContext) {
+    return { data: await this.accounts.summary(ctx) };
+  }
+
   @Get('accounts')
   @TenantRoute()
   async list(@Ctx() ctx: RequestContext, @Query('kind') k?: string) {

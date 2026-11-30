@@ -60,8 +60,8 @@ export class CampaignsController {
   @Post('topics')
   @TenantRoute()
   async createTopic(@Ctx() ctx: RequestContext, @Body() body: unknown) {
-    const b = parse(z.object({ name: z.string().min(1), description: z.string().optional() }), body);
-    return { data: await this.svc.createTopic(ctx, b.name, b.description) };
+    const b = parse(z.object({ name: z.string().min(1), description: z.string().optional(), alwaysSent: z.boolean().optional() }), body);
+    return { data: await this.svc.createTopic(ctx, b.name, b.description, b.alwaysSent) };
   }
 
   @Delete('topics/:id')
@@ -74,8 +74,14 @@ export class CampaignsController {
   @Patch('topics/:id')
   @TenantRoute()
   async updateTopic(@Ctx() ctx: RequestContext, @Param('id') id: string, @Body() body: unknown) {
-    const b = parse(z.object({ name: z.string().min(1).optional(), description: z.string().nullable().optional() }), body);
+    const b = parse(z.object({ name: z.string().min(1).optional(), description: z.string().nullable().optional(), alwaysSent: z.boolean().optional() }), body);
     return { data: await this.svc.updateTopic(ctx, id, b) };
+  }
+
+  @Get('sending-health')
+  @TenantRoute()
+  async sendingHealth(@Ctx() ctx: RequestContext) {
+    return { data: await this.svc.sendingHealth(ctx) };
   }
 
   @Post('suppressions')

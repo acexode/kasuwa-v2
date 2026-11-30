@@ -96,6 +96,12 @@
   --color-money-neutral: var(--k-money-neutral);
   --color-wa-wallpaper: var(--k-wa-wallpaper);
   --color-wa-link: var(--k-wa-link);
+  --color-ch-whatsapp: var(--k-ch-whatsapp);
+  --color-ch-sms: var(--k-ch-sms);
+  --color-ch-voice: var(--k-ch-voice);
+  --color-ch-facebook: var(--k-ch-facebook);
+  --color-ch-instagram: var(--k-ch-instagram);
+  --color-ch-ussd: var(--k-ch-ussd);
   --color-funnel-1: var(--k-funnel-1);
   --color-funnel-2: var(--k-funnel-2);
   --color-funnel-3: var(--k-funnel-3);

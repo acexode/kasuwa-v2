@@ -124,6 +124,22 @@ export class ChannelAccountsService {
     return [...out.values()];
   }
 
+  /**
+   * Facts the Communication overview shows beside the channel cards: customers who can be reached on at least one
+   * channel, messages sent this month per channel kind and the last customer message per connection.
+   */
+  async summary(ctx: RequestContext): Promise<{ reachable: number; sentThisMonth: Record<string, number>; lastInbound: Record<string, string> }> {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const reach = await row<{ n: string }>(tx, sql`select count(*) as n from person where deleted_at is null and (nullif(emails->>'primaryEmail', '') is not null or nullif(phones->>'primaryPhoneNumber', '') is not null)`);
+      const sent = await rows<{ kind: string; n: string }>(tx, sql`select a.kind, count(*) as n from chat_message m join channel_account a on a.id = m.channel_account_id where m.direction = 'OUT' and m.created_at >= date_trunc('month', now()) group by a.kind`);
+      const mail = await row<{ n: string }>(tx, sql`select count(*) as n from campaign_delivery where sent_at >= date_trunc('month', now()) and status in ('sent', 'delivered', 'bounced', 'complained')`);
+      const last = await rows<{ id: string; at: string }>(tx, sql`select channel_account_id as id, max(created_at) as at from chat_message where direction = 'IN' and channel_account_id is not null group by channel_account_id`);
+      const sentThisMonth: Record<string, number> = Object.fromEntries(sent.map((r) => [r.kind, Number(r.n)]));
+      sentThisMonth.EMAIL = Number(mail?.n ?? 0);
+      return { reachable: Number(reach?.n ?? 0), sentThisMonth, lastInbound: Object.fromEntries(last.map((r) => [r.id, toIso(r.at)])) };
+    });
+  }
+
   async get(ctx: RequestContext, id: string): Promise<ChannelAccount> {
     return this.db.withTenantTx(ctx, async (tx) => this.present(await this.rowOf(tx, id)));
   }

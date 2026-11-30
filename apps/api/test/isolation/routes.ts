@@ -44,6 +44,8 @@ export const ISOLATION_CASES: IsolationCase[] = [
   // ---- W5-B: effective object access of the caller (own tenant only)
   { name: 'W5-B GET object-access', method: 'get', path: () => '/tenant/object-access', list: true, skip: ['otherProgramme'] },
   // ---- W5-C: the caller's own profile; it is keyed on the principal, so it must never mention victim data
+  // ---- W20-D: Channels settings (counts and health are tenant-wide)
+  ...['/channels/summary', '/campaigns/sending-health'].map((p): IsolationCase => ({ name: `W20-D GET ${p}`, method: 'get', path: () => p, list: true, skip: ['otherProgramme'] })),
   { name: 'W20-A GET my recent sign-in activity', method: 'get', path: () => '/me/security/activity', list: true },
   { name: 'W5-C GET my profile', method: 'get', path: () => '/me/profile', list: true },
   // ---- W6-D: AI prompts and tools, channel overview (tenant-wide settings: the other-programme attacker is a member without the admin flags)
