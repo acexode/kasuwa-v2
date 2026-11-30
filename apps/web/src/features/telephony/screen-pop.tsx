@@ -6,7 +6,8 @@ import { useEffect, useState } from 'react';
 import { Card, IconButton, CloseIcon } from '@kasuwa/ui';
 import { ScriptRunner } from '@/features/scripting/script-runner';
 import { getAccessToken, getTenant } from '@/lib/api';
-import { useFormat } from '@/lib/preferences';
+import { useFormat, usePreferences } from '@/lib/preferences';
+import { openSidePanel } from '@/shell/registry/side-panels';
 import type { ScreenPop } from './types';
 
 /** Subscribes to the agent's telephony SSE stream (EventSource cannot send headers, so the token rides in the query). */
@@ -59,5 +60,13 @@ export function ScreenPopHost() {
   const [pop, close] = useScreenPops();
   // The inbox shows the call in its own call-mode layout.
   const onInbox = /\/inbox(\/|$)/.test(usePathname() ?? '');
+  // App preferences > "Open the caller's record when a call comes in".
+  const { openCallerRecord } = usePreferences();
+  const callId = pop?.callId;
+  const callerId = pop?.contact?.id;
+  useEffect(() => {
+    if (openCallerRecord && callId && callerId && pop?.direction === 'INBOUND') openSidePanel('record.preview', { object: 'person', id: callerId });
+    // One open per call.
+  }, [callId]);
   return pop && !onInbox ? <ScreenPopCard pop={pop} onClose={close} /> : null;
 }

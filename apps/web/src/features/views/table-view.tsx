@@ -172,7 +172,7 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
               <span className={'flex w-10 shrink-0'} onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
                 <Checkbox look="table" aria-label={t('selectRow')} checked={checked} onCheckedChange={(c) => toggle(r.id, c === true)} />
               </span>
-              <button type="button" className="group/title flex min-w-0 max-w-full items-center gap-3 text-left" onClick={(e) => { e.stopPropagation(); onOpenRecord(r); }}>
+              <button type="button" data-record-id={r.id} className="group/title flex min-w-0 max-w-full items-center gap-3 text-left" onClick={(e) => { e.stopPropagation(); onOpenRecord(r); }}>
                 {personLike ? <InitialsDisc name={name} /> : object === 'opportunity' ? null : <TitleTile icon={TitleIcon} />}
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-base font-semibold text-ink group-hover/title:underline">{name || content}</span>

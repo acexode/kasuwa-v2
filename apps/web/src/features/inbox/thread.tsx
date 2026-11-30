@@ -7,6 +7,8 @@ import { KbdChip,
   ResolveIcon, WarningIcon, SearchIcon, SentIcon, Skeleton, TemplatesIcon, UssdIcon, cn,
 } from '@kasuwa/ui';
 import { useAuth } from '@/lib/auth';
+import { usePreferences } from '@/lib/preferences';
+import { useConfirm } from '@/shell/confirm';
 import { useOnline } from '@/features/offline/offline-api';
 import {
   inboxApi, useCanned, useConversation, useInboxAction, useMessages, useTemplates,
@@ -105,6 +107,8 @@ function DayDivider({ label }: { label: string }) {
 
 function TemplatePicker({ conv, onClose, onSent }: { conv: Conversation; onClose: () => void; onSent: () => void }) {
   const t = useTranslations('inbox');
+  const confirm = useConfirm();
+  const { confirmTemplate } = usePreferences();
   const list = useTemplates(conv.channel);
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
@@ -117,6 +121,11 @@ function TemplatePicker({ conv, onClose, onSent }: { conv: Conversation; onClose
   const preview = body.replace(/\{\{(\d+)\}\}/g, (_, n: string) => vars[Number(n) - 1] || `{{${n}}}`);
   const send = useInboxAction(() => inboxApi.reply(conv.id, { template: { name: tpl!.name, language: tpl!.language, variables: slots.map((n) => vars[n - 1] ?? '') } }), { onDone: onSent });
   const canSend = !!tpl && slots.every((n) => (vars[n - 1] ?? '').trim()) && !send.isPending;
+  // App preferences > "Confirm before sending a WhatsApp template".
+  const submit = async () => {
+    if (confirmTemplate && !(await confirm({ title: t('tpl.confirmTitle'), description: t('tpl.confirmBody', { name: tpl?.name ?? '' }), confirmLabel: t('tpl.send') }))) return;
+    send.mutate(undefined);
+  };
   return (
     <div
       role="dialog"
@@ -126,7 +135,7 @@ function TemplatePicker({ conv, onClose, onSent }: { conv: Conversation; onClose
         if (e.key === 'Escape') onClose();
         if (e.key === 'ArrowDown') { e.preventDefault(); setSel((s) => Math.min(s + 1, items.length - 1)); }
         if (e.key === 'ArrowUp') { e.preventDefault(); setSel((s) => Math.max(s - 1, 0)); }
-        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && canSend) send.mutate(undefined);
+        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && canSend) void submit();
       }}
     >
       <div className="flex flex-col gap-0.5 border-r border-divider p-2">
@@ -155,7 +164,7 @@ function TemplatePicker({ conv, onClose, onSent }: { conv: Conversation; onClose
             ))}
             <div className="whitespace-pre-wrap rounded-[8px] bg-surface-sunken px-2.5 py-2 text-[13px] leading-[1.5]">{preview}</div>
             <span className="text-[12px] text-slate"><Kbd>↑</Kbd> <Kbd>↓</Kbd> {t('tpl.template')} · <Kbd>⌘↵</Kbd> {t('send')}</span>
-            <button type="button" disabled={!canSend} onClick={() => send.mutate(undefined)} className="sr-only">{t('tpl.send')}</button>
+            <button type="button" disabled={!canSend} onClick={() => void submit()} className="sr-only">{t('tpl.send')}</button>
           </>
         ) : <span className="text-[13px] text-slate">{t('tpl.none')}</span>}
       </div>

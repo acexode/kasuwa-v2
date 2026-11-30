@@ -9,6 +9,7 @@ import { server } from '@/test/msw';
 import { messages, renderApp } from '@/test/render';
 import type { WidgetProps } from '@/features/layouts/types';
 import { CallHistoryWidget } from './call-history-widget';
+import { closeSidePanel, getSidePanelStack } from '@/shell/registry/side-panels';
 import { ClickToCallButton } from './click-to-call';
 import { flatten } from './disposition-form';
 import { formatMapping, parseMapping, toDrafts, toPayload } from './dispositions-page';
@@ -57,6 +58,21 @@ describe('ClickToCallButton', () => {
     renderApp(<ClickToCallButton target={{ to: '+2348031234567', personId: 'p1' }} />, { msgs });
     await userEvent.click(screen.getByRole('button', { name: /Call \+2348031234567/ }));
     await waitFor(() => expect(body).toEqual({ to: '+2348031234567', personId: 'p1' }));
+  });
+});
+
+describe('Click to call preference', () => {
+  afterEach(() => localStorage.clear());
+  it('opens a WhatsApp chat instead of using the softphone when chosen', async () => {
+    localStorage.setItem('kasuwa.prefs.v2', JSON.stringify({ clickToCall: 'whatsapp' }));
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    let posted = false;
+    server.use(noRefresh, http.post('/api/v1/telephony/calls/click-to-call', () => { posted = true; return HttpResponse.json({ data: { callId: 'c1' } }); }));
+    renderApp(<ClickToCallButton target={{ to: '+234 803 123 4567' }} />, { msgs });
+    await userEvent.click(screen.getByRole('button', { name: /Call/ }));
+    expect(open).toHaveBeenCalledWith('https://wa.me/2348031234567', '_blank', 'noopener');
+    expect(posted).toBe(false);
+    open.mockRestore();
   });
 });
 
@@ -112,5 +128,33 @@ describe('screen-pop host', () => {
     expect(screen.getByText(/Router down/)).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(screen.queryByText('Ada Obi')).toBeNull();
+  });
+});
+
+describe('Open the caller record preference', () => {
+  class Source {
+    static last: Source | null = null;
+    listeners = new Map<string, (e: MessageEvent) => void>();
+    constructor() { Source.last = this; }
+    addEventListener(t: string, fn: (e: MessageEvent) => void) { this.listeners.set(t, fn); }
+    removeEventListener(t: string) { this.listeners.delete(t); }
+    close() { /* noop */ }
+  }
+  const pop = { callId: 'c9', direction: 'INBOUND', number: '+2348031234567', contact: { id: 'p9', name: 'Ada Obi', companyName: null, jobTitle: null }, recentInteractions: [], openTickets: [], extras: {}, resolvedInMs: 5 };
+  beforeEach(() => { closeSidePanel(); vi.stubGlobal('EventSource', Source); });
+  afterEach(() => { closeSidePanel(); localStorage.clear(); });
+
+  it('opens the caller record when a call comes in', async () => {
+    renderApp(<ScreenPopHost />, { msgs });
+    act(() => Source.last!.listeners.get('screen-pop')!({ data: JSON.stringify(pop) } as MessageEvent));
+    await waitFor(() => expect(getSidePanelStack().at(-1)).toMatchObject({ pageId: 'record.preview', props: { object: 'person', id: 'p9' } }));
+  });
+
+  it('does nothing when the switch is off', async () => {
+    localStorage.setItem('kasuwa.prefs.v2', JSON.stringify({ openCallerRecord: false }));
+    renderApp(<ScreenPopHost />, { msgs });
+    act(() => Source.last!.listeners.get('screen-pop')!({ data: JSON.stringify(pop) } as MessageEvent));
+    expect(await screen.findByText('Ada Obi')).toBeTruthy();
+    expect(getSidePanelStack()).toHaveLength(0);
   });
 });

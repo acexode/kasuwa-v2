@@ -145,6 +145,8 @@
     "title": "Modèles WhatsApp",
     "search": "Rechercher un modèle",
     "onlyApproved": "Seuls les modèles approuvés par Meta sont listés.",
+    "confirmTitle": "Envoyer ce modèle ?",
+    "confirmBody": "« {name} » part maintenant vers le client sur WhatsApp. Les modèles sont payants et ne peuvent pas être annulés.",
     "approved": "Approuvé · {category}",
     "slot": "Valeur du modèle {n}",
     "template": "modèle",

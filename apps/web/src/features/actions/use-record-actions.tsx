@@ -9,6 +9,7 @@ import { useBulk } from '@/features/views/data';
 import { api, getTenant } from '@/lib/api';
 import type { FieldMetadata, Filter } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
+import { usePreferences } from '@/lib/preferences';
 import { useConfirm } from '@/shell/confirm';
 import { notify } from '@/shell/notify';
 import { useAccess } from './access';
@@ -44,6 +45,7 @@ export function useRecordActions(o: RecordActionsOptions): { actions: ActionDef[
   const t = useTranslations('actions');
   const tc = useTranslations('common');
   const confirm = useConfirm();
+  const { confirmBulk } = usePreferences();
   const qc = useQueryClient();
   const bulk = useBulk(o.object);
   const fav = useFavourites();
@@ -72,7 +74,8 @@ export function useRecordActions(o: RecordActionsOptions): { actions: ActionDef[
     },
     delete: async () => {
       // Patterns 05: up to 50 records go to Trash with an undo toast; more (or "all matching") asks first.
-      const needsConfirm = !!o.target || o.allMatching || o.ids.length > 50;
+      // App preferences > "Confirm before bulk edits over 50 records" decides whether the big ones ask first.
+      const needsConfirm = confirmBulk && (!!o.target || o.allMatching || o.ids.length > 50);
       if (needsConfirm && !(await confirm({ title: t('deleteTitle', { count }), description: t('deleteBody'), confirmLabel: t('delete'), danger: true }))) return;
       try {
         const r = await bulk.remove.mutateAsync(o.target ?? { ids: o.ids });

@@ -145,6 +145,8 @@
     "title": "WhatsApp templates",
     "search": "Search templates",
     "onlyApproved": "Only templates approved by Meta are listed.",
+    "confirmTitle": "Send this template?",
+    "confirmBody": "“{name}” goes to the customer on WhatsApp now. Templates cost money and can’t be unsent.",
     "approved": "Approved · {category}",
     "slot": "Template value {n}",
     "template": "template",

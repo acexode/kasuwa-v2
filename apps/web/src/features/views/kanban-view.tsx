@@ -208,7 +208,7 @@ export function KanbanView({ object, gates, usdRate, fields, settings, rows, car
                     ) : (
                       <>
                         <div className="flex items-start justify-between gap-1">
-                          <button type="button" className="min-w-0 truncate text-left text-base leading-[1.35] font-semibold hover:underline" onClick={() => onOpenRecord(r)}>{titleOf(r)}</button>
+                          <button type="button" data-record-id={r.id} className="min-w-0 truncate text-left text-base leading-[1.35] font-semibold hover:underline" onClick={() => onOpenRecord(r)}>{titleOf(r)}</button>
                         </div>
                         <dl className="mt-1.5 flex flex-col gap-1 text-sm text-slate">
                           {cardFields.map((f) => (

@@ -4,10 +4,14 @@ import { useTranslations } from 'next-intl';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { Banner, Breadcrumb, Button, Dialog, DropdownMenu, EmptyState, NoResultsIcon, Select, Skeleton, DownloadIcon, PlusIcon, UploadIcon, getIcon } from '@kasuwa/ui';
+import { Banner, Breadcrumb, Button, Dialog, DropdownMenu, EmptyState, NoResultsIcon, Select, Skeleton, DownloadIcon, PlusIcon, UploadIcon, CloseIcon, getIcon } from '@kasuwa/ui';
 
 import type { FieldMetadata, Filter, RecordRow } from '@/lib/contracts';
-import { useFormat } from '@/lib/preferences';
+import { useFormat, usePreferences } from '@/lib/preferences';
+import { useLeaveGuard } from '@/lib/use-leave-guard';
+import { useConfirm } from '@/shell/confirm';
+import { pickDefaultView } from '@/lib/personal-behaviour';
+import { RecordPage } from '@/features/record-page/record-page';
 import { useObjectMeta } from '@/features/objects/use-object';
 import { notify } from '@/shell/notify';
 import { useAccess } from '@/features/actions/access';
@@ -56,10 +60,6 @@ const EmptyLedger = () => (
 );
 const PEOPLE_OBJECTS = PERSON_LIKE;
 const USD_KEY = 'kasuwa.deals.showUsd';
-const PAGE_SIZE_KEY = 'kasuwa.index.pageSize';
-const readPageSize = (): PageSize => {
-  try { const n = Number(localStorage.getItem(PAGE_SIZE_KEY)); return (PAGE_SIZES as readonly number[]).includes(n) ? (n as PageSize) : 25; } catch { return 25; }
-};
 const TEXT_TYPES = ['TEXT', 'FULL_NAME', 'EMAILS', 'PHONES'];
 const textPath = (f: FieldMetadata) => (f.type === 'FULL_NAME' ? [`${f.apiName}.firstName`, `${f.apiName}.lastName`] : f.type === 'EMAILS' ? [`${f.apiName}.primaryEmail`] : f.type === 'PHONES' ? [`${f.apiName}.primaryPhoneNumber`] : [f.apiName]);
 
@@ -102,12 +102,14 @@ export function ObjectIndexPage({ object }: { object: string }) {
   const mutations = useViewMutations(object);
   const patch = usePatchRecord(object);
   const bulk = useBulk(object);
+  const confirm = useConfirm();
   useRealtimeRecords(object);
 
   const fields = meta.data?.fields ?? [];
   const list = views.data ?? [];
   const viewId = search.get('view') ?? list[0]?.id;
-  const view = list.find((v) => v.id === viewId) ?? list[0];
+  const { confirmBulk, rowsPerPage, save: savePrefs, openRecordsIn, newTabOnModClick, dealsView } = usePreferences();
+  const view = list.find((v) => v.id === viewId) ?? pickDefaultView(list, object, dealsView);
 
   const urlFilter = useMemo(() => decodeFilter(search.get('filter')), [search]);
   const [state, setStateRaw] = useState<ViewState | null>(null);
@@ -125,13 +127,13 @@ export function ObjectIndexPage({ object }: { object: string }) {
   const actionsT = useTranslations('actions');
   const narrow = useNarrow();
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<PageSize>(25);
-  useEffect(() => setPageSize(readPageSize()), []);
+  // App preferences > "Rows per page" is the default; changing it in the footer changes that preference.
+  const pageSize: PageSize = (PAGE_SIZES as readonly number[]).includes(rowsPerPage) ? (rowsPerPage as PageSize) : 25;
   const changePageSize = (n: PageSize) => {
-    setPageSize(n);
     setPage(1);
-    try { localStorage.setItem(PAGE_SIZE_KEY, String(n)); } catch { /* storage unavailable */ }
+    void savePrefs({ rowsPerPage: n });
   };
+  const [splitId, setSplitId] = useState<string | null>(null);
 
   // Re-seed the editable state when the user switches views or the saved view / metadata changes.
   useEffect(() => {
@@ -204,6 +206,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
   const rows = useMemo(() => flattenPages(records.data), [records.data]);
   const total = records.data?.pages[0]?.totalCount ?? rows.length;
   const dirty = !!(state && view && isDirty(state, view, fields));
+  useLeaveGuard(dirty && !trash);
   const showsTable = trash || (view?.type === 'TABLE' && !narrow);
   const pageRows = useMemo(() => (showsTable ? rows.slice((page - 1) * pageSize, page * pageSize) : rows), [showsTable, rows, page, pageSize]);
   // Rows arrive in cursor pages of 100; load on until the page being shown is full.
@@ -245,7 +248,22 @@ export function ObjectIndexPage({ object }: { object: string }) {
   // Records opened in full carry the view (and an unsaved filter) in the URL, so the page can say "3 of 120 in <view>".
   const recordHref = useCallback((id: string) => `/${tenant}/objects/${object}/${id}${viewQuery(view, search.get('filter'))}`, [tenant, object, view?.id, search]);
 
-  const open = useCallback((r: { id: string }) => openSidePanel('record.preview', { object, id: r.id, tenant }), [object, tenant]);
+  // App preferences > "Records open in": side panel, full page, or beside the list.
+  const open = useCallback((r: { id: string }) => {
+    if (openRecordsIn === 'page') router.push(recordHref(r.id));
+    else if (openRecordsIn === 'split') setSplitId(r.id);
+    else openSidePanel('record.preview', { object, id: r.id, tenant });
+  }, [openRecordsIn, router, recordHref, object, tenant]);
+  // Ctrl/Cmd-click and middle-click on a record open its full page in a new tab (rows carry data-record-id).
+  const newTab = (e: React.MouseEvent) => {
+    if (!newTabOnModClick) return;
+    const id = (e.target as HTMLElement).closest?.('[data-record-id]')?.getAttribute('data-record-id');
+    const modifier = e.button === 1 || e.metaKey || e.ctrlKey;
+    if (!id || !modifier) return;
+    e.preventDefault();
+    e.stopPropagation();
+    window.open(recordHref(id), '_blank', 'noopener');
+  };
   const editPatch = useCallback((r: { id: string; updatedAt?: string }, p: Record<string, unknown>) => {
     patch.mutate({ id: r.id, patch: p, updatedAt: r.updatedAt }, { onError: (e) => notify.error(e) });
   }, [patch]);
@@ -266,6 +284,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
 
   const doSet = async () => {
     if (!setField) return;
+    if (confirmBulk && selectedCount > 50 && !(await confirm({ title: t('confirmBulkSetTitle', { count: selectedCount }), description: t('confirmBulkSetBody'), confirmLabel: t('apply') }))) return;
     try {
       const f = fields.find((x) => x.apiName === setField)!;
       const value = f.type === 'BOOLEAN' ? setValue === 'true' : f.type === 'NUMBER' ? Number(setValue) : setValue;
@@ -343,7 +362,8 @@ export function ObjectIndexPage({ object }: { object: string }) {
   const createLabel = actionsT('create', { object: singular.toLowerCase() });
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-5 overflow-hidden px-8 leading-[normal] pt-6 pb-8 max-sm:gap-3 max-sm:px-4 max-sm:pt-4 max-sm:pb-4">
+    <div className="flex h-full min-h-0 overflow-hidden">
+    <div onClickCapture={newTab} onAuxClickCapture={newTab} className="flex h-full min-h-0 min-w-0 flex-1 flex-col gap-5 overflow-hidden px-8 leading-[normal] pt-6 pb-8 max-sm:gap-3 max-sm:px-4 max-sm:pt-4 max-sm:pb-4">
       <BreadcrumbSlot><Breadcrumb items={[{ label: title }, ...(view && !trash ? [{ label: view.name }] : [])]} navLabel={t('breadcrumb')} /></BreadcrumbSlot>
       <header className="flex shrink-0 flex-wrap items-end gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -446,7 +466,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
             <CalendarView
               fields={fields} settings={state.settings} rows={rows} titleField={titleField} anchor={anchor} onAnchorChange={setAnchor}
               onLayoutChange={(l) => setState((s) => ({ ...s, settings: { ...s.settings, calendarLayout: l } }))}
-              onReschedule={editPatch} onOpenRecord={open}
+              onReschedule={editPatch} onOpenRecord={open} weekStartsOn={fmtNow.weekStartsOn}
             />
           ) : !trash && view.type === 'MAP' ? (
             <MapView fields={fields} settings={state.settings} rows={rows} titleField={titleField} onOpenRecord={open} />
@@ -515,6 +535,13 @@ export function ObjectIndexPage({ object }: { object: string }) {
           {setTarget && !['SELECT', 'BOOLEAN'].includes(setTarget.type) && <input aria-label={t('value')} className="h-8 rounded-md border border-border px-2" value={setValue ?? ''} onChange={(e) => setSetValue(e.target.value)} />}
         </div>
       </Dialog>
+    </div>
+    {splitId && openRecordsIn === 'split' && !trash && (
+      <aside aria-label={t('splitPane')} className="relative flex min-h-0 w-[min(48%,720px)] shrink-0 flex-col overflow-y-auto border-l border-divider bg-surface max-md:fixed max-md:inset-0 max-md:z-dialog max-md:w-auto">
+        <button type="button" aria-label={t('closeSplit')} title={t('closeSplit')} onClick={() => setSplitId(null)} className="absolute right-3 top-3 z-10 grid size-8 place-items-center rounded-lg text-slate-strong hover:bg-seg-track"><CloseIcon size={16} aria-hidden /></button>
+        <RecordPage key={splitId} object={object} id={splitId} />
+      </aside>
+    )}
     </div>
   );
 }

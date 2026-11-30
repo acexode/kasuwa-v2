@@ -41,7 +41,7 @@ export function ListView({ rows, titleField, subFields, selection, onToggle, onO
           return (
             <li key={r.id} className="absolute inset-x-0 flex items-center gap-3 border-b border-divider px-4" style={{ top: 0, height: vi.size, transform: `translateY(${vi.start}px)` }}>
               <Checkbox className={selection.size === 0 ? 'max-md:hidden' : undefined} aria-label={t('selectRow')} checked={selection.has(r.id)} onCheckedChange={(c) => onToggle(r.id, c === true)} />
-              <button type="button" className="min-w-0 flex-1 text-left" onClick={() => onOpenRecord(r)}>
+              <button type="button" data-record-id={r.id} className="min-w-0 flex-1 text-left" onClick={() => onOpenRecord(r)}>
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="truncate text-md font-semibold">{titleField ? renderValue(titleField, r[titleField.apiName]) : r.id}</span>
                   {amount && <span className="shrink-0 text-md font-semibold tabular-nums">{renderValue(amount, r[amount.apiName])}</span>}

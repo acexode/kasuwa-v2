@@ -19,7 +19,7 @@ export type CalendarViewProps = {
   onLayoutChange: (l: CalendarLayout) => void;
   onReschedule: (row: RecordRow, patch: Record<string, unknown>) => void;
   onOpenRecord: (row: RecordRow) => void;
-  weekStartsOn?: 0 | 1;
+  weekStartsOn?: number;
 };
 
 export function CalendarView({ fields, settings, rows, titleField, anchor, onAnchorChange, onLayoutChange, onReschedule, onOpenRecord, weekStartsOn = 1 }: CalendarViewProps) {
@@ -98,7 +98,7 @@ export function CalendarView({ fields, settings, rows, titleField, anchor, onAnc
                 <ul className="flex flex-col gap-1">
                   {list.map((r) => (
                     <li key={r.id} draggable data-testid={`event-${r.id}`} onDragStart={() => setDragId(r.id)} onDragEnd={() => setDragId(null)}>
-                      <button type="button" className="w-full truncate rounded bg-primary-subtle px-1.5 py-0.5 text-left text-sm hover:bg-primary-subtle/70" onClick={() => onOpenRecord(r)}>
+                      <button type="button" data-record-id={r.id} className="w-full truncate rounded bg-primary-subtle px-1.5 py-0.5 text-left text-sm hover:bg-primary-subtle/70" onClick={() => onOpenRecord(r)}>
                         {titleField ? renderValue(titleField, r[titleField.apiName], fmt) : r.id}
                       </button>
                     </li>

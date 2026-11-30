@@ -47,13 +47,13 @@ export const parseYmd = (s: Ymd): Date => {
 };
 export const addDays = (d: Date, n: number): Date => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
-export function startOfWeek(d: Date, weekStartsOn: 0 | 1 = 1): Date {
+export function startOfWeek(d: Date, weekStartsOn: number = 1): Date {
   const diff = (d.getDay() - weekStartsOn + 7) % 7;
   return addDays(d, -diff);
 }
 
 /** The visible grid for a month: whole weeks from the first to the last day (4-6 rows). */
-export function monthGrid(anchor: Date, weekStartsOn: 0 | 1 = 1): Date[][] {
+export function monthGrid(anchor: Date, weekStartsOn: number = 1): Date[][] {
   const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
   const last = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0);
   const start = startOfWeek(first, weekStartsOn);
@@ -67,7 +67,7 @@ export function monthGrid(anchor: Date, weekStartsOn: 0 | 1 = 1): Date[][] {
   return weeks;
 }
 
-export const weekDays = (anchor: Date, weekStartsOn: 0 | 1 = 1): Date[] => {
+export const weekDays = (anchor: Date, weekStartsOn: number = 1): Date[] => {
   const s = startOfWeek(anchor, weekStartsOn);
   return Array.from({ length: 7 }, (_, i) => addDays(s, i));
 };
@@ -75,7 +75,7 @@ export const weekDays = (anchor: Date, weekStartsOn: 0 | 1 = 1): Date[] => {
 export type CalendarLayout = 'day' | 'week' | 'month';
 
 /** Inclusive [from, to] day range displayed for a layout (for the records query filter). */
-export function visibleRange(anchor: Date, layout: CalendarLayout, weekStartsOn: 0 | 1 = 1): { from: Ymd; to: Ymd } {
+export function visibleRange(anchor: Date, layout: CalendarLayout, weekStartsOn: number = 1): { from: Ymd; to: Ymd } {
   if (layout === 'day') return { from: ymd(anchor), to: ymd(anchor) };
   if (layout === 'week') {
     const d = weekDays(anchor, weekStartsOn);

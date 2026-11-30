@@ -1,5 +1,6 @@
 'use client';
 
+import { usePlaceCall } from '@/lib/use-place-call';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -39,6 +40,7 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
   const layout = useRecordLayout(meta.data, rec.data);
   const nav = useRecordNavView(object);
   const save = useSaveLayout();
+  const place = usePlaceCall();
   const [tabValue, setTabValue] = useState<string | null>(null);
   const draft = editorStore.use().draft;
   useCommandScope('record');
@@ -65,7 +67,7 @@ export function RecordPage({ object, id }: { object: string; id: string }) {
   const deleted = !!rec.data.deletedAt;
   const phoneField = objectMeta.fields.find((f) => f.type === 'PHONES');
   const phone = phoneField ? phonesToList(rec.data[phoneField.apiName])[0] : undefined;
-  const call = () => { if (phone) void post('/telephony/calls/click-to-call', { to: phone, ...(object === 'person' ? { personId: id } : {}) }).then(() => notify.success(t('ws.callPlaced')), (e) => notify.error(e)); };
+  const call = () => { if (phone) place(phone, () => void post('/telephony/calls/click-to-call', { to: phone, ...(object === 'person' ? { personId: id } : {}) }).then(() => notify.success(t('ws.callPlaced')), (e) => notify.error(e))); };
   const mergedInto = typeof rec.data.mergedIntoId === 'string' ? rec.data.mergedIntoId : null;
 
   return (
