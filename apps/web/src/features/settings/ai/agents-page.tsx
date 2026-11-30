@@ -239,9 +239,9 @@ export function AgentsPage() {
 
       {d && base ? (
         <>
-          <div className="flex items-center gap-3 pt-2">
-            <span className="flex min-w-0 flex-1 items-center gap-2.5 text-[24px] font-semibold tracking-[-0.02em]">
-              <span className="truncate">{d.name || t('untitled')}</span>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <span className="flex min-w-0 flex-[1_1_220px] items-center gap-2.5 text-[24px] font-semibold tracking-[-0.02em]">
+              <span className="min-w-0 break-words">{d.name || t("untitled")}</span>
               {statusPill(d)}
             </span>
             {!isNew ? (

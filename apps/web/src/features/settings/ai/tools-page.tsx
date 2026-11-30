@@ -90,7 +90,7 @@ export function ToolsPage() {
                       <span className="flex items-center gap-2"><span className={cn(monoText, !live && '!text-slate')}>{x.name}</span>{x.source === 'mcp' ? <span className="text-[12px] text-slate">{t('external')}</span> : null}</span>
                       <span className="text-[13px] text-slate-strong md:hidden">{x.description}</span>
                     </span>
-                    <span className="text-[13px] text-slate-strong max-md:hidden">{x.description}</span>
+                    <span title={x.description} className="line-clamp-2 text-[13px] text-slate-strong max-md:hidden">{x.description}</span>
                     <span className="inline-flex items-center gap-1.5 text-[13px] text-slate max-md:hidden">
                       {x.locked ? <><LockIcon size={12} aria-hidden />{t('always')}</> : x.needsApproval ? t('alwaysAsks') : t('neverAsks')}
                     </span>

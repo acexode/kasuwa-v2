@@ -116,7 +116,7 @@ export function SkillsPage() {
                 <div className="grid grid-cols-2 gap-4 max-xl:grid-cols-1">
                   <textarea aria-label={t('playbook.title')} rows={14} value={d.body} onChange={(e) => set({ body: e.target.value })} className={cn(areaCls, 'min-h-[300px] font-mono text-[12px] leading-[1.7]')} />
                   <div aria-label={t('playbook.preview')} className="min-h-[300px] min-w-0 rounded-nav bg-surface p-4 text-[14px] shadow-[inset_0_0_0_1px_var(--k-ring)]">
-                    {d.body.trim() ? <MarkdownView source={d.body} /> : <span className="text-slate">{t('playbook.empty')}</span>}
+                    {d.body.trim() ? <MarkdownView source={d.body} className="[&>*]:text-[14px] [&_[role=heading]]:text-[14px] [&_[role=heading]]:tracking-normal" /> : <span className="text-slate">{t('playbook.empty')}</span>}
                   </div>
                 </div>
               </SettingsBlock>

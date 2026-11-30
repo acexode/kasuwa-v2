@@ -81,7 +81,7 @@
     "paused": "Paused",
     "noBrief": "No instructions yet",
     "untitled": "New agent",
-    "runsIn7": "{n} runs · 7 d",
+    "runsIn7": "{n, plural, one {# run} other {# runs}} · 7 d",
     "more": "More",
     "pause": "Pause agent",
     "resume": "Resume agent",

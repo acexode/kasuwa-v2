@@ -81,7 +81,7 @@
     "paused": "En pause",
     "noBrief": "Pas encore de consignes",
     "untitled": "Nouvel agent",
-    "runsIn7": "{n} exécutions · 7 j",
+    "runsIn7": "{n, plural, one {# exécution} other {# exécutions}} · 7 j",
     "more": "Plus",
     "pause": "Mettre l’agent en pause",
     "resume": "Reprendre l’agent",
