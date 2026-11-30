@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { KbdChip, IconButton, type MenuItem, AddTaskIcon, CallIcon, PaymentsIcon, ConversationsIcon, EmailIcon, LogActivityIcon, OpportunitiesIcon, SmsIcon, SparklesIcon } from '@kasuwa/ui';
 import { useAccess } from '@/features/actions/access';
 import { AskAiButton } from '@/features/ai/ask-ai-button';
+import { useLabFlag } from '@/features/settings/lab/use-lab-flag';
 import { emailsToList, phonesToList } from '@/features/fields/codec';
 import { post, useAct } from '@/features/telephony/hooks';
 import type { FieldMetadata, RecordRow } from '@/lib/contracts';
@@ -65,8 +66,9 @@ export function RecordActionsBar({ object, id, label, record, fields, deleted, o
   useShortcut('l', () => focusComposer('note'), { description: t('actions.log'), scope: 'global', enabled });
   useShortcut('t', () => focusComposer('task'), { description: t('actions.addTask'), scope: 'global', enabled });
 
+  const summariesOn = useLabFlag('ai-record-summaries');
   const extra: MenuItem[] = [
-    { label: ta('summarise'), icon: <SparklesIcon size={14} aria-hidden />, onSelect: () => openSidePanel('ai.summary', { object, id }) },
+    ...(summariesOn ? [{ label: ta('summarise'), icon: <SparklesIcon size={14} aria-hidden />, onSelect: () => openSidePanel('ai.summary', { object, id }) } satisfies MenuItem] : []),
     ...(onCustomise && !deleted ? [{ label: tl('customise'), icon: <LayoutPanelLeft size={14} aria-hidden />, onSelect: onCustomise } satisfies MenuItem] : []),
   ];
   const btn = (title: string, icon: ReactNode, onClick: () => void, key?: string) => (

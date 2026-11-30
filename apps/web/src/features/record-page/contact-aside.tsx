@@ -14,6 +14,7 @@ import type { FieldMetadata } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
 import { useFormat } from '@/lib/preferences';
 import { AiSummaryCard } from './ai-summary-card';
+import { useLabFlag } from '@/features/settings/lab/use-lab-flag';
 import { ConsentHistoryCard } from './consent-history-card';
 import { slaLeft } from './contact-feed';
 import { usePersonPayments } from './contact360-api';
@@ -97,6 +98,7 @@ export function ContactAside({ personId, name }: ContactAsideProps) {
   const ticketMeta = useObjectMeta('ticket');
   const members = useMembers();
   const payments = usePersonPayments(personId);
+  const summariesOn = useLabFlag('ai-record-summaries');
   const href = (object: string, field: string) => `/${tenant}/objects/${object}?filter=${encodeFilter({ [field]: { eq: personId } } as never) ?? ''}`;
   const day = (d: unknown) => (typeof d === 'string' && d ? new Date(d.length === 10 ? `${d}T12:00:00Z` : d).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: d.length === 10 ? 'UTC' : fmt.timeZone }) : '');
 
@@ -111,7 +113,7 @@ export function ContactAside({ personId, name }: ContactAsideProps) {
 
   return (
     <div className="flex flex-col gap-4" data-testid="contact-aside">
-      <AiSummaryCard object="person" id={personId} />
+      {summariesOn && <AiSummaryCard object="person" id={personId} />}
       <NextActionCard personId={personId} name={name} />
       <div className="flex flex-col">
         {visible(!!deals.data, dealRows.length) && (

@@ -8,7 +8,7 @@ import { RedisService } from '../../core/redis/redis.module';
 import { RequestContext, systemContext } from '../../core/request-context/request-context';
 import { badRequest, forbidden, notFound } from '../security/errors';
 import { emitEvent } from '../security/settings.service';
-import { LAB_KEYS, presentLab, redactConfig, SECRET_NAME } from './lab';
+import { LAB_KEYS, LAB_UNAVAILABLE, presentLab, redactConfig, SECRET_NAME } from './lab';
 
 export const LegalPatch = z
   .object({
@@ -52,6 +52,7 @@ export class WorkspaceAdminService {
 
   async setLab(ctx: RequestContext, key: string, enabled: boolean) {
     if (!LAB_KEYS.includes(key)) throw notFound('Lab feature');
+    if (enabled && LAB_UNAVAILABLE.includes(key)) throw badRequest('This Lab feature is not available yet', [{ field: 'enabled', message: 'not_available_yet' }]);
     await this.mergeSetting(ctx.tenantId, 'lab', { [key]: enabled });
     await this.db.withTenantTx(ctx, (tx) => emitEvent(tx, ctx, 'workspace.lab_changed', { key, enabled }));
     return this.lab(ctx);

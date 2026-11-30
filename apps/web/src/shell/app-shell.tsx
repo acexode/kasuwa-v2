@@ -33,6 +33,7 @@ import { SidePanelHost } from './side-panel-host';
 import { ShortcutHost, useShortcut } from './shortcuts';
 import { LabelledRail } from './labelled-rail';
 import { Topbar } from './topbar';
+import { useLabFlagsSync } from '@/features/settings/lab/use-lab-flag';
 
 // Built-in nav. Feature streams add theirs in features/<x>/register.ts.
 let defaultsRegistered = false;
@@ -125,6 +126,7 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
   }, [state, member, router]);
 
   useObjectNav(tenant, member);
+  useLabFlagsSync(member);
   useS4Shell(member);
   const tsk = useTranslations('shell');
   useShellCommands(tenant);

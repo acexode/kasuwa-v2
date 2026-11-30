@@ -15,6 +15,7 @@ import { useFormat } from '@/lib/preferences';
 import { useObjectMeta } from '@/features/objects/use-object';
 import { LoadError } from '@/shell/load-error';
 import { CallRecording, clock } from './call-recording';
+import { useLabFlag } from '@/features/settings/lab/use-lab-flag';
 import { buildFeed, feedCounts, FEED_FILTERS, groupByDayIn, inFilter, zoneLabel, type FeedFilter, type FeedItem } from './contact-feed';
 import { useCallBriefs, useCallSummary, useConversationThreads, usePersonPayments, type CallBrief, type ConversationThread, type ReceivedPayment } from './contact360-api';
 
@@ -173,6 +174,7 @@ export type ExtraView = { id: string; label: string; render: () => ReactNode };
 export function ContactTimelineCard({ personId, extraViews }: { personId: string; extraViews: ExtraView[] }) {
   const t = useTranslations('contact360.timeline');
   const tr = useTranslations('recordPage.timeline');
+  const grouped = useLabFlag('timeline-grouping');
   const locale = useLocale();
   const fmt = useFormat();
   const target = { object: 'person', id: personId };
@@ -251,9 +253,9 @@ export function ContactTimelineCard({ personId, extraViews }: { personId: string
             : visible.length === 0 ? <ActivityEmpty icon={CallHistoryIcon} title={tr('empty')} />
             : (
               <div className="flex flex-col gap-3" aria-label={tr('title')}>
-                {groupByDayIn(page, fmt.timeZone).map((g, gi, all) => (
-                  <section key={g.key} aria-label={label(g.at)} className="flex flex-col gap-3">
-                    <h3 className="m-0 text-[12px] font-semibold uppercase tracking-[0.06em] text-slate">{label(g.at)}</h3>
+                {(grouped ? groupByDayIn(page, fmt.timeZone) : [{ key: 'all', at: page[0]!.at, items: page }]).map((g, gi, all) => (
+                  <section key={g.key} aria-label={grouped ? label(g.at) : tr('title')} className="flex flex-col gap-3">
+                    {grouped && <h3 className="m-0 text-[12px] font-semibold uppercase tracking-[0.06em] text-slate">{label(g.at)}</h3>}
                     <ol className="m-0 flex list-none flex-col p-0">{g.items.map((i, n) => row(i, gi === all.length - 1 && n === g.items.length - 1))}</ol>
                   </section>
                 ))}

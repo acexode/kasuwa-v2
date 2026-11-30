@@ -132,7 +132,8 @@
     "aboutTitle": "About Lab",
     "about1": "Switches dey save as you flip dem.",
     "about2": "Feature dey apply to the whole workspace.",
-    "about3": "{on} for {total} features dey on."
+    "about3": "{on} for {total} features dey on.",
+    "notYet": "No dey available yet"
   },
   "members": {
     "summary": "{people, plural, one {# person} other {# people}} dey this workspace, {invites, plural, =0 {no invite dey wait} one {# invite dey wait} other {# invites dey wait}}.",

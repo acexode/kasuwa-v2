@@ -132,7 +132,8 @@
     "aboutTitle": "À propos du labo",
     "about1": "Les interrupteurs s’enregistrent dès que vous les basculez.",
     "about2": "Une fonction s’applique à tout l’espace.",
-    "about3": "{on} fonctions sur {total} sont actives."
+    "about3": "{on} fonctions sur {total} sont actives.",
+    "notYet": "Pas encore disponible"
   },
   "members": {
     "summary": "{people, plural, one {# personne} other {# personnes}} dans cet espace, {invites, plural, =0 {aucune invitation en attente} one {# invitation en attente} other {# invitations en attente}}.",
