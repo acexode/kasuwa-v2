@@ -18,13 +18,15 @@ import { daysOf, dueFrom, termsBody, termsFromDays } from './payment-terms';
 import { InvoiceDetail } from './invoice-detail';
 import { PublicInvoicePage } from './public-invoice-page';
 import { SettingsInvoicesPage } from './settings-invoices-page';
+import intg from '../../../messages/en/intg.json';
+import wsettings from '../../../messages/en/wsettings.json';
 
 vi.mock('next/navigation', async () => {
   const m = await import('@/test/navigation-mock');
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => '/', useParams: () => ({ tenant: 'acme' }) };
 });
 
-const msgs = { ...messages, catalog, invoiceDoc, invoiceSettings, invoices, payments, publicInvoice, quoteDoc, quotes };
+const msgs = { ...messages, catalog, invoiceDoc, invoiceSettings, invoices, payments, publicInvoice, quoteDoc, quotes, intg, wsettings };
 const noRefresh = http.post('/api/v1/auth/refresh', () => new HttpResponse(null, { status: 401 }));
 const page = (data: unknown[]) => HttpResponse.json({ data, pageInfo: { endCursor: null, hasNextPage: false } });
 const ngn = (n: string) => ({ amountMinor: n, currencyCode: 'NGN' });
@@ -128,7 +130,7 @@ describe('Settings → Invoices', () => {
     );
     renderApp(<SettingsInvoicesPage />, { msgs });
     await userEvent.click(await screen.findByRole('button', { name: 'Add a reminder' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(body.invoiceReminders?.steps.map((s) => s.offsetDays)).toEqual([0, 3]));
     expect(body.paymentTermsDays).toBe(14);
   });
@@ -153,7 +155,7 @@ describe('Settings → Invoices send on issue and Meta submission (W16-C)', () =
     expect(sw).not.toBeChecked();
     await userEvent.click(sw);
     await userEvent.click(screen.getByRole('checkbox', { name: 'WhatsApp' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(body.autoSendInvoices).toEqual({ enabled: true, channels: ['email'] }));
   });
 

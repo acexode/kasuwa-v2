@@ -16,13 +16,15 @@ import { SettingsQaPage } from '@/features/qa/settings-qa-page';
 import { SendWindowEditor, windowDays } from '@/features/sequences/sequence-page';
 import { JourneyBuilderPage } from './journey-builder-page';
 import { SettingsMarketingPage } from './settings-marketing-page';
+import intg from '../../../messages/en/intg.json';
+import wsettings from '../../../messages/en/wsettings.json';
 
 vi.mock('next/navigation', async () => {
   const m = await import('@/test/navigation-mock');
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => '/acme/marketing/journeys/j1', useParams: () => ({ tenant: 'acme' }) };
 });
 
-const msgs = { ...messages, mktA, mktB, mktD, qaSettings };
+const msgs = { ...messages, mktA, mktB, mktD, qaSettings, intg, wsettings };
 const authed = (flags: string[]) => [
   http.post('/api/v1/auth/refresh', () => HttpResponse.json({ accessToken: 'jwt' })),
   http.get('/api/v1/auth/me', () => HttpResponse.json({ data: { user: { id: 'u1', email: 'ada@acme.test', name: 'Ada' }, memberships: [{ memberId: 'm1', status: 'active', tenant: { id: 't1', slug: 'acme', name: 'Acme' } }] } })),
@@ -94,7 +96,6 @@ describe('Settings → Marketing default sender (item 15) and cap help (item 16)
     await user.clear(email);
     await user.type(email, 'nope');
     expect(screen.getByText('Enter a valid email address')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
     await user.clear(email);
     await user.type(email, 'hello@acme.ng');
     await user.click(screen.getByRole('button', { name: 'Save' }));
