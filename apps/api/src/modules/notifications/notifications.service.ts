@@ -2,6 +2,7 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { DbService, row, rows } from '../../core/db/db.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
+import { isQuietNow, type QuietSettings } from './quiet-hours';
 
 export const NOTIFICATION_CHANNELS = ['in_app', 'web_push', 'email', 'whatsapp'] as const;
 export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
@@ -87,7 +88,19 @@ export class NotificationService {
     return created;
   }
 
+  /** The member's quiet-hours setting and time zone (stored on the user), or null when they have none. */
+  private async quietFor(ctx: RequestContext, memberId: string) {
+    const r = await this.dbs.withTenantTx(ctx, (tx) => row<{ preferences: { notifications?: { quiet?: QuietSettings } } | null; time_zone: string }>(tx, sql`
+      select u.preferences, u.time_zone from tenant_member m join "user" u on u.id = m.user_id where m.id = ${memberId} and m.tenant_id = ${ctx.tenantId}`));
+    return r?.preferences?.notifications?.quiet?.on ? { quiet: r.preferences.notifications.quiet, timeZone: r.time_zone } : null;
+  }
+
   private async deliverExternal(ctx: RequestContext, memberId: string, prefs: Record<NotificationChannel, boolean>, input: NotifyInput): Promise<void> {
+    // Quiet hours hold back push and WhatsApp only; the in-app notification was already created and email is unaffected.
+    if (prefs.web_push || prefs.whatsapp) {
+      const q = await this.quietFor(ctx, memberId);
+      if (q && isQuietNow(q.quiet, q.timeZone, input.type)) prefs = { ...prefs, web_push: false, whatsapp: false };
+    }
     if (prefs.web_push && this.push) {
       const active = this.presence ? await this.presence.isActive(ctx.tenantId, memberId) : false;
       if (!active) {

@@ -128,5 +128,9 @@
   "openPage": "open the page",
   "close": "close",
   "homeTitle": "Settings",
-  "workspaceOf": "{workspace} as a whole"
+  "workspaceOf": "{workspace} as a whole",
+  "meta": {
+    "emailNotVerified": "Email never verify",
+    "tfaOff": "2FA off"
+  }
 }

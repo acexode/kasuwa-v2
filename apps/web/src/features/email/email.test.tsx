@@ -6,6 +6,7 @@ import accounts from '../../../messages/en/accounts.json';
 import calendar from '../../../messages/en/calendar.json';
 import campaigns from '../../../messages/en/campaigns.json';
 import email from '../../../messages/en/email.json';
+import wsettings from '../../../messages/en/wsettings.json';
 import { setTenant } from '@/lib/api';
 import { renderApp, messages } from '@/test/render';
 import { server } from '@/test/msw';
@@ -23,7 +24,7 @@ beforeEach(() => {
   server.use(http.post('/api/v1/auth/refresh', () => new HttpResponse(null, { status: 401 })));
 });
 
-const msgs = { ...messages, accounts, calendar, campaigns, email };
+const msgs = { ...messages, accounts, calendar, campaigns, email, wsettings };
 setTenant('acme');
 
 describe('email widget', () => {
@@ -58,6 +59,7 @@ describe('accounts settings', () => {
     expect(await screen.findByText('me@my.io')).toBeInTheDocument();
     expect(screen.getByText('Up to date')).toBeInTheDocument();
     expect(screen.getByText('spam.com')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Other email/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Test connection' }));
     expect(await screen.findByText(/Found 3 folders/)).toBeInTheDocument();
   });

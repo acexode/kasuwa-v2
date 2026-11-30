@@ -59,14 +59,19 @@
   },
   "subtitle": "Theme, density, language and formats. Only you are affected.",
   "preview": {
-    "title": "PREVIEW · UPDATES AS YOU CHANGE THINGS",
+    "title": "Live preview",
     "deal": "DEAL",
     "value": "VALUE",
     "close": "CLOSE",
     "deal1": "Outlet ordering",
     "deal2": "Distributor portal",
     "dtm": "DATE · TIME · MONEY",
-    "before": "Dates and times use {zone}."
+    "before": "Dates and times use {zone}.",
+    "onRecord": "On a record",
+    "duration": "Duration",
+    "durationValue": "1 h 05 min",
+    "currencyNote": "Each record keeps its own currency: ₦ naira, GH₵ cedi, KSh shilling.",
+    "dateTime": "Date and time"
   },
   "fields": {
     "theme": "Theme",
@@ -76,6 +81,22 @@
     "timeFormat": "time format",
     "numberFormat": "number format",
     "timeZoneSetting": "time zone",
-    "firstDay": "first day of the week"
+    "firstDay": "first day of the week",
+    "reduceMotion": "reduce motion",
+    "largerText": "larger text",
+    "underlineLinks": "underlined links",
+    "keyboardShortcuts": "keyboard shortcuts"
+  },
+  "access": {
+    "title": "Accessibility",
+    "hint": "Comfort settings for reading and moving around.",
+    "reduceMotion": "Reduce motion",
+    "reduceMotionHint": "Turns off slide and fade animations.",
+    "largerText": "Larger text",
+    "largerTextHint": "Raises body text from 14 to 16 px everywhere.",
+    "underlineLinks": "Underline links",
+    "underlineLinksHint": "Makes links easy to tell apart without colour.",
+    "keyboardShortcuts": "Keyboard shortcuts",
+    "keyboardShortcutsHint": "Single-key shortcuts like G then D for deals. Press ? to see them all."
   }
 }

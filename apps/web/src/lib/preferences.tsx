@@ -37,9 +37,26 @@ export type Prefs = {
   timeFormat: TimeFormatPref;
   numberFormat: NumberFormatPref;
   density: Density;
-  openRecordsIn: 'panel' | 'page';
+  openRecordsIn: 'panel' | 'page' | 'split';
   labs: Record<string, boolean>;
+  newTabOnModClick: boolean;
+  startPage: 'home' | 'deals' | 'inbox' | 'contacts' | 'tasks';
+  rowsPerPage: 25 | 50 | 100;
+  dealsView: 'board' | 'list';
+  inboxView: 'assigned' | 'all' | 'unassigned';
+  clickToCall: 'softphone' | 'whatsapp' | 'device';
+  openCallerRecord: boolean;
+  confirmTemplate: boolean;
+  confirmBulk: boolean;
+  confirmLeave: boolean;
+  reduceMotion: boolean;
+  largerText: boolean;
+  underlineLinks: boolean;
+  keyboardShortcuts: boolean;
 };
+
+/** Keys that live in `preferences` under the same name on the server and in local state. */
+const PLAIN_KEYS = ['newTabOnModClick', 'startPage', 'rowsPerPage', 'dealsView', 'inboxView', 'clickToCall', 'openCallerRecord', 'confirmTemplate', 'confirmBulk', 'confirmLeave', 'reduceMotion', 'largerText', 'underlineLinks', 'keyboardShortcuts'] as const;
 
 /** Keys sent to the server inside `preferences`. Time zone and locale travel as their own columns. */
 type SavePatch = Partial<Prefs> & { theme?: 'light' | 'dark' | 'system'; locale?: Locale };
@@ -63,7 +80,9 @@ const KEY = 'kasuwa.prefs.v2';
 
 const browserTz = () => (typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'UTC');
 
-const DEFAULTS: Prefs = { timeZoneSetting: 'auto', firstDay: 'auto', currency: 'NGN', dateFormat: 'auto', timeFormat: 'auto', numberFormat: 'auto', density: 'default', openRecordsIn: 'panel', labs: {} };
+const DEFAULTS: Prefs = { timeZoneSetting: 'auto', firstDay: 'auto', currency: 'NGN', dateFormat: 'auto', timeFormat: 'auto', numberFormat: 'auto', density: 'default', openRecordsIn: 'panel', labs: {},
+  newTabOnModClick: true, startPage: 'home', rowsPerPage: 50, dealsView: 'board', inboxView: 'assigned', clickToCall: 'softphone', openCallerRecord: true,
+  confirmTemplate: true, confirmBulk: true, confirmLeave: true, reduceMotion: false, largerText: false, underlineLinks: false, keyboardShortcuts: true };
 
 /** Maps the server preferences object (plus time zone) onto local state. Pure, for tests. */
 export function fromServer(
@@ -81,7 +100,8 @@ export function fromServer(
     density: migrateDensity(p.density, p.densityVersion),
     openRecordsIn: p.openRecordsIn ?? 'panel',
     labs: p.labs ?? {},
-  };
+    ...Object.fromEntries(PLAIN_KEYS.map((k) => [k, p[k] ?? DEFAULTS[k]])),
+  } as Prefs;
 }
 
 /** Request body for PATCH /me/profile. Pure, for tests. */
@@ -96,6 +116,7 @@ export function toServerPatch(p: SavePatch & { timeZone?: string }) {
   if (p.currency) prefs.currency = p.currency;
   if (p.openRecordsIn) prefs.openRecordsIn = p.openRecordsIn;
   if (p.labs) prefs.labs = p.labs;
+  for (const k of PLAIN_KEYS) if (p[k] !== undefined) (prefs as Record<string, unknown>)[k] = p[k];
   const tz = p.timeZoneSetting ?? p.timeZone;
   return { ...(p.locale ? { locale: p.locale } : {}), ...(tz ? { timeZone: tz } : {}), ...(Object.keys(prefs).length ? { preferences: prefs } : {}) };
 }
@@ -161,6 +182,14 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   // Density is a document-level switch for the density tokens; the three values map one to one.
   useEffect(() => { document.documentElement.dataset.density = prefs.density; }, [prefs.density]);
+  // Accessibility switches are document-level too; globals.css reads these attributes.
+  useEffect(() => {
+    const d = document.documentElement.dataset;
+    d.reduceMotion = String(prefs.reduceMotion);
+    d.largerText = String(prefs.largerText);
+    d.underlineLinks = String(prefs.underlineLinks);
+    d.keyboardShortcuts = String(prefs.keyboardShortcuts);
+  }, [prefs.reduceMotion, prefs.largerText, prefs.underlineLinks, prefs.keyboardShortcuts]);
 
   const fmtRef = useRef<FormatOptions>({});
   fmtRef.current = { locale, timeZone, dateFormat: prefs.dateFormat, timeFormat: prefs.timeFormat, numberFormat: prefs.numberFormat };

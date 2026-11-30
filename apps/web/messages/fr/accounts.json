@@ -72,5 +72,6 @@
       "verified": "Vérifié",
       "failed": "Échec"
     }
-  }
+  },
+  "imapCancel": "Annuler"
 }

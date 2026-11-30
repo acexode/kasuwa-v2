@@ -22,3 +22,10 @@
   --t-brand-tint: var(--k-primary-subtle);
   --t-brand-edge: color-mix(in srgb, var(--t-brand) 55%, var(--k-surface));
 }
+
+/* Experience and App preferences > accessibility. The attributes are set on <html> by the preferences provider. */
+:root[data-reduce-motion='true'] *,
+:root[data-reduce-motion='true'] *::before,
+:root[data-reduce-motion='true'] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+:root[data-larger-text='true'] { --k-text-base: 16px; --k-text-md: 16px; }
+:root[data-underline-links='true'] a:not([role]) { text-decoration: underline; }

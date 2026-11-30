@@ -19,14 +19,31 @@
   "reconnect": "Needs reconnecting",
   "synced": "Sync finished",
   "syncNow": "Sync now",
-  "stage": { "pending": "Waiting", "list_fetch": "Listing", "import": "Importing", "idle": "Up to date", "failed": "Failed" },
+  "stage": {
+    "pending": "Waiting",
+    "list_fetch": "Listing",
+    "import": "Importing",
+    "idle": "Up to date",
+    "failed": "Failed"
+  },
   "visibility": "Who can see these emails",
   "visibilityHint": "Applies to everyone else in the workspace. You always see your own mail.",
-  "vis": { "metadata": "Metadata only", "subject": "Subject and metadata", "share_everything": "Everything" },
+  "vis": {
+    "metadata": "Metadata only",
+    "subject": "Subject and metadata",
+    "share_everything": "Everything"
+  },
   "contactPolicy": "Create contacts from",
-  "policy": { "sent_and_received": "Sent and received email", "sent": "Sent email only", "none": "Do not create contacts" },
+  "policy": {
+    "sent_and_received": "Sent and received email",
+    "sent": "Sent email only",
+    "none": "Do not create contacts"
+  },
   "folderPolicy": "Folders to sync",
-  "folders": { "all": "All folders", "selected": "Selected folders" },
+  "folders": {
+    "all": "All folders",
+    "selected": "Selected folders"
+  },
   "chooseFolders": "Choose folders",
   "excludePersonal": "Skip personal email domains",
   "excludeGroups": "Skip group addresses",
@@ -50,6 +67,11 @@
     "host": "Host",
     "value": "Value",
     "copy": "Copy",
-    "status": { "pending": "Pending", "verified": "Verified", "failed": "Failed" }
-  }
+    "status": {
+      "pending": "Pending",
+      "verified": "Verified",
+      "failed": "Failed"
+    }
+  },
+  "imapCancel": "Cancel"
 }

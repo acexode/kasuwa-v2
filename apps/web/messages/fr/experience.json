@@ -59,14 +59,19 @@
   },
   "subtitle": "Thème, densité, langue et formats. Vous seul(e) êtes concerné(e).",
   "preview": {
-    "title": "APERÇU · SE MET À JOUR AU FIL DES CHANGEMENTS",
+    "title": "Aperçu en direct",
     "deal": "AFFAIRE",
     "value": "VALEUR",
     "close": "CLÔTURE",
     "deal1": "Commande de points de vente",
     "deal2": "Portail distributeur",
     "dtm": "DATE · HEURE · MONTANT",
-    "before": "Les dates et heures utilisent {zone}."
+    "before": "Les dates et heures utilisent {zone}.",
+    "onRecord": "Sur une fiche",
+    "duration": "Durée",
+    "durationValue": "1 h 05 min",
+    "currencyNote": "Chaque fiche garde sa propre devise : ₦ naira, GH₵ cedi, KSh shilling.",
+    "dateTime": "Date et heure"
   },
   "fields": {
     "theme": "Thème",
@@ -76,6 +81,22 @@
     "timeFormat": "format d’heure",
     "numberFormat": "format des nombres",
     "timeZoneSetting": "fuseau horaire",
-    "firstDay": "premier jour de la semaine"
+    "firstDay": "premier jour de la semaine",
+    "reduceMotion": "réduction des animations",
+    "largerText": "texte plus grand",
+    "underlineLinks": "liens soulignés",
+    "keyboardShortcuts": "raccourcis clavier"
+  },
+  "access": {
+    "title": "Accessibilité",
+    "hint": "Réglages de confort pour lire et se déplacer.",
+    "reduceMotion": "Réduire les animations",
+    "reduceMotionHint": "Désactive les animations de glissement et de fondu.",
+    "largerText": "Texte plus grand",
+    "largerTextHint": "Passe le texte courant de 14 à 16 px partout.",
+    "underlineLinks": "Souligner les liens",
+    "underlineLinksHint": "Distingue les liens sans se fier à la couleur.",
+    "keyboardShortcuts": "Raccourcis clavier",
+    "keyboardShortcutsHint": "Raccourcis à une touche comme G puis D pour les affaires. Appuyez sur ? pour tous les voir."
   }
 }

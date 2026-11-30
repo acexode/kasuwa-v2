@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DbService } from '../../core/db/db.service';
 import { createTestTenant, dropTestTenant, makeDbService, TestTenant } from '../common/test-fixtures';
@@ -97,6 +98,17 @@ describe('NotificationService (integration)', () => {
     await svc2.setPreference(t.ctx(0), 'mention', 'web_push', false);
     await svc2.notify(t.tenantId, { memberIds: [m.id], type: 'mention', title: 'pref off' });
     expect(push.sent).toHaveLength(2);
+  });
+
+  it('holds push back during the member quiet hours, and lets urgent approvals through', async () => {
+    const m = t.members[1]!;
+    await svc.subscribePush(t.ctx(1), { endpoint: 'https://push.example/quiet', keys: { p256dh: 'p', auth: 'a' } });
+    await dbs.withGlobalTx((tx) => tx.execute(sql`update "user" set preferences = ${JSON.stringify({ notifications: { quiet: { on: true, from: '00:00', to: '23:59', urgent: true } } })}::jsonb where id = ${m.userId}`));
+    const before = push.sent.length;
+    await svc.notify(t.tenantId, { memberIds: [m.id], type: 'mention', title: 'held' });
+    expect(push.sent).toHaveLength(before);
+    await svc.notify(t.tenantId, { memberIds: [m.id], type: 'approval.requested', title: 'urgent' });
+    expect(push.sent).toHaveLength(before + 1);
   });
 
   it('is tenant isolated', async () => {

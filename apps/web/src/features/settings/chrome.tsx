@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, Fragment, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button, Dialog, Input } from '@kasuwa/ui';
+import { usePreferences } from '@/lib/preferences';
 import { useSettingsNav } from './nav/settings-shell';
 import { registerAdminPage } from './workspace-pages';
 import { useData } from './security/use-s1';
@@ -22,7 +23,7 @@ function useInstanceAdminNav() {
 export type Crumb = { label: string; href?: string };
 
 /** Shared page chrome (Settings design): in-page breadcrumb, 32px title, one-line description, actions, then the content. */
-export function SettingsPage({ title, description, crumbs, actions, children, wide, tabs }: { title: string; description?: string; crumbs?: Crumb[]; actions?: ReactNode; children: ReactNode; wide?: boolean; tabs?: ReactNode }) {
+export function SettingsPage({ title, description, crumbs, actions, children, wide, tabs, aside }: { title: string; description?: string; crumbs?: Crumb[]; actions?: ReactNode; children: ReactNode; wide?: boolean; tabs?: ReactNode; aside?: ReactNode }) {
   const t = useTranslations('wsettings');
   const tr = useTranslations();
   const { tenant } = useParams<{ tenant: string }>();
@@ -32,8 +33,8 @@ export function SettingsPage({ title, description, crumbs, actions, children, wi
   const home = !group && !crumbs && title === t('settings');
   const items: Crumb[] = home ? [{ label: title }] : [{ label: t('settings'), href: tenant ? `/${tenant}/settings` : undefined }, ...(group ? [{ label: tr(group.labelKey) }] : []), ...(crumbs ?? []), { label: title }];
   return (
-    <div className="flex w-full flex-col px-8 pb-10 pt-6 max-sm:px-4">
-      <header className="flex flex-col gap-2 border-b border-ring pb-5">
+    <div className="flex w-full flex-col gap-6 px-10 pb-24 pt-8 max-sm:px-4 max-sm:pb-10">
+      <header className="flex flex-col gap-2">
         <nav aria-label={t('breadcrumb')} className="flex items-center gap-2 text-[13px] text-slate-strong">
           {items.map((c, i) => (
             <Fragment key={i}>
@@ -45,19 +46,50 @@ export function SettingsPage({ title, description, crumbs, actions, children, wi
         <div className="flex flex-wrap items-end gap-4">
           <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-1.5">
             <h1 className="m-0 text-[32px] font-semibold leading-[1.15] tracking-[-0.025em] max-sm:text-2xl">{title}</h1>
-            {description ? <p className="m-0 text-sm text-slate">{description}</p> : null}
+            {description ? <p className="m-0 text-[14px] text-slate">{description}</p> : null}
           </div>
           {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
         </div>
       </header>
       {tabs}
-      <div className={`mt-5 flex flex-col gap-5 ${wide ? '' : 'max-w-3xl'}`}>{children}</div>
+      {aside ? (
+        <div className="grid grid-cols-[minmax(0,1fr)_296px] items-start gap-6 max-xl:grid-cols-1">
+          <div className="flex min-w-0 flex-col gap-5">{children}</div>
+          <div className="flex min-w-0 flex-col gap-5">{aside}</div>
+        </div>
+      ) : (
+        <div className={`flex flex-col gap-5 ${wide ? '' : 'max-w-3xl'}`}>{children}</div>
+      )}
     </div>
+  );
+}
+
+const CardCtx = createContext(false);
+
+/** The white 16px card the You pages put their rows in. SettingsBlock rows inside it switch to the card layout. */
+export function SettingsCard({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <CardCtx.Provider value>
+      <div className={`flex min-w-0 flex-col overflow-hidden rounded-card bg-surface shadow-[0_0_0_1px_var(--k-ring)] ${className ?? ''}`}>{children}</div>
+    </CardCtx.Provider>
   );
 }
 
 /** A settings row from the design: title and explanation on the left, the controls on the right. */
 export function SettingsBlock({ title, description, children, last, danger }: { title: string; description?: string; children: ReactNode; last?: boolean; danger?: boolean }) {
+  const inCard = useContext(CardCtx);
+  if (inCard) {
+    // Inside a SettingsCard the rows are 24px-padded with a hairline between them, as in the You pages design.
+    return (
+      <section className="grid grid-cols-[220px_minmax(0,1fr)] gap-8 border-t border-divider p-6 first:border-t-0 max-md:grid-cols-1 max-md:gap-4">
+        <div className="flex flex-col gap-1">
+          <h2 className={`m-0 text-[14px] font-semibold ${danger ? 'text-status-critical-text' : ''}`}>{title}</h2>
+          {description ? <p className="m-0 text-[13px] leading-normal text-slate">{description}</p> : null}
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">{children}</div>
+      </section>
+    );
+  }
   return (
     <section className={`grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-8 py-6 first:-mt-4 max-md:grid-cols-1 max-md:gap-4 ${danger ? 'mt-2 border-y border-divider pl-4 shadow-[inset_3px_0_0_var(--k-danger)]' : last ? '' : 'border-b border-divider'}`}>
       <div className="flex flex-col gap-1.5">
@@ -77,6 +109,14 @@ export function SaveBar({ dirty, saving, onSave, onDiscard, summary }: { dirty: 
   const t = useTranslations('wsettings');
   const saveRef = useRef(onSave);
   saveRef.current = onSave;
+  const { confirmLeave } = usePreferences();
+  // App preferences > "Ask before leaving a page with unsaved changes".
+  useEffect(() => {
+    if (!dirty || !confirmLeave) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty, confirmLeave]);
   useEffect(() => {
     if (!dirty) return;
     const onKey = (e: KeyboardEvent) => {
