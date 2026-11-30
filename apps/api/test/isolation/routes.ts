@@ -211,6 +211,8 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'S4 DELETE victim note', method: 'delete', path: (fx) => `/notes/${fx.victim.noteId}` },
   { name: 'S4 list layouts', method: 'get', path: () => '/layouts', list: true, skip: ['otherProgramme'] },
   { name: 'S4 navigation', method: 'get', path: () => '/navigation', list: true, skip: ['otherProgramme'] },
+  { name: 'W20-E navigation editor', method: 'get', path: () => '/navigation/admin', list: true, skip: ['otherProgramme'] },
+  { name: 'W20-E saved views overview', method: 'get', path: () => '/views/overview', list: true, skip: ['otherProgramme'] },
   { name: 'S4 notifications', method: 'get', path: () => '/notifications', list: true, skip: ['otherProgramme'] },
   // ---- S3: search, dedup, validation, formulas, graphql
   { name: 'search for victim', method: 'get', path: () => '/search?q=Victim', list: true },

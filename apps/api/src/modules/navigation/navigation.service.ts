@@ -22,9 +22,34 @@ export class NavigationService {
   /** Tenant items plus the caller's own items, as one tree each. */
   async get(ctx: RequestContext): Promise<{ tenant: NavNode[]; personal: NavNode[] }> {
     const items = await this.dbs.withTenantTx(ctx, (tx) =>
-      rows<Row>(tx, sql`select * from navigation_menu_item where member_id is null or member_id = ${ctx.memberId} order by position`));
+      rows<Row>(tx, sql`select * from navigation_menu_item i where (member_id is null or member_id = ${ctx.memberId})
+        and not exists (select 1 from navigation_item_hidden h where h.item_id = i.id and (h.role_id is null or h.role_id = any(${sql.raw(`'{${ctx.roleIds.filter((r) => /^[0-9a-f-]{36}$/i.test(r)).join(',')}}'::uuid[]`)})))
+        order by position`));
     const all = items.map(toItem);
     return { tenant: buildNavTree(all.filter((i) => !i.memberId)), personal: buildNavTree(all.filter((i) => i.memberId)) };
+  }
+
+  /** The editor's view: every tenant item (nothing filtered out) plus which items each role does not see. `roleId` null means hidden for everyone. */
+  async getForEditing(ctx: RequestContext): Promise<{ tenant: NavNode[]; hidden: { itemId: string; roleId: string | null }[] }> {
+    requireFlag(ctx, PermissionFlag.WORKSPACE);
+    return this.dbs.withTenantTx(ctx, async (tx) => {
+      const items = await rows<Row>(tx, sql`select * from navigation_menu_item where member_id is null order by position`);
+      const hidden = await rows<{ itemId: string; roleId: string | null }>(tx, sql`select item_id as "itemId", role_id as "roleId" from navigation_item_hidden`);
+      return { tenant: buildNavTree(items.map(toItem)), hidden };
+    });
+  }
+
+  /** Replaces the hidden set for one audience (a role, or everyone when `roleId` is null). */
+  async setHidden(ctx: RequestContext, roleId: string | null, itemIds: string[]): Promise<void> {
+    requireFlag(ctx, PermissionFlag.WORKSPACE);
+    await this.dbs.withTenantTx(ctx, async (tx) => {
+      if (roleId && !(await row(tx, sql`select 1 from role where id = ${roleId}`))) throw new NotFoundException('Role not found');
+      await tx.execute(sql`delete from navigation_item_hidden where role_id is not distinct from ${roleId}::uuid`);
+      for (const id of new Set(itemIds)) {
+        await tx.execute(sql`insert into navigation_item_hidden (tenant_id, item_id, role_id)
+          select ${ctx.tenantId}, id, ${roleId} from navigation_menu_item where id = ${id} and member_id is null`);
+      }
+    });
   }
 
   async create(ctx: RequestContext, raw: NavItemInput): Promise<NavItem> {
@@ -140,3 +165,4 @@ export class NavigationService {
     });
   }
 }
+

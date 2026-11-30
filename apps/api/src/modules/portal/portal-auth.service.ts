@@ -39,7 +39,7 @@ export const defaultSsoVerifier: SsoVerifier = async (idToken, sso) => {
 const emailSchema = z.string().trim().toLowerCase().email();
 const passwordSchema = z.string().min(10).max(200);
 
-type Resolved = { tenantId: string; tenantSlug: string; portalId: string; kind: PortalKind; name: string; slug: string; branding: Record<string, unknown>; auth: Record<string, unknown>; locale: string };
+type Resolved = { tenantId: string; tenantSlug: string; portalId: string; kind: PortalKind; name: string; slug: string; branding: Record<string, unknown>; auth: Record<string, unknown>; features: Record<string, boolean>; locale: string };
 type UserRow = { id: string; email: string; name: string; password_hash: string | null; status: string; failed_logins: number; locked_until: string | null; portal_id: string };
 
 // A fixed hash so unknown emails cost the same time as wrong passwords.
@@ -62,9 +62,9 @@ export class PortalAuthService {
   async resolve(tenantSlug: string, portalSlug: string): Promise<Resolved> {
     const t = await row<{ id: string; slug: string; status: string }>(this.dbs.db, sql`select id, slug, status from tenant where slug = ${tenantSlug.toLowerCase()}`);
     if (!t || t.status !== 'active') throw notFound('Portal not found');
-    const p = await this.dbs.withTenantTx(this.sys(t.id), (tx) => row<{ id: string; kind: PortalKind; name: string; slug: string; branding: Record<string, unknown>; auth_settings: Record<string, unknown>; status: string }>(tx, sql`select id, kind, name, slug, branding, auth_settings, status from portal where slug = ${portalSlug.toLowerCase()}`));
+    const p = await this.dbs.withTenantTx(this.sys(t.id), (tx) => row<{ id: string; kind: PortalKind; name: string; slug: string; branding: Record<string, unknown>; auth_settings: Record<string, unknown>; settings: { features?: Record<string, boolean> }; status: string }>(tx, sql`select id, kind, name, slug, branding, auth_settings, settings, status from portal where slug = ${portalSlug.toLowerCase()}`));
     if (!p || p.status !== 'active') throw notFound('Portal not found');
-    return { tenantId: t.id, tenantSlug: t.slug, portalId: p.id, kind: p.kind, name: p.name, slug: p.slug, branding: p.branding, auth: p.auth_settings, locale: 'en' };
+    return { tenantId: t.id, tenantSlug: t.slug, portalId: p.id, kind: p.kind, name: p.name, slug: p.slug, branding: p.branding, auth: p.auth_settings, features: p.settings?.features ?? {}, locale: 'en' };
   }
 
   async resolveHost(host: string): Promise<{ tenantSlug: string; portalSlug: string }> {
@@ -76,7 +76,7 @@ export class PortalAuthService {
   async info(tenantSlug: string, portalSlug: string) {
     const p = await this.resolve(tenantSlug, portalSlug);
     const a = p.auth as { password?: boolean; emailOtp?: boolean; otpAfterPassword?: boolean; sso?: unknown };
-    return { name: p.name, kind: p.kind, slug: p.slug, tenant: p.tenantSlug, branding: p.branding, signIn: { password: a.password !== false, emailOtp: a.emailOtp !== false, otpAfterPassword: !!a.otpAfterPassword, sso: !!a.sso } };
+    return { name: p.name, kind: p.kind, slug: p.slug, tenant: p.tenantSlug, branding: p.branding, features: p.features, signIn: { password: a.password !== false, emailOtp: a.emailOtp !== false, otpAfterPassword: !!a.otpAfterPassword, sso: !!a.sso } };
   }
 
   private async newSession(tx: Tx, tenantId: string, userId: string, meta: { ip?: string; userAgent?: string }) {

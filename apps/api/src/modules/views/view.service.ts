@@ -2,6 +2,8 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 import { sql } from 'drizzle-orm';
 import { DbService, row, rows, type Tx } from '../../core/db/db.service';
 import type { RequestContext } from '../../core/request-context/request-context';
+import { PermissionFlag } from '@kasuwa/shared';
+import { requireFlag } from '../common/foundation';
 import { canEditView, canSeeView } from './view-access';
 import type { CreateViewInput, FavouriteInput, SharedWith, UpdateViewInput, ViewFieldInput } from './view.schemas';
 
@@ -63,6 +65,21 @@ export class ViewService {
           from view_field where view_id = any(${`{${ids.join(",")}}`}::uuid[]) order by position`,
     );
     return views.map((v) => ({ ...v, fields: fr.filter((f) => f.viewId === v.id).map(({ viewId: _v, ...f }) => f) }));
+  }
+
+  /** Shared views across every object, for the settings overview. Personal views are not listed. */
+  async overview(ctx: RequestContext) {
+    requireFlag(ctx, PermissionFlag.VIEWS);
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const list = await rows<{ id: string; name: string; type: string; objectApiName: string; objectLabel: string; ownerName: string | null; sharedWith: SharedWith; filter: Record<string, unknown>; sorts: unknown[]; updatedAt: string }>(tx, sql`
+        select v.id, v.name, v.type, o.api_name as "objectApiName", o.label_plural as "objectLabel", u.name as "ownerName",
+               v.shared_with as "sharedWith", v.filter, v.sorts, v.updated_at as "updatedAt"
+        from "view" v join object_metadata o on o.id = v.object_id
+        left join tenant_member m on m.id = v.owner_member_id left join "user" u on u.id = m.user_id
+        where v.visibility = 'SHARED' order by o.label_plural, v.position, v.created_at`);
+      const personal = await row<{ n: number }>(tx, sql`select count(*)::int as n from "view" where visibility = 'PRIVATE'`);
+      return { views: list, personalCount: personal?.n ?? 0 };
+    });
   }
 
   async list(ctx: RequestContext, objectId: string): Promise<ViewRow[]> {
