@@ -2,9 +2,13 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Button, EmptyState, Field, Input, NumberInput, Select, Textarea } from '@kasuwa/ui';
+import { Button, CheckIcon, Field, Input, NumberInput, PlusIcon, Select, Sheet, Textarea, cn } from '@kasuwa/ui';
 import { notify } from '@/shell/notify';
-import { useWfMutation, useWfQuery, wfApi, type ApprovalProcess, type ApprovalStepDef } from './api';
+import { SettingsPage } from '@/features/settings/chrome';
+import { useData, type Member, type Role } from '@/features/settings/security/use-s1';
+import { TokenChip } from '@/features/settings/ws-ui';
+import { Pill, relBtn, relPrimary } from '@/features/relay/relay-ui';
+import { useWfMutation, useWfQuery, wfApi, type ApprovalItem, type ApprovalProcess, type ApproverRef, type ApprovalStepDef } from './api';
 
 export { ApprovalsInboxPage } from './approvals-inbox';
 
@@ -58,26 +62,122 @@ export function ApprovalProcessBuilder({ initial, onSaved }: { initial?: Approva
   );
 }
 
+/* ---------- the settings page ---------- */
+
+type Cond = { field: string; op: string; value: string };
+
+/** Flattens a filter into "field op value" lines. Anything nested deeper than one AND is shown as one raw line. */
+export function describeFilter(f: unknown): Cond[] {
+  if (!f || typeof f !== 'object') return [];
+  const out: Cond[] = [];
+  for (const [key, val] of Object.entries(f as Record<string, unknown>)) {
+    if (key === 'and' && Array.isArray(val)) { out.push(...val.flatMap((x) => describeFilter(x))); continue; }
+    if (key === 'and' || key === 'or' || key === 'not' || Array.isArray(val) || !val || typeof val !== 'object') { out.push({ field: key, op: '', value: JSON.stringify(val) }); continue; }
+    for (const [op, v] of Object.entries(val as Record<string, unknown>)) out.push({ field: key, op, value: typeof v === 'object' ? JSON.stringify(v) : String(v) });
+  }
+  return out;
+}
+
+const panel = 'flex min-w-0 flex-col gap-4 rounded-card bg-surface p-6 shadow-[0_0_0_1px_var(--k-ring)]';
+
 export function ApprovalProcessesPage() {
   const t = useTranslations('approvals');
+  const tn = useTranslations('w20b');
   const list = useWfQuery(['approval-processes'], wfApi.approvalProcesses);
+  const inbox = useWfQuery(['approval-inbox'], wfApi.inbox);
+  const members = useData<Member[]>('/members/admin');
+  const roles = useData<Role[]>('/roles');
   const [editing, setEditing] = useState<ApprovalProcess | 'new' | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const processes = list.data ?? [];
+  const current = processes.find((p) => p.id === picked) ?? processes[0];
+  const waiting = (inbox.data ?? []).filter((i) => current && i.processName === current.name);
+  const who = (a: ApproverRef): string => {
+    if (a.type === 'manager') return tn('approvals.owner');
+    if (a.type === 'user') { const m = (members.data ?? []).find((x) => x.id === a.id || x.userId === a.id); return m ? m.name || m.email : a.id ?? ''; }
+    if (a.type === 'role') return roles.data?.find((r) => r.id === a.id)?.label ?? a.id ?? '';
+    return a.id ?? '';
+  };
+  const conds = describeFilter(current?.entryCriteria);
+  const initialsOf = (n?: string) => (n ?? '?').split(/\s+/).map((p) => Array.from(p)[0]).slice(0, 2).join('').toUpperCase();
+
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">{t('builder.title')}</h1>
-        <Button onClick={() => setEditing('new')}>{t('builder.new')}</Button>
+    <SettingsPage
+      wide
+      title={tn('approvals.title')}
+      description={tn('approvals.description')}
+      actions={<button type="button" className={`${relPrimary} !h-10 !rounded-control !px-4`} onClick={() => setEditing('new')}><PlusIcon size={14} aria-hidden />{tn('approvals.new')}</button>}
+    >
+      <div className="flex gap-6 max-lg:flex-col">
+        <nav aria-label={tn('approvals.title')} className="flex w-[320px] shrink-0 flex-col gap-3 max-lg:w-full">
+          {processes.map((p) => {
+            const on = current?.id === p.id;
+            return (
+              <button key={p.id} type="button" aria-current={on ? 'true' : undefined} onClick={() => setPicked(p.id)}
+                className={cn('flex flex-col gap-1 rounded-card bg-surface px-4 py-3.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-focus', on ? 'shadow-[inset_0_0_0_2px_var(--k-jade)]' : 'shadow-[0_0_0_1px_var(--k-ring)] hover:bg-surface-sunken')}>
+                <span className="text-[14px] font-semibold">{p.name}</span>
+                <span className="text-[12px] text-slate">{p.object} · {t('builder.stepCount', { n: p.steps.length })}</span>
+              </button>
+            );
+          })}
+          {list.data && processes.length === 0 && <p className="m-0 text-[14px] text-slate">{t('builder.empty')}</p>}
+        </nav>
+
+        {current ? (
+          <div className="flex min-w-0 flex-1 flex-col gap-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="m-0 flex-1 text-[24px] font-semibold tracking-[-0.02em]">{current.name}</h2>
+              <button type="button" className={relBtn} onClick={() => setEditing(current)}>{tn('approvals.edit')}</button>
+            </div>
+
+            <section className={panel}>
+              <div className="flex flex-col gap-0.5"><h3 className="m-0 text-[18px] font-semibold">{tn('approvals.start')}</h3><span className="text-[13px] text-slate">{tn('approvals.startHelp', { object: current.object })}</span></div>
+              {conds.length ? conds.map((c, i) => (
+                <div key={i} className="rounded-menu bg-surface-sunken px-4 py-3 text-[14px]"><b className="font-semibold">{c.field}</b> <span className="text-slate-strong">{c.op ? tn(`approvals.ops.${c.op}`) : ''}</span> <b className="font-semibold">{c.value}</b></div>
+              )) : <p className="m-0 text-[14px] text-slate">{tn('approvals.startAll')}</p>}
+              <p className="m-0 text-[13px] text-slate">{tn('approvals.locked')}</p>
+            </section>
+
+            <section className={panel}>
+              <div className="flex flex-col gap-0.5"><h3 className="m-0 text-[18px] font-semibold">{tn('approvals.who')}</h3><span className="text-[13px] text-slate">{tn('approvals.whoHelp')}</span></div>
+              <ol className="m-0 flex list-none flex-col gap-3 p-0">
+                {current.steps.map((s: ApprovalStepDef, i) => (
+                  <li key={s.id} className="flex items-start gap-3">
+                    <span aria-hidden className="flex size-7 flex-none items-center justify-center rounded-full bg-jade text-[13px] font-semibold text-white">{i + 1}</span>
+                    <div className="flex min-w-0 flex-1 flex-col gap-2 rounded-card bg-surface p-4 shadow-[inset_0_0_0_1px_var(--k-ring)]">
+                      <div className="flex flex-wrap gap-2">{s.approvers.map((a, k) => <TokenChip key={k}>{who(a)}</TokenChip>)}</div>
+                      <div className="flex flex-wrap gap-x-6 gap-y-1 text-[13px] text-slate-strong">
+                        <span>{s.mode === 'all' ? tn('approvals.everyone') : tn('approvals.anyOne')}{s.order === 'serial' ? ` · ${tn('approvals.inOrder')}` : ''}</span>
+                        {s.escalateAfterHours ? <span>{s.escalateTo ? tn('approvals.escalateTo', { h: s.escalateAfterHours, who: who(s.escalateTo) }) : tn('approvals.escalate', { h: s.escalateAfterHours })}</span> : null}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <p className="m-0 flex items-center gap-3 text-[14px]"><span aria-hidden className="flex size-7 flex-none items-center justify-center rounded-full bg-jade-tint text-jade-text"><CheckIcon size={14} /></span>{tn('approvals.approved')}</p>
+            </section>
+
+            <section className={panel}>
+              <div className="flex flex-col gap-0.5"><h3 className="m-0 text-[18px] font-semibold">{tn('approvals.waiting')}</h3><span className="text-[13px] text-slate">{tn('approvals.waitingHelp', { count: waiting.length })}</span></div>
+              {waiting.length === 0 ? <p className="m-0 text-[14px] text-slate">{tn('approvals.waitingNone')}</p> : (
+                <ul className="m-0 flex list-none flex-col p-0">
+                  {waiting.map((w: ApprovalItem) => (
+                    <li key={w.id} className="flex items-center gap-3 border-t border-divider py-3 first:border-t-0">
+                      <span aria-hidden className="inline-flex size-8 flex-none items-center justify-center rounded-full bg-seg-track text-[11px] font-semibold text-slate-strong">{initialsOf(w.submitterName)}</span>
+                      <span className="flex min-w-0 flex-1 flex-col"><span className="truncate text-[14px] font-medium">{w.recordLabel ?? w.recordId}</span><span className="text-[12px] text-slate">{tn('approvals.stepOf', { n: w.stepIndex + 1 })}{w.submitterName ? ` · ${w.submitterName}` : ''}</span></span>
+                      <Pill tone="champagne">{tn('approvals.waitingPill')}</Pill>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+        ) : null}
       </div>
-      {editing ? (
-        <ApprovalProcessBuilder key={editing === 'new' ? 'new' : editing.id} initial={editing === 'new' ? undefined : editing} onSaved={() => setEditing(null)} />
-      ) : (
-        <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
-          {list.data?.map((p) => (
-            <li key={p.id}><button className="flex w-full justify-between px-4 py-3 text-left hover:bg-surface-hover" onClick={() => setEditing(p)}><span className="font-medium">{p.name}</span><span className="text-sm text-fg-muted">{p.object} · {t('builder.stepCount', { n: p.steps.length })}</span></button></li>
-          ))}
-          {list.data?.length === 0 && <EmptyState title={t('builder.empty')} />}
-        </ul>
-      )}
-    </div>
+
+      <Sheet open={editing !== null} onOpenChange={(o) => { if (!o) setEditing(null); }} title={editing === 'new' || editing === null ? t('builder.new') : editing.name}>
+        {editing ? <ApprovalProcessBuilder key={editing === 'new' ? 'new' : editing.id} initial={editing === 'new' ? undefined : editing} onSaved={() => setEditing(null)} /> : null}
+      </Sheet>
+    </SettingsPage>
   );
 }
