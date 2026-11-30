@@ -34,7 +34,7 @@ export class UnsubscribeService {
     const p = verifyUnsubscribe(this.secret, token);
     await withTenantOwnerTx(this.db, p.t, async (tx) => {
       if (topicId) {
-        if (!(await row(tx, sql`select 1 from unsubscribe_topic where id = ${topicId} and tenant_id = ${p.t}`))) throw new Error('Unknown topic');
+        if (!(await row(tx, sql`select 1 from unsubscribe_topic where id = ${topicId} and tenant_id = ${p.t} and not always_sent`))) throw new Error('Unknown topic');
         await tx.execute(sql`insert into topic_unsubscribe (tenant_id, topic_id, email) values (${p.t}, ${topicId}, ${p.e}) on conflict do nothing`);
       } else {
         await tx.execute(sql`insert into email_suppression (tenant_id, email, reason) values (${p.t}, ${p.e}, 'unsubscribe') on conflict do nothing`);

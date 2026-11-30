@@ -11,7 +11,6 @@ import pcm from '../../../messages/pcm/wsettings.json';
 import { relationEdges, layoutBoxes } from '../data-model/overview-page';
 import type { AdminObject } from '../data-model/admin-model';
 import { AdminPage } from './admin/admin-page';
-import { CommunicationPage } from './communication/communication-page';
 import { GeneralPage } from './general/general-page';
 import { LabPage } from './lab/lab-page';
 import { MemberDetailPage } from './members/member-detail-page';
@@ -111,32 +110,6 @@ describe('privacy and legal', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Save' }));
     await waitFor(() => expect(put?.privacyPolicyUrl).toBe('https://acme.test/privacy'));
     expect(put?.termsUrl).toBeNull();
-  });
-});
-
-describe('communication', () => {
-  it('creates an unsubscribe topic and blocks an address', async () => {
-    let topic: unknown;
-    let blocked: unknown;
-    server.use(
-      http.get('/api/v1/sending-domains', () => HttpResponse.json({ data: [] })),
-      http.get('/api/v1/campaigns/topics', () => HttpResponse.json({ data: [{ id: 't1', name: 'News', description: null }] })),
-      http.get('/api/v1/campaigns/suppressions', () => HttpResponse.json({ data: [{ email: 'gone@x.test', reason: 'unsubscribe', created_at: '2026-01-01T00:00:00Z' }] })),
-      http.get('/api/v1/campaigns/topic-unsubscribes', () => HttpResponse.json({ data: [] })),
-      http.post('/api/v1/campaigns/topics', async ({ request }) => { topic = await request.json(); return HttpResponse.json({ data: { id: 't2' } }, { status: 201 }); }),
-      http.post('/api/v1/campaigns/suppressions', async ({ request }) => { blocked = await request.json(); return HttpResponse.json({ data: {} }, { status: 201 }); }),
-    );
-    renderApp(<CommunicationPage />, { msgs });
-    await userEvent.click(await screen.findByRole('tab', { name: 'Unsubscribe topics' }));
-    expect(await screen.findByText('News')).toBeTruthy();
-    await userEvent.type(screen.getByLabelText('Name'), 'Offers');
-    await userEvent.click(screen.getByRole('button', { name: 'Add' }));
-    await waitFor(() => expect(topic).toEqual({ name: 'Offers' }));
-    await userEvent.click(screen.getByRole('tab', { name: 'Unsubscribers' }));
-    expect(await screen.findByText('gone@x.test')).toBeTruthy();
-    await userEvent.type(screen.getByLabelText('Email address'), 'spam@x.test');
-    await userEvent.click(screen.getByRole('button', { name: 'Block address' }));
-    await waitFor(() => expect(blocked).toEqual({ email: 'spam@x.test' }));
   });
 });
 

@@ -82,17 +82,32 @@ export class CampaignsService {
   }
 
   // Topics -----------------------------------------------------------------
-  createTopic(ctx: RequestContext, name: string, description?: string) {
-    return this.db.withTenantTx(ctx, async (tx) => (await row<{ id: string; name: string; description: string | null }>(tx, sql`insert into unsubscribe_topic (tenant_id, name, description) values (${ctx.tenantId}, ${name}, ${description ?? null}) returning id, name, description`))!);
+  createTopic(ctx: RequestContext, name: string, description?: string, alwaysSent?: boolean) {
+    return this.db.withTenantTx(ctx, async (tx) => (await row<{ id: string; name: string; description: string | null; alwaysSent: boolean }>(tx, sql`insert into unsubscribe_topic (tenant_id, name, description, always_sent) values (${ctx.tenantId}, ${name}, ${description ?? null}, ${alwaysSent ?? false}) returning id, name, description, always_sent as "alwaysSent"`))!);
   }
 
+  /** Topics with how many people can still be emailed (people with an address, minus suppressed and opted-out) and how many opted out. */
   listTopics(ctx: RequestContext) {
-    return this.db.withTenantTx(ctx, (tx) => rows<{ id: string; name: string; description: string | null }>(tx, sql`select id, name, description from unsubscribe_topic where tenant_id = ${ctx.tenantId} order by name`));
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const reachable = Number((await row<{ n: string }>(tx, sql`select count(*) as n from person p where p.tenant_id = ${ctx.tenantId} and p.deleted_at is null and nullif(p.emails->>'primaryEmail', '') is not null and not exists (select 1 from email_suppression s where s.tenant_id = p.tenant_id and s.email = lower(p.emails->>'primaryEmail'))`))?.n ?? 0);
+      const list = await rows<{ id: string; name: string; description: string | null; alwaysSent: boolean; optedOut: string }>(tx, sql`select t.id, t.name, t.description, t.always_sent as "alwaysSent", (select count(*) from topic_unsubscribe u where u.topic_id = t.id) as "optedOut" from unsubscribe_topic t where t.tenant_id = ${ctx.tenantId} order by t.always_sent, t.name`);
+      return list.map((t) => ({ ...t, optedOut: Number(t.optedOut), subscribed: t.alwaysSent ? reachable : Math.max(0, reachable - Number(t.optedOut)) }));
+    });
   }
 
-  async updateTopic(ctx: RequestContext, id: string, p: { name?: string; description?: string | null }) {
+  /** Delivered, bounced and spam-reported shares of the last 30 days of campaign email. `null` rates mean nothing was sent. */
+  async sendingHealth(ctx: RequestContext) {
+    const r = await this.db.withTenantTx(ctx, (tx) => row<{ total: string; bounced: string; complained: string }>(tx, sql`select count(*) as total, count(*) filter (where status = 'bounced') as bounced, count(*) filter (where status = 'complained') as complained from campaign_delivery where tenant_id = ${ctx.tenantId} and sent_at > now() - interval '30 days' and status in ('sent', 'delivered', 'bounced', 'complained')`));
+    const total = Number(r?.total ?? 0);
+    const pct = (n: number) => (total ? Math.round((n / total) * 10000) / 100 : null);
+    const bounced = Number(r?.bounced ?? 0);
+    const complained = Number(r?.complained ?? 0);
+    return { sent: total, deliveredPct: pct(total - bounced - complained), bouncedPct: pct(bounced), complainedPct: pct(complained), bounceLimitPct: 5, complaintLimitPct: 0.3 };
+  }
+
+  async updateTopic(ctx: RequestContext, id: string, p: { name?: string; description?: string | null; alwaysSent?: boolean }) {
     const r = await this.db.withTenantTx(ctx, (tx) =>
-      row<{ id: string; name: string; description: string | null }>(tx, sql`update unsubscribe_topic set name = coalesce(${p.name ?? null}, name), description = case when ${p.description !== undefined} then ${p.description ?? null} else description end where id = ${id} and tenant_id = ${ctx.tenantId} returning id, name, description`),
+      row<{ id: string; name: string; description: string | null; alwaysSent: boolean }>(tx, sql`update unsubscribe_topic set name = coalesce(${p.name ?? null}, name), description = case when ${p.description !== undefined} then ${p.description ?? null} else description end, always_sent = coalesce(${p.alwaysSent ?? null}, always_sent) where id = ${id} and tenant_id = ${ctx.tenantId} returning id, name, description, always_sent as "alwaysSent"`),
     );
     if (!r) throw new NotFoundException('Topic not found');
     return r;
