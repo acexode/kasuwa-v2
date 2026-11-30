@@ -50,6 +50,8 @@ export type PortalInfo = {
   /** What the portal turns on for its users (Settings > Portals). Missing means on. */
   features?: { tickets?: boolean; help?: boolean; community?: boolean };
   signIn: { password: boolean; emailOtp: boolean; otpAfterPassword: boolean; sso: boolean };
+  /** The workspace's published policies (Settings > Legal). */
+  legal?: { privacyPolicyUrl: string | null; termsUrl: string | null };
 };
 
 export type PortalMe = {

@@ -2,6 +2,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { api, signup, startApp } from '../helpers/app';
+import { makeContact, makePortal, pget, portalUser } from '../w48-fixture';
 
 let app: NestExpressApplication;
 let A: ReturnType<typeof api>;
@@ -105,5 +106,36 @@ describe('Booking questions and portal features (W20-E)', () => {
     const upd = await A.patch(`/portals/${id}`, { settings: { features: { tickets: false, help: true } } });
     expect(upd.status, JSON.stringify(upd.body)).toBe(200);
     expect((await request(app.getHttpServer()).get(`/api/v1/portal/public/${slug}/help-w20e`)).body.data.features).toEqual({ tickets: false, help: true });
+  });
+});
+
+describe('Portal feature switches are enforced by the API (W22-C)', () => {
+  it('turned-off tickets, help and community answer 403 to signed-in users', async () => {
+    const t = await signup(app, 'Portal Switch Co');
+    const A2 = api(app, t.token, t.slug);
+    const portal = await makePortal(app, t, 'customer');
+    const c = await makeContact(app, t, 'sw');
+    const u = await portalUser(app, t, portal, { email: c.email, personId: c.personId });
+    expect((await pget(app, u.token, '/portal/community/categories')).status).toBe(200);
+    expect((await pget(app, u.token, '/portal/kb/search?q=reset')).status).toBe(200);
+    expect((await A2.patch(`/portals/${portal.portalId}`, { settings: { features: { tickets: false, help: false, community: false } } })).status).toBe(200);
+    for (const path of ['/portal/tickets', '/portal/kb/search?q=reset', '/portal/community/categories']) {
+      expect((await pget(app, u.token, path)).status, path).toBe(403);
+    }
+    expect((await pget(app, u.token, '/portal/me')).status).toBe(200);
+    const pub = await request(app.getHttpServer()).get(`/api/v1/portal/public/${t.slug}/${portal.slug}/community/categories`);
+    expect(pub.status).toBe(403);
+  });
+
+  it('publishes the workspace policy links (Settings > Legal) on the portal sign-in info', async () => {
+    const t = await signup(app, 'Legal Links Co');
+    const A2 = api(app, t.token, t.slug);
+    const made = await A2.post('/portals', { kind: 'customer', name: 'Help', slug: 'help-legal' });
+    expect(made.status).toBe(201);
+    const url = `/api/v1/portal/public/${t.slug}/help-legal`;
+    expect((await request(app.getHttpServer()).get(url)).body.data.legal).toEqual({ privacyPolicyUrl: null, termsUrl: null });
+    const put = await A2.put('/workspace/legal', { privacyPolicyUrl: 'https://example.com/privacy', termsUrl: 'https://example.com/terms' });
+    expect(put.status, JSON.stringify(put.body)).toBe(200);
+    expect((await request(app.getHttpServer()).get(url)).body.data.legal).toEqual({ privacyPolicyUrl: 'https://example.com/privacy', termsUrl: 'https://example.com/terms' });
   });
 });

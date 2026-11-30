@@ -13,6 +13,21 @@ export function BrandTile({ name, logoUrl, size = 28 }: { name: string; logoUrl?
   );
 }
 
+export type LegalLinks = { privacyPolicyUrl?: string | null; termsUrl?: string | null; privacyLabel: string; termsLabel: string };
+
+/** The workspace's own policy links (Settings > Legal), when it has set them. Only http(s) addresses are linked. */
+export function LegalFooter({ links }: { links?: LegalLinks }) {
+  if (!links) return null;
+  const safe = (u?: string | null) => (u && /^https?:\/\//i.test(u) ? u : null);
+  const items = [[safe(links.privacyPolicyUrl), links.privacyLabel], [safe(links.termsUrl), links.termsLabel]].filter((x): x is [string, string] => !!x[0]);
+  if (!items.length) return null;
+  return (
+    <nav className="flex items-center justify-center gap-3 px-4 pt-3 text-[11.5px] text-slate">
+      {items.map(([href, label]) => <a key={label} href={href} target="_blank" rel="noreferrer" className="text-slate underline">{label}</a>)}
+    </nav>
+  );
+}
+
 export function PoweredBy({ label }: { label: string }) {
   return (
     <div className="flex items-center justify-center gap-1.5 px-4 pb-[18px] pt-3.5 text-[11.5px] text-slate">
@@ -37,11 +52,11 @@ export function PublicHeader({ name, logoUrl, end }: { name: string; logoUrl?: s
  * Page frame for public pages. On phones the page is the white sheet; from md up it floats as a card on the canvas.
  * `style` carries a portal's brand override.
  */
-export function PublicFrame({ children, style, className = '', poweredBy, wide = false }: { children: ReactNode; style?: CSSProperties; className?: string; poweredBy: string; wide?: boolean }) {
+export function PublicFrame({ children, style, className = '', poweredBy, wide = false, legal }: { children: ReactNode; style?: CSSProperties; className?: string; poweredBy: string; wide?: boolean; legal?: LegalLinks }) {
   return (
     <div className="tenant-theme flex min-h-screen flex-col bg-surface font-sans text-ink md:items-center md:justify-center md:bg-canvas md:p-8" style={style}>
       <main className={`flex w-full flex-1 flex-col bg-surface md:flex-none md:overflow-hidden md:rounded-2xl md:ring-1 md:ring-ring ${wide ? 'md:max-w-[1000px]' : 'md:max-w-[440px]'} ${className}`}>{children}</main>
-      <div className="md:mt-3"><PoweredBy label={poweredBy} /></div>
+      <div className="md:mt-3"><LegalFooter links={legal} /><PoweredBy label={poweredBy} /></div>
     </div>
   );
 }

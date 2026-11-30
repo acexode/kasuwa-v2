@@ -97,6 +97,21 @@ describe('navigation page', () => {
     await userEvent.click(within(await screen.findByRole('region', { name: 'Unsaved changes' })).getByRole('button', { name: /Save/ }));
     await waitFor(() => expect(order).toEqual({ ids: ['b', 'a', 'c'] }));
   });
+
+  it('offers to start the menu from the objects when it is empty', async () => {
+    let seeded = 0;
+    server.use(
+      ...common,
+      http.get('/api/v1/navigation/admin', () => HttpResponse.json({ data: { tenant: seeded ? tree : [], hidden: [] } })),
+      http.get('/api/v1/members/admin', () => HttpResponse.json({ data: [] })),
+      http.post('/api/v1/navigation/seed', () => { seeded += 1; return HttpResponse.json({ data: { created: 3 } }); }),
+      http.get('/api/v1/navigation', () => HttpResponse.json({ data: { tenant: [], personal: [] } })),
+    );
+    renderApp(<NavEditorPage />, { msgs });
+    await userEvent.click(await screen.findByRole('button', { name: 'Start from my objects' }));
+    await waitFor(() => expect(seeded).toBe(1));
+    expect((await screen.findAllByText('Accounts')).length).toBeGreaterThan(0);
+  });
 });
 
 describe('page layouts page', () => {

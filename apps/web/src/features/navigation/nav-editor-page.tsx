@@ -124,6 +124,19 @@ export function NavEditorPage() {
     }
   };
 
+  /** Creates one menu entry per object so there is something to show, hide and reorder. */
+  const seed = async () => {
+    setSaving(true);
+    try {
+      await api.post('/navigation/seed');
+      await Promise.all([qc.invalidateQueries({ queryKey: navKey() }), qc.invalidateQueries({ queryKey: qk(getTenant(), 'navigation', 'admin') })]);
+    } catch (e) {
+      notify.error(e);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const openDialog = (mode: 'link' | 'folder' | 'rename', node?: ApiNavNode) => {
     setForm({ label: node?.label ?? '', url: '' });
     setDialog({ mode, node });
@@ -264,7 +277,12 @@ export function NavEditorPage() {
           <span className="text-[12px] text-slate">{t('fixed')}</span>
           <LockIcon size={14} className="text-slate" aria-hidden />
         </div>
-        {tree.length ? renderRows(tree, ROOT, 0) : <p className="m-0 border-t border-divider px-3 py-4 text-[13px] text-slate">{t('empty')}</p>}
+        {tree.length ? renderRows(tree, ROOT, 0) : (
+          <div className="flex flex-col items-start gap-3 border-t border-divider px-3 py-4">
+            <p className="m-0 text-[13px] text-slate">{t('empty')}</p>
+            <button type="button" className={ghostBtn} disabled={saving} onClick={() => void seed()}>{t('seed')}</button>
+          </div>
+        )}
       </SettingsCard>
 
       <SaveBar dirty={dirty} saving={saving} summary={summary} onSave={() => void save()} onDiscard={() => { setHiddenDraft({}); setOrderDraft({}); }} />

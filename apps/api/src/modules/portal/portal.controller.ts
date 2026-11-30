@@ -83,14 +83,14 @@ export class PortalPublicController {
   @Get(':tenant/:portal/kb/search')
   async kbSearch(@Param('tenant') t: string, @Param('portal') p: string, @Query('q') q?: string, @Query('locale') locale = 'en') {
     const portal = await this.auth.resolve(t, p);
-    if (!(await this.customer.publicKbEnabled(portal.tenantId, portal.portalId))) return { data: [], meta: { available: false } };
+    if (portal.features.help === false || !(await this.customer.publicKbEnabled(portal.tenantId, portal.portalId))) return { data: [], meta: { available: false } };
     return this.customer.searchKb(portal.tenantId, locale, q);
   }
 
   @Get(':tenant/:portal/kb/articles/:id')
   async kbArticle(@Param('tenant') t: string, @Param('portal') p: string, @Param('id') id: string, @Query('locale') locale = 'en') {
     const portal = await this.auth.resolve(t, p);
-    if (!(await this.customer.publicKbEnabled(portal.tenantId, portal.portalId))) throw badRequest('The knowledge base is not public for this portal');
+    if (portal.features.help === false || !(await this.customer.publicKbEnabled(portal.tenantId, portal.portalId))) throw badRequest('The knowledge base is not public for this portal');
     return { data: await this.customer.article(portal.tenantId, locale, id) };
   }
 }
@@ -116,32 +116,32 @@ export class PortalSelfController {
   @Post('password') @HttpCode(204) async password(@Portal() p: PortalPrincipal, @Body() body: unknown) { await this.auth.changePassword(p, body); }
 
   // ---- customer self-service (customer portals only)
-  @Get('tickets') @PortalRequire({ kind: 'customer', perms: ['tickets.read'] })
+  @Get('tickets') @PortalRequire({ kind: 'customer', feature: 'tickets', perms: ['tickets.read'] })
   async tickets(@Portal() p: PortalPrincipal, @Query('status') status?: string, @Query('limit') limit?: string, @Query('cursor') cursor?: string) {
     return this.customer.listTickets(p, { status, limit: limit ? Number(limit) : undefined, cursor });
   }
-  @Post('tickets') @PortalRequire({ kind: 'customer', perms: ['tickets.create'] })
+  @Post('tickets') @PortalRequire({ kind: 'customer', feature: 'tickets', perms: ['tickets.create'] })
   async createTicket(@Portal() p: PortalPrincipal, @Body() body: unknown) { return { data: await this.customer.createTicket(p, body) }; }
-  @Get('tickets/:id') @PortalRequire({ kind: 'customer', perms: ['tickets.read'] })
+  @Get('tickets/:id') @PortalRequire({ kind: 'customer', feature: 'tickets', perms: ['tickets.read'] })
   async ticket(@Portal() p: PortalPrincipal, @Param('id', ParseUUIDPipe) id: string) { return { data: await this.customer.getTicket(p, id) }; }
-  @Post('tickets/:id/replies') @PortalRequire({ kind: 'customer', perms: ['tickets.reply'] })
+  @Post('tickets/:id/replies') @PortalRequire({ kind: 'customer', feature: 'tickets', perms: ['tickets.reply'] })
   async reply(@Portal() p: PortalPrincipal, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) { return { data: await this.customer.reply(p, id, body) }; }
-  @Post('tickets/:id/csat') @PortalRequire({ kind: 'customer', perms: ['csat.submit'] })
+  @Post('tickets/:id/csat') @PortalRequire({ kind: 'customer', feature: 'tickets', perms: ['csat.submit'] })
   async csat(@Portal() p: PortalPrincipal, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) { return { data: await this.customer.csat(p, id, body) }; }
 
   /** Raw body upload (octet-stream, max 10 MB); file name and type travel in headers. */
-  @Post('files') @PortalRequire({ kind: 'customer', perms: ['tickets.create'] })
+  @Post('files') @PortalRequire({ kind: 'customer', feature: 'tickets', perms: ['tickets.create'] })
   async upload(@Portal() p: PortalPrincipal, @Req() req: Request, @Headers('x-file-name') name?: string, @Headers('x-file-type') type?: string) {
     const data = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
     if (!name) throw badRequest('X-File-Name header is required');
     return { data: await this.customer.upload(p, { name: decodeURIComponent(name), mimeType: type ?? 'application/octet-stream', data }) };
   }
 
-  @Get('kb/search') @PortalRequire({ perms: ['kb.read'] })
+  @Get('kb/search') @PortalRequire({ feature: 'help', perms: ['kb.read'] })
   async kbSearch(@Portal() p: PortalPrincipal, @Query('q') q?: string) { return this.customer.searchKb(p.tenantId, p.locale, q); }
-  @Get('kb/articles/:id') @PortalRequire({ perms: ['kb.read'] })
+  @Get('kb/articles/:id') @PortalRequire({ feature: 'help', perms: ['kb.read'] })
   async kbArticle(@Portal() p: PortalPrincipal, @Param('id') id: string) { return { data: await this.customer.article(p.tenantId, p.locale, id) }; }
-  @Post('answer-bot') @PortalRequire({ kind: 'customer', perms: ['answerbot.use'] })
+  @Post('answer-bot') @PortalRequire({ kind: 'customer', feature: 'help', perms: ['answerbot.use'] })
   async ask(@Portal() p: PortalPrincipal, @Body() body: unknown) { return { data: await this.customer.ask(p.tenantId, p.locale, body) }; }
 }
 

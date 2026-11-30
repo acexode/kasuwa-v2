@@ -27,6 +27,8 @@ export type PortalPrincipal = {
   companyId: string | null;
   partnerId: string | null;
   programmeIds: string[];
+  /** The portal's feature switches (Settings > Portals). A missing key means on. */
+  features: Readonly<Record<string, boolean>>;
 };
 
 export type PortalRequest = Request & { portal?: PortalPrincipal };
@@ -62,7 +64,7 @@ export function portalSystemContext(tenantId: string, portalUserId: string): Req
 
 type SessionRow = {
   session_id: string; portal_user_id: string; portal_id: string; kind: string; email: string; name: string; locale: string; role_key: string;
-  person_id: string | null; company_id: string | null; partner_id: string | null; programme_ids: string[]; permissions: string[] | null;
+  person_id: string | null; company_id: string | null; partner_id: string | null; programme_ids: string[]; permissions: string[] | null; features: Record<string, boolean> | null;
 };
 
 @Injectable()
@@ -77,7 +79,7 @@ export class PortalSessionResolver {
     const r = await this.dbs.withTenantTx(systemContext(parsed.tenantId), (tx) =>
       row<SessionRow>(tx, sql`
         select s.id as session_id, u.id as portal_user_id, u.portal_id, p.kind, u.email, u.name, u.locale, u.role_key, u.person_id, u.company_id,
-          u.partner_id, u.programme_ids, r.permissions
+          u.partner_id, u.programme_ids, r.permissions, p.settings->'features' as features
         from portal_session s
         join portal_user u on u.id = s.portal_user_id
         join portal p on p.id = u.portal_id
@@ -89,11 +91,12 @@ export class PortalSessionResolver {
       tenantId: parsed.tenantId, portalId: r.portal_id, portalKind: r.kind as PortalKind, portalUserId: r.portal_user_id, sessionId: r.session_id,
       email: r.email, name: r.name, locale: r.locale, roleKey: r.role_key, permissions: new Set(r.permissions ?? []),
       personId: r.person_id, companyId: r.company_id, partnerId: r.partner_id, programmeIds: r.programme_ids ?? [],
+      features: r.features ?? {},
     };
   }
 }
 
-type PortalRouteOpts = { kind?: PortalKind; perms?: string[] };
+type PortalRouteOpts = { kind?: PortalKind; perms?: string[]; feature?: 'tickets' | 'help' | 'community' };
 const PORTAL_ROUTE_KEY = 'kasuwa:portal-route';
 
 /** Guards a portal route: opaque portal token only (member JWTs are rejected), optional portal kind and permissions. */
@@ -110,6 +113,7 @@ export class PortalGuard implements CanActivate {
     if (!principal) throw unauthorized();
     const opts = this.reflector.getAllAndOverride<PortalRouteOpts | undefined>(PORTAL_ROUTE_KEY, [context.getHandler(), context.getClass()]) ?? {};
     if (opts.kind && principal.portalKind !== opts.kind) throw forbidden('This area belongs to a different portal');
+    if (opts.feature && principal.features[opts.feature] === false) throw forbidden('This feature is turned off for this portal');
     for (const perm of opts.perms ?? []) if (!principal.permissions.has(perm)) throw forbidden('Your portal role does not allow this');
     req.portal = principal;
     return true;
