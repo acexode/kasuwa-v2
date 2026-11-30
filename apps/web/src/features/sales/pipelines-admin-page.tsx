@@ -207,6 +207,7 @@ export function PipelinesAdminPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
+  const [renaming, setRenaming] = useState<string | null>(null);
   const current = q.data?.find((p) => p.id === selected) ?? q.data?.[0];
   const refresh = () => void qc.invalidateQueries({ queryKey: qk(getTenant(), 'sales') });
   const create = useMutation({
@@ -254,7 +255,7 @@ export function PipelinesAdminPage() {
                   items={[
                     { label: t('makeDefault'), icon: <CheckIcon size={14} />, disabled: current.isDefault, onSelect: () => patch.mutate({ id: current.id, body: { isDefault: true } }) },
                     { label: current.isActive ? t('deactivate') : t('activate'), disabled: current.isDefault, onSelect: () => patch.mutate({ id: current.id, body: { isActive: !current.isActive } }) },
-                    { label: t('rename'), onSelect: () => { const n = window.prompt(t('name'), current.name)?.trim(); if (n && n !== current.name) patch.mutate({ id: current.id, body: { name: n } }); } },
+                    { label: t('rename'), onSelect: () => setRenaming(current.name) },
                     { label: t('delete'), danger: true, disabled: current.isDefault, onSelect: async () => { if (await confirm({ title: t('deleteTitle', { name: current.name }), description: t('deleteBody'), confirmLabel: t('delete'), danger: true })) remove.mutate(current.id); } },
                   ]}
                 />
@@ -264,6 +265,12 @@ export function PipelinesAdminPage() {
           ) : null}
         </>
       )}
+      <Dialog
+        open={renaming !== null} onOpenChange={(o) => { if (!o) setRenaming(null); }} title={t('rename')}
+        footer={<><Button variant="secondary" onClick={() => setRenaming(null)}>{t('cancel')}</Button><Button variant="primary" disabled={!renaming?.trim() || renaming.trim() === current?.name} onClick={() => { if (current && renaming?.trim()) patch.mutate({ id: current.id, body: { name: renaming.trim() } }, { onSuccess: () => setRenaming(null) }); }}>{t('save')}</Button></>}
+      >
+        <Labelled label={t('name')}>{(id) => <YouInput id={id} value={renaming ?? ''} onChange={(e) => setRenaming(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && current && renaming?.trim() && renaming.trim() !== current.name) patch.mutate({ id: current.id, body: { name: renaming.trim() } }, { onSuccess: () => setRenaming(null) }); }} />}</Labelled>
+      </Dialog>
       <Dialog
         open={creating} onOpenChange={setCreating} title={t('newPipeline')} description={t('newHint')}
         footer={<><Button variant="secondary" onClick={() => setCreating(false)}>{t('cancel')}</Button><Button variant="primary" loading={create.isPending} disabled={!name.trim()} onClick={() => create.mutate()}>{t('create')}</Button></>}

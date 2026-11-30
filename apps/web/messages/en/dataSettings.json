@@ -414,6 +414,7 @@
     "activate": "Activate",
     "deactivate": "Deactivate",
     "rename": "Rename",
+    "save": "Save",
     "delete": "Delete pipeline",
     "deleteTitle": "Delete {name}?",
     "deleteBody": "A pipeline that still holds deals cannot be deleted.",

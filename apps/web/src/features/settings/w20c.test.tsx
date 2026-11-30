@@ -266,6 +266,23 @@ describe('Pipelines page', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Create pipeline' }));
     await waitFor(() => expect(body?.name).toBe('Enterprise'));
   });
+
+  it('renames a pipeline in a dialog (no browser prompt)', async () => {
+    let body: { name: string } | undefined;
+    server.use(
+      http.get('/api/v1/sales/pipelines', () => HttpResponse.json({ data: [PIPE] })),
+      http.get('/api/v1/sales/pipelines/p1/board', () => HttpResponse.json({ data: { pipeline: { id: 'p1', name: 'x', isDefault: true }, stages: [] } })),
+      http.patch('/api/v1/sales/pipelines/p1', async ({ request }) => { body = (await request.json()) as typeof body; return HttpResponse.json({ data: { ...PIPE, name: 'Renamed' } }); }),
+    );
+    render(<PipelinesAdminPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Pipeline actions' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Rename' }));
+    const input = await screen.findByLabelText('Pipeline name');
+    await userEvent.clear(input);
+    await userEvent.type(input, 'Renamed');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(body).toEqual({ name: 'Renamed' }));
+  });
 });
 
 describe('Blueprints page', () => {
