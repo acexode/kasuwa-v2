@@ -422,4 +422,6 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'W4-2 query invoices', method: 'post', path: () => '/records/invoice/query', body: () => ({}), list: true },
   { name: 'W4-2 query quotes', method: 'post', path: () => '/records/quote/query', body: () => ({}), list: true },
   { name: 'W4-2 list products', method: 'get', path: () => '/records/product', list: true },
+  // ---- W20-B: workspace settings figures (counts and sums for the caller's own tenant only)
+  { name: 'W20-B usage overview', method: 'get', path: () => '/usage/overview', list: true },
 ];

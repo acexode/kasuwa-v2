@@ -331,6 +331,23 @@ export class UsageService {
 
   // ---- reporting -----------------------------------------------------------------------------------------------
 
+  /** Figures that exist without a billing system: seats in use, file storage and messages this month. */
+  async overview(tenantId: string) {
+    return this.tx<{ members: number; invited: number; storageBytes: number; emails: number; chats: number; periodStart: string }>(tenantId, async (tx) => {
+      const r = await row<{ members: number; invited: number; storage: string | null; emails: number; chats: number; period_start: string }>(
+        tx,
+        sql`select
+              (select count(*)::int from tenant_member where status = 'active') as members,
+              (select count(*)::int from tenant_member where status = 'invited') as invited,
+              (select coalesce(sum(file_size), 0)::text from attachment where deleted_at is null) as storage,
+              (select count(*)::int from message where sent_at >= date_trunc('month', now()) and deleted_at is null) as emails,
+              (select count(*)::int from chat_message where created_at >= date_trunc('month', now()) and deleted_at is null) as chats,
+              to_char(date_trunc('month', now()), 'YYYY-MM-DD') as period_start`,
+      );
+      return { members: r!.members, invited: r!.invited, storageBytes: Number(r!.storage ?? 0), emails: r!.emails, chats: r!.chats, periodStart: r!.period_start };
+    });
+  }
+
   async summary(tenantId: string, days = 30) {
     return this.tx(tenantId, async (tx) => {
       const byKind = await rows(

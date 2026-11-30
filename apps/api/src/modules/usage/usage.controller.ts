@@ -33,6 +33,11 @@ export class UsageController {
     return { data: await this.usage.balance(getRequestContext().tenantId) };
   }
 
+  @Get('overview')
+  async overview() {
+    return { data: await this.usage.overview(getRequestContext().tenantId) };
+  }
+
   @Get('summary')
   async summary(@Query('days') days?: string) {
     return { data: await this.usage.summary(getRequestContext().tenantId, days ? Number(days) : 30) };

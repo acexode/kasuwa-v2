@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { renderApp, messages } from '@/test/render';
@@ -64,8 +64,8 @@ describe('general settings', () => {
       http.post('/api/v1/workspace/delete', async ({ request }) => { deleted = await request.json(); return new HttpResponse(null, { status: 204 }); }),
     );
     renderApp(<GeneralPage />, { msgs });
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete this workspace' }));
-    const confirm = await screen.findByRole('button', { name: 'Delete workspace' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete workspace' }));
+    const confirm = await within(await screen.findByRole('dialog')).findByRole('button', { name: 'Delete workspace' });
     expect((confirm as HTMLButtonElement).disabled).toBe(true);
     await userEvent.type(screen.getByLabelText('Confirmation text'), 'acme');
     await waitFor(() => expect((confirm as HTMLButtonElement).disabled).toBe(false));
@@ -80,8 +80,8 @@ describe('general settings', () => {
       http.get('/api/v1/workspace/domain', () => HttpResponse.json({ data: null })),
     );
     renderApp(<GeneralPage />, { msgs });
-    expect(await screen.findByText('Only the workspace owner can delete the workspace.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Delete this workspace' })).toBeNull();
+    expect(await screen.findByText('Only the workspace owner can delete it.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Delete workspace' })).toBeNull();
   });
 });
 
