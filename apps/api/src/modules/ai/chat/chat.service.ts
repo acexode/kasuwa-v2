@@ -97,7 +97,7 @@ export class ChatService {
   // ---- conversation --------------------------------------------------------------------------------------------
 
   private async systemPrompt(ctx: RequestContext, skillNames: string[], mentions: Mention[], context: ChatContext = {}): Promise<string> {
-    const base = await this.gateway.renderTemplate(ctx, 'chat.system', { userName: ctx.actor.id });
+    const base = await this.gateway.renderTemplate(ctx, 'chat.system', { userName: ctx.userName ?? '' });
     const parts = [base.text];
     for (const name of skillNames) {
       const s = await this.skills.getByName(ctx, name);

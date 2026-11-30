@@ -236,7 +236,7 @@ export function registerBuiltinTools(reg: ToolRegistry, d: BuiltinDeps): void {
         const rec = await d.records.get(ctx, a.target.object, a.target.id);
         context = JSON.stringify(await mask(ctx, a.target.object, rec));
       }
-      const r = await d.gateway.complete({ ctx, purpose: 'draft_email', tier: 'smart', prompt: { template: 'reply.draft', vars: { tone: a.tone, message: a.message, context, userName: ctx.actor.id } } });
+      const r = await d.gateway.complete({ ctx, purpose: 'draft_email', tier: 'smart', prompt: { template: 'reply.draft', vars: { tone: a.tone, message: a.message, context, userName: ctx.userName ?? '' } } });
       return { draft: r.text };
     },
   });

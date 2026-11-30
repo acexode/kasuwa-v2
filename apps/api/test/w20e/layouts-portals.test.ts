@@ -2,6 +2,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { api, signup, startApp } from '../helpers/app';
+import { makeContact, makePortal, pget, portalUser } from '../w48-fixture';
 
 let app: NestExpressApplication;
 let A: ReturnType<typeof api>;
@@ -110,7 +111,6 @@ describe('Booking questions and portal features (W20-E)', () => {
 
 describe('Portal feature switches are enforced by the API (W22-C)', () => {
   it('turned-off tickets, help and community answer 403 to signed-in users', async () => {
-    const { makeContact, makePortal, pget, portalUser } = await import('../w48-fixture');
     const t = await signup(app, 'Portal Switch Co');
     const A2 = api(app, t.token, t.slug);
     const portal = await makePortal(app, t, 'customer');
