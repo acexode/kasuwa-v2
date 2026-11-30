@@ -22,6 +22,12 @@ export class MetadataController {
     return { data: await this.metadata.listObjects(ctx, { includeInactive: includeInactive === 'true' }) };
   }
 
+  @Get('objects-stats')
+  @ApiOperation({ summary: 'Live record count per object id (null when an object has no countable table)' })
+  async objectStats(@Ctx() ctx: RequestContext) {
+    return { data: await this.metadata.objectStats(ctx) };
+  }
+
   @Post('objects')
   @ApiOperation({ summary: 'Create a custom object (stored in custom_record)' })
   async createObject(@Ctx() ctx: RequestContext, @Body() body: unknown) {

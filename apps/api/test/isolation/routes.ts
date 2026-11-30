@@ -28,6 +28,10 @@ export type IsolationCase = {
 const rec = (object: string, key: keyof IsolationFixture['victim']) => (fx: IsolationFixture) => `/records/${object}/${fx.victim[key]}`;
 
 export const ISOLATION_CASES: IsolationCase[] = [
+  // ---- W20-C: data model counts and the lead assignment summary and dry run (tenant-scoped aggregates)
+  { name: 'W20-C record counts per object', method: 'get', path: () => '/metadata/objects-stats', list: true, skip: ['otherProgramme'] },
+  { name: 'W20-C lead assignment summary', method: 'get', path: () => '/leads/assign/summary', list: true },
+  { name: 'W20-C lead assignment dry run', method: 'post', path: () => '/leads/assign/preview', body: () => ({ values: { source: 'WEB' } }), list: true },
   // ---- W12-B: following records, the contact header facts and the AI sentiment of a record (all keyed on a victim record)
   { name: 'W12-B GET follow status of victim person', method: 'get', path: (fx) => `/records/person/${fx.victim.personId}/follow` },
   { name: 'W12-B follow victim person', method: 'put', path: (fx) => `/records/person/${fx.victim.personId}/follow` },

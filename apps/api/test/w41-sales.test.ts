@@ -390,6 +390,22 @@ describe('leads', () => {
     expect((await A.post(`/leads/${one.body.data.id}/assign`)).body.data.changed).toBe(false);
   });
 
+  it('assignment summary counts unowned open leads and the dry run names the rule without moving the turn', async () => {
+    await A.post('/records/lead', lead('Unowned', { source: 'EVENT' }));
+    const sum = await A.get('/leads/assign/summary');
+    expect(sum.status).toBe(200);
+    expect(sum.body.data.unassigned).toBeGreaterThanOrEqual(1);
+    expect(Array.isArray(sum.body.data.owners)).toBe(true);
+    expect((await api(app, m2.token, t.slug).get('/leads/assign/summary')).status).toBe(403);
+    const first = await A.post('/leads/assign/preview', { values: { source: 'EVENT' } });
+    expect(first.status).toBe(200);
+    expect(first.body.data.matched).toBe(true);
+    expect(typeof first.body.data.ruleName).toBe('string');
+    const again = await A.post('/leads/assign/preview', { values: { source: 'EVENT' } });
+    expect(again.body.data.ownerId).toBe(first.body.data.ownerId);
+    expect((await A.post('/leads/assign/preview', { nope: 1 })).status).toBe(400);
+  });
+
   it('capture API dedups on email and phone, fills gaps, and records the repeat on the timeline', async () => {
     const first = await A.post('/leads/capture', { name: 'Ngozi Eze', email: 'Ngozi@Example.com', phone: '08031234567', source: 'form', utm: { source: 'google', campaign: 'launch' } });
     expect(first.status).toBe(200);

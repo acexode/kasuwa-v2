@@ -261,6 +261,7 @@ export const CallMissedIcon = createIcon("call-missed", {"viewBox":"0 0 24 24","
 export const HourglassIcon = createIcon("hourglass", {"viewBox":"0 0 24 24","strokeWidth":1.9,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9"}]]});
 export const HeadsetIcon = createIcon("headset", {"viewBox":"0 0 24 24","strokeWidth":1.9,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1zM17 19c0 1-2 2-5 2"}]]});
 export const MapFoldIcon = createIcon("map-fold", {"viewBox":"0 0 24 24","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"}]]});
+export const CubeIcon = createIcon("cube", {"viewBox":"0 0 24 24","strokeWidth":2,"strokeLinecap":"round","strokeLinejoin":"round","shapes":[["path",{"d":"M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10"}]]});
 
 /** Every design icon by its kebab-case name. */
 export const KASUWA_ICONS = {
@@ -524,6 +525,7 @@ export const KASUWA_ICONS = {
   "hourglass": HourglassIcon,
   "headset": HeadsetIcon,
   "map-fold": MapFoldIcon,
+  "cube": CubeIcon,
 } as const;
 
 export type KasuwaIconName = keyof typeof KASUWA_ICONS;
