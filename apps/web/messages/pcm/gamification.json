@@ -1,0 +1,35 @@
+{
+  "nav": "Leaderboard",
+  "breadcrumb": "Breadcrumb",
+  "title": "Leaderboard",
+  "openTv": "Team TV view",
+  "metric": "Metric",
+  "period": "Period",
+  "metrics": {
+    "won_amount": "Money wey we win",
+    "won_count": "Deals wey we win",
+    "pipeline_created": "Pipeline wey we create",
+    "deals_created": "Deals wey we create",
+    "tasks_completed": "Tasks wey we finish"
+  },
+  "periods": {
+    "today": "Today",
+    "week": "This week",
+    "month": "This month",
+    "quarter": "This quarter",
+    "year": "This year"
+  },
+  "noResults": "No result yet",
+  "noResultsHint": "Results go show as deals dey close and tasks dey finish.",
+  "myTargets": "My targets",
+  "noTargets": "No active target",
+  "myBadges": "My badges",
+  "noBadges": "No badge yet",
+  "tvTitle": "Team scoreboard",
+  "leaderboard": "Leaderboard",
+  "recentBadges": "New badges",
+  "earned": "{name} win {badge}",
+  "tvRank": "Rank",
+  "tvAgent": "Agent",
+  "tvFooter": "E dey update every 30 seconds"
+}

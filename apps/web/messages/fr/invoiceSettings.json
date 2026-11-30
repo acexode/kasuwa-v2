@@ -1,0 +1,49 @@
+{
+  "nav": "Factures",
+  "crumb": "Paramètres",
+  "title": "Factures",
+  "hint": "Conditions de paiement par défaut et rappels envoyés aux clients qui n’ont pas payé.",
+  "adminOnly": "Seuls les administrateurs peuvent modifier les paramètres de facturation.",
+  "saved": "Paramètres de facturation enregistrés",
+  "save": "Enregistrer",
+  "reset": "Annuler les modifications",
+  "terms": {
+    "title": "Conditions de paiement",
+    "hint": "Les nouvelles factures et devis démarrent avec ces conditions. L’échéance est la date d’émission plus les conditions.",
+    "default": "Conditions par défaut",
+    "days": "Jours",
+    "DUE_ON_RECEIPT": "Payable à réception",
+    "NET_7": "Net 7 jours",
+    "NET_14": "Net 14 jours",
+    "NET_30": "Net 30 jours",
+    "NET_60": "Net 60 jours",
+    "CUSTOM": "Nombre de jours"
+  },
+  "reminders": {
+    "title": "Rappels automatiques",
+    "enabled": "Envoyer des rappels automatiques",
+    "hint": "Envoyés au contact de la facture jusqu’à son paiement ou son annulation. Chaque facture peut les désactiver sur sa propre page.",
+    "sendAt": "Heure d’envoi (fuseau de l’espace de travail)",
+    "when": "Quand",
+    "before": "Avant l’échéance",
+    "on": "À l’échéance",
+    "after": "Après l’échéance",
+    "days": "Jours",
+    "channel": "Canal",
+    "whatsapp": "WhatsApp",
+    "email": "E-mail",
+    "remove": "Supprimer le rappel",
+    "add": "Ajouter un rappel",
+    "none": "Aucun rappel. Les factures ne seront pas relancées automatiquement.",
+    "template": "Les rappels WhatsApp utilisent le modèle de message approuvé « invoice_reminder », afin d’atteindre les clients hors de la fenêtre de réponse de 24 heures. Soumettez-le pour approbation sur votre numéro WhatsApp, puis synchronisez les modèles dans Canaux.",
+    "submit": "Soumettre à Meta",
+    "submitOk": "Modèle {language} soumis. Meta répond en général en quelques minutes ; synchronisez les modèles dans Canaux pour voir le résultat.",
+    "submitNone": "Rien à soumettre. Synchronisez les modèles dans Canaux pour actualiser le statut."
+  },
+  "autoSend": {
+    "title": "Envoi à l'émission",
+    "enabled": "Envoyer les factures à l'émission",
+    "hint": "Envoyer les factures au client dès leur émission. Désactivé par défaut. Le message est le même que « Envoyer au client » : émettre une facture la remet aussi.",
+    "channels": "Envoyer par"
+  }
+}

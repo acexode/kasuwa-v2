@@ -1,0 +1,34 @@
+{
+  "title": "Documents",
+  "template": "Modèle",
+  "format": "Format",
+  "generate": "Générer",
+  "generated": "Document généré",
+  "noTemplates": "Aucun modèle pour cet objet. Créez-en un dans l'objet Modèles de document.",
+  "download": "Télécharger",
+  "sendForSignature": "Envoyer pour signature",
+  "sendTitle": "Envoyer pour signature",
+  "send": "Envoyer",
+  "sent": "Envoyé pour signature",
+  "signerName": "Nom du signataire",
+  "signerEmail": "E-mail du signataire",
+  "close": "Fermer",
+  "empty": "Aucun document pour l'instant",
+  "signatures": "Signatures",
+  "views": "{count, plural, one {# consultation} other {# consultations}}",
+  "failed": "Une erreur s'est produite",
+  "kind": {
+    "UPLOAD": "Importé",
+    "GENERATED": "Généré",
+    "SIGNED": "Signé"
+  },
+  "status": {
+    "DRAFT": "Brouillon",
+    "SENT": "Envoyé",
+    "IN_PROGRESS": "En cours",
+    "COMPLETED": "Terminé",
+    "DECLINED": "Refusé",
+    "VOIDED": "Annulé",
+    "EXPIRED": "Expiré"
+  }
+}

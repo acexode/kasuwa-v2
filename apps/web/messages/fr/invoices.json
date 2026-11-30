@@ -1,0 +1,186 @@
+{
+  "nav": "Factures",
+  "title": "Factures",
+  "empty": "Aucune facture pour le moment.",
+  "draft": "Brouillon",
+  "creditNote": "Avoir",
+  "invoice": "Facture",
+  "issued": "Facture émise",
+  "voided": "Facture annulée",
+  "creditCreated": "Avoir créé en brouillon",
+  "einvoiceDone": "Soumise à la facturation électronique",
+  "paymentRecorded": "Paiement enregistré",
+  "dueOn": "Échéance le {date}",
+  "voidConfirm": "Annuler cette facture ? Cette action est irréversible.",
+  "payments": "Paiements",
+  "noPayments": "Aucun paiement pour le moment.",
+  "col": {
+    "number": "Numéro",
+    "status": "Statut",
+    "due": "Échéance",
+    "total": "Total",
+    "balance": "Solde"
+  },
+  "status": {
+    "DRAFT": "Brouillon",
+    "ISSUED": "Émise",
+    "PARTIALLY_PAID": "Partiellement payée",
+    "PAID": "Payée",
+    "VOID": "Annulée"
+  },
+  "paymentStatus": {
+    "SUCCEEDED": "Réussi",
+    "PENDING": "En attente",
+    "FAILED": "Échoué",
+    "REFUNDED": "Remboursé"
+  },
+  "ageing": {
+    "CURRENT": "Non échu",
+    "D1_30": "1 à 30 jours de retard",
+    "D31_60": "31 à 60 jours de retard",
+    "D61_90": "61 à 90 jours de retard",
+    "D90_PLUS": "Plus de 90 jours de retard"
+  },
+  "line": {
+    "item": "Article",
+    "qty": "Qté",
+    "unit": "Prix unitaire",
+    "total": "Total"
+  },
+  "totals": {
+    "subtotal": "Sous-total",
+    "tax": "Taxe",
+    "wht": "Retenue à la source",
+    "total": "Total",
+    "paid": "Payé",
+    "balance": "Solde dû"
+  },
+  "actions": {
+    "issue": "Émettre la facture",
+    "paymentLink": "Lien de paiement",
+    "creditNote": "Avoir",
+    "einvoice": "Soumettre en e-facture",
+    "void": "Annuler"
+  },
+  "manual": {
+    "amount": "Montant reçu ({currency})",
+    "record": "Enregistrer le paiement"
+  },
+  "einvoice": {
+    "title": "E-facture",
+    "irn": "IRN {irn}"
+  },
+  "link": {
+    "title": "Lien de paiement",
+    "description": "Créez un lien que votre client peut utiliser pour payer en ligne.",
+    "close": "Fermer",
+    "done": "Terminé",
+    "create": "Créer le lien",
+    "url": "Lien",
+    "reference": "Référence {reference}",
+    "provider": "Prestataire de paiement",
+    "defaultProvider": "Utiliser celui par défaut",
+    "providers": {
+      "log": "Test (aucun vrai paiement)",
+      "paystack": "Paystack",
+      "flutterwave": "Flutterwave"
+    },
+    "amount": "Montant",
+    "amountHint": "Laissez vide pour facturer le solde complet.",
+    "email": "E-mail du client"
+  },
+  "ui": {
+    "sales": "Ventes",
+    "position": "{n} sur {total} impayées",
+    "previous": "Précédente (K)",
+    "next": "Suivante (J)",
+    "balanceLabel": "Solde",
+    "due": "Échéance {date}",
+    "inDays": "{count, plural, one {dans # jour} other {dans # jours}}",
+    "overdue": "{count, plural, one {# jour de retard} other {# jours de retard}}",
+    "vatIncluded": "TVA {rate} % incluse",
+    "vatAdded": "TVA {rate} % en sus",
+    "recordPayment": "Enregistrer un paiement",
+    "emailInvoice": "Envoyer la facture par e-mail",
+    "downloadPdf": "Télécharger le PDF",
+    "more": "Plus",
+    "stage": "Étape",
+    "stages": {
+      "draft": "Brouillon",
+      "sent": "Envoyée",
+      "partPaid": "Payée en partie",
+      "paid": "Payée"
+    },
+    "einvoiceLabel": "FACTURE ÉLECTRONIQUE · NRS",
+    "submitted": "Soumise",
+    "validated": "Validée",
+    "copyIrn": "Copier l'IRN",
+    "qrStamped": "QR apposé sur le PDF",
+    "facts": "Informations",
+    "billing": "FACTURATION",
+    "billTo": "Facturé à",
+    "contact": "Contact",
+    "currency": "Devise",
+    "setByQuote": "Définie par le devis",
+    "dates": "DATES",
+    "issued": "Émise le",
+    "dueLabel": "Échéance",
+    "daysCount": "{count, plural, one {# jour} other {# jours}}",
+    "system": "SYSTÈME",
+    "created": "Créée",
+    "fromQuote": "À partir de",
+    "notes": "Notes",
+    "activity": "Activité",
+    "lines": "Lignes",
+    "amountCol": "Montant ({symbol})",
+    "qtyAt": "{qty} × {unit}",
+    "net": "Net",
+    "vat": "TVA {rate} %",
+    "totalIn": "Total ({currency})",
+    "paymentSummary": "{received, plural, =0 {aucun reçu} other {# reçu(s)}} · {failed, plural, one {# tentative échouée} other {# tentatives échouées}}",
+    "pay": {
+      "date": "Date",
+      "method": "Moyen",
+      "reference": "Référence",
+      "status": "Statut"
+    },
+    "payStatus": {
+      "SUCCEEDED": "Rapproché",
+      "FAILED": "Refusé",
+      "PENDING": "En attente",
+      "REFUNDED": "Remboursé"
+    },
+    "methodName": {
+      "card": "Carte",
+      "transfer": "Virement",
+      "other": "Autre"
+    },
+    "context": "Contexte",
+    "balance": "Solde",
+    "total": "Total",
+    "related": "Liés",
+    "percentPaid": "{pct} % payé",
+    "howTheyPay": "Comment ils paient",
+    "lastPayment": "Dernier paiement {amount} par {method} le {date}.",
+    "message": "Bonjour {name}, la facture {number} de {workspace} présente un solde de {amount}, à régler avant le {date}. Payez en toute sécurité ici : {url}",
+    "copied": "Lien copié",
+    "copyFailed": "Impossible de copier le lien",
+    "createdNow": "Créé à l'instant · {provider}",
+    "fullBalance": "Solde complet",
+    "expires": "Expire",
+    "expiresWith": "{date}, avec l'échéance",
+    "noExpiry": "Sans expiration",
+    "canPayBy": "Le client peut payer par",
+    "method": {
+      "card": "Carte",
+      "transfer": "Virement bancaire",
+      "ussd": "USSD",
+      "momo": "Mobile money"
+    },
+    "copy": "Copier",
+    "whatsappTo": "WhatsApp à {name}",
+    "autoMatch": "Les liens payés sont rapprochés automatiquement de cette facture.",
+    "sendEmail": "Envoyer par e-mail",
+    "shareWhatsapp": "Partager sur WhatsApp"
+  }
+}

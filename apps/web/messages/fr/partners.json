@@ -1,0 +1,166 @@
+{
+  "portal": {
+    "deals": {
+      "title": "Enregistrements de deals",
+      "new": "Enregistrer un deal",
+      "failed": "Enregistrement impossible. Réessayez.",
+      "dealName": "Nom du deal",
+      "customer": "Client",
+      "domain": "Site web du client",
+      "domainHint": "Nous aide à repérer les conflits avec les deals existants.",
+      "value": "Valeur prévue",
+      "saveDraft": "Enregistrer le brouillon",
+      "register": "Enregistrer le deal",
+      "conflict": "Ce client est peut-être déjà dans notre pipeline. Nous l'examinerons avant d'approuver.",
+      "protectedUntil": "Protégé jusqu'au {date}",
+      "submit": "Soumettre",
+      "withdraw": "Retirer",
+      "empty": "Vous n'avez enregistré aucun deal.",
+      "status": {
+        "DRAFT": "Brouillon",
+        "SUBMITTED": "En cours d'examen",
+        "APPROVED": "Approuvé",
+        "REJECTED": "Rejeté",
+        "EXPIRED": "Expiré",
+        "WITHDRAWN": "Retiré",
+        "CONVERTED": "Dans le pipeline"
+      },
+      "registerTitle": "Enregistrer une affaire",
+      "registerHint": "Les affaires approuvées sont protégées pendant 90 jours. Nous répondons sous 2 jours ouvrés."
+    },
+    "leads": {
+      "title": "Leads qui vous sont proposés",
+      "empty": "Aucun lead pour le moment.",
+      "unnamed": "Nouveau lead",
+      "status": {
+        "OFFERED": "En attente de votre réponse",
+        "ACCEPTED": "Accepté",
+        "REJECTED": "Rejeté",
+        "EXPIRED": "Expiré",
+        "UNASSIGNED": "Non attribué"
+      },
+      "answerBy": "Répondre avant le {when}",
+      "accept": "Accepter le lead",
+      "reason": "Motif du rejet",
+      "reject": "Rejeter",
+      "failed": "Impossible de mettre à jour le lead."
+    },
+    "mdf": {
+      "title": "Fonds de développement commercial",
+      "new": "Nouvelle demande",
+      "failed": "Enregistrement impossible. Réessayez.",
+      "activity": "Activité",
+      "description": "Description",
+      "budget": "Budget",
+      "saveDraft": "Enregistrer le brouillon",
+      "submit": "Soumettre",
+      "empty": "Aucune demande MDF.",
+      "status": {
+        "DRAFT": "Brouillon",
+        "SUBMITTED": "En cours d'examen",
+        "APPROVED": "Approuvée",
+        "REJECTED": "Rejetée",
+        "CLAIM_SUBMITTED": "Réclamation en cours",
+        "CLAIM_APPROVED": "Réclamation approuvée",
+        "CLAIM_REJECTED": "Réclamation rejetée",
+        "PAID": "Payée"
+      }
+    },
+    "assets": {
+      "title": "Ressources partenaires",
+      "empty": "Rien n'a encore été partagé pour votre niveau.",
+      "open": "Ouvrir"
+    },
+    "overview": {
+      "empty": "Aucune information partenaire.",
+      "tier": {
+        "REGISTERED": "Enregistré",
+        "SILVER": "Argent",
+        "GOLD": "Or",
+        "PLATINUM": "Platine"
+      },
+      "approvedDeals": "Deals approuvés",
+      "pendingDeals": "Deals en cours d'examen",
+      "leadsWaiting": "Leads en attente",
+      "opportunities": "Vos affaires",
+      "noOpportunities": "Aucune affaire pour le moment.",
+      "quotesUnavailable": "Les détails des devis ne sont pas encore disponibles."
+    }
+  },
+  "admin": {
+    "nav": "Programme partenaires",
+    "title": "Programme partenaires",
+    "recordsHint": "Les partenaires, niveaux et ressources se gèrent comme des enregistrements sous Partenaires et Ressources partenaires.",
+    "tabs": {
+      "deals": "Enregistrements de deals",
+      "mdf": "MDF",
+      "leads": "Distribution des leads"
+    },
+    "deals": {
+      "empty": "Aucun enregistrement de deal.",
+      "status": {
+        "DRAFT": "Brouillon",
+        "SUBMITTED": "Soumis",
+        "APPROVED": "Approuvé",
+        "REJECTED": "Rejeté",
+        "EXPIRED": "Expiré",
+        "WITHDRAWN": "Retiré",
+        "CONVERTED": "Converti"
+      },
+      "conflicts": "Conflits possibles",
+      "conflictOpp": "Affaire ouverte {name} ({stage})",
+      "conflictReg": "{partner} a enregistré ce client ({status})",
+      "inApproval": "En attente dans la boîte d'approbations.",
+      "reason": "Motif",
+      "approve": "Approuver",
+      "approveOverride": "Approuver malgré tout",
+      "reject": "Rejeter",
+      "convert": "Créer l'affaire",
+      "converted": "Affaire créée"
+    },
+    "mdf": {
+      "empty": "Aucune demande MDF.",
+      "status": {
+        "DRAFT": "Brouillon",
+        "SUBMITTED": "Soumise",
+        "APPROVED": "Approuvée",
+        "REJECTED": "Rejetée",
+        "CLAIM_SUBMITTED": "Réclamation soumise",
+        "CLAIM_APPROVED": "Réclamation approuvée",
+        "CLAIM_REJECTED": "Réclamation rejetée",
+        "PAID": "Payée"
+      },
+      "reason": "Motif",
+      "approve": "Approuver",
+      "reject": "Rejeter",
+      "markPaid": "Marquer comme payée"
+    },
+    "leads": {
+      "ruleSaved": "Règle enregistrée",
+      "ruleName": "Nom de la règle",
+      "method": "Méthode",
+      "methods": {
+        "round_robin": "Tour de rôle",
+        "tier_weighted": "Pondérée par niveau",
+        "first_available": "Partenaire le moins chargé"
+      },
+      "minTier": "Niveau minimum",
+      "anyTier": "N'importe quel niveau",
+      "acceptHours": "Heures pour répondre",
+      "addRule": "Ajouter la règle",
+      "hours": "{count} heures pour répondre",
+      "delete": "Supprimer",
+      "offers": "Offres récentes",
+      "noOffers": "Aucun lead n'a encore été proposé.",
+      "unnamed": "Lead",
+      "status": {
+        "OFFERED": "Proposé",
+        "ACCEPTED": "Accepté",
+        "REJECTED": "Rejeté",
+        "EXPIRED": "Expiré",
+        "UNASSIGNED": "Non attribué"
+      },
+      "attempt": "Tentative {n}"
+    }
+  }
+}

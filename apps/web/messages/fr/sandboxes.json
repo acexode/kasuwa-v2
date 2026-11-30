@@ -1,0 +1,36 @@
+{
+  "nav": "Environnements de test",
+  "title": "Environnements de test et déploiement de configuration",
+  "intro": "Exportez la configuration de cet espace, importez celle d'un autre espace comme environnement de test, vérifiez précisément ce qui changerait, puis déployez. Un déploiement ajoute et met à jour, sans jamais supprimer.",
+  "noChanges": "Rien à modifier. Cet espace correspond déjà.",
+  "changes": "Modifications",
+  "op": {
+    "create": "Ajout",
+    "update": "Mise à jour",
+    "delete": "Seulement ici"
+  },
+  "notApplied": "non appliqué",
+  "exportTitle": "Exporter cet espace",
+  "withSample": "Inclure des fiches d'exemple masquées (noms, e-mails et téléphones remplacés)",
+  "export": "Télécharger la configuration",
+  "importTitle": "Importer une configuration",
+  "name": "Nom de l'environnement",
+  "chooseFile": "Choisir le fichier de configuration",
+  "import": "Importer le fichier",
+  "imported": "Importé. Vérifiez les modifications ci-dessous.",
+  "notJson": "Ce fichier n'est pas un JSON valide.",
+  "failed": "Une erreur s'est produite",
+  "deployTitle": "Déployer {name} ?",
+  "deployBody": "Les objets, champs, vues, workflows et rôles du fichier seront ajoutés ou mis à jour ici. Rien n'est supprimé.",
+  "deploy": "Déployer",
+  "deployed": "{count, plural, one {# modification appliquée} other {# modifications appliquées}}",
+  "sampleCopied": "{count, plural, one {# fiche d'exemple ajoutée} other {# fiches d'exemple ajoutées}}",
+  "skipped": "{count, plural, one {# élément ignoré} other {# éléments ignorés}}",
+  "empty": "Aucun environnement de test",
+  "masked": "Exemples masqués",
+  "status": {
+    "DRAFT": "Brouillon",
+    "DEPLOYED": "Déployé"
+  },
+  "refreshPreview": "Actualiser l'aperçu"
+}

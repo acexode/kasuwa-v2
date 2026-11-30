@@ -1,0 +1,282 @@
+{
+  "title": "Today",
+  "done": "Done",
+  "greeting": {
+    "morning": "Good morning, {name}",
+    "afternoon": "Good afternoon, {name}",
+    "evening": "Good evening, {name}"
+  },
+  "greetingAnon": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening"
+  },
+  "headline": {
+    "breach": "{count, plural, one {<n>#</n> thing is} other {<n>#</n> things are}} past the deadline.",
+    "risk": "{count, plural, one {<n>#</n> thing breaks} other {<n>#</n> things break}} within two hours.",
+    "closing": "<n>{count, plural, one {# deal} other {# deals}}</n> worth <n>{amount}</n> close this week.",
+    "quiet": "<n>{count, plural, one {# deal has} other {# deals have}}</n> gone quiet.",
+    "messaged": "<n>{count, plural, one {# customer} other {# customers}}</n> messaged you.",
+    "unpaid": "<n>{amount}</n> in payment links is still unpaid.",
+    "slaLow": "Service level is <n>{pct}%</n>, under target.",
+    "waiting": "<n>{count}</n> waiting in the queue.",
+    "clear": "Nothing is at risk."
+  },
+  "needs": {
+    "title": "NEEDS YOU",
+    "count": "{count, plural, one {# thing} other {# things}} · most urgent first",
+    "newItems": "{count} new ·",
+    "show": "show",
+    "tone": {
+      "breach": "Breach",
+      "risk": "At risk"
+    },
+    "kind": {
+      "task": "Follow-up due",
+      "conversation": "Conversation",
+      "deal": "Deal"
+    },
+    "overdue": "Was due at {time}.",
+    "dueAt": "Due at {time}.",
+    "slaBreached": "{who} is waiting past the response time",
+    "slaSoon": "{who} will breach the response time soon",
+    "messaged": "{who} messaged you",
+    "reply": "Reply",
+    "openDeal": "Open deal",
+    "closeDatePassed": "{name}: close date has passed",
+    "closeDatePassedHint": "Move the close date or close the deal.",
+    "quiet": "{name} has gone quiet",
+    "quietHint": "No movement in this stage for a while.",
+    "snooze": "Snooze",
+    "snoozeHint": "Snooze · H",
+    "done": "Done",
+    "doneHint": "Done · Y",
+    "doneInline": "Done ·",
+    "undo": "Undo",
+    "doneToast": "Done: {title}",
+    "snoozeOption": {
+      "later": "Later today",
+      "tomorrow": "Tomorrow morning",
+      "monday": "Monday",
+      "reply": "When they reply"
+    },
+    "clear": "You’re clear.",
+    "clearNext": "You’re clear.",
+    "swipeHint": "Swipe right to complete, left to snooze.",
+    "cardTitle": "Needs you"
+  },
+  "schedule": {
+    "title": "TODAY’S SCHEDULE",
+    "count": "{count, plural, one {# item} other {# items}}",
+    "empty": "Nothing is scheduled for today."
+  },
+  "recent": {
+    "title": "RECENTLY VIEWED",
+    "empty": "Records you open will show here."
+  },
+  "numbers": {
+    "title": "YOUR NUMBERS",
+    "pipeline": "OPEN PIPELINE",
+    "won": "WON THIS MONTH",
+    "closingWeek": "CLOSING THIS WEEK",
+    "openDeals": "{count, plural, one {# open deal} other {# open deals}}",
+    "wonDeals": "{count, plural, one {# deal won} other {# deals won}}"
+  },
+  "shift": {
+    "yourState": "YOUR STATE",
+    "queue": "YOUR QUEUE",
+    "waiting": "OPEN CONVERSATIONS",
+    "waitingHint": "assigned to you",
+    "oldest": "OLDEST UNREAD",
+    "start": "Start taking contacts"
+  },
+  "floor": {
+    "title": "THE FLOOR",
+    "live": "live",
+    "serviceLevel": "SERVICE LEVEL",
+    "waiting": "WAITING",
+    "longestWait": "LONGEST WAIT",
+    "agentsAvailable": "AGENTS AVAILABLE",
+    "ofTotal": "{available} of {total}",
+    "noBoard": "No wallboard is set up, so there are no live floor figures.",
+    "openWallboards": "Open wallboards",
+    "cardTitle": "The floor",
+    "liveLabel": "Live"
+  },
+  "shop": {
+    "title": "YOUR SHOP",
+    "week": "this week",
+    "sales": "SALES",
+    "unpaid": "WAITING TO BE PAID",
+    "links": "{count, plural, one {# payment link} other {# payment links}}",
+    "replyAction": "Reply to customers",
+    "linkAction": "Send payment link",
+    "customerAction": "Add customer"
+  },
+  "firstRun": {
+    "headline": "Let’s get {workspace} ready",
+    "intro": "Four steps, about 25 minutes in all. Do them in any order, skip any, and come back from Today whenever you like.",
+    "setup": "SET UP YOUR WORKSPACE",
+    "progress": "Setup progress",
+    "connect": {
+      "title": "Connect WhatsApp",
+      "body": "Reply to customers from one shared number, with consent tracked for you.",
+      "todo": "Not connected",
+      "done": "Connected",
+      "action": "Connect",
+      "time": "About 5 min",
+      "note": "You’ll need the phone with your WhatsApp Business app, or a number that can receive an SMS."
+    },
+    "import": {
+      "title": "Import your contacts",
+      "body": "From a spreadsheet, Google Contacts or your phone. We’ll match columns and catch duplicates.",
+      "todo": "No contacts yet",
+      "done": "{count} contacts imported",
+      "action": "Import",
+      "time": "About 10 min"
+    },
+    "invite": {
+      "title": "Invite your team",
+      "body": "Sales reps get their own logins so you can see who did what.",
+      "status": "{count} invited",
+      "action": "Invite",
+      "time": "About 2 min"
+    },
+    "pipeline": {
+      "title": "Set up your pipeline",
+      "body": "Start from our B2B stages: Discovery, Qualified, Proposal, Negotiation, Closed. Rename them any time.",
+      "todo": "Not started",
+      "action": "Review stages",
+      "time": "About 3 min"
+    },
+    "shop": "YOUR SHOP",
+    "shopHint": "appears with your first sale",
+    "sales": "SALES",
+    "salesHint": "Shows once a payment is received",
+    "customers": "NEW CUSTOMERS",
+    "customersHint": "Counts start when contacts are imported",
+    "crumbToday": "Today",
+    "crumbSetUp": "Set up",
+    "skipAll": "Skip setup for now",
+    "welcome": "WELCOME, {name}",
+    "skip": "Skip",
+    "skipped": "Skipped. Undo",
+    "done": "Done",
+    "steps": {
+      "workspace": "Workspace",
+      "whatsapp": "WhatsApp",
+      "contacts": "Contacts",
+      "pipeline": "Pipeline",
+      "team": "Team"
+    },
+    "workspace": {
+      "title": "Create your workspace",
+      "body": "{tenant}.kasuwa.ng"
+    },
+    "ofDone": "{done} OF {total} DONE",
+    "whenDone": "WHEN YOU’RE DONE",
+    "whenDoneBody": "This page becomes your Today: deals closing soon, conversations waiting, and money due. No celebration screen; just “You’re set up” and the next best thing to do."
+  },
+  "dash": {
+    "widgetOptions": "{title} options",
+    "openFull": "Open full view",
+    "noOptions": "No options yet",
+    "customise": "Customise",
+    "range": {
+      "label": "Period",
+      "today": "Today",
+      "7d": "7 days",
+      "30d": "30 days",
+      "quarter": "Quarter"
+    },
+    "currency": {
+      "label": "Currency",
+      "search": "Search currencies",
+      "none": "No currency matches"
+    },
+    "next": {
+      "title": "Next best actions",
+      "subtitle": "Ranked by what is due or at risk · updated {time}",
+      "why": "Why:",
+      "notNow": "Not now",
+      "footnote": "Based on your deals, calls and chats. Nothing leaves your workspace."
+    },
+    "agenda": {
+      "title": "Today’s agenda",
+      "subtitle": "{count, plural, one {# item} other {# items}} · {date}",
+      "done": "Done",
+      "dueToday": "Due today"
+    },
+    "deals": {
+      "title": "Deals needing attention",
+      "subtitle": "Going stale or past their close date",
+      "empty": "None of your deals need attention.",
+      "closes": "closes {date}",
+      "rotting": "{days, plural, one {# day} other {# days}} in {stage}",
+      "closePassed": "Close date passed",
+      "update": "Update deal",
+      "count": "{count, plural, one {# deal} other {# deals}}",
+      "noRate": "No {from} to {to} rate"
+    },
+    "chats": {
+      "title": "WhatsApp awaiting reply",
+      "subtitle": "Response countdown",
+      "empty": "No WhatsApp chats are waiting on you.",
+      "closed": "Window closed",
+      "open": "Window open",
+      "left": "{time} left",
+      "overdue": "Overdue",
+      "reply": "Reply",
+      "template": "Send template"
+    },
+    "quota": {
+      "title": "Quota attainment",
+      "subtitle": "{period} · closed won",
+      "subtitleNone": "This quarter",
+      "empty": "No quota is set for you this quarter.",
+      "openForecast": "Open forecast",
+      "won": "Won",
+      "commit": "Commit",
+      "gap": "Gap",
+      "ofQuota": "of quota",
+      "aria": "{pct}% of quota won",
+      "footer": "Quota <b>{quota}</b>. You need <b>{need}</b> more in {days, plural, one {# day} other {# days}}."
+    },
+    "forecast": {
+      "title": "Forecast vs quota",
+      "subtitle": "{period} · team",
+      "subtitleNone": "This quarter · team",
+      "empty": "No quota is set for this quarter.",
+      "open": "Open forecast",
+      "won": "Closed won",
+      "commit": "Commit, with won",
+      "best": "Best case, with commit",
+      "quota": "Quota",
+      "ofQuota": "{pct}% of quota",
+      "target": "{period} target",
+      "barLabel": "Won, commit and best case against quota",
+      "summary": "Commit covers <b>{commit}%</b> of quota. Best case reaches <b>{best}%</b>, {short} short."
+    },
+    "approvals": {
+      "title": "Approvals",
+      "subtitle": "Waiting on you · {count}",
+      "empty": "Nothing is waiting for your approval.",
+      "approve": "Approve",
+      "decline": "Decline"
+    },
+    "pipeline": {
+      "title": "Pipeline by stage",
+      "subtitle": "Open deals · {total}",
+      "empty": "No open deals.",
+      "deals": "{count, plural, one {# deal} other {# deals}}"
+    },
+    "leaderboard": {
+      "title": "Team leaderboard",
+      "subtitle": "Closed won · {period}",
+      "empty": "No closed-won figures yet.",
+      "ofQuota": "{pct}% of quota"
+    },
+    "recent": "Recently viewed",
+    "noRate": "No exchange rate is stored for {from} to {to}, so these figures are not shown. Add the rate in Settings."
+  }
+}

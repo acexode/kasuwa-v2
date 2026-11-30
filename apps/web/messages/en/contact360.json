@@ -1,0 +1,218 @@
+{
+  "follow": {
+    "follow": "Follow",
+    "unfollow": "Unfollow",
+    "followAria": "Follow this record",
+    "unfollowAria": "Unfollow this record",
+    "followers": "{count, plural, one {# follower} other {# followers}}",
+    "nowFollowing": "You will be notified of activity on this record.",
+    "stopped": "You stopped following this record.",
+    "failed": "Could not update following"
+  },
+  "chips": {
+    "label": "Contact status",
+    "vip": "VIP",
+    "customerSince": "Customer since {year}",
+    "dnd": "DND",
+    "dndHint": "This number is on a do-not-disturb list",
+    "whatsappOptIn": "WhatsApp opt-in",
+    "language": "Prefers {language}"
+  },
+  "nav": {
+    "inView": "{index} of {total} in {view}"
+  },
+  "payLink": {
+    "action": "Send payment link",
+    "title": "Send payment link",
+    "description": "Create a hosted payment link for an open invoice of {name}.",
+    "invoice": "Invoice",
+    "pick": "Choose an invoice",
+    "none": "{name} has no open invoices to collect on.",
+    "email": "Send to email",
+    "create": "Create link",
+    "created": "Payment link created",
+    "url": "Payment link",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "whatsapp": "Send on WhatsApp",
+    "message": "Hello {name}, you can pay {amount} for {invoice} here: {url}",
+    "close": "Close",
+    "done": "Done",
+    "loadFailed": "Could not load the invoices"
+  },
+  "ai": {
+    "title": "AI summary",
+    "generatedAt": "Generated at {time}",
+    "happened": "What’s happened",
+    "sentiment": "Sentiment · last {count} contacts",
+    "refresh": "Refresh summary",
+    "empty": "There is nothing to summarise yet.",
+    "failed": "The summary could not be generated.",
+    "retry": "Try again",
+    "disabledTitle": "AI is not set up",
+    "disabledBody": "Connect an AI provider to get a summary and the sentiment of this contact.",
+    "setUp": "Set up in Settings › AI",
+    "adminOnly": "Ask an administrator to connect an AI provider.",
+    "creditsOut": "AI credits are used up. Top up to get summaries.",
+    "positive": "Positive",
+    "neutral": "Neutral",
+    "negative": "Negative",
+    "sentimentChart": "Sentiment of the last {count} contacts, oldest first",
+    "sentimentNone": "No interactions to rate yet.",
+    "sentimentUnavailable": "Sentiment could not be read for these interactions.",
+    "bar": "{kind} on {date}: {label}"
+  },
+  "consent": {
+    "title": "Consent history",
+    "empty": "No consent has been recorded for this contact.",
+    "optedIn": "{channel} · opted in",
+    "optedOut": "{channel} · opted out",
+    "expired": "{channel} · expired",
+    "pending": "{channel} · {status}",
+    "detail": "{source} · {date}",
+    "purposeOnly": "{purpose} · {date}",
+    "more": "Show all {count}",
+    "less": "Show fewer",
+    "loadFailed": "Could not load the consent history",
+    "channels": {
+      "EMAIL": "Email",
+      "SMS": "SMS",
+      "WHATSAPP": "WhatsApp",
+      "VOICE": "Voice calls",
+      "PUSH": "Push",
+      "ALL": "All channels"
+    },
+    "purposes": {
+      "marketing": "Marketing",
+      "service": "Service",
+      "transactional": "Transactional"
+    }
+  },
+  "recording": {
+    "play": "Play recording",
+    "pause": "Pause recording",
+    "loading": "Loading recording",
+    "unavailable": "The recording is not available.",
+    "forbidden": "You do not have access to call recordings.",
+    "title": "{direction} call · {duration}",
+    "inbound": "Inbound",
+    "outbound": "Outbound",
+    "call": "Call",
+    "player": "Call recording",
+    "at": "{time} · {actor}",
+    "progress": "{played} / {total}",
+    "seek": "Seek in the recording",
+    "missed": "Missed call"
+  },
+  "timeline": {
+    "thread": {
+      "WHATSAPP": "WhatsApp conversation",
+      "SMS": "SMS conversation",
+      "WEBCHAT": "Web chat conversation"
+    },
+    "withAgent": "{span} · with {name}",
+    "customer": "Customer",
+    "agent": "Agent",
+    "paymentReceived": "Payment received",
+    "paid": "Paid",
+    "viaLink": "{time} · via payment link",
+    "methods": {
+      "bank_transfer": "Bank transfer",
+      "card": "Card",
+      "ussd": "USSD",
+      "qr": "QR",
+      "mobile_money": "Mobile money"
+    },
+    "internalNote": "Internal note",
+    "internalNoteBy": "Internal note · {name}",
+    "notVisible": "Not visible to customer",
+    "aiCallSummary": "AI call summary",
+    "fromTranscript": "From the transcript · check before sharing",
+    "transcript": "Transcript",
+    "allTimes": "All times {zone}",
+    "moreViews": "More views",
+    "backToTimeline": "Back to timeline",
+    "loadOlder": "Load older activity",
+    "filter": {
+      "all": "All",
+      "calls": "Calls",
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "email": "Email",
+      "payments": "Payments",
+      "notes": "Notes"
+    }
+  },
+  "nba": {
+    "title": "Next best action",
+    "draft": "Draft the message",
+    "notNow": "Not now",
+    "promise": {
+      "title": "Keep your promise from the call",
+      "reason": "You said on the call: “{quote}”",
+      "draft": "Hello {name}, following up on what we discussed on our call. "
+    },
+    "reply_owed": {
+      "title": "Reply to {name} on {channel}",
+      "reason": "{name} wrote {ago} ago and the 24-hour window is open for {left}, so a reply is free to send.",
+      "reasonSms": "{name} texted {ago} ago and is waiting for a reply.",
+      "draft": "Hello {name}, thanks for your message. "
+    },
+    "invoice_overdue": {
+      "title": "Chase invoice {number}",
+      "reason": "{amount} was due on {date} and is still unpaid.",
+      "draft": "Hello {name}, a reminder that invoice {number} for {amount} was due on {date}. "
+    }
+  },
+  "aside": {
+    "viewAll": "View all",
+    "none": "Nothing here yet.",
+    "deals": "Deals",
+    "tickets": "Tickets",
+    "invoices": "Invoices",
+    "closes": "closes {date}",
+    "overdueBy": "{time} overdue",
+    "left": "{time} left",
+    "paidOn": "Paid {date}",
+    "paid": "Paid",
+    "due": "Due {date}",
+    "overdueSince": "Overdue · was due {date}",
+    "draft": "Draft",
+    "showEmpty": "Show empty sections",
+    "hideEmpty": "Hide empty sections"
+  },
+  "details": {
+    "layout": "Layout · {name}",
+    "defaultLayout": "Default",
+    "contact": "Contact",
+    "addresses": "Addresses",
+    "commercial": "Commercial",
+    "about": "About",
+    "mobile": "Mobile",
+    "workEmail": "Work email",
+    "preferredChannel": "Preferred channel",
+    "channelUsually": "{channel}, usually around {time} {zone}",
+    "channels": {
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "webchat": "Web chat",
+      "email": "Email",
+      "voice": "Voice"
+    },
+    "language": "Language",
+    "fromConversations": "from conversations",
+    "noContact": "No contact details yet.",
+    "add": "Add",
+    "edit": "Edit",
+    "done": "Done",
+    "noAddress": "No address yet.",
+    "addressLabel": "Address",
+    "primary": "Primary",
+    "landmark": "Landmark:",
+    "lifetimeValue": "Lifetime value",
+    "paymentTerms": "Payment terms",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "calculated": "Calculated from paid invoices",
+    "fromInvoices": "Taken from the latest invoice"
+  }
+}

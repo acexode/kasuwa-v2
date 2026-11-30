@@ -1,0 +1,49 @@
+{
+  "nav": { "board": "Pipeline", "pipelines": "Pipelines", "assignment": "Attribution des prospects" },
+  "common": { "cancel": "Annuler" },
+  "rotting": { "label": "Stagnant", "since": "Bloqué depuis le {date}" },
+  "board": {
+    "title": "Pipeline", "pipeline": "Pipeline", "empty": "Aucun pipeline pour le moment", "rotting": "{count, plural, one {# stagnant} other {# stagnants}}",
+    "weighted": "Pondéré {amount} à {probability} %", "moveCard": "Déplacer l'affaire", "moveTo": "Déplacer vers {stage}",
+    "closeTitle": "Clôturer comme {stage}", "closeHint": "Indiquez la raison de la clôture de cette affaire.", "close": "Clôturer l'affaire", "reason": "Motif de gain ou de perte"
+  },
+  "summary": {
+    "unavailable": "Synthèse indisponible", "openDeals": "Affaires ouvertes", "lastContact": "Dernier contact", "never": "Jamais", "openTickets": "Tickets ouverts",
+    "notConnected": "Non connecté", "consent": "Joignable par", "noConsent": "Aucun consentement enregistré"
+  },
+  "hierarchy": {
+    "rollup": "{accounts, plural, one {# compte} other {# comptes}} · {contacts, plural, one {# contact} other {# contacts}} · {deals, plural, one {# affaire ouverte} other {# affaires ouvertes}} {amount}",
+    "empty": "Aucune hiérarchie", "standalone": "Ce compte n'a ni compte parent ni compte enfant."
+  },
+  "orgChart": { "unnamed": "Sans nom", "primary": "Principal", "empty": "Aucun contact cartographié", "influence": { "HIGH": "Forte influence", "MEDIUM": "Influence moyenne", "LOW": "Faible influence" } },
+  "guidance": { "none": "Aucune liste de contrôle ni conseil pour cette étape.", "progress": "{stage} : {done} sur {total} terminés" },
+  "convert": {
+    "title": "Convertir le prospect", "step1": "Vérifiez ce qui sera créé.", "step2": "Créez éventuellement une affaire.", "close": "Fermer", "cancel": "Annuler", "next": "Suivant", "back": "Retour",
+    "convert": "Convertir", "already": "Ce prospect est déjà converti.", "contact": "Contact", "account": "Compte", "noAccount": "Aucun (prospect particulier)",
+    "possibleContacts": "Contacts existants possibles", "possibleAccounts": "Comptes existants possibles", "linkTo": "Lier à",
+    "createOpportunity": "Créer une affaire", "oppName": "Nom de l'affaire", "amount": "Montant",
+    "linkedContact": "Contact existant lié", "createdContact": "Contact créé", "linkedAccount": "Compte existant lié", "createdAccount": "Compte créé",
+    "createdOpportunity": "Affaire créée", "converted": "Converti"
+  },
+  "pipelines": {
+    "title": "Pipelines", "intro": "Étapes, probabilité de gain, durée maximale avant stagnation et listes de contrôle de vente guidée.", "default": "Par défaut", "inactive": "Inactif",
+    "newName": "Nom du nouveau pipeline", "create": "Créer le pipeline", "name": "Nom du pipeline", "active": "Actif", "delete": "Supprimer",
+    "stageName": "Étape", "stageKey": "Clé", "type": "Type", "types": { "OPEN": "Ouverte", "WON": "Gagnée", "LOST": "Perdue" }, "probability": "Probabilité %", "rotAfter": "Stagnation après (jours)",
+    "up": "Monter", "down": "Descendre", "remove": "Retirer", "checklist": "Liste de contrôle", "checklistHint": "Séparez les éléments par des points-virgules", "tips": "Conseils pour les commerciaux",
+    "requiredFields": "Champs obligatoires", "requiredFieldsHint": "Champs à renseigner avant qu’une affaire puisse entrer dans cette étape. Revenir en arrière ou passer à Perdue n’est jamais bloqué.",
+    "addStage": "Ajouter une étape", "save": "Enregistrer les étapes", "saved": "Pipeline enregistré",
+    "problem": { "required": "Obligatoire", "key": "Utilisez MAJUSCULES_AVEC_TIRETS_BAS", "duplicate": "Clé en double", "range": "0 à 100", "open": "Gardez au moins une étape ouverte", "count": "Un pipeline a besoin d'au moins deux étapes" }
+  },
+  "assignment": {
+    "title": "Attribution des prospects", "intro": "Les règles s'appliquent dans l'ordre et la première qui correspond l'emporte. Les nouveaux prospects sans responsable sont attribués automatiquement.", "rerun": "Relancer sur les prospects non attribués",
+    "rerunDone": "{assigned} prospects attribués sur {considered}", "empty": "Aucune règle pour le moment. Les prospects restent non attribués tant que vous n'en ajoutez pas.", "newRule": "Nouvelle règle", "name": "Nom de la règle", "method": "Méthode",
+    "methods": { "ROUND_ROBIN": "Tour de rôle", "LOAD_BALANCED": "Équilibrage de charge", "TERRITORY": "Territoire", "SKILL": "Compétence" },
+    "skill": "Compétence", "members": "Membres", "membersOptional": "Facultatif : limiter à ces membres", "pickMembers": "Choisir des membres", "criteria": "Critères (filtre)",
+    "criteriaHint": "Laissez vide pour retenir tous les prospects", "criteriaInvalid": "Saisissez un filtre JSON valide", "add": "Ajouter la règle", "active": "Active", "moveUp": "Monter", "moveDown": "Descendre", "delete": "Supprimer"
+  },
+  "mapping": {
+    "title": "Correspondance de conversion des prospects", "intro": "Choisissez quels champs du prospect alimentent quels champs lors de la conversion. Les champs de base (nom, e-mail, téléphone, société) sont copiés automatiquement.",
+    "remove": "Retirer", "source": "Champ du prospect", "targetObject": "Copier vers", "targetField": "Champ", "contact": "Contact", "account": "Compte", "opportunity": "Affaire", "add": "Ajouter la correspondance"
+  },
+  "boardUi": {"open": "ouvert", "weightedShort": "pondéré", "deals": "affaires", "new": "Nouvelle affaire", "more": "+ {count} de plus", "closedMonth": "Clôturées ce mois-ci", "closedWon": "Gagnées", "monthLost": "{month} · {count} perdues ({amount})", "closedNote": "Les affaires clôturées quittent le tableau à la fin du mois.", "closePassed": "Date de clôture dépassée", "quiet": "Aucune activité depuis 7 jours ou plus", "weighted": "{amount} pondéré"}
+}

@@ -1,0 +1,35 @@
+{
+  "nav": "Classement",
+  "breadcrumb": "Fil d'Ariane",
+  "title": "Classement",
+  "openTv": "Affichage TV de l'équipe",
+  "metric": "Indicateur",
+  "period": "Période",
+  "metrics": {
+    "won_amount": "Revenu gagné",
+    "won_count": "Affaires gagnées",
+    "pipeline_created": "Pipeline créé",
+    "deals_created": "Affaires créées",
+    "tasks_completed": "Tâches terminées"
+  },
+  "periods": {
+    "today": "Aujourd'hui",
+    "week": "Cette semaine",
+    "month": "Ce mois-ci",
+    "quarter": "Ce trimestre",
+    "year": "Cette année"
+  },
+  "noResults": "Pas encore de résultats",
+  "noResultsHint": "Les résultats apparaissent à mesure que les affaires se concluent et que les tâches se terminent.",
+  "myTargets": "Mes objectifs",
+  "noTargets": "Aucun objectif actif",
+  "myBadges": "Mes badges",
+  "noBadges": "Pas encore de badge",
+  "tvTitle": "Tableau d'équipe",
+  "leaderboard": "Classement",
+  "recentBadges": "Badges récents",
+  "earned": "{name} a obtenu {badge}",
+  "tvRank": "Rang",
+  "tvAgent": "Agent",
+  "tvFooter": "Mise à jour toutes les 30 secondes"
+}

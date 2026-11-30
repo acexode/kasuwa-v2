@@ -1,0 +1,237 @@
+{
+  "notFound": "This portal does not exist or is switched off.",
+  "nav": {
+    "tickets": "My tickets",
+    "help": "Help centre",
+    "community": "Community",
+    "deals": "Deal registrations",
+    "leads": "Leads",
+    "mdf": "MDF",
+    "assets": "Assets",
+    "client": "Programmes"
+  },
+  "signIn": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "forgot": "Forgot password",
+    "emailMeCode": "Email me a sign-in code",
+    "code": "Six-digit code",
+    "verify": "Verify",
+    "failed": "Sign-in failed. Check your details and try again.",
+    "codeSent": "If that address has access, a code is on its way.",
+    "resetSent": "If that address has access, a reset link is on its way.",
+    "titleFor": "Sign in to {name}"
+  },
+  "accept": {
+    "title": "Set your password",
+    "name": "Your name",
+    "password": "Password",
+    "passwordHint": "At least 10 characters.",
+    "save": "Save and continue",
+    "failed": "This link has expired or was already used. Ask for a new invitation."
+  },
+  "shell": {
+    "navigation": "Portal",
+    "signOut": "Sign out",
+    "poweredBy": "Powered by Kasuwa",
+    "privacyPolicy": "Privacy policy",
+    "terms": "Terms",
+    "newRequest": "New request",
+    "clientView": "Client view",
+    "deliveredBy": "Delivered by",
+    "partnerPortal": "Partner portal"
+  },
+  "common": {
+    "notAvailable": "This is not available yet. Please check back later."
+  },
+  "home": {
+    "welcome": "Welcome, {name}",
+    "myTickets": "My tickets",
+    "myTicketsHint": "Follow your requests or open a new one.",
+    "help": "Help centre",
+    "helpHint": "Search articles or ask a question.",
+    "community": "Community",
+    "communityHint": "Ask questions and share answers."
+  },
+  "tickets": {
+    "title": "My tickets",
+    "allStatuses": "All statuses",
+    "new": "New ticket",
+    "subject": "Subject",
+    "description": "What do you need help with?",
+    "attachments": "Attachments",
+    "attachmentsHint": "Up to 10 files, 10 MB each.",
+    "submit": "Send request",
+    "failed": "Something went wrong. Please try again.",
+    "empty": "You have no tickets yet.",
+    "notFound": "We could not find that ticket.",
+    "back": "Back to tickets",
+    "conversation": "Conversation",
+    "yourReply": "Your reply",
+    "send": "Send reply",
+    "rate": "How did we do?",
+    "sendRating": "Send rating",
+    "thanksRating": "Thank you for your feedback.",
+    "status": {
+      "new": "New",
+      "open": "Open",
+      "pending": "Waiting for you",
+      "on_hold": "On hold",
+      "solved": "Solved",
+      "closed": "Closed"
+    },
+    "heading": "Your requests",
+    "newRequest": "New request",
+    "tabs": {
+      "open": "Open · {n}",
+      "closed": "Closed · {n}"
+    },
+    "updated": "Updated {when}",
+    "you": "You",
+    "writeReply": "Write a reply…",
+    "addPhotos": "Add photos",
+    "removeFile": "Remove file",
+    "pick": "Choose a request to read it."
+  },
+  "help": {
+    "title": "Help centre",
+    "search": "Search for help",
+    "searchButton": "Search",
+    "noResults": "No articles matched. Try another word or ask below.",
+    "askTitle": "Ask a question",
+    "ask": "Get an answer",
+    "botUnavailable": "The assistant is not available yet. You can open a ticket instead.",
+    "botFailed": "The assistant could not answer. Please try again.",
+    "sources": "Sources",
+    "stillStuck": "Still stuck? Open a ticket",
+    "back": "Back to help",
+    "articleMissing": "We could not find that article."
+  },
+  "bpo": {
+    "title": "Programmes",
+    "failed": "Could not load this section.",
+    "notAvailable": "This section is not available yet.",
+    "nothing": "Nothing to show.",
+    "noValue": "n/a",
+    "target": "Target {value} {unit}",
+    "version": "Version {v}",
+    "comment": "Comment",
+    "approve": "Approve",
+    "reject": "Reject",
+    "period": "Month",
+    "total": "Total",
+    "open": "Open",
+    "minutes": "min",
+    "noProgrammes": "No programmes have been shared with you.",
+    "tabs": {
+      "dashboard": "Live SLA",
+      "tickets": "Tickets",
+      "reports": "Reports",
+      "usage": "Usage",
+      "scripts": "Scripts",
+      "recordings": "Recordings",
+      "qa": "Quality"
+    },
+    "csv": "CSV",
+    "pdf": "PDF",
+    "downloadAs": "Download {name} for {period} as {format}",
+    "downloadFailed": "Could not download this report.",
+    "unpriced": "Unpriced",
+    "unpricedNote": "Unpriced lines have no agreed rate yet. Your account manager can confirm them.",
+    "play": "Play",
+    "playAria": "Play the recording from {date}",
+    "linkExpired": "The playback link has expired. Press Play again.",
+    "decided": "Your decision has been recorded.",
+    "programme": "Programme",
+    "readOnly": "Read-only"
+  },
+  "admin": {
+    "nav": "Portals",
+    "title": "Portals",
+    "created": "Portal created",
+    "kind": "Type",
+    "name": "Name",
+    "slug": "Address",
+    "slugHint": "Lower-case letters, numbers and dashes.",
+    "create": "Create portal",
+    "empty": "No portals yet.",
+    "address": "Portal address",
+    "kinds": {
+      "customer": "Customer",
+      "partner": "Partner",
+      "bpo": "Client (BPO)"
+    },
+    "tabs": {
+      "users": "Users",
+      "branding": "Branding and sign-in",
+      "roles": "Roles"
+    },
+    "users": {
+      "email": "Email",
+      "name": "Name",
+      "role": "Role",
+      "choose": "Choose",
+      "defaultRole": "Default role",
+      "invite": "Send invitation",
+      "invited": "Invitation sent",
+      "resent": "Invitation sent again",
+      "empty": "No users yet.",
+      "resend": "Resend",
+      "disable": "Disable",
+      "enable": "Enable",
+      "link": {
+        "customer": "Contact",
+        "partner": "Partner",
+        "bpo": "Programme"
+      },
+      "status": {
+        "invited": "Invited",
+        "active": "Active",
+        "disabled": "Disabled"
+      }
+    },
+    "branding": {
+      "saved": "Saved",
+      "verified": "Domain verified",
+      "title": "Portal title",
+      "welcome": "Welcome text",
+      "logo": "Logo link",
+      "logoHint": "An https link to an image.",
+      "accent": "Accent colour",
+      "defaultAccent": "Default",
+      "accents": {
+        "blue": "Blue",
+        "green": "Green",
+        "purple": "Purple",
+        "orange": "Orange",
+        "red": "Red",
+        "teal": "Teal",
+        "pink": "Pink",
+        "gray": "Gray"
+      },
+      "save": "Save",
+      "signIn": "Sign-in methods",
+      "password": "Password",
+      "emailOtp": "Email code (no password)",
+      "otpAfterPassword": "Require an email code after the password",
+      "domain": "Custom domain",
+      "host": "Domain",
+      "hostHint": "For example support.yourcompany.com",
+      "setDomain": "Save domain",
+      "verifyDomain": "Check DNS record",
+      "addTxt": "Add a TXT record named {name} with the value {value}, then check it.",
+      "domainStatus": {
+        "none": "None",
+        "pending": "Waiting for DNS",
+        "verified": "Verified"
+      },
+      "disablePortal": "Switch portal off",
+      "enablePortal": "Switch portal on"
+    },
+    "roles": {
+      "builtIn": "Built in"
+    }
+  }
+}

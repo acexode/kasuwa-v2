@@ -1,0 +1,30 @@
+{
+  "title": "Marketplace",
+  "search": "Search apps",
+  "loadError": "Could not load the marketplace",
+  "featured": "Featured",
+  "all": "All apps",
+  "source": { "bundled": "Built in", "npm": "Community" },
+  "empty": { "title": "No apps found", "description": "Try a different search." },
+  "installed": "Installed",
+  "pricing": "Pricing",
+  "contents": "What it adds",
+  "addsObjects": "New objects",
+  "functions": "Functions",
+  "notInstallable": "This listing comes from npm and has not been imported yet. Import it from the Developer page to install it.",
+  "install": {
+    "action": "Install",
+    "title": "Install {name}",
+    "description": "Review what this app will be able to do in your workspace.",
+    "permissions": "Permissions",
+    "creates": "Adds to your data model",
+    "settings": "Settings",
+    "acceptBilling": "I accept the price",
+    "accept": "I have reviewed these permissions and want to install this app",
+    "cancel": "Cancel",
+    "confirm": "Install",
+    "installing": "Installing",
+    "done": "App installed",
+    "loadError": "Could not load install details"
+  }
+}

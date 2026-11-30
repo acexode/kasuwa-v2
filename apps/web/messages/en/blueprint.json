@@ -1,0 +1,67 @@
+{
+  "title": "Stage gating (Blueprint)",
+  "intro": "Control which stage changes are allowed and what must be filled in before each one.",
+  "object": "Object",
+  "field": "Stage field",
+  "bar": {
+    "label": "Move to next stage",
+    "moved": "Moved to {stage}",
+    "failed": "Could not change the stage",
+    "needsInfo": "(more information needed)"
+  },
+  "dialog": {
+    "title": "Move to {stage}",
+    "description": "Complete these requirements first.",
+    "move": "Move",
+    "attachments": "Attach {needed} file(s) to the record first ({have} attached).",
+    "approval": "This stage needs an approved request. Submit the record for approval first.",
+    "condition": "The record does not meet the conditions for this stage."
+  },
+  "editor": {
+    "anyStage": "Any stage",
+    "remove": "Remove",
+    "add": "Add transition",
+    "save": "Save",
+    "saved": "Blueprint saved",
+    "requirements": "Requirements",
+    "from": "From",
+    "to": "To",
+    "requiredFields": "Required fields",
+    "requiredFieldsHint": "Comma separated field names",
+    "requiredAttachments": "Attachments needed",
+    "checklist": "Checklist",
+    "checklistHint": "Separate items with semicolons",
+    "approval": "Approval process",
+    "noApproval": "None",
+    "maxDuration": "Max time in stage (hours)",
+    "hasCondition": "Has a record condition",
+    "pick": "Select a transition to edit its requirements.",
+    "transition": "Transition",
+    "fieldHint": "Field",
+    "addField": "Add a field (api name)",
+    "addCheck": "Add a checklist item",
+    "checklistHintRow": "Ticked on the record",
+    "approver": "Approver",
+    "removeTransition": "Remove this transition"
+  },
+  "pageTitle": "{name} · blueprint",
+  "summary": "{stages} stages · {moves} transitions",
+  "diagram": {
+    "fields": "{n, plural, one {# field} other {# fields}}",
+    "checks": "{n, plural, one {# check} other {# checks}}",
+    "files": "{n, plural, one {# file} other {# files}}",
+    "approval": "approval",
+    "noRules": "No rules",
+    "caption": "Arrows are the only moves allowed. A drag anywhere else on the board snaps back.",
+    "legend": "Allowed from several stages",
+    "anyTo": "Any open stage → {stage} · {rules}"
+  },
+  "preview": {
+    "title": "How it shows up for reps",
+    "stageLine": "Stage line",
+    "lockNote": "The lock on {stage} opens a short inline form for the {n} fields, never a modal.",
+    "dropping": "Dropping a card on {stage}",
+    "needs": "{stage} needs {fields} fields and {checks} checks:",
+    "noRules": "{stage} has no extra requirements."
+  }
+}

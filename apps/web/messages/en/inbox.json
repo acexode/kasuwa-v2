@@ -1,0 +1,165 @@
+{
+  "nav": "Inbox",
+  "title": "Conversations",
+  "list": "Conversations",
+  "thread": "Conversation",
+  "search": "Search conversations",
+  "empty": "No conversations here",
+  "pick": "Pick a conversation",
+  "select": "Select conversation with {name}",
+  "unassigned": "Unassigned",
+  "bot": "Bot",
+  "note": "Note",
+  "attachment": "Attachment",
+  "composer": "Reply",
+  "placeholder": "Write a reply. Type / for canned responses.",
+  "notePlaceholder": "Write an internal note",
+  "sendHint": "Ctrl+Enter to send",
+  "send": "Send",
+  "addNote": "Add note",
+  "internalNote": "Internal note",
+  "windowClosed": "The 24-hour reply window is closed. Send an approved template instead.",
+  "done": "Done",
+  "reopen": "Reopen",
+  "snooze": "Snooze",
+  "snoozeOptions": {
+    "hour": "In 1 hour",
+    "evening": "This evening",
+    "tomorrow": "Tomorrow morning"
+  },
+  "filters": {
+    "all": "All",
+    "mine": "Mine",
+    "unassigned": "Unassigned",
+    "mentions": "Mentions"
+  },
+  "status": {
+    "OPEN": "Open",
+    "SNOOZED": "Snoozed",
+    "DONE": "Done"
+  },
+  "channel": {
+    "WHATSAPP": "WhatsApp",
+    "SMS": "SMS",
+    "WEBCHAT": "Web chat",
+    "MESSENGER": "Messenger",
+    "INSTAGRAM": "Instagram",
+    "TELEGRAM": "Telegram",
+    "EMAIL": "Email",
+    "USSD": "USSD",
+    "VOICE": "Voice"
+  },
+  "msgStatus": {
+    "QUEUED": "Sending",
+    "SENT": "Sent",
+    "DELIVERED": "Delivered",
+    "READ": "Read",
+    "FAILED": "Failed",
+    "RECEIVED": "Received"
+  },
+  "sla": {
+    "breached": "SLA breached",
+    "overdue": "Overdue",
+    "minutes": "{count, plural, one {# min left} other {# min left}}"
+  },
+  "collision": {
+    "viewing": "{name} is also viewing this conversation",
+    "typing": "{name} is typing a reply"
+  },
+  "canned": "canned",
+  "bulk": {
+    "title": "Bulk actions",
+    "selected": "{count, plural, one {# selected} other {# selected}}",
+    "high": "High priority",
+    "done": "Updated",
+    "clear": "Clear selection"
+  },
+  "keys": {
+    "next": "Next conversation",
+    "prev": "Previous conversation",
+    "done": "Mark conversation done"
+  },
+  "panel": {
+    "title": "Contact",
+    "unknown": "Unknown contact ({address})",
+    "deals": "Open deals",
+    "other": "Other conversations",
+    "keyFacts": "Key facts",
+    "open": "Open",
+    "last3": "Last 3 interactions",
+    "line": "Line",
+    "email": "Email",
+    "company": "Company",
+    "role": "Role"
+  },
+  "agent": "Agent",
+  "messages": "Messages",
+  "programme": "Programme",
+  "switchProgramme": "Switch programme",
+  "tabs": {
+    "mine": "Mine",
+    "unassigned": "Unassigned",
+    "team": "Team",
+    "all": "All"
+  },
+  "waiting": "Waiting",
+  "atRiskLabel": "At risk",
+  "breachedLabel": "Breached",
+  "unread": "Unread",
+  "waitingCount": "{count} waiting",
+  "atRiskCount": "{count} at risk",
+  "sort": "Longest waiting",
+  "hint": {
+    "move": "move",
+    "open": "open",
+    "resolve": "resolve",
+    "search": "search"
+  },
+  "assign": "Assign",
+  "resolve": "Resolve",
+  "windowHint": "WhatsApp customer-service window. After it closes only approved templates can be sent.",
+  "windowClosedPill": "Window closed · templates only",
+  "windowOpenPill": "Window open",
+  "windowLeft": "Window closes in {time}",
+  "windowLeftApprox": "Window closes in ~{time}",
+  "windowClosedNote": "24-hour window closed. Free text unlocks when {name} replies.",
+  "day": {
+    "today": "TODAY",
+    "yesterday": "YESTERDAY",
+    "earlier": "EARLIER"
+  },
+  "noteLabel": "INTERNAL",
+  "noteMeta": "{name} · {time} · customer can’t see this",
+  "notSent": "Not sent",
+  "ussdSession": "USSD session",
+  "switchChannel": "Switch channel",
+  "emoji": "Emoji",
+  "attach": "Attach",
+  "templates": "Templates",
+  "templatesOnly": "Templates only",
+  "freeTextOff": "Free text is off outside the 24-hour window. Pick a template",
+  "queueReply": "Queue reply",
+  "queuedHint": "Queued replies send in order when you reconnect",
+  "smsCount": "{count, plural, one {# SMS} other {# SMS}}",
+  "tpl": {
+    "title": "WhatsApp templates",
+    "search": "Search templates",
+    "onlyApproved": "Only templates approved by Meta are listed.",
+    "confirmTitle": "Send this template?",
+    "confirmBody": "“{name}” goes to the customer on WhatsApp now. Templates cost money and can’t be unsent.",
+    "approved": "Approved · {category}",
+    "slot": "Template value {n}",
+    "template": "template",
+    "send": "Send template",
+    "none": "No approved templates"
+  },
+  "offline": {
+    "title": "Not ready · offline",
+    "body": "Replies are queued and send in order when you reconnect.",
+    "cached": "Showing the cached queue",
+    "estimates": "Waiting times are estimates until you reconnect."
+  },
+  "closeSearch": "Close search",
+  "moreFilters": "More filters",
+  "selectRow": "Select {name}"
+}

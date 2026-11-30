@@ -1,0 +1,218 @@
+{
+  "follow": {
+    "follow": "Suivre",
+    "unfollow": "Ne plus suivre",
+    "followAria": "Suivre cette fiche",
+    "unfollowAria": "Ne plus suivre cette fiche",
+    "followers": "{count, plural, one {# abonné} other {# abonnés}}",
+    "nowFollowing": "Vous serez averti de l’activité sur cette fiche.",
+    "stopped": "Vous ne suivez plus cette fiche.",
+    "failed": "Impossible de modifier le suivi"
+  },
+  "chips": {
+    "label": "Statut du contact",
+    "vip": "VIP",
+    "customerSince": "Client depuis {year}",
+    "dnd": "DND",
+    "dndHint": "Ce numéro figure sur une liste d’opposition au démarchage",
+    "whatsappOptIn": "Accord WhatsApp",
+    "language": "Préfère {language}"
+  },
+  "nav": {
+    "inView": "{index} sur {total} dans {view}"
+  },
+  "payLink": {
+    "action": "Envoyer un lien de paiement",
+    "title": "Envoyer un lien de paiement",
+    "description": "Créez un lien de paiement hébergé pour une facture ouverte de {name}.",
+    "invoice": "Facture",
+    "pick": "Choisir une facture",
+    "none": "{name} n’a aucune facture ouverte à encaisser.",
+    "email": "Envoyer à l’adresse e-mail",
+    "create": "Créer le lien",
+    "created": "Lien de paiement créé",
+    "url": "Lien de paiement",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "whatsapp": "Envoyer sur WhatsApp",
+    "message": "Bonjour {name}, vous pouvez régler {amount} pour {invoice} ici : {url}",
+    "close": "Fermer",
+    "done": "Terminé",
+    "loadFailed": "Impossible de charger les factures"
+  },
+  "ai": {
+    "title": "Résumé IA",
+    "generatedAt": "Généré à {time}",
+    "happened": "Ce qui s’est passé",
+    "sentiment": "Sentiment · {count} derniers contacts",
+    "refresh": "Actualiser le résumé",
+    "empty": "Il n’y a encore rien à résumer.",
+    "failed": "Le résumé n’a pas pu être généré.",
+    "retry": "Réessayer",
+    "disabledTitle": "L’IA n’est pas configurée",
+    "disabledBody": "Connectez un fournisseur d’IA pour obtenir un résumé et le sentiment de ce contact.",
+    "setUp": "Configurer dans Paramètres › IA",
+    "adminOnly": "Demandez à un administrateur de connecter un fournisseur d’IA.",
+    "creditsOut": "Les crédits IA sont épuisés. Rechargez pour obtenir des résumés.",
+    "positive": "Positif",
+    "neutral": "Neutre",
+    "negative": "Négatif",
+    "sentimentChart": "Sentiment des {count} derniers contacts, du plus ancien au plus récent",
+    "sentimentNone": "Aucune interaction à évaluer pour le moment.",
+    "sentimentUnavailable": "Le sentiment n’a pas pu être lu pour ces interactions.",
+    "bar": "{kind} le {date} : {label}"
+  },
+  "consent": {
+    "title": "Historique des consentements",
+    "empty": "Aucun consentement n’a été enregistré pour ce contact.",
+    "optedIn": "{channel} · accord donné",
+    "optedOut": "{channel} · accord retiré",
+    "expired": "{channel} · expiré",
+    "pending": "{channel} · {status}",
+    "detail": "{source} · {date}",
+    "purposeOnly": "{purpose} · {date}",
+    "more": "Tout afficher ({count})",
+    "less": "En afficher moins",
+    "loadFailed": "Impossible de charger l’historique des consentements",
+    "channels": {
+      "EMAIL": "E-mail",
+      "SMS": "SMS",
+      "WHATSAPP": "WhatsApp",
+      "VOICE": "Appels vocaux",
+      "PUSH": "Notifications push",
+      "ALL": "Tous les canaux"
+    },
+    "purposes": {
+      "marketing": "Marketing",
+      "service": "Service",
+      "transactional": "Transactionnel"
+    }
+  },
+  "recording": {
+    "play": "Écouter l’enregistrement",
+    "pause": "Mettre l’enregistrement en pause",
+    "loading": "Chargement de l’enregistrement",
+    "unavailable": "L’enregistrement n’est pas disponible.",
+    "forbidden": "Vous n’avez pas accès aux enregistrements d’appels.",
+    "title": "Appel {direction} · {duration}",
+    "inbound": "entrant",
+    "outbound": "sortant",
+    "call": "Appel",
+    "player": "Enregistrement de l’appel",
+    "at": "{time} · {actor}",
+    "progress": "{played} / {total}",
+    "seek": "Se déplacer dans l’enregistrement",
+    "missed": "Appel manqué"
+  },
+  "timeline": {
+    "thread": {
+      "WHATSAPP": "Conversation WhatsApp",
+      "SMS": "Conversation SMS",
+      "WEBCHAT": "Conversation par chat web"
+    },
+    "withAgent": "{span} · avec {name}",
+    "customer": "Client",
+    "agent": "Agent",
+    "paymentReceived": "Paiement reçu",
+    "paid": "Payé",
+    "viaLink": "{time} · via lien de paiement",
+    "methods": {
+      "bank_transfer": "Virement bancaire",
+      "card": "Carte",
+      "ussd": "USSD",
+      "qr": "QR",
+      "mobile_money": "Mobile money"
+    },
+    "internalNote": "Note interne",
+    "internalNoteBy": "Note interne · {name}",
+    "notVisible": "Non visible par le client",
+    "aiCallSummary": "Résumé IA de l’appel",
+    "fromTranscript": "D’après la transcription · à vérifier avant de partager",
+    "transcript": "Transcription",
+    "allTimes": "Toutes les heures en {zone}",
+    "moreViews": "Autres vues",
+    "backToTimeline": "Retour à la chronologie",
+    "loadOlder": "Charger l’activité plus ancienne",
+    "filter": {
+      "all": "Tout",
+      "calls": "Appels",
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "email": "E-mail",
+      "payments": "Paiements",
+      "notes": "Notes"
+    }
+  },
+  "nba": {
+    "title": "Prochaine meilleure action",
+    "draft": "Rédiger le message",
+    "notNow": "Pas maintenant",
+    "promise": {
+      "title": "Tenez votre promesse de l’appel",
+      "reason": "Vous avez dit pendant l’appel : « {quote} »",
+      "draft": "Bonjour {name}, je reviens vers vous suite à notre appel. "
+    },
+    "reply_owed": {
+      "title": "Répondre à {name} sur {channel}",
+      "reason": "{name} a écrit il y a {ago} et la fenêtre de 24 heures reste ouverte pendant {left} : la réponse est gratuite.",
+      "reasonSms": "{name} a envoyé un SMS il y a {ago} et attend une réponse.",
+      "draft": "Bonjour {name}, merci pour votre message. "
+    },
+    "invoice_overdue": {
+      "title": "Relancer la facture {number}",
+      "reason": "{amount} était dû le {date} et n’est toujours pas réglé.",
+      "draft": "Bonjour {name}, un rappel : la facture {number} de {amount} était due le {date}. "
+    }
+  },
+  "aside": {
+    "viewAll": "Tout voir",
+    "none": "Rien pour l’instant.",
+    "deals": "Affaires",
+    "tickets": "Tickets",
+    "invoices": "Factures",
+    "closes": "clôture le {date}",
+    "overdueBy": "en retard de {time}",
+    "left": "reste {time}",
+    "paidOn": "Payée le {date}",
+    "paid": "Payée",
+    "due": "Échéance {date}",
+    "overdueSince": "En retard · échue le {date}",
+    "draft": "Brouillon",
+    "showEmpty": "Afficher les sections vides",
+    "hideEmpty": "Masquer les sections vides"
+  },
+  "details": {
+    "layout": "Disposition · {name}",
+    "defaultLayout": "Par défaut",
+    "contact": "Contact",
+    "addresses": "Adresses",
+    "commercial": "Commercial",
+    "about": "À propos",
+    "mobile": "Mobile",
+    "workEmail": "E-mail professionnel",
+    "preferredChannel": "Canal préféré",
+    "channelUsually": "{channel}, en général vers {time} {zone}",
+    "channels": {
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "webchat": "Chat web",
+      "email": "E-mail",
+      "voice": "Voix"
+    },
+    "language": "Langue",
+    "fromConversations": "d’après les conversations",
+    "noContact": "Aucune coordonnée pour l’instant.",
+    "add": "Ajouter",
+    "edit": "Modifier",
+    "done": "Terminé",
+    "noAddress": "Aucune adresse pour l’instant.",
+    "addressLabel": "Adresse",
+    "primary": "Principale",
+    "landmark": "Repère :",
+    "lifetimeValue": "Valeur vie client",
+    "paymentTerms": "Conditions de paiement",
+    "days": "{count, plural, one {# jour} other {# jours}}",
+    "calculated": "Calculée à partir des factures payées",
+    "fromInvoices": "Reprises de la dernière facture"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "title": "Comptes de messagerie",
+  "connectWith": "Se connecter avec",
+  "imapTitle": "Connexion par IMAP et SMTP",
+  "imapHost": "Serveur IMAP",
+  "imapPort": "Port IMAP",
+  "smtpHost": "Serveur SMTP",
+  "smtpPort": "Port SMTP",
+  "username": "Nom d'utilisateur",
+  "password": "Mot de passe",
+  "testConnection": "Tester la connexion",
+  "testOk": "La connexion fonctionne. {count, plural, one {# dossier trouvé} other {# dossiers trouvés}}.",
+  "testFailed": "La connexion a échoué.",
+  "connect": "Connecter",
+  "connected": "Compte connecté",
+  "removed": "Compte supprimé",
+  "disconnect": "Déconnecter",
+  "shared": "Partagé",
+  "reconnect": "À reconnecter",
+  "synced": "Synchronisation terminée",
+  "syncNow": "Synchroniser maintenant",
+  "stage": {
+    "pending": "En attente",
+    "list_fetch": "Récupération de la liste",
+    "import": "Importation",
+    "idle": "À jour",
+    "failed": "Échec"
+  },
+  "visibility": "Qui peut voir ces e-mails",
+  "visibilityHint": "S'applique à tous les autres membres de l'espace. Vous voyez toujours votre propre messagerie.",
+  "vis": {
+    "metadata": "Métadonnées uniquement",
+    "subject": "Objet et métadonnées",
+    "share_everything": "Tout"
+  },
+  "contactPolicy": "Créer des contacts à partir de",
+  "policy": {
+    "sent_and_received": "E-mails envoyés et reçus",
+    "sent": "E-mails envoyés uniquement",
+    "none": "Ne pas créer de contacts"
+  },
+  "folderPolicy": "Dossiers à synchroniser",
+  "folders": {
+    "all": "Tous les dossiers",
+    "selected": "Dossiers sélectionnés"
+  },
+  "chooseFolders": "Choisir les dossiers",
+  "excludePersonal": "Ignorer les domaines de messagerie personnels",
+  "excludeGroups": "Ignorer les adresses de groupe",
+  "excludeBulk": "Ignorer les lettres d’information et les envois en masse",
+  "writeback": "Reporter l'état lu et archivé dans la boîte aux lettres",
+  "syncEnabled": "Synchronisation activée",
+  "blocklist": "Liste de blocage",
+  "blockPlaceholder": "nom@exemple.com ou exemple.com",
+  "block": "Bloquer",
+  "blocked": "Bloqué. Les e-mails importés correspondants ont été supprimés.",
+  "unblock": "Retirer",
+  "domains": {
+    "title": "Domaines d'envoi",
+    "domain": "Domaine",
+    "add": "Ajouter le domaine",
+    "added": "Domaine ajouté. Publiez les enregistrements DNS ci-dessous.",
+    "verify": "Vérifier",
+    "remove": "Supprimer",
+    "instructions": "Ajoutez ces enregistrements chez votre fournisseur DNS, puis cliquez sur Vérifier.",
+    "type": "Type",
+    "host": "Hôte",
+    "value": "Valeur",
+    "copy": "Copier",
+    "status": {
+      "pending": "En attente",
+      "verified": "Vérifié",
+      "failed": "Échec"
+    }
+  },
+  "imapCancel": "Annuler"
+}

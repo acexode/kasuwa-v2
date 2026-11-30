@@ -1,0 +1,20 @@
+{
+  "title": "Visit check-in",
+  "checkedIn": "Checked in",
+  "checkedOut": "Checked out",
+  "failed": "Check-in failed",
+  "gps": {
+    "denied": "Location access is blocked. Allow it in your browser settings to check in.",
+    "unsupported": "This device cannot share its location.",
+    "unavailable": "We could not get your location. Move to open sky and try again."
+  },
+  "elsewhere": "You are checked in somewhere else. Check out there first.",
+  "since": "Checked in since {time}.",
+  "distance": "({m} m from the saved location)",
+  "checkOut": "Check out",
+  "note": "Note",
+  "photo": "Add photo",
+  "checkIn": "Check in",
+  "duration": "{min} min",
+  "open": "In progress"
+}

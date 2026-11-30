@@ -1,0 +1,167 @@
+{
+  "nav": "Calls",
+  "direction": {
+    "INBOUND": "Dem call us",
+    "OUTBOUND": "We call dem"
+  },
+  "status": {
+    "RINGING": "E dey ring",
+    "ANSWERED": "Dem pick am",
+    "ENDED": "E don end",
+    "MISSED": "Dem no pick"
+  },
+  "speaker": {
+    "agent": "Agent",
+    "customer": "Customer"
+  },
+  "calls": {
+    "title": "Calls",
+    "open": "Open am",
+    "empty": "No call never come yet.",
+    "detail": "Call details",
+    "col": {
+      "when": "Wen",
+      "direction": "Direction",
+      "from": "From",
+      "to": "To",
+      "status": "Status",
+      "duration": "How long",
+      "disposition": "Wetin happen"
+    }
+  },
+  "dial": {
+    "number": "Phone number wey you wan call",
+    "call": "Call am",
+    "callNumber": "Call {number}",
+    "placed": "We don start di call."
+  },
+  "detail": {
+    "holdSaved": "Legal hold don change.",
+    "recording": "Recording",
+    "transcript": "Wetin dem talk",
+    "noTranscript": "No transcript for dis call.",
+    "outcome": "Wetin happen for di call",
+    "legalHold": "Legal hold (keep dis recording)",
+    "requestReview": "Ask for QA review",
+    "reviewRequested": "E don enter QA queue as Not scored."
+  },
+  "disposition": {
+    "saved": "Outcome don save.",
+    "noTree": "Dem no set outcome list for dis call.",
+    "outcome": "Outcome",
+    "pick": "Pick one outcome",
+    "wrapup": "Time to finish up: {seconds} seconds",
+    "notes": "Notes",
+    "callbackAt": "Call back for",
+    "save": "Save outcome",
+    "wrapLabel": "Wrap-up",
+    "over": "pass the target",
+    "leftOfTarget": "remain for the {target} target",
+    "required": "Must do",
+    "summary": "Summary",
+    "followUp": "Follow-up",
+    "done": "Done"
+  },
+  "recording": {
+    "forbidden": "You no get permission to play recordings.",
+    "unavailable": "Dis recording no dey available.",
+    "load": "Load recording",
+    "player": "Call recording"
+  },
+  "softphone": {
+    "open": "Open softphone",
+    "title": "Softphone",
+    "unavailable": "Dem no set telephony connection."
+  },
+  "history": {
+    "title": "Call history",
+    "empty": "No call dey for dis record yet."
+  },
+  "pop": {
+    "title": "Call dey come",
+    "inbound": "Dem call us",
+    "outbound": "We call dem",
+    "unknownNumber": "Number wey we no know",
+    "unknownCaller": "Caller wey we no know",
+    "dismiss": "Close am",
+    "recent": "Wetin happen recently",
+    "tickets": "Tickets wey still open"
+  },
+  "admin": {
+    "title": "Telephony settings",
+    "newConnection": "New connection",
+    "provider": "Platform",
+    "providerDialler": "Dialler",
+    "providerFake": "Test driver",
+    "name": "Name",
+    "baseUrl": "Platform API address",
+    "externalTenantId": "Platform tenant id",
+    "consoleUrl": "Agent console address",
+    "apiToken": "API token",
+    "enforceConsent": "Check consent before every call wey we dey make",
+    "create": "Create connection",
+    "secretTitle": "Webhook secret (we go show am once)",
+    "secretHint": "Use dis secret sign di events wey platform send, then post dem to dis address.",
+    "agents": "Agents",
+    "agentsHint": "Join each platform agent to one Kasuwa member so di screen-pop go reach di correct person.",
+    "memberId": "Member id",
+    "save": "Save",
+    "saved": "E don save.",
+    "noAgents": "We never see any agent yet.",
+    "retention": "How long we go keep recordings",
+    "allProgrammes": "All programmes",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "forever": "we go keep am forever",
+    "legalHold": "Legal hold",
+    "retentionDays": "Keep for (days)",
+    "default": "Default",
+    "noToken": "No API token",
+    "delete": "Delete"
+  },
+  "dispositionsAdmin": {
+    "title": "Call outcomes",
+    "saved": "Outcome list don save.",
+    "code": "Code",
+    "label": "Label",
+    "parent": "Parent",
+    "topLevel": "Top level",
+    "wrapup": "Wrap-up seconds",
+    "required": "Fields wey must dey (put comma between dem)",
+    "externalCode": "Platform code",
+    "category": "Category",
+    "callback": "E need callback",
+    "mapping": "Write-back rules",
+    "mappingHint": "One for each line: person.status=Customer",
+    "remove": "Remove",
+    "addOutcome": "Add outcome",
+    "saveTree": "Save list",
+    "treeName": "List name",
+    "campaign": "Campaign (if you want)",
+    "createTree": "Create list",
+    "pickTree": "Pick one list to edit"
+  },
+  "callMode": {
+    "title": "Call mode",
+    "unknownCaller": "Caller wey we no know",
+    "inbound": "Inbound",
+    "outbound": "Outbound",
+    "onCall": "Dey on call",
+    "mute": "Mute",
+    "hold": "Hold",
+    "transfer": "Transfer",
+    "recording": "Recording",
+    "endCall": "End call",
+    "inDialler": "Dialler dey control am",
+    "script": "Script · {name}",
+    "noScript": "No script for this call.",
+    "context": "Customer context",
+    "recent": "Recent interactions",
+    "openTickets": "Open tickets",
+    "noteTitle": "Call with {name}",
+    "liveNotes": "Live notes",
+    "autosaved": "Autosaved {time}",
+    "noOpen": "No open ticket",
+    "wrapUp": "Wrap-up",
+    "callEnded": "Call end {time} · talk time {talk}"
+  }
+}

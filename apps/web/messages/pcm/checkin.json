@@ -1,0 +1,20 @@
+{
+  "title": "Visit check-in",
+  "checkedIn": "You don check in",
+  "checkedOut": "You don check out",
+  "failed": "Check-in no work",
+  "gps": {
+    "denied": "Dem block location access. Allow am for your browser settings make you fit check in.",
+    "unsupported": "This phone no fit share location.",
+    "unavailable": "We no fit see where you dey. Go open place and try again."
+  },
+  "elsewhere": "You don check in for another place. Check out there first.",
+  "since": "You check in since {time}.",
+  "distance": "({m} m from the address wey we save)",
+  "checkOut": "Check out",
+  "note": "Note",
+  "photo": "Add photo",
+  "checkIn": "Check in",
+  "duration": "{min} min",
+  "open": "E dey go on"
+}

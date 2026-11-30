@@ -1,0 +1,48 @@
+{
+  "save": "Save am",
+  "saved": "E don save",
+  "edit": "Change am",
+  "delete": "Delete am",
+  "deliveryStatus": {
+    "PENDING": "E dey wait",
+    "DELIVERED": "E don reach",
+    "RETRYING": "E dey try again",
+    "DEAD": "E fail (dem don give up)"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "new": "New webhook",
+    "edit": "Change webhook",
+    "empty": "No webhook dey yet",
+    "url": "Endpoint link",
+    "patterns": "Events",
+    "patternsHint": "Put comma between dem, you fit use wildcard: record.*",
+    "active": "E dey work",
+    "paused": "E don pause",
+    "noDeliveries": "Nothing don deliver yet",
+    "attempts": "{n, plural, one {# try} other {# tries}}",
+    "replay": "Send am again",
+    "replayed": "Dem don line am up to send again",
+    "nextAttempt": "Next try: {at}",
+    "secretTitle": "Signing secret",
+    "secretHint": "Copy am now, dem no go show am again."
+  },
+  "functions": {
+    "new": "New function",
+    "empty": "No function dey yet",
+    "pick": "Pick one or make new one",
+    "name": "Name",
+    "timeout": "Timeout (ms)",
+    "httpPath": "HTTP path",
+    "cron": "Cron",
+    "eventPattern": "Event",
+    "code": "Code",
+    "testInput": "Wetin to test with (JSON)",
+    "test": "Run test",
+    "testFailed": "Test fail",
+    "logs": "Recent runs",
+    "noLogs": "E never run yet",
+    "ok": "E good",
+    "failed": "E fail"
+  }
+}

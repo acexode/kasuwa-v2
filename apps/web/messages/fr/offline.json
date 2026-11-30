@@ -1,0 +1,22 @@
+{
+  "offline": "Hors ligne",
+  "pillOffline": "Hors ligne : les modifications seront synchronisées",
+  "connectionMenu": "Connexion et mode économe",
+  "online": "En ligne",
+  "pending": "{count, plural, one {# modification en attente de synchronisation} other {# modifications en attente de synchronisation}}",
+  "lowBandwidth": "Le mode faible débit est activé",
+  "onlineTitle": "Connexion",
+  "offlineTitle": "Vous êtes hors ligne",
+  "offlineBody": "Vous pouvez continuer à travailler sur les fiches ouvertes récemment. Vos modifications sont enregistrées sur cet appareil et envoyées au retour de la connexion.",
+  "lowBandwidthLabel": "Mode faible débit",
+  "lowBandwidthHelp": "Masque les images et les avatars, affiche la carte sous forme de liste et vérifie les mises à jour moins souvent.",
+  "waiting": "En attente de synchronisation",
+  "conflict": "Quelqu'un a modifié cette fiche pendant que vous étiez hors ligne.",
+  "failed": "Enregistrement impossible : {reason}",
+  "keepMine": "Garder ma modification",
+  "discard": "Abandonner",
+  "syncNow": "Synchroniser maintenant",
+  "synced": "{count, plural, one {# modification synchronisée} other {# modifications synchronisées}}",
+  "conflictsFound": "{count, plural, one {# modification demande votre décision} other {# modifications demandent votre décision}}",
+  "statusDetails": "Détails"
+}

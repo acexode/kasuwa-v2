@@ -1,0 +1,49 @@
+{
+  "nav": "Chatbots",
+  "title": "Chatbots",
+  "name": "Nom",
+  "channel": "Canal",
+  "allChannels": "Tous les canaux",
+  "create": "Créer le bot",
+  "saved": "Enregistré",
+  "turnOff": "Désactiver",
+  "goLive": "Mettre en ligne",
+  "addNode": "Ajouter une étape",
+  "flow": "Flux",
+  "flowHint": "Chaque étape est un nœud. Utilisez les boutons ci-dessus pour en ajouter, puis modifiez les liens suivants.",
+  "save": "Enregistrer le flux",
+  "badJson": "Le flux n'est pas un JSON valide",
+  "test": "Essayer",
+  "testInputs": "Réponses du client",
+  "testHint": "Une réponse du client par ligne",
+  "run": "Lancer le test",
+  "transcript": "Transcription du test",
+  "handoff": "transfert à un conseiller",
+  "status": {
+    "DRAFT": "Brouillon",
+    "LIVE": "En ligne",
+    "OFF": "Désactivé"
+  },
+  "node": {
+    "message": "Message",
+    "question": "Question",
+    "buttons": "Boutons",
+    "condition": "Condition",
+    "set_field": "Définir un champ",
+    "handoff": "Transférer",
+    "ai_answer": "Réponse IA",
+    "end": "Fin"
+  },
+  "result": {
+    "ACTIVE": "En attente du client",
+    "DONE": "Terminé",
+    "HANDED_OFF": "Transféré à un conseiller"
+  },
+  "ussd": {
+    "title": "Menus USSD",
+    "name": "Nom du menu",
+    "code": "Code de service",
+    "add": "Ajouter un menu"
+  },
+  "designer": {"insert": "Insérer une étape", "trigger": "Déclencheur", "triggerTitle": "Un client écrit sur le canal de ce bot", "menuOptions": "Liste : {list}", "savedAs": "Enregistré sous", "maxTurns": "Jusqu'à {n} tours", "basedOn": "Selon", "otherwise": "Sinon", "testingAs": "Test en tant que", "sampleContact": "Contact de test (exemple)", "restart": "Recommencer", "businessAccount": "Compte professionnel", "typeReply": "Écrire une réponse", "previewNote": "L'aperçu exécute le flux enregistré avec un contact de test. Rien n'est envoyé aux clients, et les recherches utilisent des identifiants de test.", "stepEyebrow": "Étape · {type}", "text": "Message", "variable": "Variable", "validate": "Valider comme", "op": "Opérateur", "value": "Valeur", "addRule": "Ajouter une règle", "buttons": "Boutons", "buttonTitle": "Bouton {n}", "addButton": "Ajouter un bouton", "target": "Cible", "field": "Champ", "maxTurnsLabel": "Tours max", "advanced": "Avancé : JSON du nœud", "nodeJson": "JSON du nœud", "idLocked": "L'identifiant de l'étape ne peut pas changer", "deleteStep": "Supprimer cette étape", "notFound": "Chatbot introuvable", "subtitle": "Chatbot · {n, plural, one {# étape} other {# étapes}}", "all": "Tous les chatbots", "saveToPreview": "Enregistrez le flux pour actualiser l'aperçu.", "pickStep": "Sélectionnez une étape du flux pour la modifier.", "tab": {"preview": "Aperçu", "step": "Étape", "log": "Journal de test"}}
+}

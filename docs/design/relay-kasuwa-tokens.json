@@ -1,0 +1,1091 @@
+{
+  "name": "Relay family system: Kasuwa extensions",
+  "source": "Claude Design Prompt 1 export (Kasuwa — Relay family system), 27 Nov 2026",
+  "fonts": {
+    "sans": "Inter",
+    "mono": "Noto Sans Mono",
+    "decision": "Geist fails the Hausa and Twi glyph test; Inter and Noto Sans Mono pass. Claude Design recommends Relay switches too."
+  },
+  "groups": [
+    {
+      "group": "Surfaces and rail",
+      "note": "The obsidian rail stays obsidian in both themes",
+      "tokens": [
+        {
+          "token": "--k-rail",
+          "light": "#0B0F17",
+          "dark": "#0B0F17",
+          "source": "relay",
+          "why": "The navigation rail. Never tinted, never coloured."
+        },
+        {
+          "token": "--k-rail-border",
+          "light": "#161C27",
+          "dark": "#161C27",
+          "source": "relay",
+          "why": "Hairline between rail and content."
+        },
+        {
+          "token": "--k-rail-text",
+          "light": "#A7B0C0",
+          "dark": "#A7B0C0",
+          "source": "relay",
+          "why": "Rail item labels and monochrome icons."
+        },
+        {
+          "token": "--k-rail-text-strong",
+          "light": "#E8EBF0",
+          "dark": "#E8EBF0",
+          "source": "kasuwa-extension",
+          "why": "Text on obsidian surfaces that are not the rail: tooltips (component page 04)."
+        },
+        {
+          "token": "--k-rail-label",
+          "light": "#7D8699",
+          "dark": "#7D8699",
+          "source": "relay",
+          "why": "Uppercase group labels on the rail."
+        },
+        {
+          "token": "--k-rail-active-bg",
+          "light": "#161D29",
+          "dark": "#161D29",
+          "source": "relay",
+          "why": "Subtle filled row for the active rail item."
+        },
+        {
+          "token": "--k-rail-active-ring",
+          "light": "#222B3A",
+          "dark": "#222B3A",
+          "source": "relay",
+          "why": "Inset ring on the active rail item."
+        },
+        {
+          "token": "--k-rail-card",
+          "light": "#121823",
+          "dark": "#121823",
+          "source": "relay",
+          "why": "Raised block on the rail: programme switcher and user block (app-shell 000)."
+        },
+        {
+          "token": "--k-rail-card-ring",
+          "light": "#1E2633",
+          "dark": "#1E2633",
+          "source": "relay",
+          "why": "Inset ring on rail cards and the rail search field."
+        },
+        {
+          "token": "--k-rail-kbd-fg",
+          "light": "#8E98AB",
+          "dark": "#8E98AB",
+          "source": "relay",
+          "why": "The shortcut hint in the rail search field (app-shell 000)."
+        },
+        {
+          "token": "--k-rail-kbd-ring",
+          "light": "#2A3342",
+          "dark": "#2A3342",
+          "source": "relay",
+          "why": "Border of the rail search shortcut hint."
+        },
+        {
+          "token": "--k-rail-scope-bg",
+          "light": "#0F2A2A",
+          "dark": "#0F2A2A",
+          "source": "relay",
+          "why": "Programme block fill on the rail; carries the 2px jade-glow edge."
+        },
+        {
+          "token": "--k-rail-attention-bg",
+          "light": "#2A2416",
+          "dark": "#2A2416",
+          "source": "relay",
+          "why": "Count pill on the rail when the count needs action (champagne on obsidian)."
+        },
+        {
+          "token": "--k-rail-attention-fg",
+          "light": "#E0B45C",
+          "dark": "#E0B45C",
+          "source": "relay",
+          "why": "Text and dot of the attention count pill on the rail."
+        },
+        {
+          "token": "--k-canvas",
+          "light": "#F4F5F7",
+          "dark": "#0A0E15",
+          "source": "relay",
+          "why": "Porcelain page canvas."
+        },
+        {
+          "token": "--k-surface",
+          "light": "#FFFFFF",
+          "dark": "#121823",
+          "source": "relay",
+          "why": "Cards, tables, panels."
+        },
+        {
+          "token": "--k-surface-sunken",
+          "light": "#F7F8FA",
+          "dark": "#141B26",
+          "source": "relay",
+          "why": "Table headers, inset stat tiles."
+        },
+        {
+          "token": "--k-field",
+          "light": "#F4F5F7",
+          "dark": "#171F2B",
+          "source": "relay",
+          "why": "Search and input wells."
+        },
+        {
+          "token": "--k-ring",
+          "light": "#E6E8EC",
+          "dark": "#232C3A",
+          "source": "relay",
+          "why": "Card hairline ring."
+        },
+        {
+          "token": "--k-ring-control",
+          "light": "#E1E4E9",
+          "dark": "#2A3342",
+          "source": "relay",
+          "why": "Buttons, inputs, pagers."
+        },
+        {
+          "token": "--k-divider",
+          "light": "#EEF0F3",
+          "dark": "#1D2532",
+          "source": "relay",
+          "why": "Row dividers inside cards."
+        },
+        {
+          "token": "--k-seg-track",
+          "light": "#EBEDF1",
+          "dark": "#0B0F17",
+          "source": "relay",
+          "why": "Segmented control track."
+        }
+      ]
+    },
+    {
+      "group": "Text",
+      "note": "Ink, slate, and nothing else for body copy",
+      "tokens": [
+        {
+          "token": "--k-ink",
+          "light": "#0B1220",
+          "dark": "#E8EBF0",
+          "source": "relay",
+          "why": "Primary text."
+        },
+        {
+          "token": "--k-slate",
+          "light": "#5D6679",
+          "dark": "#8E98AB",
+          "source": "relay",
+          "why": "Secondary text. 5.8:1 on white, 6.1:1 on dark surface."
+        },
+        {
+          "token": "--k-slate-strong",
+          "light": "#4A5468",
+          "dark": "#B4BCCB",
+          "source": "relay",
+          "why": "Body copy inside cards, inactive tabs."
+        },
+        {
+          "token": "--k-text-disabled",
+          "light": "#8D95A5",
+          "dark": "#6B7385",
+          "source": "kasuwa-extension",
+          "why": "Relay used #B3B9C4 for empty KPIs, which is hard to read. CRM forms show disabled fields all day, so Kasuwa uses a readable tone (3.0:1 light, 3.7:1 dark)."
+        }
+      ]
+    },
+    {
+      "group": "Accent and attention",
+      "note": "Jade marks action and live; champagne marks attention",
+      "tokens": [
+        {
+          "token": "--k-jade",
+          "light": "#0F766E",
+          "dark": "#0F766E",
+          "source": "relay",
+          "why": "Primary button fill, links, live signals."
+        },
+        {
+          "token": "--k-jade-deep",
+          "light": "#0B5A54",
+          "dark": "#0B5A54",
+          "source": "relay",
+          "why": "Hover on primary, jade text on light."
+        },
+        {
+          "token": "--k-jade-text",
+          "light": "#0B5A54",
+          "dark": "#5FD3C2",
+          "source": "relay",
+          "why": "Jade-coloured text and links per theme."
+        },
+        {
+          "token": "--k-jade-link",
+          "light": "#0F766E",
+          "dark": "#5FD3C2",
+          "source": "relay",
+          "why": "Inline links on cards (Update deal, View all): jade on light, the jade text colour on dark."
+        },
+        {
+          "token": "--k-jade-glow",
+          "light": "—",
+          "dark": "#2DD4BF",
+          "source": "relay",
+          "why": "Jade on dark surfaces only: active rail icon, hero-card dot."
+        },
+        {
+          "token": "--k-jade-tint",
+          "light": "#E7F3F1",
+          "dark": "#0F2A2A",
+          "source": "relay",
+          "why": "Soft jade fill: chips, the active marker."
+        },
+        {
+          "token": "--k-live",
+          "light": "#14B8A6",
+          "dark": "#14B8A6",
+          "source": "relay",
+          "why": "LIVE dot, with a 3px 20% halo."
+        },
+        {
+          "token": "--k-champagne",
+          "light": "#C9962F",
+          "dark": "#E0B45C",
+          "source": "relay",
+          "why": "Attention, warnings, wrap-up. Never decoration."
+        },
+        {
+          "token": "--k-champagne-text",
+          "light": "#8A6420",
+          "dark": "#E0B45C",
+          "source": "relay",
+          "why": "Champagne text. 5.4:1 on white."
+        },
+        {
+          "token": "--k-champagne-tint",
+          "light": "#FBF4E6",
+          "dark": "#2A2416",
+          "source": "relay",
+          "why": "Attention row and chip fill."
+        },
+        {
+          "token": "--k-focus",
+          "light": "#0F766E",
+          "dark": "#14B8A6",
+          "source": "kasuwa-extension",
+          "why": "Relay set a focus ring only in its dark pages. Kasuwa is keyboard-first, so both themes get a 2px ring offset 2px."
+        }
+      ]
+    },
+    {
+      "group": "Agent and record status",
+      "note": "Relay chip pattern: soft tint, strong text, 6px dot",
+      "tokens": [
+        {
+          "token": "--k-status-oncall",
+          "light": "#0F766E",
+          "dark": "#2DD4BF",
+          "source": "relay",
+          "why": "On call. Tint and text are the jade tokens."
+        },
+        {
+          "token": "--k-status-available",
+          "light": "#4F5BD5",
+          "dark": "#8B94F0",
+          "source": "relay",
+          "why": "Available. Tint #EEF0FD, text #3B45B0."
+        },
+        {
+          "token": "--k-status-available-tint · text (dark)",
+          "light": "—",
+          "dark": "#1B1F3A · #B9BEF7",
+          "source": "kasuwa-extension",
+          "why": "Relay dark never drew this chip. Kasuwa dark tables do (9.0:1)."
+        },
+        {
+          "token": "--k-status-wrap",
+          "light": "#C9962F",
+          "dark": "#E0B45C",
+          "source": "relay",
+          "why": "Wrap-up uses the champagne tokens."
+        },
+        {
+          "token": "--k-status-offline",
+          "light": "#C2C8D2",
+          "dark": "—",
+          "source": "relay",
+          "why": "Offline. Tint #F1F2F5, text #4A5468, dot #A5ADBA."
+        },
+        {
+          "token": "--k-status-critical",
+          "light": "#D93B3F",
+          "dark": "#F2878A",
+          "source": "relay",
+          "why": "Critical. Tint #FDECEC, text #A3262A."
+        },
+        {
+          "token": "--k-status-critical-tint · text (dark)",
+          "light": "—",
+          "dark": "#3A1A1C · #F2878A",
+          "source": "kasuwa-extension",
+          "why": "An SLA breach and an overdue invoice must read in dark too (6.4:1)."
+        }
+      ]
+    },
+    {
+      "group": "Type",
+      "note": "Relay sizes, weights and tracking kept exactly; only the family changes",
+      "tokens": [
+        {
+          "token": "--k-font-sans",
+          "light": "Inter",
+          "dark": "Inter",
+          "source": "kasuwa-extension",
+          "why": "Geist lacks ṣ ṅ ɓ ɗ ƙ ƴ ɛ ɔ ₦ ₵, so customer names and Naira fell back to another font. Inter passes every test."
+        },
+        {
+          "token": "--k-font-mono",
+          "light": "Noto Sans Mono",
+          "dark": "Noto Sans Mono",
+          "source": "kasuwa-extension",
+          "why": "Geist Mono has the same gaps. IDs and references can contain names, so the mono must pass too."
+        },
+        {
+          "token": "--k-type-title",
+          "light": "32 / 600 / −2.5%",
+          "dark": "",
+          "source": "relay",
+          "why": "Page title."
+        },
+        {
+          "token": "--k-type-kpi",
+          "light": "34 / 600 / −3% · tnum",
+          "dark": "",
+          "source": "relay",
+          "why": "KPI figures, tabular."
+        },
+        {
+          "token": "--k-type-card",
+          "light": "16 / 600 / −1%",
+          "dark": "",
+          "source": "relay",
+          "why": "Card heading."
+        },
+        {
+          "token": "--k-type-body",
+          "light": "14 / 400 / 1.5",
+          "dark": "",
+          "source": "relay",
+          "why": "Body and table text, in every density."
+        },
+        {
+          "token": "--k-type-meta",
+          "light": "13 / 400",
+          "dark": "",
+          "source": "relay",
+          "why": "Card subtitles, helper text."
+        },
+        {
+          "token": "--k-type-eyebrow",
+          "light": "12 / 500 / +6% · caps",
+          "dark": "",
+          "source": "relay",
+          "why": "Eyebrow labels."
+        },
+        {
+          "token": "--k-type-th",
+          "light": "12 / 500 / +6% · caps",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Relay table headers were 11.5 / +8%. Tables are Kasuwa’s main surface, so headers reuse the eyebrow style, leaving one less style."
+        },
+        {
+          "token": "--k-type-record",
+          "light": "24 / 600 / −2%",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "A record page needs a name heading that sits between page title and card heading."
+        },
+        {
+          "token": "--k-type-mono",
+          "light": "12–14 / 400–500",
+          "dark": "",
+          "source": "relay",
+          "why": "Timers, IDs, shortcuts."
+        }
+      ]
+    },
+    {
+      "group": "Space, radius, elevation",
+      "note": "4px base grid",
+      "tokens": [
+        {
+          "token": "--k-space-1 … 8",
+          "light": "4 8 12 16 20 24 32 48",
+          "dark": "",
+          "source": "relay",
+          "why": "Spacing scale."
+        },
+        {
+          "token": "--k-radius-card",
+          "light": "16px",
+          "dark": "",
+          "source": "relay",
+          "why": "Cards, tables."
+        },
+        {
+          "token": "--k-radius-control",
+          "light": "12px",
+          "dark": "",
+          "source": "relay",
+          "why": "Buttons, segmented track."
+        },
+        {
+          "token": "--k-radius-nav",
+          "light": "10px",
+          "dark": "",
+          "source": "relay",
+          "why": "Rail rows, icon buttons, inputs."
+        },
+        {
+          "token": "--k-radius-seg",
+          "light": "9px",
+          "dark": "",
+          "source": "relay",
+          "why": "Segment items, pagers."
+        },
+        {
+          "token": "--k-radius-pill",
+          "light": "999px",
+          "dark": "",
+          "source": "relay",
+          "why": "Status chips and the LIVE chip only."
+        },
+        {
+          "token": "--k-radius-tag",
+          "light": "3px",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Tags are data and status chips are state. Different shapes keep them from looking alike."
+        },
+        {
+          "token": "--k-radius-menu",
+          "light": "8px",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Menus, popovers, tooltips. Relay already uses 8px on small tiles."
+        },
+        {
+          "token": "--k-radius-chip",
+          "light": "6px",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Record chips, so they fit inside 32px rows."
+        },
+        {
+          "token": "--k-shadow-card",
+          "light": "ring only",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "No shadows on cards or tables (component brief). The hairline ring alone separates surfaces, so Relay’s 1px hint is dropped."
+        },
+        {
+          "token": "--k-shadow-hero",
+          "light": "none · obsidian fill",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "The obsidian fill already makes the hero card the loud one, so its drop shadow is dropped too."
+        },
+        {
+          "token": "--k-shadow-primary",
+          "light": "inset hi + 0 4 12 jade / 22%",
+          "dark": "",
+          "source": "relay",
+          "why": "Primary button only."
+        },
+        {
+          "token": "--k-shadow-overlay",
+          "light": "ring + 0 12 32 / 10%",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Side panels, menus and the command bar float over dense tables. Relay has no overlays."
+        },
+        {
+          "token": "--k-control-h",
+          "light": "44px · sm 34px",
+          "dark": "",
+          "source": "relay",
+          "why": "Buttons; segmented items and pagers."
+        },
+        {
+          "token": "--k-touch-min",
+          "light": "40px",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Mobile touch floor from the brief. Applies to every density."
+        },
+        {
+          "token": "--k-panel-w",
+          "light": "480px · wide 640px",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Record side panel. Relay has no panels."
+        }
+      ]
+    },
+    {
+      "group": "Density",
+      "note": "Compact / default / comfortable. Type never shrinks.",
+      "tokens": [
+        {
+          "token": "--k-row-h",
+          "light": "32 / 40 / 48",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Table and list rows. Agents scan more rows per screen; SMEs get bigger targets."
+        },
+        {
+          "token": "--k-ctl-h",
+          "light": "32 / 40 / 44",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Button and input height by density (component pages 01 and 02). --k-ctl-h-sm is 28 / 32 / 36; --k-ctl-px and --k-ctl-r scale with it."
+        },
+        {
+          "token": "--k-cell-px",
+          "light": "10 / 12 / 16",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Horizontal cell padding scales with row height."
+        },
+        {
+          "token": "--k-chip-h",
+          "light": "20 / 24 / 26",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Chips in rows. 26 is Relay’s table chip."
+        },
+        {
+          "token": "--k-avatar",
+          "light": "20 / 24 / 32",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Row avatars and initials."
+        },
+        {
+          "token": "--k-card-pad",
+          "light": "16 / 20 / 24",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Card padding. 24 is Relay’s."
+        }
+      ]
+    },
+    {
+      "group": "Tags (user-defined select fields)",
+      "note": "Muted. Tint, text, dot. Text passes AA in both themes",
+      "tokens": [
+        {
+          "token": "--k-tag-stone",
+          "light": "#EBEDF2 · #414752",
+          "dark": "#26282C · #C5CAD3",
+          "source": "kasuwa-extension",
+          "why": "Neutral default for new options. 8.0:1 / 9.0:1."
+        },
+        {
+          "token": "--k-tag-sky",
+          "light": "#E6F0F7 · #2F5065",
+          "dark": "#202B32 · #B7D1E1",
+          "source": "kasuwa-extension",
+          "why": "7.4:1 / 9.1:1."
+        },
+        {
+          "token": "--k-tag-denim",
+          "light": "#E7EBF6 · #343E60",
+          "dark": "#212530 · #BBC3DD",
+          "source": "kasuwa-extension",
+          "why": "8.8:1 / 8.7:1."
+        },
+        {
+          "token": "--k-tag-iris",
+          "light": "#ECE8F5 · #42365E",
+          "dark": "#262230 · #C6BCDC",
+          "source": "kasuwa-extension",
+          "why": "9.1:1 / 8.6:1."
+        },
+        {
+          "token": "--k-tag-plum",
+          "light": "#F4E9F2 · #5B3954",
+          "dark": "#2F232C · #D9BFD4",
+          "source": "kasuwa-extension",
+          "why": "8.2:1 / 8.8:1."
+        },
+        {
+          "token": "--k-tag-rose",
+          "light": "#F7E6E9 · #633039",
+          "dark": "#312023 · #E0B8BF",
+          "source": "kasuwa-extension",
+          "why": "8.7:1 / 8.7:1. Not a warning colour; warnings stay champagne."
+        },
+        {
+          "token": "--k-tag-clay",
+          "light": "#F7EBE5 · #673E2D",
+          "dark": "#33251F · #E3C3B5",
+          "source": "kasuwa-extension",
+          "why": "7.8:1 / 8.9:1."
+        },
+        {
+          "token": "--k-tag-moss",
+          "light": "#F1F6E7 · #536034",
+          "dark": "#2C3021 · #D3DDBB",
+          "source": "kasuwa-extension",
+          "why": "6.2:1 / 9.6:1. Olive, not jade, so it never reads as “live”."
+        }
+      ]
+    },
+    {
+      "group": "Charts and ramps",
+      "note": "Categorical order is fixed; ramps and status have their own dark values (analytics-qa chart token page)",
+      "tokens": [
+        {
+          "token": "--k-chart-1",
+          "light": "#0D9488",
+          "dark": "#0FA192",
+          "source": "kasuwa-extension",
+          "why": "Series 1, always first. Jade (#0F766E) stays the UI and single-series colour."
+        },
+        {
+          "token": "--k-chart-2",
+          "light": "#4F5BD5",
+          "dark": "#8B94F0",
+          "source": "kasuwa-extension",
+          "why": "Series 2"
+        },
+        {
+          "token": "--k-chart-3",
+          "light": "#B4583A",
+          "dark": "#D9785A",
+          "source": "kasuwa-extension",
+          "why": "Series 3"
+        },
+        {
+          "token": "--k-chart-4",
+          "light": "#3E8FC2",
+          "dark": "#4A98CF",
+          "source": "kasuwa-extension",
+          "why": "Series 4"
+        },
+        {
+          "token": "--k-chart-5",
+          "light": "#8E4E8A",
+          "dark": "#C86A9E",
+          "source": "kasuwa-extension",
+          "why": "Series 5"
+        },
+        {
+          "token": "--k-chart-6",
+          "light": "#6E8B1F",
+          "dark": "#86A23A",
+          "source": "kasuwa-extension",
+          "why": "Series 6. A 7th series folds into Other."
+        },
+        {
+          "token": "--k-chart-other",
+          "light": "#8A93A3",
+          "dark": "#6B7486",
+          "source": "kasuwa-extension",
+          "why": "Other and remainder"
+        },
+        {
+          "token": "--k-chart-good",
+          "light": "#0D9488",
+          "dark": "#0FA192",
+          "source": "kasuwa-extension",
+          "why": "Chart status: on target"
+        },
+        {
+          "token": "--k-chart-warn",
+          "light": "#A8761E",
+          "dark": "#B8902A",
+          "source": "kasuwa-extension",
+          "why": "Chart status: at risk"
+        },
+        {
+          "token": "--k-chart-crit",
+          "light": "#B42318",
+          "dark": "#E8607C",
+          "source": "kasuwa-extension",
+          "why": "Chart status: breached"
+        },
+        {
+          "token": "--k-chart-grid",
+          "light": "#EEF0F3",
+          "dark": "#1D2532",
+          "source": "kasuwa-extension",
+          "why": "Gridline, hairline"
+        },
+        {
+          "token": "--k-chart-axis",
+          "light": "#6B7486",
+          "dark": "#8E98AB",
+          "source": "kasuwa-extension",
+          "why": "Axis and tick text"
+        },
+        {
+          "token": "--k-chart-ref",
+          "light": "#5B6476",
+          "dark": "#A7B0C0",
+          "source": "kasuwa-extension",
+          "why": "Target and reference lines"
+        },
+        {
+          "token": "--k-chart-label",
+          "light": "#0B1220",
+          "dark": "#E8EBF0",
+          "source": "kasuwa-extension",
+          "why": "Direct labels and values"
+        },
+        {
+          "token": "--k-chart-ring",
+          "light": "#FFFFFF",
+          "dark": "#121823",
+          "source": "kasuwa-extension",
+          "why": "Marker ring and bar gap"
+        },
+        {
+          "token": "--k-seq-1",
+          "light": "#86C2B9",
+          "dark": "#1F7067",
+          "source": "kasuwa-extension",
+          "why": "Sequential ramp, low to high (lowest)"
+        },
+        {
+          "token": "--k-seq-2",
+          "light": "#4FA89D",
+          "dark": "#1E8C7F",
+          "source": "kasuwa-extension",
+          "why": "Sequential ramp, low to high"
+        },
+        {
+          "token": "--k-seq-3",
+          "light": "#2A8C80",
+          "dark": "#2BAE9F",
+          "source": "kasuwa-extension",
+          "why": "Sequential ramp, low to high"
+        },
+        {
+          "token": "--k-seq-4",
+          "light": "#0F766E",
+          "dark": "#5CCDBE",
+          "source": "kasuwa-extension",
+          "why": "Sequential ramp, low to high"
+        },
+        {
+          "token": "--k-seq-5",
+          "light": "#0B5A54",
+          "dark": "#9BE5DA",
+          "source": "kasuwa-extension",
+          "why": "Sequential ramp, low to high (highest)"
+        },
+        {
+          "token": "--k-seq-empty",
+          "light": "#EEF0F3",
+          "dark": "#1D2532",
+          "source": "kasuwa-extension",
+          "why": "No data"
+        },
+        {
+          "token": "--k-div-1",
+          "light": "#B4433A",
+          "dark": "#F08A80",
+          "source": "kasuwa-extension",
+          "why": "Diverging ramp, negative to positive (4 is the midpoint)"
+        },
+        {
+          "token": "--k-div-2",
+          "light": "#D4685C",
+          "dark": "#C8655B",
+          "source": "kasuwa-extension",
+          "why": "Diverging ramp, negative to positive (4 is the midpoint)"
+        },
+        {
+          "token": "--k-div-3",
+          "light": "#E89A90",
+          "dark": "#9A4F48",
+          "source": "kasuwa-extension",
+          "why": "Diverging ramp, negative to positive (4 is the midpoint)"
+        },
+        {
+          "token": "--k-div-4",
+          "light": "#B9BFC8",
+          "dark": "#3E4757",
+          "source": "kasuwa-extension",
+          "why": "Diverging ramp, negative to positive (4 is the midpoint)"
+        },
+        {
+          "token": "--k-div-5",
+          "light": "#7CC2B8",
+          "dark": "#217A6F",
+          "source": "kasuwa-extension",
+          "why": "Diverging ramp, negative to positive (4 is the midpoint)"
+        },
+        {
+          "token": "--k-div-6",
+          "light": "#2A8C80",
+          "dark": "#21A090",
+          "source": "kasuwa-extension",
+          "why": "Diverging ramp, negative to positive (4 is the midpoint)"
+        },
+        {
+          "token": "--k-div-7",
+          "light": "#0F766E",
+          "dark": "#3CCFBC",
+          "source": "kasuwa-extension",
+          "why": "Diverging ramp, negative to positive (4 is the midpoint)"
+        }
+      ]
+    },
+    {
+      "group": "Money",
+      "note": "Colour only where it means something",
+      "tokens": [
+        {
+          "token": "--k-money-pos",
+          "light": "#0B5A54",
+          "dark": "#5FD3C2",
+          "source": "kasuwa-extension",
+          "why": "Won, paid, ahead of target. Same as jade text, so jade still means “good”. 8.1:1."
+        },
+        {
+          "token": "--k-money-neg",
+          "light": "#A3262A",
+          "dark": "#F2878A",
+          "source": "kasuwa-extension",
+          "why": "Overdue, lost, refunds, over budget, and only those. 7.3:1."
+        },
+        {
+          "token": "--k-money-neutral",
+          "light": "#0B1220",
+          "dark": "#E8EBF0",
+          "source": "kasuwa-extension",
+          "why": "Every other amount stays ink. Most money is not a problem."
+        }
+      ]
+    },
+    {
+      "group": "Active marker",
+      "note": "One treatment for every selected thing in content",
+      "tokens": [
+        {
+          "token": "--k-rail-active",
+          "light": "filled row",
+          "dark": "",
+          "source": "relay",
+          "why": "On the rail, Relay’s subtle filled row with a jade-glow icon."
+        },
+        {
+          "token": "--k-marker-edge",
+          "light": "2px #0F766E",
+          "dark": "2px #2DD4BF",
+          "source": "kasuwa-extension",
+          "why": "Left edge for the focused row, open record, active chat, current step and current programme."
+        },
+        {
+          "token": "--k-marker-fill",
+          "light": "#E7F3F1",
+          "dark": "#0F2A2A",
+          "source": "kasuwa-extension",
+          "why": "Tint behind the marked item."
+        },
+        {
+          "token": "--k-marker-motion",
+          "light": "180ms · enter ease",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "The marker slides vertically between items; it doesn’t fade."
+        }
+      ]
+    },
+    {
+      "group": "Motion",
+      "note": "Relay had no motion spec. These are all Kasuwa extensions",
+      "tokens": [
+        {
+          "token": "--k-dur-micro",
+          "light": "120ms",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Hover, press, checkbox, chip toggle, timer tick."
+        },
+        {
+          "token": "--k-dur-component",
+          "light": "180ms",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Menus, popovers, side panel, marker, inline edit."
+        },
+        {
+          "token": "--k-dur-page",
+          "light": "240ms",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Route changes, full-screen sheets."
+        },
+        {
+          "token": "--k-ease-enter",
+          "light": "cubic-bezier(0.2, 0, 0, 1)",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Decelerate into place. No overshoot, no bounce."
+        },
+        {
+          "token": "--k-ease-exit",
+          "light": "cubic-bezier(0.4, 0, 1, 1)",
+          "dark": "",
+          "source": "kasuwa-extension",
+          "why": "Accelerate away, at 80% of the enter duration."
+        },
+        {
+          "token": "--k-skeleton",
+          "light": "#EEF0F3 → #F7F8FA",
+          "dark": "#1D2532 → #232C3A",
+          "source": "kasuwa-extension",
+          "why": "Loading blocks. A shimmer moves left to right every 1.4s, and stops under reduced motion."
+        },
+        {
+          "token": "--k-dur-micro-exit",
+          "light": "96ms",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Exit at 0.8x: command menu close, nested page out."
+        },
+        {
+          "token": "--k-dur-component-exit",
+          "light": "144ms",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Exit at 0.8x: toast out."
+        },
+        {
+          "token": "--k-dur-page-exit",
+          "light": "192ms",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Exit at 0.8x: page-level leave."
+        },
+        {
+          "token": "--k-dur-live-fade",
+          "light": "600ms",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Live cell highlight fade-out after the hold."
+        },
+        {
+          "token": "--k-live-hold",
+          "light": "2s",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Live cell highlight hold. Reduced motion: shows this long, then off."
+        },
+        {
+          "token": "--k-skeleton-delay",
+          "light": "300ms",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Skeletons appear only after this delay."
+        },
+        {
+          "token": "--k-save-tick-hold",
+          "light": "1s",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Inline save tick holds this long."
+        },
+        {
+          "token": "--k-dur-halo",
+          "light": "2s",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Live halo breath (call, live dashboard). Static under reduced motion."
+        },
+        {
+          "token": "--k-dur-dots",
+          "light": "1.2s",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Typing and AI-thinking dots, staggered opacity pulse."
+        },
+        {
+          "token": "--k-dur-caret",
+          "light": "1s",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "AI streaming caret, steps(1)."
+        },
+        {
+          "token": "--k-dur-spin",
+          "light": "0.8s",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "In-button spinner only."
+        },
+        {
+          "token": "--k-rise",
+          "light": "8px",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Toast rise distance."
+        },
+        {
+          "token": "--k-rise-small",
+          "light": "4px",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Menu, popover, command menu rise distance."
+        },
+        {
+          "token": "--k-panel-shift",
+          "light": "16px",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Side panel and Ask AI dock slide distance."
+        },
+        {
+          "token": "--k-dialog-scale",
+          "light": "0.98",
+          "dark": "",
+          "source": "patterns-004",
+          "why": "Dialog scales from this."
+        },
+        {
+          "token": "--k-toast-bg",
+          "light": "#0B0F17",
+          "dark": "#0B0F17",
+          "source": "patterns-004",
+          "why": "Undo toast bar (obsidian, both themes)."
+        },
+        {
+          "token": "--k-toast-fg",
+          "light": "#E8EBF0",
+          "dark": "#E8EBF0",
+          "source": "patterns-004",
+          "why": "Undo toast text."
+        },
+        {
+          "token": "--k-toast-action",
+          "light": "#5FD3C2",
+          "dark": "#5FD3C2",
+          "source": "patterns-004",
+          "why": "Undo toast action link."
+        }
+      ]
+    }
+  ]
+}

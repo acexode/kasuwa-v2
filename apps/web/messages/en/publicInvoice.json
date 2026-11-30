@@ -1,0 +1,45 @@
+{
+  "brand": "Invoice",
+  "poweredBy": "Powered by Kasuwa",
+  "invalid": "This invoice link is not valid.",
+  "invoice": "Invoice",
+  "creditNote": "Credit note",
+  "billedTo": "Billed to {name}",
+  "balanceDue": "Balance due",
+  "overdue": "Overdue",
+  "issued": "Issued",
+  "due": "Due",
+  "po": "PO number",
+  "col": {
+    "item": "Item",
+    "qty": "Qty",
+    "unit": "Unit price",
+    "amount": "Amount"
+  },
+  "totals": {
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "wht": "Withholding tax",
+    "total": "Total",
+    "paid": "Paid",
+    "balance": "Balance due"
+  },
+  "note": "Note",
+  "pay": "Pay {amount}",
+  "pdf": "Download PDF",
+  "payFailed": "We could not open the payment page. Please pay by transfer or contact the sender.",
+  "paidThanks": "Paid in full. Thank you.",
+  "status": {
+    "PAID": "Paid",
+    "VOID": "Voided"
+  },
+  "terms": {
+    "label": "Payment terms",
+    "DUE_ON_RECEIPT": "Due on receipt",
+    "NET_7": "Net 7",
+    "NET_14": "Net 14",
+    "NET_30": "Net 30",
+    "NET_60": "Net 60",
+    "customDays": "Net {days} days"
+  }
+}

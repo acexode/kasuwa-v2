@@ -1,0 +1,18 @@
+{
+  "navLabel": "Reports", "breadcrumb": "Breadcrumb", "title": "Reports", "newReport": "New report", "emptyList": "No report dey yet",
+  "emptyListHint": "Build table, summary or matrix reports and schedule dem to dey go by email.", "loadError": "We no fit load the report",
+  "name": "Name", "typeLabel": "Type of report", "object": "Object", "choose": "Pick one…", "none": "Nothing", "columns": "Columns", "columnsHint": "Field names wey comma separate",
+  "rowGroup": "Group rows by ({n})", "columnGroup": "Group columns by", "granularity": "How to group date", "aggregate": "Calculate", "aggregateField": "For which field",
+  "run": "Run report", "save": "Save am", "saved": "Report don save", "exportAs": "Export as {format}", "results": "Results", "rowsScanned": "We check {count} records",
+  "truncated": "Na only the first records dem use for this result", "truncatedHint": "Make the filter small so everything go enter.", "group": "Group", "count": "Count", "total": "Total",
+  "type": { "TABULAR": "Table", "SUMMARY": "Summary", "MATRIX": "Matrix" },
+  "eyebrow": "INSIGHTS · REPORT",
+  "unsavedChanges": "changes never save",
+  "objects": "OBJECTS",
+  "findField": "Find field",
+  "settings": "Report settings",
+  "of": "of",
+  "runHint": "Run the report make you see the results.",
+  "role": {"rows": "Rows", "columns": "Columns", "values": "Values", "column": "Column"},
+  "view": {"table": "Table", "bar": "Bar", "line": "Line"}
+}

@@ -1,0 +1,7 @@
+{
+  "group": "Custom actions",
+  "unsafe": "Dem no allow that link.",
+  "workflowStarted": "{count, plural, one {# workflow don start} other {# workflows don start}}",
+  "done": "E don do",
+  "failed": "The action no work"
+}

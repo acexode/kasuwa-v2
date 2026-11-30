@@ -1,0 +1,167 @@
+{
+  "nav": "Appels",
+  "direction": {
+    "INBOUND": "Entrant",
+    "OUTBOUND": "Sortant"
+  },
+  "status": {
+    "RINGING": "Sonnerie",
+    "ANSWERED": "Répondu",
+    "ENDED": "Terminé",
+    "MISSED": "Manqué"
+  },
+  "speaker": {
+    "agent": "Agent",
+    "customer": "Client"
+  },
+  "calls": {
+    "title": "Appels",
+    "open": "Ouvrir",
+    "empty": "Aucun appel pour le moment.",
+    "detail": "Détails de l'appel",
+    "col": {
+      "when": "Quand",
+      "direction": "Sens",
+      "from": "De",
+      "to": "À",
+      "status": "Statut",
+      "duration": "Durée",
+      "disposition": "Résultat"
+    }
+  },
+  "dial": {
+    "number": "Numéro à appeler",
+    "call": "Appeler",
+    "callNumber": "Appeler {number}",
+    "placed": "Appel en cours."
+  },
+  "detail": {
+    "holdSaved": "Conservation légale mise à jour.",
+    "recording": "Enregistrement",
+    "transcript": "Transcription",
+    "noTranscript": "Pas de transcription pour cet appel.",
+    "outcome": "Résultat",
+    "legalHold": "Conservation légale (garder cet enregistrement)",
+    "requestReview": "Demander une revue QA",
+    "reviewRequested": "Envoyé dans la file QA comme Non noté."
+  },
+  "disposition": {
+    "saved": "Résultat enregistré.",
+    "noTree": "Aucune liste de résultats n'est configurée pour cet appel.",
+    "outcome": "Résultat",
+    "pick": "Choisir un résultat",
+    "wrapup": "Temps de finalisation : {seconds} secondes",
+    "notes": "Notes",
+    "callbackAt": "Rappeler le",
+    "save": "Enregistrer le résultat",
+    "wrapLabel": "Post-appel",
+    "over": "objectif dépassé",
+    "leftOfTarget": "restant sur l’objectif de {target}",
+    "required": "Obligatoire",
+    "summary": "Résumé",
+    "followUp": "Suivi",
+    "done": "Terminé"
+  },
+  "recording": {
+    "forbidden": "Vous n'avez pas le droit d'écouter les enregistrements.",
+    "unavailable": "Cet enregistrement n'est pas disponible.",
+    "load": "Charger l'enregistrement",
+    "player": "Enregistrement de l'appel"
+  },
+  "softphone": {
+    "open": "Ouvrir le softphone",
+    "title": "Softphone",
+    "unavailable": "Aucune connexion de téléphonie n'est configurée."
+  },
+  "history": {
+    "title": "Historique des appels",
+    "empty": "Aucun appel avec cette fiche pour le moment."
+  },
+  "pop": {
+    "title": "Appel entrant",
+    "inbound": "Appel entrant",
+    "outbound": "Appel sortant",
+    "unknownNumber": "Numéro inconnu",
+    "unknownCaller": "Appelant inconnu",
+    "dismiss": "Fermer",
+    "recent": "Activité récente",
+    "tickets": "Tickets ouverts"
+  },
+  "admin": {
+    "title": "Paramètres de téléphonie",
+    "newConnection": "Nouvelle connexion",
+    "provider": "Plateforme",
+    "providerDialler": "Numéroteur",
+    "providerFake": "Pilote de test",
+    "name": "Nom",
+    "baseUrl": "Adresse de l'API",
+    "externalTenantId": "Identifiant du locataire",
+    "consoleUrl": "Adresse de la console agent",
+    "apiToken": "Jeton d'API",
+    "enforceConsent": "Vérifier le consentement avant chaque appel sortant",
+    "create": "Créer la connexion",
+    "secretTitle": "Secret du webhook (affiché une seule fois)",
+    "secretHint": "Signez les événements de la plateforme avec ce secret et envoyez-les à cette adresse.",
+    "agents": "Agents",
+    "agentsHint": "Associez chaque agent de la plateforme à un membre Kasuwa pour que les fiches s'ouvrent chez la bonne personne.",
+    "memberId": "Identifiant du membre",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "noAgents": "Aucun agent détecté pour le moment.",
+    "retention": "Conservation des enregistrements",
+    "allProgrammes": "Tous les programmes",
+    "days": "{count, plural, one {# jour} other {# jours}}",
+    "forever": "conservé indéfiniment",
+    "legalHold": "Conservation légale",
+    "retentionDays": "Conserver (jours)",
+    "default": "Par défaut",
+    "noToken": "Pas de jeton d'API",
+    "delete": "Supprimer"
+  },
+  "dispositionsAdmin": {
+    "title": "Résultats d'appel",
+    "saved": "Liste de résultats enregistrée.",
+    "code": "Code",
+    "label": "Libellé",
+    "parent": "Parent",
+    "topLevel": "Premier niveau",
+    "wrapup": "Secondes de finalisation",
+    "required": "Champs obligatoires (séparés par des virgules)",
+    "externalCode": "Code de la plateforme",
+    "category": "Catégorie",
+    "callback": "Nécessite un rappel",
+    "mapping": "Règles de report",
+    "mappingHint": "Une par ligne : person.status=Customer",
+    "remove": "Retirer",
+    "addOutcome": "Ajouter un résultat",
+    "saveTree": "Enregistrer la liste",
+    "treeName": "Nom de la liste",
+    "campaign": "Campagne (facultatif)",
+    "createTree": "Créer la liste",
+    "pickTree": "Choisir une liste à modifier"
+  },
+  "callMode": {
+    "title": "Mode appel",
+    "unknownCaller": "Appelant inconnu",
+    "inbound": "Entrant",
+    "outbound": "Sortant",
+    "onCall": "En appel",
+    "mute": "Muet",
+    "hold": "Attente",
+    "transfer": "Transférer",
+    "recording": "Enregistrement",
+    "endCall": "Raccrocher",
+    "inDialler": "Contrôlé dans le composeur",
+    "script": "Script · {name}",
+    "noScript": "Aucun script pour cet appel.",
+    "context": "Contexte client",
+    "recent": "Interactions récentes",
+    "openTickets": "Tickets ouverts",
+    "noteTitle": "Appel avec {name}",
+    "liveNotes": "Notes en direct",
+    "autosaved": "Enregistré à {time}",
+    "noOpen": "Aucun ticket ouvert",
+    "wrapUp": "Post-appel",
+    "callEnded": "Appel terminé à {time} · durée {talk}"
+  }
+}

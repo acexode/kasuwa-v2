@@ -1,0 +1,282 @@
+{
+  "title": "Aujourd’hui",
+  "done": "Fait",
+  "greeting": {
+    "morning": "Bonjour, {name}",
+    "afternoon": "Bon après-midi, {name}",
+    "evening": "Bonsoir, {name}"
+  },
+  "greetingAnon": {
+    "morning": "Bonjour",
+    "afternoon": "Bon après-midi",
+    "evening": "Bonsoir"
+  },
+  "headline": {
+    "breach": "{count, plural, one {<n>#</n> élément a} other {<n>#</n> éléments ont}} dépassé l’échéance.",
+    "risk": "{count, plural, one {<n>#</n> élément arrive} other {<n>#</n> éléments arrivent}} à échéance dans moins de deux heures.",
+    "closing": "<n>{count, plural, one {# affaire} other {# affaires}}</n> d’une valeur de <n>{amount}</n> se concluent cette semaine.",
+    "quiet": "<n>{count, plural, one {# affaire est restée} other {# affaires sont restées}}</n> sans nouvelles.",
+    "messaged": "<n>{count, plural, one {# client vous a} other {# clients vous ont}}</n> écrit.",
+    "unpaid": "<n>{amount}</n> de liens de paiement restent impayés.",
+    "slaLow": "Le niveau de service est de <n>{pct} %</n>, sous l’objectif.",
+    "waiting": "<n>{count}</n> en attente dans la file.",
+    "clear": "Rien n’est à risque."
+  },
+  "needs": {
+    "title": "À VOTRE ATTENTION",
+    "count": "{count, plural, one {# élément} other {# éléments}} · le plus urgent d’abord",
+    "newItems": "{count} nouveaux ·",
+    "show": "afficher",
+    "tone": {
+      "breach": "Dépassé",
+      "risk": "À risque"
+    },
+    "kind": {
+      "task": "Relance à faire",
+      "conversation": "Conversation",
+      "deal": "Affaire"
+    },
+    "overdue": "Échéance dépassée à {time}.",
+    "dueAt": "À faire pour {time}.",
+    "slaBreached": "{who} attend au-delà du délai de réponse",
+    "slaSoon": "{who} va dépasser le délai de réponse",
+    "messaged": "{who} vous a écrit",
+    "reply": "Répondre",
+    "openDeal": "Ouvrir l’affaire",
+    "closeDatePassed": "{name} : la date de clôture est passée",
+    "closeDatePassedHint": "Déplacez la date de clôture ou clôturez l’affaire.",
+    "quiet": "{name} est restée sans nouvelles",
+    "quietHint": "Aucun mouvement à cette étape depuis un moment.",
+    "snooze": "Reporter",
+    "snoozeHint": "Reporter · H",
+    "done": "Fait",
+    "doneHint": "Fait · Y",
+    "doneInline": "Fait ·",
+    "undo": "Annuler",
+    "doneToast": "Fait : {title}",
+    "snoozeOption": {
+      "later": "Plus tard aujourd’hui",
+      "tomorrow": "Demain matin",
+      "monday": "Lundi",
+      "reply": "Quand il répond"
+    },
+    "clear": "Tout est traité.",
+    "clearNext": "Tout est traité.",
+    "swipeHint": "Glissez vers la droite pour terminer, vers la gauche pour reporter.",
+    "cardTitle": "À traiter"
+  },
+  "schedule": {
+    "title": "PROGRAMME DU JOUR",
+    "count": "{count, plural, one {# élément} other {# éléments}}",
+    "empty": "Rien de prévu aujourd’hui."
+  },
+  "recent": {
+    "title": "CONSULTÉS RÉCEMMENT",
+    "empty": "Les fiches que vous ouvrez apparaîtront ici."
+  },
+  "numbers": {
+    "title": "VOS CHIFFRES",
+    "pipeline": "PIPELINE OUVERT",
+    "won": "GAGNÉ CE MOIS-CI",
+    "closingWeek": "À CLORE CETTE SEMAINE",
+    "openDeals": "{count, plural, one {# affaire ouverte} other {# affaires ouvertes}}",
+    "wonDeals": "{count, plural, one {# affaire gagnée} other {# affaires gagnées}}"
+  },
+  "shift": {
+    "yourState": "VOTRE STATUT",
+    "queue": "VOTRE FILE",
+    "waiting": "CONVERSATIONS OUVERTES",
+    "waitingHint": "qui vous sont attribuées",
+    "oldest": "PLUS ANCIEN NON LU",
+    "start": "Commencer à prendre les contacts"
+  },
+  "floor": {
+    "title": "LE PLATEAU",
+    "live": "en direct",
+    "serviceLevel": "NIVEAU DE SERVICE",
+    "waiting": "EN ATTENTE",
+    "longestWait": "ATTENTE LA PLUS LONGUE",
+    "agentsAvailable": "AGENTS DISPONIBLES",
+    "ofTotal": "{available} sur {total}",
+    "noBoard": "Aucun tableau d’affichage n’est configuré, donc pas de chiffres en direct.",
+    "openWallboards": "Ouvrir les tableaux d’affichage",
+    "cardTitle": "Le plateau",
+    "liveLabel": "En direct"
+  },
+  "shop": {
+    "title": "VOTRE BOUTIQUE",
+    "week": "cette semaine",
+    "sales": "VENTES",
+    "unpaid": "EN ATTENTE DE PAIEMENT",
+    "links": "{count, plural, one {# lien de paiement} other {# liens de paiement}}",
+    "replyAction": "Répondre aux clients",
+    "linkAction": "Envoyer un lien de paiement",
+    "customerAction": "Ajouter un client"
+  },
+  "firstRun": {
+    "headline": "Préparons {workspace}",
+    "intro": "Quatre étapes, environ 25 minutes en tout. Dans l’ordre que vous voulez, ignorez-en, et revenez depuis Aujourd’hui quand vous voulez.",
+    "setup": "CONFIGURER VOTRE ESPACE",
+    "progress": "Progression de la configuration",
+    "connect": {
+      "title": "Connecter WhatsApp",
+      "body": "Répondez aux clients depuis un numéro partagé, avec le consentement suivi pour vous.",
+      "todo": "Non connecté",
+      "done": "Connecté",
+      "action": "Connecter",
+      "time": "Environ 5 min",
+      "note": "Il vous faut le téléphone avec WhatsApp Business, ou un numéro pouvant recevoir un SMS."
+    },
+    "import": {
+      "title": "Importez vos contacts",
+      "body": "Depuis un tableur, Google Contacts ou votre téléphone. Nous associons les colonnes et repérons les doublons.",
+      "todo": "Aucun contact pour l’instant",
+      "done": "{count} contacts importés",
+      "action": "Importer",
+      "time": "Environ 10 min"
+    },
+    "invite": {
+      "title": "Invitez votre équipe",
+      "body": "Les commerciaux ont leurs propres identifiants pour que vous voyiez qui a fait quoi.",
+      "status": "{count} invité(s)",
+      "action": "Inviter",
+      "time": "Environ 2 min"
+    },
+    "pipeline": {
+      "title": "Configurez votre pipeline",
+      "body": "Partez de nos étapes B2B : Découverte, Qualifié, Proposition, Négociation, Clôturé. Renommez-les à tout moment.",
+      "todo": "Pas commencé",
+      "action": "Revoir les étapes",
+      "time": "Environ 3 min"
+    },
+    "shop": "VOTRE BOUTIQUE",
+    "shopHint": "apparaît avec votre première vente",
+    "sales": "VENTES",
+    "salesHint": "S’affiche dès qu’un paiement est reçu",
+    "customers": "NOUVEAUX CLIENTS",
+    "customersHint": "Le compte démarre après l’import des contacts",
+    "crumbToday": "Aujourd’hui",
+    "crumbSetUp": "Configuration",
+    "skipAll": "Ignorer la configuration pour l’instant",
+    "welcome": "BIENVENUE, {name}",
+    "skip": "Ignorer",
+    "skipped": "Ignoré. Annuler",
+    "done": "Terminé",
+    "steps": {
+      "workspace": "Espace",
+      "whatsapp": "WhatsApp",
+      "contacts": "Contacts",
+      "pipeline": "Pipeline",
+      "team": "Équipe"
+    },
+    "workspace": {
+      "title": "Créez votre espace de travail",
+      "body": "{tenant}.kasuwa.ng"
+    },
+    "ofDone": "{done} SUR {total} TERMINÉ",
+    "whenDone": "UNE FOIS TERMINÉ",
+    "whenDoneBody": "Cette page devient votre Aujourd’hui : affaires à clôturer, conversations en attente et paiements dus. Pas d’écran de célébration ; juste « Vous êtes prêt » et la meilleure prochaine action."
+  },
+  "dash": {
+    "widgetOptions": "Options de {title}",
+    "openFull": "Ouvrir la vue complète",
+    "noOptions": "Aucune option pour l’instant",
+    "customise": "Personnaliser",
+    "range": {
+      "label": "Période",
+      "today": "Aujourd’hui",
+      "7d": "7 jours",
+      "30d": "30 jours",
+      "quarter": "Trimestre"
+    },
+    "currency": {
+      "label": "Devise",
+      "search": "Rechercher une devise",
+      "none": "Aucune devise ne correspond"
+    },
+    "recent": "Consultés récemment",
+    "next": {
+      "title": "Prochaines meilleures actions",
+      "subtitle": "Classées selon l’échéance et le risque · mis à jour à {time}",
+      "why": "Pourquoi :",
+      "notNow": "Pas maintenant",
+      "footnote": "Fondé sur vos affaires, appels et conversations. Rien ne quitte votre espace de travail."
+    },
+    "agenda": {
+      "title": "Agenda du jour",
+      "subtitle": "{count, plural, one {# élément} other {# éléments}} · {date}",
+      "done": "Terminé",
+      "dueToday": "À faire aujourd’hui"
+    },
+    "deals": {
+      "title": "Affaires à surveiller",
+      "subtitle": "En perte de vitesse ou date de clôture dépassée",
+      "empty": "Aucune de vos affaires ne demande d’attention.",
+      "closes": "clôture le {date}",
+      "rotting": "{days, plural, one {# jour} other {# jours}} en {stage}",
+      "closePassed": "Date de clôture dépassée",
+      "update": "Mettre à jour",
+      "count": "{count, plural, one {# affaire} other {# affaires}}",
+      "noRate": "Aucun taux {from} vers {to}"
+    },
+    "chats": {
+      "title": "WhatsApp en attente de réponse",
+      "subtitle": "Compte à rebours de réponse",
+      "empty": "Aucune conversation WhatsApp n’attend votre réponse.",
+      "closed": "Fenêtre fermée",
+      "open": "Fenêtre ouverte",
+      "left": "{time} restantes",
+      "overdue": "En retard",
+      "reply": "Répondre",
+      "template": "Envoyer un modèle"
+    },
+    "quota": {
+      "title": "Atteinte du quota",
+      "subtitle": "{period} · gagné",
+      "subtitleNone": "Ce trimestre",
+      "empty": "Aucun quota défini pour vous ce trimestre.",
+      "openForecast": "Ouvrir les prévisions",
+      "won": "Gagné",
+      "commit": "Engagé",
+      "gap": "Écart",
+      "ofQuota": "du quota",
+      "aria": "{pct} % du quota gagné",
+      "footer": "Quota <b>{quota}</b>. Il vous faut encore <b>{need}</b> en {days, plural, one {# jour} other {# jours}}."
+    },
+    "forecast": {
+      "title": "Prévisions et quota",
+      "subtitle": "{period} · équipe",
+      "subtitleNone": "Ce trimestre · équipe",
+      "empty": "Aucun quota défini pour ce trimestre.",
+      "open": "Ouvrir les prévisions",
+      "won": "Gagné",
+      "commit": "Engagé, gagné inclus",
+      "best": "Meilleur cas, engagé inclus",
+      "quota": "Quota",
+      "ofQuota": "{pct} % du quota",
+      "target": "Objectif {period}",
+      "barLabel": "Gagné, engagé et meilleur cas par rapport au quota",
+      "summary": "L’engagé couvre <b>{commit} %</b> du quota. Le meilleur cas atteint <b>{best} %</b>, il manque {short}."
+    },
+    "approvals": {
+      "title": "Approbations",
+      "subtitle": "En attente de vous · {count}",
+      "empty": "Aucune approbation ne vous attend.",
+      "approve": "Approuver",
+      "decline": "Refuser"
+    },
+    "pipeline": {
+      "title": "Pipeline par étape",
+      "subtitle": "Affaires ouvertes · {total}",
+      "empty": "Aucune affaire ouverte.",
+      "deals": "{count, plural, one {# affaire} other {# affaires}}"
+    },
+    "leaderboard": {
+      "title": "Classement de l’équipe",
+      "subtitle": "Gagné · {period}",
+      "empty": "Aucun montant gagné pour l’instant.",
+      "ofQuota": "{pct} % du quota"
+    },
+    "noRate": "Aucun taux de change n’est enregistré pour {from} vers {to} ; ces chiffres ne sont donc pas affichés. Ajoutez le taux dans les paramètres."
+  }
+}

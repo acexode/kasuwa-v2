@@ -1,0 +1,25 @@
+{
+  "title": "Préférences de l'application",
+  "saved": "Préférence enregistrée",
+  "records": {
+    "title": "Fiches",
+    "openIn": "Ouvrir les fiches dans",
+    "openInHint": "Où s'ouvre une fiche quand vous cliquez dessus dans une liste.",
+    "panel": "Panneau latéral",
+    "page": "Page complète"
+  },
+  "labs": {
+    "title": "Labo",
+    "hint": "Essayez des fonctions en avant-première. Elles peuvent changer ou disparaître.",
+    "empty": "Aucune fonction en avant-première pour le moment."
+  },
+  "connect": {
+    "title": "Connexions",
+    "accounts": "Comptes connectés",
+    "accountsHint": "e-mail et agendas",
+    "notifications": "Notifications",
+    "notificationsHint": "choisissez ce qui vous parvient",
+    "sendingDomains": "Domaines d'envoi",
+    "sendingDomainsHint": "envoyez des e-mails depuis votre domaine"
+  }
+}

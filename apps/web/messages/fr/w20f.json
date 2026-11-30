@@ -1,0 +1,341 @@
+{
+  "models": {
+    "title": "Modèles et politique de données",
+    "crumb": "Modèles",
+    "description": "Quels modèles d’IA cet espace de travail peut utiliser, et quelles données ils ont le droit de voir.",
+    "defaults": {
+      "title": "Par défaut",
+      "description": "Quel modèle répond quand une fonction demande du Smart ou du Fast.",
+      "smart": "Travail Smart : rédaction, résumés, agents",
+      "fast": "Travail Fast : étiquetage, routage, recherche",
+      "auto": "Automatique",
+      "fallback": "Basculer sur un autre modèle activé si l’un est en panne",
+      "fallbackSoon": "Pas encore disponible. Aujourd’hui, un appel échoue si son modèle est en panne."
+    },
+    "working": "Fonctionne",
+    "keyNeeded": "Clé requise",
+    "workingHint": "Clé configurée pour cette installation · données traitées : {region}",
+    "noKey": "Pas encore de clé · les modèles restent désactivés tant qu’il n’y en a pas",
+    "keysSoon": "Les clés par espace de travail ne sont pas encore disponibles. Un administrateur de l’instance configure les clés des fournisseurs.",
+    "key": "Clé",
+    "addKey": "Ajouter une clé API",
+    "addEndpoint": "Ajouter un point d’accès",
+    "own": {
+      "title": "Votre propre modèle",
+      "hint": "Tout point d’accès compatible OpenAI, par exemple hébergé à Lagos pour la résidence des données"
+    },
+    "tier": { "smart": "Smart", "fast": "Fast" },
+    "region": { "us": "États-Unis", "eu": "UE", "global": "Monde", "local": "Point d’accès propre" },
+    "spend": "{amount} · {pct} % de l’usage",
+    "use": {
+      "title": "Usage de l’IA · {month}",
+      "credits": "Crédits",
+      "left": "restants",
+      "used": "{n} utilisés ce mois-ci",
+      "chats": "Conversations avec l’assistant",
+      "summaries": "Résumés de fiches",
+      "runs": "Exécutions d’agents",
+      "cost": "Coût",
+      "of": "sur {n}",
+      "warning": "{pct} % de la limite mensuelle est utilisé. L’IA s’arrête à 100 %.",
+      "reached": "Limite mensuelle atteinte. L’IA est en pause jusqu’au mois prochain, ou jusqu’à ce qu’un admin relève la limite."
+    },
+    "mockNote": "Les modèles de test (mock) sont masqués ici. Les développeurs peuvent les activer dans un bac à sable.",
+    "regions": {
+      "title": "Où les données peuvent aller",
+      "description": "Les appels vers des fournisseurs hors de ces régions sont bloqués.",
+      "add": "Ajouter une région",
+      "any": "Aucune limite : les appels peuvent aller dans n’importe quelle région.",
+      "providers": "Seulement ces fournisseurs",
+      "addProvider": "Ajouter un fournisseur",
+      "anyProvider": "Aucune limite : tous les fournisseurs."
+    },
+    "never": {
+      "title": "Ne jamais envoyer à un modèle",
+      "description": "Ces champs sont retirés avant tout appel.",
+      "add": "Ajouter un champ",
+      "placeholder": "Nom du champ",
+      "mask": "Masquer aussi les numéros de carte, de téléphone et les e-mails dans le texte libre",
+      "maskHint": "Remplacés par des repères, rétablis dans la réponse"
+    },
+    "cost": {
+      "title": "Coût et cache",
+      "description": "Garde le portefeuille IA sous contrôle.",
+      "cache": "Réutiliser les réponses identiques pendant 24 heures",
+      "retention": "Conserver la trace de chaque appel IA pendant (jours)",
+      "retentionHint": "Entre 1 et 1 095 jours.",
+      "limitLabel": "Limite mensuelle d’IA",
+      "limitNone": "Aucune limite",
+      "limitOption": "{n} crédits · puis arrêt et alerte aux admins"
+    },
+    "remove": "Retirer {name}",
+    "summary": {
+      "defaults": "Par défaut",
+      "models": "Modèles",
+      "regions": "Régions",
+      "masking": "Masquage",
+      "cost": "Coût et cache"
+    },
+    "saved": "Paramètres IA enregistrés"
+  },
+  "agents": {
+    "title": "Agents",
+    "description": "Des collègues IA qui font un travail précis de façon autonome, dans les limites que vous fixez.",
+    "new": "Nouvel agent",
+    "active": "Actif",
+    "paused": "En pause",
+    "noBrief": "Pas encore de consignes",
+    "untitled": "Nouvel agent",
+    "runsIn7": "{n, plural, one {# exécution} other {# exécutions}} · 7 j",
+    "more": "Plus",
+    "pause": "Mettre l’agent en pause",
+    "resume": "Reprendre l’agent",
+    "delete": "Supprimer l’agent",
+    "deleted": "Agent supprimé",
+    "saved": "{name} enregistré",
+    "nameRequired": "Donnez un nom à l’agent",
+    "empty": "Pas encore d’agent. Créez-en un avec Nouvel agent.",
+    "job": {
+      "title": "Mission",
+      "description": "Rédigez-la comme une note de cadrage pour un nouveau collègue.",
+      "name": "Nom",
+      "instructions": "Consignes",
+      "model": "Modèle",
+      "smart": "Smart",
+      "fast": "Fast"
+    },
+    "can": {
+      "title": "Ce qu’il peut faire",
+      "description": "Il ne peut jamais faire plus que ce que son rôle permet.",
+      "role": "Agit avec les permissions de",
+      "noRole": "Aucun rôle",
+      "asks": "Une personne valide d’abord",
+      "alone": "S’exécute seul",
+      "unknown": "N’est plus disponible",
+      "none": "Pas encore d’outils. Un agent sans outils ne peut que rédiger une réponse.",
+      "add": "Ajouter un outil",
+      "remove": "Retirer {name}"
+    },
+    "kind": { "read": "Lecture", "write": "Écriture", "pause": "Demande à une personne", "meta": "Assistant" },
+    "when": {
+      "title": "Quand il s’exécute",
+      "none": "Il ne s’exécute que lorsque vous le lancez.",
+      "add": "Ajouter un déclencheur",
+      "remove": "Retirer le déclencheur"
+    },
+    "trigger": {
+      "title": "Ajouter un déclencheur",
+      "cancel": "Annuler",
+      "add": "Ajouter le déclencheur",
+      "kind": "Type de déclencheur",
+      "schedule": "À heure fixe",
+      "event": "Quand quelque chose arrive",
+      "days": "Jours",
+      "weekdays": "Chaque jour ouvré",
+      "daily": "Tous les jours",
+      "custom": "Personnalisé (cron)",
+      "cron": "Expression cron",
+      "cronHint": "Cinq champs : minute, heure, jour du mois, mois, jour de la semaine.",
+      "time": "Heure",
+      "utc": "Les heures sont en UTC.",
+      "whichEvent": "Ce qui arrive",
+      "object": "Objet (facultatif)",
+      "objectHint": "Le nom d’API de l’objet, par exemple deal. Vide : n’importe quel objet.",
+      "events": {
+        "record": {
+          "created": "Une fiche est créée",
+          "updated": "Une fiche est modifiée",
+          "deleted": "Une fiche est supprimée"
+        }
+      },
+      "words": {
+        "daily": "Tous les jours à {time} UTC",
+        "weekdays": "Chaque jour ouvré à {time} UTC",
+        "custom": "Cron {cron} (UTC)",
+        "event": "Quand {what}",
+        "eventOn": "Quand {what} dans {object}"
+      }
+    },
+    "try": {
+      "title": "Essayer maintenant",
+      "none": "Pas encore d’exécution.",
+      "note": "Lance l’agent une fois, maintenant. Tout ce qui modifie des données attend une validation.",
+      "run": "Lancer maintenant",
+      "started": "Exécution lancée"
+    },
+    "week": {
+      "title": "7 derniers jours",
+      "runs": "Exécutions",
+      "completed": "Terminées",
+      "waiting": "En attente d’une personne",
+      "failed": "Échouées"
+    },
+    "runStatus": {
+      "running": "En cours",
+      "completed": "Terminée",
+      "failed": "Échouée",
+      "paused": "En attente",
+      "throttled": "Ralentie",
+      "skipped": "Ignorée"
+    },
+    "history": {
+      "open": "Historique",
+      "title": "Historique des exécutions",
+      "none": "Cet agent ne s’est pas encore exécuté.",
+      "close": "Fermer"
+    },
+    "summary": {
+      "name": "Nom",
+      "instructions": "Consignes",
+      "model": "Modèle",
+      "tools": "Outils",
+      "role": "Rôle",
+      "triggers": "Déclencheurs",
+      "status": "Statut"
+    }
+  },
+  "prompts": {
+    "title": "Instructions",
+    "description": "Les consignes permanentes derrière chaque fonction IA. Chaque enregistrement crée une version que vous pouvez restaurer.",
+    "listLabel": "Instructions",
+    "names": {
+      "chat": { "title": "Instruction système de l’assistant", "where": "Chaque conversation avec Kasuwa AI", "used": "Utilisée dans chaque conversation avec Kasuwa AI" },
+      "agent": { "title": "Préambule des agents", "where": "Début de chaque exécution d’agent", "used": "Placé avant les consignes propres à chaque agent" },
+      "reply": { "title": "Rédaction d’e-mails", "where": "Bouton Rédiger un e-mail", "used": "Utilisée quand quelqu’un demande à l’IA de rédiger une réponse" },
+      "call": { "title": "Résumé d’appel", "where": "Après chaque appel enregistré", "used": "Utilisée pour résumer la transcription d’un appel" },
+      "record": { "title": "Résumé de fiche", "where": "En haut des fiches", "used": "Utilisée pour le court résumé en haut d’une fiche" }
+    },
+    "edited": "v{n} · modifiée",
+    "builtinShort": "Intégrée",
+    "locale": "Langue",
+    "locales": { "en": "English", "fr": "Français", "pcm": "Pidgin" },
+    "fallback": "Il n’existe pas de version {locale} de cette instruction, celle-ci est donc utilisée.",
+    "text": "Texte de l’instruction",
+    "insert": "Insérer une variable",
+    "versions": { "title": "Versions", "live": "En ligne", "restore": "Restaurer", "restoreVersion": "Restaurer la version {n}", "none": "Pas encore de versions." },
+    "saved": "Instruction enregistrée",
+    "restored": "Version restaurée",
+    "empty": "Une instruction ne peut pas être vide"
+  },
+  "tools": {
+    "title": "Outils",
+    "description": "Ce que l’assistant et les agents ont le droit de faire, et quand une personne doit valider d’abord.",
+    "find": "Chercher un outil",
+    "status": "Statut",
+    "anyStatus": "Tous les statuts",
+    "turnedOn": "Activés",
+    "turnedOff": "Désactivés",
+    "kindLabel": "Type",
+    "anyKind": "Tous les types",
+    "group": {
+      "read": { "title": "Consulter", "note": "Lecture seule", "filter": "Consulte" },
+      "write": { "title": "Modifier les données", "note": "Montre d’abord un aperçu", "filter": "Modifie des données" },
+      "pause": { "title": "Demander à une personne", "note": "S’arrête et attend une réponse", "filter": "Demande à une personne" },
+      "meta": { "title": "Assistants", "note": "Trouver d’autres outils", "filter": "Assistants" }
+    },
+    "col": { "tool": "Outil", "does": "Ce qu’il fait", "ask": "Demander d’abord à une personne", "uses": "Usages · 30 j", "on": "Actif" },
+    "external": "Externe",
+    "always": "Toujours actif",
+    "alwaysAsks": "Demande toujours",
+    "neverAsks": "Ne demande jamais",
+    "none": "Aucun outil ne correspond.",
+    "shown": "{shown} outils sur {total} affichés",
+    "turned": "{name} {state}",
+    "stateOn": "activé",
+    "stateOff": "désactivé",
+    "changedMany": "{n} outils modifiés",
+    "saved": "Réglages des outils enregistrés"
+  },
+  "skills": {
+    "title": "Compétences",
+    "description": "Des marches à suivre réutilisables que l’assistant applique pour les tâches courantes. Les compétences intégrées peuvent être copiées et modifiées.",
+    "new": "Nouvelle compétence",
+    "listLabel": "Compétences",
+    "builtin": "Intégrée",
+    "custom": "Personnalisée",
+    "off": "Désactivée",
+    "noDescription": "Pas encore de description",
+    "untitled": "Nouvelle compétence",
+    "empty": "Pas encore de compétences.",
+    "duplicate": "Dupliquer",
+    "more": "Plus",
+    "delete": "Supprimer la compétence",
+    "deleted": "Compétence supprimée",
+    "saved": "{name} enregistrée",
+    "required": "Une compétence a besoin d’un libellé et d’une marche à suivre",
+    "badName": "Le nom court ne peut contenir que des minuscules, des chiffres et des tirets",
+    "about": {
+      "title": "À propos",
+      "description": "Comment les personnes et l’IA la trouvent.",
+      "label": "Libellé",
+      "name": "Nom court",
+      "nameHint": "Minuscules et tirets",
+      "when": "Quand l’utiliser",
+      "active": "Disponible pour l’assistant",
+      "activeHint": "Désactivez pour que l’assistant ne la charge plus."
+    },
+    "playbook": {
+      "title": "Marche à suivre",
+      "description": "Instructions pas à pas que l’IA suit. Markdown, aperçu à droite.",
+      "preview": "Aperçu",
+      "empty": "Rien à prévisualiser pour l’instant."
+    },
+    "who": {
+      "title": "Qui peut l’utiliser",
+      "note": "Toutes les personnes de l’espace de travail peuvent utiliser toutes les compétences. Limiter une compétence à des rôles ou des équipes n’est pas encore disponible."
+    },
+    "summary": { "about": "À propos", "playbook": "Marche à suivre", "status": "Disponibilité" }
+  },
+  "mcp": {
+    "title": "MCP",
+    "description": "Connecter Kasuwa à d’autres outils d’IA, dans les deux sens.",
+    "use": {
+      "title": "Utiliser Kasuwa depuis Claude, Cursor ou tout client MCP",
+      "description": "Vos outils d’IA peuvent consulter et modifier les fiches CRM comme vous, avec vos permissions",
+      "newKey": "Nouvelle clé",
+      "address": "Adresse",
+      "copy": "Copier",
+      "copied": "Copié dans le presse-papiers",
+      "keys": "Vos clés",
+      "sameAsMe": "Comme moi",
+      "keyActions": "Actions sur la clé",
+      "revoke": "Révoquer la clé",
+      "noKeys": "Vous n’avez pas encore de clé."
+    },
+    "newKey": {
+      "title": "Nouvelle clé",
+      "description": "Donnez à la clé un nom qui indique où elle sert.",
+      "label": "Nom",
+      "placeholder": "Claude Desktop · portable",
+      "cancel": "Annuler",
+      "create": "Créer la clé",
+      "once": "Copiez cette clé maintenant. Elle ne sera plus affichée.",
+      "done": "Terminé"
+    },
+    "bring": {
+      "title": "Apporter d’autres outils dans Kasuwa AI",
+      "description": "Connectez des serveurs MCP pour que l’assistant puisse les utiliser dans le chat. Un administrateur approuve d’abord chaque serveur.",
+      "tools": "{count, plural, one {# outil} other {# outils}}",
+      "ask": "Demander avant chaque usage",
+      "state": { "working": "Fonctionne", "unsynced": "Pas encore synchronisé", "off": "Désactivé" },
+      "serverActions": "Actions sur le serveur",
+      "sync": "Synchroniser les outils",
+      "synced": "{name} synchronisé",
+      "remove": "Retirer le serveur",
+      "none": "Aucun serveur connecté pour l’instant.",
+      "add": "Ajouter un serveur",
+      "off": "Activez ceci pour connecter des serveurs MCP."
+    },
+    "addServer": {
+      "title": "Ajouter un serveur",
+      "description": "Ses outils deviennent disponibles dans le chat une fois synchronisé.",
+      "name": "Nom",
+      "url": "Adresse du serveur",
+      "token": "Jeton porteur (facultatif)",
+      "tokenHint": "Stocké chiffré.",
+      "cancel": "Annuler",
+      "add": "Ajouter le serveur",
+      "added": "{name} ajouté"
+    }
+  }
+}

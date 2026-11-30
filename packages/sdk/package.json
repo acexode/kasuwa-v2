@@ -1,0 +1,23 @@
+{
+  "name": "@kasuwa/sdk",
+  "version": "0.1.0",
+  "description": "Typed helpers for building Kasuwa apps",
+  "main": "dist/index.js",
+  "types": "src/index.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=neutral --main-fields=main --format=cjs --outfile=dist/index.js --log-level=warning",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint -c ../../eslint.config.mjs .",
+    "test": "vitest run --maxWorkers=2",
+    "build:types": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@kasuwa/shared": "^0.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

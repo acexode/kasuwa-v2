@@ -1,0 +1,25 @@
+{
+  "title": "App preferences",
+  "saved": "We don save am",
+  "records": {
+    "title": "Records",
+    "openIn": "Open records for",
+    "openInHint": "Where record go open when you click am for list.",
+    "panel": "Side panel",
+    "page": "Full page"
+  },
+  "labs": {
+    "title": "Labs",
+    "hint": "Try new things before dem ready. Dem fit change or comot.",
+    "empty": "No early feature dey now."
+  },
+  "connect": {
+    "title": "Connections",
+    "accounts": "Connected accounts",
+    "accountsHint": "email and calendars",
+    "notifications": "Notifications",
+    "notificationsHint": "choose wetin go reach you",
+    "sendingDomains": "Sending domains",
+    "sendingDomainsHint": "send email from your own domain"
+  }
+}

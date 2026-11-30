@@ -1,0 +1,62 @@
+{
+  "nav": "Analyses",
+  "breadcrumb": "Fil d'Ariane",
+  "title": "Analyses des revenus",
+  "tabs": {
+    "scores": "Scores",
+    "ask": "Poser une question",
+    "anomalies": "Alertes",
+    "quality": "Qualité des données"
+  },
+  "object": "Objet",
+  "objects": {
+    "opportunity": "Affaires",
+    "lead": "Prospects",
+    "company": "Comptes",
+    "person": "Contacts"
+  },
+  "rescore": "Tout recalculer",
+  "rescored": "Scores actualisés",
+  "noScores": "Aucun score pour le moment",
+  "noScoresHint": "Recalculez pour classer vos enregistrements.",
+  "scanDone": "{count, plural, one {# nouvelle alerte} other {# nouvelles alertes}}",
+  "scanNow": "Analyser maintenant",
+  "noAnomalies": "Aucune alerte ouverte",
+  "severity": {
+    "INFO": "Info",
+    "WARN": "Avertissement",
+    "CRITICAL": "Critique"
+  },
+  "kind": {
+    "PIPELINE_DROP": "Baisse du pipeline",
+    "MASS_EXPORT": "Export volumineux",
+    "OFF_HOURS_ACCESS": "Connexion hors horaires"
+  },
+  "acknowledge": "Ignorer",
+  "quality": {
+    "score": "Global",
+    "completeness": "Complétude",
+    "validity": "Validité"
+  },
+  "qualityDistribution": "Enregistrements : {good} bons, {fair} moyens, {poor} faibles.",
+  "weakest": "Les plus souvent manquants",
+  "missingPct": "absent dans {pct} %",
+  "stale": "Non mis à jour depuis 180 jours",
+  "noStale": "Rien n'est périmé.",
+  "askLabel": "Votre question",
+  "askHint": "Par exemple : affaires gagnées le trimestre dernier par mois.",
+  "askPlaceholder": "Comptes par région",
+  "ask": "Demander",
+  "widget": {
+    "title": "Score et prochaines actions",
+    "unavailable": "Pas de score pour ce type d'enregistrement.",
+    "recompute": "Recalculer",
+    "actions": "Meilleures prochaines actions",
+    "noActions": "Rien ne demande d'attention.",
+    "priority": {
+      "high": "Haute",
+      "medium": "Moyenne",
+      "low": "Basse"
+    }
+  }
+}

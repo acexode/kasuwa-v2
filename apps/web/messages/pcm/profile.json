@@ -1,0 +1,66 @@
+{
+  "title": "Profile",
+  "saved": "We don save profile",
+  "save": "Save changes",
+  "avatar": {
+    "title": "Profile picture",
+    "hint": "PNG, JPEG or WebP. We go crop am to square.",
+    "upload": "Upload picture",
+    "remove": "Remove",
+    "type": "Use PNG, JPEG or WebP picture.",
+    "size": "The picture too big for detail. Try smaller one."
+  },
+  "name": {
+    "title": "Name",
+    "given": "Given names",
+    "givenHint": "One or more, put space between dem.",
+    "family": "Family name",
+    "familyHint": "No be must. Leave am empty if you no use one.",
+    "display": "Display name",
+    "displayHint": "Wetin your teammates go see for Kasuwa."
+  },
+  "email": {
+    "title": "Email",
+    "verified": "Verified",
+    "unverified": "No verify",
+    "hint": "Your email na your login. To change am, we go send confirmation link go the new address.",
+    "change": "Change email",
+    "newEmail": "New email address",
+    "password": "Your password, to confirm",
+    "send": "Send confirmation link",
+    "cancel": "Cancel",
+    "sent": "Check {email} for confirmation link. E de work one time only and e go expire after 24 hours.",
+    "pending": "We de wait make you confirm {email}. The link go expire {when}.",
+    "cancelPending": "Cancel the change",
+    "cancelled": "Email change don cancel.",
+    "tooMany": "Too many requests. Try again after one hour."
+  },
+  "password": {
+    "title": "Change password",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "mismatch": "The passwords no match.",
+    "signOutOthers": "Log me out for my other devices",
+    "submit": "Change password",
+    "changed": "Password don change"
+  },
+  "links": {
+    "title": "More",
+    "security": "Two-factor, passkeys and sessions",
+    "securityHint": "make your login strong",
+    "apiKeys": "API keys",
+    "apiKeysHint": "personal access for integrations",
+    "accounts": "Connected accounts",
+    "accountsHint": "email and calendars",
+    "notifications": "Notifications",
+    "notificationsHint": "wetin go reach you and where"
+  },
+  "phone": {
+    "title": "Phone number",
+    "label": "Mobile number",
+    "hint": "We dey use am for WhatsApp notifications and the SMS sign-in code. Use international format.",
+    "invalid": "Use international format, like +2348012345678.",
+    "save": "Save number"
+  }
+}

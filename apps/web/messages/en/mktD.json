@@ -1,0 +1,52 @@
+{
+  "testSend": {
+    "buttonWhatsapp": "Send a test to my WhatsApp",
+    "buttonSms": "Send a test to my phone",
+    "sent": "Test sent to {to}. It is not counted in results.",
+    "addPhone": "Add your phone number to get test messages",
+    "addPhoneLink": "Add your number"
+  },
+  "settings": {
+    "nav": "Marketing",
+    "crumb": "Settings",
+    "title": "Marketing",
+    "hint": "How often one person can be messaged, and how much each channel may spend in a month.",
+    "adminOnly": "Only marketing admins can change these settings.",
+    "saved": "Marketing settings saved",
+    "save": "Save",
+    "reset": "Reset",
+    "cap": {
+      "title": "Frequency cap",
+      "enabled": "Frequency cap on",
+      "hint": "The most marketing messages one person gets across broadcasts, journeys and sequences. People at the cap are left out of broadcasts, and journeys and sequences wait for the next free slot.",
+      "max": "Messages per person",
+      "invalid": "Enter a number from 1 to 50",
+      "window": "in any rolling 7 days",
+      "off": "The cap is off. Anyone can be messaged as often as your journeys and broadcasts ask.",
+      "transactional": "Invoices, payment reminders, tickets and notifications never count and are never held back.",
+      "eventReminders": "Event reminders are marketing messages, so they count toward the cap like any other."
+    },
+    "budget": {
+      "title": "Monthly budget",
+      "hint": "Optional. Set an amount ({currency}) per channel. Before you send, the composer shows what this send costs and what is left. Going over warns you but never blocks the send.",
+      "none": "No budget",
+      "spent": "{amount} spent this month",
+      "note": "Spend is messages sent times the list rate, plus any costs you record against events and campaigns. Email has no per-message price.",
+      "channel": {
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "email": "Email",
+        "events_ads": "Events and ads"
+      }
+    },
+    "sender": {
+      "title": "Default sender",
+      "hint": "The From of your email broadcasts. The composer fills it in, and you can still change it for one broadcast.",
+      "name": "From name",
+      "namePlaceholder": "Acme News",
+      "email": "From address",
+      "invalid": "Enter a valid email address",
+      "note": "If a broadcast has no sender of its own, this one is used. Leave both blank to fall back to the address your administrator set up."
+    }
+  }
+}

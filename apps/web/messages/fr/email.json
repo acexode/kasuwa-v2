@@ -1,0 +1,30 @@
+{
+  "compose": "Écrire",
+  "cancel": "Annuler",
+  "direction": { "incoming": "Reçu", "outgoing": "Envoyé" },
+  "visibility": {
+    "metadata": "Seuls la date et les participants sont partagés pour cette boîte mail.",
+    "subject": "Seul l'objet est partagé pour cette boîte mail.",
+    "share_everything": "Tout est partagé."
+  },
+  "widget": { "title": "E-mails", "empty": "Aucun e-mail lié à cette fiche pour le moment.", "hiddenSubject": "(objet masqué)", "attachments": "Contient des pièces jointes" },
+  "composer": {
+    "from": "De",
+    "to": "À",
+    "cc": "Cc",
+    "subject": "Objet",
+    "body": "Message",
+    "template": "Modèle",
+    "pickTemplate": "Insérer un modèle",
+    "mergeHint": "Les champs de fusion sont remplis à l'envoi de l'e-mail. Touchez-en un ci-dessous pour l'insérer.",
+    "mergeFields": "Champs de fusion",
+    "trackOpens": "Suivre les ouvertures",
+    "trackClicks": "Suivre les clics sur les liens",
+    "schedule": "Envoyer plus tard",
+    "scheduleSend": "Programmer",
+    "send": "Envoyer",
+    "sent": "E-mail envoyé",
+    "scheduled": "E-mail programmé",
+    "noAccount": "Connectez un compte de messagerie dans les paramètres pour envoyer des e-mails."
+  }
+}

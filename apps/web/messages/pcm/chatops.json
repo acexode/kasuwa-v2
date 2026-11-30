@@ -1,0 +1,46 @@
+{
+  "admin": {
+    "nav": "Chat integrations",
+    "title": "Chat integrations",
+    "connect": "Connect workspace",
+    "slackHint": "Install Kasuwa app for your Slack workspace.",
+    "addSlack": "Add to Slack",
+    "teamsId": "Teams tenant id",
+    "teamsName": "Name",
+    "webhook": "Channel webhook link",
+    "webhookHint": "Create incoming webhook or workflow for di Teams channel then paste di https link.",
+    "securityToken": "Outgoing webhook security token",
+    "securityHint": "Only /kasuwa commands need am.",
+    "addTeams": "Add Teams channel",
+    "teamsAdded": "Teams channel don add",
+    "installed": "Workspaces wey dey connected",
+    "none": "Nothing dey connected yet.",
+    "test": "Send test",
+    "testSent": "Test message don go",
+    "remove": "Disconnect",
+    "myAccount": "Your chat account",
+    "linkHint": "Type /kasuwa link for chat to collect code, then put am here to show say di chat account na your own.",
+    "code": "Code",
+    "link": "Link account",
+    "linked": "Chat account don link",
+    "unlink": "Unlink",
+    "log": "Recent messages"
+  },
+  "routes": {
+    "saved": "Routes don save",
+    "remove": "Remove",
+    "event": "Event",
+    "slackChannel": "Channel id",
+    "channel": "Channel name",
+    "add": "Add route",
+    "events": {
+      "assignment": "Assignments",
+      "mention": "Mentions",
+      "approval": "Approvals",
+      "sla": {
+        "warning": "SLA warning",
+        "breached": "SLA breach"
+      }
+    }
+  }
+}

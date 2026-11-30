@@ -1,0 +1,36 @@
+{
+  "nav": "Sandboxes",
+  "title": "Sandboxes and configuration deploy",
+  "intro": "Export this workspace's setup, import another workspace's setup as a sandbox, review exactly what would change, then deploy. Deploys add and update; they never delete.",
+  "noChanges": "Nothing to change. This workspace already matches.",
+  "changes": "Changes",
+  "op": {
+    "create": "Add",
+    "update": "Update",
+    "delete": "Only here"
+  },
+  "notApplied": "not applied",
+  "exportTitle": "Export this workspace",
+  "withSample": "Include masked sample records (names, emails and phones are replaced)",
+  "export": "Download configuration",
+  "importTitle": "Import a configuration",
+  "name": "Sandbox name",
+  "chooseFile": "Choose configuration file",
+  "import": "Import file",
+  "imported": "Imported. Review the changes below.",
+  "notJson": "That file is not valid JSON.",
+  "failed": "Something went wrong",
+  "deployTitle": "Deploy {name}?",
+  "deployBody": "Objects, fields, views, workflows and roles from the file will be added or updated here. Nothing is deleted.",
+  "deploy": "Deploy",
+  "deployed": "{count, plural, one {# change applied} other {# changes applied}}",
+  "sampleCopied": "{count, plural, one {# sample record added} other {# sample records added}}",
+  "skipped": "{count, plural, one {# item skipped} other {# items skipped}}",
+  "empty": "No sandboxes yet",
+  "masked": "Masked sample",
+  "status": {
+    "DRAFT": "Draft",
+    "DEPLOYED": "Deployed"
+  },
+  "refreshPreview": "Refresh preview"
+}

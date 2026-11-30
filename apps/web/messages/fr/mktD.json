@@ -1,0 +1,52 @@
+{
+  "testSend": {
+    "buttonWhatsapp": "Envoyer un test sur mon WhatsApp",
+    "buttonSms": "Envoyer un test sur mon téléphone",
+    "sent": "Test envoyé à {to}. Il n’est pas compté dans les résultats.",
+    "addPhone": "Ajoutez votre numéro de téléphone pour recevoir des messages de test",
+    "addPhoneLink": "Ajouter mon numéro"
+  },
+  "settings": {
+    "nav": "Marketing",
+    "crumb": "Paramètres",
+    "title": "Marketing",
+    "hint": "La fréquence à laquelle une personne peut être contactée, et ce que chaque canal peut dépenser par mois.",
+    "adminOnly": "Seuls les administrateurs marketing peuvent modifier ces paramètres.",
+    "saved": "Paramètres marketing enregistrés",
+    "save": "Enregistrer",
+    "reset": "Réinitialiser",
+    "cap": {
+      "title": "Plafond de fréquence",
+      "enabled": "Plafond de fréquence activé",
+      "hint": "Le nombre maximal de messages marketing qu’une personne reçoit toutes diffusions, parcours et séquences confondus. Les personnes au plafond sont exclues des diffusions, et les parcours et séquences attendent le prochain créneau libre.",
+      "max": "Messages par personne",
+      "invalid": "Saisissez un nombre de 1 à 50",
+      "window": "sur 7 jours glissants",
+      "off": "Le plafond est désactivé. Une personne peut être contactée aussi souvent que vos parcours et diffusions le demandent.",
+      "transactional": "Les factures, rappels de paiement, tickets et notifications ne comptent jamais et ne sont jamais retenus.",
+      "eventReminders": "Les rappels d'événement sont des messages marketing : ils comptent dans le plafond comme les autres."
+    },
+    "budget": {
+      "title": "Budget mensuel",
+      "hint": "Facultatif. Fixez un montant ({currency}) par canal. Avant l’envoi, le composeur affiche le coût de cet envoi et ce qu’il reste. Un dépassement avertit mais ne bloque jamais l’envoi.",
+      "none": "Pas de budget",
+      "spent": "{amount} dépensés ce mois-ci",
+      "note": "La dépense est le nombre de messages envoyés multiplié par le tarif public, plus les coûts que vous enregistrez pour les événements et campagnes. L’e-mail n’a pas de prix par message.",
+      "channel": {
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "email": "E-mail",
+        "events_ads": "Événements et publicité"
+      }
+    },
+    "sender": {
+      "title": "Expéditeur par défaut",
+      "hint": "L'expéditeur de vos envois d'e-mails. Le compositeur le remplit, et vous pouvez le changer pour un seul envoi.",
+      "name": "Nom de l'expéditeur",
+      "namePlaceholder": "Acme Actualités",
+      "email": "Adresse de l'expéditeur",
+      "invalid": "Saisissez une adresse e-mail valide",
+      "note": "Si un envoi n'a pas d'expéditeur propre, celui-ci est utilisé. Laissez les deux champs vides pour utiliser l'adresse configurée par votre administrateur."
+    }
+  }
+}

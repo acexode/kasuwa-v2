@@ -1,0 +1,76 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
+import { Button, EmptyState, Skeleton, Tag, MeetIcon } from '@kasuwa/ui';
+import { useFormat } from '@/lib/preferences';
+import { useList } from '@/features/email/hooks';
+import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
+import { openSidePanel } from '@/shell/registry/side-panels';
+
+export type EventView = {
+  id: string; title: string; starts_at: string; ends_at: string; is_all_day: boolean; conference_url: string | null; location: string | null;
+  participants: { email: string; displayName: string | null; response: string }[];
+};
+
+const dayKey = (iso: string) => iso.slice(0, 10);
+
+export function EventList({ events }: { events: EventView[] }) {
+  const t = useTranslations('calendar');
+  const f = useFormat();
+  const days = useMemo(() => {
+    const m = new Map<string, EventView[]>();
+    for (const e of events) m.set(dayKey(e.starts_at), [...(m.get(dayKey(e.starts_at)) ?? []), e]);
+    return [...m.entries()].sort(([a], [b]) => a.localeCompare(b));
+  }, [events]);
+  if (!events.length) return <EmptyState title={t('empty')} />;
+  return (
+    <div className="flex flex-col gap-4">
+      {days.map(([day, list]) => (
+        <section key={day} aria-label={day}>
+          <h3 className="mb-1 text-sm font-semibold text-fg-muted">{f.date(`${day}T12:00:00Z`)}</h3>
+          <ul className="flex flex-col gap-1">
+            {list.map((e) => (
+              <li key={e.id} className="flex flex-wrap items-center gap-2 rounded border border-border p-2">
+                <span className="w-28 text-sm text-fg-muted">{e.is_all_day ? t('allDay') : `${f.dateTime(e.starts_at).split(',').pop()?.trim()}`}</span>
+                <span className="font-medium">{e.title || t('untitled')}</span>
+                {e.conference_url && <a className="inline-flex items-center gap-1 text-sm text-primary" href={e.conference_url} target="_blank" rel="noreferrer"><MeetIcon size={12} />{t('join')}</a>}
+                <span className="ml-auto flex gap-1">{e.participants.slice(0, 3).map((p) => <Tag key={p.email} color={p.response === 'accepted' ? 'green' : p.response === 'declined' ? 'red' : 'gray'}>{p.displayName ?? p.email}</Tag>)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/** Calendar widget on records. */
+export function CalendarWidget({ object, recordId }: { object: string; recordId: string }) {
+  const t = useTranslations('calendar');
+  const { data, isLoading } = useList<EventView>(`/records/${object}/${recordId}/events`);
+  return (
+    <section aria-label={t('widget')} className="flex flex-col gap-2">
+      <div className="flex items-center justify-between">
+        <h3 className="text-md font-semibold">{t('widget')}</h3>
+        <Button size="sm" onClick={() => openSidePanel('calendar.event', { links: [{ object, recordId }] })}>{t('newEvent')}</Button>
+      </div>
+      {isLoading ? <Skeleton className="h-16" /> : <EventList events={data ?? []} />}
+    </section>
+  );
+}
+
+/** "My calendar": the next two weeks. */
+export function CalendarPage() {
+  const t = useTranslations('calendar');
+  const from = useMemo(() => new Date().toISOString(), []);
+  const { data, isLoading } = useList<EventView>(`/calendar/events?from=${from}`);
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-6">
+      <BreadcrumbSlot><span className="font-medium">{t('title')}</span></BreadcrumbSlot>
+      <PageActions><Button variant="primary" onClick={() => openSidePanel('calendar.event', {})}>{t('newEvent')}</Button></PageActions>
+      <h1 className="text-xl font-semibold">{t('title')}</h1>
+      {isLoading ? <Skeleton className="h-40" /> : <EventList events={data ?? []} />}
+    </div>
+  );
+}

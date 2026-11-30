@@ -1,0 +1,102 @@
+{
+  "title": "Expérience",
+  "saved": "Préférence enregistrée",
+  "appearance": {
+    "title": "Apparence",
+    "hint": "L’apparence de Kasuwa sur cet appareil. Votre choix vous suit sur vos autres appareils, sauf changement là-bas.",
+    "theme": "Thème",
+    "themes": {
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Suivre le système"
+    },
+    "density": "Densité",
+    "densityHint": "Compact affiche environ 30 % de lignes en plus dans les tableaux. Les cibles tactiles sur téléphone ne rétrécissent jamais.",
+    "densities": {
+      "compact": "Compact",
+      "default": "Par défaut",
+      "comfortable": "Confortable"
+    },
+    "densityPreview": "Aperçu",
+    "previewName": "Chidinma Okoro",
+    "previewStatus": "Gagné"
+  },
+  "language": {
+    "title": "Langue et région",
+    "language": "Langue",
+    "timeZone": "Fuseau horaire",
+    "timeZoneHint": "Les dates et heures utilisent {zone}.",
+    "device": "Identique à cet appareil",
+    "hint": "Libellés et formats des dates, nombres et montants partout où vous regardez.",
+    "also": "Aussi disponibles : Français, Naija Pidgin. Haoussa et yoruba sont dans le Labo."
+  },
+  "formats": {
+    "title": "Formats",
+    "hint": "Utilisés pour chaque date, heure et nombre de l'application.",
+    "auto": "Suivre ma langue",
+    "firstDay": "Premier jour de la semaine",
+    "monday": "Lundi",
+    "sunday": "Dimanche",
+    "saturday": "Samedi",
+    "date": "Format de date",
+    "dateOrders": {
+      "dmy": "Jour / Mois / Année",
+      "mdy": "Mois / Jour / Année",
+      "ymd": "Année / Mois / Jour"
+    },
+    "time": "Heure",
+    "h12": "12 heures",
+    "h24": "24 heures",
+    "number": "Format des nombres",
+    "preview": "Aperçu",
+    "numberHint": "Les symboles monétaires viennent de chaque fiche : ₦ pour le naira, GH₵ pour le cedi, KSh pour le shilling.",
+    "numberNotes": {
+      "comma-dot": "virgule pour les milliers, point pour les décimales",
+      "dot-comma": "point pour les milliers, virgule pour les décimales",
+      "space-comma": "espace pour les milliers, virgule pour les décimales",
+      "apostrophe-dot": "apostrophe pour les milliers, point pour les décimales"
+    }
+  },
+  "subtitle": "Thème, densité, langue et formats. Vous seul(e) êtes concerné(e).",
+  "preview": {
+    "title": "Aperçu en direct",
+    "deal": "AFFAIRE",
+    "value": "VALEUR",
+    "close": "CLÔTURE",
+    "deal1": "Commande de points de vente",
+    "deal2": "Portail distributeur",
+    "dtm": "DATE · HEURE · MONTANT",
+    "before": "Les dates et heures utilisent {zone}.",
+    "onRecord": "Sur une fiche",
+    "duration": "Durée",
+    "durationValue": "1 h 05 min",
+    "currencyNote": "Chaque fiche garde sa propre devise : ₦ naira, GH₵ cedi, KSh shilling.",
+    "dateTime": "Date et heure"
+  },
+  "fields": {
+    "theme": "Thème",
+    "density": "densité",
+    "locale": "langue",
+    "dateFormat": "format de date",
+    "timeFormat": "format d’heure",
+    "numberFormat": "format des nombres",
+    "timeZoneSetting": "fuseau horaire",
+    "firstDay": "premier jour de la semaine",
+    "reduceMotion": "réduction des animations",
+    "largerText": "texte plus grand",
+    "underlineLinks": "liens soulignés",
+    "keyboardShortcuts": "raccourcis clavier"
+  },
+  "access": {
+    "title": "Accessibilité",
+    "hint": "Réglages de confort pour lire et se déplacer.",
+    "reduceMotion": "Réduire les animations",
+    "reduceMotionHint": "Désactive les animations de glissement et de fondu.",
+    "largerText": "Texte plus grand",
+    "largerTextHint": "Passe le texte courant de 14 à 16 px partout.",
+    "underlineLinks": "Souligner les liens",
+    "underlineLinksHint": "Distingue les liens sans se fier à la couleur.",
+    "keyboardShortcuts": "Raccourcis clavier",
+    "keyboardShortcutsHint": "Raccourcis à une touche comme G puis D pour les affaires. Appuyez sur ? pour tous les voir."
+  }
+}

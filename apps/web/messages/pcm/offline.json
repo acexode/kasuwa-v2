@@ -1,0 +1,22 @@
+{
+  "offline": "No network",
+  "pillOffline": "Offline: we go sync your changes",
+  "connectionMenu": "Connection and low-bandwidth",
+  "online": "Network dey",
+  "pending": "{count, plural, one {# change dey wait make e sync} other {# changes dey wait make dem sync}}",
+  "lowBandwidth": "Low-data mode don on",
+  "onlineTitle": "Network",
+  "offlineTitle": "You no get network",
+  "offlineBody": "You fit still work on the records wey you open recently. We go save wetin you change for this phone, then send am when network come back.",
+  "lowBandwidthLabel": "Low-data mode",
+  "lowBandwidthHelp": "E go hide pictures and avatars, show map as list, and check for new update small small.",
+  "waiting": "Dey wait to sync",
+  "conflict": "Another person don change this record while you no get network.",
+  "failed": "We no fit save am: {reason}",
+  "keepMine": "Keep wetin I change",
+  "discard": "Throw am away",
+  "syncNow": "Sync now",
+  "synced": "{count, plural, one {# change don sync} other {# changes don sync}}",
+  "conflictsFound": "{count, plural, one {# change need make you decide} other {# changes need make you decide}}",
+  "statusDetails": "Details"
+}

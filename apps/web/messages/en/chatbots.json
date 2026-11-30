@@ -1,0 +1,49 @@
+{
+  "nav": "Chatbots",
+  "title": "Chatbots",
+  "name": "Name",
+  "channel": "Channel",
+  "allChannels": "All channels",
+  "create": "Create bot",
+  "saved": "Saved",
+  "turnOff": "Turn off",
+  "goLive": "Go live",
+  "addNode": "Add a step",
+  "flow": "Flow",
+  "flowHint": "Each step is a node. Use the buttons above to add one, then edit the next links.",
+  "save": "Save flow",
+  "badJson": "The flow is not valid JSON",
+  "test": "Try it",
+  "testInputs": "Customer replies",
+  "testHint": "One customer reply per line",
+  "run": "Run test",
+  "transcript": "Test transcript",
+  "handoff": "hand off to an agent",
+  "status": {
+    "DRAFT": "Draft",
+    "LIVE": "Live",
+    "OFF": "Off"
+  },
+  "node": {
+    "message": "Message",
+    "question": "Question",
+    "buttons": "Buttons",
+    "condition": "Condition",
+    "set_field": "Set field",
+    "handoff": "Hand off",
+    "ai_answer": "AI answer",
+    "end": "End"
+  },
+  "result": {
+    "ACTIVE": "Waiting for the customer",
+    "DONE": "Finished",
+    "HANDED_OFF": "Handed off to an agent"
+  },
+  "ussd": {
+    "title": "USSD menus",
+    "name": "Menu name",
+    "code": "Service code",
+    "add": "Add menu"
+  },
+  "designer": {"insert": "Insert a step", "trigger": "Trigger", "triggerTitle": "Customer messages this bot's channel", "menuOptions": "List: {list}", "savedAs": "Saved as", "maxTurns": "Up to {n} turns", "basedOn": "Based on", "otherwise": "Otherwise", "testingAs": "Testing as", "sampleContact": "Test contact (sample)", "restart": "Restart", "businessAccount": "Business account", "typeReply": "Type a reply", "previewNote": "The preview runs the saved flow against a test contact. Nothing is sent to customers, and lookups use test credentials.", "stepEyebrow": "Step · {type}", "text": "Message", "variable": "Variable", "validate": "Validate as", "op": "Operator", "value": "Value", "addRule": "Add a rule", "buttons": "Buttons", "buttonTitle": "Button {n}", "addButton": "Add a button", "target": "Target", "field": "Field", "maxTurnsLabel": "Max turns", "advanced": "Advanced: node JSON", "nodeJson": "Node JSON", "idLocked": "The step id cannot change", "deleteStep": "Delete this step", "notFound": "Chatbot not found", "subtitle": "Chatbot · {n, plural, one {# step} other {# steps}}", "all": "All chatbots", "saveToPreview": "Save the flow to refresh the preview.", "pickStep": "Select a step on the flow to edit it.", "tab": {"preview": "Preview", "step": "Step", "log": "Test log"}}
+}

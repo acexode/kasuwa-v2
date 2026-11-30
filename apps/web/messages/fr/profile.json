@@ -1,0 +1,66 @@
+{
+  "title": "Profil",
+  "saved": "Profil enregistré",
+  "save": "Enregistrer",
+  "avatar": {
+    "title": "Photo de profil",
+    "hint": "PNG, JPEG ou WebP. Elle est recadrée en carré.",
+    "upload": "Téléverser une photo",
+    "remove": "Supprimer",
+    "type": "Utilisez une image PNG, JPEG ou WebP.",
+    "size": "Cette image est trop détaillée. Essayez-en une plus petite."
+  },
+  "name": {
+    "title": "Nom",
+    "given": "Prénoms",
+    "givenHint": "Un ou plusieurs, séparés par des espaces.",
+    "family": "Nom de famille",
+    "familyHint": "Facultatif. Laissez vide si vous n'en utilisez pas.",
+    "display": "Nom affiché",
+    "displayHint": "Visible par vos collègues dans Kasuwa."
+  },
+  "email": {
+    "title": "E-mail",
+    "verified": "Vérifié",
+    "unverified": "Non vérifié",
+    "hint": "Votre e-mail sert à vous connecter. Le changer demande un lien de confirmation envoyé à la nouvelle adresse.",
+    "change": "Changer l'e-mail",
+    "newEmail": "Nouvelle adresse e-mail",
+    "password": "Votre mot de passe, pour confirmer",
+    "send": "Envoyer le lien de confirmation",
+    "cancel": "Annuler",
+    "sent": "Consultez {email} pour trouver le lien de confirmation. Il ne fonctionne qu'une fois et expire dans 24 heures.",
+    "pending": "En attente de votre confirmation pour {email}. Le lien expire {when}.",
+    "cancelPending": "Annuler le changement",
+    "cancelled": "Changement d'e-mail annulé.",
+    "tooMany": "Trop de demandes. Réessayez dans une heure."
+  },
+  "password": {
+    "title": "Changer le mot de passe",
+    "current": "Mot de passe actuel",
+    "new": "Nouveau mot de passe",
+    "confirm": "Confirmer le nouveau mot de passe",
+    "mismatch": "Les mots de passe ne correspondent pas.",
+    "signOutOthers": "Me déconnecter de mes autres appareils",
+    "submit": "Changer le mot de passe",
+    "changed": "Mot de passe modifié"
+  },
+  "links": {
+    "title": "Plus",
+    "security": "Double authentification, clés d'accès et sessions",
+    "securityHint": "protégez votre connexion",
+    "apiKeys": "Clés API",
+    "apiKeysHint": "accès personnel pour les intégrations",
+    "accounts": "Comptes connectés",
+    "accountsHint": "e-mail et agendas",
+    "notifications": "Notifications",
+    "notificationsHint": "ce qui vous parvient et où"
+  },
+  "phone": {
+    "title": "Numéro de téléphone",
+    "label": "Numéro mobile",
+    "hint": "Utilisé pour les notifications WhatsApp et le code de connexion par SMS. Format international.",
+    "invalid": "Utilisez le format international, par exemple +2348012345678.",
+    "save": "Enregistrer le numéro"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "nav": "Channels",
+  "title": "Channels",
+  "add": "Connect a channel",
+  "kind": "Channel",
+  "provider": "Provider",
+  "name": "Name",
+  "identifier": "Number or sender ID",
+  "identifierHint": "WhatsApp phone number ID, SMS sender ID or page ID",
+  "create": "Connect",
+  "created": "Channel connected",
+  "none": "No channels connected yet",
+  "remove": "Remove",
+  "webhook": "Webhook URL",
+  "templates": "Message templates",
+  "sync": "Sync from WhatsApp",
+  "synced": "{count, plural, one {# template synced} other {# templates synced}}",
+  "status": {
+    "ACTIVE": "Active",
+    "DISABLED": "Disabled"
+  },
+  "category": {
+    "MARKETING": "Marketing",
+    "UTILITY": "Utility",
+    "AUTHENTICATION": "Authentication",
+    "SERVICE": "Service"
+  },
+  "templateStatus": {
+    "PENDING": "Pending",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected",
+    "PAUSED": "Paused",
+    "DISABLED": "Disabled"
+  },
+  "credential": {
+    "accessToken": "Access token",
+    "appSecret": "App secret",
+    "verifyToken": "Verify token",
+    "wabaId": "WhatsApp Business account ID",
+    "username": "Username",
+    "apiKey": "API key",
+    "accountSid": "Account SID",
+    "authToken": "Auth token",
+    "botToken": "Bot token",
+    "secretToken": "Webhook secret token"
+  },
+  "kinds": {
+    "WHATSAPP": "WhatsApp",
+    "SMS": "SMS",
+    "WEBCHAT": "Web chat",
+    "MESSENGER": "Messenger",
+    "INSTAGRAM": "Instagram",
+    "TELEGRAM": "Telegram"
+  },
+  "providers": {
+    "meta_cloud": "WhatsApp Business Cloud API",
+    "africastalking": "Africa's Talking",
+    "termii": "Termii",
+    "twilio": "Twilio",
+    "log": "Log (no delivery)",
+    "webchat": "Web chat",
+    "meta_messenger": "Messenger",
+    "meta_instagram": "Instagram",
+    "telegram_bot": "Telegram bot"
+  },
+  "submit": "Submit to Meta",
+  "submitted": "Template submitted to Meta for approval",
+  "addStandard": "Add Kasuwa templates"
+}

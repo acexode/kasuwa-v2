@@ -1,0 +1,908 @@
+{
+  "nav": {
+    "label": "Marketing sections",
+    "eyebrow": "Marketing",
+    "segments": "Segments",
+    "journeys": "Journeys",
+    "broadcasts": "Broadcasts",
+    "sequences": "Sequences",
+    "forms": "Forms",
+    "events": "Events",
+    "abTests": "A/B tests",
+    "attribution": "Attribution"
+  },
+  "segments": {
+    "title": "Segments",
+    "subtitle": "Live audiences wey dem build from rules. Di number of people wey you fit reach dey change as consent dey change.",
+    "import": "Import list",
+    "new": "New segment",
+    "consentOff": {
+      "title": "Dem neva set up consent",
+      "body": "Until dem connect di consent service, no contact go count as person wey you fit reach for marketing."
+    },
+    "stat": {
+      "contacts": "Contacts inside segments",
+      "unique": "{count, number} different people",
+      "whatsapp": "Fit reach for WhatsApp",
+      "optedIn": "{pct}% don agree",
+      "sms": "Fit reach by SMS",
+      "afterDnd": "After di NCC DND list",
+      "attention": "Need attention",
+      "segments": "{count, plural, one {# segment} other {# segments}}",
+      "cannotMessage": "Dem no fit message dem for one channel"
+    },
+    "notice": {
+      "whatsapp": {
+        "title": "{name} no get any WhatsApp opt-in.",
+        "body": "Im {count, number} contacts no get WhatsApp marketing consent for record. Send opt-in SMS first, or broadcast by SMS."
+      },
+      "sms": {
+        "title": "Dem no fit reach {name} by SMS.",
+        "body": "Im {count, number} contacts dey di DND list or dem no get mobile number."
+      },
+      "email": {
+        "title": "Dem no fit reach {name} by email.",
+        "body": "Im {count, number} contacts no get email address or dem don opt out."
+      },
+      "optIn": "Send opt-in request"
+    },
+    "search": "Search segments",
+    "filter": {
+      "type": "Type",
+      "usedIn": "Dem dey use am for",
+      "owner": "Owner",
+      "any": "Any",
+      "journeys": "Journeys",
+      "broadcasts": "Broadcasts",
+      "unused": "Dem no dey use am"
+    },
+    "type": {
+      "dynamic": "Dynamic",
+      "static": "Static"
+    },
+    "col": {
+      "segment": "Segment",
+      "members": "Members",
+      "reach": "Fit reach · WhatsApp share",
+      "type": "Type",
+      "updated": "Update",
+      "usedIn": "Dem dey use am for"
+    },
+    "reach": {
+      "whatsapp": "Fit reach for WhatsApp",
+      "sms": "Fit reach by SMS",
+      "email": "Fit reach by email"
+    },
+    "blocked": {
+      "whatsapp": "No WhatsApp opt-in for record",
+      "sms": "Nobody fit reach by SMS",
+      "email": "Nobody fit reach by email"
+    },
+    "built": "{kind} wey dem build from rules",
+    "object": {
+      "person": "Contacts",
+      "lead": "Leads"
+    },
+    "used": {
+      "journeys": "{count, plural, one {# journey} other {# journeys}}",
+      "broadcasts": "{count, plural, one {# broadcast} other {# broadcasts}}",
+      "draft": "{count, plural, one {# broadcast (draft)} other {# broadcasts (draft)}}"
+    },
+    "ago": "{unit, select, min {{n} min ago} h {{n} h ago} other {{n} d ago}}",
+    "actions": "Segment actions",
+    "menu": {
+      "open": "Open",
+      "refresh": "Refresh now",
+      "broadcast": "Send broadcast",
+      "delete": "Delete"
+    },
+    "refreshed": "Segment don refresh",
+    "deleted": "Segment don delete",
+    "empty": "No segment yet. Create one to build audience from rules.",
+    "noMatch": "No segment match dis filters."
+  },
+  "builder": {
+    "untitled": "New segment",
+    "name": "Segment name",
+    "namePlaceholder": "Give dis segment name",
+    "crumb": {
+      "marketing": "Marketing",
+      "segments": "Segments"
+    },
+    "dynamic": "Dynamic",
+    "static": "Static",
+    "unsaved": "Changes wey you neva save",
+    "sub": "Contacts · e dey update every {minutes} minutes · owner {owner}",
+    "export": "Export",
+    "useIn": "Use for…",
+    "useInBroadcast": "Send broadcast give dem",
+    "useInJourney": "Start journey from dem",
+    "save": "Save segment",
+    "saved": "Segment don save",
+    "csv": {
+      "id": "Contact id",
+      "contactable": "Fit contact",
+      "reason": "Why dem hold am back"
+    },
+    "whoTitle": "Who dey inside",
+    "whoNote": "Preview dey change sharp sharp",
+    "plainLead": "For simple words:",
+    "plainSentence": "contacts {words}.",
+    "plainEmpty": "everybody. Add condition to make am small.",
+    "rawRules": "Dem write dis rules outside di builder and dem use conditions wey e no fit show. Dem still dey work; edit dem through di API.",
+    "group": "Group {n} · all dis ones",
+    "groupEmpty": "No condition yet. Add one for below.",
+    "and": "AND",
+    "or": "OR",
+    "removeGroup": "Remove group",
+    "removeCondition": "Remove condition",
+    "addContact": "Contact field",
+    "addAccount": "Account or deal field",
+    "addEngagement": "Engagement",
+    "addGroup": "Or another group",
+    "field": "Field",
+    "pickField": "Pick field",
+    "operator": "Operator",
+    "value": "Value",
+    "days": "Days",
+    "inTheLast": "for di last",
+    "nDays": "{count} days",
+    "tag": {
+      "engagement": "Engagement",
+      "company": "Account",
+      "opportunity": "Deal"
+    },
+    "op": {
+      "eq": "na",
+      "neq": "no be",
+      "contains": "get",
+      "notContains": "no get",
+      "startsWith": "start with",
+      "gt": "pass",
+      "gte": "reach at least",
+      "lt": "small pass",
+      "lte": "reach at most",
+      "isEmpty": "empty",
+      "isNotEmpty": "no empty",
+      "in": "be any of"
+    },
+    "event": {
+      "label": "Engagement",
+      "has": {
+        "email_opened": "Open email",
+        "email_clicked": "Click email link",
+        "form_submitted": "Submit form",
+        "page_visited": "Visit web page",
+        "event_registered": "Register for event"
+      },
+      "lacks": {
+        "email_opened": "No open email",
+        "email_clicked": "No click email link",
+        "form_submitted": "No submit form",
+        "page_visited": "No visit web page",
+        "event_registered": "No register for event"
+      }
+    },
+    "plain": {
+      "and": " and",
+      "or": ", or",
+      "has": "{event} for di last {days} days",
+      "lacks": "{event} for di last {days} days",
+      "op": {
+        "eq": "{field} na {value}",
+        "neq": "{field} no be {value}",
+        "contains": "{field} get {value}",
+        "notContains": "{field} no get {value}",
+        "startsWith": "{field} start with {value}",
+        "gt": "{field} pass {value}",
+        "gte": "{field} reach at least {value}",
+        "lt": "{field} small pass {value}",
+        "lte": "{field} reach at most {value}",
+        "isEmpty": "{field} empty",
+        "isNotEmpty": "{field} no empty",
+        "in": "{field} be any of {value}"
+      }
+    },
+    "reach": {
+      "title": "Reachability by channel",
+      "estimated": "Na estimate from sample",
+      "exact": "Dem count am",
+      "none": "Reach go show once di rules match somebody.",
+      "channel": "Channel",
+      "reachable": "Fit reach",
+      "excluded": "Excluded",
+      "noAddress": "No address",
+      "name": {
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "email": "Email"
+      },
+      "whatsapp": "Fit reach for WhatsApp",
+      "sms": "Fit reach by SMS",
+      "email": "Fit reach by email",
+      "why": {
+        "noConsent": {
+          "title": "No {channel} marketing opt-in",
+          "body": "No consent for record for marketing for dis channel."
+        },
+        "optedOut": {
+          "title": "Opt out of marketing",
+          "body": "Dem withdraw consent or reply STOP."
+        },
+        "dnd": {
+          "title": "Dey di DND list",
+          "body": "Di NCC do-not-disturb registry dey block dis numbers."
+        },
+        "suppressed": {
+          "title": "Dem block or report",
+          "body": "Bounce, dem report am as spam or dem switch off di channel."
+        },
+        "quiet": {
+          "title": "Quiet hours",
+          "body": "You fit message dem later, outside quiet hours."
+        }
+      },
+      "plusNoAddress": "Plus {n} wey no get {channel} address, dem no fit reach dem for dis channel at all.",
+      "allReachable": "Everybody wey get address fit reach.",
+      "note": "Excluded contacts still dey di segment; dem go skip dem only for channels wey dem no agree to. Dem go check consent again as e dey send."
+    },
+    "usedTitle": "Dem dey use am for",
+    "usedEmpty": "Nothing dey use dis segment yet.",
+    "usedNote": "If you save, e go change who dem reach from dia next step.",
+    "status": {
+      "active": "Active",
+      "paused": "Paused",
+      "draft": "Draft",
+      "archived": "Archived",
+      "scheduled": "Scheduled",
+      "sending": "Dey send",
+      "sent": "Sent",
+      "cancelled": "Cancelled"
+    },
+    "live": {
+      "title": "Live count",
+      "updating": "E dey update…",
+      "contacts": "contacts",
+      "up": "up {n} from di saved version",
+      "down": "down {n} from di saved version",
+      "inSegment": "Inside di segment",
+      "optedIn": "Don opt in to WhatsApp",
+      "withoutConsent": "{n} no get consent",
+      "notOptedOut": "No opt out",
+      "optedOut": "{n} opt out",
+      "reachable": "Fit reach for WhatsApp",
+      "blocked": "{n} hold back",
+      "sms": "SMS {n} after DND",
+      "email": "Email {n}"
+    },
+    "sample": {
+      "title": "Sample",
+      "of": "{shown} of {total}",
+      "refresh": "refresh",
+      "empty": "Nobody match dis conditions yet.",
+      "noRules": "Add condition make you see who e match."
+    }
+  },
+  "journeys": {
+    "title": "Journeys",
+    "subtitle": "Automatic paths wey dey enrol contacts and move dem step by step go goal.",
+    "templates": "Templates",
+    "new": "New journey",
+    "stat": {
+      "in": "Dey journey now",
+      "acrossActive": "{count, plural, one {Across # active journey} other {Across # active journeys}}",
+      "goal": "Reach dia goal",
+      "goalSub": "Dis month · {pct}% of {n} enrolled",
+      "sent": "Messages wey dem send",
+      "sentSub": "Dis month · {failed} fail",
+      "stuck": "Stuck or fail",
+      "stuckNone": "Nobody stuck"
+    },
+    "reason": {
+      "no_phone": "Phone number miss",
+      "no_email": "Email address miss",
+      "no_from_address": "No sender address set",
+      "no_consent": "No consent for record",
+      "consent_withdrawn": "Consent withdrawn",
+      "consent_expired": "Consent don expire",
+      "dnd": "Dey di DND list",
+      "suppressed": "Address suppressed",
+      "opted_out": "Reply STOP",
+      "channel_not_configured": "Channel no connect",
+      "missing_step": "Dem remove one step",
+      "person_missing": "Dem delete di contact",
+      "update_field_misconfigured": "Field step no complete",
+      "no_address": "No address"
+    },
+    "col": {
+      "journey": "Journey",
+      "steps": "Steps",
+      "status": "Status",
+      "inNow": "Dey inside now",
+      "enrolled": "Enrolled",
+      "goal": "Goal · conversion",
+      "edited": "Edit"
+    },
+    "status": {
+      "active": "Active",
+      "paused": "Paused",
+      "draft": "Draft",
+      "archived": "Archived"
+    },
+    "starts": {
+      "segment": "E start when: Dem join {name}",
+      "form": "E start when: Dem submit {name}",
+      "event": "E start when: {event}",
+      "manual": "E start when: You enrol people"
+    },
+    "event": {
+      "email_opened": "Open email",
+      "email_clicked": "Click email link",
+      "form_submitted": "Submit form",
+      "page_visited": "Visit web page",
+      "event_registered": "Register for event"
+    },
+    "goal": {
+      "email_opened": "Email open",
+      "email_clicked": "Link click",
+      "form_submitted": "Form submit",
+      "page_visited": "Page visit",
+      "event_registered": "Event register",
+      "custom": "Custom goal"
+    },
+    "goalNotSet": "No set",
+    "ago": "{unit, select, min {{n} min ago} h {{n} h ago} other {{n} d ago}}",
+    "actions": "Journey actions",
+    "menu": {
+      "open": "Open",
+      "pause": "Pause",
+      "activate": "Activate",
+      "archive": "Archive"
+    },
+    "empty": "No journey yet. Start from template for below or create one.",
+    "fromTemplate": "Start from template",
+    "whatsappFirst": "Dem build am for WhatsApp first",
+    "template": {
+      "abandonedPayment": {
+        "name": "Payment link wey dem abandon",
+        "body": "WhatsApp nudge, SMS after one day, then task for di owner."
+      },
+      "eventReminders": {
+        "name": "Event reminders",
+        "body": "Confirm, remind 2 days before, thank di people wey come after."
+      },
+      "winBack": {
+        "name": "Win back customers wey don go",
+        "body": "Offer, wait for reply, branch on reply, give sales."
+      }
+    }
+  },
+  "journey": {
+    "untitled": "New journey",
+    "name": "Journey name",
+    "namePlaceholder": "Give dis journey name",
+    "crumb": {
+      "marketing": "Marketing",
+      "journeys": "Journeys"
+    },
+    "status": {
+      "active": "Active",
+      "paused": "Paused",
+      "draft": "Draft",
+      "archived": "Archived"
+    },
+    "unpublished": "Changes wey dem neva publish",
+    "templates": {
+      "abandonedPayment": "Payment link wey dem abandon",
+      "eventReminders": "Event reminders",
+      "winBack": "Win back customers wey don go"
+    },
+    "sub": {
+      "withGoal": "{active} dey inside now · {enrolled} enrolled · goal: {goal} · {pct}% dey reach am",
+      "noGoal": "{active} dey inside now · {enrolled} enrolled",
+      "template": "Template {name} · {category}",
+      "freeText": "Free text message",
+      "noText": "No message yet",
+      "fromEmail": "From {from}",
+      "holds": "E dey hold messages {window}",
+      "timeout": "Up to {hours} h, or until e happen"
+    },
+    "mode": {
+      "label": "View",
+      "build": "Build",
+      "results": "Results"
+    },
+    "pause": "Pause",
+    "resume": "Continue",
+    "saveDraft": "Save draft",
+    "activate": "Activate journey",
+    "publish": "Publish changes",
+    "saved": "Journey don save",
+    "problems": "Fix dis ones before you activate",
+    "strip": {
+      "quiet": "Quiet hours",
+      "quietBody": "messages go wait till morning",
+      "exit": "Exit if dem opt out, reply STOP",
+      "goal": "Goal: {goal}"
+    },
+    "chip": {
+      "trigger": "Trigger",
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "email": "Email",
+      "wait": "Wait",
+      "branch": "Branch",
+      "task": "Task",
+      "update": "Update field",
+      "list": "Add to list",
+      "goal": "Goal"
+    },
+    "untilEvent": "until event",
+    "addStep": "Add step",
+    "continuesAt": "E continue for {name}",
+    "endsHere": "E end here",
+    "end": "End di journey",
+    "edge": {
+      "yes": "Yes",
+      "no": "No",
+      "timeout": "Time don out"
+    },
+    "event": {
+      "email_opened": "open email",
+      "email_clicked": "click email link",
+      "form_submitted": "submit form",
+      "page_visited": "visit web page",
+      "event_registered": "register for event"
+    },
+    "goalEvent": {
+      "email_opened": "Email open",
+      "email_clicked": "Link click",
+      "form_submitted": "Form submit",
+      "page_visited": "Page visit",
+      "event_registered": "Event register"
+    },
+    "goalSegment": "Join segment",
+    "goalCustom": "Custom goal",
+    "goalSub": "Contacts go comot from di journey when dis one happen",
+    "goalNone": "No goal set",
+    "goalNoneSub": "Pick one make you see how many contacts reach am",
+    "trigger": {
+      "segment": "Join {name}",
+      "form": "Submit {name}",
+      "event": "{event}",
+      "manual": "You enrol people",
+      "segmentSub": "Na only contacts wey you fit message",
+      "manualSub": "Enrol people from segment or contact"
+    },
+    "def": {
+      "whatsapp": "Send WhatsApp message",
+      "sms": "Send SMS",
+      "email": "Send email",
+      "waitDays": "{count, plural, one {Wait # day} other {Wait # days}}",
+      "waitHours": "{count, plural, one {Wait # hour} other {Wait # hours}}",
+      "waitEvent": "Wait until dem {event}",
+      "didEvent": "Dem {event}?",
+      "scoreAtLeast": "Lead score reach at least {min}?",
+      "fieldMatches": "Di contact match?",
+      "task": "Tell di owner",
+      "setField": "Set {field}",
+      "addToList": "Add to list"
+    },
+    "category": {
+      "UTILITY": "Utility",
+      "MARKETING": "Marketing",
+      "AUTHENTICATION": "Authentication",
+      "SERVICE": "Service"
+    },
+    "tplStatus": {
+      "APPROVED": "Approved",
+      "PENDING": "Pending",
+      "REJECTED": "Rejected",
+      "PAUSED": "Paused",
+      "DISABLED": "Disabled"
+    },
+    "stats": {
+      "sent": "{sent} sent · {failed} fail",
+      "checked": "{n} check",
+      "waiting": "{n} dey wait now · {reached} reach",
+      "reached": "{n} reach",
+      "entered": "{n} enter",
+      "goalReached": "{n} reach · {pct}%",
+      "enrolled": "Enrolled",
+      "inNow": "Dey inside now",
+      "goal": "Reach di goal",
+      "skipped": "Skip because no opt-in",
+      "thisWeek": "{n} dis week",
+      "reachedLabel": "Reach dis step",
+      "sentLabel": "Sent",
+      "failedLabel": "Fail",
+      "waitingLabel": "Dey wait here now",
+      "costSoFar": "Cost so far",
+      "listRate": "list rate",
+      "whatsapp": "{sent} don go · {delivered} don reach · {read} don read",
+      "email": "{sent} don go · {pct}% don open",
+      "sms": "{sent} don go · {clicked} don click",
+      "created": "{n} don create",
+      "enteredSkipped": "{n} enter · {skipped} skip, no number"
+    },
+    "panel": {
+      "buildTitle": "Build",
+      "resultsTitle": "Results",
+      "pickStep": "Pick step make you edit am, or di plus between steps make you add one.",
+      "note": "Counts dey refresh every minute. If you change live journey, e go publish as new version; people wey don dey inside go finish for the version wey dem enter.",
+      "stepOf": "Step · {type}",
+      "stepTitle": "{type} step",
+      "stepOf2": "Step {n} of {total}",
+      "stepName": "Step name",
+      "approvedTemplate": "Approved template",
+      "pickTemplate": "Pick template",
+      "notApproved": "Na only approved templates dem fit send. Submit dis one to Meta from Channels first.",
+      "fillBlanks": "Fill di blanks",
+      "fillWith": "Fill with…",
+      "freeText": "Message text",
+      "smsText": "SMS text",
+      "mergeHint": "Merge fields dey inside double curly braces round field name, with optional fallback after bar.",
+      "fromEmail": "From address",
+      "subject": "Subject",
+      "html": "Body (HTML)",
+      "days": "Days",
+      "hours": "Hours",
+      "timeoutHours": "Give up after (hours)",
+      "onTimeout": "If time out",
+      "condition": "Check",
+      "condEngagement": "Do something",
+      "condScore": "Lead score",
+      "minScore": "Minimum score",
+      "notifyTitle": "Notification title",
+      "notifyBody": "Notification text",
+      "fieldName": "Field",
+      "fieldValue": "Value",
+      "listId": "List id",
+      "then": "Then",
+      "costPer": "Cost per message",
+      "costValue": "{money} · {kind}",
+      "rateWhatsapp": "list rate",
+      "rateSms": "list rate",
+      "skippedNoOptin": "Skip because no opt-in",
+      "remove": "Remove dis step"
+    },
+    "merge": {
+      "first": "Contact · first name, if no dey then “there”",
+      "last": "Contact · last name",
+      "full": "Contact · full name",
+      "job": "Contact · job title",
+      "city": "Contact · city",
+      "journey": "Journey name"
+    },
+    "entryKind": {
+      "segment": "Contact join segment",
+      "form": "Dem submit form",
+      "event": "Contact do something",
+      "manual": "I go enrol people"
+    },
+    "entry": {
+      "label": "E start when",
+      "segment": "Segment",
+      "form": "Form",
+      "event": "Event",
+      "pick": "Pick one",
+      "note": "People go enter from dia next step. Na only contacts wey you fit message dem go enrol."
+    },
+    "goalPanel": {
+      "kind": "Di journey go end for contact when",
+      "none": "No goal dey",
+      "engagement": "Dem do something",
+      "segment": "Dem join segment",
+      "segmentLabel": "Segment",
+      "note": "Dem go check am before each step."
+    },
+    "version": "Version {n}",
+    "unpublishedNext": "Changes no publish yet · draft of version {n}",
+    "versionPublished": "E don publish as new version",
+    "draftDiscarded": "Changes don comot",
+    "discardChanges": "Remove changes",
+    "versionFilter": {
+      "label": "Version",
+      "all": "All versions",
+      "one": "Version {n} · {entered} don enter"
+    }
+  },
+  "broadcasts": {
+    "title": "Broadcasts",
+    "subtitle": "One message to one whole segment for WhatsApp, SMS or email. Dem go check consent and quiet hours as e dey send.",
+    "keywordsButton": "Opt-out keywords",
+    "new": "New broadcast",
+    "channelsOff": {
+      "title": "Messaging channels no connect",
+      "body": "You fit draft broadcasts, but nothing go send until dem connect WhatsApp or SMS channel."
+    },
+    "stat": {
+      "sent": "Sent dis month",
+      "broadcasts": "{count, plural, one {# broadcast} other {# broadcasts}}",
+      "delivered": "Delivered",
+      "deliveredSub": "WhatsApp {wa} · SMS {sms}",
+      "read": "Read or open",
+      "readSub": "WhatsApp read {wa}",
+      "spend": "Spend dis month",
+      "spendSub": "Estimate at list rates, dem go charge am when e deliver"
+    },
+    "search": "Search broadcasts",
+    "filter": {
+      "channel": "Channel",
+      "status": "Status",
+      "period": "Period",
+      "any": "Any",
+      "allTime": "All time",
+      "month": "Dis month",
+      "days30": "Last 30 days"
+    },
+    "col": {
+      "broadcast": "Broadcast",
+      "channel": "Channel",
+      "audience": "Audience",
+      "status": "Status",
+      "sendTime": "Send time",
+      "recipients": "Recipients",
+      "delivered": "Delivered",
+      "read": "Read",
+      "replied": "Reply",
+      "cost": "Cost"
+    },
+    "status": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "sending": "Dey send",
+      "sent": "Sent",
+      "cancelled": "Cancelled"
+    },
+    "notScheduled": "No schedule",
+    "empty": "No broadcast yet. Write one message and send am give one whole segment.",
+    "noMatch": "No broadcast match dis filters.",
+    "tip": {
+      "lead": "Best time to send:",
+      "body": "dem dey read your WhatsApp broadcasts pass round {from}–{to} {tz}."
+    },
+    "keywords": {
+      "title": "Opt-out keywords",
+      "subtitle": "Words wey go opt contact out of marketing when dem reply with dem.",
+      "new": "New keyword",
+      "add": "Add",
+      "remove": "Remove keyword",
+      "note": "STOP and im common types dey on always. Contact wey reply with one go comot from journeys and dem no go message am again for dat channel."
+    }
+  },
+  "composer": {
+    "untitled": "New broadcast",
+    "name": "Broadcast name",
+    "namePlaceholder": "Give dis broadcast name",
+    "crumb": {
+      "marketing": "Marketing",
+      "broadcasts": "Broadcasts"
+    },
+    "status": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "sending": "Dey send",
+      "sent": "Sent",
+      "cancelled": "Cancelled"
+    },
+    "saveDraft": "Save draft",
+    "steps": "Steps",
+    "step": {
+      "channel": "Channel",
+      "message": "Message",
+      "audience": "Audience",
+      "schedule": "Schedule",
+      "review": "Review and send",
+      "channelTitle": "Channel",
+      "messageTitle": "Message",
+      "audienceTitle": "Who go get am?",
+      "scheduleTitle": "When e go go?",
+      "reviewTitle": "Review"
+    },
+    "stepOf": "Step {n} of {total}",
+    "done": "Done",
+    "change": "Change",
+    "continue": "Continue",
+    "review": "Review",
+    "now": "Now",
+    "channelNoteWa": "WhatsApp marketing need approved template and opt-in from each contact.",
+    "channelNoteSms": "Dem dey check SMS against di NCC do-not-disturb list and quiet hours before each message.",
+    "channelsOff": "No messaging channel connect, so you fit draft am but e no go send.",
+    "template": "Approved template",
+    "pickTemplate": "Pick approved template",
+    "noTemplates": "No approved WhatsApp template yet. Submit one from Channels, e go show here.",
+    "approved": "approved",
+    "category": {
+      "UTILITY": "Utility",
+      "MARKETING": "Marketing",
+      "AUTHENTICATION": "Authentication",
+      "SERVICE": "Service"
+    },
+    "buttons": "{count, plural, one {# button} other {# buttons}}",
+    "merge": {
+      "first": "Contact · first name, if no dey then “there”",
+      "last": "Contact · last name",
+      "full": "Contact · full name",
+      "job": "Contact · job title",
+      "city": "Contact · city"
+    },
+    "fallback": "Fallback: “{text}”",
+    "noFallback": "No fallback: dem go leave am empty if e miss",
+    "smsBody": "SMS text",
+    "smsHint": "{count} characters. Add “Reply STOP to opt out”.",
+    "smsChars": "SMS · {n} characters",
+    "optInText": "Hi, we wan dey send you updates for WhatsApp. Reply YES to agree. Reply STOP to opt out.",
+    "segment": "Segment",
+    "pickSegment": "Pick segment",
+    "audienceNote": "Contacts wey no get consent or dey di DND list go still dey inside di segment but dem go skip dem. Di panel for right go show who and why.",
+    "sendNow": "Send now",
+    "sendNowSub": "E go start within one minute",
+    "pickTime": "Pick time",
+    "pickTimeSub": "Choose date and time",
+    "bestTime": "Best time per person",
+    "bestTimeSub": "Each person for their own best hour, inside 24 h",
+    "date": "Date",
+    "time": "Time",
+    "holdQuiet": "Hold messages for contacts wey dey quiet hours ({window})",
+    "batches": "Send am in batches of {n} per minute so replies no go flood di inbox",
+    "preview": {
+      "head": "Preview · as {name} dey see am",
+      "someone": "Contact",
+      "noFirst": "No first name",
+      "next": "Next contact",
+      "who": "Preview contact",
+      "business": "Your business",
+      "account": "Business account",
+      "sms": "SMS sender",
+      "empty": "Di message go show here as you dey write am.",
+      "email": "Email sender"
+    },
+    "before": {
+      "title": "Before you send",
+      "fill": "Pick segment and message make you see who go receive am and how much e cost.",
+      "loading": "Dey check consent and cost…",
+      "receive": "Go receive",
+      "inSegment": "For {name}",
+      "excluded": "Excluded",
+      "cost": "Estimated cost",
+      "costNote": "{n} × {unit} list rate for di destination, {parts, plural, one {one part} other {# parts}} per message. Dem go charge am only when e deliver.",
+      "fxMissing": "Dem no store exchange rate, so dem show di cost for US dollars.",
+      "consent": "Dem go check consent, quiet hours and opt-outs again as e dey send.",
+      "templateApproved": "Template {name} don approve.",
+      "scheduleFor": "Schedule for {when}",
+      "sendNow": "Send now",
+      "nobody": "Nobody for dis segment fit receive message for dis channel.",
+      "inEvent": "Attendees for {name}",
+      "emailCost": "Email no get charge per message.",
+      "capApplied": "Frequency cap don work",
+      "capBody": "{n, plural, one {# person don already get} other {# people don already get}} {max, plural, one {# marketing message} other {# marketing messages}} this week",
+      "capOff": "Frequency cap don off",
+      "budget": "Budget",
+      "budgetThisSend": "This send {send} · {left} remain this month",
+      "budgetUses": "E use {pct}% of {month} {channel} budget of {budget}",
+      "budgetOver": "E pass this month {channel} budget. You fit still send.",
+      "overTitle": "This send pass budget",
+      "overBody": "E carry you {over} pass this month {channel} budget of {budget}. Send am anyway? We go record am for audit log.",
+      "sendAnyway": "Send anyway",
+      "nobodyEvent": "Nobody for this group fit receive message for this channel."
+    },
+    "reason": {
+      "no_consent": "No {channel} marketing opt-in",
+      "consent_withdrawn": "Opt out of marketing",
+      "consent_expired": "Consent don expire",
+      "dnd": "Dey di DND list",
+      "suppressed": "Bounce or dem report am",
+      "channel_disabled": "Dem switch am off for dis channel",
+      "quiet_hours": "Quiet hours",
+      "no_address": "No {channel} number",
+      "no_phone": "No phone number",
+      "opted_out": "Reply STOP before",
+      "duplicate_phone": "Double numbers",
+      "not_contactable": "Dem no fit contact am",
+      "no_contact": "No contact record",
+      "not_configured": "Dem neva set up consent",
+      "person_not_found": "Dem remove di contact",
+      "frequency_cap": "Dem don reach frequency cap",
+      "no_email": "No email address",
+      "duplicate_email": "Duplicate addresses"
+    },
+    "started": "Broadcast dey go",
+    "channelNoteEmail": "Email dey go through your connected sending domain, with link wey we fit track and unsubscribe link for every message.",
+    "emailSubject": "Subject",
+    "emailBody": "Email text",
+    "emailHint": "Plain text. Links go dey clickable and tracked. Use {merge} to put person name.",
+    "emailFrom": "From address",
+    "emailFromHint": "Leave am blank make e use the default sender from Settings → Marketing.",
+    "bestTimeNote": "Each person go get am for the hour wey dem de read pass (after at least 3 reads); people wey read less go get the audience best hour. E dey always inside 24 hours, and quiet hours still dey work.",
+    "event": {
+      "label": "Event",
+      "attendees": "Event attendees",
+      "useSegment": "Use segment instead",
+      "who": "Which attendees",
+      "status": {
+        "registered": "Everybody wey register",
+        "confirmed": "Confirmed attendees",
+        "checked_in": "Checked-in attendees",
+        "no_show": "No-shows"
+      }
+    },
+    "senderMissing": "Set default sender for Settings → Marketing",
+    "senderMissingLink": "Open Settings → Marketing"
+  },
+  "results": {
+    "crumb": {
+      "marketing": "Marketing",
+      "broadcasts": "Broadcasts"
+    },
+    "eyebrow": "MARKETING · BROADCAST RESULTS",
+    "sub": "Sent {when} · {channel} · {template}",
+    "smsText": "plain text",
+    "export": "Export",
+    "duplicate": "Duplicate",
+    "copyName": "{name} (copy)",
+    "tabs": {
+      "label": "Sections",
+      "results": "Results",
+      "recipients": "Recipients",
+      "replies": "Replies"
+    },
+    "funnel": "Funnel",
+    "scaled": "bars scale to sent · rates as dem state am",
+    "stage": {
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "read": "Read",
+      "replied": "Replied",
+      "optedOut": "Opt out",
+      "opened": "Opened the link",
+      "clicked": "Clicked"
+    },
+    "of": {
+      "sent": "of sent",
+      "delivered": "of delivered"
+    },
+    "ofPrev": "{pct} {of}",
+    "latest": "Latest replies",
+    "openAll": "Open all {n} for Conversations",
+    "noReplies": "No reply yet.",
+    "unknown": "Contact wey we no know",
+    "cost": {
+      "title": "Cost and return",
+      "charged": "Meta charge",
+      "each": "{n} delivered × {unit}",
+      "perReply": "Per reply",
+      "note": "Estimate from di list rate for di destination; your provider invoice na di final figure."
+    },
+    "notDelivered": "No deliver · {n}",
+    "allDelivered": "Everything wey dem send don deliver.",
+    "reason": {
+      "opted_out": "Opt out before dem send",
+      "no_consent": "No consent as dem dey send",
+      "dnd": "Dey di DND list",
+      "quiet_hours": "Hold for quiet hours",
+      "cancelled": "Cancelled",
+      "failed": "E fail for di provider",
+      "skipped": "Skipped",
+      "consent_withdrawn": "Consent withdrawn",
+      "suppressed": "Address suppressed",
+      "channel_not_configured": "Channel no connect",
+      "frequency_cap": "Frequency cap hold dem back",
+      "no_email": "No email address"
+    },
+    "optOuts": "Opt-outs · {n}",
+    "optOutBody": "Dem honour am sharp sharp. Dem remove dem from journeys and dem no go get marketing for any channel until dem opt back in.",
+    "recip": {
+      "recipients": "Recipients",
+      "sent": "Sent",
+      "skipped": "Skipped",
+      "failed": "Failed"
+    },
+    "csv": {
+      "stage": "Stage",
+      "count": "Count"
+    },
+    "emailLabel": "Email",
+    "emailText": "email"
+  }
+}

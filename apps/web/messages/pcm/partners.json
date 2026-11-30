@@ -1,0 +1,166 @@
+{
+  "portal": {
+    "deals": {
+      "title": "Deal registration",
+      "new": "Register deal",
+      "failed": "E no save. Abeg try again.",
+      "dealName": "Deal name",
+      "customer": "Customer",
+      "domain": "Customer website",
+      "domainHint": "E dey help us see if another deal don dey.",
+      "value": "Wetin you expect",
+      "saveDraft": "Save draft",
+      "register": "Register deal",
+      "conflict": "Dis customer fit don dey our pipeline already. We go check am before we approve.",
+      "protectedUntil": "E dey protected till {date}",
+      "submit": "Submit",
+      "withdraw": "Withdraw",
+      "empty": "You never register any deal.",
+      "status": {
+        "DRAFT": "Draft",
+        "SUBMITTED": "Dem dey check am",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "EXPIRED": "Expired",
+        "WITHDRAWN": "Withdrawn",
+        "CONVERTED": "E don enter pipeline"
+      },
+      "registerTitle": "Register a deal",
+      "registerHint": "Approved deals dey protected for 90 days. We go reply within 2 working days."
+    },
+    "leads": {
+      "title": "Leads wey dem give you",
+      "empty": "No lead for now.",
+      "unnamed": "New lead",
+      "status": {
+        "OFFERED": "We dey wait for you",
+        "ACCEPTED": "Accepted",
+        "REJECTED": "Rejected",
+        "EXPIRED": "Expired",
+        "UNASSIGNED": "No dey assigned"
+      },
+      "answerBy": "Answer before {when}",
+      "accept": "Accept lead",
+      "reason": "Why you dey reject",
+      "reject": "Reject",
+      "failed": "We no fit update di lead."
+    },
+    "mdf": {
+      "title": "Market development funds",
+      "new": "New request",
+      "failed": "E no save. Abeg try again.",
+      "activity": "Activity",
+      "description": "Description",
+      "budget": "Budget",
+      "saveDraft": "Save draft",
+      "submit": "Submit",
+      "empty": "No MDF request yet.",
+      "status": {
+        "DRAFT": "Draft",
+        "SUBMITTED": "Dem dey check am",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "CLAIM_SUBMITTED": "Dem dey check claim",
+        "CLAIM_APPROVED": "Claim approved",
+        "CLAIM_REJECTED": "Claim rejected",
+        "PAID": "Paid"
+      }
+    },
+    "assets": {
+      "title": "Partner materials",
+      "empty": "Dem never share anything for your tier.",
+      "open": "Open"
+    },
+    "overview": {
+      "empty": "We no see partner information.",
+      "tier": {
+        "REGISTERED": "Registered",
+        "SILVER": "Silver",
+        "GOLD": "Gold",
+        "PLATINUM": "Platinum"
+      },
+      "approvedDeals": "Approved deals",
+      "pendingDeals": "Deals wey dem dey check",
+      "leadsWaiting": "Leads wey dey wait",
+      "opportunities": "Your deals",
+      "noOpportunities": "No deal yet.",
+      "quotesUnavailable": "Quote details never dey available."
+    }
+  },
+  "admin": {
+    "nav": "Partner programme",
+    "title": "Partner programme",
+    "recordsHint": "Partners, tiers and materials dey as records under Partners and Partner assets.",
+    "tabs": {
+      "deals": "Deal registration",
+      "mdf": "MDF",
+      "leads": "Lead distribution"
+    },
+    "deals": {
+      "empty": "No deal registration.",
+      "status": {
+        "DRAFT": "Draft",
+        "SUBMITTED": "Submitted",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "EXPIRED": "Expired",
+        "WITHDRAWN": "Withdrawn",
+        "CONVERTED": "Converted"
+      },
+      "conflicts": "Fit be conflict",
+      "conflictOpp": "Open deal {name} ({stage})",
+      "conflictReg": "{partner} don register dis customer ({status})",
+      "inApproval": "E dey wait for approvals inbox.",
+      "reason": "Reason",
+      "approve": "Approve",
+      "approveOverride": "Approve anyway",
+      "reject": "Reject",
+      "convert": "Create deal",
+      "converted": "Deal don create"
+    },
+    "mdf": {
+      "empty": "No MDF request.",
+      "status": {
+        "DRAFT": "Draft",
+        "SUBMITTED": "Submitted",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "CLAIM_SUBMITTED": "Claim submitted",
+        "CLAIM_APPROVED": "Claim approved",
+        "CLAIM_REJECTED": "Claim rejected",
+        "PAID": "Paid"
+      },
+      "reason": "Reason",
+      "approve": "Approve",
+      "reject": "Reject",
+      "markPaid": "Mark say dem don pay"
+    },
+    "leads": {
+      "ruleSaved": "Rule don save",
+      "ruleName": "Rule name",
+      "method": "Method",
+      "methods": {
+        "round_robin": "One after di other",
+        "tier_weighted": "By tier weight",
+        "first_available": "Partner wey get less work"
+      },
+      "minTier": "Lowest tier",
+      "anyTier": "Any tier",
+      "acceptHours": "Hours to answer",
+      "addRule": "Add rule",
+      "hours": "{count} hours to answer",
+      "delete": "Delete",
+      "offers": "Recent offers",
+      "noOffers": "Dem never give any lead.",
+      "unnamed": "Lead",
+      "status": {
+        "OFFERED": "Offered",
+        "ACCEPTED": "Accepted",
+        "REJECTED": "Rejected",
+        "EXPIRED": "Expired",
+        "UNASSIGNED": "No dey assigned"
+      },
+      "attempt": "Attempt {n}"
+    }
+  }
+}

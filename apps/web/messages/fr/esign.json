@@ -1,0 +1,40 @@
+{
+  "sign": {
+    "invalid": "Ce lien de signature n'est pas valide.",
+    "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+    "declineReason": "Pourquoi refusez-vous ? (facultatif)",
+    "progress": "{signed} signature(s) sur {total}",
+    "thanks": "Merci, vous avez signé.",
+    "thanksBody": "Chacun recevra une copie par e-mail une fois toutes les signatures recueillies.",
+    "declined": "Vous avez refusé de signer.",
+    "blocked": {
+      "waiting_for_others": "D'autres personnes doivent signer avant vous.",
+      "voided": "L'expéditeur a annulé ce document.",
+      "expired": "Ce lien de signature a expiré.",
+      "declined": "Ce document a été refusé.",
+      "already_signed": "Vous avez déjà signé ce document.",
+      "completed": "Ce document est entièrement signé.",
+      "draft": "Ce document n'a pas encore été envoyé.",
+      "unknown": "Ce document ne peut pas être signé pour le moment."
+    },
+    "document": "Document à signer",
+    "otpIntro": "Pour votre sécurité, nous enverrons un code à six chiffres à {email}.",
+    "otpCode": "Code à six chiffres",
+    "otpSend": "M'envoyer un code",
+    "otpResend": "Envoyer un nouveau code",
+    "otpVerify": "Vérifier",
+    "mode": {
+      "typed": "Saisir",
+      "drawn": "Dessiner"
+    },
+    "typedLabel": "Saisissez votre nom complet",
+    "drawLabel": "Dessinez votre signature ici",
+    "clear": "Effacer",
+    "textField": "Texte",
+    "consent": "J'accepte de signer ce document par voie électronique.",
+    "sign": "Signer le document",
+    "decline": "Refuser",
+    "poweredBy": "Propulsé par Kasuwa",
+    "addSignature": "Ajouter votre signature"
+  }
+}

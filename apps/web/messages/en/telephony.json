@@ -1,0 +1,167 @@
+{
+  "nav": "Calls",
+  "direction": {
+    "INBOUND": "Inbound",
+    "OUTBOUND": "Outbound"
+  },
+  "status": {
+    "RINGING": "Ringing",
+    "ANSWERED": "Answered",
+    "ENDED": "Ended",
+    "MISSED": "Missed"
+  },
+  "speaker": {
+    "agent": "Agent",
+    "customer": "Customer"
+  },
+  "calls": {
+    "title": "Calls",
+    "open": "Open",
+    "empty": "No calls yet.",
+    "detail": "Call details",
+    "col": {
+      "when": "When",
+      "direction": "Direction",
+      "from": "From",
+      "to": "To",
+      "status": "Status",
+      "duration": "Duration",
+      "disposition": "Outcome"
+    }
+  },
+  "dial": {
+    "number": "Phone number to call",
+    "call": "Call",
+    "callNumber": "Call {number}",
+    "placed": "Calling now."
+  },
+  "detail": {
+    "holdSaved": "Legal hold updated.",
+    "recording": "Recording",
+    "transcript": "Transcript",
+    "noTranscript": "No transcript for this call.",
+    "outcome": "Outcome",
+    "legalHold": "Legal hold (keep this recording)",
+    "requestReview": "Request QA review",
+    "reviewRequested": "Sent to the QA queue as Not scored."
+  },
+  "disposition": {
+    "saved": "Outcome saved.",
+    "noTree": "No outcome list is set up for this call.",
+    "outcome": "Outcome",
+    "pick": "Pick an outcome",
+    "wrapup": "Wrap-up time: {seconds} seconds",
+    "notes": "Notes",
+    "callbackAt": "Call back at",
+    "save": "Save outcome",
+    "wrapLabel": "Wrap-up",
+    "over": "over the target",
+    "leftOfTarget": "left of the {target} target",
+    "required": "Required",
+    "summary": "Summary",
+    "followUp": "Follow-up",
+    "done": "Done"
+  },
+  "recording": {
+    "forbidden": "You are not allowed to play recordings.",
+    "unavailable": "This recording is not available.",
+    "load": "Load recording",
+    "player": "Call recording"
+  },
+  "softphone": {
+    "open": "Open softphone",
+    "title": "Softphone",
+    "unavailable": "No telephony connection is set up."
+  },
+  "history": {
+    "title": "Call history",
+    "empty": "No calls with this record yet."
+  },
+  "pop": {
+    "title": "Incoming call",
+    "inbound": "Inbound call",
+    "outbound": "Outbound call",
+    "unknownNumber": "Unknown number",
+    "unknownCaller": "Unknown caller",
+    "dismiss": "Dismiss",
+    "recent": "Recent activity",
+    "tickets": "Open tickets"
+  },
+  "admin": {
+    "title": "Telephony settings",
+    "newConnection": "New connection",
+    "provider": "Platform",
+    "providerDialler": "Dialler",
+    "providerFake": "Test driver",
+    "name": "Name",
+    "baseUrl": "Platform API address",
+    "externalTenantId": "Platform tenant id",
+    "consoleUrl": "Agent console address",
+    "apiToken": "API token",
+    "enforceConsent": "Check consent before every outbound call",
+    "create": "Create connection",
+    "secretTitle": "Webhook secret (shown once)",
+    "secretHint": "Sign events from the platform with this secret and post them to this address.",
+    "agents": "Agents",
+    "agentsHint": "Link each platform agent to a Kasuwa member so screen-pops reach the right person.",
+    "memberId": "Member id",
+    "save": "Save",
+    "saved": "Saved.",
+    "noAgents": "No agents seen yet.",
+    "retention": "Recording retention",
+    "allProgrammes": "All programmes",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "forever": "kept forever",
+    "legalHold": "Legal hold",
+    "retentionDays": "Keep for (days)",
+    "default": "Default",
+    "noToken": "No API token",
+    "delete": "Delete"
+  },
+  "dispositionsAdmin": {
+    "title": "Call outcomes",
+    "saved": "Outcome list saved.",
+    "code": "Code",
+    "label": "Label",
+    "parent": "Parent",
+    "topLevel": "Top level",
+    "wrapup": "Wrap-up seconds",
+    "required": "Required fields (comma separated, e.g. notes, opportunity.stage)",
+    "externalCode": "Platform code",
+    "category": "Category",
+    "callback": "Needs a callback",
+    "mapping": "Write-back rules",
+    "mappingHint": "One per line: person.status=Customer",
+    "remove": "Remove",
+    "addOutcome": "Add outcome",
+    "saveTree": "Save list",
+    "treeName": "List name",
+    "campaign": "Campaign (optional)",
+    "createTree": "Create list",
+    "pickTree": "Pick a list to edit"
+  },
+  "callMode": {
+    "title": "Call mode",
+    "unknownCaller": "Unknown caller",
+    "inbound": "Inbound",
+    "outbound": "Outbound",
+    "onCall": "On call",
+    "mute": "Mute",
+    "hold": "Hold",
+    "transfer": "Transfer",
+    "recording": "Recording",
+    "endCall": "End call",
+    "inDialler": "Controlled in the dialler",
+    "script": "Script · {name}",
+    "noScript": "No script for this call.",
+    "context": "Customer context",
+    "recent": "Recent interactions",
+    "openTickets": "Open tickets",
+    "noteTitle": "Call with {name}",
+    "liveNotes": "Live notes",
+    "autosaved": "Autosaved {time}",
+    "noOpen": "No open tickets",
+    "wrapUp": "Wrap-up",
+    "callEnded": "Call ended {time} · talk time {talk}"
+  }
+}

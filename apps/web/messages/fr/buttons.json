@@ -1,0 +1,7 @@
+{
+  "group": "Actions personnalisées",
+  "unsafe": "Ce lien n'est pas autorisé.",
+  "workflowStarted": "{count, plural, one {# exécution de workflow démarrée} other {# exécutions de workflow démarrées}}",
+  "done": "Terminé",
+  "failed": "L'action a échoué"
+}

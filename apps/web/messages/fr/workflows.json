@@ -1,0 +1,135 @@
+{
+  "nav": {
+    "workflows": "Workflows",
+    "approvals": "Approbations"
+  },
+  "status": {
+    "DRAFT": "Brouillon",
+    "ACTIVE": "Actif",
+    "DEACTIVATED": "Désactivé",
+    "ARCHIVED": "Archivé"
+  },
+  "runStatus": {
+    "ENQUEUED": "En file d'attente",
+    "RUNNING": "En cours",
+    "WAITING": "En attente",
+    "COMPLETED": "Terminé",
+    "FAILED": "Échoué",
+    "STOPPED": "Arrêté"
+  },
+  "list": {
+    "title": "Workflows",
+    "new": "Nouveau workflow",
+    "create": "Créer",
+    "empty": "Aucun workflow pour le moment",
+    "emptyHint": "Automatisez les relances, les attributions et les approbations.",
+    "duplicate": "Dupliquer"
+  },
+  "editor": {
+    "version": "Version",
+    "addStep": "Ajouter une étape",
+    "runs": "Exécutions",
+    "save": "Enregistrer le brouillon",
+    "saved": "Brouillon enregistré",
+    "publish": "Publier",
+    "published": "Workflow publié",
+    "publishFailed": "Publication impossible : vérifiez les étapes",
+    "newDraft": "Nouveau brouillon à partir de cette version",
+    "readOnly": "Cette version est en lecture seule. Créez un brouillon pour la modifier.",
+    "testStarted": "Exécution de test {id} lancée"
+  },
+  "panel": {
+    "trigger": "Déclencheur",
+    "step": "Étape",
+    "type": "Type",
+    "name": "Nom",
+    "selectHint": "Sélectionnez le déclencheur ou une étape pour la configurer.",
+    "rawSettings": "Paramètres (JSON)",
+    "retries": "Nouvelles tentatives",
+    "retriesHint": "De 0 à 3, avec délai croissant",
+    "continueOnFailure": "Continuer si cette étape échoue",
+    "duplicate": "Dupliquer",
+    "delete": "Supprimer",
+    "testRun": "Exécution de test"
+  },
+  "variables": {
+    "insert": "Insérer une variable"
+  },
+  "errors": {
+    "load": "Chargement impossible",
+    "invalidJson": "JSON invalide"
+  },
+  "runs": {
+    "all": "Toutes",
+    "empty": "Aucune exécution pour le moment",
+    "pick": "Sélectionnez une exécution pour voir ses étapes",
+    "stop": "Arrêter",
+    "retry": "Réessayer",
+    "attempts": "{n, plural, one {# tentative} other {# tentatives}}"
+  },
+  "types": {
+    "record_created": "Fiche créée",
+    "record_updated": "Fiche modifiée",
+    "record_deleted": "Fiche supprimée",
+    "record_upserted": "Fiche créée ou modifiée",
+    "manual": "Manuel",
+    "cron": "Planification",
+    "webhook": "Webhook entrant",
+    "date_relative": "Relatif à une date",
+    "form_submitted": "Formulaire soumis",
+    "create_record": "Créer une fiche",
+    "update_record": "Modifier une fiche",
+    "delete_record": "Supprimer une fiche",
+    "upsert_record": "Créer ou modifier une fiche",
+    "find_records": "Rechercher des fiches",
+    "pick_record": "Choisir une fiche",
+    "send_email": "Envoyer un e-mail",
+    "create_task": "Créer une tâche",
+    "notify_member": "Notifier un membre",
+    "http_request": "Requête HTTP",
+    "code": "Code",
+    "call_logic_function": "Appeler une fonction logique",
+    "filter": "Filtre",
+    "if_else": "Si / sinon",
+    "iterator": "Boucle",
+    "delay": "Délai",
+    "wait_for_event": "Attendre un événement",
+    "form": "Formulaire (saisie humaine)",
+    "approval": "Approbation",
+    "ai_agent": "Agent IA",
+    "ai_classify": "Classification par IA"
+  },
+  "recordRuns": {
+    "title": "Exécutions de workflows",
+    "empty": "Aucune automatisation n'a été exécutée sur cette fiche",
+    "emptyHint": "Les exécutions déclenchées par les modifications de cette fiche apparaissent ici."
+  },
+  "flow": {
+    "triggerEyebrow": "Déclencheur · {type}",
+    "if": "Si",
+    "ifUnset": "Si (définir une condition)",
+    "yes": "Oui",
+    "no": "Non",
+    "each": "Pour chaque",
+    "end": "Fin",
+    "panelTrigger": "Déclencheur · {type}",
+    "panelStep": "Étape · {type}",
+    "stepActions": "Actions de l'étape",
+    "close": "Fermer",
+    "ifFails": "Si cette étape échoue",
+    "activeVersion": "v{v} est active",
+    "subtitle": "Workflow · {object}",
+    "testRun": "Lancer un test",
+    "publish": "Publier v{v}",
+    "versionPair": "v{v} {s} · v{a} active"
+  },
+  "insert": {
+    "label": "Insérer une étape",
+    "records": "Enregistrements",
+    "messaging": "Messagerie",
+    "integration": "Intégrations",
+    "flow": "Flux",
+    "ai": "IA"
+  },
+  "run": {"stepEyebrow": "Étape {n} · {type}", "output": "Sortie", "viewRaw": "Voir le brut", "attemptsLabel": "Tentatives", "retried": "Réessayé {n} fois.", "title": "Exécution #{id}", "started": "Démarrée {at}", "triggeredBy": "Déclenchée par {type}", "runsTitle": "Exécutions", "activeChip": "Actif · v{v}", "subtitle": "Workflow · {n} exécutions affichées · {failed} en échec", "editWorkflow": "Modifier le workflow", "listTitle": "Exécutions", "listCount": "{n} · {failed} en échec"}
+}

@@ -1,0 +1,69 @@
+{
+  "nav": "Canaux",
+  "title": "Canaux",
+  "add": "Connecter un canal",
+  "kind": "Canal",
+  "provider": "Fournisseur",
+  "name": "Nom",
+  "identifier": "Numéro ou identifiant expéditeur",
+  "identifierHint": "Identifiant du numéro WhatsApp, identifiant expéditeur SMS ou identifiant de page",
+  "create": "Connecter",
+  "created": "Canal connecté",
+  "none": "Aucun canal connecté pour l'instant",
+  "remove": "Retirer",
+  "webhook": "URL du webhook",
+  "templates": "Modèles de message",
+  "sync": "Synchroniser depuis WhatsApp",
+  "synced": "{count, plural, one {# modèle synchronisé} other {# modèles synchronisés}}",
+  "status": {
+    "ACTIVE": "Actif",
+    "DISABLED": "Désactivé"
+  },
+  "category": {
+    "MARKETING": "Marketing",
+    "UTILITY": "Utilitaire",
+    "AUTHENTICATION": "Authentification",
+    "SERVICE": "Service"
+  },
+  "templateStatus": {
+    "PENDING": "En attente",
+    "APPROVED": "Approuvé",
+    "REJECTED": "Refusé",
+    "PAUSED": "En pause",
+    "DISABLED": "Désactivé"
+  },
+  "credential": {
+    "accessToken": "Jeton d'accès",
+    "appSecret": "Secret de l'application",
+    "verifyToken": "Jeton de vérification",
+    "wabaId": "Identifiant du compte WhatsApp Business",
+    "username": "Nom d'utilisateur",
+    "apiKey": "Clé API",
+    "accountSid": "SID du compte",
+    "authToken": "Jeton d'authentification",
+    "botToken": "Jeton du bot",
+    "secretToken": "Jeton secret du webhook"
+  },
+  "kinds": {
+    "WHATSAPP": "WhatsApp",
+    "SMS": "SMS",
+    "WEBCHAT": "Chat web",
+    "MESSENGER": "Messenger",
+    "INSTAGRAM": "Instagram",
+    "TELEGRAM": "Telegram"
+  },
+  "providers": {
+    "meta_cloud": "WhatsApp Business Cloud API",
+    "africastalking": "Africa's Talking",
+    "termii": "Termii",
+    "twilio": "Twilio",
+    "log": "Log (no delivery)",
+    "webchat": "Web chat",
+    "meta_messenger": "Messenger",
+    "meta_instagram": "Instagram",
+    "telegram_bot": "Telegram bot"
+  },
+  "submit": "Soumettre à Meta",
+  "submitted": "Modèle soumis à Meta pour approbation",
+  "addStandard": "Ajouter les modèles Kasuwa"
+}

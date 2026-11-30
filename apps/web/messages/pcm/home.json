@@ -1,0 +1,282 @@
+{
+  "title": "Today",
+  "done": "Don do",
+  "greeting": {
+    "morning": "Good morning, {name}",
+    "afternoon": "Good afternoon, {name}",
+    "evening": "Good evening, {name}"
+  },
+  "greetingAnon": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening"
+  },
+  "headline": {
+    "breach": "{count, plural, one {<n>#</n> thing don} other {<n>#</n> things don}} pass deadline.",
+    "risk": "{count, plural, one {<n>#</n> thing go} other {<n>#</n> things go}} break inside two hours.",
+    "closing": "<n>{count, plural, one {# deal} other {# deals}}</n> wey worth <n>{amount}</n> go close dis week.",
+    "quiet": "<n>{count, plural, one {# deal don} other {# deals don}}</n> go quiet.",
+    "messaged": "<n>{count, plural, one {# customer} other {# customers}}</n> don message you.",
+    "unpaid": "<n>{amount}</n> for payment links never pay yet.",
+    "slaLow": "Service level na <n>{pct}%</n>, e dey under target.",
+    "waiting": "<n>{count}</n> dey wait for di queue.",
+    "clear": "Nothing dey at risk."
+  },
+  "needs": {
+    "title": "NA YOU DEY NEEDED",
+    "count": "{count, plural, one {# thing} other {# things}} · di most urgent first",
+    "newItems": "{count} new ·",
+    "show": "show",
+    "tone": {
+      "breach": "Don pass",
+      "risk": "E dey risk"
+    },
+    "kind": {
+      "task": "Follow-up don reach",
+      "conversation": "Conversation",
+      "deal": "Deal"
+    },
+    "overdue": "E suppose finish by {time}.",
+    "dueAt": "E dey due by {time}.",
+    "slaBreached": "{who} dey wait pass di reply time",
+    "slaSoon": "{who} go soon pass di reply time",
+    "messaged": "{who} don message you",
+    "reply": "Reply",
+    "openDeal": "Open deal",
+    "closeDatePassed": "{name}: close date don pass",
+    "closeDatePassedHint": "Change di close date or close di deal.",
+    "quiet": "{name} don go quiet",
+    "quietHint": "Nothing don move for dis stage for some time.",
+    "snooze": "Snooze",
+    "snoozeHint": "Snooze · H",
+    "done": "Don do",
+    "doneHint": "Don do · Y",
+    "doneInline": "Don do ·",
+    "undo": "Undo",
+    "doneToast": "Don do: {title}",
+    "snoozeOption": {
+      "later": "Later today",
+      "tomorrow": "Tomorrow morning",
+      "monday": "Monday",
+      "reply": "When dem reply"
+    },
+    "clear": "You don clear everything.",
+    "clearNext": "You don clear everything.",
+    "swipeHint": "Swipe right to finish am, left to snooze am.",
+    "cardTitle": "Wetin need you"
+  },
+  "schedule": {
+    "title": "TODAY SCHEDULE",
+    "count": "{count, plural, one {# item} other {# items}}",
+    "empty": "Nothing dey scheduled for today."
+  },
+  "recent": {
+    "title": "WEY YOU SEE RECENTLY",
+    "empty": "Records wey you open go show here."
+  },
+  "numbers": {
+    "title": "YOUR NUMBERS",
+    "pipeline": "OPEN PIPELINE",
+    "won": "WON DIS MONTH",
+    "closingWeek": "CLOSING DIS WEEK",
+    "openDeals": "{count, plural, one {# open deal} other {# open deals}}",
+    "wonDeals": "{count, plural, one {# deal won} other {# deals won}}"
+  },
+  "shift": {
+    "yourState": "YOUR STATE",
+    "queue": "YOUR QUEUE",
+    "waiting": "OPEN CONVERSATIONS",
+    "waitingHint": "wey dem give you",
+    "oldest": "OLDEST WEY NO READ",
+    "start": "Start to take contacts"
+  },
+  "floor": {
+    "title": "DI FLOOR",
+    "live": "live",
+    "serviceLevel": "SERVICE LEVEL",
+    "waiting": "DEY WAIT",
+    "longestWait": "LONGEST WAIT",
+    "agentsAvailable": "AGENTS WEY AVAILABLE",
+    "ofTotal": "{available} for {total}",
+    "noBoard": "No wallboard dey set up, so no live floor figures.",
+    "openWallboards": "Open wallboards",
+    "cardTitle": "The floor",
+    "liveLabel": "Live"
+  },
+  "shop": {
+    "title": "YOUR SHOP",
+    "week": "dis week",
+    "sales": "SALES",
+    "unpaid": "DEY WAIT TO PAY",
+    "links": "{count, plural, one {# payment link} other {# payment links}}",
+    "replyAction": "Reply customers",
+    "linkAction": "Send payment link",
+    "customerAction": "Add customer"
+  },
+  "firstRun": {
+    "headline": "Make we ready {workspace}",
+    "intro": "Four steps, about 25 minutes. Do dem any order, skip any, and come back from Today anytime.",
+    "setup": "SET UP YOUR WORKSPACE",
+    "progress": "Setup progress",
+    "connect": {
+      "title": "Connect WhatsApp",
+      "body": "Reply customers from one shared number, with consent tracked for you.",
+      "todo": "No connect yet",
+      "done": "Don connect",
+      "action": "Connect",
+      "time": "About 5 min",
+      "note": "You go need the phone wey get WhatsApp Business app, or number wey fit receive SMS."
+    },
+    "import": {
+      "title": "Import your contacts",
+      "body": "From spreadsheet, Google Contacts or your phone. We go match columns and catch duplicates.",
+      "todo": "No contacts yet",
+      "done": "{count} contacts imported",
+      "action": "Import",
+      "time": "About 10 min"
+    },
+    "invite": {
+      "title": "Invite your team",
+      "body": "Sales reps go get their own logins so you fit see who do wetin.",
+      "status": "{count} invited",
+      "action": "Invite",
+      "time": "About 2 min"
+    },
+    "pipeline": {
+      "title": "Set up your pipeline",
+      "body": "Start from our B2B stages: Discovery, Qualified, Proposal, Negotiation, Closed. Rename dem anytime.",
+      "todo": "No start yet",
+      "action": "Review stages",
+      "time": "About 3 min"
+    },
+    "shop": "YOUR SHOP",
+    "shopHint": "go show with your first sale",
+    "sales": "SALES",
+    "salesHint": "E go show once payment enter",
+    "customers": "NEW CUSTOMERS",
+    "customersHint": "Count go start when contacts enter",
+    "crumbToday": "Today",
+    "crumbSetUp": "Set up",
+    "skipAll": "Skip setup for now",
+    "welcome": "WELCOME, {name}",
+    "skip": "Skip",
+    "skipped": "Skipped. Undo",
+    "done": "Done",
+    "steps": {
+      "workspace": "Workspace",
+      "whatsapp": "WhatsApp",
+      "contacts": "Contacts",
+      "pipeline": "Pipeline",
+      "team": "Team"
+    },
+    "workspace": {
+      "title": "Create your workspace",
+      "body": "{tenant}.kasuwa.ng"
+    },
+    "ofDone": "{done} OF {total} DONE",
+    "whenDone": "WHEN YOU DONE",
+    "whenDoneBody": "This page go turn your Today: deals wey dey close soon, conversations wey dey wait, and money wey dem owe. No celebration screen; just “You don set up” and the next best thing to do."
+  },
+  "dash": {
+    "widgetOptions": "{title} options",
+    "openFull": "Open the full view",
+    "noOptions": "No options yet",
+    "customise": "Customise",
+    "range": {
+      "label": "Period",
+      "today": "Today",
+      "7d": "7 days",
+      "30d": "30 days",
+      "quarter": "Quarter"
+    },
+    "currency": {
+      "label": "Currency",
+      "search": "Search currency",
+      "none": "No currency match"
+    },
+    "recent": "Wetin you don look recently",
+    "next": {
+      "title": "Next best actions",
+      "subtitle": "We rank am by wetin don reach time or dey risk · updated {time}",
+      "why": "Why:",
+      "notNow": "Not now",
+      "footnote": "E base on your deals, calls and chats. Nothing dey comot your workspace."
+    },
+    "agenda": {
+      "title": "Today agenda",
+      "subtitle": "{count, plural, one {# item} other {# items}} · {date}",
+      "done": "Done",
+      "dueToday": "Due today"
+    },
+    "deals": {
+      "title": "Deals wey need attention",
+      "subtitle": "Dem dey go stale or close date don pass",
+      "empty": "None of your deals need attention.",
+      "closes": "e go close {date}",
+      "rotting": "{days, plural, one {# day} other {# days}} for {stage}",
+      "closePassed": "Close date don pass",
+      "update": "Update deal",
+      "count": "{count, plural, one {# deal} other {# deals}}",
+      "noRate": "No {from} to {to} rate"
+    },
+    "chats": {
+      "title": "WhatsApp wey dey wait reply",
+      "subtitle": "Reply countdown",
+      "empty": "No WhatsApp chat dey wait you.",
+      "closed": "Window don close",
+      "open": "Window dey open",
+      "left": "{time} left",
+      "overdue": "Overdue",
+      "reply": "Reply",
+      "template": "Send template"
+    },
+    "quota": {
+      "title": "Quota attainment",
+      "subtitle": "{period} · closed won",
+      "subtitleNone": "This quarter",
+      "empty": "Dem never set quota for you this quarter.",
+      "openForecast": "Open forecast",
+      "won": "Won",
+      "commit": "Commit",
+      "gap": "Gap",
+      "ofQuota": "of quota",
+      "aria": "{pct}% of quota won",
+      "footer": "Quota <b>{quota}</b>. You need <b>{need}</b> more for {days, plural, one {# day} other {# days}}."
+    },
+    "forecast": {
+      "title": "Forecast vs quota",
+      "subtitle": "{period} · team",
+      "subtitleNone": "This quarter · team",
+      "empty": "Dem never set quota for this quarter.",
+      "open": "Open forecast",
+      "won": "Closed won",
+      "commit": "Commit, with won",
+      "best": "Best case, with commit",
+      "quota": "Quota",
+      "ofQuota": "{pct}% of quota",
+      "target": "{period} target",
+      "barLabel": "Won, commit and best case against quota",
+      "summary": "Commit cover <b>{commit}%</b> of quota. Best case reach <b>{best}%</b>, {short} short."
+    },
+    "approvals": {
+      "title": "Approvals",
+      "subtitle": "Dem dey wait you · {count}",
+      "empty": "Nothing dey wait for your approval.",
+      "approve": "Approve",
+      "decline": "Decline"
+    },
+    "pipeline": {
+      "title": "Pipeline by stage",
+      "subtitle": "Open deals · {total}",
+      "empty": "No open deals.",
+      "deals": "{count, plural, one {# deal} other {# deals}}"
+    },
+    "leaderboard": {
+      "title": "Team leaderboard",
+      "subtitle": "Closed won · {period}",
+      "empty": "No closed-won figure yet.",
+      "ofQuota": "{pct}% of quota"
+    },
+    "noRate": "Exchange rate no dey for {from} to {to}, so we no fit show dis figures. Add the rate for Settings."
+  }
+}
