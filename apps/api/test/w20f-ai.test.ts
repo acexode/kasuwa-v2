@@ -61,3 +61,29 @@ describe('AI usage summary', () => {
     expect((await B.get('/ai/usage')).body.data.counts.chats).toBe(0);
   });
 });
+
+describe('Monthly AI limit (W21-A)', () => {
+  it('stores the limit, reports it in usage, and refuses calls once it is reached', async () => {
+    const c = await signup(app, 'W21A C');
+    const C = api(app, c.token, c.slug);
+    expect((await C.get('/ai/settings')).body.data.monthlyCreditLimit).toBeNull();
+    expect((await C.get('/ai/usage')).body.data.credits).toMatchObject({ limit: null, percentUsed: null, limitState: 'none' });
+    expect((await C.put('/ai/settings', { monthlyCreditLimit: 0 })).status).toBe(400);
+
+    expect((await C.put('/ai/settings', { monthlyCreditLimit: 1 })).status).toBe(200);
+    expect((await C.get('/ai/usage')).body.data.credits).toMatchObject({ limit: 1, percentUsed: 0, limitState: 'ok' });
+    // Below the limit: allowed (a long message spends over a credit with the mock model).
+    const first = await C.post('/ai/draft-reply', { message: 'x '.repeat(4000) });
+    expect(first.status).toBe(201);
+    const blocked = await C.post('/ai/draft-reply', { message: 'hello' });
+    expect(blocked.status).toBe(429);
+    expect(blocked.body.type).toContain('ai_limit_reached');
+    expect(blocked.body.detail).toMatch(/monthly AI limit/);
+    expect((await C.get('/ai/usage')).body.data.credits).toMatchObject({ limitState: 'reached' });
+
+    // Raising or clearing the limit lets calls through again; other workspaces were never affected.
+    await C.put('/ai/settings', { monthlyCreditLimit: null });
+    expect((await C.post('/ai/draft-reply', { message: 'hello' })).status).toBe(201);
+    expect((await A.post('/ai/draft-reply', { message: 'hello' })).status).toBe(201);
+  });
+});

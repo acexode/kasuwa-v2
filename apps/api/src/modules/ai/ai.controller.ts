@@ -125,6 +125,7 @@ export class AiController {
         mcpClientEnabled: z.boolean(),
         defaultSmartModel: z.string().nullable(),
         defaultFastModel: z.string().nullable(),
+        monthlyCreditLimit: z.number().int().min(1).max(1_000_000_000).nullable(),
       })
       .partial()
       .parse(body);
