@@ -72,7 +72,7 @@ export function CommunicationPage() {
   const wa = acct('WHATSAPP'); const waO = toneOf(ov('WHATSAPP')?.status ?? 'not_configured');
   cards.push({
     kind: 'WHATSAPP', name: t('names.WHATSAPP'), sub: wa ? [wa.name, wa.displayPhone ?? wa.identifier].filter(Boolean).join(' · ') : t('sub.WHATSAPP'), tone: waO.tone, toneLabel: t(`status.${waO.key}`),
-    facts: [[t('f.quality'), wa?.qualityRating ?? na], [t('f.templates'), wa ? String((templates.data ?? []).filter((x) => x.channelAccountId === wa.id && x.status === 'APPROVED').length) : na], [t('f.lastIn'), wa ? timeAgo(summary.data?.lastInbound[wa.id], locale) : na], [t('f.sent'), fmt(sent.WHATSAPP ?? 0, locale)]],
+    facts: [[t('f.quality'), wa ? (wa.qualityRating ?? '—') : na], [t('f.templates'), wa ? String((templates.data ?? []).filter((x) => x.channelAccountId === wa.id && x.status === 'APPROVED').length) : na], [t('f.lastIn'), wa ? timeAgo(summary.data?.lastInbound[wa.id], locale) : na], [t('f.sent'), fmt(sent.WHATSAPP ?? 0, locale)]],
     action: wa ? manage('settings/channels') : setUp('WHATSAPP'),
   });
   const em = ov('EMAIL'); const emO = toneOf(em?.status ?? 'not_configured');
@@ -86,14 +86,14 @@ export function CommunicationPage() {
   const sms = acct('SMS'); const smsO = toneOf(ov('SMS')?.status ?? 'not_configured');
   cards.push({
     kind: 'SMS', name: t('names.SMS'), sub: sms ? [sms.identifier ? t('sub.senderId', { id: sms.identifier }) : sms.name, sms.provider].join(' · ') : t('sub.SMS'), tone: smsO.tone, toneLabel: t(`status.${smsO.key}`),
-    facts: [[t('f.provider'), sms?.provider ?? na], [t('f.senderId'), sms?.identifier ?? na], [t('f.lastIn'), sms ? timeAgo(summary.data?.lastInbound[sms.id], locale) : na], [t('f.sentShort'), fmt(sent.SMS ?? 0, locale)]],
+    facts: [[t('f.provider'), sms ? sms.provider : na], [t('f.senderId'), sms?.identifier ?? na], [t('f.lastIn'), sms ? timeAgo(summary.data?.lastInbound[sms.id], locale) : na], [t('f.sentShort'), fmt(sent.SMS ?? 0, locale)]],
     action: sms ? manage('settings/channels') : setUp('SMS'),
   });
   const vO = toneOf(conn ? 'active' : 'not_configured');
   cards.push({
     kind: 'VOICE', name: t('names.VOICE'), sub: conn ? conn.name : t('sub.VOICE'), tone: vO.tone, toneLabel: t(`status.${vO.key}`),
     facts: [[t('f.provider'), conn?.provider ?? na], [t('f.agents'), conn ? t('agentsLinked', { linked, total: agents.data?.length ?? 0 }) : na], [t('f.recording'), keep ? (keep.retentionDays ? t('keptDays', { count: keep.retentionDays }) : t('keptForever')) : na], [t('f.consent'), conn ? (conn.config.enforceConsent ? t('on') : t('off')) : na]],
-    action: manage('settings/telephony'),
+    action: conn ? manage('settings/telephony') : <Link href={href('settings/telephony')} className={`${btnSecondary32} no-underline`}><PlusIcon size={16} />{t('setUp', { name: t('names.VOICE') })}</Link>,
   });
   const wc = acct('WEBCHAT'); const wcO = toneOf(ov('WEBCHAT')?.status ?? 'not_configured');
   cards.push({

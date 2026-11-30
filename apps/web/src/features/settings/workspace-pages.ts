@@ -9,7 +9,7 @@ const PAGES: [group: SettingsGroup, id: string, path: string, icon: string, flag
   ['workspace', 'lab', 'lab', 'ab-tests', 'WORKSPACE'],
 ];
 PAGES.forEach(([group, id, path, icon, flag], i) =>
-  registerSettingsPage({ group, id, labelKey: `settingsNav.pages.${id}`, icon, flag, href: (t) => `/${t}/settings/${path}`, order: 300 + i }),
+  registerSettingsPage({ group, id, labelKey: `settingsNav.pages.${id}`, icon, flag, href: (t) => `/${t}/settings/${path}`, order: id === 'communication' ? -1 : 300 + i }),
 );
 
 /** The admin panel link is added by `SettingsPage` once the API confirms the user is an instance admin. */
