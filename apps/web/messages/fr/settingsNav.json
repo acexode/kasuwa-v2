@@ -55,7 +55,8 @@
     "communication": "Vue d’ensemble des communications",
     "layout": "Mises en page",
     "legal": "Mentions légales",
-    "admin": "Administration de l’instance"
+    "admin": "Administration de l’instance",
+    "views": "Vues enregistrées"
   },
   "groupDesc": {
     "you": "Rien que pour vous",
@@ -112,7 +113,8 @@
     "privacy": "Accès et suppression NDPA",
     "audit": "Chaque changement, qui et quand",
     "legal": "DPA, conditions, sous-traitants",
-    "admin": "État, files, config et indicateurs"
+    "admin": "État, files, config et indicateurs",
+    "views": "Vues partagées et qui les voit"
   },
   "back": "Retour à l’app",
   "search": "Rechercher dans les paramètres",

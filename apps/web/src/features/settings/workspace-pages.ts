@@ -2,7 +2,6 @@ import { registerSettingsPage, type SettingsGroup } from './nav/registry';
 
 /** Workspace pages added by W5-D (W5-C's table already lists the older ones). Orders 300+ so they follow those. */
 const PAGES: [group: SettingsGroup, id: string, path: string, icon: string, flag?: string][] = [
-  ['layouts', 'layout', 'layout', 'page-layout', 'LAYOUTS'],
   ['channels', 'communication', 'communication', 'broadcasts', 'MARKETING_MANAGE'],
   ['data', 'translations', 'translations', 'translate', 'DATA_MODEL'],
   ['compliance', 'legal', 'legal', 'scale', 'WORKSPACE'],
