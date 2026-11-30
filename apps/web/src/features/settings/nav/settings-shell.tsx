@@ -61,7 +61,7 @@ function SettingsAside({ tenant, groups, current, openSearch }: { tenant: string
                 type="button"
                 aria-expanded={expanded}
                 onClick={() => setOpen((o) => ({ ...o, [g.group]: !expanded }))}
-                className={cn('flex h-9 w-full items-center gap-2.5 rounded-menu pl-2.5 pr-2 text-left text-[12px] font-medium hover:bg-rail-active-bg hover:text-rail-text-strong', expanded ? 'text-rail-text-strong' : 'text-rail-text')}
+                className={cn('flex h-9 w-full items-center gap-2.5 rounded-menu pl-2.5 pr-2 text-left text-[14px] font-medium hover:bg-rail-active-bg hover:text-rail-text-strong', expanded ? 'text-rail-text-strong' : 'text-rail-text')}
               >
                 <span className="flex-1 truncate">{tr(g.labelKey)}</span>
                 {!expanded && needs && dot}
