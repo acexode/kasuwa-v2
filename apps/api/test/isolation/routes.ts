@@ -322,6 +322,7 @@ export const ISOLATION_CASES: IsolationCase[] = [
   { name: 'W7C consent rows on a contact point', method: 'get', path: () => '/consent/contact-points?address=victim%40example.com', list: true },
   { name: 'W49 list DND', method: 'get', path: () => '/consent/dnd', list: true, skip: ['otherProgramme'] },
   { name: 'W49 consent settings', method: 'get', path: () => '/consent/settings', list: true, skip: ['otherProgramme'] },
+  { name: 'W20-H consent summary', method: 'get', path: () => '/consent/summary', list: true, skip: ['otherProgramme'] },
   { name: 'W49 list DSARs', method: 'get', path: () => '/privacy/dsar', list: true },
   { name: 'W49 DSAR for victim person', method: 'post', path: () => '/privacy/dsar', body: (fx) => ({ type: 'ACCESS', personId: fx.victim.personId }) },
   { name: 'W49 unknown DSAR export', method: 'get', path: () => '/privacy/dsar/00000000-0000-4000-8000-000000000001/export' },

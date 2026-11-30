@@ -182,6 +182,41 @@ export class ConsentService implements ConsentPort {
     );
   }
 
+  /**
+   * Headline figures for the consent page: how many contacts have said yes per channel, how many have no ledger row at
+   * all, where the last 30 days of grants came from, and the DND list by origin. Counts only; no personal data.
+   */
+  async summary(tx: Tx) {
+    const people = await row<{ contacts: number; whatsapp: number; sms: number; none: number }>(tx, sql`
+      with latest as (
+        select distinct on (person_id, channel) person_id, channel, status, expires_at
+        from consent_record
+        where person_id is not null and subject_type = 'person' and purpose = 'marketing' and deleted_at is null
+        order by person_id, channel, created_at desc
+      ), yes as (
+        select person_id, channel from latest where status = 'GRANTED' and (expires_at is null or expires_at > now())
+      )
+      select
+        (select count(*) from person where deleted_at is null)::int as contacts,
+        (select count(distinct person_id) from yes where channel in ('WHATSAPP', 'ALL'))::int as whatsapp,
+        (select count(distinct person_id) from yes where channel in ('SMS', 'ALL'))::int as sms,
+        (select count(*) from person p where p.deleted_at is null and not exists (select 1 from consent_record c where c.person_id = p.id and c.deleted_at is null))::int as none`);
+    const sources = await rows<{ source: string | null; n: number }>(tx, sql`
+      select coalesce(nullif(source, ''), 'unknown') as source, count(*)::int as n
+      from consent_record
+      where status = 'GRANTED' and deleted_at is null and created_at > now() - interval '30 days'
+      group by 1 order by n desc, source limit 6`);
+    const dnd = await rows<{ source: string; n: number; last_at: string | null }>(tx, sql`
+      select source, count(*)::int as n, max(created_at) as last_at from dnd_entry where deleted_at is null group by source`);
+    const by = (k: string) => dnd.find((d) => d.source === k);
+    const nccAt = by('NCC')?.last_at;
+    return {
+      contacts: people?.contacts ?? 0, whatsappOptIn: people?.whatsapp ?? 0, smsOptIn: people?.sms ?? 0, noConsentRecord: people?.none ?? 0,
+      sources: sources.map((r) => ({ source: r.source ?? 'unknown', count: r.n })),
+      dnd: { total: dnd.reduce((a, d) => a + d.n, 0), ncc: by('NCC')?.n ?? 0, customerRequest: by('CUSTOMER_REQUEST')?.n ?? 0, tenant: by('TENANT')?.n ?? 0, lastNccAt: nccAt ? toIso(nccAt) : null },
+    };
+  }
+
   /** The contact's ledger: their own rows, their leads' rows and the rows on every contact point they use (newest first). */
   async ledger(tx: Tx, personId: string) {
     const { leadIds, points } = await this.scopeOf(tx, personId);

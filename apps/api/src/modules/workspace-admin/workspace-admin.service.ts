@@ -16,6 +16,9 @@ export const LegalPatch = z
     termsUrl: z.string().url().nullable(),
     dpaContactEmail: z.string().email().nullable(),
     dataProcessingRegion: z.string().min(2).max(60).nullable(),
+    dpoName: z.string().min(1).max(120).nullable(),
+    ndpcCategory: z.enum(['MAJOR', 'ORDINARY']).nullable(),
+    ndpcRegistrationNumber: z.string().min(1).max(60).nullable(),
   })
   .partial()
   .strict();
@@ -61,6 +64,7 @@ export class WorkspaceAdminService {
     return {
       privacyPolicyUrl: s('privacyPolicyUrl'), termsUrl: s('termsUrl'), dpaContactEmail: s('dpaContactEmail'),
       dataProcessingRegion: s('dataProcessingRegion'), dpaAcceptedAt: s('dpaAcceptedAt'), dpaAcceptedBy: s('dpaAcceptedBy'),
+      dpoName: s('dpoName'), ndpcCategory: s('ndpcCategory'), ndpcRegistrationNumber: s('ndpcRegistrationNumber'),
     };
   }
 
