@@ -1,14 +1,19 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { KbdChip, Banner, Button, Card, Field, Input, Select, Skeleton, Switch, Tabs, Textarea, toast } from '@kasuwa/ui';
+import { Banner, Button, Card, Field, Input, Select, Skeleton, Switch, Textarea, toast, PlusIcon } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { SettingsPage } from '@/features/settings/chrome';
+import { Pill, RelayTabs, relBtn, relPrimary } from '@/features/relay/relay-ui';
+import { useMyProfile } from '@/features/settings/profile/use-profile';
+import { fmt, useObjectStats } from './data-ui';
+import { NewFieldSheet } from './new-field-sheet';
+import { RollupDialog } from './rollup-dialog';
 import { errText, type AdminObject } from './admin-model';
 import { DuplicatesTab } from './duplicates-tab';
 import { FieldsTab } from './fields-tab';
@@ -118,51 +123,88 @@ function RecordTypesTab({ object }: { object: AdminObject }) {
   );
 }
 
+type TabKey = 'fields' | 'relationships' | 'rules' | 'duplicates' | 'search' | 'indexes' | 'translations' | 'types' | 'settings';
+
 export function ObjectAdminPage({ objectId }: { objectId: string }) {
   const t = useTranslations('dataModel');
+  const o = useTranslations('dataSettings.object');
+  const locale = useLocale();
   const objects = useAdminObjects();
+  const stats = useObjectStats();
+  const profile = useMyProfile();
+  const canEdit = profile.data?.permissionFlags.includes('DATA_MODEL') ?? false;
   const { tenant } = useParams<{ tenant: string }>();
-  const object = objects.data?.find((o) => o.id === objectId);
+  const [tab, setTab] = useState<TabKey>('fields');
+  const [drawer, setDrawer] = useState(false);
+  const [rollup, setRollup] = useState(false);
+  const object = objects.data?.find((x) => x.id === objectId);
+  const rules = useQuery({
+    queryKey: qk(getTenant(), 'metadata', 'rules', objectId),
+    enabled: !!object,
+    queryFn: async () => (await api.get<{ data: Rule[] }>(`/metadata/objects/${objectId}/validation-rules`)).data,
+  });
+  const types = useQuery({
+    queryKey: qk(getTenant(), 'metadata', 'record-types', objectId),
+    enabled: !!object,
+    queryFn: async () => (await api.get<{ data: { id: string }[] }>(`/metadata/objects/${objectId}/record-types`)).data,
+  });
   if (objects.isLoading) return <div className="p-6"><Skeleton className="h-40 w-full" /></div>;
   if (!object) return <div className="p-6"><Banner tone="danger">{t('loadError')}</Banner></div>;
-  const shown = object.fields.filter((f) => f.isActive).length;
+  const all = objects.data ?? [];
+  const shown = object.fields.filter((f) => (f.isActive || f.isCustom) && !f.isSystem).length;
+  const relations = object.fields.filter((f) => f.isActive && f.type === 'RELATION').length;
+  const records = stats.data?.[object.id];
+  const count = (n: number | undefined) => (n ? n : undefined);
+
   return (
     <SettingsPage
       wide
-      title={object.labelSingular}
-      description={t('objectLead', { plural: object.labelPlural })}
-      crumbs={[{ label: t('title'), href: `/${tenant}/settings/data-model` }]}
+      title={object.labelPlural}
+      description={o('lead', { plural: object.labelPlural.toLowerCase() })}
+      crumbs={[{ label: o('dataModel'), href: `/${tenant}/settings/data-model` }]}
       actions={
         <>
-          <Link href={`/${tenant}/settings/layout`}><Button variant="secondary" className="!h-10 !rounded-control">{t('pageLayouts')}</Button></Link>
-          <Button variant="primary" className="!h-10 !rounded-control" onClick={() => document.getElementById('add-field')?.scrollIntoView({ behavior: 'smooth' })}>
-            {t('newField')}
-            <KbdChip tone="onPrimary">C</KbdChip>
-          </Button>
+          <Link href={`/${tenant}/settings/layout`} className={relBtn}>{t('pageLayouts')}</Link>
+          {canEdit ? <button type="button" className={relPrimary} onClick={() => setDrawer(true)}><PlusIcon size={16} />{t('newField')}</button> : null}
         </>
       }
     >
-      <div className="-mt-1 flex flex-wrap items-center gap-2 text-[13px]">
-        <span className="inline-flex h-[22px] items-center gap-1.5 rounded-tag bg-seg-track px-2 font-semibold text-slate-strong">
-          <span aria-hidden className="size-1.5 rounded-full bg-slate" />
-          {object.isCustom ? t('custom') : t('standard')}
+      <div className="-mt-1 flex flex-wrap items-center gap-3 text-[13px] text-slate">
+        <Pill tone={object.isCustom ? 'jade' : 'neutral'}>{object.isCustom ? t('custom') : t('standard')}</Pill>
+        <span>
+          {o('apiName')} <span className="font-mono text-[12px] text-slate-strong">{object.apiName}</span>
+          {typeof records === 'number' ? <> · {o('records', { n: fmt(records, locale) })}</> : null}
         </span>
-        <span className="text-slate-strong">{t('fieldsShown', { shown, total: object.fields.length })}</span>
       </div>
-      <Tabs
-        defaultValue="fields"
-        items={[
-          { value: 'fields', label: `${t('fields')} ${object.fields.length}`, content: <FieldsTab object={object} allObjects={objects.data ?? []} /> },
-          { value: 'relationships', label: t('relationships'), content: <RelationshipsTab object={object} allObjects={objects.data ?? []} /> },
-          { value: 'rules', label: t('rules'), content: <RulesTab object={object} /> },
-          { value: 'duplicates', label: t('duplicates'), content: <DuplicatesTab object={object} /> },
-          { value: 'search', label: t('searchFields'), content: <SearchTab object={object} /> },
-          { value: 'indexes', label: t('indexes.tab'), content: <IndexesTab object={object} /> },
-          { value: 'translations', label: t('translations'), content: <TranslationsTab object={object} /> },
-          { value: 'types', label: t('recordTypes'), content: <RecordTypesTab object={object} /> },
-          { value: 'settings', label: t('objectSettings.tab'), content: <ObjectSettingsTab object={object} /> },
+      <RelayTabs
+        label={o('tabs')}
+        value={tab}
+        onChange={(k) => setTab(k as TabKey)}
+        tabs={[
+          { key: 'fields', label: t('fields'), count: shown },
+          { key: 'relationships', label: t('relationships'), count: count(relations) },
+          { key: 'rules', label: t('rules'), count: count(rules.data?.length) },
+          { key: 'duplicates', label: t('duplicates') },
+          { key: 'search', label: t('searchFields') },
+          { key: 'indexes', label: t('indexes.tab') },
+          { key: 'translations', label: t('translations') },
+          { key: 'types', label: t('recordTypes'), count: count(types.data?.length) },
+          { key: 'settings', label: t('objectSettings.tab') },
         ]}
       />
+      <div role="tabpanel">
+        {tab === 'fields' ? <FieldsTab object={object} allObjects={all} /> : null}
+        {tab === 'relationships' ? <RelationshipsTab object={object} allObjects={all} /> : null}
+        {tab === 'rules' ? <RulesTab object={object} /> : null}
+        {tab === 'duplicates' ? <DuplicatesTab object={object} /> : null}
+        {tab === 'search' ? <SearchTab object={object} /> : null}
+        {tab === 'indexes' ? <IndexesTab object={object} /> : null}
+        {tab === 'translations' ? <TranslationsTab object={object} /> : null}
+        {tab === 'types' ? <RecordTypesTab object={object} /> : null}
+        {tab === 'settings' ? <ObjectSettingsTab object={object} /> : null}
+      </div>
+      <NewFieldSheet object={object} allObjects={all} open={drawer} onClose={() => setDrawer(false)} onRollup={() => setRollup(true)} />
+      {rollup ? <RollupDialog object={object} allObjects={all} onClose={() => setRollup(false)} /> : null}
     </SettingsPage>
   );
 }

@@ -3905,5 +3905,21 @@
   ],
   "source": "marketing/009_c363d6d7",
   "dataFill": false
+ },
+ {
+  "name": "cube",
+  "viewBox": "0 0 24 24",
+  "strokeWidth": 2,
+  "fill": "none",
+  "linecap": "round",
+  "linejoin": "round",
+  "inner": "<path d=\"M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10\"></path>",
+  "uses": 2,
+  "labels": [
+   "Fleet vehicles",
+   "Products"
+  ],
+  "source": "settings-data-model/settings-data",
+  "dataFill": false
  }
 ]

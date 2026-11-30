@@ -1,17 +1,15 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { Sigma } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Button, Card, Dialog, Field, IconButton, Input, Select, Switch, Tag, Textarea, toast, EditIcon, TrashIcon, CheckIcon } from '@kasuwa/ui';
+import { Banner, Button, Dialog, Field, Input, Switch, Textarea, toast, TrashIcon, CheckIcon, MoreIcon, ViewedIcon } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { useConfirm } from '@/shell/confirm';
-import { errText, optionsFromLines, useInvalidate, type AdminField, type AdminObject } from './admin-model';
+import { errText, useInvalidate, type AdminField, type AdminObject } from './admin-model';
 import { OptionEditor } from './option-editor';
-import { RollupDialog } from './rollup-dialog';
-
-export const FIELD_TYPES = ['TEXT', 'NUMBER', 'NUMERIC', 'BOOLEAN', 'DATE', 'DATE_TIME', 'SELECT', 'MULTI_SELECT', 'RATING', 'CURRENCY', 'RELATION', 'FORMULA'];
+import { BodyRow, FilterChip, HeadRow, Pill, SearchBox, Surface } from '@/features/relay/relay-ui';
+import { KIND_TILES } from './new-field-sheet';
 
 /** Edit dialog for one field. Standard fields only allow label, description and visibility; custom fields also delete. */
 const ENCRYPTABLE = ['TEXT', 'EMAILS', 'PHONES'];
@@ -98,76 +96,83 @@ export function FieldEditDialog({ field, onClose, objectApiName }: { field: Admi
   );
 }
 
-/** Field list with edit/delete, rollups and the add-field form. */
+const COLS = 'minmax(0,1fr) 160px minmax(0,1.1fr) 88px 96px 72px 40px';
+
+/** Stored type -> the tile it is created from, for the icon. */
+const TILE_OF: Record<string, string> = { TEXT: 'TEXT', RICH_TEXT: 'TEXT', NUMBER: 'NUMBER', NUMERIC: 'NUMBER', RATING: 'NUMBER', CURRENCY: 'CURRENCY', DATE: 'DATE', DATE_TIME: 'DATE', SELECT: 'SELECT', MULTI_SELECT: 'SELECT', RELATION: 'RELATION', MORPH_RELATION: 'RELATION', PHONES: 'PHONES', EMAILS: 'EMAILS', BOOLEAN: 'BOOLEAN', FORMULA: 'FORMULA', FILES: 'FILES' };
+
+type Tr = (k: string, v?: Record<string, string | number>) => string;
+
+/** One-line description of a field's type: "Picklist · 6 options", "Lookup → Accounts", "Formula · expression". */
+export function describeType(f: AdminField, allObjects: AdminObject[], t: Tr): string {
+  const tile = TILE_OF[f.type];
+  const base = tile ? t(`kinds.${tile}`) : f.type;
+  if (f.type === 'SELECT' || f.type === 'MULTI_SELECT') return t('typeOptions', { type: base, n: f.options?.length ?? 0 });
+  if (f.type === 'RELATION') return t('typeLookup', { type: base, target: allObjects.find((o) => o.apiName === f.relation?.targetObject)?.labelPlural ?? f.relation?.targetObject ?? '' });
+  if (f.type === 'FORMULA') return t('typeExpr', { type: base, expr: String(f.settings?.expression ?? '') });
+  const rollup = f.settings?.rollup as { op?: string } | undefined;
+  if (rollup) return t('typeRollup', { op: String(rollup.op ?? '') });
+  return base;
+}
+
+/** The design's field table: icon, name, API name, type, required, source and edit. System fields are folded behind "Show". */
 export function FieldsTab({ object, allObjects }: { object: AdminObject; allObjects: AdminObject[] }) {
-  const t = useTranslations('dataModel');
-  const invalidate = useInvalidate();
-  const [f, setF] = useState({ apiName: '', label: '', type: 'TEXT', expression: '', resultType: 'number', options: '', target: '' });
-  const [check, setCheck] = useState<string | null>(null);
+  const t = useTranslations('dataSettings.drawer');
+  const o = useTranslations('dataSettings.object');
   const [editing, setEditing] = useState<string | null>(null);
-  const [rollup, setRollup] = useState(false);
+  const [search, setSearch] = useState('');
+  const [source, setSource] = useState('');
+  const [req, setReq] = useState('');
+  const [showSystem, setShowSystem] = useState(false);
   const editField = object.fields.find((x) => x.id === editing);
-  const body = () => ({
-    apiName: f.apiName, label: f.label, type: f.type,
-    ...(f.type === 'FORMULA' ? { settings: { expression: f.expression, resultType: f.resultType } } : {}),
-    ...(f.type === 'SELECT' || f.type === 'MULTI_SELECT' ? { options: f.options.trim() ? optionsFromLines(f.options) : [{ value: 'OPTION_1', label: 'Option 1' }] } : {}),
-    ...(f.type === 'RELATION' ? { relation: { kind: 'MANY_TO_ONE', targetObject: f.target } } : {}),
-  });
-  const add = useMutation({
-    mutationFn: () => api.post(`/metadata/objects/${object.id}/fields`, body()),
-    onSuccess: () => { void invalidate('metadata'); toast({ title: t('saved'), variant: 'success' }); setF({ ...f, apiName: '', label: '', expression: '', options: '' }); },
-  });
-  // Live validation of the formula against this object.
-  const validate = useMutation({
-    mutationFn: () => api.post<{ data: { ok: boolean; type?: string; error?: { message: string } } }>(`/metadata/objects/${object.id}/formula/validate`, { expression: f.expression }),
-    onSuccess: (r) => setCheck(r.data.ok ? `OK: ${r.data.type}` : (r.data.error?.message ?? 'Invalid')),
-  });
-  const ready = f.apiName && f.label && (f.type !== 'RELATION' || f.target);
+  const visible = object.fields.filter((x) => x.isActive || x.isCustom);
+  const system = visible.filter((x) => x.isSystem);
+  const rows = visible.filter((x) => (showSystem || !x.isSystem)
+    && (!source || (source === 'custom') === x.isCustom)
+    && (!req || (req === 'required') === (x.isNullable === false))
+    && `${x.label} ${x.apiName}`.toLowerCase().includes(search.trim().toLowerCase()));
+  const dash = <span className="text-text-disabled">—</span>;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex justify-end">
-        <Button variant="secondary" size="sm" leftIcon={<Sigma size={14} />} onClick={() => setRollup(true)}>{t('rollup.add')}</Button>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchBox value={search} onChange={setSearch} placeholder={o('findField')} className="!w-[260px]" />
+        <FilterChip label={o('source')} idle={o('anySource')} value={source} onChange={setSource} options={[{ value: 'custom', label: o('customOnly') }, { value: 'standard', label: o('standardOnly') }]} anyLabel={o('anySource')} prefix={false} />
+        <FilterChip label={o('required')} idle={o('required')} value={req} onChange={setReq} options={[{ value: 'required', label: o('requiredOnly') }, { value: 'optional', label: o('optionalOnly') }]} anyLabel={o('anyRequired')} prefix={false} />
       </div>
-      <div role="table" aria-label={t('fields')} className="border-t border-ring">
-        <div role="row" className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,1fr)_90px_40px] items-center gap-2 border-b border-ring bg-field px-4 py-2.5 text-xs font-medium tracking-[0.06em] text-slate max-md:hidden">
-          <span>{t('col.label')}</span><span>{t('col.apiName')}</span><span>{t('col.type')}</span><span>{t('col.required')}</span><span />
+      <Surface>
+        <div role="table" aria-label={o('fields')}>
+          <HeadRow cols={COLS}><span>{o('cols.field')}</span><span>{o('cols.apiName')}</span><span>{o('cols.type')}</span><span>{o('cols.required')}</span><span>{o('cols.source')}</span><span className="text-right">{o('cols.layouts')}</span><span /></HeadRow>
+          {rows.map((x) => {
+            const Icon = KIND_TILES.find((k) => k.kind === TILE_OF[x.type])?.icon ?? KIND_TILES[0]!.icon;
+            return (
+              <BodyRow key={x.id} cols={COLS} min={52} className="relative hover:bg-surface-sunken">
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <span aria-hidden className="flex size-7 flex-none items-center justify-center rounded-[8px] bg-surface-sunken text-slate-strong"><Icon size={14} /></span>
+                  <span className={`truncate text-[14px] font-semibold ${x.isActive ? '' : 'text-slate line-through'}`}>{x.label}</span>
+                </span>
+                <span className="truncate font-mono text-[12px] text-slate-strong">{x.apiName}</span>
+                <span className="truncate text-[13px] text-slate-strong">{describeType(x, allObjects, t as unknown as Tr)}</span>
+                <span className="text-jade-text">{x.isNullable === false ? <CheckIcon size={14} aria-label={o('requiredLabel')} /> : dash}</span>
+                <Pill tone={x.isCustom ? 'jade' : 'neutral'}>{x.isCustom ? o('custom') : o('standard')}</Pill>
+                <span className="text-right text-slate" title={o('layoutsHint')}>—</span>
+                <button type="button" aria-label={t('editField', { label: x.label })} title={t('editField', { label: x.label })} onClick={() => setEditing(x.id)} className="flex size-8 items-center justify-center rounded-[10px] text-slate-strong outline-none after:absolute after:inset-0 after:content-[''] hover:bg-seg-track focus-visible:ring-2 focus-visible:ring-focus">
+                  <MoreIcon size={16} />
+                </button>
+              </BodyRow>
+            );
+          })}
+          {!rows.length ? <p className="m-0 px-5 py-8 text-center text-[13px] text-slate">{o('noFields')}</p> : null}
+          {system.length > 0 ? (
+            <div className="flex items-center gap-2 px-5 py-3 text-[13px] text-slate">
+              <ViewedIcon size={14} aria-hidden />
+              <span>{showSystem ? o('systemShown', { n: system.length }) : o('systemHidden', { n: system.length, names: system.slice(0, 3).map((f) => f.label).join(', ') })}</span>
+              <button type="button" onClick={() => setShowSystem(!showSystem)} className="font-semibold text-jade-link hover:underline">{showSystem ? o('hide') : o('show')}</button>
+            </div>
+          ) : null}
         </div>
-        {object.fields.filter((x) => x.isActive || x.isCustom).map((x) => (
-          <div key={x.id} role="row" className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,1fr)_90px_40px] items-center gap-2 border-b border-divider px-4 py-2.5 text-sm hover:bg-seg-track max-md:grid-cols-[minmax(0,1fr)_40px]">
-            <span className={`truncate font-semibold ${x.isActive ? '' : 'text-fg-subtle line-through'}`}>{x.label}</span>
-            <span className="truncate font-mono text-xs text-slate-strong max-md:hidden">{x.apiName}</span>
-            <span className="text-slate-strong max-md:hidden"><Tag color={x.type === 'FORMULA' ? 'teal' : 'gray'}>{x.type}</Tag></span>
-            <span className="text-jade-text max-md:hidden">{x.isNullable === false ? <CheckIcon size={14} aria-label={t('required')} /> : <span className="text-text-disabled">—</span>}</span>
-            <IconButton size="sm" variant="ghost" label={t('editField', { label: x.label })} icon={<EditIcon size={14} />} onClick={() => setEditing(x.id)} />
-          </div>
-        ))}
-      </div>
-      <Card id="add-field" className="flex flex-col gap-3">
-        <h3 className="font-medium">{t('addField')}</h3>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <Field label={t('apiName')}>{(id) => <Input id={id} value={f.apiName} onChange={(e) => setF({ ...f, apiName: e.target.value })} />}</Field>
-          <Field label={t('label')}>{(id) => <Input id={id} value={f.label} onChange={(e) => setF({ ...f, label: e.target.value })} />}</Field>
-          <Field label={t('fieldType')}>{(id) => <Select id={id} value={f.type} onValueChange={(v) => setF({ ...f, type: v })} options={FIELD_TYPES.map((x) => ({ value: x, label: x }))} />}</Field>
-        </div>
-        {f.type === 'FORMULA' ? (
-          <div className="flex flex-col gap-2">
-            <Field label={t('formula')} hint={check ?? undefined}>{(id) => <Textarea id={id} value={f.expression} onChange={(e) => setF({ ...f, expression: e.target.value })} onBlur={() => f.expression && validate.mutate()} />}</Field>
-            <Select value={f.resultType} onValueChange={(v) => setF({ ...f, resultType: v })} options={['number', 'text', 'boolean', 'date', 'datetime'].map((x) => ({ value: x, label: x }))} />
-            <div><Button variant="secondary" onClick={() => validate.mutate()}>{t('formulaCheck')}</Button></div>
-          </div>
-        ) : null}
-        {f.type === 'SELECT' || f.type === 'MULTI_SELECT' ? (
-          <Field label={t('optionLines')} hint={t('optionLinesHint')}>{(id) => <Textarea id={id} rows={3} value={f.options} onChange={(e) => setF({ ...f, options: e.target.value })} />}</Field>
-        ) : null}
-        {f.type === 'RELATION' ? (
-          <Field label={t('relationTarget')}>{(id) => <Select id={id} value={f.target || undefined} placeholder={t('chooseObject')} onValueChange={(v) => setF({ ...f, target: v })} options={allObjects.filter((o) => o.isActive).map((o) => ({ value: o.apiName, label: o.labelSingular }))} />}</Field>
-        ) : null}
-        {add.error ? <Banner tone="danger">{errText(add.error)}</Banner> : null}
-        <div><Button variant="primary" disabled={!ready || add.isPending} onClick={() => add.mutate()}>{t('addField')}</Button></div>
-      </Card>
+      </Surface>
       {editField && <FieldEditDialog key={editField.id} field={editField} objectApiName={object.apiName} onClose={() => setEditing(null)} />}
-      {rollup && <RollupDialog object={object} allObjects={allObjects} onClose={() => setRollup(false)} />}
     </div>
   );
 }

@@ -2,7 +2,9 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
+import dataSettings from '../../../messages/en/dataSettings.json';
 import forecasting from '../../../messages/en/forecasting.json';
+import wsettings from '../../../messages/en/wsettings.json';
 import payments from '../../../messages/en/payments.json';
 import { server } from '@/test/msw';
 import { messages, renderApp } from '@/test/render';
@@ -18,7 +20,7 @@ vi.mock('next/navigation', async () => {
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => '/', useParams: () => ({ tenant: 'acme' }) };
 });
 
-const msgs = { ...messages, payments, forecasting };
+const msgs = { ...messages, payments, forecasting, dataSettings, wsettings };
 const signedIn = (flags: string[]) => [
   http.post('/api/v1/auth/refresh', () => HttpResponse.json({ accessToken: 'jwt' })),
   http.get('/api/v1/auth/me', () => HttpResponse.json({ data: { user: { id: 'u1', email: 'ada@acme.test', name: 'Ada' }, memberships: [{ memberId: 'm1', status: 'active', tenant: { id: 't1', slug: 'acme', name: 'Acme' } }] } })),
@@ -198,7 +200,7 @@ describe('forecast lock on the Forecast screen', () => {
 });
 
 describe('settings forecasting', () => {
-  const settings = { lockWeekday: 5, lockTime: '17:00', lockWeeksBeforeEnd: 4, lockTimeZone: 'Africa/Lagos', reminderHours: 48 };
+  const settings = { stageMap: { WON: 'CLOSED' }, amountField: 'amount', dateField: 'closeDate', ownerField: 'ownerId', periodKind: 'QUARTER', lockWeekday: 5, lockTime: '17:00', lockWeeksBeforeEnd: 4, lockTimeZone: 'Africa/Lagos', reminderHours: 48 };
 
   it('saves the lock rule for revenue admins', async () => {
     let body: unknown;
@@ -209,8 +211,8 @@ describe('settings forecasting', () => {
     expect(screen.getByLabelText('Lock time')).toHaveValue('17:00');
     await userEvent.clear(weeks);
     await userEvent.type(weeks, '3');
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(body).toEqual({ lockWeekday: 5, lockTime: '17:00', lockWeeksBeforeEnd: 3, reminderHours: 48, lockTimeZone: 'Africa/Lagos' }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Save/ }));
+    await waitFor(() => expect(body).toMatchObject({ lockWeekday: 5, lockTime: '17:00', lockWeeksBeforeEnd: 3, reminderHours: 48, lockTimeZone: 'Africa/Lagos' }));
   });
 
   it('keeps everyone else out', async () => {

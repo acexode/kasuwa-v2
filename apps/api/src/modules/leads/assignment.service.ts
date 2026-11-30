@@ -34,13 +34,13 @@ export class AssignmentService {
    * First matching active rule wins (rules are ordered by position, then age). Returns null when nothing matches or the
    * matching rule has no eligible member, in which case later rules are still tried.
    */
-  async pickOwner(tx: Tx, ctx: RequestContext, lead: Record<string, unknown>): Promise<{ ownerId: string; ruleId: string; ruleName: string } | null> {
+  async pickOwner(tx: Tx, ctx: RequestContext, lead: Record<string, unknown>, dry = false): Promise<{ ownerId: string; ruleId: string; ruleName: string; position: number } | null> {
     const rules = await rows<RuleRow>(tx, sql`select id, name, criteria, method, config, last_index, programme_id from lead_assignment_rule
       where deleted_at is null and is_active order by position, created_at, id`);
-    for (const r of rules) {
+    for (const [i, r] of rules.entries()) {
       if (r.criteria && Object.keys(r.criteria).length && !evaluateFilter(r.criteria, lead)) continue;
-      const owner = await this.apply(tx, ctx, r, lead);
-      if (owner) return { ownerId: owner, ruleId: r.id, ruleName: r.name };
+      const owner = await this.apply(tx, ctx, r, lead, dry);
+      if (owner) return { ownerId: owner, ruleId: r.id, ruleName: r.name, position: i + 1 };
     }
     return null;
   }
@@ -59,16 +59,16 @@ export class AssignmentService {
     return [...candidates].sort((a, b) => (counts.get(a) ?? 0) - (counts.get(b) ?? 0))[0] ?? null;
   }
 
-  private async apply(tx: Tx, ctx: RequestContext, rule: RuleRow, lead: Record<string, unknown>): Promise<string | null> {
+  private async apply(tx: Tx, ctx: RequestContext, rule: RuleRow, lead: Record<string, unknown>, dry = false): Promise<string | null> {
     const cfg = rule.config ?? {};
     switch (rule.method) {
       case 'ROUND_ROBIN': {
         // Lock the rule so concurrent captures take turns instead of picking the same member.
-        const locked = await row<{ last_index: number }>(tx, sql`select last_index from lead_assignment_rule where id = ${rule.id}::uuid for update`);
+        const locked = await row<{ last_index: number }>(tx, dry ? sql`select last_index from lead_assignment_rule where id = ${rule.id}::uuid` : sql`select last_index from lead_assignment_rule where id = ${rule.id}::uuid for update`);
         const pool = await this.activeMembers(tx, cfg.memberIds ?? []);
         if (!pool.length) return null;
         const idx = (locked?.last_index ?? 0) % pool.length;
-        await tx.execute(sql`update lead_assignment_rule set last_index = ${(locked?.last_index ?? 0) + 1} where id = ${rule.id}::uuid`);
+        if (!dry) await tx.execute(sql`update lead_assignment_rule set last_index = ${(locked?.last_index ?? 0) + 1} where id = ${rule.id}::uuid`);
         return pool[idx]!;
       }
       case 'LOAD_BALANCED':
@@ -122,5 +122,23 @@ export class AssignmentService {
       else unchanged += 1;
     }
     return { considered: ids.length, assigned, unchanged };
+  }
+
+  /** What the admin page shows beside the rules: open leads nobody owns, and how many open leads each member holds. */
+  async summary(ctx: RequestContext) {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const un = await row<{ n: string; since: string | null }>(tx, sql`select count(*) n, min(created_at) since from lead where ${OPEN} and owner_id is null`);
+      const owners = await rows<{ owner_id: string; n: string }>(tx, sql`select owner_id, count(*) n from lead where ${OPEN} and owner_id is not null group by owner_id`);
+      return { unassigned: Number(un?.n ?? 0), unassignedSince: un?.since ? new Date(un.since).toISOString() : null, owners: owners.map((o) => ({ memberId: o.owner_id, open: Number(o.n) })) };
+    });
+  }
+
+  /** Dry run: which rule a lead with these values would hit and who it would go to. Writes nothing. */
+  async preview(ctx: RequestContext, raw: unknown) {
+    const { values } = parse(z.object({ values: z.record(z.string(), z.unknown()) }), raw);
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const pick = await this.pickOwner(tx, ctx, values, true);
+      return pick ? { matched: true as const, ruleId: pick.ruleId, ruleName: pick.ruleName, position: pick.position, ownerId: pick.ownerId } : { matched: false as const };
+    });
   }
 }

@@ -45,6 +45,18 @@ export class LeadsController {
     return { data: await this.assignment.rerun(ctx, body) };
   }
 
+  @Get('assign/summary') @ApiOperation({ summary: 'Unassigned open leads and the open load per owner' })
+  async assignSummary(@Ctx() ctx: RequestContext) {
+    this.permissions.assertFlag(ctx, PermissionFlag.SALES_ADMIN);
+    return { data: await this.assignment.summary(ctx) };
+  }
+
+  @Post('assign/preview') @HttpCode(200) @ApiOperation({ summary: 'Dry run: which rule a lead with these values would match' })
+  async assignPreview(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.permissions.assertFlag(ctx, PermissionFlag.SALES_ADMIN);
+    return { data: await this.assignment.preview(ctx, body) };
+  }
+
   @Post('capture') @HttpCode(200) @ApiOperation({ summary: 'Capture a lead: dedup, create, assign' })
   async captureLead(@Ctx() ctx: RequestContext, @Body() body: unknown) {
     const b = parse(CaptureBody, body);

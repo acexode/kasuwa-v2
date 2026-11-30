@@ -217,6 +217,26 @@ export class MetadataService {
     return idx.objects.filter((o) => opts.includeInactive || o.isActive);
   }
 
+  /**
+   * Live record count per object id, for the data model list. One savepoint per object, so a table that cannot be
+   * counted (a feature table not migrated here) is reported as null instead of failing the whole list.
+   */
+  async objectStats(ctx: RequestContext): Promise<Record<string, number | null>> {
+    const objects = (await this.index(ctx.tenantId)).objects.filter((o) => o.isActive);
+    return this.dbs.withTenantTx(ctx, async (tx) => {
+      const out: Record<string, number | null> = {};
+      for (const o of objects) {
+        const where = o.storage === 'generic' ? sql`where object_id = ${o.id}::uuid and deleted_at is null` : sql`where deleted_at is null`;
+        try {
+          out[o.id] = await tx.transaction(async (sp) => (await row<{ n: number }>(sp, sql`select count(*)::int as n from ${sql.identifier(o.tableName)} ${where}`))?.n ?? 0);
+        } catch {
+          out[o.id] = null;
+        }
+      }
+      return out;
+    });
+  }
+
   async getObject(ctx: RequestContext, id: string): Promise<ObjectMeta> {
     const o = (await this.index(ctx.tenantId)).objectById(id);
     if (!o) throw notFound('Object not found');
