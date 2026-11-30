@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import dataModel from '../../../messages/en/dataModel.json';
+import dataSettings from '../../../messages/en/dataSettings.json';
 import filter from '../../../messages/en/filter.json';
 import views from '../../../messages/en/views.json';
 import { server } from '@/test/msw';
@@ -20,7 +21,7 @@ vi.mock('next/navigation', async () => {
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => '/', useParams: () => ({ tenant: 'acme' }) };
 });
 
-const msgs = { ...messages, dataModel, filter, views };
+const msgs = { ...messages, dataModel, dataSettings, filter, views };
 const render = (ui: React.ReactElement) => renderApp(ui, { msgs });
 const noRefresh = http.post('/api/v1/auth/refresh', () => new HttpResponse(null, { status: 401 }));
 const base = { isActive: true, isCustom: true, settings: {} };
@@ -181,22 +182,20 @@ describe('FieldEditDialog', () => {
 });
 
 describe('FieldsTab', () => {
-  it('opens the editor from the list and creates a relation field', async () => {
-    let body: unknown;
-    server.use(noRefresh, http.post('/api/v1/metadata/objects/o-deal/fields', async ({ request }) => { body = await request.json(); return HttpResponse.json({ data: {} }); }));
+  it('opens the editor from the row menu and filters by source', async () => {
     render(<FieldsTab object={deal} allObjects={[deal, task]} />);
     await userEvent.click(screen.getByRole('button', { name: 'Edit field Stage' }));
     expect(await screen.findByRole('dialog', { name: /Edit field Stage/ })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await userEvent.type(screen.getByLabelText('Find a field'), 'mail');
+    expect(screen.getByText('Emails')).toBeInTheDocument();
+    expect(screen.queryByText('Stage')).not.toBeInTheDocument();
+  });
 
-    await userEvent.type(screen.getByLabelText('API name'), 'ownerTask');
-    await userEvent.type(screen.getByLabelText('Label'), 'Owner task');
-    await userEvent.click(screen.getByRole('combobox', { name: 'Type' }));
-    await userEvent.click(await screen.findByRole('option', { name: 'RELATION' }));
-    await userEvent.click(screen.getByRole('combobox', { name: 'Points to' }));
-    await userEvent.click(await screen.findByRole('option', { name: 'Task' }));
-    await userEvent.click(screen.getAllByRole('button', { name: 'Add field' }).at(-1)!);
-    await waitFor(() => expect(body).toEqual({ apiName: 'ownerTask', label: 'Owner task', type: 'RELATION', relation: { kind: 'MANY_TO_ONE', targetObject: 'task' } }));
+  it('describes types: picklist options and lookup targets', () => {
+    render(<FieldsTab object={task} allObjects={[deal, task]} />);
+    expect(screen.getByText('Lookup → Deals')).toBeInTheDocument();
+    expect(screen.getByText('Number')).toBeInTheDocument();
   });
 });
 

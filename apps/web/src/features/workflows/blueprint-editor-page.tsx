@@ -1,166 +1,251 @@
 'use client';
 
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ApprovalsIcon, Button, Checkbox, ChevronRightIcon, CheckIcon, CloseIcon, FileTextIcon, Field, LockIcon, NumberInput, Select } from '@kasuwa/ui';
+import { ApprovalsIcon, Checkbox, CheckIcon, CloseIcon, DropdownMenu, NumberInput, OpportunitiesIcon, PlusIcon, Select, SparklesIcon, Switch, cn } from '@kasuwa/ui';
 import { notify } from '@/shell/notify';
+import { useObjectMeta } from '@/features/objects/use-object';
+import { AsideCard } from '@/features/settings/you-ui';
+import { SaveBar } from '@/features/settings/chrome';
+import { requirableFields } from '@/features/sales/stage-draft';
 import { useWfMutation, useWfQuery, wfApi, type Requirements, type TransitionDef } from './api';
-import { BlueprintDiagram, StagePill, type Stage } from './blueprint-diagram';
 
+export type Stage = { value: string; label: string; color?: string };
 export type DraftTransition = { fromOption: string | null; toOption: string; requirements: Requirements };
 const emptyReq = (): Requirements => ({ requiredFields: [], requiredAttachments: 0, checklist: [] });
 const ANY = '__any__';
-const eyebrow = 'text-[11px] font-semibold tracking-[0.08em] text-slate uppercase';
+
+export type CellState = 'self' | 'open' | 'blocked' | 'allowed' | 'fields' | 'approval';
+
+/** Which def answers a move: the exact one, else a "from any stage" one. -1 when none. */
+export function defIndex(rows: DraftTransition[], from: string, to: string): number {
+  const exact = rows.findIndex((r) => r.fromOption === from && r.toOption === to);
+  return exact >= 0 ? exact : rows.findIndex((r) => r.fromOption === null && r.toOption === to);
+}
+
+/**
+ * The matrix cell for a move. A field with no transitions at all is not gated, so every move is open;
+ * once one exists, a move without a def is blocked.
+ */
+export function cellState(rows: DraftTransition[], from: string, to: string): CellState {
+  if (from === to) return 'self';
+  if (rows.length === 0) return 'open';
+  const i = defIndex(rows, from, to);
+  if (i < 0) return 'blocked';
+  const r = rows[i]!.requirements;
+  if (r.approvalProcessId) return 'approval';
+  if (r.requiredFields.length || r.checklist.length || r.requiredAttachments > 0 || r.condition) return 'fields';
+  return 'allowed';
+}
+
+/** Every move between distinct stages, each with no extra rules: what "open" means once it has to be written down. */
+export function openMoves(stages: Stage[]): DraftTransition[] {
+  return stages.flatMap((a) => stages.filter((b) => b.value !== a.value).map((b) => ({ fromOption: a.value, toOption: b.value, requirements: emptyReq() })));
+}
+
+const CELL: Record<Exclude<CellState, 'self'>, string> = {
+  open: 'bg-surface text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)]',
+  blocked: 'bg-surface text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)]',
+  allowed: 'bg-jade-tint text-jade-text',
+  fields: 'bg-champagne-tint text-champagne-text',
+  approval: 'bg-tag-blue text-tag-blue-fg',
+};
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
-  return <div className="flex flex-col"><div className="flex items-center justify-between gap-2"><span className={eyebrow}>{title}</span></div>{children}</div>;
+  return <div className="flex flex-col gap-2"><span className="text-[14px] font-semibold">{title}</span>{children}</div>;
 }
 
-function Row({ icon, title, hint, onRemove, removeLabel }: { icon: ReactNode; title: string; hint?: string; onRemove?: () => void; removeLabel: string }) {
+function Chip({ label, onRemove, removeLabel }: { label: string; onRemove: () => void; removeLabel: string }) {
   return (
-    <div className="grid min-h-10 grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-2 border-b border-divider text-[13.5px]">
-      <span className="text-slate-strong">{icon}</span>
-      <span className="flex min-w-0 flex-col py-1"><span className="truncate font-medium">{title}</span>{hint && <span className="text-xs text-slate">{hint}</span>}</span>
-      {onRemove && <button type="button" aria-label={removeLabel} onClick={onRemove} className="p-1 text-slate hover:text-ink"><CloseIcon size={12} strokeWidth={2.2} /></button>}
-    </div>
+    <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-seg-track pl-3 pr-2 text-[13px] font-medium">
+      {label}
+      <button type="button" aria-label={removeLabel} onClick={onRemove} className="flex size-5 items-center justify-center rounded-full text-slate hover:text-ink"><CloseIcon size={10} /></button>
+    </span>
   );
 }
 
-function AddRow({ placeholder, onAdd }: { placeholder: string; onAdd: (v: string) => void }) {
+function AddChecklist({ placeholder, onAdd }: { placeholder: string; onAdd: (v: string) => void }) {
   const [v, setV] = useState('');
   const commit = () => { const x = v.trim(); if (x) { onAdd(x); setV(''); } };
-  return <input aria-label={placeholder} value={v} placeholder={placeholder} onChange={(e) => setV(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }} className="mt-1.5 h-8 rounded-[8px] bg-transparent px-2.5 text-[13px] text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none placeholder:text-slate focus:shadow-[inset_0_0_0_1.5px_var(--k-jade)]" />;
+  return <input aria-label={placeholder} value={v} placeholder={placeholder} onChange={(e) => setV(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }} className="h-9 rounded-[8px] bg-transparent px-3 text-[13px] text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none placeholder:text-slate focus:shadow-[inset_0_0_0_2px_var(--k-focus)]" />;
 }
 
-/** Stage line and the inline form a rep meets when they move a card, derived from the open transition. */
-function RepPreview({ stages, cur }: { stages: Stage[]; cur?: DraftTransition }) {
-  const t = useTranslations('blueprint');
-  if (!cur) return null;
-  const toIdx = stages.findIndex((s) => s.value === cur.toOption);
-  const fromIdx = cur.fromOption ? stages.findIndex((s) => s.value === cur.fromOption) : Math.max(0, toIdx - 1);
-  const r = cur.requirements;
-  const to = stages[toIdx]?.label ?? cur.toOption;
-  const locked = r.requiredFields.length + r.checklist.length + r.requiredAttachments > 0;
-  return (
-    <section className="flex flex-col gap-3 rounded-[12px] bg-surface p-[18px] shadow-[inset_0_0_0_1px_var(--k-ring)]" aria-label={t('preview.title')}>
-      <span className={eyebrow}>{t('preview.title')}</span>
-      <div className="grid grid-cols-[minmax(0,1fr)_240px] gap-6 max-md:grid-cols-1">
-        <div className="flex flex-col gap-2">
-          <nav className="flex gap-1.5 rounded-[4px] p-3 shadow-[inset_0_0_0_1px_var(--k-ring-control)]" aria-label={t('preview.stageLine')}>
-            {stages.map((s, i) => (
-              <span key={s.value} className="flex flex-1 flex-col gap-1.5">
-                <span className={`block h-0.5 rounded-[1px] ${i === fromIdx ? 'bg-jade' : i < fromIdx ? 'bg-text-disabled' : 'bg-ring-control'}`} />
-                <span className={`inline-flex items-center gap-1 text-[12.5px] whitespace-nowrap ${i === fromIdx ? 'font-semibold text-ink' : 'text-slate-strong'}`}>
-                  {i < fromIdx && <CheckIcon size={11} strokeWidth={2.6} />}
-                  {s.label}
-                  {i === toIdx && locked && <LockIcon size={11} strokeWidth={2.2} />}
-                </span>
-              </span>
-            ))}
-          </nav>
-          {locked && <span className="text-[12.5px] text-slate-strong">{t('preview.lockNote', { stage: to, n: r.requiredFields.length })}</span>}
-        </div>
-        <div className="flex flex-col gap-2">
-          <span className="text-[12.5px] text-slate">{t('preview.dropping', { stage: to })}</span>
-          <div className="flex flex-col gap-2 rounded-[4px] border border-jade bg-surface px-3 py-2.5">
-            <span className="text-[12.5px] text-slate-strong">{locked ? t('preview.needs', { stage: to, fields: r.requiredFields.length, checks: r.checklist.length }) : t('preview.noRules', { stage: to })}</span>
-            {r.requiredFields.map((f) => <span key={f} className="flex h-[30px] items-center rounded-[6px] border border-dashed border-ring-control px-2 text-[12.5px] text-slate">{f}</span>)}
-            {r.checklist.length > 0 && <span className="text-[12.5px]">{r.checklist.map((c) => `☐ ${c.label}`).join(' · ')}</span>}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function BlueprintEditor({ object, field, stages, title, toolbar }: { object: string; field: string; stages: Stage[]; title?: string; toolbar?: ReactNode }) {
-  const t = useTranslations('blueprint');
+export function BlueprintEditor({ object, field, stages, toolbar }: { object: string; field: string; stages: Stage[]; toolbar?: ReactNode }) {
+  const t = useTranslations('dataSettings.blueprints');
+  const { tenant } = useParams<{ tenant: string }>();
   const defs = useWfQuery(['blueprint', object, field], () => wfApi.transitionDefs(object, field));
   const processes = useWfQuery(['approval-processes'], wfApi.approvalProcesses);
+  const meta = useObjectMeta(object);
   const [rows, setRows] = useState<DraftTransition[]>([]);
-  const [sel, setSel] = useState<number | null>(null);
+  const [saved, setSaved] = useState<DraftTransition[]>([]);
+  const [sel, setSel] = useState<{ from: string; to: string } | null>(null);
   const save = useWfMutation(() => wfApi.saveTransitions(object, field, rows), [['blueprint', object, field]]);
 
   useEffect(() => {
-    if (defs.data) { setRows(defs.data.map((d: TransitionDef) => ({ fromOption: d.fromOption, toOption: d.toOption, requirements: { ...emptyReq(), ...d.requirements } }))); setSel(defs.data.length ? 0 : null); }
+    if (!defs.data) return;
+    const next = defs.data.map((d: TransitionDef) => ({ fromOption: d.fromOption, toOption: d.toOption, requirements: { ...emptyReq(), ...d.requirements } }));
+    setRows(next);
+    setSaved(next);
   }, [defs.data]);
 
-  const stageOptions = useMemo(() => stages.map((s) => ({ value: s.value, label: s.label })), [stages]);
-  const label = (v: string | null) => (v ? stages.find((s) => s.value === v)?.label ?? v : t('editor.anyStage'));
-  const patch = (i: number, p: Partial<DraftTransition>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...p } : r)));
-  const patchReq = (i: number, p: Partial<Requirements>) => patch(i, { requirements: { ...rows[i]!.requirements, ...p } });
-  const cur = sel !== null ? rows[sel] : undefined;
+  const label = (v: string) => stages.find((s) => s.value === v)?.label ?? v;
+  const fields = useMemo(() => requirableFields(meta.data?.fields ?? []).filter((f) => f.apiName !== field), [meta.data, field]);
+  const fieldLabel = (api: string) => fields.find((f) => f.apiName === api)?.label ?? api;
+  const dirty = JSON.stringify(rows) !== JSON.stringify(saved);
+  const idx = sel ? defIndex(rows, sel.from, sel.to) : -1;
+  const cur = idx >= 0 ? rows[idx] : undefined;
+  const state = sel ? cellState(rows, sel.from, sel.to) : 'self';
+  const allowed = state !== 'blocked' && state !== 'self';
+  const fromAny = !!cur && cur.fromOption === null;
 
-  const edges = rows.map((r) => {
-    const q = r.requirements;
-    const bits = [
-      q.requiredFields.length ? t('diagram.fields', { n: q.requiredFields.length }) : '',
-      q.checklist.length ? t('diagram.checks', { n: q.checklist.length }) : '',
-      q.requiredAttachments ? t('diagram.files', { n: q.requiredAttachments }) : '',
-      q.approvalProcessId ? t('diagram.approval') : '',
-    ].filter(Boolean);
-    const rules = bits.join(' · ') || t('diagram.noRules');
-    return { from: r.fromOption, to: r.toOption, label: r.fromOption === null ? t('diagram.anyTo', { stage: label(r.toOption), rules }) : rules };
-  });
-  const rm = (arr: unknown[], k: number) => arr.filter((_, j) => j !== k);
+  const edit = (p: (r: Requirements) => Requirements) => {
+    if (!sel) return;
+    if (idx >= 0) setRows(rows.map((r, j) => (j === idx ? { ...r, requirements: p(r.requirements) } : r)));
+    else setRows([...(rows.length ? rows : []), { fromOption: sel.from, toOption: sel.to, requirements: p(emptyReq()) }]);
+  };
+  const toggleAllowed = (on: boolean) => {
+    if (!sel) return;
+    if (on) {
+      if (idx < 0) setRows([...rows, { fromOption: sel.from, toOption: sel.to, requirements: emptyReq() }]);
+      return;
+    }
+    // Turning a move off from an open field first writes every other move down, then drops this one.
+    const base = rows.length === 0 ? openMoves(stages) : rows;
+    setRows(base.filter((r, j) => !(rows.length === 0 ? r.fromOption === sel.from && r.toOption === sel.to : j === idx)));
+  };
+  const addMove = (from: string, to: string) => setRows([...rows, { fromOption: from, toOption: to, requirements: emptyReq() }]);
+  void addMove;
+
+  const addable = fields.filter((f) => !cur?.requirements.requiredFields.includes(f.apiName));
+  const r = cur?.requirements ?? emptyReq();
+  const proc = r.approvalProcessId ? processes.data?.find((p) => p.id === r.approvalProcessId) : undefined;
+  const legend: [string, string][] = [['allowed', t('legend.allowed')], ['fields', t('legend.fields')], ['approval', t('legend.approval')], ['blocked', t('legend.blocked')]];
+
+  const cellLabel = (s: CellState) => (s === 'allowed' ? t('cell.allowed') : s === 'fields' ? t('cell.fields') : s === 'approval' ? t('cell.approval') : s === 'open' ? t('cell.allowed') : '');
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-surface" data-testid="blueprint-editor">
-      <header className="flex min-h-[60px] flex-wrap items-center gap-2.5 border-b border-ring px-6 py-2 [--k-ctl-h:36px] [--k-ctl-h-sm:36px]">
-        <div className="flex min-w-0 flex-1 flex-col">
-          <h1 className="truncate text-[18px] font-semibold">{title ?? t('title')}</h1>
-          <span className="text-[12.5px] text-slate">{t('summary', { stages: stages.length, moves: rows.length })}</span>
-        </div>
+    <div className="flex flex-col gap-5" data-testid="blueprint-editor">
+      <div className="flex flex-wrap items-center gap-3">
         {toolbar}
-        <Button variant="secondary" onClick={() => { setRows([...rows, { fromOption: stages[0]?.value ?? null, toOption: stages[1]?.value ?? stages[0]?.value ?? '', requirements: emptyReq() }]); setSel(rows.length); }}>{t('editor.add')}</Button>
-        <Button variant="primary" disabled={save.isPending} onClick={() => save.mutate(undefined, { onSuccess: () => notify.success(t('editor.saved')) })}>{t('editor.save')}</Button>
-      </header>
-      <div className="flex min-h-0 flex-1">
-        <div className="flex min-w-0 flex-1 flex-col gap-[22px] overflow-y-auto p-6" style={{ backgroundColor: 'var(--k-canvas)', backgroundImage: 'radial-gradient(var(--k-ring-control) 1px, transparent 1.2px)', backgroundSize: '16px 16px' }}>
-          <BlueprintDiagram stages={stages} edges={edges} selected={sel} onSelect={setSel} />
-          <div className="flex flex-wrap items-center gap-4 text-[12.5px] text-slate-strong">
-            <span>{t('diagram.caption')}</span>
-            <span className="inline-flex items-center gap-2"><svg width="22" height="2" aria-hidden><line x1="0" y1="1" x2="22" y2="1" stroke="var(--k-text-disabled)" strokeWidth="1.5" strokeDasharray="4 4" /></svg>{t('diagram.legend')}</span>
-          </div>
-          <RepPreview stages={stages} cur={cur} />
-        </div>
-        <aside className="w-[380px] shrink-0 overflow-y-auto border-l border-ring bg-surface px-5 py-[18px] [--k-ctl-h:34px]" data-testid="requirements-form">
-          {cur && sel !== null ? (
-            <div className="flex flex-col gap-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className={eyebrow}>{t('editor.transition')}</span>
-                <span className="flex items-center gap-2">
-                  <StagePill stage={cur.fromOption ? stages.find((s) => s.value === cur.fromOption) ?? { value: cur.fromOption, label: cur.fromOption } : { value: ANY, label: t('editor.anyStage') }} />
-                  <ChevronRightIcon size={14} strokeWidth={2.2} className="text-slate" />
-                  <StagePill stage={stages.find((s) => s.value === cur.toOption) ?? { value: cur.toOption, label: cur.toOption }} />
-                </span>
-              </div>
-              <div className="flex gap-2">
-                <Field label={t('editor.from')} className="flex-1">{(id) => <Select id={id} value={cur.fromOption ?? ANY} onValueChange={(v) => patch(sel, { fromOption: v === ANY ? null : v })} options={[{ value: ANY, label: t('editor.anyStage') }, ...stageOptions]} />}</Field>
-                <Field label={t('editor.to')} className="flex-1">{(id) => <Select id={id} value={cur.toOption} onValueChange={(v) => patch(sel, { toOption: v })} options={stageOptions} />}</Field>
-              </div>
-              <Section title={t('editor.requiredFields')}>
-                {cur.requirements.requiredFields.map((f, k) => <Row key={f} icon={<FileTextIcon size={14} />} title={f} hint={t('editor.fieldHint')} removeLabel={t('editor.remove')} onRemove={() => patchReq(sel, { requiredFields: rm(cur.requirements.requiredFields, k) as string[] })} />)}
-                <AddRow placeholder={t('editor.addField')} onAdd={(v) => patchReq(sel, { requiredFields: [...cur.requirements.requiredFields, ...v.split(',').map((x) => x.trim()).filter(Boolean)] })} />
-              </Section>
-              <Field label={t('editor.requiredAttachments')}>{(id) => <NumberInput id={id} min={0} value={cur.requirements.requiredAttachments} onValueChange={(n) => patchReq(sel, { requiredAttachments: n ?? 0 })} />}</Field>
-              <Section title={t('editor.checklist')}>
-                {cur.requirements.checklist.map((c, k) => <Row key={c.id} icon={<CheckIcon size={14} />} title={c.label} hint={t('editor.checklistHintRow')} removeLabel={t('editor.remove')} onRemove={() => patchReq(sel, { checklist: rm(cur.requirements.checklist, k) as Requirements['checklist'] })} />)}
-                <AddRow placeholder={t('editor.addCheck')} onAdd={(v) => patchReq(sel, { checklist: [...cur.requirements.checklist, { id: `c${Date.now().toString(36)}`, label: v }] })} />
-              </Section>
-              <Section title={t('editor.approver')}>
-                {cur.requirements.approvalProcessId && <Row icon={<ApprovalsIcon size={14} />} title={processes.data?.find((p) => p.id === cur.requirements.approvalProcessId)?.name ?? cur.requirements.approvalProcessId} removeLabel={t('editor.remove')} onRemove={() => patchReq(sel, { approvalProcessId: undefined })} />}
-                <div className="pt-1.5"><Select aria-label={t('editor.approval')} value={cur.requirements.approvalProcessId ?? ANY} onValueChange={(v) => patchReq(sel, { approvalProcessId: v === ANY ? undefined : v })} options={[{ value: ANY, label: t('editor.noApproval') }, ...(processes.data ?? []).map((p) => ({ value: p.id, label: p.name }))]} /></div>
-              </Section>
-              <Field label={t('editor.maxDuration')}>{(id) => <NumberInput id={id} min={0} value={cur.requirements.maxDurationHours ?? null} onValueChange={(n) => patchReq(sel, { maxDurationHours: n || undefined })} />}</Field>
-              <Checkbox label={t('editor.hasCondition')} checked={!!cur.requirements.condition} onCheckedChange={(c) => patchReq(sel, { condition: c === true ? {} : undefined })} />
-              <Button variant="ghost" size="sm" className="self-start text-status-critical-text" onClick={() => { setRows(rm(rows, sel) as DraftTransition[]); setSel(null); }}>{t('editor.removeTransition')}</Button>
+        <span className="min-w-0 flex-1 text-[13px] text-slate">{t('applies')}</span>
+      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)_296px] items-start gap-6 max-xl:grid-cols-1">
+        <div className="flex min-w-0 flex-col gap-5">
+          <section className="flex min-w-0 flex-col gap-4 rounded-card bg-surface p-6 shadow-[0_0_0_1px_var(--k-ring)]">
+            <div className="flex flex-col gap-0.5">
+              <h2 className="m-0 text-[16px] font-semibold">{t('matrix.title')}</h2>
+              <p className="m-0 text-[13px] text-slate">{t('matrix.hint')}</p>
             </div>
+            {rows.length === 0 && !defs.isLoading ? <p role="status" className="m-0 rounded-[8px] bg-surface-sunken px-4 py-3 text-[13px] text-slate-strong">{t('matrix.open')}</p> : null}
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] border-separate border-spacing-1.5 text-[13px]" aria-label={t('matrix.title')}>
+                <thead>
+                  <tr>
+                    <th scope="col" className="w-[120px] text-left text-[12px] font-semibold tracking-[0.06em] text-slate uppercase">{t('matrix.fromTo')}</th>
+                    {stages.map((s) => <th key={s.value} scope="col" className="text-center text-[12px] font-medium text-slate-strong">{s.label}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {stages.map((from) => (
+                    <tr key={from.value}>
+                      <th scope="row" className="text-left text-[14px] font-semibold">{from.label}</th>
+                      {stages.map((to) => {
+                        const s = cellState(rows, from.value, to.value);
+                        if (s === 'self') return <td key={to.value} className="h-10 rounded-[8px] bg-surface-sunken" />;
+                        const on = sel?.from === from.value && sel?.to === to.value;
+                        return (
+                          <td key={to.value} className="p-0">
+                            <button
+                              type="button" aria-pressed={on} aria-label={t('cell.aria', { from: from.label, to: to.label, state: s === 'blocked' ? t('legend.blocked') : cellLabel(s) })}
+                              onClick={() => setSel({ from: from.value, to: to.value })}
+                              className={cn('flex h-10 w-full items-center justify-center gap-1 rounded-[8px] text-[12.5px] font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-focus', CELL[s], on && 'shadow-[inset_0_0_0_2px_var(--k-jade)]')}
+                            >
+                              {s === 'allowed' || s === 'open' ? <CheckIcon size={12} /> : s === 'fields' ? <OpportunitiesIcon size={12} /> : s === 'approval' ? <ApprovalsIcon size={12} /> : <CloseIcon size={10} className="text-text-disabled" />}
+                              {cellLabel(s)}
+                            </button>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <ul className="m-0 flex list-none flex-wrap items-center gap-4 p-0 text-[12.5px] text-slate-strong">
+              {legend.map(([k, text]) => (
+                <li key={k} className="inline-flex items-center gap-1.5"><span aria-hidden className={cn('size-3 rounded-[3px]', k === 'blocked' ? 'shadow-[inset_0_0_0_1px_var(--k-ring-control)]' : CELL[k as 'allowed'])} />{text}</li>
+              ))}
+            </ul>
+          </section>
+          {proc && sel ? (
+            <p className="m-0 flex items-start gap-3 rounded-card bg-surface-sunken p-4 text-[13px] leading-normal text-slate-strong">
+              <SparklesIcon size={16} className="mt-0.5 flex-none text-slate" />
+              <span>{t('approvalNote', { from: label(sel.from), to: label(sel.to), name: proc.name })} <Link href={`/${tenant}/settings/approvals`} className="font-semibold text-jade-link">{t('approvalLink')}</Link></span>
+            </p>
+          ) : null}
+        </div>
+
+        <aside data-testid="requirements-form">
+          {sel ? (
+            <AsideCard title={`${label(sel.from)} → ${label(sel.to)}`}>
+              <div className="flex items-center gap-4">
+                <span className="min-w-0 flex-1 text-[14px] font-medium">{t('panel.allow')}</span>
+                <Switch checked={allowed} onCheckedChange={toggleAllowed} aria-label={t('panel.allow')} />
+              </div>
+              {fromAny ? <p className="m-0 text-[12px] text-slate">{t('panel.fromAny')}</p> : null}
+              {allowed ? (
+                <>
+                  <Section title={t('panel.who')}>
+                    <Select aria-label={t('panel.who')} disabled value="anyone" onValueChange={() => undefined} options={[{ value: 'anyone', label: t('panel.anyone') }]} />
+                    <span className="text-[12px] text-slate">{t('panel.whoHint')}</span>
+                  </Section>
+                  <Section title={t('panel.fields')}>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {r.requiredFields.map((f) => <Chip key={f} label={fieldLabel(f)} removeLabel={t('panel.remove', { name: fieldLabel(f) })} onRemove={() => edit((q) => ({ ...q, requiredFields: q.requiredFields.filter((x) => x !== f) }))} />)}
+                      {addable.length ? (
+                        <DropdownMenu
+                          trigger={<button type="button" className="inline-flex h-8 items-center gap-1 rounded-full bg-surface px-3 text-[13px] font-medium text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)] hover:bg-surface-sunken"><PlusIcon size={12} />{t('panel.field')}</button>}
+                          items={addable.map((f) => ({ label: f.label, onSelect: () => edit((q) => ({ ...q, requiredFields: [...q.requiredFields, f.apiName] })) }))}
+                        />
+                      ) : null}
+                    </div>
+                  </Section>
+                  <Section title={t('panel.checklist')}>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {r.checklist.map((c) => <Chip key={c.id} label={c.label} removeLabel={t('panel.remove', { name: c.label })} onRemove={() => edit((q) => ({ ...q, checklist: q.checklist.filter((x) => x.id !== c.id) }))} />)}
+                    </div>
+                    <AddChecklist placeholder={t('panel.addCheck')} onAdd={(v) => edit((q) => ({ ...q, checklist: [...q.checklist, { id: `c${Date.now().toString(36)}`, label: v }] }))} />
+                  </Section>
+                  <Section title={t('panel.attachments')}>
+                    <NumberInput aria-label={t('panel.attachments')} min={0} value={r.requiredAttachments} onValueChange={(n) => edit((q) => ({ ...q, requiredAttachments: n ?? 0 }))} />
+                  </Section>
+                  <Section title={t('panel.approval')}>
+                    <Select aria-label={t('panel.approval')} value={r.approvalProcessId ?? ANY} onValueChange={(v) => edit((q) => ({ ...q, approvalProcessId: v === ANY ? undefined : v }))} options={[{ value: ANY, label: t('panel.noApproval') }, ...(processes.data ?? []).map((p) => ({ value: p.id, label: p.name }))]} />
+                  </Section>
+                  <Section title={t('panel.maxDuration')}>
+                    <NumberInput aria-label={t('panel.maxDuration')} min={0} value={r.maxDurationHours ?? null} onValueChange={(n) => edit((q) => ({ ...q, maxDurationHours: n || undefined }))} />
+                  </Section>
+                  <Checkbox label={t('panel.condition')} checked={!!r.condition} onCheckedChange={(c) => edit((q) => ({ ...q, condition: c === true ? {} : undefined }))} />
+                  <div className="flex items-start gap-4">
+                    <div className="flex min-w-0 flex-1 flex-col gap-px"><span className="text-[14px] font-medium">{t('panel.task')}</span><span className="text-[12px] text-slate">{t('panel.taskHint')}</span></div>
+                    <Switch checked={false} disabled onCheckedChange={() => undefined} aria-label={t('panel.task')} />
+                  </div>
+                </>
+              ) : null}
+            </AsideCard>
           ) : (
-            <p className="text-slate">{t('editor.pick')}</p>
+            <AsideCard title={t('panel.title')}><p className="m-0 text-[13px] text-slate">{t('panel.pick')}</p></AsideCard>
           )}
         </aside>
       </div>
+      <SaveBar
+        dirty={dirty} saving={save.isPending}
+        summary={sel ? t('summary', { from: label(sel.from), to: label(sel.to) }) : t('summaryAll')}
+        onDiscard={() => setRows(saved)}
+        onSave={() => save.mutate(undefined, { onSuccess: () => { setSaved(rows); notify.success(t('saved')); } })}
+      />
     </div>
   );
 }
