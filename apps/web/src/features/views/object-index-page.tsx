@@ -466,7 +466,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
             <CalendarView
               fields={fields} settings={state.settings} rows={rows} titleField={titleField} anchor={anchor} onAnchorChange={setAnchor}
               onLayoutChange={(l) => setState((s) => ({ ...s, settings: { ...s.settings, calendarLayout: l } }))}
-              onReschedule={editPatch} onOpenRecord={open}
+              onReschedule={editPatch} onOpenRecord={open} weekStartsOn={fmtNow.weekStartsOn}
             />
           ) : !trash && view.type === 'MAP' ? (
             <MapView fields={fields} settings={state.settings} rows={rows} titleField={titleField} onOpenRecord={open} />

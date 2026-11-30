@@ -31,9 +31,3 @@ export function pickDefaultView<V extends { id: string; type: string }>(views: V
   }
   return views[0];
 }
-
-/** Resolves how a record click should open. A modifier click (or middle click) opens a new tab when the user allows it. Pure, for tests. */
-export function openIntent(opts: { mode: Prefs['openRecordsIn']; newTabOnModClick: boolean; modifier: boolean }): 'tab' | 'panel' | 'page' | 'split' {
-  if (opts.modifier && opts.newTabOnModClick) return 'tab';
-  return opts.mode;
-}

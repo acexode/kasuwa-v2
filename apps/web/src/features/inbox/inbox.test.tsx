@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
@@ -132,6 +132,48 @@ describe('inbox page', () => {
     await userEvent.type(screen.getByLabelText('Reply'), 'It ships today');
     await userEvent.click(screen.getByRole('button', { name: /^Send/ }));
     await waitFor(() => expect(replies).toEqual([{ text: 'It ships today' }]));
+  });
+
+  it('starts on the tab chosen in "Default inbox view"', async () => {
+    localStorage.setItem('kasuwa.prefs.v2', JSON.stringify({ inboxView: 'unassigned' }));
+    server.use(noRefresh, http.get('/api/v1/inbox/conversations', () => HttpResponse.json({ data: [conv()] })));
+    renderApp(<InboxPage />, { msgs });
+    await screen.findByText('Ada Obi');
+    expect(screen.getByRole('tab', { name: /^Unassigned/ }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: /^Mine/ }).getAttribute('aria-selected')).toBe('false');
+    localStorage.clear();
+  });
+
+  describe.each([[true, 1], [false, 0]])('template send with "Confirm before sending a template" = %s', (confirmTemplate, asks) => {
+    it(asks ? 'asks first, then sends' : 'sends at once', async () => {
+      localStorage.setItem('kasuwa.prefs.v2', JSON.stringify({ confirmTemplate }));
+      const replies: unknown[] = [];
+      server.use(
+        noRefresh,
+        http.get('/api/v1/inbox/conversations', () => HttpResponse.json({ data: [conv()] })),
+        http.get('/api/v1/inbox/conversations/c1', () => HttpResponse.json({ data: { ...conv(), windowOpen: true } })),
+        http.get('/api/v1/inbox/conversations/c1/messages', () => HttpResponse.json({ data: [] })),
+        http.get('/api/v1/inbox/conversations/c1/panel', () => HttpResponse.json({ data: { person: null, address: null, openDeals: [], otherConversations: [] } })),
+        http.get('/api/v1/inbox/canned', () => HttpResponse.json({ data: [] })),
+        http.get('/api/v1/channels/templates', () => HttpResponse.json({ data: [{ id: 't1', channelAccountId: 'a', name: 'order_update', language: 'en', category: 'UTILITY', status: 'APPROVED', components: [{ type: 'BODY', text: 'Your order shipped.' }] }] })),
+        http.post('/api/v1/inbox/conversations/c1/presence', () => HttpResponse.json({ data: { viewers: [] } })),
+        http.post('/api/v1/inbox/conversations/c1/read', () => new HttpResponse(null, { status: 204 })),
+        http.post('/api/v1/inbox/conversations/c1/reply', async ({ request }) => { replies.push(await request.json()); return HttpResponse.json({ data: { status: 'SENT' } }); }),
+      );
+      renderApp(<InboxPage />, { msgs });
+      await userEvent.click(await screen.findByText('Ada Obi'));
+      await userEvent.click(await screen.findByRole('button', { name: /^Templates/ }));
+      await userEvent.click(await screen.findByRole('button', { name: 'Send template' }));
+      if (asks) {
+        const dialog = await screen.findByRole('alertdialog');
+        expect(replies).toHaveLength(0);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Send template' }));
+      } else {
+        expect(screen.queryByRole('alertdialog')).toBeNull();
+      }
+      await waitFor(() => expect(replies).toEqual([{ template: { name: 'order_update', language: 'en', variables: [] } }]));
+      localStorage.clear();
+    });
   });
 
   it('warns when the reply window is closed', async () => {

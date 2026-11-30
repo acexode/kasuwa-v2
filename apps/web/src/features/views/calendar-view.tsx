@@ -19,7 +19,7 @@ export type CalendarViewProps = {
   onLayoutChange: (l: CalendarLayout) => void;
   onReschedule: (row: RecordRow, patch: Record<string, unknown>) => void;
   onOpenRecord: (row: RecordRow) => void;
-  weekStartsOn?: 0 | 1;
+  weekStartsOn?: number;
 };
 
 export function CalendarView({ fields, settings, rows, titleField, anchor, onAnchorChange, onLayoutChange, onReschedule, onOpenRecord, weekStartsOn = 1 }: CalendarViewProps) {

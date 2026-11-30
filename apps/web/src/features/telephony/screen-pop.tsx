@@ -67,7 +67,6 @@ export function ScreenPopHost() {
   useEffect(() => {
     if (openCallerRecord && callId && callerId && pop?.direction === 'INBOUND') openSidePanel('record.preview', { object: 'person', id: callerId });
     // One open per call.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [callId]);
   return pop && !onInbox ? <ScreenPopCard pop={pop} onClose={close} /> : null;
 }

@@ -25,7 +25,6 @@ export function StartPageRedirect() {
     const path = startPagePath(startPage);
     if (atRoot && path) router.replace(`/${tenant}${path}`);
     // Only the first ready render decides; later preference edits must not move the user.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, tenant]);
   return null;
 }

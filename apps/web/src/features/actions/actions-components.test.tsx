@@ -170,6 +170,17 @@ describe('useRecordActions', () => {
     expect(del).not.toHaveBeenCalled();
   });
 
+  it('skips the confirmation above 50 records when "Confirm before bulk edits" is off', async () => {
+    localStorage.setItem('kasuwa.prefs.v2', JSON.stringify({ confirmBulk: false }));
+    let body: { ids?: string[] } = {};
+    server.use(...baseHandlers(), http.post('/api/v1/bulk/company/delete', async ({ request }) => { body = (await request.json()) as { ids?: string[] }; return HttpResponse.json({ data: { matched: 51, succeeded: 51, failed: [] } }); }));
+    render(<Harness ids={Array.from({ length: 51 }, (_, i) => `r${i}`)} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(body.ids).toHaveLength(51));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    localStorage.clear();
+  });
+
   it('hides actions without permission', async () => {
     server.use(...baseHandlers([], { softDelete: false, update: false }));
     render(<Harness ids={['a']} onExport={vi.fn()} />);
