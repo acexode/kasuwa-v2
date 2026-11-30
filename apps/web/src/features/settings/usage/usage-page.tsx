@@ -46,6 +46,8 @@ function MeterRow({ label, value, max, maxLabel, note }: { label: string; value:
   );
 }
 
+const METERED = ['ai_tokens', 'ai_call', 'agent_run', 'api_request', 'email_sent'];
+
 export function UsagePage() {
   const t = useTranslations('usage');
   const tn = useTranslations('w20b');
@@ -136,7 +138,7 @@ export function UsagePage() {
             <ul className="m-0 flex list-none flex-col p-0">
               {(limits.data ?? []).map((l) => (
                 <li key={l.id} className="flex flex-wrap items-center gap-3 border-t border-divider py-3 text-[14px]">
-                  <span className="font-medium">{l.metric}</span>
+                  <span className="font-medium">{t.has(`metrics.${l.metric}`) ? t(`metrics.${l.metric}`) : l.metric}</span>
                   <span className="text-slate">{l.kind} · {l.subjectType} · {l.windowUnit ?? '—'}</span>
                   <b className="ml-auto font-semibold tabular-nums">{num(l.maxValue)}</b>
                   <Button size="sm" variant="ghost" onClick={() => removeLimit.mutate(l.id)}>{t('remove')}</Button>
@@ -195,8 +197,9 @@ export function UsagePage() {
       <Dialog open={limitOpen} onOpenChange={setLimitOpen} title={tn('usage.addLimit')}
         footer={<button type="button" className={relPrimary} disabled={!metric || addLimit.isPending} onClick={() => addLimit.mutate()}>{t('addLimit')}</button>}>
         <div className="grid gap-3 md:grid-cols-2">
-          <Field label={t('limitKind')}>{(id) => <Select id={id} value={kind} onValueChange={(v) => setKind(v as Limit['kind'])} options={[{ value: 'rate', label: 'rate' }, { value: 'quota', label: 'quota' }, { value: 'stock', label: 'stock' }]} />}</Field>
-          <Field label={t('metric')}>{(id) => <Input id={id} value={metric} onChange={(e) => setMetric(e.target.value)} />}</Field>
+          <Field label={t('limitKind')}>{(id) => <Select id={id} value={kind} onValueChange={(v) => { const k = v as Limit['kind']; setKind(k); setMetric((m) => (k === 'stock' ? 'seats' : m === 'seats' ? 'ai_tokens' : m)); }} options={[{ value: 'rate', label: 'rate' }, { value: 'quota', label: 'quota' }, { value: 'stock', label: 'stock' }]} />}</Field>
+          {/* Only metrics the app actually checks are offered, so a limit can never be set on something nothing counts. */}
+          <Field label={t('metric')}>{(id) => <Select id={id} value={metric} onValueChange={setMetric} options={(kind === 'stock' ? ['seats'] : METERED).map((m) => ({ value: m, label: t(`metrics.${m}`) }))} />}</Field>
           <Field label={t('window')}>{(id) => <Select id={id} value={windowUnit} onValueChange={setWindowUnit} options={['second', 'minute', 'hour', 'day', 'week', 'month'].map((v) => ({ value: v, label: v }))} />}</Field>
           <Field label={t('max')}>{(id) => <NumberInput id={id} value={max} onValueChange={setMax} />}</Field>
         </div>

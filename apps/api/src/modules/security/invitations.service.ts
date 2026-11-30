@@ -64,6 +64,7 @@ export class InvitationsService {
     const token = randomToken(32);
     const inv = await this.db.withTenantTx(ctx, async (tx) => {
       await this.throttle(tx, ctx);
+      await this.assertSeatFree(tx);
       const role = await row(tx, sql`select 1 as x from role where id = ${input.roleId}`);
       if (!role) throw badRequest('Unknown role', [{ field: 'roleId', message: 'Unknown role' }]);
       const existing = await row(tx, sql`select 1 as x from tenant_member m join "user" u on u.id = m.user_id where lower(u.email) = ${email} and m.status = 'active'`);
@@ -134,6 +135,7 @@ export class InvitationsService {
     if (!hit) throw badRequest('This invite link is invalid or has been turned off');
     const ctx = systemContext(hit.tenant_id);
     const memberId = await this.db.withTenantTx(ctx, async (tx) => {
+      await this.assertSeatFree(tx);
       const id = await joinTenant(tx, hit.tenant_id, userId, hit.role_id);
       await emitEvent(tx, { ...ctx, userId }, 'member.joined_via_link', { memberId: id }, id);
       return id;
@@ -149,6 +151,15 @@ export class InvitationsService {
     const token = enabled ? await this.settings.rotatePublicInviteToken(ctx) : null;
     await this.settings.update(ctx, { publicInviteEnabled: enabled, ...(roleId ? { publicInviteRoleId: roleId } : {}) });
     return { enabled, token };
+  }
+
+  /** Settings > Usage can cap seats (a stock limit on `seats`): members plus open invitations must stay within it. */
+  private async assertSeatFree(tx: Tx): Promise<void> {
+    const lim = await row<{ max: string }>(tx, sql`select max(coalesce((select max(o.max_value) from usage_limit_override o where o.limit_id = l.id and o.expires_at > now()), l.max_value)) as max
+      from usage_limit l where l.enabled and l.metric = 'seats' and l.kind = 'stock' and l.subject_type = 'tenant'`);
+    if (lim?.max === null || lim?.max === undefined) return;
+    const used = await row<{ n: number }>(tx, sql`select ((select count(*) from tenant_member where status = 'active') + (select count(*) from invitation where status = 'pending' and expires_at > now()))::int as n`);
+    if ((used?.n ?? 0) >= Number(lim.max)) throw conflict(`Your seat limit of ${Number(lim.max)} is reached; raise it in Settings > Usage to add more people`);
   }
 
   private async throttle(tx: Tx, ctx: RequestContext): Promise<void> {

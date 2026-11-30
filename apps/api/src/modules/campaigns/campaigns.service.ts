@@ -11,6 +11,7 @@ import { json } from '../mail-common/sql';
 import { MAILER, type Mailer } from '../messaging/mailer/mailer';
 import { renderMergeFields } from '../messaging/merge-fields';
 import { TrackingService } from '../messaging/tracking.service';
+import { UsageService } from '../usage/usage.service';
 import { signUnsubscribe } from './unsubscribe-token';
 
 export const CAMPAIGN_SECRET = Symbol('CAMPAIGN_SECRET');
@@ -38,6 +39,8 @@ export class CampaignsService {
     private readonly tracking: TrackingService,
     @Inject(CAMPAIGN_SECRET) private readonly secret: string,
     @Optional() @Inject(PUBLIC_BASE_URL) private readonly publicBaseUrl: string = process.env.PUBLIC_BASE_URL ?? 'http://localhost:4100',
+    // Settings > Usage limits on `email_sent` apply to every campaign email.
+    @Optional() private readonly usage?: UsageService,
   ) {}
 
   // Lists ------------------------------------------------------------------
@@ -241,6 +244,8 @@ export class CampaignsService {
         ),
       );
       for (const d of batch) {
+        // A usage limit pauses the campaign: the rest stay queued and go out when the window opens again.
+        if (this.usage && !(await this.usage.check({ tenantId, metric: 'email_sent', quantity: 1 })).allowed) break;
         if (await this.sendOne(ctx, c, d)) sent++;
         else failed++;
       }
@@ -263,6 +268,10 @@ export class CampaignsService {
   async sendForBroadcast(ctx: RequestContext, campaignId: string, to: { email: string; personId: string | null }): Promise<{ ok: boolean; deliveryId: string; status: string; error?: string }> {
     const c = await this.db.withTenantTx(ctx, (tx) => row<CampaignRow>(tx, sql`select * from message_campaign where id = ${campaignId} and tenant_id = ${ctx.tenantId}`));
     if (!c) throw new Error('Campaign not found');
+    if (this.usage) {
+      const gate = await this.usage.check({ tenantId: ctx.tenantId, metric: 'email_sent', quantity: 1 });
+      if (!gate.allowed) return { ok: false, deliveryId: '', status: 'failed', error: `usage_limit:${gate.reason}` };
+    }
     const ins = await this.db.withTenantTx(ctx, (tx) => row<{ id: string }>(tx, sql`insert into campaign_delivery (tenant_id, campaign_id, email, person_id) values (${ctx.tenantId}, ${campaignId}, ${normalizeEmail(to.email)}, ${to.personId})
       on conflict (campaign_id, email) do update set person_id = excluded.person_id returning id`));
     const ok = await this.sendOne(ctx, c, { id: ins!.id, email: normalizeEmail(to.email), person_id: to.personId, merge_data: {} });
@@ -303,6 +312,7 @@ export class CampaignsService {
         await tx.execute(sql`update campaign_delivery set status = 'sent', sent_at = now(), provider_message_id = ${res.messageId}, error = null where id = ${d.id}`);
         await tx.execute(sql`insert into delivery_ref (provider_message_id, tenant_id, delivery_id) values (${res.messageId}, ${ctx.tenantId}, ${d.id}) on conflict do nothing`);
       });
+      await this.usage?.record({ tenantId: ctx.tenantId, kind: 'email_sent', quantity: 1, meta: { campaignId: c.id } }).catch(() => undefined);
       return true;
     } catch (e) {
       await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`update campaign_delivery set status = 'failed', error = ${(e as Error).message.slice(0, 300)} where id = ${d.id}`));
