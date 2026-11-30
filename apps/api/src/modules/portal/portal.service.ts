@@ -274,8 +274,9 @@ export class PortalService {
       if (companyId && !(await row(tx, sql`select 1 from company where id = ${companyId} and deleted_at is null`))) throw badRequest('Unknown account', [{ field: 'companyId', message: 'Unknown account' }]);
       if (await row(tx, sql`select 1 from portal_user where portal_id = ${portalId} and lower(email) = ${body.email}`)) throw conflict('That email already has access to this portal');
       const u = await row<UserRow>(tx, sql`
-        insert into portal_user (tenant_id, portal_id, email, name, role_key, person_id, company_id, partner_id, programme_ids)
-        values (${ctx.tenantId}, ${portalId}, ${body.email}, ${body.name ?? ''}, ${roleKey}, ${personId}, ${p.kind === 'partner' || p.kind === 'bpo' ? null : companyId}, ${partnerId}, ${pgArray(programmeIds)}::uuid[]) returning *`);
+        insert into portal_user (tenant_id, portal_id, email, name, role_key, person_id, company_id, partner_id, programme_ids, locale)
+        values (${ctx.tenantId}, ${portalId}, ${body.email}, ${body.name ?? ''}, ${roleKey}, ${personId}, ${p.kind === 'partner' || p.kind === 'bpo' ? null : companyId}, ${partnerId}, ${pgArray(programmeIds)}::uuid[],
+          coalesce((select default_locale from tenant where id = ${ctx.tenantId}), 'en')) returning *`);
       await this.createInvitation(tx, ctx, portalId, u!.id, token);
       const tenantSlug = (await row<{ slug: string }>(tx, sql`select slug from tenant where id = ${ctx.tenantId}`))!.slug;
       await this.outbox.emit(tx, ctx, { type: 'portal.user_invited', recordId: u!.id, payload: { portalId, kind: p.kind } });
