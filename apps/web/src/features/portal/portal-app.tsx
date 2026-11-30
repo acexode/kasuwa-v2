@@ -218,7 +218,7 @@ export function PortalApp({ tenant, portal, path }: { tenant: string; portal: st
 
   if (!token || (token && me.isLoading)) {
     return (
-      <PublicFrame poweredBy={t('shell.poweredBy')} style={style}>
+      <PublicFrame poweredBy={t('shell.poweredBy')} style={style} legal={{ ...info.data.legal, privacyLabel: t('shell.privacyPolicy'), termsLabel: t('shell.terms') }}>
         <PublicHeader name={info.data.branding.title ?? info.data.name} logoUrl={info.data.branding.logoUrl} />
         <div className="flex flex-1 flex-col px-4 py-5">
           {first === 'accept' ? <Accept tenant={tenant} portal={portal} onToken={onToken} /> : token ? <Skeleton className="h-48" /> : <SignIn tenant={tenant} portal={portal} info={info.data} onToken={onToken} />}

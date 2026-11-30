@@ -126,4 +126,16 @@ describe('Portal feature switches are enforced by the API (W22-C)', () => {
     const pub = await request(app.getHttpServer()).get(`/api/v1/portal/public/${t.slug}/${portal.slug}/community/categories`);
     expect(pub.status).toBe(403);
   });
+
+  it('publishes the workspace policy links (Settings > Legal) on the portal sign-in info', async () => {
+    const t = await signup(app, 'Legal Links Co');
+    const A2 = api(app, t.token, t.slug);
+    const made = await A2.post('/portals', { kind: 'customer', name: 'Help', slug: 'help-legal' });
+    expect(made.status).toBe(201);
+    const url = `/api/v1/portal/public/${t.slug}/help-legal`;
+    expect((await request(app.getHttpServer()).get(url)).body.data.legal).toEqual({ privacyPolicyUrl: null, termsUrl: null });
+    const put = await A2.put('/workspace/legal', { privacyPolicyUrl: 'https://example.com/privacy', termsUrl: 'https://example.com/terms' });
+    expect(put.status, JSON.stringify(put.body)).toBe(200);
+    expect((await request(app.getHttpServer()).get(url)).body.data.legal).toEqual({ privacyPolicyUrl: 'https://example.com/privacy', termsUrl: 'https://example.com/terms' });
+  });
 });
