@@ -48,9 +48,12 @@ export type Workspace = {
   trashRetentionDays: number;
   embedAllowlist: string[];
   languages: WorkspaceLanguage[];
+  /** Where the workspace's data is stored (tenant.region code). */
+  region: string;
+  createdAt: string;
 };
 
-type TenantRow = { id: string; name: string; slug: string; default_locale: string; default_currency: string; default_time_zone: string; settings: Record<string, unknown> };
+type TenantRow = { id: string; name: string; slug: string; default_locale: string; default_currency: string; default_time_zone: string; settings: Record<string, unknown>; region: string; created_at: Date | string };
 const present = (t: TenantRow): Workspace => ({
   id: t.id,
   name: t.name,
@@ -62,6 +65,8 @@ const present = (t: TenantRow): Workspace => ({
   trashRetentionDays: (t.settings.trashRetentionDays as number | undefined) ?? 30,
   embedAllowlist: (t.settings.embedAllowlist as string[] | undefined) ?? [],
   languages: (t.settings.languages as WorkspaceLanguage[] | undefined) ?? DEFAULT_LANGUAGES,
+  region: t.region,
+  createdAt: new Date(t.created_at).toISOString(),
 });
 
 @Injectable()

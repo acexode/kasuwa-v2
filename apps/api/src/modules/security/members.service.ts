@@ -14,6 +14,9 @@ type MemberRow = {
   joined_at: string;
   attributes: Record<string, unknown>;
   role_ids: string[] | null;
+  last_active_at: Date | string | null;
+  two_factor: boolean;
+  team_names: string[] | null;
 };
 
 const presentMember = (m: MemberRow) => ({
@@ -25,6 +28,10 @@ const presentMember = (m: MemberRow) => ({
   joinedAt: m.joined_at,
   attributes: m.attributes,
   roleIds: m.role_ids ?? [],
+  /** Latest activity on any live or past session scoped to this workspace. */
+  lastActiveAt: m.last_active_at ? new Date(m.last_active_at).toISOString() : null,
+  twoFactor: !!m.two_factor,
+  teamNames: m.team_names ?? [],
 });
 
 @Injectable()
@@ -36,7 +43,11 @@ export class MembersService {
       rows<MemberRow>(
         tx,
         sql`select m.id, m.user_id, u.email, u.name, m.status, m.joined_at, m.attributes,
-              (select array_agg(ra.role_id) from role_assignment ra where ra.target_type = 'member' and ra.target_id = m.id) as role_ids
+              (select array_agg(ra.role_id) from role_assignment ra where ra.target_type = 'member' and ra.target_id = m.id) as role_ids,
+              (select max(s.last_active_at) from session s where s.user_id = m.user_id and s.scope_tenant_id = m.tenant_id) as last_active_at,
+              (exists (select 1 from user_totp tt where tt.user_id = m.user_id and tt.confirmed_at is not null)
+                or exists (select 1 from user_passkey pk where pk.user_id = m.user_id)) as two_factor,
+              (select array_agg(t.name order by t.name) from team_member tm join team t on t.id = tm.team_id where tm.user_id = m.user_id) as team_names
             from tenant_member m join "user" u on u.id = m.user_id order by u.name, u.email`,
       ),
     );
@@ -122,10 +133,14 @@ export class MembersService {
   // --- teams -----------------------------------------------------------------
   async listTeams(ctx: RequestContext) {
     return this.db.withTenantTx(ctx, (tx) =>
-      rows<{ id: string; name: string; programme_id: string | null; member_count: number }>(
+      rows<{ id: string; name: string; programme_id: string | null; programme_name: string | null; member_count: number; lead_user_id: string | null; user_ids: string[] | null }>(
         tx,
-        sql`select t.id, t.name, t.programme_id, (select count(*)::int from team_member tm where tm.team_id = t.id) as member_count from team t order by t.name`,
-      ).then((r) => r.map((t) => ({ id: t.id, name: t.name, programmeId: t.programme_id, memberCount: t.member_count }))),
+        sql`select t.id, t.name, t.programme_id, (select p.name from programme p where p.id = t.programme_id) as programme_name,
+              (select count(*)::int from team_member tm where tm.team_id = t.id) as member_count,
+              (select tm.user_id from team_member tm where tm.team_id = t.id and tm.role = 'lead' order by tm.created_at limit 1) as lead_user_id,
+              (select array_agg(x.user_id) from (select tm.user_id from team_member tm where tm.team_id = t.id order by (tm.role = 'lead') desc, tm.created_at limit 6) x) as user_ids
+            from team t order by t.name`,
+      ).then((r) => r.map((t) => ({ id: t.id, name: t.name, programmeId: t.programme_id, programmeName: t.programme_name, memberCount: t.member_count, leadUserId: t.lead_user_id, userIds: t.user_ids ?? [] }))),
     );
   }
 
