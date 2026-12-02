@@ -89,7 +89,7 @@ export class LoginFlowsController {
   @Throttle({ name: '2fa-sms', capacity: 3, perMinute: 3 })
   async sendSms(@Body() b: { token: string }) {
     const c = await this.challengeUser(b.token);
-    await this.twoFactor.sendSmsCode(c.userId);
+    await this.twoFactor.sendSmsCode(c.userId, 'login');
   }
 
   @Post('passkeys/options')

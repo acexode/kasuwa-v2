@@ -281,7 +281,8 @@
     "tooMany": "Too many tries. Try again after {minutes} minutes.",
     "tooManySub": "We dey pause after 5 wrong codes to keep your account safe. You fit use passkey or backup code now.",
     "ssoTitle": "Your workspace dey use single sign-on",
-    "ssoSub": "You go sign in with {name}."
+    "ssoSub": "You go sign in with {name}.",
+    "resendSms": "Text me new code"
   },
   "sharing": {
     "title": "Share dis view",

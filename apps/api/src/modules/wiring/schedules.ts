@@ -9,6 +9,7 @@ import { AgentService } from '../ai/agents/agent.service';
 import { AiGateway } from '../ai/gateway/gateway.service';
 import { AuditService } from '../audit/audit.service';
 import { UsageService } from '../usage/usage.service';
+import { DailySummaryService } from './daily-summary.service';
 
 export const SCHEDULE_QUEUE = 'w3-schedules';
 
@@ -22,6 +23,8 @@ export const SCHEDULES = {
   'usage-rollover': { pattern: '30 3 * * *' },
   /** S7: AI prompt/response audit older than each tenant's retention, per tenant. */
   'ai-log-purge': { pattern: '45 3 * * *' },
+  /** W23-A: opt-in daily summary emails, due at each member's own hour (hourly tick). */
+  'daily-summary': { pattern: '2 * * * *' },
 } as const;
 export type ScheduleName = keyof typeof SCHEDULES;
 
@@ -39,6 +42,7 @@ export class ModuleSchedules implements OnModuleInit, OnApplicationShutdown {
     private readonly audit: AuditService,
     private readonly usage: UsageService,
     private readonly gateway: AiGateway,
+    private readonly summaries: DailySummaryService,
   ) {}
 
   onModuleInit(): void {
@@ -77,7 +81,7 @@ export class ModuleSchedules implements OnModuleInit, OnApplicationShutdown {
     let total = 0;
     for (const tenantId of await this.tenants()) {
       try {
-        total += name === 'usage-rollover' ? await this.usage.rolloverExpired(tenantId) : await this.gateway.purgeCallLogs(systemContext(tenantId));
+        total += name === 'usage-rollover' ? await this.usage.rolloverExpired(tenantId) : name === 'daily-summary' ? await this.summaries.runForTenant(tenantId) : await this.gateway.purgeCallLogs(systemContext(tenantId));
       } catch (e) {
         this.log.error(`${name} failed for tenant ${tenantId}: ${(e as Error).message}`);
       }

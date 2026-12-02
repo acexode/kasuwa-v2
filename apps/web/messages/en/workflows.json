@@ -131,5 +131,48 @@
     "flow": "Flow",
     "ai": "AI"
   },
-  "run": {"stepEyebrow": "Step {n} · {type}", "output": "Output", "viewRaw": "View raw", "attemptsLabel": "Attempts", "retried": "Retried {n}×.", "title": "Run #{id}", "started": "Started {at}", "triggeredBy": "Triggered by {type}", "runsTitle": "Runs", "activeChip": "Active · v{v}", "subtitle": "Workflow · {n} runs shown · {failed} failed", "editWorkflow": "Edit workflow", "listTitle": "Runs", "listCount": "{n} · {failed} failed"}
+  "run": {
+    "stepEyebrow": "Step {n} · {type}",
+    "output": "Output",
+    "viewRaw": "View raw",
+    "attemptsLabel": "Attempts",
+    "retried": "Retried {n}×.",
+    "title": "Run #{id}",
+    "started": "Started {at}",
+    "triggeredBy": "Triggered by {type}",
+    "runsTitle": "Runs",
+    "activeChip": "Active · v{v}",
+    "subtitle": "Workflow · {n} runs shown · {failed} failed",
+    "editWorkflow": "Edit workflow",
+    "listTitle": "Runs",
+    "listCount": "{n} · {failed} failed"
+  },
+  "diff": {
+    "open": "Compare versions",
+    "title": "Compare versions",
+    "description": "Older version on the left, newer on the right.",
+    "older": "Older version",
+    "newer": "Newer version",
+    "trigger": "Trigger",
+    "samePick": "Pick two different versions to compare.",
+    "identical": "These two versions are identical.",
+    "summary": "{added, plural, one {# step added} other {# steps added}}, {removed, plural, one {# step removed} other {# steps removed}}, {changed, plural, one {# change} other {# changes}}.",
+    "needTwo": "A workflow needs at least two versions before they can be compared.",
+    "status": {
+      "added": "Added",
+      "removed": "Removed",
+      "changed": "Changed",
+      "same": "No change"
+    },
+    "fields": {
+      "name": "Name",
+      "type": "Type",
+      "next": "Goes to",
+      "ifTrue": "If yes",
+      "ifFalse": "If no",
+      "body": "Loop body",
+      "retries": "Retries",
+      "continueOnFailure": "Continue on failure"
+    }
+  }
 }

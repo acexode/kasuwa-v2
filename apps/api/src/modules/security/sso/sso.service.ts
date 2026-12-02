@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { DbService, row, rows } from '../../../core/db/db.service';
 import { RequestContext, systemContext } from '../../../core/request-context/request-context';
 import { badRequest, forbidden, notFound } from '../errors';
-import { joinTenant } from '../invitations.service';
+import { joinTenant, seatLimitMessage } from '../invitations.service';
 import { decryptSecret, encryptSecret } from '../lib/crypto';
 import { emitEvent } from '../settings.service';
 import { parseSamlMetadata, MetadataError } from './metadata';
@@ -179,6 +179,8 @@ export class SsoService {
         u = await row<{ id: string }>(tx, sql`insert into "user" (id, email, password_hash, name, email_verified_at) values (${randomUUID()}, ${profile.email}, ${`!sso-${randomUUID()}`}, ${profile.name ?? ''}, now()) returning id`);
         created = true;
       }
+      const full = await seatLimitMessage(tx);
+      if (full) throw forbidden(full);
       const memberId = await joinTenant(tx, p.tenant_id, u!.id, p.default_role_id);
       await emitEvent(tx, { ...ctx, userId: u!.id }, 'member.provisioned_via_sso', { providerId, memberId }, memberId);
       return { userId: u!.id, tenantId: p.tenant_id, memberId, created };

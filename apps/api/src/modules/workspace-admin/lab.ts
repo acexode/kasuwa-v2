@@ -9,8 +9,8 @@ export const LAB_FLAGS = [
 
 export const LAB_KEYS: string[] = LAB_FLAGS.map((f) => f.key);
 
-/** Listed so the page can show them, but nothing in the app reads them yet: they cannot be switched on. */
-export const LAB_UNAVAILABLE: string[] = ['kanban-wip-limits', 'workflow-versions-diff'];
+/** Flags the page lists but the app does not read yet: they cannot be switched on. Empty now that every flag is wired. */
+export const LAB_UNAVAILABLE: string[] = [];
 
 export function presentLab(settings: Record<string, unknown>) {
   const on = (settings.lab as Record<string, boolean> | undefined) ?? {};

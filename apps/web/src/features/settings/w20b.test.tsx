@@ -11,6 +11,7 @@ import community from '../../../messages/en/community.json';
 import sandboxes from '../../../messages/en/sandboxes.json';
 import settingsNav from '../../../messages/en/settingsNav.json';
 import usage from '../../../messages/en/usage.json';
+import billing from '../../../messages/en/billing.json';
 import w20b from '../../../messages/en/w20b.json';
 import wsettings from '../../../messages/en/wsettings.json';
 import frW from '../../../messages/fr/w20b.json';
@@ -32,7 +33,7 @@ vi.mock('next/navigation', async () => {
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => '/acme/settings/general', useParams: () => ({ tenant: 'acme' }) };
 });
 
-const msgs = { ...messages, access, approvals, community, sandboxes, settingsNav, usage, w20b, wsettings };
+const msgs = { ...messages, access, approvals, billing, community, sandboxes, settingsNav, usage, w20b, wsettings };
 
 beforeEach(() => {
   setAccessToken(null);
@@ -331,8 +332,11 @@ describe('security policy', () => {
 });
 
 describe('usage and billing', () => {
-  it('shows real figures, a plan placeholder and no invoices', async () => {
+  it('shows real figures, the workspace plan and its invoices', async () => {
     server.use(
+      http.get('/api/v1/billing/subscription', () => ok({ plan: { id: 'starter', name: 'Starter', description: '', priceMinor: '2500000', currency: 'NGN', seats: 10, monthlyCredits: 5000 }, status: 'active', periodStart: '2026-11-01T00:00:00Z', periodEnd: '2026-12-01T00:00:00Z' })),
+      http.get('/api/v1/billing/plans', () => ok([])),
+      http.get('/api/v1/billing/invoices', () => ok([{ id: 'i1', number: 'KSW-2026-00001', kind: 'topup', description: '1,000 credits', amountMinor: '100000', currency: 'NGN', status: 'paid', checkoutUrl: null, issuedAt: '2026-11-02T10:00:00Z', paidAt: '2026-11-02T10:01:00Z' }])),
       http.get('/api/v1/usage/balance', () => ok({ balance: 74000, currency: 'NGN', valueMinor: 7400000, grants: [] })),
       http.get('/api/v1/usage/summary', () => ok({ byKind: [{ kind: 'ai_tokens', quantity: '90', credits: '74000', events: '12' }], byMember: [{ member_id: 'm1', credits: '5000', events: '2' }] })),
       http.get('/api/v1/usage/limits', () => ok([{ id: 'l1', kind: 'quota', metric: 'ai_tokens', subjectType: 'tenant', windowUnit: 'month', maxValue: 100000 }])),
@@ -341,8 +345,8 @@ describe('usage and billing', () => {
     );
     renderApp(<UsagePage />, { msgs });
     expect(await screen.findByText('18.4 GB')).toBeTruthy();
-    expect(screen.getByText('Not connected')).toBeTruthy();
-    expect(screen.getByText('Invoices will appear here once billing is connected.')).toBeTruthy();
+    expect(await screen.findByText('Starter')).toBeTruthy();
+    expect(await screen.findByText(/KSW-2026-00001/)).toBeTruthy();
     expect(screen.getByText('2 invites waiting')).toBeTruthy();
     expect(screen.getByText('Aisha Hassan')).toBeTruthy();
     const meter = screen.getByRole('meter', { name: 'ai_tokens' });

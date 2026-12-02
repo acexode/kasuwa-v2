@@ -49,7 +49,7 @@ export type RecordRow = { id: string; updatedAt?: string; createdAt?: string; [f
 
 // Auth: mirrors GET /auth/me (`{ data }`) as served by the API.
 export type AuthUser = {
-  id: string; email: string; name?: string | null; locale?: string | null; timeZone?: string | null; emailVerifiedAt?: string | null;
+  id: string; email: string; name?: string | null; locale?: string | null; /** False until the person picks a language; the workspace default applies until then. */ localeChosen?: boolean; timeZone?: string | null; emailVerifiedAt?: string | null;
   avatarUrl?: string | null; preferences?: UserPreferenceValues;
 };
 /** Server-persisted experience preferences (`user.preferences`). Every key is optional; absent or 'auto' follows the locale or device. */
@@ -65,7 +65,7 @@ export type UserPreferenceValues = {
   reduceMotion?: boolean; largerText?: boolean; underlineLinks?: boolean; keyboardShortcuts?: boolean;
   /** What teammates see on the profile card. */
   profile?: { jobTitle?: string; pronunciation?: string; languages?: string[]; workingHours?: { days?: 'weekdays' | 'everyday' | 'weekends'; from?: string; to?: string } };
-  notifications?: { quiet?: { on?: boolean; from?: string; to?: string; weekends?: boolean; urgent?: boolean } };
+  notifications?: { quiet?: { on?: boolean; from?: string; to?: string; weekends?: boolean; urgent?: boolean }; summary?: { on?: boolean; hour?: number } };
 };
 export type TenantSummary = {
   id: string; slug: string; name: string; region?: string; defaultLocale?: string; defaultCurrency?: string; defaultTimeZone?: string; status?: string;
@@ -78,7 +78,7 @@ export type MeResponse = { user: AuthUser; memberships: TenantMembership[] };
 export type ApiMeResponse = { user: AuthUser; memberships: ApiMembership[] };
 export type TokenResponse = { accessToken: string };
 /** 202 body of POST /auth/login when a second factor is required. */
-export type LoginChallenge = { challenge: { type: string; token: string } };
+export type LoginChallenge = { challenge: { type: string; token: string; methods?: { code: boolean; sms: boolean } } };
 
 export const flattenMe = (r: ApiMeResponse): MeResponse => ({
   user: r.user,

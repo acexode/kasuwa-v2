@@ -1,5 +1,5 @@
 import { toast } from '@kasuwa/ui';
-import { ApiError } from '@/lib/api';
+import { ApiError, isPolicyGate } from '@/lib/api';
 
 /**
  * TOAST HELPERS (thin layer over the kit's `toast`):
@@ -26,6 +26,7 @@ export const notify = {
   info: (title: string, description?: string) => toast({ title, description }),
   warning: (title: string, description?: string) => toast({ title, description, variant: 'warning' }),
   error: (err: unknown, fallbackTitle = 'Something went wrong') => {
+    if (err instanceof ApiError && isPolicyGate(err)) return undefined;
     if (err instanceof ApiError) return toast({ title: err.title, description: err.detail, variant: 'error', duration: 8000 });
     if (err instanceof Error) return toast({ title: fallbackTitle, description: err.message, variant: 'error', duration: 8000 });
     return toast({ title: typeof err === 'string' ? err : fallbackTitle, variant: 'error', duration: 8000 });

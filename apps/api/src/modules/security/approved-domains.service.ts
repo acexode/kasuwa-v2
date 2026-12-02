@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm';
 import { DbService, row, rows } from '../../core/db/db.service';
 import { RequestContext, systemContext } from '../../core/request-context/request-context';
 import { badRequest, conflict, notFound } from './errors';
-import { joinTenant } from './invitations.service';
+import { joinTenant, seatLimitMessage } from './invitations.service';
 import { randomToken, sha256 } from './lib/tokens';
 import { Mailer } from './ports';
 import { emitEvent } from './settings.service';
@@ -78,6 +78,8 @@ export class ApprovedDomainsService {
       if (!verified) return false;
       const exists = await row(tx, sql`select 1 as x from tenant_member where user_id = ${userId}`);
       if (exists) return false;
+      // Joining by email domain is a direct add: it stops at the seat limit like an invitation does.
+      if (await seatLimitMessage(tx)) return false;
       const memberId = await joinTenant(tx, hit.tenant_id, userId, hit.default_role_id!);
       await emitEvent(tx, { ...ctx, userId }, 'member.joined_via_domain', { memberId, domain }, memberId);
       return true;

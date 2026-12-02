@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import QRCode from 'qrcode';
 import { startRegistration } from '@simplewebauthn/browser';
-import { ApiIcon, Banner, Button, CallIcon, CheckIcon, Dialog, ExitIcon, GlobeTimezoneIcon, LockIcon, PasskeyIcon, PlusIcon, ShieldCheckIcon, SmsIcon, WarningIcon, cn } from '@kasuwa/ui';
+import { ApiIcon, Banner, Button, CallIcon, CheckIcon, Dialog, ExitIcon, GlobeTimezoneIcon, LockIcon, PasskeyIcon, PlusIcon, ShieldCheckIcon, WarningIcon, cn } from '@kasuwa/ui';
 import { Pill, relPrimary, relRowBtn } from '@/features/relay/relay-ui';
 import { api } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
@@ -12,9 +13,10 @@ import { notify } from '@/shell/notify';
 import { SettingsBlock, SettingsCard, SettingsPage } from '../chrome';
 import { useMyProfile } from '../profile/use-profile';
 import { AsideCard, Labelled, YouInput } from '../you-ui';
+import { SmsMethod } from './sms-method';
 import { useAction, useData } from './use-s1';
 
-type Status = { totpEnabled: boolean; backupCodesRemaining: number; passkeys: number; smsPhone: string | null };
+type Status = { totpEnabled: boolean; backupCodesRemaining: number; passkeys: number; smsPhone: string | null; smsEnabled?: boolean; smsVerified?: boolean };
 type Passkey = { id: string; name: string; createdAt: string; lastUsedAt: string | null };
 type Session = { id: string; userAgent: string | null; ip: string | null; lastActiveAt: string; createdAt: string; current: boolean };
 type Attempt = { ip: string | null; user_agent: string | null; success: boolean; reason: string | null; created_at: string };
@@ -125,6 +127,8 @@ export function ProfileSecurityPage() {
   const tr = useTranslations();
   const f = useFormat();
   const profile = useMyProfile();
+  // The API gates answer 403 and the client sends people here with `?required=password|2fa`.
+  const required = useSearchParams()?.get('required');
   const status = useData<Status>('/me/security/2fa');
   const passkeys = useData<Passkey[]>('/me/security/passkeys');
   const sessions = useData<Session[]>('/me/security/sessions');
@@ -187,6 +191,18 @@ export function ProfileSecurityPage() {
         </AsideCard>
       }
     >
+      {(required === 'password' || required === '2fa') && !(required === '2fa' && (on || (status.data?.passkeys ?? 0) > 0 || !!status.data?.smsEnabled)) && (
+        <Banner
+          tone="warning"
+          title={required === 'password' ? ty('requiredPasswordTitle') : ty('required2faTitle')}
+          action={required === 'password'
+            ? <button type="button" className={relRowBtn} onClick={() => setPwOpen(true)}>{ty('changePassword')}</button>
+            : <button type="button" className={relRowBtn} onClick={startSetup}>{ty('turnOn2fa')}</button>}
+        >
+          <span className="text-[13px] text-slate-strong">{required === 'password' ? ty('requiredPasswordBody') : ty('required2faBody')}</span>
+        </Banner>
+      )}
+
       <section className="flex items-center gap-5 rounded-card bg-surface p-6 shadow-[0_0_0_1px_var(--k-ring)] max-sm:flex-col max-sm:items-start">
         <Ring score={score} />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -212,9 +228,7 @@ export function ProfileSecurityPage() {
             <div className="flex items-start gap-3"><Pill tone={on ? 'jade' : 'champagne'}>{on ? ty('on') : ty('off')}</Pill></div>
             <div className="grid grid-cols-[1.4fr_1fr] gap-3 max-sm:grid-cols-1">
               <MethodCard icon={<LockIcon size={16} />} title={ty('authenticator')} badge={!on ? <Pill tone="jade">{ty('recommended')}</Pill> : undefined} onClick={on ? undefined : startSetup}>{ty('authenticatorHint')}</MethodCard>
-              <MethodCard icon={<SmsIcon size={16} />} title={ty('sms')}>
-                {status.data?.smsPhone ? ty('smsTo', { phone: `${status.data.smsPhone.slice(0, 7)} ••• ${status.data.smsPhone.slice(-4)}` }) : ty('smsNone')} {ty('smsRisk')}
-              </MethodCard>
+              <SmsMethod status={status.data} />
             </div>
             {setup && (
               <div className="flex flex-col items-start gap-3">

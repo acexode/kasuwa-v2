@@ -10,7 +10,8 @@ import { useFormat } from '@/lib/preferences';
 import { renderValue } from '@/features/objects/render-value';
 import { EMPTY_GROUP, groupRows, groupValue } from './grouping';
 import type { ColumnTotals } from './data';
-import { dropPosition, numericValueOf, sortByPosition, stageShares } from './kanban-math';
+import { dropPosition, numericValueOf, sortByPosition, stageShares, wipState } from './kanban-math';
+import { useLabFlag } from '@/features/settings/lab/use-lab-flag';
 import type { ViewSettings } from './model';
 
 export type KanbanViewProps = {
@@ -84,6 +85,7 @@ export function KanbanView({ object, gates, usdRate, fields, settings, rows, car
   const [dragId, setDragId] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [composer, setComposer] = useState<string | null>(null);
+  const wipOn = useLabFlag('kanban-wip-limits');
 
   const groups = useMemo(
     () => groupRows(rows, groupField, { hideEmpty: settings.hideEmptyGroups, hidden }).map((g) => ({ ...g, rows: sortByPosition(g.rows) })),
@@ -171,6 +173,8 @@ export function KanbanView({ object, gates, usdRate, fields, settings, rows, car
         const prob = deals && typeof opt?.probability === 'number' ? opt.probability : null;
         const gate = gates?.get(g.key) ?? 0;
         const won = isWonColumn(g.key);
+        const limit = wipOn && !won ? settings.kanbanWipLimits?.[g.key] : undefined;
+        const wip = wipState(count, limit);
         const name = g.key === EMPTY_GROUP ? t('noValue') : g.label;
         return (
           <section
@@ -181,8 +185,10 @@ export function KanbanView({ object, gates, usdRate, fields, settings, rows, car
             className={cn(
               'group/col flex flex-col gap-3 rounded-card p-3 transition-colors duration-[var(--k-dur-component)]',
               won ? 'w-40 flex-none shadow-[inset_0_0_0_1px_var(--k-ring)]' : 'min-w-[200px] flex-1 bg-surface-sunken shadow-[inset_0_0_0_1px_var(--k-ring)]',
+              wip === 'over' && 'shadow-[inset_0_0_0_1.5px_var(--k-danger)]',
               over === g.key && 'bg-jade-tint shadow-[inset_0_0_0_1px_var(--k-jade)]',
             )}
+            data-wip={wip === 'none' ? undefined : wip}
             onDragOver={(e) => { e.preventDefault(); setOver(g.key); }}
             onDragLeave={() => setOver((o) => (o === g.key ? null : o))}
             onDrop={(e) => { e.preventDefault(); drop(g.key); }}
@@ -191,7 +197,9 @@ export function KanbanView({ object, gates, usdRate, fields, settings, rows, car
               <span className="flex items-center gap-1.5 text-base font-semibold">
                 {name}
                 {gate > 0 && <LockIcon size={12} strokeWidth={2} aria-label={t('stageGate', { count: gate })} className="shrink-0 text-slate" />}
-                <span className="font-medium text-slate tabular-nums">{count}</span>
+                <span className="font-medium text-slate tabular-nums">{limit ? <span aria-label={t('wipCount', { count, limit })}>{count} / {limit}</span> : count}</span>
+                {wip === 'over' && <span className="inline-flex h-[20px] items-center rounded-[3px] bg-status-critical-tint px-1.5 text-[12px] font-semibold text-status-critical-text">{t('wipOver', { extra: count - limit! })}</span>}
+                {wip === 'full' && <span className="inline-flex h-[20px] items-center rounded-[3px] bg-tag-champagne px-1.5 text-[12px] font-semibold text-tag-champagne-fg">{t('wipFull')}</span>}
                 <span className="flex-1" />
                 {prob !== null && !won && <span className="text-sm font-medium text-slate tabular-nums">{prob}%</span>}
               </span>

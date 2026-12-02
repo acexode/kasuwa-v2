@@ -305,3 +305,49 @@ describe('settings home and shell', () => {
     act(() => setSettingsAttention('experience', false));
   });
 });
+
+describe('W23-A: daily summary, SMS sign-in and the policy banner', () => {
+  it('saves the daily summary choice and its hour with the profile', async () => {
+    let patch: unknown;
+    server.use(
+      ...base(), http.get('/api/v1/notifications/preferences', () => HttpResponse.json({ data: [] })),
+      http.patch('/api/v1/me/profile', async ({ request }) => { patch = await request.json(); return HttpResponse.json({ data: PROFILE }); }),
+    );
+    renderApp(<NotificationsSettingsPage />, { msgs });
+    await userEvent.click(await screen.findByRole('switch', { name: 'Send me a daily summary email' }));
+    expect(await screen.findByText('Send at')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /^Save/ }));
+    await waitFor(() => expect(patch).toEqual({ preferences: { notifications: { summary: { on: true } } } }));
+  });
+
+  it('turns SMS on by saving the number, sending a code and confirming it', async () => {
+    const calls: string[] = [];
+    server.use(
+      ...base(),
+      http.get('/api/v1/me/security/passkeys', () => HttpResponse.json({ data: [] })),
+      http.get('/api/v1/me/security/sessions', () => HttpResponse.json({ data: [] })),
+      http.get('/api/v1/me/security/activity', () => HttpResponse.json({ data: [] })),
+      http.put('/api/v1/me/security/sms/phone', async ({ request }) => { calls.push(`phone ${JSON.stringify(await request.json())}`); return new HttpResponse(null, { status: 204 }); }),
+      http.post('/api/v1/me/security/sms/send', () => { calls.push('send'); return new HttpResponse(null, { status: 204 }); }),
+      http.post('/api/v1/me/security/sms/enable', async ({ request }) => { calls.push(`enable ${JSON.stringify(await request.json())}`); return new HttpResponse(null, { status: 204 }); }),
+    );
+    renderApp(<ProfileSecurityPage />, { msgs });
+    await userEvent.type(await screen.findByLabelText('Mobile number'), '+2348012345678');
+    await userEvent.click(screen.getByRole('button', { name: 'Send a code' }));
+    await userEvent.type(await screen.findByLabelText('6-digit code from the text'), '123456');
+    await userEvent.click(screen.getByRole('button', { name: 'Turn on' }));
+    await waitFor(() => expect(calls).toEqual(['phone {"phone":"+2348012345678"}', 'send', 'enable {"code":"123456"}']));
+  });
+
+  it('explains a password-expiry redirect with a banner instead of an error', async () => {
+    const nav = await import('@/test/navigation-mock');
+    nav.search.set('required', 'password');
+    try {
+      server.use(...base(), http.get('/api/v1/me/security/passkeys', () => HttpResponse.json({ data: [] })), http.get('/api/v1/me/security/sessions', () => HttpResponse.json({ data: [] })), http.get('/api/v1/me/security/activity', () => HttpResponse.json({ data: [] })));
+      renderApp(<ProfileSecurityPage />, { msgs });
+      expect(await screen.findByText('Your password has expired')).toBeInTheDocument();
+    } finally {
+      nav.search.delete('required');
+    }
+  });
+});
