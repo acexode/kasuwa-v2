@@ -18,5 +18,21 @@
   "syncNow": "Sync now",
   "synced": "{count, plural, one {# change don sync} other {# changes don sync}}",
   "conflictsFound": "{count, plural, one {# change need make you decide} other {# changes need make you decide}}",
-  "statusDetails": "Details"
+  "statusDetails": "Details",
+  "review": {
+    "open": "Check the changes",
+    "title": "Settle the changes wey dey clash",
+    "body": "Person change this record as you dey offline. For each field, keep your own or take their own.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "apply": "Use my choices",
+    "loading": "Dey load the current version...",
+    "loadFailed": "We no fit load the current version. Try again when you get network.",
+    "nothingDiffers": "The record don already match your changes. Apply to clear this one.",
+    "allMine": "Keep all my own",
+    "allTheirs": "Take all their own",
+    "mine": "Mine",
+    "theirs": "Theirs",
+    "empty": "(empty)"
+  }
 }

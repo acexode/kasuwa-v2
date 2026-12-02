@@ -6,6 +6,8 @@ import { Button, Popover, Switch, toast, OfflineIcon } from '@kasuwa/ui';
 import { applyLowBandwidth, setLowBandwidth, useLowBandwidth } from './low-bandwidth';
 import { discardQueued, overwriteQueued, syncNow, useOnline, useQueueStatus } from './offline-api';
 import { registerServiceWorker } from './register-sw';
+import { canReview, ConflictScreen } from './conflict-screen';
+import type { QueuedWrite } from './queue';
 
 /**
  * Topbar status: connection state, writes waiting to sync, conflicts to resolve, and the low-bandwidth switch.
@@ -20,6 +22,7 @@ export function OfflineIndicator() {
   const { pending, conflicts, jobs, refresh } = useQueueStatus();
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
+  const [reviewing, setReviewing] = useState<QueuedWrite | null>(null);
   useEffect(() => {
     const h = () => setOpen(true);
     window.addEventListener(OPEN_CONNECTION_EVENT, h);
@@ -49,6 +52,7 @@ export function OfflineIndicator() {
   const attention = !online || waiting > 0 || low;
   const pillTone = !online || conflicts ? 'bg-status-critical-tint text-status-critical-text' : 'bg-surface-active text-fg-muted';
   return (
+    <>
     <Popover
       open={open}
       onOpenChange={setOpen}
@@ -78,7 +82,8 @@ export function OfflineIndicator() {
                 <span className="text-xs text-fg-muted">{j.status === 'pending' ? t('waiting') : j.status === 'conflict' ? t('conflict') : t('failed', { reason: j.error ?? '' })}</span>
                 {j.status !== 'pending' && (
                   <span className="flex gap-2">
-                    {j.status === 'conflict' && <Button size="sm" onClick={() => void overwriteQueued(j.id).then(sync)}>{t('keepMine')}</Button>}
+                    {j.status === 'conflict' && canReview(j) && <Button size="sm" onClick={() => { setOpen(false); setReviewing(j); }}>{t('review.open')}</Button>}
+                    {j.status === 'conflict' && <Button size="sm" variant="secondary" onClick={() => void overwriteQueued(j.id).then(sync)}>{t('keepMine')}</Button>}
                     <Button size="sm" variant="secondary" onClick={() => void discardQueued(j.id)}>{t('discard')}</Button>
                   </span>
                 )}
@@ -89,5 +94,7 @@ export function OfflineIndicator() {
         {online && pending > 0 && <Button size="sm" loading={busy} onClick={() => void sync()}>{t('syncNow')}</Button>}
       </div>
     </Popover>
+    <ConflictScreen job={reviewing} onClose={() => setReviewing(null)} onResolved={() => { refresh(); void sync(); }} />
+    </>
   );
 }

@@ -16,6 +16,7 @@ import { IndexInput, ObjectIndexService } from './indexes.service';
 import { ManyToManyService } from './many-to-many.service';
 import { OptionsService } from './options.service';
 import { RECORD_TYPE_FIELD, RecordTypesService } from './record-types.service';
+import { TranslationDraftService } from './translation-draft.service';
 import { TRANSLATION_ENTITIES, TranslationsService } from './translations.service';
 
 const Hex = z.string().min(1).max(100);
@@ -42,6 +43,7 @@ export class AdvancedController {
     private readonly options: OptionsService,
     private readonly recordTypes: RecordTypesService,
     private readonly translations: TranslationsService,
+    private readonly translationDrafts: TranslationDraftService,
     private readonly m2m: ManyToManyService,
     private readonly exporter: ExportService,
     private readonly metadata: MetadataService,
@@ -175,6 +177,15 @@ export class AdvancedController {
     this.admin(ctx);
     const { locale, entries } = parse(z.object({ locale: Locale, entries: z.array(Entry).min(1).max(1000) }), body);
     return { data: { saved: await this.dbs.withTenantTx(ctx, (tx) => this.translations.put(tx, ctx.tenantId, locale, entries)) } };
+  }
+
+  /** AI drafts for labels, returned for review and not saved. Counts against the workspace's monthly AI limit. */
+  @Post('metadata/translations/draft')
+  @HttpCode(200)
+  async draftTranslations(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.admin(ctx);
+    const { locale, items } = parse(z.object({ locale: Locale, items: z.array(z.object({ id: z.string().min(1).max(200), text: z.string().min(1).max(300) })).min(1).max(150) }), body);
+    return { data: await this.translationDrafts.draft(ctx, locale, items) };
   }
 
   @Delete('metadata/translations')

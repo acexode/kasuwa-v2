@@ -271,7 +271,7 @@ export function ProfilePage() {
                   <input
                     id={id} type="tel" autoComplete="tel" inputMode="tel" placeholder={phoneParts.dial ? '803 000 0000' : '+2348012345678'} aria-invalid={phoneBad}
                     value={phoneParts.rest} onChange={(e) => set('phone')(joinPhone(phoneParts.dial, e.target.value))}
-                    className="h-full min-w-0 flex-1 bg-transparent px-3 text-[14px] tabular-nums outline-none placeholder:text-slate"
+                    className="h-full min-w-0 flex-1 bg-transparent px-3 text-[14px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate"
                   />
                 </span>
               )}

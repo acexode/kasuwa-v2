@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, Get, HttpCode, Patch, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common';
+import { ApiExcludeController } from '@nestjs/swagger';
 import { PermissionFlag } from '@kasuwa/shared';
 import { currentCtx, RequireFlags } from '../security/http';
 import { WorkspaceService } from './workspace.service';
@@ -26,4 +27,14 @@ export class WorkspaceController {
 
   @Delete('domain') @RequireFlags(PermissionFlag.WORKSPACE) @HttpCode(204)
   async remove() { await this.ws.removeDomain(currentCtx()); }
+}
+
+/** Customer-facing pages (booking, survey, e-signature, unsubscribe) call this to show the workspace's own name and logo. Public by design; reads three settings only. */
+@ApiExcludeController()
+@Controller('public/branding')
+export class PublicBrandingController {
+  constructor(private readonly ws: WorkspaceService) {}
+
+  @Get(':tenant')
+  async get(@Param('tenant') tenant: string) { return data(await this.ws.publicBranding(tenant)); }
 }

@@ -220,5 +220,39 @@
     "order": "Commande créée",
     "created": "Devis créé"
   },
-  "today": "aujourd’hui"
+  "today": "aujourd’hui",
+  "wizard": {
+    "stepOf": "Étape {n} sur {total} : {name}",
+    "steps": "Étapes du devis",
+    "step": {
+      "template": "Modèle",
+      "products": "Produits",
+      "send": "Envoi"
+    },
+    "back": "Retour",
+    "next": "Suivant",
+    "blank": "Devis vierge",
+    "blankHint": "Partir de zéro et ajouter les produits.",
+    "deal": "À partir d'une affaire",
+    "dealHint": "Copier le client et les produits de l'affaire.",
+    "copy": "Copier un devis précédent",
+    "copyHint": "Reprendre les produits d'un devis existant.",
+    "pickDeal": "Choisir une affaire",
+    "copyFrom": "Devis à copier",
+    "pickQuote": "Choisir un devis",
+    "dealProducts": "Les produits de l'affaire sont copiés. Vous pourrez les modifier dans l'éditeur.",
+    "addProduct": "Ajouter un produit",
+    "pickProduct": "Choisir un produit",
+    "noProducts": "Aucun produit. Vous pouvez aussi en ajouter dans l'éditeur.",
+    "customLine": "Ligne libre",
+    "qty": "Quantité de {name}",
+    "remove": "Retirer {name}",
+    "startedFrom": "Point de départ",
+    "productCount": "Produits",
+    "total": "Total",
+    "sendHint": "Enregistrez un brouillon pour continuer à le modifier, ou créez-le et envoyez-le au client. Un devis qui demande une approbation de remise reste un brouillon.",
+    "saveDraft": "Enregistrer en brouillon",
+    "createSend": "Créer et envoyer",
+    "sent": "Devis envoyé"
+  }
 }

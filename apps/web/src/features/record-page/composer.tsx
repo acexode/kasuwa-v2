@@ -240,7 +240,7 @@ ${bodyText}` : bodyText)); box.current?.focus(); };
           {mode === 'email' && (
             <>
               <p className="text-xs text-slate">{ch.emails[0] ? t('emailTo', { address: ch.emails[0] }) : t('reasons.noEmailAddress')}</p>
-              <input aria-label={t('subject')} placeholder={t('subject')} value={subject} onChange={(e) => setSubject(e.target.value)} className="bg-transparent text-[14px] font-medium text-ink outline-none placeholder:text-slate" />
+              <input aria-label={t('subject')} placeholder={t('subject')} value={subject} onChange={(e) => setSubject(e.target.value)} className="bg-transparent text-[14px] font-medium text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" />
             </>
           )}
           <Textarea

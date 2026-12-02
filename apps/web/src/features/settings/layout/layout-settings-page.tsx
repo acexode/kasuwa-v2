@@ -110,7 +110,7 @@ export function LayoutSettingsPage() {
       <span key={name} className="group flex h-9 min-w-0 items-center gap-2 rounded-[8px] bg-surface px-3 text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)]">
         <span className="min-w-0 flex-1 truncate">{f.label}</span>
         {!f.isNullable ? <span aria-label={t('required')} className="text-status-critical-text">*</span> : null}
-        <button type="button" aria-label={t('removeField', { name: f.label })} onClick={() => removeField(w, name)} className="flex border-0 bg-transparent p-0 text-slate opacity-0 outline-none group-hover:opacity-100 focus-visible:opacity-100"><CloseIcon size={12} aria-hidden /></button>
+        <button type="button" aria-label={t('removeField', { name: f.label })} onClick={() => removeField(w, name)} className="flex border-0 bg-transparent p-0 text-slate opacity-0 outline-none focus-visible:ring-2 focus-visible:ring-focus group-hover:opacity-100 focus-visible:opacity-100"><CloseIcon size={12} aria-hidden /></button>
       </span>
     );
   };
@@ -154,7 +154,7 @@ export function LayoutSettingsPage() {
           <AsideCard title={t('notOnLayout')}>
             <label className="flex h-9 items-center gap-2 rounded-[8px] bg-surface px-3 text-[13px] text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)] focus-within:shadow-[inset_0_0_0_2px_var(--k-focus)]">
               <SearchSmallIcon size={14} aria-hidden />
-              <input value={find} onChange={(e) => setFind(e.target.value)} placeholder={t('findField')} aria-label={t('findField')} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-slate" />
+              <input value={find} onChange={(e) => setFind(e.target.value)} placeholder={t('findField')} aria-label={t('findField')} className="min-w-0 flex-1 bg-transparent text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" />
             </label>
             {unplaced.map((f) => (
               <button
@@ -175,7 +175,7 @@ export function LayoutSettingsPage() {
               {assigned.map((r) => (
                 <span key={r.id} className="inline-flex h-7 items-center gap-1.5 rounded-full bg-divider pl-3 pr-2 text-[13px] font-medium text-slate-strong">
                   {r.label}
-                  <button type="button" aria-label={t('removeRole', { name: r.label })} onClick={() => draft && setDraft({ ...draft, roleIds: draft.roleIds.filter((x) => x !== r.id) })} className="flex border-0 bg-transparent p-0 text-slate outline-none hover:text-ink"><CloseIcon size={11} aria-hidden /></button>
+                  <button type="button" aria-label={t('removeRole', { name: r.label })} onClick={() => draft && setDraft({ ...draft, roleIds: draft.roleIds.filter((x) => x !== r.id) })} className="flex border-0 bg-transparent p-0 text-slate outline-none focus-visible:ring-2 focus-visible:ring-focus hover:text-ink"><CloseIcon size={11} aria-hidden /></button>
                 </span>
               ))}
               {unassigned.length ? (
@@ -224,7 +224,7 @@ export function LayoutSettingsPage() {
               {tabs.map((x) => (
                 <div key={x.id} className={cn('flex h-9 items-center gap-2 rounded-[8px] bg-surface px-3 text-[13px]', x.id === tab?.id ? 'shadow-[inset_0_0_0_2px_var(--k-jade)]' : 'shadow-[inset_0_0_0_1px_var(--k-ring-control)]')}>
                   <button type="button" aria-pressed={x.id === tab?.id} onClick={() => setTabId(x.id)} className="min-w-0 flex-1 truncate border-0 bg-transparent p-0 text-left text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-focus">{x.title}</button>
-                  {tabs.length > 1 ? <button type="button" aria-label={t('removeTab', { name: x.title })} onClick={() => draft && setDraft({ ...draft, tabs: draft.tabs.filter((y) => y.id !== x.id) })} className="flex border-0 bg-transparent p-0 text-slate outline-none hover:text-ink"><CloseIcon size={12} aria-hidden /></button> : null}
+                  {tabs.length > 1 ? <button type="button" aria-label={t('removeTab', { name: x.title })} onClick={() => draft && setDraft({ ...draft, tabs: draft.tabs.filter((y) => y.id !== x.id) })} className="flex border-0 bg-transparent p-0 text-slate outline-none focus-visible:ring-2 focus-visible:ring-focus hover:text-ink"><CloseIcon size={12} aria-hidden /></button> : null}
                 </div>
               ))}
               {newTab === null ? (

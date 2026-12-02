@@ -141,7 +141,7 @@ function TemplatePicker({ conv, onClose, onSent }: { conv: Conversation; onClose
       <div className="flex flex-col gap-0.5 border-r border-divider p-2">
         <label className="mb-1 flex h-[30px] items-center gap-2 rounded-[7px] px-2 text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)]">
           <SearchIcon size={14} aria-hidden className="text-slate" />
-          <input autoFocus aria-label={t('tpl.search')} value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} className="min-w-0 flex-1 bg-transparent outline-none" />
+          <input autoFocus aria-label={t('tpl.search')} value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} className="min-w-0 flex-1 bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-focus" />
         </label>
         {items.map((x, i) => (
           <button key={x.id} type="button" onClick={() => setSel(i)} className={cn('flex h-[34px] items-center gap-2 rounded-[6px] px-2 text-left text-[13px]', tpl?.id === x.id && 'bg-divider')}>
@@ -234,7 +234,7 @@ export function Composer({ conv, viewers, closed }: { conv: Conversation; viewer
             rows={2}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && draft.trim()) send.mutate(draft.trim()); }}
-            className="min-h-12 resize-none bg-transparent px-3 py-2.5 text-[14px] leading-[1.55] text-ink outline-none placeholder:text-slate"
+            className="min-h-12 resize-none bg-transparent px-3 py-2.5 text-[14px] leading-[1.55] text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate"
           />
         )}
         <div className="flex items-center gap-0.5 px-2 pb-2 pt-1">

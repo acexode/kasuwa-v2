@@ -43,7 +43,7 @@ function LiveNotes({ pop }: { pop: ScreenPop }) {
         value={text}
         disabled={!pop.contact}
         onChange={(e) => setText(e.target.value)}
-        className="min-h-40 flex-1 resize-none rounded-[8px] bg-transparent p-3 text-[14px] leading-[1.55] shadow-[inset_0_0_0_1.5px_var(--k-jade)] outline-none disabled:shadow-[inset_0_0_0_1px_var(--k-ring-control)]"
+        className="min-h-40 flex-1 resize-none rounded-[8px] bg-transparent p-3 text-[14px] leading-[1.55] shadow-[inset_0_0_0_1.5px_var(--k-jade)] outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:shadow-[inset_0_0_0_1px_var(--k-ring-control)]"
       />
     </section>
   );

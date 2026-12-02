@@ -40,10 +40,22 @@
       "hideInactive": "Hide inactive",
       "showInactive": "Show inactive"
     },
-    "cols": { "object": "Object", "records": "Records", "fields": "Fields", "custom": "Custom", "type": "Type" },
+    "cols": {
+      "object": "Object",
+      "records": "Records",
+      "fields": "Fields",
+      "custom": "Custom",
+      "type": "Type"
+    },
     "areas": {
-      "sales": "Sales", "service": "Service", "money": "Money", "custom": "Custom objects",
-      "marketing": "Marketing", "compliance": "Compliance", "community": "Community", "system": "System"
+      "sales": "Sales",
+      "service": "Service",
+      "money": "Money",
+      "custom": "Custom objects",
+      "marketing": "Marketing",
+      "compliance": "Compliance",
+      "community": "Community",
+      "system": "System"
     }
   },
   "object": {
@@ -66,12 +78,19 @@
     "standard": "Standard",
     "requiredLabel": "Must fill",
     "noFields": "No field match.",
-    "layoutsHint": "Number of page layouts wey show this field no dey available yet.",
+    "layoutsHint": "How many page layouts show this field.",
     "systemHidden": "{n} system fields dey hide: {names} and more",
     "systemShown": "{n} system fields dey show",
     "show": "Show",
     "hide": "Hide",
-    "cols": { "field": "Field", "apiName": "API name", "type": "Type", "required": "Must fill", "source": "Source", "layouts": "Layouts" }
+    "cols": {
+      "field": "Field",
+      "apiName": "API name",
+      "type": "Type",
+      "required": "Must fill",
+      "source": "Source",
+      "layouts": "Layouts"
+    }
   },
   "drawer": {
     "title": "New field for {object}",
@@ -92,16 +111,27 @@
     "resultType": "Result type",
     "required": "Must fill",
     "layout": "Add am to {object} page layout",
-    "layoutHint": "E no dey available yet. Add the field from Page layouts after you create am.",
+    "layoutHint": "The field go show for page layouts wey dem pick fields by hand. Layouts wey show every field don get am already.",
     "editField": "Edit field {label}",
     "typeOptions": "{type} · {n, plural, one {# option} other {# options}}",
     "typeLookup": "{type} → {target}",
     "typeExpr": "{type} · {expr}",
     "typeRollup": "Rollup · {op}",
     "kinds": {
-      "TEXT": "Text", "NUMBER": "Number", "CURRENCY": "Currency", "DATE": "Date", "SELECT": "Picklist", "RELATION": "Lookup",
-      "PHONES": "Phone", "EMAILS": "Email", "BOOLEAN": "Checkbox", "FORMULA": "Formula", "ROLLUP": "Rollup", "FILES": "File"
-    }
+      "TEXT": "Text",
+      "NUMBER": "Number",
+      "CURRENCY": "Currency",
+      "DATE": "Date",
+      "SELECT": "Picklist",
+      "RELATION": "Lookup",
+      "PHONES": "Phone",
+      "EMAILS": "Email",
+      "BOOLEAN": "Checkbox",
+      "FORMULA": "Formula",
+      "ROLLUP": "Rollup",
+      "FILES": "File"
+    },
+    "layoutFailed": "Field don create, but we no fit update the page layouts. Add am from Page layouts."
   },
   "diagram": {
     "title": "Data model diagram",
@@ -124,7 +154,12 @@
     "noLinks": "This object no get relationship with the objects wey dey show.",
     "zoomIn": "Zoom in",
     "zoomReset": "Reset zoom",
-    "kinds": { "manyToOne": "many to one", "oneToMany": "one to many", "manyToMany": "many to many", "both": "dem link both ways" }
+    "kinds": {
+      "manyToOne": "many to one",
+      "oneToMany": "one to many",
+      "manyToMany": "many to many",
+      "both": "dem link both ways"
+    }
   },
   "pipelines": {
     "title": "Pipelines",
@@ -155,8 +190,16 @@
     "dealsTotal": "{n, plural, one {# deal} other {# deals}} · {total}",
     "dealsNone": "No deals",
     "closedCount": "{n} · {kind}",
-    "closed": { "OPEN": "Open", "WON": "Won", "LOST": "Lost" },
-    "closedKind": { "OPEN": "Open", "WON": "Close · won", "LOST": "Close · lost" },
+    "closed": {
+      "OPEN": "Open",
+      "WON": "Won",
+      "LOST": "Lost"
+    },
+    "closedKind": {
+      "OPEN": "Open",
+      "WON": "Close · won",
+      "LOST": "Close · lost"
+    },
     "staleAfter": "Go stale after {n, plural, one {# day} other {# days}}",
     "neverStale": "No dey stale",
     "requiredChecklist": "{required} must fill · {checklist} checklist",
@@ -171,7 +214,11 @@
     "days": "days",
     "type": "Type",
     "typeHint": "Won and lost dey close the deal",
-    "types": { "OPEN": "Open", "WON": "Won", "LOST": "Lost" },
+    "types": {
+      "OPEN": "Open",
+      "WON": "Won",
+      "LOST": "Lost"
+    },
     "requiredTitle": "Must fill before dem enter",
     "requiredHint": "To go back, or go Lost, dem no dey block am.",
     "addField": "Add field",
@@ -188,12 +235,22 @@
     "down": "Move back",
     "remove": "Remove stage",
     "parts": {
-      "added": "new stage", "name": "name", "probability": "chance", "stale": "stale days", "required": "must-fill fields",
-      "checklist": "checklist", "tips": "tips", "order": "stage order"
+      "added": "new stage",
+      "name": "name",
+      "probability": "chance",
+      "stale": "stale days",
+      "required": "must-fill fields",
+      "checklist": "checklist",
+      "tips": "tips",
+      "order": "stage order"
     },
     "problem": {
-      "required": "Must fill", "duplicate": "Another stage get this key", "range": "Use 0 to 100", "key": "Use UPPER_SNAKE_CASE",
-      "open": "Pipeline need at least one open stage", "count": "Pipeline need at least two stages"
+      "required": "Must fill",
+      "duplicate": "Another stage get this key",
+      "range": "Use 0 to 100",
+      "key": "Use UPPER_SNAKE_CASE",
+      "open": "Pipeline need at least one open stage",
+      "count": "Pipeline need at least two stages"
     }
   },
   "blueprints": {
@@ -209,8 +266,18 @@
       "fromTo": "From ↓ To →",
       "open": "No rule yet: every move dem allow. Turn one move off to start to restrict dem."
     },
-    "cell": { "allowed": "Allowed", "fields": "Need fields", "approval": "Approval", "aria": "{from} to {to}: {state}" },
-    "legend": { "allowed": "Allowed", "fields": "Allowed when fields dey filled", "approval": "Need approval", "blocked": "Dem no allow" },
+    "cell": {
+      "allowed": "Allowed",
+      "fields": "Need fields",
+      "approval": "Approval",
+      "aria": "{from} to {to}: {state}"
+    },
+    "legend": {
+      "allowed": "Allowed",
+      "fields": "Allowed when fields dey filled",
+      "approval": "Need approval",
+      "blocked": "Dem no allow"
+    },
     "approvalNote": "Approval for {from} → {to} dey use the “{name}” process for",
     "approvalLink": "Workspace › Approvals.",
     "panel": {
@@ -220,7 +287,7 @@
       "fromAny": "This move come from rule wey dey work from any stage. If you change am, e go change every stage.",
       "who": "Who fit make this move",
       "anyone": "Anybody wey fit edit the record",
-      "whoHint": "To limit move to some roles no dey available yet.",
+      "whoHint": "Anybody wey fit edit the record fit make this move. Add roles to limit am.",
       "fields": "Must fill",
       "field": "Field",
       "remove": "Remove {name}",
@@ -232,7 +299,13 @@
       "maxDuration": "Longest time for the stage (hours)",
       "condition": "Only when condition true",
       "task": "Create task for the way",
-      "taskHint": "E no dey available yet."
+      "taskHint": "E go add task for the person wey make the move.",
+      "whoLimited": "Na only pipo wey get one of these roles fit make this move.",
+      "role": "Role",
+      "taskDefault": "Follow up: {to}",
+      "taskTitle": "Task title",
+      "taskDue": "Due in days",
+      "taskDueHint": "Days after the move. Leave am empty if no due date."
     },
     "summary": "{from} → {to} rules",
     "summaryAll": "Move rules",
@@ -253,8 +326,18 @@
     "empty": "No rule yet. Leads go no get owner until you add one.",
     "name": "Rule name",
     "method": "Method",
-    "methods": { "ROUND_ROBIN": "Round robin", "LOAD_BALANCED": "Load balanced", "TERRITORY": "Territory", "SKILL": "Skill" },
-    "how": { "ROUND_ROBIN": "round robin", "LOAD_BALANCED": "rep wey no too busy", "TERRITORY": "by territory", "SKILL": "by skill" },
+    "methods": {
+      "ROUND_ROBIN": "Round robin",
+      "LOAD_BALANCED": "Load balanced",
+      "TERRITORY": "Territory",
+      "SKILL": "Skill"
+    },
+    "how": {
+      "ROUND_ROBIN": "round robin",
+      "LOAD_BALANCED": "rep wey no too busy",
+      "TERRITORY": "by territory",
+      "SKILL": "by skill"
+    },
     "skill": "Skill",
     "members": "Members",
     "membersOptional": "Optional: limit am to these members",
@@ -267,7 +350,12 @@
       "gte": "{field} na {value} or more",
       "contains": "{field} get {value}"
     },
-    "opNames": { "eq": "na", "in": "na one of", "gte": "na at least", "contains": "get" },
+    "opNames": {
+      "eq": "na",
+      "in": "na one of",
+      "gte": "na at least",
+      "contains": "get"
+    },
     "field": "Field",
     "pickField": "Pick field",
     "operator": "Condition",
@@ -303,7 +391,10 @@
     "unassignedSince": "The oldest one come on {date}.",
     "assignNow": "Assign dem now",
     "rerunDone": "Dem assign {assigned} of {considered} leads",
-    "load": { "title": "Lead load", "hint": "Open leads wey each rep for the active rules dey hold now." },
+    "load": {
+      "title": "Lead load",
+      "hint": "Open leads wey each rep for the active rules dey hold now."
+    },
     "try": {
       "title": "Try a lead",
       "hint": "Practice run against the active rules. Nothing go save or assign.",
@@ -311,7 +402,11 @@
       "goesTo": "E go go {name}.",
       "none": "No rule match. This lead go no get owner."
     },
-    "targets": { "person": "Contact", "company": "Account", "opportunity": "Deal" },
+    "targets": {
+      "person": "Contact",
+      "company": "Account",
+      "opportunity": "Deal"
+    },
     "mapping": {
       "title": "When dem convert lead",
       "intro": "Name, email, phone and company dey copy by themselves. Map any other field here.",
@@ -327,36 +422,80 @@
   "forecasting": {
     "description": "How dem dey count forecasts, who dey submit dem and when each week dey lock.",
     "week": {
-      "title": "This week", "submitted": "Don submit", "of": "{n} of {total} reps", "locksIn": "E go lock in", "locked": "Don lock",
-      "in": "{days, plural, one {# day} other {# days}}, {hours} h", "accuracy": "Last week call vs wetin close", "notYet": "E no dey available yet"
+      "title": "This week",
+      "submitted": "Don submit",
+      "of": "{n} of {total} reps",
+      "locksIn": "E go lock in",
+      "locked": "Don lock",
+      "in": "{days, plural, one {# day} other {# days}}, {hours} h",
+      "accuracy": "Last week call vs wetin close",
+      "notYet": "No call to compare yet",
+      "accuracyPct": "{pct}%"
     },
     "quotas": {
-      "title": "Quotas · {period}", "titleNone": "Quotas", "total": "Team total {total}", "none": "No quota set for this period.",
-      "noCalendar": "Set up the fiscal calendar for Forecast page to see quotas.", "import": "Dem dey set quotas from the Forecast page. To import from CSV file no dey available yet."
+      "title": "Quotas · {period}",
+      "titleNone": "Quotas",
+      "total": "Team total {total}",
+      "none": "No quota set for this period.",
+      "noCalendar": "Set up the fiscal calendar for Forecast page to see quotas.",
+      "import": "Import quotas from CSV file wey get email and amount columns (whole amounts). Quotas wey dey before for those pipo go change.",
+      "importButton": "Import CSV",
+      "importFile": "Quota CSV file",
+      "imported": "{created} added, {updated} updated"
     },
     "periods": {
-      "title": "Periods", "hint": "How dem dey cut the forecast.", "monthly": "Monthly", "quarterly": "Quarterly",
-      "by": "Forecast by", "byHint": "The deal field wey forecast dey add. Dem dey convert other currencies with the rates wey dem don save.", "amountIn": "{field}, wey dem convert to workspace currency"
+      "title": "Periods",
+      "hint": "How dem dey cut the forecast.",
+      "monthly": "Monthly",
+      "quarterly": "Quarterly",
+      "by": "Forecast by",
+      "byHint": "The deal field wey forecast dey add. Dem dey convert other currencies with the rates wey dem don save.",
+      "amountIn": "{field}, wey dem convert to workspace currency"
     },
     "categories": {
-      "title": "Categories", "hint": "Which deals dey count where. Reps fit move deal up or down one category.",
-      "stages": "Stages: {names}", "noStages": "No stage dey here", "edit": "Change which stage dey count where",
-      "names": { "CLOSED": "Closed", "COMMIT": "Commit", "BEST_CASE": "Best case", "PIPELINE": "Pipeline", "OMITTED": "Left out" }
+      "title": "Categories",
+      "hint": "Which deals dey count where. Reps fit move deal up or down one category.",
+      "stages": "Stages: {names}",
+      "noStages": "No stage dey here",
+      "edit": "Change which stage dey count where",
+      "names": {
+        "CLOSED": "Closed",
+        "COMMIT": "Commit",
+        "BEST_CASE": "Best case",
+        "PIPELINE": "Pipeline",
+        "OMITTED": "Left out"
+      }
     },
     "who": {
-      "title": "Who dey submit", "hint": "Numbers dey roll up the team tree.",
-      "own": "Reps dey submit their own commit", "ownHint": "Each rep dey send their number up one time for week.",
-      "adjust": "Managers fit adjust their team number", "adjustHint": "The rep original number still dey show.",
-      "quota": "Show quota attainment to reps", "quotaHint": "Reps go see how far dem don reach.",
+      "title": "Who dey submit",
+      "hint": "Numbers dey roll up the team tree.",
+      "own": "Reps dey submit their own commit",
+      "ownHint": "Each rep dey send their number up one time for week.",
+      "adjust": "Managers fit adjust their team number",
+      "adjustHint": "The rep original number still dey show.",
+      "quota": "Show quota attainment to reps",
+      "quotaHint": "Reps go see how far dem don reach.",
       "fixed": "These three dey always on today. To switch dem off for each workspace no dey available yet."
     },
     "lock": {
-      "title": "Weekly lock", "hint": "Dem dey freeze each week call so you fit compare am with wetin close.",
-      "remind": "Remind reps", "hoursBefore": "{n} hours before", "strip": "Week for one look",
-      "locks": "E dey lock {time} {tz}", "reminder": "Reminder {time} · {hours} h before",
-      "reopen": "Managers fit reopen week wey don lock", "reopenHint": "Every reopening dey for the audit log. E dey always on today."
+      "title": "Weekly lock",
+      "hint": "Dem dey freeze each week call so you fit compare am with wetin close.",
+      "remind": "Remind reps",
+      "hoursBefore": "{n} hours before",
+      "strip": "Week for one look",
+      "locks": "E dey lock {time} {tz}",
+      "reminder": "Reminder {time} · {hours} h before",
+      "reopen": "Managers fit reopen week wey don lock",
+      "reopenHint": "Every reopening dey for the audit log. E dey always on today."
     },
-    "changes": { "period": "Period and amount", "amount": "Forecast amount", "categories": "Categories", "lock": "Lock day and time", "reminder": "Reminder" }
+    "changes": {
+      "period": "Period and amount",
+      "amount": "Forecast amount",
+      "categories": "Categories",
+      "lock": "Lock day and time",
+      "reminder": "Reminder",
+      "who": "Who dey submit"
+    }
   },
   "translations": {
     "title": "Translations",
@@ -373,13 +512,24 @@
     "translatedOnly": "Translated only",
     "draftAi": "Draft wetin miss with AI",
     "aiNotYet": "E no dey available yet",
-    "kinds": { "object": "Object", "field": "Field", "option": "Option" },
-    "cols": { "kind": "Kind", "english": "English", "status": "Status" },
+    "kinds": {
+      "object": "Object",
+      "field": "Field",
+      "option": "Option"
+    },
+    "cols": {
+      "kind": "Kind",
+      "english": "English",
+      "status": "Status"
+    },
     "keep": "Keep “{text}”",
     "translated": "Translated",
     "missing": "Missing",
     "none": "No label match.",
     "shown": "{shown} of {total} dey show · empty boxes dey show the English label",
-    "unsavedIn": "{n, plural, one {# label} other {# labels}} for {language}"
+    "unsavedIn": "{n, plural, one {# label} other {# labels}} for {language}",
+    "draftAiHint": "E go fill the missing labels of this object with AI drafts. Check dem, then save. E dey use your monthly AI allowance.",
+    "drafting": "Dey draft…",
+    "drafted": "{n, plural, one {# draft} other {# drafts}} added. Check dem, then save."
   }
 }

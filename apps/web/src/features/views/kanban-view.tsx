@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button, CheckIcon, cn, DropdownMenu, EmptyState, IconButton, Input, LockIcon, MoreIcon, PlusIcon } from '@kasuwa/ui';
 import { compactMoney } from '@/features/fields/field-display';
 import { DealCard } from './deal-card';
@@ -10,7 +10,7 @@ import { useFormat } from '@/lib/preferences';
 import { renderValue } from '@/features/objects/render-value';
 import { EMPTY_GROUP, groupRows, groupValue } from './grouping';
 import type { ColumnTotals } from './data';
-import { dropPosition, numericValueOf, sortByPosition } from './kanban-math';
+import { dropPosition, numericValueOf, sortByPosition, stageShares } from './kanban-math';
 import type { ViewSettings } from './model';
 
 export type KanbanViewProps = {
@@ -40,6 +40,8 @@ export type KanbanViewProps = {
   /** Open the composer in the first column (the toolbar's "+ Create"); `onComposeClose` fires when it closes. */
   autoCompose?: boolean;
   onComposeClose?: () => void;
+  /** A form drawn at the top of one column (the stage-gate form for a card just dropped there). */
+  inlineSlot?: { column: string; node: ReactNode } | null;
 };
 
 /** A new card with a focused title field. Enter saves into this column, Esc cancels. */
@@ -75,7 +77,7 @@ function NewCard({ onSubmit, onCancel }: { onSubmit: (title: string) => Promise<
   );
 }
 
-export function KanbanView({ object, gates, usdRate, fields, settings, rows, cardFields, titleField, hidden, onMove, onOpenRecord, onEndReached, totals, canCreate, onCreateCard, autoCompose, onComposeClose }: KanbanViewProps) {
+export function KanbanView({ object, gates, usdRate, fields, settings, rows, cardFields, titleField, hidden, onMove, onOpenRecord, onEndReached, totals, canCreate, onCreateCard, autoCompose, onComposeClose, inlineSlot }: KanbanViewProps) {
   const t = useTranslations('views');
   const fmt = useFormat();
   const groupField = fields.find((f) => f.apiName === settings.kanbanField);
@@ -136,7 +138,27 @@ export function KanbanView({ object, gates, usdRate, fields, settings, rows, car
     return typeof v === 'string' || typeof v === 'number' ? String(v) : r.id;
   };
 
+  const shareCols = groups.map((g) => {
+    const s = totals?.get(g.key === EMPTY_GROUP ? null : g.key);
+    return { key: g.key, label: g.key === EMPTY_GROUP ? t('noValue') : g.label, count: s ? s.count : g.rows.length, total: s ? s.total : columnTotal(g.rows) };
+  });
+  const share = deals ? stageShares(shareCols) : null;
+
   return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+    {inlineSlot && !groups.some((g) => g.key === inlineSlot.column) ? <div>{inlineSlot.node}</div> : null}
+    {share && share.shares.some((x) => x.pct > 0) ? (
+      <div className="flex flex-col gap-2" data-testid="stage-share">
+        <div role="img" aria-label={t(share.by === 'value' ? 'shareByValue' : 'shareByCount')} className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-divider">
+          {share.shares.filter((x) => x.pct > 0).map((x, i) => (
+            <span key={x.key} title={`${x.label} ${x.pct}%`} style={{ width: `${x.pct}%`, opacity: isWonColumn(x.key) ? 1 : Math.max(0.3, 0.85 - i * 0.12) }} className={cn('block h-full', isWonColumn(x.key) ? 'bg-jade-text' : 'bg-jade')} />
+          ))}
+        </div>
+        <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-[12px] text-slate">
+          {share.shares.map((x) => <li key={x.key} className="tabular-nums"><span className="font-medium text-slate-strong">{x.label}</span> {x.pct}%</li>)}
+        </ul>
+      </div>
+    ) : null}
     <div className="flex min-h-0 flex-1 items-start gap-3 overflow-auto" role="list" aria-label={t('kanbanBoard')} onScroll={(e) => {
       const el = e.currentTarget;
       if (el.scrollWidth - el.scrollLeft - el.clientWidth < 200 || el.scrollHeight - el.scrollTop - el.clientHeight < 200) onEndReached?.();
@@ -192,6 +214,7 @@ export function KanbanView({ object, gates, usdRate, fields, settings, rows, car
               </div>
             ) : (
               <ul className="flex flex-col gap-3">
+                {inlineSlot && inlineSlot.column === g.key ? <li>{inlineSlot.node}</li> : null}
                 {g.rows.map((r) => (
                   <li
                     key={r.id}
@@ -250,6 +273,7 @@ export function KanbanView({ object, gates, usdRate, fields, settings, rows, car
           </section>
         );
       })}
+    </div>
     </div>
   );
 }

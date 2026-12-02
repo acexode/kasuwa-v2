@@ -2,8 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
-import { ChevronDownIcon, EmptyState, Skeleton, Switch, cn } from '@kasuwa/ui';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Button, ChevronDownIcon, EmptyState, Skeleton, Switch, cn } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import type { FieldMetadata, ItemResponse } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
@@ -19,7 +19,9 @@ import { AsideCard, Labelled, LabelledSelect, YouInput } from '@/features/settin
 export type ForecastSettings = {
   stageMap: Record<string, string>; amountField: string; dateField: string; ownerField: string; periodKind: 'QUARTER' | 'PERIOD';
   lockWeekday: number; lockTime: string; lockWeeksBeforeEnd: number; lockTimeZone: string; reminderHours: number;
+  allowOwnSubmission: boolean; allowAdjustments: boolean; showQuotas: boolean;
 };
+type Accuracy = { expectedMinor: number; actualMinor: number; pct: number | null; members: number };
 type Period = { id: string; name: string; startsOn: string; endsOn: string };
 type Quota = { memberId: string; name: string; quota: number | null };
 type Forecast = { rows: unknown[]; submissions: { memberId: string }[]; lock: { lockAt: string; locked: boolean }; totals: { quota: number } };
@@ -35,6 +37,7 @@ export function settingsChanges(saved: ForecastSettings, now: ForecastSettings):
   if (JSON.stringify(saved.stageMap) !== JSON.stringify(now.stageMap)) out.push('categories');
   if (saved.lockWeekday !== now.lockWeekday || saved.lockTime !== now.lockTime || saved.lockWeeksBeforeEnd !== now.lockWeeksBeforeEnd) out.push('lock');
   if (saved.reminderHours !== now.reminderHours) out.push('reminder');
+  if (saved.allowOwnSubmission !== now.allowOwnSubmission || saved.allowAdjustments !== now.allowAdjustments || saved.showQuotas !== now.showQuotas) out.push('who');
   return out;
 }
 
@@ -74,6 +77,14 @@ export function SettingsForecastingPage() {
   const forecast = useQuery({ queryKey: qk(getTenant(), 'forecast', 'week', period.data?.id), enabled: !!period.data?.id, queryFn: async () => (await api.get<ItemResponse<Forecast>>('/forecast', { query: { periodId: period.data!.id } })).data });
   const quotas = useQuery({ queryKey: qk(getTenant(), 'forecast', 'quotas', period.data?.id), enabled: !!period.data?.id, queryFn: async () => (await api.get<{ data: Quota[] }>(`/forecast/quotas/${period.data!.id}`)).data });
 
+  const accuracy = useQuery({ queryKey: qk(getTenant(), 'forecast', 'accuracy', period.data?.id), enabled: !!period.data?.id, queryFn: async () => (await api.get<ItemResponse<Accuracy>>('/forecast/accuracy', { query: { periodId: period.data!.id } })).data });
+  const fileRef = useRef<HTMLInputElement>(null);
+  const importQuotas = useMutation({
+    mutationFn: async (file: File) => (await api.post<ItemResponse<{ created: number; updated: number }>>(`/forecast/quotas/${period.data!.id}/import`, { csv: await file.text() })).data,
+    onSuccess: (r) => { void qc.invalidateQueries({ queryKey: qk(getTenant(), 'forecast') }); notify.success(d('quotas.imported', { created: r.created, updated: r.updated })); },
+    onError: (e) => notify.error(e),
+  });
+
   const saved = settings.data;
   const changes = form && saved ? settingsChanges(saved, form) : [];
   const valid = !!form && /^([01]\d|2[0-3]):[0-5]\d$/.test(form.lockTime) && Number.isInteger(form.lockWeeksBeforeEnd) && form.lockWeeksBeforeEnd >= 0 && form.lockWeeksBeforeEnd <= 52;
@@ -110,7 +121,7 @@ export function SettingsForecastingPage() {
             <dl className="m-0 grid grid-cols-[1fr_auto] gap-y-3 text-[14px]">
               <dt className="text-slate">{d('week.submitted')}</dt><dd className="m-0 text-right font-medium tabular-nums">{forecast.data ? d('week.of', { n: submitted, total: reps }) : '—'}</dd>
               <dt className="text-slate">{d('week.locksIn')}</dt><dd className="m-0 text-right font-medium tabular-nums">{forecast.data ? (forecast.data.lock.locked ? d('week.locked') : left ? d('week.in', { days: left.days, hours: left.hours }) : '—') : '—'}</dd>
-              <dt className="text-slate">{d('week.accuracy')}</dt><dd className="m-0 text-right text-slate">{d('week.notYet')}</dd>
+              <dt className="text-slate">{d('week.accuracy')}</dt><dd className="m-0 text-right font-medium tabular-nums">{accuracy.data?.pct != null ? d('week.accuracyPct', { pct: accuracy.data.pct }) : <span className="font-normal text-slate">{d('week.notYet')}</span>}</dd>
             </dl>
           </AsideCard>
           <AsideCard title={period.data ? d('quotas.title', { period: period.data.name }) : d('quotas.titleNone')}>
@@ -125,7 +136,11 @@ export function SettingsForecastingPage() {
                   ))}
                   {quotas.data && quotas.data.every((q) => q.quota === null) ? <li className="text-[13px] text-slate">{d('quotas.none')}</li> : null}
                 </ul>
-                <p className="m-0 text-[12px] text-slate">{d('quotas.import')}</p>
+                <div className="flex flex-col items-start gap-2">
+                  <p className="m-0 text-[12px] text-slate">{d('quotas.import')}</p>
+                  <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" aria-label={d('quotas.importFile')} onChange={(e) => { const x = e.target.files?.[0]; e.target.value = ''; if (x) importQuotas.mutate(x); }} />
+                  <Button variant="secondary" size="sm" disabled={importQuotas.isPending || !period.data} onClick={() => fileRef.current?.click()}>{d('quotas.importButton')}</Button>
+                </div>
               </>
             )}
           </AsideCard>
@@ -170,13 +185,12 @@ export function SettingsForecastingPage() {
             <div className="grid grid-cols-[220px_minmax(0,1fr)] gap-8 border-t border-divider p-6 max-md:grid-cols-1 max-md:gap-4">
               <div className="flex flex-col gap-1"><h2 className="m-0 text-[14px] font-semibold">{d('who.title')}</h2><p className="m-0 text-[13px] leading-normal text-slate">{d('who.hint')}</p></div>
               <div className="flex flex-col gap-4">
-                {(['own', 'adjust', 'quota'] as const).map((k) => (
+                {([['own', 'allowOwnSubmission'], ['adjust', 'allowAdjustments'], ['quota', 'showQuotas']] as const).map(([k, key]) => (
                   <div key={k} className="flex items-start gap-4">
                     <div className="flex min-w-0 flex-1 flex-col gap-px"><span className="text-[14px] font-medium">{d(`who.${k}`)}</span><span className="text-[13px] text-slate">{d(`who.${k}Hint`)}</span></div>
-                    <Switch checked disabled onCheckedChange={() => undefined} aria-label={d(`who.${k}`)} />
+                    <Switch checked={form[key]} onCheckedChange={(on) => patch({ [key]: on })} aria-label={d(`who.${k}`)} />
                   </div>
                 ))}
-                <p className="m-0 text-[12px] text-slate">{d('who.fixed')}</p>
               </div>
             </div>
           </SettingsCard>

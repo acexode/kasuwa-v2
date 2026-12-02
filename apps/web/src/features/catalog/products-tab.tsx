@@ -51,7 +51,7 @@ export function ProductsTab() {
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex h-8 w-[280px] items-center gap-2 rounded-[8px] bg-surface px-3 text-[13px] text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)] focus-within:shadow-[inset_0_0_0_2px_var(--k-focus)] max-sm:w-full">
           <SearchIcon size={14} aria-hidden />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('list.search')} aria-label={t('list.search')} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-slate" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('list.search')} aria-label={t('list.search')} className="min-w-0 flex-1 bg-transparent text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" />
         </label>
         <FilterChip label={t('list.type')} anyLabel={t('list.any')} value={type} onChange={setType} options={KINDS.map((k) => ({ value: k, label: t(`kind.${k}`) }))} />
         <FilterChip label={t('list.billing')} anyLabel={t('list.any')} value={billing} onChange={setBilling} options={PERIODS.map((k) => ({ value: k, label: t(`period.${k}`) }))} />

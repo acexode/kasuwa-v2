@@ -21,6 +21,7 @@ import { ExportService } from './export.service';
 import { ManyToManyService } from './many-to-many.service';
 import { OptionsService } from './options.service';
 import { RecordTypesService } from './record-types.service';
+import { TranslationDraftService } from './translation-draft.service';
 import { TranslationsService } from './translations.service';
 import { DataModelSubscribers } from './data-model.subscribers';
 import { DefsService } from './defs.service';
@@ -44,7 +45,7 @@ const searchPermissions = {
   providers: [
     DefsService, FxService, FormulaService, RecomputeScheduler, ValidationService, DedupService, SearchService,
     searchPermissions, DataModelSubscribers, GraphqlService, OptionsService, RecordTypesService,
-    TranslationsService, ManyToManyService, ExportService, AutoNumberService, ObjectIndexService,
+    TranslationsService, TranslationDraftService, ManyToManyService, ExportService, AutoNumberService, ObjectIndexService,
   ],
   exports: [DefsService, FxService, FormulaService, ValidationService, DedupService, SearchService],
 })

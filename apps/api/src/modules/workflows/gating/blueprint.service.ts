@@ -64,6 +64,13 @@ export class BlueprintService implements OnModuleInit {
       if (t.requirements.approvalProcessId) {
         await env.tx.execute(sql`update approval_request set consumed_at = now() where object = ${object} and record_id = ${id} and process_id = ${t.requirements.approvalProcessId} and status = 'APPROVED' and consumed_at is null`);
       }
+      const task = t.requirements.createTask;
+      if (task) {
+        const due = task.dueInDays != null ? new Date(Date.now() + task.dueInDays * 86_400_000).toISOString() : null;
+        const [made] = await rows<{ id: string }>(env.tx, sql`insert into task (tenant_id, title, due_at, status, assignee_id, created_by, updated_by)
+          values (${env.ctx.tenantId}, ${task.title}, ${due}, 'TODO', ${env.ctx.memberId}, ${JSON.stringify({ source: 'SYSTEM', name: 'Blueprint' })}::jsonb, ${JSON.stringify({ source: 'SYSTEM', name: 'Blueprint' })}::jsonb) returning id`);
+        await env.tx.execute(sql`insert into task_target (tenant_id, task_id, target_object, target_id) values (${env.ctx.tenantId}, ${made!.id}, ${object}, ${id})`);
+      }
       await writeTimeline(env.tx, env.ctx, { name: 'stage.changed', targetObject: object, targetId: id, properties: { field: t.field, from: t.fromOption, to: t.toOption } });
     }
   }
@@ -108,7 +115,7 @@ export class BlueprintService implements OnModuleInit {
       const defs = await this.loadDefs(tx, object, field);
       const facts = await this.facts(tx, object, id);
       const current = (record[field] as string | null | undefined) ?? null;
-      return listTransitions(defs, object, field, current, { ...facts, record, now: new Date() });
+      return listTransitions(defs, object, field, current, { ...facts, record, now: new Date(), roleIds: ctx.roleIds });
     });
   }
 

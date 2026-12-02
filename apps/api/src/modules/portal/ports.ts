@@ -60,7 +60,10 @@ export const PRICING_PORT = Symbol('PRICING_PORT');
 export type SlaDashboard = {
   programmeId: string; asOf: string;
   metrics: { key: string; label: string; value: number | null; target: number | null; unit: string }[];
+  /** Additive: one daily series per chart on the client dashboard. A null point is a day with nothing to measure. */
+  trends?: DailyTrend[];
 };
+export type DailyTrend = { key: string; label: string; unit: string; points: { date: string; value: number | null }[] };
 /** `kind` and `pdfUrl` are additive: the CSV link stays in `url`. */
 export type ClientReport = { id: string; name: string; period: string; url: string | null; kind?: string; pdfUrl?: string | null };
 export type ClientTicketRow = { id: string; number: string | null; subject: string; status: string; priority: string | null; createdAt: string; slaState: string | null };

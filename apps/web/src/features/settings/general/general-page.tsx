@@ -188,7 +188,7 @@ export function GeneralPage() {
             {(id) => (
               <div className="flex h-10 min-w-0 items-stretch overflow-hidden rounded-nav bg-surface text-[14px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] focus-within:shadow-[inset_0_0_0_2px_var(--k-focus)]">
                 <span className="flex items-center bg-surface-sunken px-3 text-slate">https://</span>
-                <input id={id} aria-invalid={slugBad} value={w.slug} onChange={(e) => setW({ ...w, slug: e.target.value.toLowerCase() })} className="min-w-0 flex-1 bg-transparent px-3 text-ink outline-none" />
+                <input id={id} aria-invalid={slugBad} value={w.slug} onChange={(e) => setW({ ...w, slug: e.target.value.toLowerCase() })} className="min-w-0 flex-1 bg-transparent px-3 text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus" />
                 <span className="flex items-center px-3 text-slate">.kasuwa.app</span>
               </div>
             )}

@@ -25,7 +25,7 @@ export function HelpOverlay() {
           <h2 className="text-lg font-semibold text-ink">{t('title')}</h2>
           <label className="ml-auto flex h-[30px] items-center gap-2 rounded-menu px-2.5 text-base text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)]">
             <SearchIcon size={14} aria-hidden />
-            <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={t('filter')} aria-label={t('filter')} className="w-40 bg-transparent text-ink outline-none placeholder:text-slate" />
+            <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={t('filter')} aria-label={t('filter')} className="w-40 bg-transparent text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" />
           </label>
         </div>
         <div className="grid gap-x-9 overflow-auto px-6 pb-4 md:grid-cols-2">

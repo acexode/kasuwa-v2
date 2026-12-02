@@ -11,7 +11,7 @@ import { eyebrow } from '@/features/relay/detail-ui';
 
 /** 40px text input: 10px corners, 1px inset ring, 14px text. */
 export const fieldCls =
-  'h-10 w-full min-w-0 rounded-nav bg-surface px-3 text-[14px] tabular-nums text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none placeholder:text-slate focus-visible:shadow-[inset_0_0_0_2px_var(--k-focus)] disabled:bg-surface-sunken disabled:text-slate aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--k-danger)]';
+  'h-10 w-full min-w-0 rounded-nav bg-surface px-3 text-[14px] tabular-nums text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate focus-visible:shadow-[inset_0_0_0_2px_var(--k-focus)] disabled:bg-surface-sunken disabled:text-slate aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--k-danger)]';
 /** The ui Select, resized to the design's 40px field. */
 export const selectCls = '!h-10 !min-h-10 !rounded-nav !bg-surface !px-3 !text-[14px]';
 
