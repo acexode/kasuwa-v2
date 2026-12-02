@@ -15,6 +15,7 @@ import { DataModelModule } from './metadata-advanced/data-model.module';
 import { SalesModule } from './sales/sales.module';
 import { SecurityModule } from './security/security.module';
 import { UsageModule } from './usage/usage.module';
+import { SubscriptionModule } from './subscription/subscription.module';
 import { WorkspaceAdminModule } from './workspace-admin/workspace-admin.module';
 import { ViewsModule } from './views/views.module';
 import { ContactCentreModule } from './telephony/contact-centre.module';
@@ -38,6 +39,7 @@ import { Contact360Module } from './contact360/contact360.module';
  */
 export const FEATURE_MODULES: Type<unknown>[] = [
   UsageModule, // S7 (global: UsageService)
+  SubscriptionModule, // W23-A: plans, invoices, card payments
   WorkspaceAdminModule, // W5-D
   AuditModule, // S7 (global: AuditService)
   SecurityModule, // S1: identity, security, permissions, workspace

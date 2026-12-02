@@ -53,6 +53,8 @@ export const preferencesSchema = z.object({
   // Quiet hours are enforced when push and WhatsApp alerts go out (see notifications/quiet-hours.ts).
   notifications: z.object({
     quiet: z.object({ on: z.boolean(), from: z.string().regex(/^\d{2}:\d{2}$/), to: z.string().regex(/^\d{2}:\d{2}$/), weekends: z.boolean(), urgent: z.boolean() }).partial().strict(),
+    // Opt-in daily summary email, sent at `hour` in the member's own time zone (see wiring/daily-summary.service.ts).
+    summary: z.object({ on: z.boolean(), hour: z.number().int().min(0).max(23) }).partial().strict(),
   }).partial().strict(),
 }).partial().strict();
 export type UserPreferences = z.infer<typeof preferencesSchema>;
@@ -76,7 +78,7 @@ const passwordSchema = z.object({ currentPassword: z.string().min(1).max(256), n
 
 type UserRow = {
   id: string; email: string; name: string; given_names: string | null; family_name: string | null; avatar_url: string | null;
-  locale: string; time_zone: string; phone: string | null; preferences: UserPreferences; email_verified_at: string | null; password_changed_at: string; password_hash: string;
+  locale: string; locale_chosen: boolean; time_zone: string; phone: string | null; preferences: UserPreferences; email_verified_at: string | null; password_changed_at: string; password_hash: string;
 };
 
 /** Flexible naming: a display name is always kept; given names (any number) and a family name are optional extras. */
@@ -105,7 +107,7 @@ export class UserProfileService {
     return {
       id: u.id, email: u.email, emailVerifiedAt: u.email_verified_at, name: u.name,
       givenNames: splitGiven(u.given_names), familyName: u.family_name, avatarUrl: u.avatar_url,
-      locale: u.locale, timeZone: u.time_zone, phone: u.phone, preferences: u.preferences ?? {}, passwordChangedAt: u.password_changed_at,
+      locale: u.locale, localeChosen: u.locale_chosen, timeZone: u.time_zone, phone: u.phone, preferences: u.preferences ?? {}, passwordChangedAt: u.password_changed_at,
       permissionFlags: [...ctx.permissionFlags].sort(),
     };
   }
@@ -127,11 +129,11 @@ export class UserProfileService {
       ...before, ...p.preferences,
       ...(p.preferences.labs ? { labs: { ...before.labs, ...p.preferences.labs } } : {}),
       ...(p.preferences.profile ? { profile: { ...before.profile, ...p.preferences.profile } } : {}),
-      ...(p.preferences.notifications ? { notifications: { quiet: { ...before.notifications?.quiet, ...p.preferences.notifications.quiet } } } : {}),
+      ...(p.preferences.notifications ? { notifications: { ...before.notifications, ...p.preferences.notifications, quiet: { ...before.notifications?.quiet, ...p.preferences.notifications.quiet }, summary: { ...before.notifications?.summary, ...p.preferences.notifications.summary } } } : {}),
     } : before;
     await this.db.withGlobalTx((tx) => tx.execute(sql`
       update "user" set name = ${display}, given_names = ${given.length ? given.join('\n') : null}, family_name = ${family},
-        avatar_url = ${p.avatarUrl === undefined ? cur.avatar_url : p.avatarUrl}, locale = ${p.locale ?? cur.locale}, time_zone = ${p.timeZone ?? cur.time_zone}, phone = ${p.phone === undefined ? cur.phone : p.phone},
+        avatar_url = ${p.avatarUrl === undefined ? cur.avatar_url : p.avatarUrl}, locale = ${p.locale ?? cur.locale}, locale_chosen = ${cur.locale_chosen || p.locale !== undefined}, time_zone = ${p.timeZone ?? cur.time_zone}, phone = ${p.phone === undefined ? cur.phone : p.phone},
         preferences = ${JSON.stringify(prefs)}::jsonb, updated_at = now() where id = ${ctx.userId}`));
     return this.get(ctx);
   }

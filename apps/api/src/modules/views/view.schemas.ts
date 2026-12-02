@@ -26,6 +26,7 @@ export const ViewSettingsSchema = z
   .object({
     kanbanField: z.string().optional(),
     kanbanAggregate: z.object({ op: z.string(), field: z.string().optional() }).optional(),
+    kanbanWipLimits: z.record(z.string().min(1).max(120), z.number().int().min(1).max(100000)).optional(),
     calendarStartField: z.string().optional(),
     calendarEndField: z.string().optional(),
     calendarLayout: z.enum(['day', 'week', 'month']).optional(),

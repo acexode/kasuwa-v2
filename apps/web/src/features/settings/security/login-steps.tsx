@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { startAuthentication } from '@simplewebauthn/browser';
 import { Button, PasskeyIcon, ShieldIcon } from '@kasuwa/ui';
@@ -51,10 +51,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
  * `{ challenge: { type: '2fa', token } }`; `onDone` receives control after the access token is stored.
  * Six digits submit on their own; a backup code or an SMS code is typed in a normal field.
  */
-export function SecondFactorStep({ token, email, onDone, passkey }: { token: string; email?: string; onDone: () => void | Promise<void>; passkey?: ReactNode }) {
+export function SecondFactorStep({ token, methods, email, onDone, passkey }: { token: string; methods?: { code: boolean; sms: boolean }; email?: string; onDone: () => void | Promise<void>; passkey?: ReactNode }) {
   const t = useTranslations('access');
   const [code, setCode] = useState('');
-  const [mode, setMode] = useState<Mode>('code');
+  const smsOnly = methods ? methods.sms && !methods.code : false;
+  const [mode, setMode] = useState<Mode>(smsOnly ? 'sms' : 'code');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lockedUntil, setLockedUntil] = useState<number | null>(null);
@@ -82,6 +83,12 @@ export function SecondFactorStep({ token, email, onDone, passkey }: { token: str
       setBusy(false);
     }
   };
+  const sendSms = () => run(async () => { await api.post('/auth/2fa/sms', { token }); setMode('sms'); setCode(''); });
+  // Someone whose only method is SMS gets the code without having to ask for it.
+  const autoSent = useRef(false);
+  useEffect(() => {
+    if (smsOnly && !autoSent.current) { autoSent.current = true; void sendSms(); }
+  }, [smsOnly]);
   const verify = (value: string) =>
     run(async () => {
       const r = await api.post<Tokens>('/auth/2fa/verify', { token, code: value, method: mode === 'sms' ? 'sms' : 'totp' });
@@ -131,18 +138,16 @@ export function SecondFactorStep({ token, email, onDone, passkey }: { token: str
       )}
       {passkey}
       <div className="flex gap-[18px] text-sm">
-        {mode === 'code' ? (
+        {(!methods || methods.code) && (mode === 'code' ? (
           <button type="button" className={authLink} onClick={() => { setMode('backup'); setCode(''); }}>{t('login.useBackup')}</button>
         ) : (
           <button type="button" className={authLink} onClick={() => { setMode('code'); setCode(''); }}>{t('login.useApp')}</button>
+        ))}
+        {(!methods || methods.sms) && (
+          <button type="button" className="text-slate-strong hover:underline" onClick={() => void sendSms()}>
+            {mode === 'sms' ? t('login.resendSms') : t('login.sendSms')}
+          </button>
         )}
-        <button
-          type="button"
-          className="text-slate-strong hover:underline"
-          onClick={() => void run(async () => { await api.post('/auth/2fa/sms', { token }); setMode('sms'); setCode(''); })}
-        >
-          {t('login.sendSms')}
-        </button>
       </div>
     </form>
   );

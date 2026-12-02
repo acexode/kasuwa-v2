@@ -131,5 +131,48 @@
     "flow": "Flow",
     "ai": "AI"
   },
-  "run": {"stepEyebrow": "Step {n} · {type}", "output": "Output", "viewRaw": "See raw", "attemptsLabel": "Attempts", "retried": "Try again {n} time.", "title": "Run #{id}", "started": "Start {at}", "triggeredBy": "Na {type} start am", "runsTitle": "Runs", "activeChip": "Active · v{v}", "subtitle": "Workflow · {n} runs · {failed} fail", "editWorkflow": "Edit workflow", "listTitle": "Runs", "listCount": "{n} · {failed} fail"}
+  "run": {
+    "stepEyebrow": "Step {n} · {type}",
+    "output": "Output",
+    "viewRaw": "See raw",
+    "attemptsLabel": "Attempts",
+    "retried": "Try again {n} time.",
+    "title": "Run #{id}",
+    "started": "Start {at}",
+    "triggeredBy": "Na {type} start am",
+    "runsTitle": "Runs",
+    "activeChip": "Active · v{v}",
+    "subtitle": "Workflow · {n} runs · {failed} fail",
+    "editWorkflow": "Edit workflow",
+    "listTitle": "Runs",
+    "listCount": "{n} · {failed} fail"
+  },
+  "diff": {
+    "open": "Compare versions",
+    "title": "Compare versions",
+    "description": "Old version for left, new version for right.",
+    "older": "Old version",
+    "newer": "New version",
+    "trigger": "Trigger",
+    "samePick": "Pick two different versions to compare.",
+    "identical": "Dis two versions be the same.",
+    "summary": "{added, plural, one {# step added} other {# steps added}}, {removed, plural, one {# step removed} other {# steps removed}}, {changed, plural, one {# change} other {# changes}}.",
+    "needTwo": "Workflow need at least two versions before you fit compare dem.",
+    "status": {
+      "added": "Added",
+      "removed": "Removed",
+      "changed": "Changed",
+      "same": "No change"
+    },
+    "fields": {
+      "name": "Name",
+      "type": "Type",
+      "next": "E go to",
+      "ifTrue": "If yes",
+      "ifFalse": "If no",
+      "body": "Loop body",
+      "retries": "Retries",
+      "continueOnFailure": "Continue if e fail"
+    }
+  }
 }

@@ -61,13 +61,14 @@ export class TwoFactorLoginHook implements LoginHook, OnModuleInit {
     this.registry.registerLoginHook(this);
   }
 
-  async beforeSession(user: { id: string; email: string }): Promise<{ type: string; token: string } | null> {
-    if (!(await this.twoFactor.status(user.id)).enrolled) return null;
+  async beforeSession(user: { id: string; email: string }): Promise<{ type: string; token: string; methods: { code: boolean; sms: boolean } } | null> {
+    const status = await this.twoFactor.status(user.id);
+    if (!status.enrolled) return null;
     const token = randomBytes(32).toString('base64url');
     await this.dbs.withGlobalTx((tx) =>
       tx.execute(sql`insert into auth_challenge (user_id, kind, challenge, expires_at) values (${user.id}, 'login_2fa', ${sha256(token)}, now() + make_interval(mins => ${LOGIN_CHALLENGE_TTL_MINUTES}))`),
     );
-    return { type: '2fa', token };
+    return { type: '2fa', token, methods: { code: status.totpEnabled, sms: status.smsEnabled } };
   }
 }
 

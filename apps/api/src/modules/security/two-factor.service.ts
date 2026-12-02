@@ -7,7 +7,7 @@ import { badRequest, conflict, notFound, unauthorized } from './errors';
 import { decryptSecret, encryptSecret } from './lib/crypto';
 import { sha256, safeEqualHex } from './lib/tokens';
 import { generateBackupCodes, generateTotpSecret, hashBackupCode, otpauthUri, verifyTotp } from './lib/totp';
-import { SmsSender } from './ports';
+import { SmsSender, SmsUnavailableError } from './ports';
 import { emitEvent } from './settings.service';
 
 export const SMS_CODE_TTL_MINUTES = 5;
@@ -26,13 +26,16 @@ export class TwoFactorService {
       const t = await row<{ confirmed_at: string | null }>(tx, sql`select confirmed_at from user_totp where user_id = ${userId}`);
       const codes = await row<{ n: number }>(tx, sql`select count(*)::int as n from user_backup_code where user_id = ${userId} and used_at is null`);
       const keys = await row<{ n: number }>(tx, sql`select count(*)::int as n from user_passkey where user_id = ${userId}`);
-      const u = await row<{ phone: string | null }>(tx, sql`select phone from "user" where id = ${userId}`);
+      const u = await row<{ phone: string | null; phone_verified_at: string | null; sms_2fa_enabled: boolean }>(tx, sql`select phone, phone_verified_at, sms_2fa_enabled from "user" where id = ${userId}`);
+      const smsEnabled = !!u?.sms_2fa_enabled && !!u.phone_verified_at && !!u.phone;
       return {
         totpEnabled: !!t?.confirmed_at,
         backupCodesRemaining: codes?.n ?? 0,
         passkeys: keys?.n ?? 0,
         smsPhone: u?.phone ? `${u.phone.slice(0, 4)}***${u.phone.slice(-2)}` : null,
-        enrolled: !!t?.confirmed_at || (keys?.n ?? 0) > 0,
+        smsEnabled,
+        smsVerified: !!u?.phone_verified_at,
+        enrolled: !!t?.confirmed_at || (keys?.n ?? 0) > 0 || smsEnabled,
       };
     });
   }
@@ -105,6 +108,7 @@ export class TwoFactorService {
       await tx.execute(sql`delete from user_totp where user_id = ${m.user_id}`);
       await tx.execute(sql`delete from user_backup_code where user_id = ${m.user_id}`);
       await tx.execute(sql`delete from user_passkey where user_id = ${m.user_id}`);
+      await tx.execute(sql`update "user" set sms_2fa_enabled = false where id = ${m.user_id}`);
       await tx.execute(sql`update session set mfa_verified_at = null where user_id = ${m.user_id}`);
       await emitEvent(tx, ctx, 'member.two_factor_reset', {}, memberId);
     });
@@ -113,21 +117,42 @@ export class TwoFactorService {
   // --- SMS OTP fallback -----------------------------------------------------------
   async setPhone(userId: string, phone: string): Promise<void> {
     if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw badRequest('Use international format, e.g. +2348012345678', [{ field: 'phone', message: 'Invalid phone number' }]);
-    await this.db.withGlobalTx((tx) => tx.execute(sql`update "user" set phone = ${phone} where id = ${userId}`));
+    // A changed number has to be proven again; until then SMS is not a sign-in method.
+    await this.db.withGlobalTx((tx) => tx.execute(sql`update "user" set phone = ${phone}, phone_verified_at = null, sms_2fa_enabled = false where id = ${userId} and phone is distinct from ${phone}`));
   }
 
-  async sendSmsCode(userId: string): Promise<void> {
+  /** Turns SMS on as a sign-in method once the phone has received and echoed a code. */
+  async enableSms(userId: string, code: string): Promise<void> {
+    if (!(await this.verifySmsCode(userId, code))) throw badRequest('That code is not valid', [{ field: 'code', message: 'Invalid code' }]);
+    await this.db.withGlobalTx((tx) => tx.execute(sql`update "user" set phone_verified_at = now(), sms_2fa_enabled = true where id = ${userId} and phone is not null`));
+  }
+
+  /** Turning SMS off needs proof of a second factor: an SMS code, an authenticator code or a backup code. */
+  async disableSms(userId: string, code: string): Promise<void> {
+    const ok = (await this.verifySmsCode(userId, code)) || (await this.verifyLogin(userId, code));
+    if (!ok) throw unauthorized('Invalid code');
+    await this.db.withGlobalTx((tx) => tx.execute(sql`update "user" set sms_2fa_enabled = false where id = ${userId}`));
+  }
+
+  /** `login` needs SMS to be switched on; `verify` is for proving the phone while setting SMS up. */
+  async sendSmsCode(userId: string, mode: 'login' | 'verify' = 'verify'): Promise<void> {
     const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
     const phone = await this.db.withGlobalTx(async (tx) => {
-      const u = await row<{ phone: string | null }>(tx, sql`select phone from "user" where id = ${userId}`);
+      const u = await row<{ phone: string | null; sms_2fa_enabled: boolean; phone_verified_at: string | null }>(tx, sql`select phone, sms_2fa_enabled, phone_verified_at from "user" where id = ${userId}`);
       if (!u?.phone) throw badRequest('No phone number on file');
+      if (mode === 'login' && !(u.sms_2fa_enabled && u.phone_verified_at)) throw badRequest('SMS sign-in is not turned on for this account');
       const recent = await row<{ n: number }>(tx, sql`select count(*)::int as n from auth_challenge where user_id = ${userId} and kind = 'sms_otp' and created_at > now() - interval '10 minutes'`);
       if ((recent?.n ?? 0) >= SMS_SENDS_PER_10_MIN) throw new HttpException('Too many codes requested; wait a few minutes', 429);
       await tx.execute(sql`update auth_challenge set consumed_at = now() where user_id = ${userId} and kind = 'sms_otp' and consumed_at is null`);
       await tx.execute(sql`insert into auth_challenge (user_id, kind, challenge, expires_at) values (${userId}, 'sms_otp', ${sha256(code)}, now() + make_interval(mins => ${SMS_CODE_TTL_MINUTES}))`);
       return u.phone;
     });
-    await this.sms.send(phone, `Your Kasuwa code is ${code}. It expires in ${SMS_CODE_TTL_MINUTES} minutes.`);
+    try {
+      await this.sms.send(phone, `Your Kasuwa code is ${code}. It expires in ${SMS_CODE_TTL_MINUTES} minutes.`, userId);
+    } catch (e) {
+      if (e instanceof SmsUnavailableError) throw badRequest(e.message);
+      throw e;
+    }
   }
 
   async verifySmsCode(userId: string, code: string): Promise<boolean> {
