@@ -1,5 +1,6 @@
 'use client';
 
+import { userNumberFormat } from '@/lib/locale-defaults';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { cn, Tag, TAG_COLORS, type TagColor, CheckIcon, CloseIcon, FileTextIcon, OpenIcon, StarIcon, TerritoriesIcon } from '@kasuwa/ui';
@@ -65,7 +66,7 @@ const Muted = ({ children }: { children: ReactNode }) => <span className="text-f
 
 /** Table cells and cards: ₦124.5m, ₦540k; the full amount stays in the title. Falls back to the full format for small or odd values. */
 export function compactMoney(m: Money, full: (m: Money) => string): string {
-  const digits = new Intl.NumberFormat('en', { style: 'currency', currency: m.currencyCode || 'USD' }).resolvedOptions().maximumFractionDigits ?? 2;
+  const digits = userNumberFormat('en', { style: 'currency', currency: m.currencyCode || 'USD' }).resolvedOptions().maximumFractionDigits ?? 2;
   const major = Number(m.amountMinor) / 10 ** digits;
   if (!Number.isFinite(major) || Math.abs(major) < 1000) return full(m);
   const [div, suffix] = Math.abs(major) >= 1e9 ? [1e9, 'bn'] : Math.abs(major) >= 1e6 ? [1e6, 'm'] : [1e3, 'k'];

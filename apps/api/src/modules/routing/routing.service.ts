@@ -1,3 +1,4 @@
+import { skillsWithLanguages, withinWorkingHours, type RoutingProfile } from './profile-routing';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -187,12 +188,14 @@ export class RoutingService {
   }
 
   private async candidates(tx: Tx, queueId: string, channel: string): Promise<Candidate[]> {
-    const rs = await rows<{ member_id: string; skills: string[]; capacity: Record<string, number>; used: string; last: string | null }>(tx, sql`
-      select p.member_id, p.skills, p.capacity,
+    const rs = await rows<{ member_id: string; skills: string[]; capacity: Record<string, number>; used: string; last: string | null; profile: RoutingProfile | null; time_zone: string }>(tx, sql`
+      select p.member_id, p.skills, p.capacity, u.preferences -> 'profile' as profile, u.time_zone,
         (select count(*) from conversation c where c.assignee_id = p.member_id and c.status = 'OPEN' and c.channel = ${channel} and c.deleted_at is null) as used,
         (select max(c.updated_at) from conversation c where c.assignee_id = p.member_id and c.handled_by = 'HUMAN') as last
-      from agent_routing_profile p join routing_queue_member qm on qm.member_id = p.member_id and qm.queue_id = ${queueId} where p.presence = 'ONLINE'`);
-    return rs.map((r) => ({ memberId: r.member_id, skills: r.skills, capacity: r.capacity, used: Number(r.used), lastAssignedAt: r.last ? new Date(toIso(r.last)).getTime() : 0 }));
+      from agent_routing_profile p join routing_queue_member qm on qm.member_id = p.member_id and qm.queue_id = ${queueId}
+        join tenant_member tm on tm.id = p.member_id join "user" u on u.id = tm.user_id where p.presence = 'ONLINE'`);
+    // Profile languages count as skills; members outside their stated working hours are not offered new work.
+    return rs.filter((r) => withinWorkingHours(r.profile, r.time_zone)).map((r) => ({ memberId: r.member_id, skills: skillsWithLanguages(r.skills, r.profile), capacity: r.capacity, used: Number(r.used), lastAssignedAt: r.last ? new Date(toIso(r.last)).getTime() : 0 }));
   }
 
   /** Assigns or queues a conversation. PUSH queues pick an agent now; PULL queues just wait for `pull`. */
@@ -273,7 +276,8 @@ export class RoutingService {
     const me = ctx.memberId;
     if (!me) throw badRequest('Only agents can pull');
     const claimed = await this.db.withTenantTx(ctx, async (tx) => {
-      const prof = await row<{ skills: string[]; capacity: Record<string, number>; presence: Presence }>(tx, sql`select skills, capacity, presence from agent_routing_profile where member_id = ${me}`);
+      const prof = await row<{ skills: string[]; capacity: Record<string, number>; presence: Presence; profile: RoutingProfile | null }>(tx, sql`select p.skills, p.capacity, p.presence, u.preferences -> 'profile' as profile from agent_routing_profile p join tenant_member tm on tm.id = p.member_id join "user" u on u.id = tm.user_id where p.member_id = ${me}`);
+      if (prof) prof.skills = skillsWithLanguages(prof.skills, prof.profile);
       if (!prof || prof.presence !== 'ONLINE') throw badRequest('Set your presence to online to pull conversations');
       const waiting = await rows<ConvRow & { custom: { skills?: string[] } }>(tx, sql`
         select c.* from conversation c join routing_queue_member qm on qm.queue_id = c.queue_id and qm.member_id = ${me}

@@ -1,11 +1,13 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { Button, cn, CloseIcon, CopyIcon, Dialog, DragHandleIcon, PlusIcon, Select, Skeleton, Switch } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
+import { usePreferences } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
 import { useConfirm } from '@/shell/confirm';
 import { SaveBar, SettingsBlock, SettingsCard, SettingsPage } from '@/features/settings/chrome';
@@ -32,19 +34,20 @@ const bookingUrl = (slug: string) => (typeof window === 'undefined' ? '' : `${wi
 /** Next 14 days from this week's Monday, with the page's slots for the chosen day: what the public page offers. */
 function Preview({ page, host }: { page: Page; host: string }) {
   const t = useTranslations('settingsLayouts.booking');
+  const { weekStartsOn } = usePreferences();
   const days = useMemo(() => {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
-    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    d.setDate(d.getDate() - ((d.getDay() - weekStartsOn + 7) % 7));
     return Array.from({ length: 14 }, (_, i) => new Date(d.getTime() + i * 86_400_000));
-  }, []);
+  }, [weekStartsOn]);
   const slots = useQuery({
     queryKey: qk(getTenant(), 'booking-preview', page.id, page.duration_minutes, page.min_notice_minutes, page.buffer_after_minutes, JSON.stringify(page.availability)),
     queryFn: async () => (await api.get<{ data: { start: string }[] }>(`/public/booking/${getTenant()}/${page.slug}/slots`, { query: { from: new Date().toISOString(), to: new Date(Date.now() + 15 * 86_400_000).toISOString() } })).data,
     enabled: page.is_active,
     retry: false,
   });
-  const key = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: page.time_zone, dateStyle: 'short' }).format(d);
+  const key = (d: Date) => userDateTimeFormat('en-CA', { timeZone: page.time_zone, dateStyle: 'short' }).format(d);
   const byDay = new Map<string, string[]>();
   for (const s of slots.data ?? []) {
     const k = key(new Date(s.start));
@@ -54,7 +57,7 @@ function Preview({ page, host }: { page: Page; host: string }) {
   const [picked, setPicked] = useState('');
   const chosen = days.find((d) => key(d) === picked) ?? firstOpen;
   const times = chosen ? (byDay.get(key(chosen)) ?? []).slice(0, 6) : [];
-  const fmt = (iso: string) => new Intl.DateTimeFormat('en-GB', { timeStyle: 'short', timeZone: page.time_zone }).format(new Date(iso));
+  const fmt = (iso: string) => userDateTimeFormat('en-GB', { timeStyle: 'short', timeZone: page.time_zone }).format(new Date(iso));
   return (
     <div className="flex flex-col gap-3 rounded-card bg-champagne-tint p-4 shadow-[0_0_0_1px_var(--k-ring)]">
       <div className="flex flex-col gap-0.5">
@@ -62,14 +65,14 @@ function Preview({ page, host }: { page: Page; host: string }) {
         <span className="truncate text-[12px] text-slate">{t('with', { host })}</span>
       </div>
       <div aria-hidden className="grid grid-cols-7 gap-1 text-center text-[11px] text-slate">
-        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => <span key={i}>{l}</span>)}
+        {days.slice(0, 7).map((d) => <span key={d.getTime()}>{userDateTimeFormat(undefined, { weekday: 'narrow' }).format(d)}</span>)}
       </div>
       <div className="grid grid-cols-7 gap-1">
         {days.map((d) => {
           const open = byDay.has(key(d));
           const on = chosen && d.getTime() === chosen.getTime();
           return (
-            <button key={d.getTime()} type="button" disabled={!open} aria-label={new Intl.DateTimeFormat(undefined, { dateStyle: 'full' }).format(d)} aria-pressed={!!on} onClick={() => setPicked(key(d))}
+            <button key={d.getTime()} type="button" disabled={!open} aria-label={userDateTimeFormat(undefined, { dateStyle: 'full' }).format(d)} aria-pressed={!!on} onClick={() => setPicked(key(d))}
               className={cn('h-8 rounded-[8px] border-0 text-[12px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-focus', on ? 'bg-champagne-text text-white' : open ? 'bg-surface text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)]' : 'bg-transparent text-text-disabled')}>
               {d.getDate()}
             </button>
@@ -78,7 +81,7 @@ function Preview({ page, host }: { page: Page; host: string }) {
       </div>
       {!page.is_active ? <p className="m-0 text-[12px] text-slate">{t('previewOff')}</p> : slots.isPending ? <Skeleton className="h-16" /> : times.length ? (
         <>
-          <span className="text-[12px] font-semibold">{chosen ? new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short', timeZone: page.time_zone }).format(chosen) : ''}</span>
+          <span className="text-[12px] font-semibold">{chosen ? userDateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short', timeZone: page.time_zone }).format(chosen) : ''}</span>
           <div className="grid grid-cols-2 gap-2">
             {times.map((s) => <span key={s} className="flex h-8 items-center justify-center rounded-[8px] bg-surface text-[13px] font-medium text-champagne-text shadow-[inset_0_0_0_1px_var(--k-champagne)] tabular-nums">{fmt(s)}</span>)}
           </div>

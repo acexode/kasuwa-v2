@@ -1,3 +1,4 @@
+import { isReservedSlug } from './reserved-slugs';
 import { randomBytes } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
@@ -50,7 +51,8 @@ export class ProvisioningService {
     const input = parsed.data;
 
     let slug = input.slug ?? slugify(input.name);
-    const taken = async (s: string) => !!(await row(tx, sql`select 1 from tenant where slug = ${s}`));
+    if (input.slug && isReservedSlug(slug)) throw conflict('That tenant URL is reserved', [{ field: 'slug', message: 'Reserved' }]);
+    const taken = async (s: string) => isReservedSlug(s) || !!(await row(tx, sql`select 1 from tenant where slug = ${s}`));
     if (await taken(slug)) {
       if (input.slug) throw conflict('That tenant URL is already taken', [{ field: 'slug', message: 'Already taken' }]);
       slug = `${slug.slice(0, 31)}-${randomBytes(3).toString('hex')}`;

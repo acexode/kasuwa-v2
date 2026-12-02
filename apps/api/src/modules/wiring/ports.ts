@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { uuidv7 } from '@kasuwa/shared';
 import { DbService, row } from '../../core/db/db.service';
@@ -11,7 +11,8 @@ import type { AppAiPort, AppMessagingPort } from '../apps/ports';
 import { FilesService } from '../files/files.service';
 import { ImportService, type ChannelRow } from '../messaging/import.service';
 import type { FileResolver } from '../messaging/composer.service';
-import { MAILER, type Mailer } from '../messaging/mailer/mailer';
+import { MAILER, type MailAddress, type Mailer } from '../messaging/mailer/mailer';
+import { SendingPolicyService } from '../messaging/sending-policy.service';
 import { TransactionalMail } from '../messaging/transactional/transactional';
 import { NotificationService, type EmailChannel, type WhatsappChannel } from '../notifications/notifications.service';
 import { INVOICE_REMINDER_TEMPLATE } from '../billing-docs/reminder-schedule';
@@ -27,11 +28,19 @@ import { WorkflowsService } from '../workflows/workflows.service';
 /** S5 `send_email` step -> the platform mailer (S6). */
 @Injectable()
 export class WorkflowMailerPort implements MailerPort {
-  constructor(@Inject(MAILER) private readonly mailer: Mailer) {}
+  constructor(@Inject(MAILER) private readonly mailer: Mailer, @Optional() private readonly policy?: SendingPolicyService) {}
 
-  async send(msg: { to: string[]; subject: string; body: string; from?: string }): Promise<{ messageId: string }> {
-    const r = await this.mailer.send({ to: msg.to, subject: msg.subject, text: msg.body, from: msg.from });
+  /** With a tenant scope the workspace email rules apply: default sender and reply-to, verified sending domain, monthly email limit. */
+  async send(msg: { to: string[]; subject: string; body: string; from?: string }, scope?: PortScope): Promise<{ messageId: string }> {
+    let out: { from?: MailAddress; replyTo?: MailAddress } = { from: msg.from };
+    if (scope && this.policy) {
+      out = this.policy.withDefaults(out, await this.policy.forTenant(scope.tenantId));
+      const gate = await this.policy.gate(scope.tenantId, out.from);
+      if (!gate.ok) throw new Error(gate.detail);
+    }
+    const r = await this.mailer.send({ to: msg.to, subject: msg.subject, text: msg.body, from: out.from, replyTo: out.replyTo });
     if (!r.accepted.length && r.rejected.length) throw new Error(`Mail was rejected for ${r.rejected.join(', ')}`);
+    if (scope) await this.policy?.recordSent(scope.tenantId, { source: 'workflow' });
     return { messageId: r.messageId };
   }
 }

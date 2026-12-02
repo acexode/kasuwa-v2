@@ -65,6 +65,19 @@ export class SurveysController {
   }
 }
 
+/** Which origins may frame a workspace's web-hosted public pages; read by the web app's middleware, never by browsers directly. */
+@ApiExcludeController()
+@Controller('public/frame-origins')
+export class PublicFrameOriginsController {
+  constructor(private readonly svc: SurveysService) {}
+
+  @Get(':kind/:key')
+  async origins(@Param('kind') kind: string, @Param('key') key: string) {
+    if (kind !== 'tenant' && kind !== 'survey') return { data: { origins: [] as string[] } };
+    return { data: { origins: await this.svc.frameOrigins(kind, key) } };
+  }
+}
+
 /**
  * Unauthenticated survey page API. The signed token is the credential; a GET never records anything (mail scanners prefetch
  * links), only the POST does, and each invite accepts one answer.

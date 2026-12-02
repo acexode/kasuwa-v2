@@ -23,6 +23,7 @@
   "expand": "Open as full page",
   "language": "Language",
   "items": "{count, plural, =0 {No items} one {# item} other {# items}}",
+  "leavePrompt": "You have unsaved changes. Leave this page?",
   "publicLegal": {
     "privacy": "Privacy policy",
     "terms": "Terms"

@@ -8,17 +8,18 @@ import { api, ApiError, getTenant } from '@/lib/api';
 import type { FieldMetadata, ItemResponse, RecordRow } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
-import { openSidePanel } from '@/shell/registry/side-panels';
+import { useOpenRecord } from './open-created';
 import { titleValue } from './action-model';
 
-/** Create a record, refresh the lists and open the new record in the side panel. */
+/** Create a record, refresh the lists and open the new record where "Records open in" says. */
 export function useCreateRecord(object: string, opts: { open?: boolean } = {}) {
   const qc = useQueryClient();
+  const openRecord = useOpenRecord();
   return useMutation({
     mutationFn: async (values: Record<string, unknown>) => (await api.post<ItemResponse<RecordRow>>(`/records/${object}`, values)).data,
     onSuccess: (rec) => {
       void qc.invalidateQueries({ queryKey: qk(getTenant(), 'records', object) });
-      if (opts.open !== false) openSidePanel('record.preview', { object, id: rec.id, tenant: getTenant() });
+      if (opts.open !== false) openRecord(object, rec.id);
     },
   });
 }

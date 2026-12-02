@@ -147,7 +147,7 @@ export function MembersPage() {
                     <span className="inline-flex size-9 flex-none items-center justify-center rounded-full bg-seg-track text-[12px] font-semibold text-slate-strong" aria-hidden>{initialsOf(m.name || m.email)}</span>
                     <span className="flex min-w-0 flex-col">
                       <Link href={`/${getTenant() ?? ''}/settings/members/${m.id}`} className="truncate text-[14px] font-semibold text-ink no-underline hover:underline">{m.name || m.email}{m.id === myMemberId ? <span className="font-normal text-slate"> · {t('members.you')}</span> : null}</Link>
-                      <span className="truncate text-[12px] text-slate">{m.email}</span>
+                      <span className="truncate text-[12px] text-slate">{[m.jobTitle, m.email].filter(Boolean).join(' · ')}</span>
                     </span>
                   </span>
                   <span>

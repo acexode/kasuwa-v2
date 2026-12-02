@@ -11,7 +11,9 @@
     "recommended": "Recommended",
     "noProviders": "No way to connect this channel is available yet.",
     "facebook": "Continue with Facebook",
-    "facebookNote": "Signing in with Facebook is not available yet. Enter the access token and IDs from your Meta app on the next step.",
+    "facebookNote": "Sign in with Facebook and pick the account to connect. Or enter the access token and IDs from your Meta app on the next step.",
+    "facebookNotSetUp": "Facebook sign-in is not set up on this server yet. An administrator needs to set {needs}. Until then, enter the access token and IDs from your Meta app on the next step.",
+    "metaPick": {"title":"Choose what to connect","body":"These are the accounts you shared with Kasuwa. Pick the one to connect.","expired":"This Facebook sign-in has expired. Close this and start again."},
     "secretsNote": "Tokens and secrets are stored encrypted and are never shown again.",
     "ussdBody": "USSD menus are built in Chatbots. Set up a menu there and it shows here with its short code.",
     "ussdOpen": "Open Chatbots",
@@ -303,8 +305,13 @@
       "note": "Linked from the footer of every marketing email."
     },
     "settingsTab": {
-      "title": "Sending settings are not available yet",
-      "body": "Default sender, reply-to address and tracking will be set here. Until then, each campaign sets its own sender."
+      "saved": "Sending settings saved",
+      "adminOnly": "Only workspace admins can change sending settings",
+      "summary": "Email sending settings",
+      "invalidEmail": "Enter a valid email address",
+      "sender": {"title":"Default sender","hint":"Used for every email that does not name its own sender: campaigns, journeys and workflow emails.","name":"Sender name","email":"Sender address","note":"Mail from a domain you have not verified is blocked once you add a sending domain."},
+      "replyTo": {"title":"Reply-to","hint":"Where replies go when an email does not set its own reply-to address.","label":"Reply-to address"},
+      "tracking": {"title":"Tracking","hint":"Applies to every tracked email. Turning a switch off stops it everywhere, whatever a campaign asks for.","opens":"Track opens","opensHint":"A tiny hidden image tells you when an email is opened.","clicks":"Track clicks","clicksHint":"Links go through a short link so clicks can be counted."}
     }
   },
   "telephony": {

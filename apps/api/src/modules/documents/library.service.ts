@@ -62,17 +62,33 @@ export class LibraryService {
   async addItem(ctx: RequestContext, input: {
     fileId: string; name: string; kind: LibraryItem['kind']; mimeType: string; size: number; templateId?: string | null; sha256?: string | null;
     folderId?: string | null; links?: Link[]; programmeId?: string | null;
+    /** Hash of what a generated document was rendered from, and the render facts a reuse needs (pages, signature anchors). */
+    contentHash?: string | null; renderMeta?: Record<string, unknown> | null;
   }): Promise<LibraryItem> {
     return this.dbs.withTenantTx(ctx, async (tx) => {
       if (input.folderId && !(await row(tx, sql`select 1 from library_folder where id = ${input.folderId}`))) throw notFound('Folder not found');
-      const r = await row<ItemRow>(tx, sql`insert into library_item (tenant_id, programme_id, folder_id, file_id, name, kind, mime_type, size, template_id, sha256, created_by)
+      const r = await row<ItemRow>(tx, sql`insert into library_item (tenant_id, programme_id, folder_id, file_id, name, kind, mime_type, size, template_id, sha256, created_by, content_hash, render_meta)
         values (${ctx.tenantId}, ${programmeOf(ctx, input.programmeId)}, ${input.folderId ?? null}, ${input.fileId}, ${input.name}, ${input.kind}, ${input.mimeType}, ${input.size},
-                ${input.templateId ?? null}, ${input.sha256 ?? null}, ${ctx.memberId}) returning *`);
+                ${input.templateId ?? null}, ${input.sha256 ?? null}, ${ctx.memberId}, ${input.contentHash ?? null}, ${input.renderMeta ? JSON.stringify(input.renderMeta) : null}::jsonb) returning *`);
       for (const l of input.links ?? []) {
         await tx.execute(sql`insert into library_item_link (tenant_id, programme_id, item_id, target_object, target_id)
           values (${ctx.tenantId}, ${programmeOf(ctx, input.programmeId)}, ${r!.id}, ${l.object}, ${l.id}) on conflict do nothing`);
       }
       return { ...toItem(r!), links: input.links ?? [] };
+    });
+  }
+
+  /** A live generated item rendered from the same content (for the same record, when there is one), newest first. */
+  async findGenerated(ctx: RequestContext, q: { templateId: string; contentHash: string; mimeType: string; target?: Link }): Promise<(LibraryItem & { renderMeta: { pages?: number; anchors?: unknown[] } | null }) | null> {
+    return this.dbs.withTenantTx(ctx, async (tx) => {
+      const r = await row<ItemRow & { render_meta: { pages?: number; anchors?: unknown[] } | null }>(tx, sql`
+        select i.* from library_item i
+        where i.deleted_at is null and i.kind = 'GENERATED' and i.template_id = ${q.templateId} and i.content_hash = ${q.contentHash} and i.mime_type = ${q.mimeType}
+          and (${q.target?.object ?? null}::text is null or exists (select 1 from library_item_link l where l.item_id = i.id and l.target_object = ${q.target?.object ?? null} and l.target_id = ${q.target?.id ?? null}::uuid))
+        order by i.created_at desc limit 1`);
+      if (!r) return null;
+      const links = await rows<{ target_object: string; target_id: string }>(tx, sql`select target_object, target_id from library_item_link where item_id = ${r.id}`);
+      return { ...toItem(r), links: links.map((l) => ({ object: l.target_object, id: l.target_id })), renderMeta: r.render_meta };
     });
   }
 

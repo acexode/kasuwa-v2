@@ -83,6 +83,9 @@ export type DefaultSender = { name: string | null; email: string | null };
 /** The workspace's default sender, read inside the caller's transaction. */
 export async function defaultSender(tx: Tx, tenantId: string): Promise<DefaultSender> {
   const r = await row<{ default_from_name: string | null; default_from_email: string | null }>(tx, sql`select default_from_name, default_from_email from marketing_settings where tenant_id = ${tenantId}`);
-  return { name: r?.default_from_name || null, email: r?.default_from_email || null };
+  if (r?.default_from_email) return { name: r.default_from_name || null, email: r.default_from_email };
+  // Marketing has no sender of its own: use the workspace's email sending settings.
+  const w = await row<{ default_from_name: string | null; default_from_email: string | null }>(tx, sql`select default_from_name, default_from_email from email_sending_settings where tenant_id = ${tenantId}`);
+  return { name: r?.default_from_name || w?.default_from_name || null, email: w?.default_from_email || null };
 }
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
@@ -30,7 +31,7 @@ const HEAD = 'pb-2 border-b border-ring text-[12px] font-medium tracking-[0.06em
 /** "28 Nov 2026, 14:02 WAT": day, month, year, 24-hour time and the zone's short name (Nigerian English says WAT). */
 function fullStamp(iso: string, locale: string, timeZone: string): string {
   const at = new Date(iso);
-  const p = (loc: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(loc, { timeZone, ...o }).formatToParts(at);
+  const p = (loc: string, o: Intl.DateTimeFormatOptions) => userDateTimeFormat(loc, { timeZone, ...o }).formatToParts(at);
   const g = (ps: Intl.DateTimeFormatPart[], type: string) => ps.find((x) => x.type === type)?.value ?? '';
   const day = p(locale, { day: 'numeric', month: 'short', year: 'numeric' });
   const time = p(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });

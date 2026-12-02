@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { Button, Card, Field, Input, Select, Skeleton, Tabs, Tag, Textarea, cn } from '@kasuwa/ui';
 import { api } from '@/lib/api';
+import { usePreferences } from '@/lib/preferences';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { TICKET_STATUSES, useServiceAction, useServiceQuery } from './hooks';
 
@@ -208,19 +209,21 @@ const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
 function MonthGrid({ year, month, holidays }: { year: number; month: number; holidays: Map<string, string> }) {
   const t = useTranslations('service.admin');
+  const { weekStartsOn } = usePreferences();
   const first = new Date(year, month, 1);
-  const lead = (first.getDay() + 6) % 7;
+  const lead = (first.getDay() - weekStartsOn + 7) % 7;
+  const order = Array.from({ length: 7 }, (_, i) => DAYS[(weekStartsOn + 6 + i) % 7]!);
   const count = new Date(year, month + 1, 0).getDate();
   const cells = [...Array.from({ length: lead }, () => null), ...Array.from({ length: count }, (_, i) => i + 1)];
   return (
     <div className="flex flex-col gap-1.5">
       <strong className="text-[14px] font-semibold">{first.toLocaleString(undefined, { month: 'long', year: 'numeric' })}</strong>
-      <div className="grid grid-cols-7 gap-px text-[11px] text-slate">{DAYS.map((d) => <span key={d} className="px-1 uppercase tracking-[0.06em]">{t(`days.${d}`)}</span>)}</div>
+      <div className="grid grid-cols-7 gap-px text-[11px] text-slate">{order.map((d) => <span key={d} className="px-1 uppercase tracking-[0.06em]">{t(`days.${d}`)}</span>)}</div>
       <div className="grid grid-cols-7 gap-px">
         {cells.map((d, i) => {
           const key = d ? `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}` : '';
           const h = d ? holidays.get(key) : undefined;
-          const weekend = i % 7 >= 5;
+          const weekend = ['sat', 'sun'].includes(order[i % 7]!);
           return (
             <span key={i} title={h} className={cn('flex min-h-9 flex-col rounded-[4px] px-1 py-0.5 text-[12px] tabular-nums', h ? 'bg-status-critical-tint text-status-critical-text' : weekend ? 'bg-surface-sunken text-slate' : '')}>
               {d}{h && <span className="truncate text-[10px] leading-tight">{h}</span>}

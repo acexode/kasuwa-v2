@@ -1,5 +1,6 @@
 'use client';
 
+import { userNumberFormat } from '@/lib/locale-defaults';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Checkbox, Select, Sheet } from '@kasuwa/ui';
@@ -38,7 +39,7 @@ export function ProductPanel({ open, onOpenChange }: { open: boolean; onOpenChan
   const [off, setOff] = useState<Set<string>>(new Set());
 
   const currency = settings.data?.defaultCurrency ?? f.currency;
-  const symbol = (new Intl.NumberFormat(f.locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((p) => p.type === 'currency')?.value) ?? currency;
+  const symbol = (userNumberFormat(f.locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((p) => p.type === 'currency')?.value) ?? currency;
   const minor = parseAmount(price);
   const rate = rules.data?.find((r) => r.kind === 'VAT' && r.category === tax)?.rateBps ?? (tax === 'STANDARD' ? 750 : 0);
   const withVat = minor !== null && !settings.data?.taxInclusive && rate > 0 ? minor + (minor * BigInt(rate) + 5000n) / 10000n : null;
@@ -81,7 +82,7 @@ export function ProductPanel({ open, onOpenChange }: { open: boolean; onOpenChan
             <span className={labelCls}>{t('products.price')}</span>
             <span className={fieldBox}>
               <span aria-hidden className="-ml-3 mr-3 flex h-full items-center border-r border-ring-control px-3 text-[13px] text-slate">{symbol}</span>
-              <input value={price} inputMode="decimal" onChange={(e) => setPrice(e.target.value)} onBlur={() => minor !== null && setPrice(new Intl.NumberFormat(f.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(minor) / 100))} className="min-w-0 flex-1 bg-transparent tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-focus" />
+              <input value={price} inputMode="decimal" onChange={(e) => setPrice(e.target.value)} onBlur={() => minor !== null && setPrice(userNumberFormat(f.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(minor) / 100))} className="min-w-0 flex-1 bg-transparent tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-focus" />
             </span>
             {withVat !== null && <span className="text-[12px] text-slate">{t('panel.withVat', { amount: money(withVat) })}</span>}
           </label>

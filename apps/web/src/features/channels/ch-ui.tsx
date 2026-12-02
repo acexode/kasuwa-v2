@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat, userNumberFormat } from '@/lib/locale-defaults';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { cn, DropdownMenu, MoreIcon, type MenuItem } from '@kasuwa/ui';
@@ -141,7 +142,7 @@ export function EmailTabs({ tenant, active, label, tabs }: { tenant: string; act
   );
 }
 
-export const fmt = (n: number | null | undefined, locale?: string) => (n === null || n === undefined ? '—' : new Intl.NumberFormat(locale).format(n));
+export const fmt = (n: number | null | undefined, locale?: string) => (n === null || n === undefined ? '—' : userNumberFormat(locale).format(n));
 
 /** "2 min ago" in the reader's language. */
 export function timeAgo(iso: string | null | undefined, locale: string, now = Date.now()): string {
@@ -156,4 +157,4 @@ export function timeAgo(iso: string | null | undefined, locale: string, now = Da
 }
 
 /** "28 Nov" */
-export const shortDate = (iso: string | null | undefined, locale: string) => (iso ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(iso)) : '—');
+export const shortDate = (iso: string | null | undefined, locale: string) => (iso ? userDateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(iso)) : '—');

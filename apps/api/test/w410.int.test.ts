@@ -85,6 +85,13 @@ describe('documents', () => {
     expect(docx.body.data.item.name).toBe('Acme agreement.docx');
     const byRecord = await A.get(`/documents/library/items?object=company&id=${c.id}`);
     expect(byRecord.body.data).toHaveLength(2);
+    // Same content again: the stored PDF is reused, no second item or file. Changed content renders a new one.
+    const again = await A.post('/documents/generate', { templateId: tpl, recordId: c.id, format: 'pdf', data });
+    expect(again.body.data.item.id).toBe(gen.body.data.item.id);
+    expect(again.body.data.anchors).toEqual(gen.body.data.anchors);
+    const changed = await A.post('/documents/generate', { templateId: tpl, recordId: c.id, format: 'pdf', data: { ...data, total: { amountMinor: '999', currencyCode: 'NGN' } } });
+    expect(changed.body.data.item.id).not.toBe(gen.body.data.item.id);
+    expect((await A.get(`/documents/library/items?object=company&id=${c.id}`)).body.data).toHaveLength(3);
   });
 
   it('reports merge fields that have no value, and refuses a template for the wrong object', async () => {

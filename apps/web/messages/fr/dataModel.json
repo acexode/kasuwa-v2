@@ -215,5 +215,10 @@
     "apiName": "NOM API",
     "type": "TYPE",
     "required": "OBLIGATOIRE"
-  }
+  },
+  "indexQueued": "Construction de l'index en attente",
+  "indexRunning": "Construction de l'index de recherche : {done} sur {total}",
+  "indexDone": "L'index de recherche est à jour ({total} enregistrements)",
+  "indexFailed": "Échec de la construction de l'index : {error}",
+  "rebuildIndex": "Reconstruire l'index"
 }

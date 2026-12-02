@@ -9,6 +9,7 @@ import { CommerceSettingsService } from '../catalog/commerce-settings.service';
 import { money } from '../catalog/money';
 import { netPayout, nextPayoutAt } from './payout.logic';
 import { SettlementService } from './settlement.service';
+import { matchingRulesIn } from './matching-rules';
 import { rankInvoices, SUGGESTION_FLOOR, type MatchInvoice, type MatchPayment, type MatchReason } from './match-suggestions';
 
 type PayRow = {
@@ -71,8 +72,10 @@ export class ReconciliationService {
       const open = await this.openInvoices(tx, p.currency, search);
       const remembered = p.payerName ? await rows<{ companyId: string }>(tx, sql`select company_id as "companyId" from payment_payer_alias where alias = ${aliasKey(p.payerName)}`) : [];
       for (const inv of open) inv.rememberedCompany = remembered.some((a) => a.companyId === inv.companyId);
-      const ranked = rankInvoices(this.asMatch(p), open);
-      const shown = (search ? ranked : ranked.filter((r) => r.score >= SUGGESTION_FLOOR)).slice(0, 12);
+      const rules = await matchingRulesIn(tx);
+      const ranked = rankInvoices(this.asMatch(p), open, { byReference: rules.matchByReference });
+      // With suggestions off, only an invoice the person searches for is listed.
+      const shown = (search ? ranked : rules.suggestMatches ? ranked.filter((r) => r.score >= SUGGESTION_FLOOR) : []).slice(0, 12);
       const waiting = await rows<{ id: string }>(tx, sql`select p.id from payment p where p.deleted_at is null and p.invoice_id is null and p.status = 'SUCCEEDED' order by ${WHEN}, p.id`);
       const invoices: Suggestion[] = shown.map((r) => ({ invoiceId: r.inv.id, number: r.inv.number, customer: r.inv.customer, dueDate: (r.inv as OpenInvoice).dueDate, balanceMinor: r.inv.balanceMinor.toString(), currency: p.currency, score: r.score, reasons: r.reasons }));
       return { payment: this.shape(p), invoices, position: { index: Math.max(0, waiting.findIndex((w) => w.id === paymentId)), total: waiting.length } };
@@ -103,9 +106,10 @@ export class ReconciliationService {
       const configured = await rows<{ provider: string; connected: boolean }>(tx, sql`select provider, (secret_enc is not null and is_active) as connected from payment_provider_config`);
       const aliases = await rows<{ alias: string; companyId: string }>(tx, sql`select alias, company_id as "companyId" from payment_payer_alias`);
       const open = await this.openInvoices(tx, currency);
+      const rules = await matchingRulesIn(tx);
       const withSuggestion = needing.map((p) => {
         const candidates = p.currency !== currency ? [] : open.map((o) => ({ ...o, rememberedCompany: !!p.payerName && aliases.some((a) => a.alias === aliasKey(p.payerName!) && a.companyId === o.companyId) }));
-        const best = rankInvoices(this.asMatch(p), candidates)[0];
+        const best = rules.suggestMatches ? rankInvoices(this.asMatch(p), candidates, { byReference: rules.matchByReference })[0] : undefined;
         const suggestion = best && best.score >= SUGGESTION_FLOOR
           ? { invoiceId: best.inv.id, number: best.inv.number, customer: best.inv.customer, balanceMinor: best.inv.balanceMinor.toString(), score: best.score, reasons: best.reasons }
           : null;
@@ -151,11 +155,12 @@ export class ReconciliationService {
       const p = await row<{ payerName: string | null; amountMinor: string; currency: string }>(tx, sql`select payer_name as "payerName", coalesce(amount->>'amountMinor', '0') as "amountMinor", coalesce(amount->>'currencyCode', 'NGN') as currency from payment where id = ${paymentId} and deleted_at is null`);
       if (!p) throw notFound('Payment not found');
       const r = await this.billing.attachPayment(tx, ctx, paymentId, input.invoiceId);
+      const rules = await matchingRulesIn(tx);
       if (input.rememberPayer && p.payerName && r.companyId) {
         await tx.execute(sql`insert into payment_payer_alias (tenant_id, alias, company_id) values (${ctx.tenantId}, ${aliasKey(p.payerName)}, ${r.companyId})
           on conflict (tenant_id, alias) do update set company_id = excluded.company_id`);
       }
-      return { invoiceStatus: r.invoiceStatus, number: r.number, receiptRequested: input.sendReceipt };
+      return { invoiceStatus: r.invoiceStatus, number: r.number, receiptRequested: input.sendReceipt && rules.sendReceipts };
     });
   }
 

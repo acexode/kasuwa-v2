@@ -1,5 +1,6 @@
 'use client';
 
+import { userNumberFormat } from '@/lib/locale-defaults';
 import type { ReactNode } from 'react';
 import { AddTaskIcon, CallIcon, ConversationsIcon, EmailIcon, SmsIcon, cn, type IconComponent } from '@kasuwa/ui';
 
@@ -23,7 +24,7 @@ export const tzShort = (tz: string): string => (tz === 'Africa/Lagos' ? 'WAT' : 
 export function compactMoney(minor: string | number, currency: string, locale: string): string {
   const major = Number(minor) / 100;
   try {
-    const out = new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol', notation: 'compact', maximumFractionDigits: 1, minimumFractionDigits: major >= 1000 ? 1 : 0 }).format(major);
+    const out = userNumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol', notation: 'compact', maximumFractionDigits: 1, minimumFractionDigits: major >= 1000 ? 1 : 0 }).format(major);
     return out.replace(/(\d)([KMBT])\b/, (_m, d: string, s: string) => `${d}${s.toLowerCase()}`);
   } catch {
     return `${major}`;

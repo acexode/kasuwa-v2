@@ -11,6 +11,7 @@ import { BillingService } from '../billing-docs/billing.service';
 import { CommerceSettingsService } from '../catalog/commerce-settings.service';
 import { minorOf, money } from '../catalog/money';
 import { writeTimeline } from '../workflows/timeline';
+import { matchingRulesIn } from './matching-rules';
 import { NO_FEE_TERMS, resolveFee, type FeeTerms } from './fees';
 import { PAYMENT_HTTP, PAYMENT_PROVIDERS, type HttpClient, type PaymentProvider } from './provider';
 
@@ -168,7 +169,9 @@ export class PaymentsService {
       const amount = ev.amountMinor ?? BigInt(link.amount.amountMinor);
       const currency = ev.currency ?? link.amount.currencyCode;
       const fee = resolveFee(ev.feeMinor, await this.feeTermsOf(tx, providerName), amount);
-      if (link.invoice_id) {
+      const rules = await matchingRulesIn(tx);
+      // Matching by link off: the payment is recorded on its own and waits in "Needs matching" instead of settling the invoice.
+      if (link.invoice_id && rules.matchByLink) {
         const invoiceId = link.invoice_id;
         try {
           // Savepoint: a rejected payment (say, wrong currency) must not roll back the recorded event, or the gateway would retry forever.
@@ -183,8 +186,8 @@ export class PaymentsService {
           values (${id}, ${tenantId}, ${link.programme_id}, ${JSON.stringify(money(amount, currency))}::jsonb, ${providerName}, ${ev.reference}, 'SUCCEEDED', ${ev.method}, now(), ${ev.payerEmail}, ${JSON.stringify(ev.raw)}::jsonb, ${link.id}, ${fee.feeMinor === null ? null : fee.feeMinor.toString()}::bigint, ${fee.source})
           on conflict (tenant_id, provider, reference) where reference is not null do nothing returning id`);
         if (ins) {
-          await writeTimeline(tx, ctx, { name: 'payment.received', targetObject: 'quote', targetId: link.quote_id!, properties: { paymentId: id, amountMinor: amount.toString(), currency } });
-          await this.outbox.emitFor(tx, tenantId, ctx.actor, { type: 'payment.received', object: 'payment', recordId: id, payload: { quoteId: link.quote_id, amountMinor: amount.toString(), currency, provider: providerName, reference: ev.reference } });
+          if (link.quote_id) await writeTimeline(tx, ctx, { name: 'payment.received', targetObject: 'quote', targetId: link.quote_id, properties: { paymentId: id, amountMinor: amount.toString(), currency } });
+          await this.outbox.emitFor(tx, tenantId, ctx.actor, { type: 'payment.received', object: 'payment', recordId: id, payload: { quoteId: link.quote_id, invoiceId: link.invoice_id, amountMinor: amount.toString(), currency, provider: providerName, reference: ev.reference } });
         }
       }
       await tx.execute(sql`update payment_link set status = 'PAID', updated_at = now() where id = ${link.id}`);

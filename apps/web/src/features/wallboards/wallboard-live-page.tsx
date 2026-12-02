@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat, userNumberFormat } from '@/lib/locale-defaults';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -122,10 +123,10 @@ export function WallboardLivePage() {
   const now = useNow(1000);
   const l = live.data;
   const fmtLocale = locale === 'en' ? 'en-GB' : locale;
-  const num = (n: number) => new Intl.NumberFormat(fmtLocale).format(n);
-  const date = new Intl.DateTimeFormat(fmtLocale, { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
-  const weekday = new Intl.DateTimeFormat(fmtLocale, { weekday: 'long' }).format(now);
-  const time = new Intl.DateTimeFormat(fmtLocale, { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(now);
+  const num = (n: number) => userNumberFormat(fmtLocale).format(n);
+  const date = userDateTimeFormat(fmtLocale, { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
+  const weekday = userDateTimeFormat(fmtLocale, { weekday: 'long' }).format(now);
+  const time = userDateTimeFormat(fmtLocale, { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(now);
   const scope = queue ? (l?.queueOptions.find((q) => q.id === queue)?.name ?? t('scopeAll')) : t('scopeAll');
   const nudge = useAct((v: { memberId: string; name: string }) => post('/wallboards/live/nudge', { memberId: v.memberId, kind: 'break_over' }), { success: undefined });
   const age = (s: number) => clock(s);
@@ -285,7 +286,7 @@ export function WallboardLivePage() {
                     : a.kind === 'break_over' ? t('attention.breakOver', { name: firstName(String(d.name)), n: Number(d.overMinutes) })
                       : t('attention.longCall', { name: firstName(String(d.name)), time: clock(Number(d.seconds)) });
                   const body = a.kind === 'queue_under_target' ? t('attention.underTargetBody', { sl: Number(d.sl), target: Number(d.target), age: clock(Number(d.oldestSeconds)), free: Number(d.free) })
-                    : a.kind === 'break_over' ? t('attention.breakBody', { time: new Intl.DateTimeFormat(fmtLocale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(String(d.startedAt))), allowed: Number(d.allowed) })
+                    : a.kind === 'break_over' ? t('attention.breakBody', { time: userDateTimeFormat(fmtLocale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(String(d.startedAt))), allowed: Number(d.allowed) })
                       : d.contact ? t('attention.longCallBodyContact', { queue: String(d.queue ?? ''), contact: String(d.contact) }) : t('attention.longCallBody', { queue: String(d.queue ?? '') });
                   const act = a.action;
                   const linkCls = 'w-fit cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-jade-link no-underline hover:underline';

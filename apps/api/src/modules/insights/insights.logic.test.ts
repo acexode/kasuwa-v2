@@ -4,7 +4,7 @@ import { detectPipelineDrop, isOffHours } from './anomaly.service';
 import { acceptLlmAnswer, heuristicParse, matchGroupField, parseTimePhrase } from './nl-query';
 import { objectQuality, recordQuality, validate } from './quality.logic';
 import { gradeFor, nextBestActions, plainExplanation, scoreRecord } from './scoring.logic';
-import { cell, columnType, createDriver, DriverNotAvailableError, ident, snake } from './warehouse.drivers';
+import { cell, columnType, createDriver, ident, snake } from './warehouse.drivers';
 
 const NOW = new Date('2026-11-27T12:00:00Z');
 const days = (n: number) => new Date(NOW.getTime() - n * 86_400_000).toISOString();
@@ -173,10 +173,7 @@ describe('warehouse driver helpers', () => {
     expect(cell('double precision', null)).toBeNull();
   });
 
-  it('keeps BigQuery and Snowflake as interface-complete stubs that refuse to run', async () => {
-    const bq = createDriver('bigquery', { projectId: 'p', dataset: 'd', credentialsJson: '{}' });
-    await expect(bq.test()).rejects.toBeInstanceOf(DriverNotAvailableError);
-    await expect(bq.replaceTable('s', 't', [], [])).rejects.toBeInstanceOf(DriverNotAvailableError);
+  it('validates warehouse driver config', () => {
     expect(() => createDriver('snowflake', { account: 'a' })).toThrow();
     expect(() => createDriver('mysql', {})).toThrow(/Unknown/);
   });

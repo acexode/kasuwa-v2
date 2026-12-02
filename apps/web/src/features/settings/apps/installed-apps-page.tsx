@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
@@ -30,7 +31,7 @@ function InstalledCard({ app, listing, tenant }: { app: InstalledApp; listing?: 
   const st = stateOf(app);
   const reads = app.permissions?.objectAccess.filter((o) => o.actions.includes('read')).map((o) => titleCase(o.object)) ?? [];
   const writes = app.permissions?.objectAccess.filter((o) => o.actions.some((x) => x !== 'read')).map((o) => titleCase(o.object)) ?? [];
-  const since = app.installedAt ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(app.installedAt)) : null;
+  const since = app.installedAt ? userDateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(app.installedAt)) : null;
   return (
     <Surface className="flex flex-col gap-3 p-6">
       <div className="flex items-start gap-3">

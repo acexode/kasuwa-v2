@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat, userNumberFormat } from '@/lib/locale-defaults';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
@@ -77,7 +78,7 @@ function useCurrencyLabel(code: string) {
     let symbol = code;
     try {
       name = new Intl.DisplayNames(locale, { type: 'currency' }).of(code) ?? code;
-      symbol = new Intl.NumberFormat(locale, { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? code;
+      symbol = userNumberFormat(locale, { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? code;
     } catch { /* unknown code: show it as is */ }
     return { name, symbol };
   }, [locale, code]);
@@ -272,7 +273,7 @@ export function QuoteBuilder({ quoteId }: { quoteId: string }) {
   const me = state.me?.user as { name?: string; email?: string } | undefined;
   const workspace = state.me?.memberships.find((m) => m.slug === tenant)?.name ?? '';
   const days = q.expiryDate ? Math.round((new Date(q.expiryDate).getTime() - Date.now()) / 86400000) : null;
-  const validText = q.expiryDate ? `${new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(q.expiryDate))}${days !== null && days >= 0 ? ` · ${t('ui.days', { count: days })}` : ''}` : '—';
+  const validText = q.expiryDate ? `${userDateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(q.expiryDate))}${days !== null && days >= 0 ? ` · ${t('ui.days', { count: days })}` : ''}` : '—';
   const savedAt = q.updatedAt ? f.time(q.updatedAt) : null;
   const canSend = q.status === 'APPROVED' || (q.status === 'DRAFT' && !needsApproval);
   const bookLabel = bookTitle.data?.label ?? null;

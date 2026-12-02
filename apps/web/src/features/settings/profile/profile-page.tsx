@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -132,7 +133,7 @@ function Previews({ d, email, tz, workspace }: { d: Draft; email: string; tz: st
   const ty = useTranslations('you.profile');
   const tl = useTranslations('you.langs');
   const time = useMemo(() => {
-    try { return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date()); } catch { return ''; }
+    try { return userDateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date()); } catch { return ''; }
   }, [tz]);
   const city = tz.split('/').pop()?.replace(/_/g, ' ') ?? tz;
   const name = d.display || email;

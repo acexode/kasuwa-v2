@@ -11,6 +11,7 @@ import { PaymentWebhookController, PaymentsController } from '../payments/paymen
 import { PaymentsService } from '../payments/payments.service';
 import { ReconciliationService } from '../payments/reconciliation.service';
 import { SettlementService } from '../payments/settlement.service';
+import { MatchingRulesService } from '../payments/matching-rules';
 import { FlutterwaveProvider, LogPaymentProvider, PAYMENT_HTTP, PAYMENT_PROVIDERS, PaystackProvider, fetchHttpClient } from '../payments/provider';
 import { S4Module } from '../common/s4.module';
 import { DocumentsModule } from '../documents/documents.module';
@@ -40,7 +41,7 @@ import { PricingService } from './pricing.service';
   imports: [DataModelModule, WorkflowsModule, DocumentsModule, S4Module],
   controllers: [CatalogController, QuotesController, PublicQuotesController, PublicInvoicesController, BillingController, PaymentsController, PaymentWebhookController],
   providers: [
-    CommerceSettingsService, PricingService, PricingPortService, CatalogHooksService, OpportunityLinesService, CommerceDocsService, DocPagesService, InvoiceRemindersService, PublicInvoicesService, QuotesService, BillingService, PaymentsService, ReconciliationService, SettlementService, CommerceWiringService,
+    CommerceSettingsService, PricingService, PricingPortService, CatalogHooksService, OpportunityLinesService, CommerceDocsService, DocPagesService, InvoiceRemindersService, PublicInvoicesService, QuotesService, BillingService, PaymentsService, ReconciliationService, SettlementService, MatchingRulesService, CommerceWiringService,
     { provide: PRICING_PORT, useExisting: PricingPortService },
     BuiltInDocumentRenderer,
     { provide: DOCUMENT_PORT, useClass: DocumentsBackedRenderer },

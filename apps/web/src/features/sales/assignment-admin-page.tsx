@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -266,7 +267,7 @@ export function AssignmentAdminPage() {
           action={<button type="button" className={cn(relBtn, '!h-8')} disabled={rerun.isPending} onClick={() => rerun.mutate()}>{t('assignNow')}</button>}
         >
           <b className="font-semibold">{t('unassigned', { n: summary.data.unassigned })}</b>{' '}
-          <span className="text-slate-strong">{summary.data.unassignedSince ? t('unassignedSince', { date: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(summary.data.unassignedSince)) }) : ''}</span>
+          <span className="text-slate-strong">{summary.data.unassignedSince ? t('unassignedSince', { date: userDateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(summary.data.unassignedSince)) }) : ''}</span>
         </AttentionBar>
       ) : null}
 

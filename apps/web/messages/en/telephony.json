@@ -162,6 +162,7 @@
     "autosaved": "Autosaved {time}",
     "noOpen": "No open tickets",
     "wrapUp": "Wrap-up",
-    "callEnded": "Call ended {time} · talk time {talk}"
+    "callEnded": "Call ended {time} · talk time {talk}",
+    "yourName": "Your name, as you say it: {guide}"
   }
 }

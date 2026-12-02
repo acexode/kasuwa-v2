@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { EmptyState, LinkIcon, PlusIcon, RetryIcon, SettingsIcon, Skeleton, Sheet, Switch, Textarea } from '@kasuwa/ui';
@@ -10,6 +11,7 @@ import { Labelled, YouInput } from '@/features/settings/you-ui';
 import { BodyRow, HeadRow, Pill, Surface, relPrimary, type PillTone } from '@/features/relay/relay-ui';
 import { btnGhost32, btnSecondary32, ChannelMark, InfoTile, MoreMenu, StatusDot, TypeChip, timeAgo, shortDate } from './ch-ui';
 import { ConnectChannelSheet } from './connect-sheet';
+import { MetaConnectSheet } from './meta-connect';
 import { useAccounts, useChannelAction, useSummary, useTemplates, type Account, type Template } from './ch-data';
 import { MAX_QUICK_REPLIES, parseQuickReplies, quickRepliesText } from './quick-replies';
 
@@ -181,6 +183,8 @@ export function ChannelsPage() {
   const accounts = useAccounts();
   const templates = useTemplates();
   const summary = useSummary();
+  const search = useSearchParams();
+  const router = useRouter();
   const [connect, setConnect] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const list = accounts.data ?? [];
@@ -192,6 +196,7 @@ export function ChannelsPage() {
       ) : list.map((a) => <AccountCard key={a.id} account={a} templates={templates.data ?? []} lastInbound={summary.data?.lastInbound[a.id]} onSettings={() => setEditing(a.id)} />)}
       <p className="m-0 flex items-center gap-2 text-[13px] text-slate"><LinkIcon size={14} aria-hidden />{tc('webhookNote')}</p>
       <ConnectChannelSheet open={connect} onOpenChange={setConnect} />
+      <MetaConnectSheet sessionId={search.get('metaConnect')} error={search.get('metaError')} onClose={() => router.replace(window.location.pathname)} />
       <AccountSheet account={list.find((a) => a.id === editing) ?? null} onOpenChange={(o) => { if (!o) setEditing(null); }} />
     </SettingsPage>
   );
