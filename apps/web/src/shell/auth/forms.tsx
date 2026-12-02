@@ -61,6 +61,7 @@ export function SignInForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [challenge, setChallenge] = useState<string | null>(null);
+  const [methods, setMethods] = useState<{ code: boolean; sms: boolean } | undefined>();
   const providers = useSsoProviders(email);
   const sso = providers.length > 0;
   useRedirectIfAuthed();
@@ -70,13 +71,13 @@ export function SignInForm() {
   };
   const { busy, submit, fieldErrors, general } = useSubmit(async () => {
     const r = await signIn(email, password);
-    if (r.status === 'challenge') return setChallenge(r.token);
+    if (r.status === 'challenge') { setMethods(r.methods); return setChallenge(r.token); }
     router.replace(homeFor(r.me, next));
   });
   if (challenge) {
     return (
       <>
-        <SecondFactorStep token={challenge} email={email} onDone={finish} passkey={<PasskeyButton email={email || undefined} onDone={finish} label={t('usePasskeyInstead')} />} />
+        <SecondFactorStep token={challenge} methods={methods} email={email} onDone={finish} passkey={<PasskeyButton email={email || undefined} onDone={finish} label={t('usePasskeyInstead')} />} />
         <p className="m-0 text-[13.5px] text-slate-strong">
           <button type="button" onClick={() => { setChallenge(null); setPassword(''); }} className={authLink}>{t('backToSignIn')}</button>
         </p>

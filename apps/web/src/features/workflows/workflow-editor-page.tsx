@@ -10,6 +10,8 @@ import { useWfMutation, useWfQuery, wfApi } from './api';
 import { toDef } from './def';
 import { duplicateStep, removeStep, TRIGGER_NODE_ID, type Def } from './graph';
 import { StepPanel } from './step-panel';
+import { VersionDiffDialog } from './version-diff';
+import { useLabFlag } from '@/features/settings/lab/use-lab-flag';
 import { WorkflowCanvas } from './workflow-canvas';
 
 
@@ -21,6 +23,8 @@ export function WorkflowEditorPage({ id }: { id: string }) {
   const [def, setDef] = useState<Def | null>(null);
   const [dirty, setDirty] = useState(false);
   const [selected, setSelected] = useState<string | null>(TRIGGER_NODE_ID);
+  const [diffOpen, setDiffOpen] = useState(false);
+  const diffOn = useLabFlag('workflow-versions-diff');
 
   const versions = useMemo(() => [...(detail.data?.versions ?? [])].sort((a, b) => b.version - a.version), [detail.data]);
   const current = versions.find((v) => v.id === versionId) ?? versions.find((v) => v.status === 'DRAFT') ?? versions.find((v) => v.status === 'ACTIVE') ?? versions[0];
@@ -89,6 +93,9 @@ export function WorkflowEditorPage({ id }: { id: string }) {
             </button>
           }
         />
+        {diffOn && versions.length > 1 && (
+          <Button variant="secondary" onClick={() => setDiffOpen(true)}>{t('diff.open')}</Button>
+        )}
         <Link href={`/${tenant}/workflows/${id}/runs`} className="text-[13.5px] text-slate-strong hover:text-ink">{t('editor.runs')}</Link>
         {editable ? (
           <>
@@ -104,6 +111,7 @@ export function WorkflowEditorPage({ id }: { id: string }) {
         )}
       </header>
       {!editable && <Banner tone="info">{t('editor.readOnly')}</Banner>}
+      {diffOn && <VersionDiffDialog open={diffOpen} onOpenChange={setDiffOpen} versions={versions} currentId={current.id} />}
       <div className="flex min-h-0 flex-1">
         <div className="min-w-0 flex-1">
           <WorkflowCanvas def={def} selectedId={selected} onSelect={setSelected} onChange={change} readOnly={!editable} />

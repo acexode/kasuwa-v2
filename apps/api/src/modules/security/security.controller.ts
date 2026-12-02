@@ -200,6 +200,16 @@ export class ProfileSecurityController {
   @Put('sms/phone') @RequireFlags() @HttpCode(204)
   async phone(@Body() b: { phone: string }) { await this.twoFactor.setPhone(currentCtx().userId, b.phone); }
 
+  /** Sends the code that proves the saved phone number belongs to the user. */
+  @Post('sms/send') @RequireFlags() @HttpCode(204)
+  async smsSend() { await this.twoFactor.sendSmsCode(currentCtx().userId, 'verify'); }
+
+  @Post('sms/enable') @RequireFlags() @HttpCode(204)
+  async smsEnable(@Body() b: { code: string }) { await this.twoFactor.enableSms(currentCtx().userId, b.code); }
+
+  @Post('sms/disable') @RequireFlags() @HttpCode(204)
+  async smsDisable(@Body() b: { code: string }) { await this.twoFactor.disableSms(currentCtx().userId, b.code); }
+
   @Get('passkeys') @RequireFlags()
   async listPasskeys() { return data(await this.twoFactor.listPasskeys(currentCtx().userId)); }
 

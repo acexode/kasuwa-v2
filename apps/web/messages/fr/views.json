@@ -7,7 +7,13 @@
   "viewCreated": "Vue créée",
   "viewSaved": "Vue enregistrée",
   "viewMenu": "Options de la vue {name}",
-  "type": { "TABLE": "Tableau", "KANBAN": "Kanban", "CALENDAR": "Calendrier", "LIST": "Liste", "MAP": "Carte" },
+  "type": {
+    "TABLE": "Tableau",
+    "KANBAN": "Kanban",
+    "CALENDAR": "Calendrier",
+    "LIST": "Liste",
+    "MAP": "Carte"
+  },
   "private": "privée",
   "rename": "Renommer",
   "duplicate": "Dupliquer",
@@ -85,7 +91,11 @@
   "previous": "Précédent",
   "next": "Suivant",
   "today": "Aujourd'hui",
-  "layout": { "day": "Jour", "week": "Semaine", "month": "Mois" },
+  "layout": {
+    "day": "Jour",
+    "week": "Semaine",
+    "month": "Mois"
+  },
   "bulkActions": "Actions groupées",
   "selected": "{count, plural, one {# sélectionnée} other {# sélectionnées}}",
   "selectAllMatching": "Sélectionner les {count} fiches correspondantes",
@@ -163,5 +173,12 @@
   "gateSteps": "Étapes de cette étape",
   "gateRejected": "Le déplacement n’a pas été enregistré",
   "gateMissing": "Encore requis : {fields}",
-  "gateRetry": "Réessayer"
+  "gateRetry": "Réessayer",
+  "wipTitle": "Limites de colonne",
+  "wipHint": "Nombre maximal de cartes qu’une colonne devrait contenir. Laissez vide pour aucune limite.",
+  "wipFor": "Limite pour {column}",
+  "wipNone": "Aucune",
+  "wipCount": "{count} sur {limit} cartes",
+  "wipOver": "{extra, plural, one {# au-dessus de la limite} other {# au-dessus de la limite}}",
+  "wipFull": "Limite atteinte"
 }

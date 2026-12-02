@@ -3,17 +3,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Button, Dialog, Field, Input, NumberInput, PlusIcon, Select } from '@kasuwa/ui';
+import { Banner, Button, Dialog, Field, NumberInput, PlusIcon, Select } from '@kasuwa/ui';
 import { api, ApiError } from '@/lib/api';
 import type { ItemResponse } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
-import { Meter, Pill, relBtn, relPrimary } from '@/features/relay/relay-ui';
+import { Meter, relBtn, relPrimary } from '@/features/relay/relay-ui';
 import { SettingsPage } from '../chrome';
+import { InvoicesSection, PlanSection, TopUpDialog, useBilling } from './billing-sections';
 import { useData, type Member } from '../security/use-s1';
 import { AsideNote } from '../you-ui';
 
-type Balance = { balance: number; currency: string; valueMinor: number; grants: Array<{ id: string; kind: string; amount: string; remaining: string; expires_at: string | null }> };
+type Balance = { balance: number; currency: string; creditPriceMinor?: number; valueMinor: number; grants: Array<{ id: string; kind: string; amount: string; remaining: string; expires_at: string | null }> };
 type Summary = { byKind: Array<{ kind: string; quantity: string; credits: string; events: string }>; byMember: Array<{ member_id: string; credits: string; events: string }> };
 type Limit = { id: string; kind: 'rate' | 'quota' | 'stock'; metric: string; subjectType: string; windowUnit: string | null; maxValue: number };
 type Overview = { members: number; invited: number; storageBytes: number; emails: number; chats: number; periodStart: string };
@@ -59,6 +60,7 @@ export function UsagePage() {
   const limits = useQuery({ queryKey: ['usage', 'limits'], queryFn: async () => (await api.get<ItemResponse<Limit[]>>('/usage/limits')).data });
   const overview = useQuery({ queryKey: ['usage', 'overview'], queryFn: async () => (await api.get<ItemResponse<Overview>>('/usage/overview')).data });
   const members = useData<Member[]>('/members/admin');
+  const billing = useBilling();
   const forbidden = [balance.error, summary.error, limits.error].some((e) => e instanceof ApiError && e.isForbidden);
   const num = (v: string | number) => Number(v).toLocaleString(locale, { maximumFractionDigits: 2 });
 
@@ -74,13 +76,6 @@ export function UsagePage() {
     onError: (e) => notify.error(e),
   });
   const removeLimit = useMutation({ mutationFn: (id: string) => api.delete(`/usage/limits/${id}`), onSuccess: () => qc.invalidateQueries({ queryKey: ['usage', 'limits'] }) });
-  const [grant, setGrant] = useState('1000');
-  const addGrant = useMutation({
-    mutationFn: () => api.post('/usage/grants', { kind: 'topup', amount: Number(grant) }),
-    onSuccess: () => { setTopOpen(false); return qc.invalidateQueries({ queryKey: ['usage'] }); },
-    onError: (e) => notify.error(e),
-  });
-
   const kinds = summary.data?.byKind ?? [];
   const limitFor = (metricName: string) => (limits.data ?? []).find((l) => l.metric === metricName && l.kind === 'quota');
   const seatLimit = (limits.data ?? []).find((l) => l.metric === 'seats' && l.kind === 'stock');
@@ -94,15 +89,7 @@ export function UsagePage() {
     <SettingsPage wide title={t('title')} description={tn('usage.description')}>
       {forbidden ? <Banner tone="warning">{t('noBilling')}</Banner> : null}
 
-      <section className={card}>
-        <div className="flex flex-wrap items-start gap-4">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="text-[12px] font-medium tracking-[0.06em] text-slate uppercase">{tn('usage.plan')}</span>
-            <div className="flex items-center gap-3"><h2 className="m-0 text-[24px] font-semibold tracking-[-0.02em]">{tn('usage.planName')}</h2><Pill tone="neutral">{tn('usage.notConnected')}</Pill></div>
-            <p className="m-0 text-[14px] text-slate-strong">{tn('usage.planBody')}</p>
-          </div>
-        </div>
-      </section>
+      <PlanSection sub={billing.sub.data} plans={billing.plans.data} />
 
       <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start gap-5 max-xl:grid-cols-1">
         <div className="flex min-w-0 flex-col gap-5">
@@ -180,19 +167,13 @@ export function UsagePage() {
             </ul>
           </section>
 
-          <section className={card}>
-            <h2 className="m-0 text-[18px] font-semibold">{tn('usage.invoices')}</h2>
-            <p className="m-0 text-[14px] text-slate">{tn('usage.invoicesNone')}</p>
-          </section>
+          <InvoicesSection invoices={billing.invoices} />
         </div>
       </div>
 
       <AsideNote>{tn('usage.note')}</AsideNote>
 
-      <Dialog open={topOpen} onOpenChange={setTopOpen} title={tn('usage.topUp')} description={tn('usage.topUpHelp')}
-        footer={<button type="button" className={relPrimary} disabled={addGrant.isPending || !(Number(grant) > 0)} onClick={() => addGrant.mutate()}>{t('addGrant')}</button>}>
-        <Field label={t('amount')}>{(id) => <Input id={id} inputMode="numeric" value={grant} onChange={(e) => setGrant(e.target.value)} />}</Field>
-      </Dialog>
+      <TopUpDialog open={topOpen} onOpenChange={setTopOpen} creditPriceMinor={balance.data?.creditPriceMinor ?? 100} currency={balance.data?.currency ?? 'NGN'} />
 
       <Dialog open={limitOpen} onOpenChange={setLimitOpen} title={tn('usage.addLimit')}
         footer={<button type="button" className={relPrimary} disabled={!metric || addLimit.isPending} onClick={() => addLimit.mutate()}>{t('addLimit')}</button>}>

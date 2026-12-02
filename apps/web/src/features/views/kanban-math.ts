@@ -37,3 +37,20 @@ export function dropPosition(column: { id: string; position?: unknown }[], dragg
   const at = idx < 0 ? others.length : idx;
   return positionBetween(at > 0 ? posOf(others[at - 1]!) : null, at < others.length ? posOf(others[at]!) : null);
 }
+
+export type WipState = 'none' | 'ok' | 'full' | 'over';
+
+/** Where a column stands against its work-in-progress limit: `full` at the limit, `over` above it. */
+export function wipState(count: number, limit: number | undefined): WipState {
+  if (!limit || limit < 1) return 'none';
+  return count > limit ? 'over' : count === limit ? 'full' : 'ok';
+}
+
+/** The limits map with one column's limit set (or cleared for an empty or invalid value). Pure. */
+export function withWipLimit(limits: Record<string, number> | undefined, column: string, raw: string): Record<string, number> | undefined {
+  const n = Number(raw);
+  const next = { ...limits };
+  if (raw.trim() !== '' && Number.isInteger(n) && n >= 1) next[column] = n;
+  else delete next[column];
+  return Object.keys(next).length ? next : undefined;
+}

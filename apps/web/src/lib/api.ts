@@ -130,9 +130,10 @@ async function send(method: string, path: string, o: RequestOptions): Promise<Re
 let goTo = (url: string) => window.location.assign(url);
 /** Tests swap the navigation out. */
 export const setPolicyGateNavigation = (fn: (url: string) => void) => { goTo = fn; };
+/** True for the two workspace policy gates; the security page explains them, so they never also raise an error toast. */
+export const isPolicyGate = (p: { status?: number; type?: string }): boolean => p.status === 403 && /(password-expired|two-factor-required)$/.test(p.type ?? '');
 function sendToSecuritySetup(p: ApiError) {
-  if (typeof window === 'undefined' || p.status !== 403 || !tenantSlug) return;
-  if (!/(password-expired|two-factor-required)$/.test(p.type ?? '')) return;
+  if (typeof window === 'undefined' || !tenantSlug || !isPolicyGate(p)) return;
   const target = `/${tenantSlug}/settings/profile/security`;
   if (!window.location.pathname.startsWith(target)) goTo(`${target}?required=${p.type?.endsWith('password-expired') ? 'password' : '2fa'}`);
 }

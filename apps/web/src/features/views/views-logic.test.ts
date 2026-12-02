@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { FieldMetadata, RecordRow } from '@/lib/contracts';
 import { addDays, dayOf, eventsByDay, groupRows, monthGrid, moveRow, parseYmd, rescheduleValue, stepAnchor, visibleRange, weekDays, ymd } from './grouping';
+import { wipState, withWipLimit } from './kanban-math';
 import {
   combineFilters, countConditions, decodeFilter, encodeFilter, fromFilter, newId, operatorsFor, searchFilter, toFilter, type Condition, type Group,
 } from './model';
@@ -120,5 +121,23 @@ describe('calendar math', () => {
     const v = rescheduleValue('2026-03-01T10:15:00.000Z', '2026-03-09', 'DATE_TIME');
     expect(new Date(v).getUTCHours()).toBe(10);
     expect(v.slice(0, 10)).toBe('2026-03-09');
+  });
+});
+
+describe('kanban column limits', () => {
+  it('reports where a column stands against its limit', () => {
+    expect(wipState(5, undefined)).toBe('none');
+    expect(wipState(2, 3)).toBe('ok');
+    expect(wipState(3, 3)).toBe('full');
+    expect(wipState(4, 3)).toBe('over');
+  });
+
+  it('sets, changes and clears one column limit without touching the others', () => {
+    const a = withWipLimit(undefined, 'NEW', '4');
+    expect(a).toEqual({ NEW: 4 });
+    expect(withWipLimit(a, 'WON', '2')).toEqual({ NEW: 4, WON: 2 });
+    expect(withWipLimit(a, 'NEW', '')).toBeUndefined();
+    expect(withWipLimit(a, 'NEW', '0')).toBeUndefined();
+    expect(withWipLimit(a, 'NEW', '2.5')).toBeUndefined();
   });
 });

@@ -7,7 +7,13 @@
   "viewCreated": "View created",
   "viewSaved": "View saved",
   "viewMenu": "Options for view {name}",
-  "type": { "TABLE": "Table", "KANBAN": "Kanban", "CALENDAR": "Calendar", "LIST": "List", "MAP": "Map" },
+  "type": {
+    "TABLE": "Table",
+    "KANBAN": "Kanban",
+    "CALENDAR": "Calendar",
+    "LIST": "List",
+    "MAP": "Map"
+  },
   "private": "private",
   "rename": "Rename",
   "duplicate": "Duplicate",
@@ -85,7 +91,11 @@
   "previous": "Previous",
   "next": "Next",
   "today": "Today",
-  "layout": { "day": "Day", "week": "Week", "month": "Month" },
+  "layout": {
+    "day": "Day",
+    "week": "Week",
+    "month": "Month"
+  },
   "bulkActions": "Bulk actions",
   "selected": "{count} selected",
   "selectAllMatching": "Select all {count} matching",
@@ -163,5 +173,12 @@
   "gateSteps": "Steps for this stage",
   "gateRejected": "The move was not saved",
   "gateMissing": "Still needed: {fields}",
-  "gateRetry": "Try again"
+  "gateRetry": "Try again",
+  "wipTitle": "Column limits",
+  "wipHint": "Most cards a column should hold. Leave empty for no limit.",
+  "wipFor": "Limit for {column}",
+  "wipNone": "None",
+  "wipCount": "{count} of {limit} cards",
+  "wipOver": "{extra, plural, one {# over limit} other {# over limit}}",
+  "wipFull": "At limit"
 }

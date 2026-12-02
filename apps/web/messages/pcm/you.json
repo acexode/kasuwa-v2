@@ -106,7 +106,6 @@
     "urgentHint": "Approvals and missed calls",
     "summary": "Daily summary",
     "summaryHint": "One email instead of plenty.",
-    "summaryUnavailable": "Daily summary emails dey come soon.",
     "notAvailable": "E never ready",
     "device": "This device",
     "deviceHint": "Push need permission from your browser.",
@@ -119,7 +118,12 @@
     "previewBody": "Ngozi Eze ask you to approve 12% discount for <b>Èkó Bottling · CX seats</b> (₦18.0m).",
     "previewApprove": "Approve",
     "previewOpen": "Open",
-    "previewNote": "Na so approval alert dey look for WhatsApp."
+    "previewNote": "Na so approval alert dey look for WhatsApp.",
+    "summaryTitle": "Send me daily summary email",
+    "summaryOnHint": "Tasks wey don due and wetin you miss for the last day. Nothing go go for days wey no get news.",
+    "summaryAt": "Send am by",
+    "summaryAtHint": "For your time zone.",
+    "summaryChanged": "Daily summary"
   },
   "accounts": {
     "title": "Connected accounts",
@@ -211,7 +215,25 @@
     "signedIn": "Sign in · {where}",
     "failedLogin": "Sign-in fail or dem block am",
     "noActivity": "No sign-in activity yet.",
-    "activityHint": "You no recognise something? Change your password and sign out everywhere."
+    "activityHint": "You no recognise something? Change your password and sign out everywhere.",
+    "smsSent": "We don send code for text message.",
+    "smsOnToast": "Text-message sign-in don on.",
+    "smsOffToast": "Text-message sign-in don off.",
+    "smsPhoneLabel": "Mobile number",
+    "smsPhoneHint": "Use international format, like +2348012345678.",
+    "smsPhoneBad": "Use international format, start with +.",
+    "smsSend": "Send code",
+    "smsCodeLabel": "6-digit code from the text",
+    "smsTurnOn": "Put am on",
+    "smsResend": "Send again",
+    "smsTurnOff": "Put am off",
+    "smsOffLabel": "Code to confirm",
+    "smsOffHint": "We don text you one code. Authenticator or backup code fit work too.",
+    "smsCancel": "Cancel",
+    "requiredPasswordTitle": "Your password don expire",
+    "requiredPasswordBody": "Your workspace dey ask for new password every time. Choose one now make you continue from where you stop.",
+    "required2faTitle": "Your workspace want two-step verification",
+    "required2faBody": "Put authenticator app, passkey or text-message codes on make you continue from where you stop."
   },
   "keys": {
     "subtitle": "Personal keys for scripts and tools like Zapier. {count} dey active.",

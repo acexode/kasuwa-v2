@@ -8,6 +8,8 @@ export type ViewFieldDto = { fieldId: string; position: number; width: number | 
 export type ViewSettings = {
   kanbanField?: string;
   kanbanAggregate?: { op: string; field?: string };
+  /** Work-in-progress limit per column, keyed by the column's option value. Needs the Lab switch. */
+  kanbanWipLimits?: Record<string, number>;
   calendarStartField?: string;
   calendarEndField?: string;
   calendarLayout?: 'day' | 'week' | 'month';

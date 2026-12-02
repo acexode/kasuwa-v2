@@ -27,7 +27,7 @@ export type AuthStrategy = {
 /** Extra step after a correct password (2FA, SSO enforcement, ...). Return a challenge to withhold the session. */
 export type LoginHook = {
   readonly name: string;
-  beforeSession(user: { id: string; email: string }): Promise<{ type: string; token: string } | null>;
+  beforeSession(user: { id: string; email: string }): Promise<{ type: string; token: string; methods?: { code: boolean; sms: boolean } } | null>;
 };
 
 @Injectable()

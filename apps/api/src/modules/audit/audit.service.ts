@@ -149,8 +149,22 @@ export class AuditService implements OnApplicationShutdown {
     if (f.before) cond.push(sql`seq < ${f.before}`);
     const where = sql.join(cond, sql` and `);
     const data = await this.dbs.withTenantTx(systemContext(tenantId), (tx) => rows<DbRow>(tx, sql`select * from audit_event where ${where} order by seq desc limit ${limit + 1}`));
-    const page = data.slice(0, limit).map(mapRow);
+    const page = await this.withNames(tenantId, data.slice(0, limit).map(mapRow));
     return { data: page, nextBefore: data.length > limit ? (page[page.length - 1]?.seq ?? null) : null };
+  }
+
+  /**
+   * Events store the actor's id; the page should show people's names. Names are looked up now (so a rename shows), only for
+   * people who belong to this workspace, and never written back into the tamper-evident chain.
+   */
+  private async withNames(tenantId: string, page: AuditRow[]): Promise<AuditRow[]> {
+    const ids = [...new Set(page.filter((r) => r.actor.type === 'user' && !r.actor.name && /^[0-9a-f-]{36}$/i.test(r.actor.id)).map((r) => r.actor.id))];
+    if (!ids.length) return page;
+    const people = await this.dbs.withTenantTx(systemContext(tenantId), (tx) => rows<{ id: string; name: string; email: string }>(tx, sql`
+      select u.id, u.name, u.email from "user" u join tenant_member m on m.user_id = u.id
+      where m.tenant_id = ${tenantId} and u.id in (${sql.join(ids.map((i) => sql`${i}::uuid`), sql`, `)})`));
+    const byId = new Map(people.map((p) => [p.id, p.name || p.email]));
+    return page.map((r) => (byId.has(r.actor.id) ? { ...r, actor: { ...r.actor, name: byId.get(r.actor.id) } } : r));
   }
 
   async exportCsv(tenantId: string, f: AuditFilter = {}): Promise<string> {

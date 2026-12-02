@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/msw';
-import { api, ApiError, setAccessToken, setOnAuthFailure, setPolicyGateNavigation, setTenant } from './api';
+import { api, ApiError, isPolicyGate, setAccessToken, setOnAuthFailure, setPolicyGateNavigation, setTenant } from './api';
 
 beforeEach(() => {
   setAccessToken('tok1');
@@ -102,5 +102,14 @@ describe('api client', () => {
     to.mockClear();
     await expect(api.get('/other')).rejects.toMatchObject({ status: 403 });
     expect(to).not.toHaveBeenCalled();
+  });
+});
+
+describe('policy gates', () => {
+  it('recognises only the password-expired and two-factor-required 403s', () => {
+    expect(isPolicyGate({ status: 403, type: 'https://kasuwa.dev/problems/password-expired' })).toBe(true);
+    expect(isPolicyGate({ status: 403, type: 'https://kasuwa.dev/problems/two-factor-required' })).toBe(true);
+    expect(isPolicyGate({ status: 403, type: 'https://kasuwa.dev/problems/forbidden' })).toBe(false);
+    expect(isPolicyGate({ status: 401, type: 'https://kasuwa.dev/problems/password-expired' })).toBe(false);
   });
 });

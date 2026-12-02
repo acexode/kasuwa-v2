@@ -106,7 +106,6 @@
     "urgentHint": "Approbations et appels manqués",
     "summary": "Résumé quotidien",
     "summaryHint": "Un seul e-mail au lieu de plusieurs.",
-    "summaryUnavailable": "Les résumés quotidiens par e-mail arrivent bientôt.",
     "notAvailable": "Pas encore disponible",
     "device": "Cet appareil",
     "deviceHint": "Le push nécessite l’autorisation de votre navigateur.",
@@ -119,7 +118,12 @@
     "previewBody": "Ngozi Eze vous a demandé d’approuver une remise de 12 % sur <b>Èkó Bottling · sièges CX</b> (18,0 M₦).",
     "previewApprove": "Approuver",
     "previewOpen": "Ouvrir",
-    "previewNote": "Voici à quoi ressemble une alerte d’approbation sur WhatsApp."
+    "previewNote": "Voici à quoi ressemble une alerte d’approbation sur WhatsApp.",
+    "summaryTitle": "M’envoyer un résumé quotidien par e-mail",
+    "summaryOnHint": "Les tâches à faire et ce que vous avez manqué depuis hier. Rien n’est envoyé les jours sans nouveauté.",
+    "summaryAt": "Envoyer à",
+    "summaryAtHint": "Dans votre fuseau horaire.",
+    "summaryChanged": "Résumé quotidien"
   },
   "accounts": {
     "title": "Comptes connectés",
@@ -211,7 +215,25 @@
     "signedIn": "Connecté · {where}",
     "failedLogin": "Connexion échouée ou bloquée",
     "noActivity": "Aucune activité de connexion pour l’instant.",
-    "activityHint": "Quelque chose d’inhabituel ? Changez votre mot de passe et déconnectez-vous partout."
+    "activityHint": "Quelque chose d’inhabituel ? Changez votre mot de passe et déconnectez-vous partout.",
+    "smsSent": "Code envoyé par SMS.",
+    "smsOnToast": "La connexion par SMS est activée.",
+    "smsOffToast": "La connexion par SMS est désactivée.",
+    "smsPhoneLabel": "Numéro de mobile",
+    "smsPhoneHint": "Format international, par exemple +2348012345678.",
+    "smsPhoneBad": "Utilisez le format international, en commençant par +.",
+    "smsSend": "Envoyer un code",
+    "smsCodeLabel": "Code à 6 chiffres reçu par SMS",
+    "smsTurnOn": "Activer",
+    "smsResend": "Renvoyer",
+    "smsTurnOff": "Désactiver",
+    "smsOffLabel": "Code de confirmation",
+    "smsOffHint": "Nous vous avons envoyé un code par SMS. Un code d’application d’authentification ou de secours fonctionne aussi.",
+    "smsCancel": "Annuler",
+    "requiredPasswordTitle": "Votre mot de passe a expiré",
+    "requiredPasswordBody": "Votre espace de travail demande un nouveau mot de passe régulièrement. Choisissez-en un maintenant pour reprendre là où vous étiez.",
+    "required2faTitle": "Votre espace de travail exige la vérification en deux étapes",
+    "required2faBody": "Activez une application d’authentification, une clé d’accès ou les codes par SMS pour reprendre là où vous étiez."
   },
   "keys": {
     "subtitle": "Clés personnelles pour des scripts et des outils comme Zapier. {count} actives.",

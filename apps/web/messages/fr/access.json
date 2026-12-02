@@ -281,7 +281,8 @@
     "tooMany": "Trop de tentatives. Réessayez dans {minutes} minutes.",
     "tooManySub": "Nous faisons une pause après 5 codes erronés pour protéger votre compte. Vous pouvez utiliser une clé d’accès ou un code de secours.",
     "ssoTitle": "Votre espace utilise l’authentification unique",
-    "ssoSub": "Vous vous connecterez avec {name}."
+    "ssoSub": "Vous vous connecterez avec {name}.",
+    "resendSms": "Renvoyer un code par SMS"
   },
   "sharing": {
     "title": "Partager cette vue",

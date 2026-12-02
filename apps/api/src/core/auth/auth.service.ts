@@ -44,7 +44,7 @@ export type PostAuthEvent = {
 export type PostAuthHook = { readonly name: string; run(event: PostAuthEvent): Promise<void> | void };
 export type SessionOptions = { tenantId?: string | null; authMethod?: string };
 
-export type LoginResult = { tokens: SessionTokens } | { challenge: { type: string; token: string } };
+export type LoginResult = { tokens: SessionTokens } | { challenge: { type: string; token: string; methods?: { code: boolean; sms: boolean } } };
 
 const hashToken = (t: string): string => createHash('sha256').update(t).digest('hex');
 // Verified against when the email is unknown, so timing does not reveal which emails exist.
@@ -94,8 +94,8 @@ export class AuthService {
     const tenant = await this.dbs.withTenantTx(this.provisioning.provisioningContext(tenantId, userId), async (tx) => {
       const exists = await row(tx, sql`select 1 from "user" where lower(email) = ${input.email}`);
       if (exists) throw conflict('An account with this email already exists', [{ field: 'email', message: 'Already registered' }]);
-      await tx.execute(sql`insert into "user" (id, email, password_hash, name, locale, time_zone)
-        values (${userId}, ${input.email}, ${passwordHash}, ${input.name}, ${input.locale ?? input.tenant.defaultLocale ?? 'en'}, ${input.timeZone ?? input.tenant.defaultTimeZone ?? 'Africa/Lagos'})`);
+      await tx.execute(sql`insert into "user" (id, email, password_hash, name, locale, locale_chosen, time_zone)
+        values (${userId}, ${input.email}, ${passwordHash}, ${input.name}, ${input.locale ?? input.tenant.defaultLocale ?? 'en'}, ${input.locale !== undefined}, ${input.timeZone ?? input.tenant.defaultTimeZone ?? 'Africa/Lagos'})`);
       return this.provisioning.createTenant(tx, tenantId, userId, input.tenant);
     });
     const tokens = await this.createSession(userId, meta, { tenantId });
@@ -190,7 +190,7 @@ export class AuthService {
   }
 
   async me(userId: string) {
-    const user = await row<UserRow & { email_verified_at: Date | null; avatar_url?: string | null; preferences?: Record<string, unknown> }>(this.dbs.db, sql`select * from "user" where id = ${userId}`);
+    const user = await row<UserRow & { locale_chosen?: boolean; email_verified_at: Date | null; avatar_url?: string | null; preferences?: Record<string, unknown> }>(this.dbs.db, sql`select * from "user" where id = ${userId}`);
     if (!user) throw new ProblemException(404, 'Not Found', 'User not found');
     const memberships = await this.dbs.withUserTx(userId, (tx) =>
       rows<{ member_id: string; status: string; tenant_id: string; slug: string; name: string; region: string; default_locale: string; default_currency: string; default_time_zone: string; tstatus: string }>(
@@ -200,7 +200,7 @@ export class AuthService {
       ),
     );
     return {
-      user: { id: user.id, email: user.email, name: user.name, locale: user.locale, timeZone: user.time_zone, emailVerifiedAt: user.email_verified_at, avatarUrl: user.avatar_url ?? null, preferences: user.preferences ?? {} },
+      user: { id: user.id, email: user.email, name: user.name, locale: user.locale, localeChosen: user.locale_chosen ?? false, timeZone: user.time_zone, emailVerifiedAt: user.email_verified_at, avatarUrl: user.avatar_url ?? null, preferences: user.preferences ?? {} },
       memberships: memberships.map((m) => ({
         memberId: m.member_id,
         status: m.status,

@@ -8,6 +8,7 @@ import type { FieldMetadata, RecordRow } from '@/lib/contracts';
 import { messages, renderApp } from '@/test/render';
 import { FilterBar, FilterTreeEditor, filterableFields } from './filter-builder';
 import { KanbanView } from './kanban-view';
+import { setLabFlags } from '@/features/settings/lab/use-lab-flag';
 import { fromFilter, toFilter } from './model';
 import { TableView } from './table-view';
 import { initialState } from './view-state';
@@ -150,6 +151,30 @@ describe('KanbanView', () => {
     expect(within(newCol).getByText('Initech')).toBeInTheDocument();
     expect(screen.getByTestId('total-NEW')).toHaveTextContent('15');
     expect(screen.getByTestId('total-WON')).toHaveTextContent('50');
+  });
+
+  it('shows a column limit and the over-limit state only while the Lab switch is on', () => {
+    const settings = { ...base.settings, kanbanWipLimits: { NEW: 1, WON: 1 } };
+    renderApp(<KanbanView {...base} settings={settings} onMove={vi.fn()} />, { msgs });
+    expect(screen.getByTestId('column-NEW').dataset.wip).toBeUndefined();
+    expect(screen.queryByText('2 / 1')).not.toBeInTheDocument();
+  });
+
+  it('with the Lab switch on, a column past its limit is flagged and one at its limit says so', () => {
+    setLabFlags([{ key: 'kanban-wip-limits', enabled: true }]);
+    try {
+      const settings = { ...base.settings, kanbanWipLimits: { NEW: 1, WON: 1 } };
+      renderApp(<KanbanView {...base} settings={settings} onMove={vi.fn()} />, { msgs });
+      const over = screen.getByTestId('column-NEW');
+      expect(over.dataset.wip).toBe('over');
+      expect(within(over).getByText('2 / 1')).toBeInTheDocument();
+      expect(within(over).getByText('1 over limit')).toBeInTheDocument();
+      const full = screen.getByTestId('column-WON');
+      expect(full.dataset.wip).toBe('full');
+      expect(within(full).getByText('At limit')).toBeInTheDocument();
+    } finally {
+      setLabFlags([]);
+    }
   });
 
   it('creates a card in a column: Enter saves with that column value, Esc cancels', async () => {

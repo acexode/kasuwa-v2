@@ -16,6 +16,9 @@ import { PORT_BINDINGS, PORT_TOKENS } from './port-bindings';
 import { AI_PORT, MAILER_PORT, NOTIFICATION_PORT } from '../workflows/run-engine.service';
 import { WorkflowsModule } from '../workflows/workflows.module';
 import { AgentViewsPort, AgentWorkflowPort, FilesResolver, NotificationEmailChannel, InvoiceMessengerAdapter, NotificationWhatsappChannel, WorkflowAiPort, WorkflowMailerPort, WorkflowNotificationPort } from './ports';
+import { WORKSPACE_SMS } from '../security/ports';
+import { WorkspaceSmsCodeSender } from '../channels/otp-sms.service';
+import { DailySummaryService } from './daily-summary.service';
 import { CrossModuleRegistrations } from './registrations';
 import { ModuleSchedules } from './schedules';
 
@@ -31,6 +34,7 @@ import { ModuleSchedules } from './schedules';
   providers: [
     WorkflowMailerPort, WorkflowNotificationPort, WorkflowAiPort, NotificationEmailChannel, NotificationWhatsappChannel, FilesResolver, AgentWorkflowPort, AgentViewsPort, InvoiceMessengerAdapter,
     { provide: INVOICE_MESSENGER, useExisting: InvoiceMessengerAdapter },
+    { provide: WORKSPACE_SMS, useExisting: WorkspaceSmsCodeSender },
     { provide: MAILER_PORT, useExisting: WorkflowMailerPort },
     { provide: NOTIFICATION_PORT, useExisting: WorkflowNotificationPort },
     { provide: AI_PORT, useExisting: WorkflowAiPort },
@@ -39,9 +43,9 @@ import { ModuleSchedules } from './schedules';
     { provide: FILE_RESOLVER, useExisting: FilesResolver },
     { provide: WORKFLOW_PORT, useExisting: AgentWorkflowPort },
     { provide: VIEWS_PORT, useExisting: AgentViewsPort },
-    CrossModuleRegistrations, ModuleSchedules,
+    CrossModuleRegistrations, ModuleSchedules, DailySummaryService,
     ...PORT_BINDINGS,
   ],
-  exports: [MAILER_PORT, NOTIFICATION_PORT, AI_PORT, EMAIL_CHANNEL, WHATSAPP_CHANNEL, FILE_RESOLVER, WORKFLOW_PORT, VIEWS_PORT, INVOICE_MESSENGER, ...PORT_TOKENS],
+  exports: [WORKSPACE_SMS, MAILER_PORT, NOTIFICATION_PORT, AI_PORT, EMAIL_CHANNEL, WHATSAPP_CHANNEL, FILE_RESOLVER, WORKFLOW_PORT, VIEWS_PORT, INVOICE_MESSENGER, ...PORT_TOKENS],
 })
 export class WiringModule {}

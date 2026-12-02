@@ -24,6 +24,18 @@ const present = (r: InvitationRow) => ({
   createdAt: r.created_at,
 });
 
+/**
+ * Settings > Usage can cap seats (a stock limit on `seats`): members plus open invitations must stay within it.
+ * Returns the reason a new person cannot be added, or null when there is room (or no cap).
+ */
+export async function seatLimitMessage(tx: Tx): Promise<string | null> {
+  const lim = await row<{ max: string | null }>(tx, sql`select max(coalesce((select max(o.max_value) from usage_limit_override o where o.limit_id = l.id and o.expires_at > now()), l.max_value)) as max
+    from usage_limit l where l.enabled and l.metric = 'seats' and l.kind = 'stock' and l.subject_type = 'tenant'`);
+  if (lim?.max === null || lim?.max === undefined) return null;
+  const used = await row<{ n: number }>(tx, sql`select ((select count(*) from tenant_member where status = 'active') + (select count(*) from invitation where status = 'pending' and expires_at > now()))::int as n`);
+  return (used?.n ?? 0) >= Number(lim.max) ? `Your seat limit of ${Number(lim.max)} is reached; raise it in Settings > Usage to add more people` : null;
+}
+
 /** Adds a user to a tenant with a role. Idempotent; reactivates a suspended membership. */
 export async function joinTenant(tx: Tx, tenantId: string, userId: string, roleId: string): Promise<string> {
   const m = await row<{ id: string }>(
@@ -153,13 +165,9 @@ export class InvitationsService {
     return { enabled, token };
   }
 
-  /** Settings > Usage can cap seats (a stock limit on `seats`): members plus open invitations must stay within it. */
   private async assertSeatFree(tx: Tx): Promise<void> {
-    const lim = await row<{ max: string }>(tx, sql`select max(coalesce((select max(o.max_value) from usage_limit_override o where o.limit_id = l.id and o.expires_at > now()), l.max_value)) as max
-      from usage_limit l where l.enabled and l.metric = 'seats' and l.kind = 'stock' and l.subject_type = 'tenant'`);
-    if (lim?.max === null || lim?.max === undefined) return;
-    const used = await row<{ n: number }>(tx, sql`select ((select count(*) from tenant_member where status = 'active') + (select count(*) from invitation where status = 'pending' and expires_at > now()))::int as n`);
-    if ((used?.n ?? 0) >= Number(lim.max)) throw conflict(`Your seat limit of ${Number(lim.max)} is reached; raise it in Settings > Usage to add more people`);
+    const msg = await seatLimitMessage(tx);
+    if (msg) throw conflict(msg);
   }
 
   private async throttle(tx: Tx, ctx: RequestContext): Promise<void> {
