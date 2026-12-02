@@ -4,9 +4,9 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Skeleton } from '@kasuwa/ui';
 import { api } from '@/lib/api';
-import { PublicFrame, PublicHeader } from '@/features/public/public-frame';
+import { legalOf, PublicFrame, PublicHeader } from '@/features/public/public-frame';
 
-type Prefs = { workspace?: { name: string; logoUrl: string | null } | null; email: string; suppressed: boolean; topics: { id: string; name: string; description: string | null; subscribed: boolean }[] };
+type Prefs = { workspace?: { name: string; logoUrl: string | null; privacyPolicyUrl?: string | null; termsUrl?: string | null } | null; email: string; suppressed: boolean; topics: { id: string; name: string; description: string | null; subscribed: boolean }[] };
 
 function Toggle({ on, label, onChange }: { on: boolean; label: string; onChange: (v: boolean) => void }) {
   return (
@@ -19,6 +19,7 @@ function Toggle({ on, label, onChange }: { on: boolean; label: string; onChange:
 /** Public preference page behind the unsubscribe link. The signed token is the only credential. */
 export function UnsubscribePage({ token }: { token: string }) {
   const t = useTranslations('campaigns.unsubscribe');
+  const tl = useTranslations('common.publicLegal');
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   const [error, setError] = useState(false);
   const path = `/public/unsubscribe/${encodeURIComponent(token)}`;
@@ -34,7 +35,7 @@ export function UnsubscribePage({ token }: { token: string }) {
     setPrefs((await api.post<{ data: Prefs }>(path, { action, topicId })).data);
   };
   const frame = (body: ReactNode) => (
-    <PublicFrame poweredBy={t('poweredBy')}>
+    <PublicFrame poweredBy={t('poweredBy')} legal={legalOf(prefs?.workspace, { privacy: tl('privacy'), terms: tl('terms') })}>
       <PublicHeader name={prefs?.workspace?.name ?? t('brand')} logoUrl={prefs?.workspace?.logoUrl} />
       <div className="flex flex-1 flex-col gap-1.5 px-4 py-5">{body}</div>
     </PublicFrame>

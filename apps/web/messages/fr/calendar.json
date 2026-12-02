@@ -55,6 +55,8 @@
     "next": "Mois suivant",
     "continueWith": "Continuer avec {time}",
     "youreBooked": "Réservation confirmée",
-    "pickTime": "Choisir une heure"
+    "pickTime": "Choisir une heure",
+    "phone": "Numéro WhatsApp (facultatif)",
+    "phoneHint": "Avec l’indicatif du pays. Nous envoyons une confirmation et un rappel une heure avant."
   }
 }

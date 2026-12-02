@@ -5,15 +5,16 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Skeleton } from '@kasuwa/ui';
 import { api } from '@/lib/api';
-import { PublicFrame, PublicHeader } from '@/features/public/public-frame';
+import { legalOf, PublicFrame, PublicHeader } from '@/features/public/public-frame';
 
-type View = { workspace?: { name: string; logoUrl: string | null } | null; question: string; kind: 'csat' | 'nps'; min: number; max: number; thankYou: string; ticketNumber: number | null; state: 'open' | 'responded' | 'expired' };
+type View = { workspace?: { name: string; logoUrl: string | null; privacyPolicyUrl?: string | null; termsUrl?: string | null } | null; question: string; kind: 'csat' | 'nps'; min: number; max: number; thankYou: string; ticketNumber: number | null; state: 'open' | 'responded' | 'expired' };
 
 const primary = 'flex h-12 w-full items-center justify-center rounded-xl bg-[var(--t-brand)] text-[15.5px] font-semibold text-[var(--t-brand-ink)] disabled:opacity-50';
 
 /** Public survey page behind the emailed link. A visit only shows the form; the answer is saved when the person confirms. */
 export function SurveyResponsePage({ token }: { token: string }) {
   const t = useTranslations('surveys.public');
+  const tl = useTranslations('common.publicLegal');
   const preset = Number(useSearchParams().get('score'));
   const [view, setView] = useState<View | null>(null);
   const [error, setError] = useState(false);
@@ -40,7 +41,7 @@ export function SurveyResponsePage({ token }: { token: string }) {
   };
 
   const frame = (body: ReactNode, center = false) => (
-    <PublicFrame poweredBy={t('poweredBy')}>
+    <PublicFrame poweredBy={t('poweredBy')} legal={legalOf(view?.workspace, { privacy: tl('privacy'), terms: tl('terms') })}>
       <PublicHeader name={view?.workspace?.name ?? t('brand')} logoUrl={view?.workspace?.logoUrl} />
       <div className={`flex flex-1 flex-col gap-[22px] px-4 py-5 ${center ? 'justify-center' : ''}`}>{body}</div>
     </PublicFrame>

@@ -4,9 +4,9 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, GlobeTimezoneIcon, Skeleton } from '@kasuwa/ui';
 import { api } from '@/lib/api';
-import { BrandTile, PublicFrame } from '@/features/public/public-frame';
+import { BrandTile, legalOf, PublicFrame } from '@/features/public/public-frame';
 
-type Page = { title: string; description: string | null; durationMinutes: number; timeZone: string; questions?: { id: string; label: string; required: boolean }[] };
+type Page = { title: string; description: string | null; durationMinutes: number; timeZone: string; questions?: { id: string; label: string; required: boolean }[]; askPhone?: boolean };
 type Slot = { start: string; end: string };
 type Step = 'date' | 'time' | 'details' | 'done';
 
@@ -20,18 +20,19 @@ const field = 'h-12 w-full rounded-[10px] border border-[var(--k-ring-control)] 
 /** Public booking page: no session; the guest picks a slot in their own time zone. */
 export function PublicBooking({ tenant, slug }: { tenant: string; slug: string }) {
   const t = useTranslations('calendar.public');
+  const tl = useTranslations('common.publicLegal');
   const [page, setPage] = useState<Page | null>(null);
   const [slots, setSlots] = useState<Slot[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: '', email: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '' });
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [step, setStep] = useState<Step>('date');
   const [day, setDay] = useState<Date | null>(null);
   const [month, setMonth] = useState(() => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), 1); });
   const [busy, setBusy] = useState(false);
   const base = `/public/booking/${encodeURIComponent(tenant)}/${encodeURIComponent(slug)}`;
-  const [brand, setBrand] = useState<{ name: string; logoUrl: string | null } | null>(null);
+  const [brand, setBrand] = useState<{ name: string; logoUrl: string | null; privacyPolicyUrl?: string | null; termsUrl?: string | null } | null>(null);
   const tenantName = brand?.name ?? humanize(tenant);
   const zone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
   const timeFmt = useMemo(() => new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hour12: false }), []);
@@ -40,7 +41,7 @@ export function PublicBooking({ tenant, slug }: { tenant: string; slug: string }
 
   // The workspace's real name and logo; the slug-derived name stays until (or unless) it loads.
   useEffect(() => {
-    api.get<{ data: { name: string; logoUrl: string | null } }>(`/public/branding/${encodeURIComponent(tenant)}`).then((r) => setBrand(r.data)).catch(() => undefined);
+    api.get<{ data: { name: string; logoUrl: string | null; privacyPolicyUrl?: string | null; termsUrl?: string | null } }>(`/public/branding/${encodeURIComponent(tenant)}`).then((r) => setBrand(r.data)).catch(() => undefined);
   }, [tenant]);
 
   useEffect(() => {
@@ -65,7 +66,7 @@ export function PublicBooking({ tenant, slug }: { tenant: string; slug: string }
   const book = async () => {
     setBusy(true);
     try {
-      await api.post(`${base}/book`, { name: form.name, email: form.email, startsAt: chosen, answers: (page?.questions ?? []).map((q) => ({ questionId: q.id, answer: answers[q.id] ?? '' })) });
+      await api.post(`${base}/book`, { name: form.name, email: form.email, ...(page?.askPhone && form.phone.trim() ? { phone: form.phone.trim() } : {}), startsAt: chosen, answers: (page?.questions ?? []).map((q) => ({ questionId: q.id, answer: answers[q.id] ?? '' })) });
       setStep('done');
     } catch (e) {
       setError((e as { status?: number }).status === 409 ? t('taken') : t('failed'));
@@ -142,6 +143,7 @@ export function PublicBooking({ tenant, slug }: { tenant: string; slug: string }
     <section className="flex flex-col gap-4">
       {summary}
       <label className="flex flex-col gap-1.5 text-[13px] font-semibold">{t('name')}<input className={field} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+      {page?.askPhone ? <label className="flex flex-col gap-1.5 text-[13px] font-semibold">{t('phone')}<input className={field} type="tel" autoComplete="tel" placeholder="+234 801 234 5678" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /><span className="text-xs font-normal text-slate">{t('phoneHint')}</span></label> : null}
       <label className="flex flex-col gap-1.5 text-[13px] font-semibold">{t('email')}<input className={field} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
       {(page?.questions ?? []).map((q) => (
         <label key={q.id} className="flex flex-col gap-1.5 text-[13px] font-semibold">{q.label}{q.required ? ' *' : ''}<input className={field} value={answers[q.id] ?? ''} onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })} /></label>
@@ -158,7 +160,7 @@ export function PublicBooking({ tenant, slug }: { tenant: string; slug: string }
   );
 
   return (
-    <PublicFrame poweredBy={t('poweredBy')} wide={step === 'date' || step === 'time'}>
+    <PublicFrame poweredBy={t('poweredBy')} wide={step === 'date' || step === 'time'} legal={legalOf(brand, { privacy: tl('privacy'), terms: tl('terms') })}>
       {header}
       <div className="flex flex-1 flex-col md:flex-row">
         <aside className="hidden flex-col gap-3 p-7 md:flex md:w-[300px] md:border-e md:border-ring">

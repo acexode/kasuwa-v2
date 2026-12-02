@@ -9,7 +9,7 @@ import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
 import { useConfirm } from '@/shell/confirm';
 import { SaveBar, SettingsBlock, SettingsCard, SettingsPage } from '@/features/settings/chrome';
-import { capsLabel, ghostBtn, jadeBtn, outlineBtn, PickCard, SplitBody, Unavailable } from '@/features/settings/layouts-portals/lp-ui';
+import { capsLabel, ghostBtn, jadeBtn, outlineBtn, PickCard, SplitBody } from '@/features/settings/layouts-portals/lp-ui';
 import { Labelled, LabelledSelect, selectCls, ToggleRow, YouInput } from '@/features/settings/you-ui';
 import { useAction, useList } from '@/features/email/hooks';
 
@@ -17,7 +17,7 @@ type Rule = { day: number; start: string; end: string };
 type Question = { id: string; label: string; required: boolean };
 type Page = {
   id: string; slug: string; title: string; description: string | null; duration_minutes: number; buffer_after_minutes: number; min_notice_minutes: number; max_days_ahead: number;
-  time_zone: string; is_active: boolean; host_email: string; availability: Rule[]; questions: Question[]; bookings_this_month: number;
+  time_zone: string; is_active: boolean; host_email: string; availability: Rule[]; questions: Question[]; whatsapp_enabled: boolean; bookings_this_month: number;
 };
 
 const WEEKDAYS = [1, 2, 3, 4, 5].map((day) => ({ day, start: '09:00', end: '17:00' }));
@@ -94,6 +94,7 @@ function PageEditor({ page, onDeleted }: { page: Page; onDeleted: () => void }) 
   const baseline = useMemo(() => ({
     title: page.title, description: page.description ?? '', duration: page.duration_minutes, gap: page.buffer_after_minutes, notice: page.min_notice_minutes, ahead: page.max_days_ahead, timeZone: page.time_zone,
     questions: page.questions,
+    whatsapp: page.whatsapp_enabled,
     days: Object.fromEntries(DAY_ORDER.map((day) => { const r = page.availability.find((x) => x.day === day); return [day, { on: !!r, start: r?.start ?? '09:00', end: r?.end ?? '17:00' }]; })) as Record<number, { on: boolean; start: string; end: string }>,
   }), [page]);
   const [d, setD] = useState(baseline);
@@ -112,7 +113,7 @@ function PageEditor({ page, onDeleted }: { page: Page; onDeleted: () => void }) 
     });
     return api.patch(`/booking-pages/${page.id}`, {
       title: d.title.trim() || page.title, description: d.description, durationMinutes: d.duration, bufferAfterMinutes: d.gap, minNoticeMinutes: d.notice, maxDaysAhead: d.ahead, timeZone: d.timeZone,
-      availability, questions: d.questions.filter((q) => q.label.trim()).map((q) => ({ ...q, label: q.label.trim() })),
+      availability, whatsappEnabled: d.whatsapp, questions: d.questions.filter((q) => q.label.trim()).map((q) => ({ ...q, label: q.label.trim() })),
     });
   }, { success: t('saved') });
   const toggle = useAction(() => api.patch(`/booking-pages/${page.id}`, { isActive: !page.is_active }));
@@ -124,7 +125,7 @@ function PageEditor({ page, onDeleted }: { page: Page; onDeleted: () => void }) 
   const opt = (values: number[], label: (n: number) => string) => values.map((n) => ({ value: String(n), label: label(n) }));
   const withCurrent = (values: number[], cur: number) => (values.includes(cur) ? values : [...values, cur].sort((a, b) => a - b));
   const noticeLabel = (n: number) => (n === 0 ? t('noNotice') : n < 1440 ? t('hoursAhead', { n: n / 60 }) : t('daysAhead', { n: n / 1440 }));
-  const changed = [d.title !== baseline.title, d.description !== baseline.description, d.duration !== baseline.duration || d.gap !== baseline.gap || d.notice !== baseline.notice || d.ahead !== baseline.ahead, JSON.stringify(d.days) !== JSON.stringify(baseline.days) || d.timeZone !== baseline.timeZone, JSON.stringify(d.questions) !== JSON.stringify(baseline.questions)];
+  const changed = [d.title !== baseline.title, d.description !== baseline.description, d.duration !== baseline.duration || d.gap !== baseline.gap || d.notice !== baseline.notice || d.ahead !== baseline.ahead || d.whatsapp !== baseline.whatsapp, JSON.stringify(d.days) !== JSON.stringify(baseline.days) || d.timeZone !== baseline.timeZone, JSON.stringify(d.questions) !== JSON.stringify(baseline.questions)];
   const summary = changed.filter(Boolean).length === 1 ? (changed[0] ? t('chTitle') : changed[1] ? t('chDescription') : changed[2] ? t('chRules') : changed[3] ? t('chHours') : t('chQuestions')) : t('changeCount', { n: changed.filter(Boolean).length });
 
   return (
@@ -183,7 +184,7 @@ function PageEditor({ page, onDeleted }: { page: Page; onDeleted: () => void }) 
         <SettingsBlock title={t('afterBooking')}>
           <ToggleRow title={t('confirmEmail')} hint={t('alwaysOn')} checked onChange={() => undefined} disabled />
           <ToggleRow title={t('addContact', { host })} hint={t('alwaysOn')} checked onChange={() => undefined} disabled />
-          <ToggleRow title={t('whatsapp')} hint={<Unavailable>{t('notYet')}</Unavailable>} checked={false} onChange={() => undefined} disabled />
+          <ToggleRow title={t('whatsapp')} hint={t('whatsappHint')} checked={d.whatsapp} onChange={(v) => set('whatsapp', v)} />
         </SettingsBlock>
         <SettingsBlock title={t('pageDetails')}>
           <Labelled label={t('titleField')}>{(id) => <YouInput id={id} value={d.title} onChange={(e) => set('title', e.target.value)} />}</Labelled>

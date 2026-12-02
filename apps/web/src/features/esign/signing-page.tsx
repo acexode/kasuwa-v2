@@ -4,11 +4,11 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Banner, Checkbox, Skeleton } from '@kasuwa/ui';
 import { api, API_BASE, ApiError } from '@/lib/api';
-import { BrandTile, PublicFrame } from '@/features/public/public-frame';
+import { BrandTile, legalOf, PublicFrame } from '@/features/public/public-frame';
 
 type SigningField = { id: string; type: 'SIGNATURE' | 'INITIALS' | 'DATE' | 'TEXT'; label: string | null; required: boolean };
 type View = {
-  workspace?: { name: string; logoUrl: string | null } | null;
+  workspace?: { name: string; logoUrl: string | null; privacyPolicyUrl?: string | null; termsUrl?: string | null } | null;
   envelope: { name: string; message: string | null; status: string; requireOtp: boolean; isProposal: boolean };
   signer: { name: string; email: string; status: string };
   canSign: boolean; blockedReason: string | null; otpVerified: boolean; fields: SigningField[];
@@ -72,6 +72,7 @@ export function SignaturePad({ onChange, label, clearLabel }: { onChange: (png: 
  */
 export function SigningPage({ token }: { token: string }) {
   const t = useTranslations('esign.sign');
+  const tl = useTranslations('common.publicLegal');
   const base = `/public/sign/${encodeURIComponent(token)}`;
   const [view, setView] = useState<View | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -146,7 +147,7 @@ export function SigningPage({ token }: { token: string }) {
   const primary = 'flex h-12 w-full items-center justify-center rounded-xl bg-[var(--t-brand)] text-[15.5px] font-semibold text-[var(--t-brand-ink)] disabled:opacity-50';
   const input = 'h-12 w-full rounded-[10px] border border-[var(--k-ring-control)] bg-surface px-3.5 text-[15px] text-ink outline-none focus-visible:border-[var(--t-brand)] focus-visible:ring-2 focus-visible:ring-[var(--t-brand-edge)]';
   return (
-    <PublicFrame poweredBy={t('poweredBy')} wide>
+    <PublicFrame poweredBy={t('poweredBy')} wide legal={legalOf(view.workspace, { privacy: tl('privacy'), terms: tl('terms') })}>
       <header className="flex h-14 flex-none items-center gap-2.5 border-b border-ring px-4">
         <BrandTile name={view.workspace?.name ?? view.envelope.name} logoUrl={view.workspace?.logoUrl} />
         <span className="flex min-w-0 flex-col"><span className="truncate text-[14.5px] font-semibold">{view.envelope.name}</span><span className="text-xs text-slate">{t('progress', { signed: view.progress.signed, total: view.progress.total })}</span></span>

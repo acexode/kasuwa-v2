@@ -8,7 +8,11 @@
     "leads": "Leads",
     "mdf": "MDF",
     "assets": "Assets",
-    "client": "Programmes"
+    "client": "Programmes",
+    "invoices": "Invoices",
+    "callback": "Callback",
+    "chat": "Chat",
+    "contact": "My details"
   },
   "signIn": {
     "title": "Sign in",
@@ -22,7 +26,11 @@
     "failed": "Sign-in failed. Check your details and try again.",
     "codeSent": "If that address has access, a code is on its way.",
     "resetSent": "If that address has access, a reset link is on its way.",
-    "titleFor": "Sign in to {name}"
+    "titleFor": "Sign in to {name}",
+    "sso": "Continue with {name}",
+    "ssoDefault": "single sign-on",
+    "ssoFailed": "Single sign-on did not work. Please try again.",
+    "backToSignIn": "Back to sign in"
   },
   "accept": {
     "title": "Set your password",
@@ -53,7 +61,15 @@
     "help": "Help centre",
     "helpHint": "Search articles or ask a question.",
     "community": "Community",
-    "communityHint": "Ask questions and share answers."
+    "communityHint": "Ask questions and share answers.",
+    "invoices": "Invoices",
+    "invoicesHint": "See what you owe and pay online.",
+    "callback": "Request a callback",
+    "callbackHint": "Tell us when to call you.",
+    "chat": "Chat with us",
+    "chatHint": "Talk to an agent now.",
+    "contact": "My details",
+    "contactHint": "Update your name and phone number."
   },
   "tickets": {
     "title": "My tickets",
@@ -240,5 +256,62 @@
     "roles": {
       "builtIn": "Built in"
     }
+  },
+  "invoices": {
+    "title": "Invoices",
+    "empty": "No invoices yet.",
+    "unavailable": "Invoices are not available for this workspace.",
+    "draft": "Invoice",
+    "due": "Due {date}",
+    "ofTotal": "of {total}",
+    "pay": "Pay now",
+    "payFailed": "We could not open the payment page. Please try again.",
+    "status": {
+      "ISSUED": "Unpaid",
+      "PARTIALLY_PAID": "Part paid",
+      "PAID": "Paid",
+      "VOID": "Cancelled",
+      "DRAFT": "Draft",
+      "OVERDUE": "Overdue",
+      "CANCELLED": "Cancelled"
+    }
+  },
+  "contact": {
+    "title": "My details",
+    "name": "Name",
+    "email": "Email",
+    "emailHint": "To change your email address, contact support.",
+    "phone": "Phone number",
+    "notLinked": "Your portal account is not linked to a contact record, so only your name is kept.",
+    "save": "Save",
+    "saved": "Your details were updated.",
+    "failed": "Could not save your details."
+  },
+  "callback": {
+    "title": "Request a callback",
+    "intro": "Leave your number and we will call you back.",
+    "phone": "Phone number",
+    "when": "Best time to call (optional)",
+    "whenHint": "Pick a time in your own time zone.",
+    "topic": "What is it about? (optional)",
+    "send": "Request callback",
+    "requested": "Thanks. We will call you back.",
+    "failed": "Could not send your request.",
+    "recent": "Your recent requests",
+    "status": {
+      "open": "Waiting",
+      "done": "Done"
+    }
+  },
+  "chat": {
+    "title": "Chat with us",
+    "intro": "Start a conversation with one of our agents.",
+    "start": "Start chat",
+    "unavailable": "Chat is not available right now.",
+    "offline": "No agent is online. Leave a message and we will reply by email.",
+    "failed": "Chat could not connect.",
+    "empty": "Say hello to get started.",
+    "message": "Type a message",
+    "sendMessage": "Send"
   }
 }

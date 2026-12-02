@@ -22,5 +22,9 @@
   "error": "Une erreur est survenue",
   "expand": "Ouvrir en pleine page",
   "language": "Langue",
-  "items": "{count, plural, =0 {Aucun élément} one {# élément} other {# éléments}}"
+  "items": "{count, plural, =0 {Aucun élément} one {# élément} other {# éléments}}",
+  "publicLegal": {
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions"
+  }
 }

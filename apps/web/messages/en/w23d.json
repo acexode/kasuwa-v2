@@ -1,0 +1,76 @@
+{
+  "ai": {
+    "fallbackHint": "If a call fails, try another allowed model once instead of showing an error.",
+    "askFor": "Approval for {name}",
+    "askDefaultYes": "Asks (tool default)",
+    "askDefaultNo": "Does not ask (tool default)",
+    "keyDialog": {
+      "title": "{name} key",
+      "help": "Use your own key for this provider. It is stored encrypted and is never shown again.",
+      "currentHint": "A key ending in {last4} is saved. Enter a new one to replace it.",
+      "apiKey": "API key",
+      "apiKeyHint": "Write-only.",
+      "baseUrl": "Endpoint address",
+      "model": "Model name (optional)",
+      "save": "Save key",
+      "remove": "Remove key",
+      "saved": "{name} key saved",
+      "removed": "{name} key removed"
+    },
+    "skills": {
+      "everyone": "Everyone in the workspace can use this skill.",
+      "limited": "Only the roles and teams below can use this skill.",
+      "roles": "Roles",
+      "teams": "Teams",
+      "addRole": "Add a role",
+      "addTeam": "Add a team",
+      "remove": "Remove {name}",
+      "summaryAccess": "who can use it"
+    }
+  },
+  "optin": {
+    "setup": "Connect email, SMS or WhatsApp to send opt-in requests.",
+    "status": "{pending} waiting · {confirmed} confirmed in 30 days · {failed} not sent",
+    "title": "Ask for opt-in",
+    "explain": "Each person gets a message with a link. Consent is recorded only when they confirm it.",
+    "channel": "Send by",
+    "channels": {
+      "EMAIL": "Email",
+      "SMS": "SMS",
+      "WHATSAPP": "WhatsApp"
+    },
+    "send": "Send requests",
+    "done": "Done",
+    "sent": "{count, plural, =0 {No requests sent} one {# request sent} other {# requests sent}}",
+    "noAddress": "{count} had no address for this channel",
+    "already": "{count} had already agreed",
+    "failed": "{count} could not be sent"
+  },
+  "rotation": {
+    "rotate": "Rotate key",
+    "rotateConfirmTitle": "Rotate the encryption key?",
+    "rotateConfirmBody": "A new key is used at once. Stored values are re-encrypted in the background; you can keep working.",
+    "rotateStarted": "Key rotation started",
+    "rotateProgress": "{done} of {total} values re-encrypted",
+    "rotateFailed": "Rotation stopped: {error}",
+    "rotatedAt": "Key version {version}, rotated {when}",
+    "neverRotated": "Key version {version}, never rotated"
+  },
+  "optinPublic": {
+    "brand": "Permission request",
+    "poweredBy": "Powered by Kasuwa",
+    "invalid": "This link is not valid.",
+    "expired": "This link has expired. Ask the business to send a new one.",
+    "title": "{business} would like your permission",
+    "confirm": "Yes, I agree",
+    "note": "You can withdraw at any time. If this was not you, close this page.",
+    "thanks": "Thank you",
+    "thanksBody": "{business} can now send you updates.",
+    "failed": "Could not record your answer. Please try again.",
+    "body": {
+      "EMAIL": "{business} would like to send you updates by email. Confirm to agree.",
+      "SMS": "{business} would like to send you updates by SMS. Confirm to agree.",
+      "WHATSAPP": "{business} would like to send you updates on WhatsApp. Confirm to agree."
+    }
+  }
+}
