@@ -10,7 +10,11 @@ import { defaultModel, MODEL_CATALOGUE, providerAvailability } from '../llm/cata
 import { MockProvider } from '../llm/mock.provider';
 import type { CatalogueModel, LlmMessage, LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent, LlmToolSpec, ModelTier } from '../llm/types';
 import { BUILTIN_TEMPLATES, LANGUAGE_NAMES, PromptTemplate, pickTemplate, renderTemplate } from './prompts';
-import { AiMonthlyLimitError, MonthlyUsageCache } from './monthly-limit';
+import type Redis from 'ioredis';
+import { NotificationService } from '../../notifications/notifications.service';
+import { S7_REDIS } from '../../usage/redis';
+import { AiMonthlyLimitError, MonthlyUsageCache, limitStatus } from './monthly-limit';
+import { MONTH_RESERVE, MonthlyMeter } from './monthly-meter';
 import { createRedactor, Redactor } from './redact';
 
 export type AiSettings = {
@@ -101,13 +105,18 @@ export function eligibleModels(settings: AiSettings, catalogue: CatalogueModel[]
 @Injectable()
 export class AiGateway {
   private readonly providers = new Map<string, LlmProvider>();
+  /** The workspace's limit setting, cached briefly; the credits spent live in the shared meter. */
   private readonly monthly = new MonthlyUsageCache();
+  private readonly meter: MonthlyMeter;
 
   constructor(
     private readonly dbs: DbService,
     private readonly usage: UsageService,
     @Optional() @Inject('AI_PROVIDER_OVERRIDES') overrides?: LlmProvider[],
+    @Optional() @Inject(S7_REDIS) redis?: Redis,
+    @Optional() private readonly notifications?: NotificationService,
   ) {
+    this.meter = new MonthlyMeter(redis);
     this.providers.set('mock', new MockProvider());
     for (const p of overrides ?? []) this.providers.set(p.id, p);
   }
@@ -141,6 +150,8 @@ export class AiGateway {
       ),
     );
     this.monthly.clear(ctx.tenantId);
+    // The limit may have moved either way: let the next call re-read the audit so the counter is exact.
+    await this.meter.reset(ctx.tenantId);
     return s;
   }
 
@@ -150,15 +161,52 @@ export class AiGateway {
     return Number(r?.c ?? 0);
   }
 
-  /** Refuses new calls once this month's credits reach the workspace limit. Cached for a few seconds. */
-  private async assertWithinMonthlyLimit(tenantId: string): Promise<void> {
+  /**
+   * Refuses new calls once this month's credits reach the workspace limit, and holds a small reservation for the call that is about to run.
+   * Check and hold are one atomic step on the shared meter, so parallel calls (even across API processes) cannot overshoot by a refresh window.
+   * Returns the credits held, to be settled by `finish` or released if the call fails.
+   */
+  private async reserveMonthly(tenantId: string): Promise<{ limit: number | null; held: number }> {
     let e = this.monthly.get(tenantId);
     if (!e) {
-      const limit = (await this.getSettings(tenantId)).monthlyCreditLimit;
-      this.monthly.set(tenantId, limit, limit === null ? 0 : await this.monthCredits(tenantId));
+      this.monthly.set(tenantId, (await this.getSettings(tenantId)).monthlyCreditLimit, 0);
       e = this.monthly.get(tenantId)!;
     }
-    if (e.limit !== null && e.used >= e.limit) throw new AiMonthlyLimitError(e.used, e.limit);
+    if (e.limit === null) return { limit: null, held: 0 };
+    const r = await this.meter.reserve(tenantId, e.limit, MONTH_RESERVE, () => this.monthCredits(tenantId));
+    if (!r.ok) {
+      await this.tellAdmins(tenantId, e.limit, r.used);
+      throw new AiMonthlyLimitError(r.used, e.limit);
+    }
+    return { limit: e.limit, held: MONTH_RESERVE };
+  }
+
+  /** Gives back a reservation when the call never produced a cost (provider error, cache hit, aborted stream). */
+  private async release(tenantId: string, held: number): Promise<void> {
+    if (held) await this.meter.settle(tenantId, -held);
+  }
+
+  /** In-app plus email notice to workspace admins, once per month at 80% and once at 100%. */
+  private async tellAdmins(tenantId: string, limit: number, used: number): Promise<void> {
+    if (!this.notifications) return;
+    const state = limitStatus(used, limit).state;
+    if (state !== 'warning' && state !== 'reached') return;
+    if (!(await this.meter.firstTime(tenantId, state))) return;
+    const admins = await this.dbs.withTenantTx(systemContext(tenantId), (tx) => rows<{ id: string }>(tx, sql`select distinct ra.target_id as id from role_assignment ra
+      join role_permission_flag f on f.role_id = ra.role_id where ra.target_type = 'member' and f.flag in ('WORKSPACE', 'AI_SETTINGS')`)).catch(() => []);
+    if (!admins.length) return;
+    const pct = Math.round((used / limit) * 100);
+    const reached = state === 'reached';
+    await this.notifications.notify(tenantId, {
+      memberIds: admins.map((a) => a.id),
+      type: reached ? 'ai.limit_reached' : 'ai.limit_warning',
+      title: reached ? 'Monthly AI limit reached' : `Monthly AI limit at ${pct}%`,
+      body: reached
+        ? `This workspace has used all ${limit.toLocaleString('en-US')} AI credits for the month. AI answers pause until next month, or until you raise the limit in Settings, AI, Models.`
+        : `This workspace has used ${Math.round(used).toLocaleString('en-US')} of ${limit.toLocaleString('en-US')} AI credits this month.`,
+      link: '/settings/ai/models',
+      data: { used: Math.round(used), limit, percent: pct },
+    }).catch(() => undefined);
   }
 
   async listModels(ctx: RequestContext) {
@@ -235,33 +283,47 @@ export class AiGateway {
     return { model, llmReq, redactor, settings, template, cacheKey, useCache };
   }
 
-  private async gate(req: GatewayRequest): Promise<void> {
-    await this.assertWithinMonthlyLimit(req.ctx.tenantId);
-    const res = await this.usage.check({ tenantId: req.ctx.tenantId, metric: 'ai_tokens', quantity: 0, memberId: req.ctx.memberId, subjects: req.subjects });
-    if (!res.allowed) throw new AiLimitError(res);
-    // A per-call rate limit (metric `ai_call`) can be configured separately from the token quota.
-    const rate = await this.usage.check({ tenantId: req.ctx.tenantId, metric: 'ai_call', quantity: 1, memberId: req.ctx.memberId, subjects: req.subjects });
-    if (!rate.allowed) throw new AiLimitError(rate);
+  /** Runs every limit check; returns the monthly credits held for this call. */
+  private async gate(req: GatewayRequest): Promise<number> {
+    const { held } = await this.reserveMonthly(req.ctx.tenantId);
+    try {
+      const res = await this.usage.check({ tenantId: req.ctx.tenantId, metric: 'ai_tokens', quantity: 0, memberId: req.ctx.memberId, subjects: req.subjects });
+      if (!res.allowed) throw new AiLimitError(res);
+      // A per-call rate limit (metric `ai_call`) can be configured separately from the token quota.
+      const rate = await this.usage.check({ tenantId: req.ctx.tenantId, metric: 'ai_call', quantity: 1, memberId: req.ctx.memberId, subjects: req.subjects });
+      if (!rate.allowed) throw new AiLimitError(rate);
+    } catch (e) {
+      await this.release(req.ctx.tenantId, held);
+      throw e;
+    }
+    return held;
   }
 
   async complete(req: GatewayRequest): Promise<GatewayResponse> {
-    await this.gate(req);
-    const p = await this.prepare(req);
-    if (p.cacheKey) {
-      const hit = await this.dbs.withTenantTx(req.ctx, (tx) => row<{ response: string }>(tx, sql`select response from ai_cache where key = ${p.cacheKey} and created_at > now() - interval '24 hours'`));
-      if (hit) {
-        const out: LlmResponse = { text: hit.response, toolCalls: [], usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, finish: 'stop' };
-        const log = await this.finish(req, p, out, true);
-        return { ...out, text: p.redactor.restore(out.text), ...log, cacheHit: true };
+    const held = await this.gate(req);
+    try {
+      const p = await this.prepare(req);
+      if (p.cacheKey) {
+        const hit = await this.dbs.withTenantTx(req.ctx, (tx) => row<{ response: string }>(tx, sql`select response from ai_cache where key = ${p.cacheKey} and created_at > now() - interval '24 hours'`));
+        if (hit) {
+          const out: LlmResponse = { text: hit.response, toolCalls: [], usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, finish: 'stop' };
+          const log = await this.finish(req, p, out, true, held);
+          return { ...out, text: p.redactor.restore(out.text), ...log, cacheHit: true };
+        }
       }
+      const raw = await this.provider(p.model.provider).generate(p.llmReq);
+      return await this.afterCall(req, p, raw, held);
+    } catch (e) {
+      await this.release(req.ctx.tenantId, held);
+      throw e;
     }
-    const raw = await this.provider(p.model.provider).generate(p.llmReq);
-    return this.afterCall(req, p, raw);
   }
 
   /** Streams text deltas (placeholders restored on the fly), then a final `done` with usage. */
   async *stream(req: GatewayRequest): AsyncGenerator<LlmStreamEvent | { type: 'meta'; response: GatewayResponse }> {
-    await this.gate(req);
+    const held = await this.gate(req);
+    let settled = false;
+    try {
     const p = await this.prepare({ ...req, cache: false });
     let pending = '';
     let final: LlmResponse | undefined;
@@ -280,13 +342,18 @@ export class AiGateway {
     }
     if (pending) yield { type: 'text', delta: p.redactor.restore(pending) };
     if (!final) throw new Error('Provider stream ended without a result');
-    const response = await this.afterCall(req, p, final);
+    settled = true;
+    const response = await this.afterCall(req, p, final, held);
     yield { type: 'done', response };
     yield { type: 'meta', response };
+    } finally {
+      // An aborted or failed stream never reached `finish`, so its reservation goes back.
+      if (!settled) await this.release(req.ctx.tenantId, held);
+    }
   }
 
-  private async afterCall(req: GatewayRequest, p: Prepared, raw: LlmResponse): Promise<GatewayResponse> {
-    const log = await this.finish(req, p, raw, false);
+  private async afterCall(req: GatewayRequest, p: Prepared, raw: LlmResponse, held: number): Promise<GatewayResponse> {
+    const log = await this.finish(req, p, raw, false, held);
     if (p.cacheKey && raw.finish === 'stop' && raw.text) {
       await this.dbs.withTenantTx(req.ctx, (tx) =>
         tx.execute(sql`insert into ai_cache (tenant_id, key, response, model) values (${req.ctx.tenantId}, ${p.cacheKey}, ${raw.text}, ${p.model.id})
@@ -303,11 +370,14 @@ export class AiGateway {
   }
 
   /** Records usage, credits and the redacted prompt/response audit row. */
-  private async finish(req: GatewayRequest, p: Prepared, res: LlmResponse, cacheHit: boolean) {
+  private async finish(req: GatewayRequest, p: Prepared, res: LlmResponse, cacheHit: boolean, held = 0) {
     const m = p.model;
     const credits = (res.usage.input / 1000) * m.creditsPer1kInput + (res.usage.output / 1000) * m.creditsPer1kOutput + ((res.usage.cacheRead + res.usage.cacheWrite) / 1000) * m.creditsPer1kCache;
+    // Turn the reservation into the real cost; at 80% and 100% the admins hear about it once.
+    const total = await this.meter.settle(req.ctx.tenantId, (cacheHit ? 0 : credits) - held);
+    const limit = this.monthly.get(req.ctx.tenantId)?.limit ?? null;
+    if (total !== null && limit !== null) void this.tellAdmins(req.ctx.tenantId, limit, total);
     if (!cacheHit) {
-      this.monthly.add(req.ctx.tenantId, credits);
       await this.usage.record({
         tenantId: req.ctx.tenantId,
         kind: 'ai_tokens',

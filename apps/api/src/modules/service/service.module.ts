@@ -13,7 +13,7 @@ import { KnowledgeInsightsService } from '../knowledge/knowledge-insights.servic
 import { SurveyThemesService } from '../surveys/survey-themes.service';
 import { KnowledgeController } from '../knowledge/knowledge.controller';
 import { KnowledgeService } from '../knowledge/knowledge.service';
-import { PublicSurveysController, SurveysController } from '../surveys/surveys.controller';
+import { PublicFrameOriginsController, PublicSurveysController, SurveysController } from '../surveys/surveys.controller';
 import { SURVEY_SECRET, SurveysService } from '../surveys/surveys.service';
 import { WorkflowsModule } from '../workflows/workflows.module';
 import { ServiceAdminService } from './admin.service';
@@ -58,7 +58,7 @@ class ServiceMetadataBootstrap implements OnApplicationBootstrap {
 @Global()
 @Module({
   imports: [AiModule, WorkflowsModule],
-  controllers: [BusinessHoursController, ServiceController, KnowledgeController, SurveysController, PublicSurveysController],
+  controllers: [BusinessHoursController, ServiceController, KnowledgeController, SurveysController, PublicSurveysController, PublicFrameOriginsController],
   providers: [
     BusinessHoursService, QueuesService, ServiceAdminService, SlaService, TicketsService, KnowledgeService, KnowledgeInsightsService, KnowledgeAuthoringService, AnswerBotService, SurveysService, SurveyThemesService, PortalService, ServiceLifecycle, ServiceWorkers, ServiceMetadataBootstrap,
     { provide: BUSINESS_HOURS_PORT, useExisting: BusinessHoursService },

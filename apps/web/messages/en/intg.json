@@ -164,7 +164,7 @@
     "matched": "Matched to invoices",
     "unmatched": "Waiting to be matched",
     "transfers": "{count, plural, one {# payment} other {# payments}}",
-    "matching": { "title": "Matching and receipts", "hint": "How incoming money finds its invoice, and what the customer gets.", "notYet": "Matching by link or reference, bank-transfer suggestions and receipts always run. Turning them off one by one is not available yet." }
+    "matching": { "title": "Matching and receipts", "hint": "How incoming money finds its invoice, and what the customer gets.", "saved": "Matching rules saved", "linkOffNote": "With link matching off, payments made through a payment link wait in Needs matching until someone matches them.", "rules": {"matchByLink":{"title":"Match by payment link","hint":"A payment made through an invoice link settles that invoice straight away."},"matchByReference":{"title":"Match by invoice number","hint":"Bank transfers that mention an invoice number in the narration or reference are ranked first."},"suggestMatches":{"title":"Suggest matches for bank transfers","hint":"Needs matching shows the invoice that looks most likely, from the name, amount and number."},"sendReceipts":{"title":"Offer receipts","hint":"Matching a payment can send the customer a receipt."}} }
   },
   "invoices": {
     "description": "Payment terms, numbering, and the reminders customers get until they pay.",
@@ -200,6 +200,7 @@
     "of": "of {amount}",
     "noCost": "No per-message cost",
     "often": { "title": "How often", "hint": "Across broadcasts, journeys and sequences." },
-    "when": { "title": "When", "hint": "Messages wait until the window opens.", "notYet": "Quiet hours follow each contact's time zone and are set under Compliance. Blocking whole days, and custom opt-out words, are not available yet." }
+    "when": { "title": "When", "hint": "Messages wait until the window opens.", "quiet": "Quiet hours follow each contact's time zone and are set under Compliance.", "days": "Days nothing is sent", "daysHint": "Messages due on these days wait for the next open day. Uses the workspace time zone.", "dates": "Specific dates", "datesHint": "Public holidays or one-off days to hold marketing back.", "addDate": "Add a date", "removeDate": "Remove {date}", "weekday": {"0":"Sun","1":"Mon","2":"Tue","3":"Wed","4":"Thu","5":"Fri","6":"Sat"} },
+    "words": {"title":"Your own opt-out words","hint":"A reply that is only one of these words (or starts with it in a short message) opts the person out. STOP, UNSUBSCRIBE and the built-in words always work.","remove":"Remove {word}","none":"No custom words yet.","add":"Add a word","addButton":"Add"}
   }
 }

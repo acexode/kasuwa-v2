@@ -164,7 +164,7 @@
     "matched": "Matched to invoices",
     "unmatched": "Dey wait make dem match am",
     "transfers": "{count, plural, one {# payment} other {# payments}}",
-    "matching": { "title": "Matching and receipts", "hint": "How money wey enter go find im invoice, and wetin the customer go get.", "notYet": "Matching by link or reference, bank-transfer suggestions and receipts dey always run. To off dem one by one never dey available." }
+    "matching": { "title": "Matching and receipts", "hint": "How money wey enter go find im invoice, and wetin the customer go get.", "saved": "Matching rules don save", "linkOffNote": "If link matching off, payments wey come through payment link go wait for Needs matching until person match dem.", "rules": {"matchByLink":{"title":"Match by payment link","hint":"Payment wey pass invoice link go settle that invoice sharp sharp."},"matchByReference":{"title":"Match by invoice number","hint":"Bank transfers wey mention invoice number for narration or reference go show first."},"suggestMatches":{"title":"Suggest matches for bank transfers","hint":"Needs matching go show the invoice wey look like say na im, from name, amount and number."},"sendReceipts":{"title":"Offer receipts","hint":"To match payment fit send receipt to the customer."}} }
   },
   "invoices": {
     "description": "Payment terms, numbering, and the reminders wey customers dey get until dem pay.",
@@ -200,6 +200,7 @@
     "of": "of {amount}",
     "noCost": "No cost per message",
     "often": { "title": "How often", "hint": "For broadcasts, journeys and sequences." },
-    "when": { "title": "When", "hint": "Messages go wait until the window open.", "notYet": "Quiet hours dey follow each contact time zone and dem set am under Compliance. To block whole days, and custom opt-out words, never dey available." }
+    "when": { "title": "When", "hint": "Messages go wait until the window open.", "quiet": "Quiet hours dey follow each contact time zone and dem set am under Compliance.", "days": "Days wey nothing go send", "daysHint": "Messages wey suppose go for these days go wait for the next open day. E dey use workspace time zone.", "dates": "Specific dates", "datesHint": "Public holidays or one-off days to hold marketing back.", "addDate": "Add date", "removeDate": "Remove {date}", "weekday": {"0":"Sun","1":"Mon","2":"Tue","3":"Wed","4":"Thu","5":"Fri","6":"Sat"} },
+    "words": {"title":"Your own opt-out words","hint":"Reply wey be only one of these words (or start with am for short message) go opt the person out. STOP, UNSUBSCRIBE and the built-in words dey always work.","remove":"Remove {word}","none":"No custom words yet.","add":"Add word","addButton":"Add"}
   }
 }

@@ -54,6 +54,8 @@ export const DEFAULT_CHANNEL_ENABLED: Record<NotificationChannel, boolean> = { i
 /** Types that start with more channels on than the general default. A member's own preference still wins. */
 export const TYPE_CHANNEL_DEFAULTS: Record<string, Partial<Record<NotificationChannel, boolean>>> = {
   'forecast.lock_reminder': { email: true, whatsapp: true },
+  'ai.limit_warning': { email: true },
+  'ai.limit_reached': { email: true },
 };
 
 @Injectable()

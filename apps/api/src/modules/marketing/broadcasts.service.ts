@@ -403,8 +403,8 @@ export class BroadcastsService {
           if (blocked) { await set('skipped', b.channel === 'email' ? 'suppressed' : 'opted_out'); out.skipped++; continue; }
           const decision = await this.db.withTenantTx(ctx, (tx) => this.gate.check(tx, tenantId, this.consent, { personId: d.person_id, channel: b.channel, purpose: 'marketing' }));
           if (!decision.allowed) {
-            if (decision.reason === 'quiet_hours' && decision.retryAt) {
-              await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`update broadcast_delivery set not_before = ${decision.retryAt!.toISOString()}, reason = 'quiet_hours' where id = ${d.id}`));
+            if ((decision.reason === 'quiet_hours' || decision.reason === 'blocked_day') && decision.retryAt) {
+              await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`update broadcast_delivery set not_before = ${decision.retryAt!.toISOString()}, reason = ${decision.reason!} where id = ${d.id}`));
               out.deferred++;
               continue;
             }

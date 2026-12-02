@@ -152,6 +152,20 @@ export class SurveysService {
     return { inviteId: id };
   }
 
+  /**
+   * Origins from Settings > Workspace that may frame this workspace's web pages. The web app's middleware reads this for the booking, survey and
+   * portal pages and sets `frame-ancestors`. `tenant` is a workspace slug; `survey` is a signed survey link. Unknown keys get no origins.
+   */
+  async frameOrigins(kind: 'tenant' | 'survey', key: string): Promise<string[]> {
+    let tenantId: string | null = null;
+    if (kind === 'survey') tenantId = verifySurveyToken(this.secret, key)?.t ?? null;
+    else tenantId = (await row<{ id: string }>(this.db.ownerDb, sql`select id from tenant where slug = ${key} and status = 'active'`))?.id ?? null;
+    if (!tenantId) return [];
+    const t = await this.db.withGlobalTx((tx) => row<{ settings: Record<string, unknown> | null }>(tx, sql`select settings from tenant where id = ${tenantId}`));
+    const list = t?.settings?.embedAllowlist;
+    return Array.isArray(list) ? list.filter((o): o is string => typeof o === 'string' && /^https?:\/\/[^/\s;,']+$/.test(o)) : [];
+  }
+
   // ---- public response page -----------------------------------------------------------------------------------
 
   private async loadInvite(token: string) {

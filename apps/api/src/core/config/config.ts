@@ -44,6 +44,9 @@ const EnvSchema = z.object({
   COOKIE_SECURE: bool.optional(),
   AUTH_THROTTLE_DISABLED: bool.default(false),
   JWT_ISSUER: z.string().default('kasuwa'),
+  /** The separate WFM system. With the base URL set, schedule adherence is read from it; otherwise it is reported as not configured. */
+  WFM_BASE_URL: z.string().optional(),
+  WFM_API_KEY: z.string().optional(),
 });
 
 export type AppConfig = z.infer<typeof EnvSchema>;

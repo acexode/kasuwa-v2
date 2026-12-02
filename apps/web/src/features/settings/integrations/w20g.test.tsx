@@ -239,7 +239,47 @@ describe('Payments, Invoices and Marketing settings', () => {
     expect(screen.getByText('₦188,980.00')).toBeInTheDocument();
     expect(screen.getByText('No per-message cost')).toBeInTheDocument();
     expect(screen.getByLabelText('WhatsApp')).toHaveValue('250000');
-    expect(screen.getByText(/not available yet/)).toBeInTheDocument();
+    expect(screen.queryByText(/not available yet/)).not.toBeInTheDocument();
+  });
+
+  it('marketing: blocks whole days and dates and manages the opt-out words', async () => {
+    let body: { blockedWeekdays?: number[]; blockedDates?: string[] } = {};
+    let added: unknown;
+    server.use(
+      ...me(['MARKETING_MANAGE']),
+      http.get('/api/v1/marketing/settings', () => HttpResponse.json({ data: { blockedWeekdays: [0], blockedDates: [], defaultFromName: null, defaultFromEmail: null, frequencyCapEnabled: true, frequencyCapMax: 3, windowDays: 7, budgets: { whatsapp: null, sms: null, email: null, events_ads: null }, spentMinor: { whatsapp: '0', sms: '0', email: '0', events_ads: '0' }, currencyCode: 'NGN' } })),
+      http.put('/api/v1/marketing/settings', async ({ request }) => { body = (await request.json()) as typeof body; return HttpResponse.json({ data: {} }); }),
+      http.get('/api/v1/marketing/optouts/keywords', () => HttpResponse.json({ data: { custom: ['kuma'], all: ['stop', 'kuma'] } })),
+      http.post('/api/v1/marketing/optouts/keywords', async ({ request }) => { added = await request.json(); return HttpResponse.json({ data: { ok: true } }); }),
+    );
+    renderApp(<SettingsMarketingPage />, { msgs });
+    expect(await screen.findByRole('button', { name: 'Sun', pressed: true })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Sat' }));
+    expect(screen.getByRole('button', { name: 'Sat', pressed: true })).toBeInTheDocument();
+    expect(await screen.findByText('kuma')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Add a word'), 'enough');
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(added).toEqual({ keyword: 'enough' }));
+    await userEvent.click(within(screen.getByRole('region', { name: 'Unsaved changes' })).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(body.blockedWeekdays).toEqual([0, 6]));
+  });
+
+  it('payments: each matching rule is a switch that saves on its own', async () => {
+    let put: unknown;
+    server.use(
+      ...me(['COMMERCE_ADMIN']),
+      http.get('*/api/v1/payments/providers', () => HttpResponse.json({ data: [] })),
+      http.get('*/api/v1/payments/settlement', () => HttpResponse.json({ data: null })),
+      http.get('*/api/v1/payments/reconciliation', () => HttpResponse.json({ data: null })),
+      http.get('*/api/v1/payments/matching-rules', () => HttpResponse.json({ data: { matchByLink: true, matchByReference: true, suggestMatches: true, sendReceipts: true } })),
+      http.put('*/api/v1/payments/matching-rules', async ({ request }) => { put = await request.json(); return HttpResponse.json({ data: put }); }),
+    );
+    renderApp(<SettingsPaymentsPage />, { msgs });
+    const sw = await screen.findByRole('switch', { name: 'Offer receipts' });
+    expect(sw).toBeChecked();
+    await userEvent.click(sw);
+    await waitFor(() => expect(put).toEqual({ matchByLink: true, matchByReference: true, suggestMatches: true, sendReceipts: false }));
+    expect(screen.queryByText(/not available yet/)).not.toBeInTheDocument();
   });
 });
 

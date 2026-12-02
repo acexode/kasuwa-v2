@@ -7,6 +7,7 @@ import { Ctx, TenantRoute } from '../../core/auth/guards';
 import { parse } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
+import { MatchingRulesService } from './matching-rules';
 import { PaymentsService } from './payments.service';
 import { ReconciliationService } from './reconciliation.service';
 import { SettlementService } from './settlement.service';
@@ -25,6 +26,7 @@ export class PaymentsController {
     private readonly perms: PermissionService,
     private readonly recon: ReconciliationService,
     private readonly settlement: SettlementService,
+    private readonly matching: MatchingRulesService,
   ) {}
 
   @Get('payments/providers')
@@ -46,6 +48,18 @@ export class PaymentsController {
     this.perms.assertFlag(ctx, PermissionFlag.COMMERCE_ADMIN);
     const b = parse(z.object({ percentBps: z.number().int().min(0).max(10_000), flatMinor: z.string().regex(/^\d{1,15}$/).default('0'), capMinor: z.string().regex(/^\d{1,15}$/).nullable().default(null) }), body);
     return { data: await this.payments.saveFeeTerms(ctx, provider, b) };
+  }
+
+  @Get('payments/matching-rules')
+  async getMatchingRules(@Ctx() ctx: RequestContext) {
+    this.perms.assertFlag(ctx, PermissionFlag.COMMERCE_ADMIN);
+    return { data: await this.matching.get(ctx) };
+  }
+
+  @Put('payments/matching-rules')
+  async saveMatchingRules(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.perms.assertFlag(ctx, PermissionFlag.COMMERCE_ADMIN);
+    return { data: await this.matching.put(ctx, body) };
   }
 
   @Get('payments/settlement')
