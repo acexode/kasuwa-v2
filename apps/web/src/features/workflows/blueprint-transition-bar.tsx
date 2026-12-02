@@ -77,7 +77,7 @@ function TransitionDialog({ option, object, recordId, field, label, onClose, onD
   const fieldMissing = missing.filter((m): m is Extract<MissingRequirement, { kind: 'field' }> => m.kind === 'field');
   const checklistMissing = missing.filter((m): m is Extract<MissingRequirement, { kind: 'checklist' }> => m.kind === 'checklist');
   // Attachments, approvals and conditions cannot be satisfied inside the dialog.
-  const blockers = missing.filter((m) => m.kind === 'attachments' || m.kind === 'approval' || m.kind === 'condition');
+  const blockers = missing.filter((m) => m.kind === 'attachments' || m.kind === 'approval' || m.kind === 'condition' || m.kind === 'role');
   const ready = blockers.length === 0 && fieldMissing.every((m) => (values[m.field] ?? '').trim()) && checklistMissing.every((m) => ticked.has(m.itemId));
 
   const submit = async () => {
@@ -113,7 +113,7 @@ function TransitionDialog({ option, object, recordId, field, label, onClose, onD
         ))}
         {blockers.map((m) => (
           <Banner key={m.kind} tone="warning">
-            {m.kind === 'attachments' ? t('dialog.attachments', { needed: m.needed, have: m.have }) : m.kind === 'approval' ? t('dialog.approval') : t('dialog.condition')}
+            {m.kind === 'attachments' ? t('dialog.attachments', { needed: m.needed, have: m.have }) : m.kind === 'approval' ? t('dialog.approval') : m.kind === 'role' ? t('dialog.role') : t('dialog.condition')}
           </Banner>
         ))}
       </div>

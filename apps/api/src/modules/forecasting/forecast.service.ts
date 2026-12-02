@@ -4,6 +4,7 @@ import { PermissionFlag } from '@kasuwa/shared';
 import { sql } from 'drizzle-orm';
 import { DbService, row, rows } from '../../core/db/db.service';
 import { badRequest, conflict, forbidden, notFound } from '../../core/http/problem';
+import { parseCsv } from '../import-export/csv';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { AuditService } from '../audit/audit.service';
 import { iterateRecords, RECORDS_GATEWAY, type RecordsGateway } from '../common/records-gateway';
@@ -11,18 +12,21 @@ import { numericValue } from '../dashboards/aggregate';
 import { FiscalService, type FiscalPeriod } from './fiscal.service';
 import { defaultLockAt, isLocked, type LockInfo } from './lock.logic';
 import {
-  addAmounts, attainment, buildRoleRows, categoryOf, cumulative, DEFAULT_STAGE_MAP, descendantRoles,
-  sumByOwner, teamTotals, zero, type Amounts, type ForecastCategory, type RoleForecastRow, type RoleRow, type StageMap,
+  addAmounts, attainment, buildRoleRows, callAccuracy, categoryOf, parseQuotaRows, cumulative, DEFAULT_STAGE_MAP, descendantRoles,
+  sumByOwner, teamTotals, zero, type Accuracy, type Amounts, type ForecastCategory, type RoleForecastRow, type RoleRow, type StageMap,
 } from './forecast.logic';
 
 export type ForecastSettings = {
   stageMap: StageMap; amountField: string; dateField: string; ownerField: string; periodKind: 'QUARTER' | 'PERIOD';
   /** Submission lock rule (0 = Sunday .. 6 = Saturday), and how many hours ahead reps are reminded. */
   lockWeekday: number; lockTime: string; lockWeeksBeforeEnd: number; lockTimeZone: string; reminderHours: number;
+  /** Workspace switches: reps submit their own call, managers adjust, reps see quota attainment. */
+  allowOwnSubmission: boolean; allowAdjustments: boolean; showQuotas: boolean;
 };
 export const DEFAULT_SETTINGS: ForecastSettings = {
   stageMap: DEFAULT_STAGE_MAP, amountField: 'amount', dateField: 'closeDate', ownerField: 'ownerId', periodKind: 'QUARTER',
   lockWeekday: 5, lockTime: '17:00', lockWeeksBeforeEnd: 4, lockTimeZone: 'Africa/Lagos', reminderHours: 48,
+  allowOwnSubmission: true, allowAdjustments: true, showQuotas: true,
 };
 
 export type ForecastRow = RoleForecastRow;
@@ -42,7 +46,8 @@ export class ForecastService {
   async getSettings(ctx: RequestContext): Promise<ForecastSettings> {
     const r = await this.db.withTenantTx(ctx, (tx) => row<ForecastSettings>(
       tx, sql`select stage_map as "stageMap", amount_field as "amountField", date_field as "dateField", owner_field as "ownerField", period_kind as "periodKind",
-        lock_weekday as "lockWeekday", lock_time as "lockTime", lock_weeks_before_end as "lockWeeksBeforeEnd", lock_time_zone as "lockTimeZone", reminder_hours as "reminderHours" from forecast_setting`));
+        lock_weekday as "lockWeekday", lock_time as "lockTime", lock_weeks_before_end as "lockWeeksBeforeEnd", lock_time_zone as "lockTimeZone", reminder_hours as "reminderHours",
+        allow_own_submission as "allowOwnSubmission", allow_adjustments as "allowAdjustments", show_quotas as "showQuotas" from forecast_setting`));
     if (!r) return DEFAULT_SETTINGS;
     return { ...r, stageMap: { ...DEFAULT_STAGE_MAP, ...r.stageMap } };
   }
@@ -50,14 +55,19 @@ export class ForecastService {
   async setSettings(ctx: RequestContext, patch: Partial<ForecastSettings>): Promise<ForecastSettings> {
     const next = { ...(await this.getSettings(ctx)), ...patch, stageMap: { ...(await this.getSettings(ctx)).stageMap, ...(patch.stageMap ?? {}) } };
     await this.db.withTenantTx(ctx, async (tx) => {
-      await tx.execute(sql`insert into forecast_setting (tenant_id, stage_map, amount_field, date_field, owner_field, period_kind, lock_weekday, lock_time, lock_weeks_before_end, lock_time_zone, reminder_hours)
+      await tx.execute(sql`insert into forecast_setting (tenant_id, stage_map, amount_field, date_field, owner_field, period_kind, lock_weekday, lock_time, lock_weeks_before_end, lock_time_zone, reminder_hours, allow_own_submission, allow_adjustments, show_quotas)
         values (${ctx.tenantId}, ${JSON.stringify(next.stageMap)}::jsonb, ${next.amountField}, ${next.dateField}, ${next.ownerField}, ${next.periodKind},
-          ${next.lockWeekday}, ${next.lockTime}, ${next.lockWeeksBeforeEnd}, ${next.lockTimeZone}, ${next.reminderHours})
+          ${next.lockWeekday}, ${next.lockTime}, ${next.lockWeeksBeforeEnd}, ${next.lockTimeZone}, ${next.reminderHours}, ${next.allowOwnSubmission}, ${next.allowAdjustments}, ${next.showQuotas})
         on conflict (tenant_id) do update set stage_map = excluded.stage_map, amount_field = excluded.amount_field, date_field = excluded.date_field,
           owner_field = excluded.owner_field, period_kind = excluded.period_kind, lock_weekday = excluded.lock_weekday, lock_time = excluded.lock_time,
-          lock_weeks_before_end = excluded.lock_weeks_before_end, lock_time_zone = excluded.lock_time_zone, reminder_hours = excluded.reminder_hours, updated_at = now()`);
+          lock_weeks_before_end = excluded.lock_weeks_before_end, lock_time_zone = excluded.lock_time_zone, reminder_hours = excluded.reminder_hours, allow_own_submission = excluded.allow_own_submission,
+          allow_adjustments = excluded.allow_adjustments, show_quotas = excluded.show_quotas, updated_at = now()`);
     });
     return next;
+  }
+
+  private isManager(ctx: RequestContext): boolean {
+    return ctx.permissionFlags.has(PermissionFlag.FORECAST_ADJUST) || ctx.permissionFlags.has(PermissionFlag.REVENUE_ADMIN);
   }
 
   // ---- data ----
@@ -101,6 +111,10 @@ export class ForecastService {
     const opps = await this.opportunities(ctx, period, s);
     const own = sumByOwner(opps, s.stageMap, { amount: s.amountField, owner: s.ownerField });
     const view = await this.roleView(ctx, periodId, own);
+    if (!s.showQuotas && !this.isManager(ctx)) {
+      // Quota attainment is hidden from reps when the workspace turns it off.
+      view.rows = view.rows.map((r) => ({ ...r, quota: null, quotaDerived: false, attainmentPct: null }));
+    }
     const submissions = await this.db.withTenantTx(ctx, (tx) => rows<{ memberId: string; submittedAt: string }>(tx, sql`select member_id as "memberId", submitted_at::text as "submittedAt" from forecast_submission where period_id = ${periodId}`));
     const reminders = await this.db.withTenantTx(ctx, (tx) => rows<{ memberId: string; sentAt: string }>(tx, sql`select member_id as "memberId", max(sent_at)::text as "sentAt" from forecast_reminder where period_id = ${periodId} group by member_id`));
     const lock = await this.lockOf(ctx, period, s);
@@ -206,11 +220,56 @@ export class ForecastService {
     await this.assertOpen(ctx, await this.fiscal.get(ctx, periodId));
     const target = memberId ?? ctx.memberId;
     if (!target) throw badRequest('No member to submit for');
-    if (target !== ctx.memberId && !ctx.permissionFlags.has(PermissionFlag.FORECAST_ADJUST) && !ctx.permissionFlags.has(PermissionFlag.REVENUE_ADMIN)) throw forbidden('You can only submit your own forecast');
+    if (target !== ctx.memberId && !this.isManager(ctx)) throw forbidden('You can only submit your own forecast');
+    if (!this.isManager(ctx) && !(await this.getSettings(ctx)).allowOwnSubmission) throw conflict('Reps do not submit their own forecast in this workspace');
+    const mine = (await this.byRole(ctx, periodId)).rows.find((r) => r.memberId === target);
+    const callMinor = Math.round(mine?.forecast.COMMIT ?? 0);
+    const closedMinor = Math.round(mine?.forecast.CLOSED ?? 0);
+    await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`insert into forecast_submission_log (tenant_id, period_id, member_id, call_minor, closed_minor)
+      values (${ctx.tenantId}, ${periodId}, ${target}, ${callMinor}, ${closedMinor})`));
     return this.db.withTenantTx(ctx, async (tx) => (await row<{ memberId: string; submittedAt: string }>(tx, sql`insert into forecast_submission (tenant_id, period_id, member_id, submitted_by)
       values (${ctx.tenantId}, ${periodId}, ${target}, ${ctx.memberId})
       on conflict (tenant_id, period_id, member_id) do update set submitted_at = now(), submitted_by = excluded.submitted_by
       returning member_id as "memberId", submitted_at::text as "submittedAt"`))!);
+  }
+
+  /** "Last week's call vs closed" for the period: how close the calls made a week ago were to what then closed. */
+  async accuracy(ctx: RequestContext, periodId: string): Promise<Accuracy> {
+    const log = await this.db.withTenantTx(ctx, (tx) => rows<{ memberId: string; callMinor: string; closedMinor: string; submittedAt: string }>(tx,
+      sql`select member_id as "memberId", call_minor::text as "callMinor", closed_minor::text as "closedMinor", submitted_at::text as "submittedAt" from forecast_submission_log where period_id = ${periodId} and submitted_at > now() - interval '15 days'`));
+    if (!log.length) return callAccuracy([], new Map(), new Date());
+    const view = await this.byRole(ctx, periodId);
+    const closedNow = new Map(view.rows.map((r) => [r.memberId, r.forecast.CLOSED]));
+    return callAccuracy(log.map((l) => ({ memberId: l.memberId, callMinor: Number(l.callMinor), closedMinor: Number(l.closedMinor), submittedAt: new Date(l.submittedAt) })), closedNow, new Date());
+  }
+
+  /** Sets quotas from a CSV (email, amount). Whole file or nothing: any bad line or unknown email rejects it. */
+  async importQuotas(ctx: RequestContext, periodId: string, csv: string, currency?: string) {
+    if (!ctx.permissionFlags.has(PermissionFlag.REVENUE_ADMIN)) throw forbidden('REVENUE_ADMIN permission required');
+    await this.fiscal.get(ctx, periodId);
+    const parsed = parseQuotaRows(parseCsv(csv));
+    if (parsed.errors.length) throw badRequest('The quota file has problems', parsed.errors.map((e) => ({ field: `line ${e.line}`, message: e.message })));
+    if (!parsed.rows.length) throw badRequest('The quota file has no rows');
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const members = await rows<{ id: string; email: string }>(tx, sql`select tm.id, lower(u.email) as email from tenant_member tm join "user" u on u.id = tm.user_id where tm.status = 'active'`);
+      const byEmail = new Map(members.map((m) => [m.email, m.id]));
+      const unknown = parsed.rows.filter((r) => !byEmail.has(r.email));
+      if (unknown.length) throw badRequest('Some emails are not members of this workspace', unknown.map((r) => ({ field: r.email, message: 'Not a member' })));
+      let created = 0;
+      let updated = 0;
+      for (const r of parsed.rows) {
+        const id = byEmail.get(r.email)!;
+        const hit = await row<{ id: string }>(tx, sql`select id from quota where period_id = ${periodId} and owner_type = 'USER' and owner_id = ${id} and deleted_at is null limit 1`);
+        if (hit) {
+          await tx.execute(sql`update quota set amount_minor = ${r.amountMinor}, updated_at = now() ${currency ? sql`, currency_code = ${currency}` : sql``} where id = ${hit.id}`);
+          updated++;
+        } else {
+          await tx.execute(sql`insert into quota (tenant_id, name, owner_type, owner_id, period_id, amount_minor ${currency ? sql`, currency_code` : sql``}) values (${ctx.tenantId}, 'Quota', 'USER', ${id}, ${periodId}, ${r.amountMinor} ${currency ? sql`, ${currency}` : sql``})`);
+          created++;
+        }
+      }
+      return { created, updated };
+    });
   }
 
   /** Cumulative closed-won by week of the period (week 1 = first 7 days), up to the current week. */
@@ -261,6 +320,7 @@ export class ForecastService {
   async adjust(ctx: RequestContext, input: { periodId: string; memberId: string; category: ForecastCategory; amountMinor: number; note?: string }) {
     if (!ctx.permissionFlags.has(PermissionFlag.FORECAST_ADJUST) && !ctx.permissionFlags.has(PermissionFlag.REVENUE_ADMIN)) throw forbidden('FORECAST_ADJUST permission required');
     if (!Number.isInteger(input.amountMinor) || input.amountMinor < 0) throw badRequest('Amount must be a non-negative whole number of minor units');
+    if (!(await this.getSettings(ctx)).allowAdjustments) throw conflict('Manager adjustments are turned off for this workspace');
     await this.assertOpen(ctx, await this.fiscal.get(ctx, input.periodId));
     const org = await this.orgStructure(ctx);
     const subject = org.members.find((m) => m.id === input.memberId);

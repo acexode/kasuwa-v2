@@ -385,7 +385,7 @@ describe('Lead assignment page', () => {
 });
 
 describe('Forecasting settings page', () => {
-  const S: ForecastSettings = { stageMap: { NEW: 'PIPELINE', WON: 'CLOSED' }, amountField: 'amount', dateField: 'closeDate', ownerField: 'ownerId', periodKind: 'QUARTER', lockWeekday: 5, lockTime: '17:00', lockWeeksBeforeEnd: 4, lockTimeZone: 'Africa/Lagos', reminderHours: 48 };
+  const S: ForecastSettings = { stageMap: { NEW: 'PIPELINE', WON: 'CLOSED' }, amountField: 'amount', dateField: 'closeDate', ownerField: 'ownerId', periodKind: 'QUARTER', lockWeekday: 5, lockTime: '17:00', lockWeeksBeforeEnd: 4, lockTimeZone: 'Africa/Lagos', reminderHours: 48, allowOwnSubmission: true, allowAdjustments: true, showQuotas: true };
   it('works out the reminder moment, the countdown and what changed', () => {
     expect(reminderMoment(5, '17:00', 48)).toEqual({ weekday: 3, time: '17:00' });
     expect(reminderMoment(1, '09:00', 48)).toEqual({ weekday: 6, time: '09:00' });
@@ -417,6 +417,26 @@ describe('Forecasting settings page', () => {
     await userEvent.click(screen.getByRole('button', { name: /^Save/ }));
     await waitFor(() => expect(body).toBeDefined());
     expect(body).toMatchObject({ lockWeekday: 4, lockTime: '17:00', reminderHours: 48, periodKind: 'QUARTER', amountField: 'amount', stageMap: S.stageMap });
+  });
+
+  it('turns a forecast option off per workspace and shows last week accuracy', async () => {
+    let body: Record<string, unknown> | undefined;
+    server.use(
+      http.get('/api/v1/forecast/settings', () => HttpResponse.json({ data: S })),
+      http.get('/api/v1/sales/pipelines', () => HttpResponse.json({ data: [PIPE] })),
+      http.get('/api/v1/fiscal/current', () => HttpResponse.json({ data: { id: 'per1', name: 'FY2026 Q4', startsOn: '2026-10-01', endsOn: '2026-12-31' } })),
+      http.get('/api/v1/forecast', () => HttpResponse.json({ data: { rows: [], submissions: [], lock: { lockAt: '2099-01-01T00:00:00Z', locked: false }, totals: { quota: 0 } } })),
+      http.get('/api/v1/forecast/quotas/per1', () => HttpResponse.json({ data: [] })),
+      http.get('/api/v1/forecast/accuracy', () => HttpResponse.json({ data: { expectedMinor: 100, actualMinor: 80, pct: 80, members: 2 } })),
+      http.put('/api/v1/forecast/settings', async ({ request }) => { body = (await request.json()) as typeof body; return HttpResponse.json({ data: S }); }),
+    );
+    render(<SettingsForecastingPage />);
+    expect(await screen.findByText('80%')).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('switch', { name: 'Show quota attainment to reps' }));
+    expect(screen.getAllByText('Who submits').length).toBeGreaterThan(1);
+    await userEvent.click(screen.getByRole('button', { name: /^Save/ }));
+    await waitFor(() => expect(body).toBeDefined());
+    expect(body).toMatchObject({ showQuotas: false, allowOwnSubmission: true, allowAdjustments: true });
   });
 
   it('is for revenue admins only', async () => {

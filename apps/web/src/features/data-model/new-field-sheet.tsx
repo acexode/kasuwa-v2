@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import {
@@ -11,6 +11,9 @@ import { api } from '@/lib/api';
 import { notify } from '@/shell/notify';
 import { eyebrow } from '@/features/relay/detail-ui';
 import { Labelled, LabelledSelect, YouInput, fieldCls } from '@/features/settings/you-ui';
+import type { Layout } from '@/features/layouts/types';
+import { toInput } from '@/features/layouts/types';
+import { addFieldToLayouts } from './layout-usage';
 import { errText, useInvalidate, type AdminObject, type AdminOption } from './admin-model';
 
 export type NewFieldKind = 'TEXT' | 'NUMBER' | 'CURRENCY' | 'DATE' | 'SELECT' | 'RELATION' | 'PHONES' | 'EMAILS' | 'BOOLEAN' | 'FORMULA' | 'ROLLUP' | 'FILES';
@@ -54,6 +57,8 @@ export function NewFieldSheet({ object, allObjects, open, onClose, onRollup }: {
   const [kind, setKind] = useState<NewFieldKind | null>(null);
   const [d, setD] = useState<Draft>(blank);
   const [check, setCheck] = useState<string | null>(null);
+  const [onLayouts, setOnLayouts] = useState(true);
+  const qc = useQueryClient();
   const set = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
   const apiName = apiNameFromLabel(d.label);
   const taken = object.fields.some((f) => f.apiName === apiName);
@@ -72,7 +77,21 @@ export function NewFieldSheet({ object, allObjects, open, onClose, onRollup }: {
       };
       return api.post(`/metadata/objects/${object.id}/fields`, newFieldBody(kind as Exclude<NewFieldKind, 'ROLLUP'>, d, value));
     },
-    onSuccess: async () => { await invalidate('metadata'); notify.success(dm('saved')); close(); },
+    onSuccess: async () => {
+      let placed = true;
+      if (onLayouts) {
+        // The field exists now; a failed layout update must not hide that, so it is reported on its own.
+        try {
+          const all = (await api.get<{ data: Layout[] }>('/layouts', { query: { type: 'RECORD_PAGE', objectId: object.id } })).data;
+          for (const l of addFieldToLayouts(all.filter((x) => !x.isDefault), apiName)) await api.put(`/layouts/${l.id}`, toInput(l));
+          await qc.invalidateQueries({ queryKey: ['layouts'], exact: false });
+        } catch { placed = false; }
+      }
+      await invalidate('metadata');
+      notify.success(dm('saved'));
+      if (!placed) notify.error(t('layoutFailed'));
+      close();
+    },
   });
   const validate = useMutation({
     mutationFn: () => api.post<{ data: { ok: boolean; type?: string; error?: { message: string } } }>(`/metadata/objects/${object.id}/formula/validate`, { expression: d.expression }),
@@ -157,7 +176,7 @@ export function NewFieldSheet({ object, allObjects, open, onClose, onRollup }: {
                 <span className="text-[14px] font-medium">{t('layout', { object: object.labelSingular })}</span>
                 <span className="text-[13px] text-slate">{t('layoutHint')}</span>
               </div>
-              <Switch checked={false} disabled onCheckedChange={() => undefined} aria-label={t('layout', { object: object.labelSingular })} />
+              <Switch checked={onLayouts} onCheckedChange={setOnLayouts} aria-label={t('layout', { object: object.labelSingular })} />
             </div>
             {err ? <p role="alert" className="m-0 text-[13px] text-status-critical-text">{err}</p> : null}
           </>

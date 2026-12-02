@@ -141,7 +141,7 @@
       "fromAny": "This move comes from a rule that applies from any stage. Changing it changes every stage.",
       "who": "Who can make this move",
       "anyone": "Anyone who can edit the record",
-      "whoHint": "Limiting a move to some roles is not available yet.",
+      "whoHint": "Anyone who can edit the record can make this move. Add roles to limit it.",
       "fields": "Must be filled",
       "field": "Field",
       "remove": "Remove {name}",
@@ -153,7 +153,13 @@
       "maxDuration": "Longest time in the stage (hours)",
       "condition": "Only when a condition holds",
       "task": "Create a task on the way",
-      "taskHint": "Not available yet."
+      "taskHint": "Adds a task for the person who makes the move.",
+      "whoLimited": "Only people with one of these roles can make this move.",
+      "role": "Role",
+      "taskDefault": "Follow up: {to}",
+      "taskTitle": "Task title",
+      "taskDue": "Due in days",
+      "taskDueHint": "Days after the move. Leave empty for no due date."
     },
     "summary": "{from} → {to} rules",
     "summaryAll": "Move rules",
@@ -197,7 +203,8 @@
       "locked": "Locked",
       "in": "{days, plural, one {# day} other {# days}}, {hours} h",
       "accuracy": "Last week’s call vs closed",
-      "notYet": "Not available yet"
+      "notYet": "No call to compare yet",
+      "accuracyPct": "{pct}%"
     },
     "quotas": {
       "title": "Quotas · {period}",
@@ -205,7 +212,10 @@
       "total": "Team total {total}",
       "none": "No quotas are set for this period.",
       "noCalendar": "Set up the fiscal calendar on the Forecast page to see quotas.",
-      "import": "Quotas are set from the Forecast page. Importing from a CSV file is not available yet."
+      "import": "Import quotas from a CSV file with email and amount columns (whole amounts). Existing quotas for those people are replaced.",
+      "importButton": "Import CSV",
+      "importFile": "Quota CSV file",
+      "imported": "{created} added, {updated} updated"
     },
     "periods": {
       "title": "Periods",
@@ -257,7 +267,8 @@
       "amount": "Forecast amount",
       "categories": "Categories",
       "lock": "Lock day and time",
-      "reminder": "Reminder"
+      "reminder": "Reminder",
+      "who": "Who submits"
     }
   },
   "model": {
@@ -339,7 +350,7 @@
     "standard": "Standard",
     "requiredLabel": "Required",
     "noFields": "No field matches.",
-    "layoutsHint": "How many page layouts show this field is not available yet.",
+    "layoutsHint": "Number of page layouts that show this field.",
     "systemHidden": "{n} system fields hidden: {names} and more",
     "systemShown": "{n} system fields shown",
     "show": "Show",
@@ -372,7 +383,7 @@
     "resultType": "Result type",
     "required": "Required",
     "layout": "Add to the {object} page layout",
-    "layoutHint": "Not available yet. Add the field from Page layouts after creating it.",
+    "layoutHint": "The field appears on page layouts that list their fields by hand. Layouts that show every field already include it.",
     "editField": "Edit field {label}",
     "typeOptions": "{type} · {n, plural, one {# option} other {# options}}",
     "typeLookup": "{type} → {target}",
@@ -391,7 +402,8 @@
       "FORMULA": "Formula",
       "ROLLUP": "Rollup",
       "FILES": "File"
-    }
+    },
+    "layoutFailed": "The field was created, but the page layouts could not be updated. Add it from Page layouts."
   },
   "pipelines": {
     "title": "Pipelines",
@@ -515,6 +527,9 @@
     "missing": "Missing",
     "none": "No label matches.",
     "shown": "{shown} of {total} shown · empty boxes show the English label",
-    "unsavedIn": "{n, plural, one {# label} other {# labels}} in {language}"
+    "unsavedIn": "{n, plural, one {# label} other {# labels}} in {language}",
+    "draftAiHint": "Fills the missing labels of this object with AI drafts. Review them, then save. Uses your monthly AI allowance.",
+    "drafting": "Drafting…",
+    "drafted": "{n, plural, one {# draft} other {# drafts}} added. Review them, then save."
   }
 }

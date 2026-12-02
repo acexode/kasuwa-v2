@@ -9,6 +9,10 @@ export const transitionRequirementsSchema = z.object({
   maxDurationHours: z.number().positive().optional(),
   /** Filter DSL evaluated on the record (the shared expression language does not exist yet). */
   condition: filterSchema.optional(),
+  /** Only members holding one of these roles may make the move. Empty/absent = anyone who can edit the record. */
+  allowedRoleIds: z.array(z.string()).optional(),
+  /** A task created for the actor when the move happens. */
+  createTask: z.object({ title: z.string().trim().min(1).max(200), dueInDays: z.number().int().min(0).max(365).optional() }).optional(),
 });
 export type TransitionRequirements = z.infer<typeof transitionRequirementsSchema>;
 
@@ -29,6 +33,7 @@ export type MissingRequirement =
   | { kind: 'checklist'; itemId: string; label: string }
   | { kind: 'approval'; approvalProcessId: string }
   | { kind: 'condition' }
+  | { kind: 'role' }
   | { kind: 'duration'; maxHours: number; elapsedHours: number };
 
 export type TransitionOption = { transition: TransitionDef; missing: MissingRequirement[]; allowed: boolean };

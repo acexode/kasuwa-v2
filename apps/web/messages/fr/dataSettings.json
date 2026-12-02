@@ -40,10 +40,22 @@
       "hideInactive": "Masquer les inactifs",
       "showInactive": "Afficher les inactifs"
     },
-    "cols": { "object": "Objet", "records": "Enregistrements", "fields": "Champs", "custom": "Personnalisés", "type": "Type" },
+    "cols": {
+      "object": "Objet",
+      "records": "Enregistrements",
+      "fields": "Champs",
+      "custom": "Personnalisés",
+      "type": "Type"
+    },
     "areas": {
-      "sales": "Ventes", "service": "Service", "money": "Argent", "custom": "Objets personnalisés",
-      "marketing": "Marketing", "compliance": "Conformité", "community": "Communauté", "system": "Système"
+      "sales": "Ventes",
+      "service": "Service",
+      "money": "Argent",
+      "custom": "Objets personnalisés",
+      "marketing": "Marketing",
+      "compliance": "Conformité",
+      "community": "Communauté",
+      "system": "Système"
     }
   },
   "object": {
@@ -66,12 +78,19 @@
     "standard": "Standard",
     "requiredLabel": "Obligatoire",
     "noFields": "Aucun champ ne correspond.",
-    "layoutsHint": "Le nombre de mises en page qui affichent ce champ n’est pas encore disponible.",
+    "layoutsHint": "Nombre de mises en page qui affichent ce champ.",
     "systemHidden": "{n} champs système masqués : {names} et d’autres",
     "systemShown": "{n} champs système affichés",
     "show": "Afficher",
     "hide": "Masquer",
-    "cols": { "field": "Champ", "apiName": "Nom d’API", "type": "Type", "required": "Obligatoire", "source": "Origine", "layouts": "Mises en page" }
+    "cols": {
+      "field": "Champ",
+      "apiName": "Nom d’API",
+      "type": "Type",
+      "required": "Obligatoire",
+      "source": "Origine",
+      "layouts": "Mises en page"
+    }
   },
   "drawer": {
     "title": "Nouveau champ sur {object}",
@@ -92,16 +111,27 @@
     "resultType": "Type de résultat",
     "required": "Obligatoire",
     "layout": "Ajouter à la mise en page de {object}",
-    "layoutHint": "Pas encore disponible. Ajoutez le champ depuis les mises en page après l’avoir créé.",
+    "layoutHint": "Le champ apparaît sur les mises en page dont les champs sont choisis à la main. Celles qui affichent tous les champs l'incluent déjà.",
     "editField": "Modifier le champ {label}",
     "typeOptions": "{type} · {n, plural, one {# option} other {# options}}",
     "typeLookup": "{type} → {target}",
     "typeExpr": "{type} · {expr}",
     "typeRollup": "Cumul · {op}",
     "kinds": {
-      "TEXT": "Texte", "NUMBER": "Nombre", "CURRENCY": "Devise", "DATE": "Date", "SELECT": "Liste", "RELATION": "Référence",
-      "PHONES": "Téléphone", "EMAILS": "E-mail", "BOOLEAN": "Case à cocher", "FORMULA": "Formule", "ROLLUP": "Cumul", "FILES": "Fichier"
-    }
+      "TEXT": "Texte",
+      "NUMBER": "Nombre",
+      "CURRENCY": "Devise",
+      "DATE": "Date",
+      "SELECT": "Liste",
+      "RELATION": "Référence",
+      "PHONES": "Téléphone",
+      "EMAILS": "E-mail",
+      "BOOLEAN": "Case à cocher",
+      "FORMULA": "Formule",
+      "ROLLUP": "Cumul",
+      "FILES": "Fichier"
+    },
+    "layoutFailed": "Le champ a été créé, mais les mises en page n'ont pas pu être mises à jour. Ajoutez-le depuis Mises en page."
   },
   "diagram": {
     "title": "Diagramme du modèle de données",
@@ -124,7 +154,12 @@
     "noLinks": "Cet objet n’a aucune relation avec les objets affichés.",
     "zoomIn": "Zoom avant",
     "zoomReset": "Réinitialiser le zoom",
-    "kinds": { "manyToOne": "plusieurs à un", "oneToMany": "un à plusieurs", "manyToMany": "plusieurs à plusieurs", "both": "liés dans les deux sens" }
+    "kinds": {
+      "manyToOne": "plusieurs à un",
+      "oneToMany": "un à plusieurs",
+      "manyToMany": "plusieurs à plusieurs",
+      "both": "liés dans les deux sens"
+    }
   },
   "pipelines": {
     "title": "Pipelines",
@@ -155,8 +190,16 @@
     "dealsTotal": "{n, plural, one {# affaire} other {# affaires}} · {total}",
     "dealsNone": "Aucune affaire",
     "closedCount": "{n} · {kind}",
-    "closed": { "OPEN": "Ouverte", "WON": "Gagnée", "LOST": "Perdue" },
-    "closedKind": { "OPEN": "Ouverte", "WON": "Clôturée · gagnée", "LOST": "Clôturée · perdue" },
+    "closed": {
+      "OPEN": "Ouverte",
+      "WON": "Gagnée",
+      "LOST": "Perdue"
+    },
+    "closedKind": {
+      "OPEN": "Ouverte",
+      "WON": "Clôturée · gagnée",
+      "LOST": "Clôturée · perdue"
+    },
     "staleAfter": "Stagne après {n, plural, one {# jour} other {# jours}}",
     "neverStale": "Ne stagne jamais",
     "requiredChecklist": "{required} obligatoires · {checklist} dans la liste",
@@ -171,7 +214,11 @@
     "days": "jours",
     "type": "Type",
     "typeHint": "Gagné et perdu clôturent l’affaire",
-    "types": { "OPEN": "Ouverte", "WON": "Gagnée", "LOST": "Perdue" },
+    "types": {
+      "OPEN": "Ouverte",
+      "WON": "Gagnée",
+      "LOST": "Perdue"
+    },
     "requiredTitle": "À renseigner pour entrer",
     "requiredHint": "Revenir en arrière, ou passer à Perdu, n’est jamais bloqué.",
     "addField": "Ajouter un champ",
@@ -188,12 +235,22 @@
     "down": "Reculer",
     "remove": "Supprimer l’étape",
     "parts": {
-      "added": "nouvelle étape", "name": "nom", "probability": "probabilité", "stale": "jours avant stagnation", "required": "champs obligatoires",
-      "checklist": "liste de contrôle", "tips": "conseils", "order": "ordre des étapes"
+      "added": "nouvelle étape",
+      "name": "nom",
+      "probability": "probabilité",
+      "stale": "jours avant stagnation",
+      "required": "champs obligatoires",
+      "checklist": "liste de contrôle",
+      "tips": "conseils",
+      "order": "ordre des étapes"
     },
     "problem": {
-      "required": "Obligatoire", "duplicate": "Une autre étape a cette clé", "range": "Utilisez 0 à 100", "key": "Utilisez UPPER_SNAKE_CASE",
-      "open": "Un pipeline a besoin d’au moins une étape ouverte", "count": "Un pipeline a besoin d’au moins deux étapes"
+      "required": "Obligatoire",
+      "duplicate": "Une autre étape a cette clé",
+      "range": "Utilisez 0 à 100",
+      "key": "Utilisez UPPER_SNAKE_CASE",
+      "open": "Un pipeline a besoin d’au moins une étape ouverte",
+      "count": "Un pipeline a besoin d’au moins deux étapes"
     }
   },
   "blueprints": {
@@ -209,8 +266,18 @@
       "fromTo": "De ↓ Vers →",
       "open": "Aucune règle pour l’instant : tous les passages sont autorisés. Désactivez un passage pour commencer à les restreindre."
     },
-    "cell": { "allowed": "Autorisé", "fields": "Champs requis", "approval": "Approbation", "aria": "{from} vers {to} : {state}" },
-    "legend": { "allowed": "Autorisé", "fields": "Autorisé quand les champs sont remplis", "approval": "Nécessite une approbation", "blocked": "Interdit" },
+    "cell": {
+      "allowed": "Autorisé",
+      "fields": "Champs requis",
+      "approval": "Approbation",
+      "aria": "{from} vers {to} : {state}"
+    },
+    "legend": {
+      "allowed": "Autorisé",
+      "fields": "Autorisé quand les champs sont remplis",
+      "approval": "Nécessite une approbation",
+      "blocked": "Interdit"
+    },
     "approvalNote": "L’approbation de {from} → {to} utilise le processus « {name} » dans",
     "approvalLink": "Espace de travail › Approbations.",
     "panel": {
@@ -220,7 +287,7 @@
       "fromAny": "Ce passage vient d’une règle valable depuis n’importe quelle étape. La modifier change toutes les étapes.",
       "who": "Qui peut faire ce passage",
       "anyone": "Toute personne pouvant modifier l’enregistrement",
-      "whoHint": "Limiter un passage à certains rôles n’est pas encore disponible.",
+      "whoHint": "Toute personne pouvant modifier la fiche peut faire ce passage. Ajoutez des rôles pour le limiter.",
       "fields": "À renseigner",
       "field": "Champ",
       "remove": "Retirer {name}",
@@ -232,7 +299,13 @@
       "maxDuration": "Durée maximale dans l’étape (heures)",
       "condition": "Seulement si une condition est remplie",
       "task": "Créer une tâche au passage",
-      "taskHint": "Pas encore disponible."
+      "taskHint": "Ajoute une tâche pour la personne qui fait le passage.",
+      "whoLimited": "Seules les personnes ayant l'un de ces rôles peuvent faire ce passage.",
+      "role": "Rôle",
+      "taskDefault": "Suivi : {to}",
+      "taskTitle": "Titre de la tâche",
+      "taskDue": "Échéance en jours",
+      "taskDueHint": "Jours après le passage. Laissez vide pour aucune échéance."
     },
     "summary": "Règles {from} → {to}",
     "summaryAll": "Règles de passage",
@@ -253,8 +326,18 @@
     "empty": "Aucune règle pour l’instant. Les leads restent sans propriétaire tant que vous n’en ajoutez pas.",
     "name": "Nom de la règle",
     "method": "Méthode",
-    "methods": { "ROUND_ROBIN": "Tourniquet", "LOAD_BALANCED": "Équilibrage de charge", "TERRITORY": "Territoire", "SKILL": "Compétence" },
-    "how": { "ROUND_ROBIN": "tourniquet", "LOAD_BALANCED": "le moins occupé", "TERRITORY": "par territoire", "SKILL": "par compétence" },
+    "methods": {
+      "ROUND_ROBIN": "Tourniquet",
+      "LOAD_BALANCED": "Équilibrage de charge",
+      "TERRITORY": "Territoire",
+      "SKILL": "Compétence"
+    },
+    "how": {
+      "ROUND_ROBIN": "tourniquet",
+      "LOAD_BALANCED": "le moins occupé",
+      "TERRITORY": "par territoire",
+      "SKILL": "par compétence"
+    },
     "skill": "Compétence",
     "members": "Membres",
     "membersOptional": "Facultatif : limiter à ces membres",
@@ -267,7 +350,12 @@
       "gte": "{field} est {value} ou plus",
       "contains": "{field} contient {value}"
     },
-    "opNames": { "eq": "est", "in": "est l’un de", "gte": "est au moins", "contains": "contient" },
+    "opNames": {
+      "eq": "est",
+      "in": "est l’un de",
+      "gte": "est au moins",
+      "contains": "contient"
+    },
     "field": "Champ",
     "pickField": "Choisir un champ",
     "operator": "Condition",
@@ -303,7 +391,10 @@
     "unassignedSince": "Le plus ancien est arrivé le {date}.",
     "assignNow": "Les attribuer maintenant",
     "rerunDone": "{assigned} leads attribués sur {considered}",
-    "load": { "title": "Charge en leads", "hint": "Leads ouverts que détient chaque commercial des règles actives." },
+    "load": {
+      "title": "Charge en leads",
+      "hint": "Leads ouverts que détient chaque commercial des règles actives."
+    },
     "try": {
       "title": "Essayer un lead",
       "hint": "Un essai à blanc sur les règles actives. Rien n’est enregistré ni attribué.",
@@ -311,7 +402,11 @@
       "goesTo": "Va à {name}.",
       "none": "Aucune règle ne correspond. Ce lead resterait sans propriétaire."
     },
-    "targets": { "person": "Contact", "company": "Compte", "opportunity": "Affaire" },
+    "targets": {
+      "person": "Contact",
+      "company": "Compte",
+      "opportunity": "Affaire"
+    },
     "mapping": {
       "title": "Quand un lead est converti",
       "intro": "Le nom, l’e-mail, le téléphone et l’entreprise sont copiés tout seuls. Associez ici tout autre champ.",
@@ -327,36 +422,80 @@
   "forecasting": {
     "description": "Comment les prévisions sont calculées, qui les soumet et quand chaque semaine se verrouille.",
     "week": {
-      "title": "Cette semaine", "submitted": "Soumis", "of": "{n} sur {total} commerciaux", "locksIn": "Verrouillage dans", "locked": "Verrouillée",
-      "in": "{days, plural, one {# jour} other {# jours}}, {hours} h", "accuracy": "Prévision de la semaine passée vs clôturé", "notYet": "Pas encore disponible"
+      "title": "Cette semaine",
+      "submitted": "Soumis",
+      "of": "{n} sur {total} commerciaux",
+      "locksIn": "Verrouillage dans",
+      "locked": "Verrouillée",
+      "in": "{days, plural, one {# jour} other {# jours}}, {hours} h",
+      "accuracy": "Prévision de la semaine passée vs clôturé",
+      "notYet": "Pas encore d'annonce à comparer",
+      "accuracyPct": "{pct} %"
     },
     "quotas": {
-      "title": "Quotas · {period}", "titleNone": "Quotas", "total": "Total de l’équipe {total}", "none": "Aucun quota défini pour cette période.",
-      "noCalendar": "Configurez le calendrier fiscal sur la page Prévisions pour voir les quotas.", "import": "Les quotas se définissent depuis la page Prévisions. L’import depuis un fichier CSV n’est pas encore disponible."
+      "title": "Quotas · {period}",
+      "titleNone": "Quotas",
+      "total": "Total de l’équipe {total}",
+      "none": "Aucun quota défini pour cette période.",
+      "noCalendar": "Configurez le calendrier fiscal sur la page Prévisions pour voir les quotas.",
+      "import": "Importez les quotas depuis un fichier CSV avec les colonnes email et montant (montants entiers). Les quotas existants de ces personnes sont remplacés.",
+      "importButton": "Importer un CSV",
+      "importFile": "Fichier CSV des quotas",
+      "imported": "{created} ajoutés, {updated} mis à jour"
     },
     "periods": {
-      "title": "Périodes", "hint": "Comment la prévision est découpée.", "monthly": "Mensuelle", "quarterly": "Trimestrielle",
-      "by": "Prévoir selon", "byHint": "Le champ de l’affaire que la prévision additionne. Les autres devises sont converties aux taux enregistrés.", "amountIn": "{field}, converti dans la devise de l’espace de travail"
+      "title": "Périodes",
+      "hint": "Comment la prévision est découpée.",
+      "monthly": "Mensuelle",
+      "quarterly": "Trimestrielle",
+      "by": "Prévoir selon",
+      "byHint": "Le champ de l’affaire que la prévision additionne. Les autres devises sont converties aux taux enregistrés.",
+      "amountIn": "{field}, converti dans la devise de l’espace de travail"
     },
     "categories": {
-      "title": "Catégories", "hint": "Quelles affaires comptent où. Les commerciaux peuvent monter ou descendre une affaire d’une catégorie.",
-      "stages": "Étapes : {names}", "noStages": "Aucune étape ici", "edit": "Changer l’étape qui compte où",
-      "names": { "CLOSED": "Clôturé", "COMMIT": "Engagé", "BEST_CASE": "Meilleur cas", "PIPELINE": "Pipeline", "OMITTED": "Exclu" }
+      "title": "Catégories",
+      "hint": "Quelles affaires comptent où. Les commerciaux peuvent monter ou descendre une affaire d’une catégorie.",
+      "stages": "Étapes : {names}",
+      "noStages": "Aucune étape ici",
+      "edit": "Changer l’étape qui compte où",
+      "names": {
+        "CLOSED": "Clôturé",
+        "COMMIT": "Engagé",
+        "BEST_CASE": "Meilleur cas",
+        "PIPELINE": "Pipeline",
+        "OMITTED": "Exclu"
+      }
     },
     "who": {
-      "title": "Qui soumet", "hint": "Les chiffres remontent dans l’arbre de l’équipe.",
-      "own": "Les commerciaux soumettent leur propre engagement", "ownHint": "Chacun envoie son chiffre une fois par semaine.",
-      "adjust": "Les managers peuvent ajuster le chiffre de leur équipe", "adjustHint": "L’original du commercial reste visible.",
-      "quota": "Montrer l’atteinte du quota aux commerciaux", "quotaHint": "Les commerciaux voient où ils en sont.",
+      "title": "Qui soumet",
+      "hint": "Les chiffres remontent dans l’arbre de l’équipe.",
+      "own": "Les commerciaux soumettent leur propre engagement",
+      "ownHint": "Chacun envoie son chiffre une fois par semaine.",
+      "adjust": "Les managers peuvent ajuster le chiffre de leur équipe",
+      "adjustHint": "L’original du commercial reste visible.",
+      "quota": "Montrer l’atteinte du quota aux commerciaux",
+      "quotaHint": "Les commerciaux voient où ils en sont.",
       "fixed": "Ces trois options sont toujours actives aujourd’hui. Les désactiver par espace de travail n’est pas encore disponible."
     },
     "lock": {
-      "title": "Verrouillage hebdomadaire", "hint": "La prévision de chaque semaine est figée pour la comparer à ce qui a été clôturé.",
-      "remind": "Rappeler aux commerciaux", "hoursBefore": "{n} heures avant", "strip": "La semaine en un coup d’œil",
-      "locks": "Verrouille {time} {tz}", "reminder": "Rappel {time} · {hours} h avant",
-      "reopen": "Les managers peuvent rouvrir une semaine verrouillée", "reopenHint": "Chaque réouverture figure dans le journal d’audit. Toujours actif aujourd’hui."
+      "title": "Verrouillage hebdomadaire",
+      "hint": "La prévision de chaque semaine est figée pour la comparer à ce qui a été clôturé.",
+      "remind": "Rappeler aux commerciaux",
+      "hoursBefore": "{n} heures avant",
+      "strip": "La semaine en un coup d’œil",
+      "locks": "Verrouille {time} {tz}",
+      "reminder": "Rappel {time} · {hours} h avant",
+      "reopen": "Les managers peuvent rouvrir une semaine verrouillée",
+      "reopenHint": "Chaque réouverture figure dans le journal d’audit. Toujours actif aujourd’hui."
     },
-    "changes": { "period": "Période et montant", "amount": "Montant de la prévision", "categories": "Catégories", "lock": "Jour et heure de verrouillage", "reminder": "Rappel" }
+    "changes": {
+      "period": "Période et montant",
+      "amount": "Montant de la prévision",
+      "categories": "Catégories",
+      "lock": "Jour et heure de verrouillage",
+      "reminder": "Rappel",
+      "who": "Qui soumet"
+    }
   },
   "translations": {
     "title": "Traductions",
@@ -373,13 +512,24 @@
     "translatedOnly": "Traduits uniquement",
     "draftAi": "Rédiger les manquants avec l’IA",
     "aiNotYet": "Pas encore disponible",
-    "kinds": { "object": "Objet", "field": "Champ", "option": "Option" },
-    "cols": { "kind": "Nature", "english": "Anglais", "status": "Statut" },
+    "kinds": {
+      "object": "Objet",
+      "field": "Champ",
+      "option": "Option"
+    },
+    "cols": {
+      "kind": "Nature",
+      "english": "Anglais",
+      "status": "Statut"
+    },
     "keep": "Garder « {text} »",
     "translated": "Traduit",
     "missing": "Manquant",
     "none": "Aucun libellé ne correspond.",
     "shown": "{shown} sur {total} affichés · les cases vides montrent le libellé anglais",
-    "unsavedIn": "{n, plural, one {# libellé} other {# libellés}} en {language}"
+    "unsavedIn": "{n, plural, one {# libellé} other {# libellés}} en {language}",
+    "draftAiHint": "Remplit les libellés manquants de cet objet avec des brouillons IA. Relisez-les, puis enregistrez. Utilise votre quota IA mensuel.",
+    "drafting": "Rédaction…",
+    "drafted": "{n, plural, one {# brouillon ajouté} other {# brouillons ajoutés}}. Relisez-les, puis enregistrez."
   }
 }

@@ -83,3 +83,18 @@ describe('blueprint write hook', () => {
     expect(hook.ops).toEqual(['update']);
   });
 });
+
+describe('role-limited moves (W23-B)', () => {
+  const limited = [T({ id: 'r1', fromOption: 'new', toOption: 'won', requirements: { allowedRoleIds: ['mgr'], createTask: { title: 'Hand over', dueInDays: 2 } } })];
+  const run = (roleIds?: string[]) => listTransitions(limited, 'opportunity', 'stage', 'new', { ...base, record: {}, roleIds })[0]!;
+  it('blocks a member without an allowed role', () => {
+    expect(run(['rep']).missing).toEqual([{ kind: 'role' }]);
+    expect(run(['rep', 'mgr']).allowed).toBe(true);
+  });
+  it('does not check roles when no actor is given', () => {
+    expect(run(undefined).allowed).toBe(true);
+  });
+  it('keeps the task rule on the definition', () => {
+    expect(limited[0]!.requirements.createTask).toEqual({ title: 'Hand over', dueInDays: 2 });
+  });
+});

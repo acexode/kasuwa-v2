@@ -33,6 +33,8 @@ export type GatingFacts = {
   /** When the record entered its current stage; used for the SLA flag. */
   enteredStageAt?: Date;
   now: Date;
+  /** Roles held by the actor; when absent the role limit is not checked (listing without an actor). */
+  roleIds?: string[];
 };
 
 const isEmpty = (v: unknown): boolean =>
@@ -49,6 +51,7 @@ export function missingRequirements(t: TransitionDef, f: GatingFacts): MissingRe
   if (r.requiredAttachments > f.attachmentCount) out.push({ kind: 'attachments', needed: r.requiredAttachments, have: f.attachmentCount });
   for (const item of r.checklist) if (!f.checklistDone.has(item.id) && !f.checklistDone.has(`${t.id}:${item.id}`)) out.push({ kind: 'checklist', itemId: item.id, label: item.label });
   if (r.approvalProcessId && !f.approvedProcessIds.has(r.approvalProcessId)) out.push({ kind: 'approval', approvalProcessId: r.approvalProcessId });
+  if (r.allowedRoleIds?.length && f.roleIds && !r.allowedRoleIds.some((id) => f.roleIds!.includes(id))) out.push({ kind: 'role' });
   if (r.condition && !conditionHolds(r.condition, f.record, f.now)) out.push({ kind: 'condition' });
   return out;
 }
@@ -113,6 +116,7 @@ export function describeMissing(m: MissingRequirement): string {
     case 'attachments': return `${m.needed} attachment(s) required (${m.have} attached)`;
     case 'checklist': return `checklist item "${m.label}" is not done`;
     case 'approval': return 'an approved request is required';
+    case 'role': return 'your role is not allowed to make this move';
     case 'condition': return 'the record does not meet the stage condition';
     case 'duration': return `max ${m.maxHours}h in stage exceeded`;
   }

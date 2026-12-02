@@ -31,6 +31,7 @@ const SettingsSchema = z.object({
   periodKind: z.enum(['QUARTER', 'PERIOD']).optional(),
   lockWeekday: z.number().int().min(0).max(6).optional(), lockTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:MM').optional(),
   lockWeeksBeforeEnd: z.number().int().min(0).max(52).optional(), reminderHours: z.number().int().min(1).max(336).optional(),
+  allowOwnSubmission: z.boolean().optional(), allowAdjustments: z.boolean().optional(), showQuotas: z.boolean().optional(),
   lockTimeZone: z.string().max(64).refine((tz) => { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch { return false; } }, 'Unknown time zone').optional(),
 });
 
@@ -158,6 +159,18 @@ export class ForecastingController {
   @Get('forecast/adjustments')
   async history(@Ctx() ctx: RequestContext, @Query('periodId', ParseUUIDPipe) periodId: string, @Query('memberId') memberId?: string) {
     return { data: await this.forecast.history(ctx, periodId, memberId ? parse(z.string().uuid(), memberId, 'memberId') : undefined) };
+  }
+
+  @Get('forecast/accuracy')
+  async accuracy(@Ctx() ctx: RequestContext, @Query('periodId', ParseUUIDPipe) periodId: string) {
+    return { data: await this.forecast.accuracy(ctx, periodId) };
+  }
+
+  /** CSV with `email` and `amount` columns (whole currency units); replaces each listed member's quota for the period. */
+  @Post('forecast/quotas/:periodId/import') @HttpCode(200)
+  async importQuotas(@Ctx() ctx: RequestContext, @Param('periodId', ParseUUIDPipe) periodId: string, @Body() body: unknown) {
+    const b = parse(z.object({ csv: z.string().min(1).max(1_000_000), currency: z.string().regex(/^[A-Z]{3}$/).optional() }), body, 'Quota import');
+    return { data: await this.forecast.importQuotas(ctx, periodId, b.csv, b.currency) };
   }
 
   @Get('forecast/quotas/:periodId')

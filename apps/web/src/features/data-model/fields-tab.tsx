@@ -1,10 +1,13 @@
 'use client';
 
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Banner, Button, Dialog, Field, Input, Switch, Textarea, toast, TrashIcon, CheckIcon, MoreIcon, ViewedIcon } from '@kasuwa/ui';
-import { api } from '@/lib/api';
+import { api, getTenant } from '@/lib/api';
+import { qk } from '@/lib/query-client';
+import type { Layout } from '@/features/layouts/types';
+import { countLayoutsShowing } from './layout-usage';
 import { useConfirm } from '@/shell/confirm';
 import { errText, useInvalidate, type AdminField, type AdminObject } from './admin-model';
 import { OptionEditor } from './option-editor';
@@ -120,6 +123,7 @@ export function FieldsTab({ object, allObjects }: { object: AdminObject; allObje
   const t = useTranslations('dataSettings.drawer');
   const o = useTranslations('dataSettings.object');
   const [editing, setEditing] = useState<string | null>(null);
+  const layouts = useQuery({ queryKey: qk(getTenant(), 'layouts', 'record-page', object.id), queryFn: async () => (await api.get<{ data: Layout[] }>('/layouts', { query: { type: 'RECORD_PAGE', objectId: object.id } })).data, staleTime: 30_000 });
   const [search, setSearch] = useState('');
   const [source, setSource] = useState('');
   const [req, setReq] = useState('');
@@ -155,7 +159,7 @@ export function FieldsTab({ object, allObjects }: { object: AdminObject; allObje
                 <span className="truncate text-[13px] text-slate-strong">{describeType(x, allObjects, t as unknown as Tr)}</span>
                 <span className="text-jade-text">{x.isNullable === false ? <CheckIcon size={14} aria-label={o('requiredLabel')} /> : dash}</span>
                 <Pill tone={x.isCustom ? 'jade' : 'neutral'}>{x.isCustom ? o('custom') : o('standard')}</Pill>
-                <span className="text-right text-slate" title={o('layoutsHint')}>—</span>
+                <span className="text-right tabular-nums text-slate-strong" title={o('layoutsHint')}>{layouts.data ? countLayoutsShowing(layouts.data, x.apiName) : dash}</span>
                 <button type="button" aria-label={t('editField', { label: x.label })} title={t('editField', { label: x.label })} onClick={() => setEditing(x.id)} className="flex size-8 items-center justify-center rounded-[10px] text-slate-strong outline-none after:absolute after:inset-0 after:content-[''] hover:bg-seg-track focus-visible:ring-2 focus-visible:ring-focus">
                   <MoreIcon size={16} />
                 </button>
