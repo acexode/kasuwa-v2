@@ -16,7 +16,7 @@ export const quietBtn =
 export const monoText = 'font-mono text-[12px] text-ink';
 /** The two textareas (instructions, prompts, playbooks) share one field box. */
 export const areaCls =
-  'w-full min-w-0 resize-y rounded-nav bg-surface p-3 text-[14px] leading-[1.6] text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none placeholder:text-slate focus-visible:shadow-[inset_0_0_0_2px_var(--k-focus)] disabled:bg-surface-sunken disabled:text-slate';
+  'w-full min-w-0 resize-y rounded-nav bg-surface p-3 text-[14px] leading-[1.6] text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate focus-visible:shadow-[inset_0_0_0_2px_var(--k-focus)] disabled:bg-surface-sunken disabled:text-slate';
 
 /** The 3px-cornered tag ("Read", "Custom", "Same as me"): grey, or jade for the one that stands out. */
 export function Tag({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'jade' }) {
@@ -98,7 +98,7 @@ export function ChipEditor({ values, onChange, label, addLabel, removeLabel, opt
             if (e.key === 'Enter') { e.preventDefault(); commit(); }
             if (e.key === 'Escape') { setText(''); setTyping(false); }
           }}
-          className="h-7 w-44 rounded-full bg-surface px-3 text-[13px] text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--k-focus)]"
+          className="h-7 w-44 rounded-full bg-surface px-3 text-[13px] text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:shadow-[inset_0_0_0_2px_var(--k-focus)]"
         />
       ) : options ? (
         left.length ? <DropdownMenu trigger={addPill} items={left.map((o) => ({ label: label(o), onSelect: () => onChange([...values, o]) }))} /> : null

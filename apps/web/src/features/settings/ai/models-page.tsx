@@ -233,7 +233,7 @@ export function ModelsPage() {
               inputMode="numeric"
               value={d.retention}
               onChange={(e) => set({ retention: e.target.value.replace(/\D/g, '') })}
-              className="h-10 w-full min-w-0 rounded-nav bg-surface px-3 text-[14px] tabular-nums text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--k-focus)]"
+              className="h-10 w-full min-w-0 rounded-nav bg-surface px-3 text-[14px] tabular-nums text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:shadow-[inset_0_0_0_2px_var(--k-focus)]"
             />
             <span className="text-[12px] text-slate">{t('cost.retentionHint')}</span>
           </label>

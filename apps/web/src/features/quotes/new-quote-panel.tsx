@@ -51,11 +51,11 @@ export function NewQuotePanel({ open, onOpenChange }: { open: boolean; onOpenCha
         </div>
         <label className="flex flex-col gap-1">
           <span className={labelCls}>{t('panel.name')}</span>
-          <span className={fieldBox}><input value={name} onChange={(e) => setName(e.target.value)} className="min-w-0 flex-1 bg-transparent text-ink outline-none" /></span>
+          <span className={fieldBox}><input value={name} onChange={(e) => setName(e.target.value)} className="min-w-0 flex-1 bg-transparent text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus" /></span>
         </label>
         <div className="flex gap-3">
           <TermsField value={chosen} onChange={setTerms} label={t('panel.terms')} />
-          <label className="flex w-[160px] flex-col gap-1"><span className={labelCls}>{t('panel.po')}</span><span className={fieldBox}><input value={po} maxLength={60} onChange={(e) => setPo(e.target.value)} className="min-w-0 flex-1 bg-transparent font-mono text-ink outline-none" /></span></label>
+          <label className="flex w-[160px] flex-col gap-1"><span className={labelCls}>{t('panel.po')}</span><span className={fieldBox}><input value={po} maxLength={60} onChange={(e) => setPo(e.target.value)} className="min-w-0 flex-1 bg-transparent font-mono text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus" /></span></label>
         </div>
       </div>
     </Sheet>

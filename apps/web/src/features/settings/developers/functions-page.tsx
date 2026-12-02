@@ -97,7 +97,7 @@ export function FunctionsPage() {
         <div className="flex min-w-0 flex-col gap-2">
           <label className="flex h-8 items-center gap-2 rounded-[8px] bg-surface px-3 text-[13px] text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)] focus-within:shadow-[inset_0_0_0_2px_var(--k-focus)]">
             <SearchIcon size={14} aria-hidden />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ti('find')} aria-label={ti('find')} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-slate" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ti('find')} aria-label={ti('find')} className="min-w-0 flex-1 bg-transparent text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" />
           </label>
           {list.isLoading ? <Skeleton className="h-24 w-full" /> : files.length === 0 && !cur ? <EmptyState title={t('functions.empty')} /> : (
             <ul className="m-0 flex list-none flex-col gap-1 p-0">

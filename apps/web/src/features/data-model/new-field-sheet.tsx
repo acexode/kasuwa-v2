@@ -129,7 +129,7 @@ export function NewFieldSheet({ object, allObjects, open, onClose, onRollup }: {
                   <div key={i} className="flex h-9 items-center gap-2 rounded-[8px] bg-surface pl-2 pr-1 shadow-[inset_0_0_0_1px_var(--k-ring-control)]">
                     <LineItemsIcon size={14} className="flex-none text-text-disabled" />
                     <span aria-hidden className={cn('size-2 flex-none rounded-full bg-current', tagClass[TAG_COLORS[i % TAG_COLORS.length]!].split(' ')[1])} />
-                    <input aria-label={t('optionN', { n: i + 1 })} value={o} onChange={(e) => set({ options: d.options.map((x, j) => (j === i ? e.target.value : x)) })} className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-slate" />
+                    <input aria-label={t('optionN', { n: i + 1 })} value={o} onChange={(e) => set({ options: d.options.map((x, j) => (j === i ? e.target.value : x)) })} className="min-w-0 flex-1 bg-transparent text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" />
                     <button type="button" aria-label={t('removeOption', { n: i + 1 })} onClick={() => set({ options: d.options.filter((_, j) => j !== i) })} className="flex size-7 flex-none items-center justify-center rounded-[6px] text-slate hover:bg-seg-track"><CloseIcon size={12} /></button>
                   </div>
                 ))}

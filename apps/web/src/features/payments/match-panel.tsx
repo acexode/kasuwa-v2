@@ -77,7 +77,7 @@ export function MatchPanel({ paymentId, queue, onClose, onSwitch }: { paymentId:
         )}
         <label className="flex h-10 items-center gap-2 rounded-[10px] px-3 text-md text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)] focus-within:shadow-[inset_0_0_0_2px_var(--k-focus)]">
           <SearchIcon size={16} aria-hidden />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('panel.search')} aria-label={t('panel.search')} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-slate" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('panel.search')} aria-label={t('panel.search')} className="min-w-0 flex-1 bg-transparent text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" />
         </label>
         <span className="text-[12px] font-medium tracking-[0.06em] text-slate uppercase">{debounced ? t('panel.results') : t('panel.openFor')}</span>
         {data.isPending ? <Skeleton className="h-20 w-full" /> : invoices.length === 0 ? (

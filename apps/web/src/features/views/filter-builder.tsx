@@ -313,8 +313,8 @@ export function FilterBar({ fields, value, onChange, object, leading, trailing, 
       ))}
       {flat === null ? (
         <span className={cn(idxChip, 'gap-0 !px-0', idxChipOn)}>
-          <button type="button" className="px-3 outline-none" onClick={openAdvanced}>{t('advancedActive', { count: countConditions(fromFilter(value)) })}</button>
-          <button type="button" aria-label={t('clear')} className="flex h-full w-8 items-center justify-center outline-none" onClick={() => onChange({})}><CloseIcon size={12} /></button>
+          <button type="button" className="px-3 outline-none focus-visible:ring-2 focus-visible:ring-focus" onClick={openAdvanced}>{t('advancedActive', { count: countConditions(fromFilter(value)) })}</button>
+          <button type="button" aria-label={t('clear')} className="flex h-full w-8 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-focus" onClick={() => onChange({})}><CloseIcon size={12} /></button>
         </span>
       ) : (
         generic.map((c) => (
@@ -329,7 +329,7 @@ export function FilterBar({ fields, value, onChange, object, leading, trailing, 
                   <span className="font-normal opacity-80">{describeParts(c, ff, t).op}</span>
                   <span>{describeParts(c, ff, t).value}</span>
                 </button>
-                <button type="button" aria-label={t('removeRule')} className="flex h-full w-8 items-center justify-center outline-none" onClick={(e) => { e.stopPropagation(); remove(c.id); }}><CloseIcon size={12} /></button>
+                <button type="button" aria-label={t('removeRule')} className="flex h-full w-8 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-focus" onClick={(e) => { e.stopPropagation(); remove(c.id); }}><CloseIcon size={12} /></button>
               </span>
             }
           >

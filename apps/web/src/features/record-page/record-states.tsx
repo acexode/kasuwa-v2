@@ -89,7 +89,7 @@ export function RecordSkeleton() {
 /** Mobile: Call, WhatsApp, Log and More pinned to the bottom of the screen. */
 export function MobileActionBar({ canCall, canWhatsApp, onCall, onMore }: { canCall: boolean; canWhatsApp: boolean; onCall: () => void; onMore: () => void }) {
   const t = useTranslations('recordPage.ws');
-  const cell = 'flex h-[60px] flex-1 flex-col items-center justify-center gap-1 rounded-[10px] text-[12.5px] font-semibold text-ink outline-none focus-visible:outline-2 focus-visible:outline-jade-glow disabled:opacity-40';
+  const cell = 'flex h-[60px] flex-1 flex-col items-center justify-center gap-1 rounded-[10px] text-[12.5px] font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-2 focus-visible:outline-jade-glow disabled:opacity-40';
   const Chat = getIcon('conversations');
   const Log = getIcon('log-activity');
   return (

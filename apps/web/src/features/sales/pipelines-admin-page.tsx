@@ -164,7 +164,7 @@ function StageEditor({ pipeline, board }: { pipeline: Pipeline; board?: Board })
                 <div key={k} className="flex h-9 items-center gap-2 rounded-[8px] bg-surface pl-2 pr-1 shadow-[inset_0_0_0_1px_var(--k-ring-control)]">
                   <LineItemsIcon size={14} aria-hidden className="flex-none text-text-disabled" />
                   <span aria-hidden className="size-4 flex-none rounded-[4px] shadow-[inset_0_0_0_1.5px_var(--k-ring-control)]" />
-                  <input aria-label={t('checklistItem', { n: k + 1 })} value={label.trimStart()} onChange={(e) => set(idx, { checklist: joinItems(items(cur).map((x, j) => (j === k ? e.target.value.replace(/;/g, ',') : x))) })} className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-slate" />
+                  <input aria-label={t('checklistItem', { n: k + 1 })} value={label.trimStart()} onChange={(e) => set(idx, { checklist: joinItems(items(cur).map((x, j) => (j === k ? e.target.value.replace(/;/g, ',') : x))) })} className="min-w-0 flex-1 bg-transparent text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" />
                   <button type="button" aria-label={t('removeItem', { n: k + 1 })} onClick={() => set(idx, { checklist: joinItems(items(cur).filter((_, j) => j !== k)) })} className="flex size-7 flex-none items-center justify-center rounded-[6px] text-slate hover:bg-seg-track"><CloseIcon size={12} /></button>
                 </div>
               ))}

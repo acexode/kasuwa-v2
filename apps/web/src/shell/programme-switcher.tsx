@@ -81,7 +81,7 @@ export function ProgrammeList({ tenant, onDone }: { tenant: string; onDone: () =
           onChange={(e) => setQ(e.target.value)}
           placeholder={t('find')}
           aria-label={t('find')}
-          className="min-w-0 flex-1 bg-transparent text-fg outline-none placeholder:text-rail-label"
+          className="min-w-0 flex-1 bg-transparent text-fg outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-rail-label"
         />
       </label>
       <div role="menu" aria-label={t('title')} className="flex flex-col gap-0.5">

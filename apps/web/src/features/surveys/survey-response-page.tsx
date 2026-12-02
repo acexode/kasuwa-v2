@@ -81,7 +81,7 @@ export function SurveyResponsePage({ token }: { token: string }) {
             <button type="button" className="font-semibold text-[var(--t-brand)]" onClick={() => setStep(1)}>{t('change')}</button>
           </span>
           {title(t('commentTitle'), t('commentHint'))}
-          <textarea aria-label={t('comment')} placeholder={t('comment')} rows={4} value={comment} onChange={(e) => setComment(e.target.value)} className="min-h-[120px] resize-none rounded-[10px] bg-surface px-3.5 py-3 text-base leading-normal text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--t-brand)]" />
+          <textarea aria-label={t('comment')} placeholder={t('comment')} rows={4} value={comment} onChange={(e) => setComment(e.target.value)} className="min-h-[120px] resize-none rounded-[10px] bg-surface px-3.5 py-3 text-base leading-normal text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:shadow-[inset_0_0_0_2px_var(--t-brand)]" />
           <button type="button" className={primary} onClick={() => void submit(true)}>{t('send')}</button>
           <button type="button" className="self-center text-sm text-slate-strong" onClick={() => void submit(false)}>{t('skip')}</button>
         </>

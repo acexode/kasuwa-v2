@@ -219,7 +219,7 @@ export function InboxPage() {
             {searching ? (
               <>
                 <SearchIcon size={14} aria-hidden className="text-slate" />
-                <input autoFocus aria-label={t('search')} placeholder={t('search')} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { setQ(''); setSearching(false); } }} className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-slate" />
+                <input autoFocus aria-label={t('search')} placeholder={t('search')} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { setQ(''); setSearching(false); } }} className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" />
                 <button type="button" aria-label={t('closeSearch')} onClick={() => { setQ(''); setSearching(false); }}><Kbd>Esc</Kbd></button>
               </>
             ) : (

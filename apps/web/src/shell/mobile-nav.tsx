@@ -213,7 +213,7 @@ function MoreSheet({ tenant, open, onOpenChange }: { tenant: string; open: boole
           <div className="px-4 py-1">
             <label className="flex h-12 items-center gap-2.5 rounded-[10px] bg-surface-sunken px-3 text-[15.5px] text-slate shadow-[inset_0_0_0_1px_var(--k-ring)]">
               <SearchIcon size={18} aria-hidden />
-              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('findPage')} aria-label={t('findPage')} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-slate" />
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('findPage')} aria-label={t('findPage')} className="min-w-0 flex-1 bg-transparent text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" />
             </label>
           </div>
         </div>

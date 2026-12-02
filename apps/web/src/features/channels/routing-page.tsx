@@ -179,7 +179,7 @@ export function RoutingPage() {
           <CardHead title={tr('agentsTitle')} hint={tr('agentsHint')} actions={
             <label className="flex h-9 w-[220px] items-center gap-2 rounded-nav bg-surface px-2.5 text-[14px] text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)] focus-within:shadow-[inset_0_0_0_2px_var(--k-focus)]">
               <SearchIcon size={14} aria-hidden />
-              <input aria-label={tr('find')} placeholder={tr('find')} value={find} onChange={(e) => setFind(e.target.value)} className="min-w-0 flex-1 border-0 bg-transparent text-ink outline-none placeholder:text-slate" />
+              <input aria-label={tr('find')} placeholder={tr('find')} value={find} onChange={(e) => setFind(e.target.value)} className="min-w-0 flex-1 border-0 bg-transparent text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" />
             </label>
           } />
         </div>

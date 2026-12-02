@@ -306,7 +306,7 @@ export function CommandMenu() {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder={page?.placeholder ?? t('placeholder')}
-            className="h-full min-w-0 flex-1 bg-transparent text-lg text-ink outline-none placeholder:text-slate"
+            className="h-full min-w-0 flex-1 bg-transparent text-lg text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate"
           />
           <kbd className="rounded-chip border border-ring-control px-1.5 py-px font-mono text-xs text-slate">esc</kbd>
         </div>

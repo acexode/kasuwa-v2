@@ -128,7 +128,7 @@ export function MembersPage() {
           <div className="flex flex-wrap items-center gap-2">
             <label className="flex h-8 w-[280px] items-center gap-2 rounded-[8px] bg-surface px-3 text-[13px] text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)] focus-within:shadow-[inset_0_0_0_2px_var(--k-focus)] max-sm:w-full">
               <SearchIcon size={14} aria-hidden />
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('members.search')} aria-label={t('members.search')} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-slate" />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('members.search')} aria-label={t('members.search')} className="min-w-0 flex-1 bg-transparent text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" />
             </label>
             <FilterChip label={t('members.col.role')} prefix={false} value={roleFilter} options={roleOptions} anyLabel={t('members.anyRole')} onChange={setRoleFilter} />
             <FilterChip label={t('members.col.team')} prefix={false} value={teamFilter} options={teamOptions} anyLabel={t('members.anyTeam')} onChange={setTeamFilter} />
@@ -247,7 +247,7 @@ export function MembersPage() {
                   onChange={(e) => (/[\s,;]$/.test(e.target.value) ? addEmails(e.target.value) : setDraftEmail(e.target.value))}
                   onPaste={(e) => { const text = e.clipboardData.getData('text'); if (/[\s,;]/.test(text.trim())) { e.preventDefault(); addEmails(text); } }}
                   onKeyDown={(e) => { if (e.key === 'Enter' && draftEmail.trim()) { e.preventDefault(); addEmails(draftEmail); } }}
-                  className="min-w-40 flex-1 bg-transparent px-1.5 py-1 text-sm outline-none"
+                  className="min-w-40 flex-1 bg-transparent px-1.5 py-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 />
               </div>
             )}

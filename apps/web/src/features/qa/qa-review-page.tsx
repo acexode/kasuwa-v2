@@ -135,7 +135,7 @@ export function QaReviewPage() {
             <Seg options={tabs} value={tab} onChange={setTab} label={t('queueLabel')} className="self-start" />
             <label className="flex h-8 items-center gap-2 rounded-[8px] px-3 text-[13px] text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)] focus-within:shadow-[inset_0_0_0_2px_var(--k-focus)]">
               <FilterIcon size={14} strokeWidth={2} aria-hidden />
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('search')} aria-label={t('search')} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-slate" />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('search')} aria-label={t('search')} className="min-w-0 flex-1 bg-transparent text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" />
             </label>
           </div>
           {queue.isLoading ? <Skeleton className="h-40" /> : items.length === 0 ? (
