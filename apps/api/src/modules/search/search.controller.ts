@@ -8,6 +8,7 @@ import { badRequest, parse } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { DefsService } from '../metadata-advanced/defs.service';
+import { SearchIndexJobsService } from './search-index-jobs.service';
 import { SearchService } from './search.service';
 
 /** Global search plus per-object searchable-field configuration. */
@@ -19,6 +20,7 @@ export class SearchController {
     private readonly dbs: DbService,
     private readonly defs: DefsService,
     private readonly search: SearchService,
+    private readonly jobs: SearchIndexJobsService,
     private readonly permissions: PermissionService,
   ) {}
 
@@ -67,20 +69,23 @@ export class SearchController {
         } catch (e) {
           throw badRequest((e as Error).message, [{ field: 'fields', message: (e as Error).message }]);
         }
-        const reindexed = await this.search.reindexObject(tx, ctx.tenantId, object);
-        return { fields, isEnabled, reindexed };
-      }),
+        return { fields, isEnabled, object: object.apiName };
+      }).then(async (r) => ({ fields: r.fields, isEnabled: r.isEnabled, indexing: await this.jobs.start(ctx, r.object) })),
     };
   }
 
+  /** Starts a background index build and returns its status; poll `search-index-status` for progress. */
   @Post('metadata/objects/:objectId/search-reindex')
-  @HttpCode(200)
+  @HttpCode(202)
   async reindex(@Ctx() ctx: RequestContext, @Param('objectId') objectId: string) {
     this.permissions.assertFlag(ctx, PermissionFlag.DATA_MODEL);
-    return {
-      data: {
-        reindexed: await this.dbs.withTenantTx(ctx, async (tx) => this.search.reindexObject(tx, ctx.tenantId, (await this.defs.objectById(tx, objectId)).object)),
-      },
-    };
+    const { object } = await this.dbs.withTenantTx(ctx, (tx) => this.defs.objectById(tx, objectId));
+    return { data: await this.jobs.start(ctx, object.apiName) };
+  }
+
+  @Get('metadata/objects/:objectId/search-index-status')
+  async indexStatus(@Ctx() ctx: RequestContext, @Param('objectId') objectId: string) {
+    const { object } = await this.dbs.withTenantTx(ctx, (tx) => this.defs.objectById(tx, objectId));
+    return { data: await this.jobs.latest(ctx, object.apiName) };
   }
 }

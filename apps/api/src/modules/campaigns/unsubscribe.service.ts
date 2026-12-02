@@ -1,11 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { DbService, row, rows } from '../../core/db/db.service';
+import { tenantBranding } from '../workspace/tenant-branding';
 import { withTenantOwnerTx } from '../mail-common/owner-tx';
 import { CAMPAIGN_SECRET } from './campaigns.service';
 import { verifyUnsubscribe } from './unsubscribe-token';
 
 export type Preferences = {
+  workspace: { name: string; logoUrl: string | null } | null;
   email: string;
   suppressed: boolean;
   topics: { id: string; name: string; description: string | null; subscribed: boolean }[];
@@ -25,7 +27,7 @@ export class UnsubscribeService {
         sql`select t.id, t.name, t.description, exists (select 1 from topic_unsubscribe u where u.topic_id = t.id and u.email = ${p.e}) as off from unsubscribe_topic t where t.tenant_id = ${p.t} order by t.name`,
       );
       const sup = await row(tx, sql`select 1 from email_suppression where tenant_id = ${p.t} and email = ${p.e}`);
-      return { email: p.e, suppressed: !!sup, topics: topics.map((t) => ({ id: t.id, name: t.name, description: t.description, subscribed: !t.off && !sup })), currentTopicId: p.topic ?? null };
+      return { workspace: await tenantBranding(tx, p.t), email: p.e, suppressed: !!sup, topics: topics.map((t) => ({ id: t.id, name: t.name, description: t.description, subscribed: !t.off && !sup })), currentTopicId: p.topic ?? null };
     });
   }
 

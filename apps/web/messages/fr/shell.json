@@ -32,6 +32,7 @@
     "groupThisRecord": "Cette fiche",
     "groupRecent": "Récents",
     "groupSuggested": "Suggestions",
+    "kindCommand": "Commande",
     "askAi": "Demander à Kasuwa IA : « {query} »",
     "groupAskAi": "Demander à l'IA",
     "modeCommands": "Commandes",

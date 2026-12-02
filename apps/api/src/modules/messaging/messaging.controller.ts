@@ -10,6 +10,7 @@ import { MailErrorFilter } from '../mail-common/error-filter';
 import { BlocklistService } from './blocklist.service';
 import { ComposerService } from './composer.service';
 import { MessagesService } from './messages.service';
+import { SendingPolicyService } from './sending-policy.service';
 import { SendingDomainsService } from './sending-domains/sending-domains.service';
 import { SharedInboxService } from './shared-inbox.service';
 import { TemplatesService } from './templates.service';
@@ -39,6 +40,7 @@ export class MessagingController {
     private readonly tracking: TrackingService,
     private readonly db: DbService,
     private readonly permissions: PermissionService,
+    private readonly sending: SendingPolicyService,
   ) {}
 
   // Reading -------------------------------------------------------------------
@@ -180,6 +182,21 @@ export class MessagingController {
   @TenantRoute()
   async inbox(@Ctx() ctx: RequestContext, @Param('channelId') channelId: string) {
     return { data: await this.messages.channelInbox(ctx, channelId) };
+  }
+
+  // Sending settings -----------------------------------------------------------------
+  @Get('email/sending-settings')
+  @TenantRoute()
+  async sendingSettings(@Ctx() ctx: RequestContext) {
+    this.permissions.assertFlag(ctx, PermissionFlag.WORKSPACE);
+    return { data: await this.sending.get(ctx) };
+  }
+
+  @Put('email/sending-settings')
+  @TenantRoute()
+  async saveSendingSettings(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.permissions.assertFlag(ctx, PermissionFlag.WORKSPACE);
+    return { data: await this.sending.put(ctx, body) };
   }
 
   // Sending domains -----------------------------------------------------------------

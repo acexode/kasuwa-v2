@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, GlobeTimezoneIcon, Skeleton } from '@kasuwa/ui';
@@ -31,11 +32,17 @@ export function PublicBooking({ tenant, slug }: { tenant: string; slug: string }
   const [month, setMonth] = useState(() => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), 1); });
   const [busy, setBusy] = useState(false);
   const base = `/public/booking/${encodeURIComponent(tenant)}/${encodeURIComponent(slug)}`;
-  const tenantName = humanize(tenant);
+  const [brand, setBrand] = useState<{ name: string; logoUrl: string | null } | null>(null);
+  const tenantName = brand?.name ?? humanize(tenant);
   const zone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
-  const timeFmt = useMemo(() => new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hour12: false }), []);
-  const longDay = useMemo(() => new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }), []);
-  const shortWhen = useMemo(() => new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' }), []);
+  const timeFmt = useMemo(() => userDateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hour12: false }), []);
+  const longDay = useMemo(() => userDateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }), []);
+  const shortWhen = useMemo(() => userDateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' }), []);
+
+  // The workspace's real name and logo; the slug-derived name stays until (or unless) it loads.
+  useEffect(() => {
+    api.get<{ data: { name: string; logoUrl: string | null } }>(`/public/branding/${encodeURIComponent(tenant)}`).then((r) => setBrand(r.data)).catch(() => undefined);
+  }, [tenant]);
 
   useEffect(() => {
     void (async () => {
@@ -73,7 +80,7 @@ export function PublicBooking({ tenant, slug }: { tenant: string; slug: string }
 
   const header = (
     <header className="flex h-14 flex-none items-center gap-2.5 border-b border-ring px-4 md:hidden">
-      <BrandTile name={tenantName} /><span className="text-[15px] font-semibold">{tenantName}</span>
+      <BrandTile name={tenantName} logoUrl={brand?.logoUrl} /><span className="text-[15px] font-semibold">{tenantName}</span>
     </header>
   );
   if (error && !page) return <PublicFrame poweredBy={t('poweredBy')}>{header}<p className="p-10 text-center text-slate-strong">{error}</p></PublicFrame>;
@@ -93,11 +100,11 @@ export function PublicBooking({ tenant, slug }: { tenant: string; slug: string }
   const first = new Date(month.getFullYear(), month.getMonth(), 1);
   const lead = (first.getDay() + 6) % 7;
   const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-  const weekdays = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(new Date(2024, 0, 1 + i)).slice(0, 2));
+  const weekdays = Array.from({ length: 7 }, (_, i) => userDateTimeFormat(undefined, { weekday: 'short' }).format(new Date(2024, 0, 1 + i)).slice(0, 2));
   const calendar = (
     <section className="flex flex-col gap-2.5" aria-label={t('calendar')}>
       <div className="flex items-center justify-between">
-        <span className="text-[15px] font-semibold">{new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(month)}</span>
+        <span className="text-[15px] font-semibold">{userDateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(month)}</span>
         <span className="flex gap-1">
           {([['prev', -1, ChevronLeftIcon], ['next', 1, ChevronRightIcon]] as const).map(([k, d, Icon]) => (
             <button key={k} type="button" aria-label={t(k)} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + d, 1))} className="flex size-9 items-center justify-center rounded-lg border border-[var(--k-ring-control)] bg-surface text-slate-strong"><Icon size={16} strokeWidth={2} aria-hidden /></button>
@@ -156,7 +163,7 @@ export function PublicBooking({ tenant, slug }: { tenant: string; slug: string }
       {header}
       <div className="flex flex-1 flex-col md:flex-row">
         <aside className="hidden flex-col gap-3 p-7 md:flex md:w-[300px] md:border-e md:border-ring">
-          <span className="flex items-center gap-2.5"><BrandTile name={tenantName} /><span className="text-[15px] font-semibold">{tenantName}</span></span>
+          <span className="flex items-center gap-2.5"><BrandTile name={tenantName} logoUrl={brand?.logoUrl} /><span className="text-[15px] font-semibold">{tenantName}</span></span>
           <h1 className="text-[26px] font-semibold tracking-[-0.02em]">{page.title}</h1>
           <p className="inline-flex items-center gap-1.5 text-[13.5px] text-slate-strong"><ClockIcon size={15} aria-hidden />{t('minutes', { minutes: page.durationMinutes })}</p>
           {page.description && <p className="text-[14px] leading-[1.6] text-slate-strong">{page.description}</p>}

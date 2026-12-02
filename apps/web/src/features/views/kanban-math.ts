@@ -38,6 +38,22 @@ export function dropPosition(column: { id: string; position?: unknown }[], dragg
   return positionBetween(at > 0 ? posOf(others[at - 1]!) : null, at < others.length ? posOf(others[at]!) : null);
 }
 
+export type StageShare = { key: string; label: string; count: number; value: number | null; pct: number };
+
+/**
+ * Each column's share of the board. By value when the columns carry totals (some above zero), otherwise by deal count.
+ * Percentages are whole numbers and may not add to exactly 100; columns with nothing in them get 0.
+ */
+export function stageShares(cols: { key: string; label: string; count: number; total: number | null }[]): { by: 'value' | 'count'; shares: StageShare[] } {
+  const byValue = cols.some((c) => (c.total ?? 0) > 0);
+  const weight = (c: { count: number; total: number | null }) => (byValue ? Math.max(0, c.total ?? 0) : c.count);
+  const sum = cols.reduce((n, c) => n + weight(c), 0);
+  return {
+    by: byValue ? 'value' : 'count',
+    shares: cols.map((c) => ({ key: c.key, label: c.label, count: c.count, value: c.total, pct: sum > 0 ? Math.round((weight(c) / sum) * 100) : 0 })),
+  };
+}
+
 export type WipState = 'none' | 'ok' | 'full' | 'over';
 
 /** Where a column stands against its work-in-progress limit: `full` at the limit, `over` above it. */

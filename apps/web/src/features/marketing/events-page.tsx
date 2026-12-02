@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -24,15 +25,15 @@ const PAST_COLS = 'minmax(0,1.6fr) 120px 112px 112px 112px 128px 140px';
 /** The hour range of an event in the viewer's zone, "16:00–19:00 WAT". */
 export function useEventTimes() {
   const f = useFormat();
-  const hm = (d: string) => new Intl.DateTimeFormat(f.locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: f.timeZone }).format(new Date(d));
+  const hm = (d: string) => userDateTimeFormat(f.locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: f.timeZone }).format(new Date(d));
   const zone = tzShort(f.timeZone);
   const loc = f.locale.startsWith('en') ? 'en-GB' : f.locale;
   return {
     range: (a: string | null, b: string | null) => (a ? `${hm(a)}${b ? `–${hm(b)}` : ''} ${zone}` : ''),
-    month: (d: string) => new Intl.DateTimeFormat(loc, { month: 'short', timeZone: f.timeZone }).format(new Date(d)).replace('.', '').toUpperCase(),
-    day: (d: string) => new Intl.DateTimeFormat(loc, { day: '2-digit', timeZone: f.timeZone }).format(new Date(d)),
-    short: (d: string) => new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', timeZone: f.timeZone }).format(new Date(d)),
-    long: (d: string) => new Intl.DateTimeFormat(loc, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: f.timeZone }).format(new Date(d)).replace(/^(S+),/, '$1'),
+    month: (d: string) => userDateTimeFormat(loc, { month: 'short', timeZone: f.timeZone }).format(new Date(d)).replace('.', '').toUpperCase(),
+    day: (d: string) => userDateTimeFormat(loc, { day: '2-digit', timeZone: f.timeZone }).format(new Date(d)),
+    short: (d: string) => userDateTimeFormat(loc, { day: 'numeric', month: 'short', timeZone: f.timeZone }).format(new Date(d)),
+    long: (d: string) => userDateTimeFormat(loc, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: f.timeZone }).format(new Date(d)).replace(/^(S+),/, '$1'),
     hm,
   };
 }

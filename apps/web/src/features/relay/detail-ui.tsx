@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import type { ReactNode } from 'react';
 import { CheckIcon, cn } from '@kasuwa/ui';
 import { Pill, type PillTone } from './relay-ui';
@@ -169,7 +170,7 @@ export function NameDisc({ name }: { name: string }) {
   return <span aria-hidden className="flex size-6 flex-none items-center justify-center rounded-full bg-divider text-[12px] font-semibold text-slate-strong">{letters}</span>;
 }
 
-const parts = (d: Date, locale: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, o).formatToParts(d);
+const parts = (d: Date, locale: string, o: Intl.DateTimeFormatOptions) => userDateTimeFormat(locale, o).formatToParts(d);
 const part = (ps: Intl.DateTimeFormatPart[], type: string) => ps.find((p) => p.type === type)?.value ?? '';
 const asDate = (d: string | Date) => (typeof d === 'string' && d.length === 10 ? new Date(`${d}T12:00:00Z`) : new Date(d));
 

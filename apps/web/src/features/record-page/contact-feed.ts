@@ -1,3 +1,4 @@
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import type { TimelineEntry } from '@/features/activities/api';
 import type { ConversationThread, ReceivedPayment } from './contact360-api';
 
@@ -52,7 +53,7 @@ export const inFilter = (i: FeedItem, f: FeedFilter): boolean => f === 'all' || 
 /** Calendar day of an instant in a time zone, as a sortable key. */
 export function dayKeyIn(iso: string, timeZone: string): string {
   try {
-    return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+    return userDateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
   } catch {
     return iso.slice(0, 10);
   }
@@ -73,7 +74,7 @@ export function groupByDayIn<T extends { at: string }>(items: T[], timeZone: str
 /** Short zone name for the "All times WAT" label: WAT for Africa/Lagos, the runtime's own short name elsewhere. */
 export function zoneLabel(timeZone: string): string {
   try {
-    return new Intl.DateTimeFormat('en-NG', { timeZone, timeZoneName: 'short' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value ?? timeZone;
+    return userDateTimeFormat('en-NG', { timeZone, timeZoneName: 'short' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value ?? timeZone;
   } catch {
     return timeZone;
   }

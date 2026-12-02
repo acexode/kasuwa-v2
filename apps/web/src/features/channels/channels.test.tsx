@@ -19,6 +19,7 @@ import { CommunicationPage } from '../settings/communication/communication-page'
 import { DispositionsPage, groupRows, groupTone, thenOf } from '../telephony/dispositions-page';
 import { TelephonyAdminPage } from '../telephony/telephony-admin-page';
 import { ChannelsPage, groupTemplates } from './channels-page';
+import { ConnectChannelSheet } from './connect-sheet';
 import { EmailSettingsPage, EmailTopicsPage, maskEmail } from './email-topics-page';
 import { loadOf, parseSkills, RoutingPage } from './routing-page';
 
@@ -202,10 +203,27 @@ describe('email and sending domains', () => {
     await waitFor(() => expect(body).toEqual({ domain: 'mail.example.com' }));
   });
 
-  it('says plainly that sending settings are not built yet', async () => {
-    server.use(...common());
+  it('saves the default sender, reply-to and tracking', async () => {
+    let body: unknown;
+    server.use(...common(),
+      http.get('/api/v1/email/sending-settings', () => json({ defaultFromName: null, defaultFromEmail: null, replyTo: null, trackOpens: true, trackClicks: true })),
+      http.put('/api/v1/email/sending-settings', async ({ request }) => { body = await request.json(); return json({}); }));
     renderApp(<EmailSettingsPage />, { msgs });
-    expect(await screen.findByText('Sending settings are not available yet')).toBeTruthy();
+    await userEvent.type(await screen.findByLabelText('Sender address'), 'hello@sahel.ng');
+    await userEvent.type(screen.getByLabelText('Reply-to address'), 'help@sahel.ng');
+    await userEvent.click(screen.getByRole('switch', { name: 'Track opens' }));
+    await userEvent.click(within(screen.getByRole('region', { name: 'Unsaved changes' })).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(body).toEqual({ defaultFromName: null, defaultFromEmail: 'hello@sahel.ng', replyTo: 'help@sahel.ng', trackOpens: false, trackClicks: true }));
+  });
+
+  it('Facebook sign-in explains what to configure when Meta is not set up', async () => {
+    server.use(...common(),
+      http.get('/api/v1/channels/accounts', () => json([])),
+      http.get('/api/v1/channels/providers', () => json([{ kind: 'WHATSAPP', provider: 'meta_cloud' }])),
+      http.get('/api/v1/channels/meta/oauth/status', () => json({ configured: false, needs: ['META_APP_ID', 'META_APP_SECRET'] })));
+    renderApp(<ConnectChannelSheet open onOpenChange={() => undefined} initialKind="WHATSAPP" />, { msgs });
+    expect(await screen.findByText(/An administrator needs to set META_APP_ID, META_APP_SECRET/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Continue with Facebook' })).toBeDisabled();
   });
 });
 

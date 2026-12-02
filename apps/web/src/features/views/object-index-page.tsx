@@ -18,6 +18,7 @@ import { useAccess } from '@/features/actions/access';
 import { titleValue } from '@/features/actions/action-model';
 import { ApiError } from '@/lib/api';
 import { InlineNewRow, useCreateRecord } from '@/features/actions/create-record';
+import { SPLIT_OPEN_EVENT, type SplitOpenDetail } from '@/features/actions/open-created';
 import { ObjectOptionsMenu } from '@/features/actions/options-menu';
 import { RowContextMenu } from '@/features/actions/row-context-menu';
 import { SelectionBar } from '@/features/actions/selection-bar';
@@ -134,6 +135,17 @@ export function ObjectIndexPage({ object }: { object: string }) {
     void savePrefs({ rowsPerPage: n });
   };
   const [splitId, setSplitId] = useState<string | null>(null);
+  // A record just created in "split" mode opens beside this list.
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<SplitOpenDetail>).detail;
+      if (d.object !== object || trash) return;
+      d.handled = true;
+      setSplitId(d.id);
+    };
+    window.addEventListener(SPLIT_OPEN_EVENT, on);
+    return () => window.removeEventListener(SPLIT_OPEN_EVENT, on);
+  }, [object, trash]);
 
   // Re-seed the editable state when the user switches views or the saved view / metadata changes.
   useEffect(() => {
@@ -234,6 +246,21 @@ export function ObjectIndexPage({ object }: { object: string }) {
   // Stage keys of the pipeline match the stage options; a stage with a checklist or required fields is "gated" (shows a lock, asks on entry).
   const gates = useMemo(() => new Map((activePipeline?.stages ?? []).filter((st) => gateSize(st) > 0).map((st) => [st.key, gateSize(st)])), [activePipeline]);
   const [gate, setGate] = useState<{ row: RecordRow; field: string; value: string | null; position?: number; items: GateItem[] } | null>(null);
+  const gatePanel = (inline: boolean) => gate && (
+        <StageGatePanel
+          inline={inline} open row={gate.row} fields={fields}
+          title={recordLabel(meta.data, gate.row, gate.row.id.slice(0, 8))}
+          fromLabel={stageOptions.find((o) => o.value === gate.row[gate.field])?.label ?? ''}
+          toLabel={stageOptions.find((o) => o.value === gate.value)?.label ?? ''}
+          items={gate.items}
+          onClose={() => setGate(null)}
+          // The panel stays open with the server's reason if the API still rejects the move.
+          onComplete={async (typed) => {
+            await patch.mutateAsync({ id: gate.row.id, patch: { [gate.field]: gate.value, ...typed, ...(gate.position !== undefined ? { position: gate.position } : {}) }, updatedAt: gate.row.updatedAt });
+            setGate(null);
+          }}
+        />
+  );
   const moveCard = (r: RecordRow, field: string, value: string | null, position?: number) => {
     const items = deals && value && r[field] !== value ? gateItemsFor(activePipeline?.stages ?? [], value, r, typeof r[field] === 'string' ? (r[field] as string) : null, fields) : [];
     if (items.length > 0) { setGate({ row: r, field, value, position, items }); return; }
@@ -461,6 +488,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
               hidden={state.groupBy[0]?.hidden} onOpenRecord={open} onEndReached={onEnd} totals={columnTotals.data}
               canCreate={canCreate} autoCompose={creating} onComposeClose={() => setCreating(false)} onCreateCard={createCard}
               onMove={moveCard}
+              inlineSlot={gate && gate.value ? { column: gate.value, node: gatePanel(true) } : null}
             />
           ) : !trash && view.type === 'CALENDAR' ? (
             <CalendarView
@@ -505,21 +533,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
         </>
       )}
 
-      {gate && (
-        <StageGatePanel
-          open row={gate.row} fields={fields}
-          title={recordLabel(meta.data, gate.row, gate.row.id.slice(0, 8))}
-          fromLabel={stageOptions.find((o) => o.value === gate.row[gate.field])?.label ?? ''}
-          toLabel={stageOptions.find((o) => o.value === gate.value)?.label ?? ''}
-          items={gate.items}
-          onClose={() => setGate(null)}
-          // The panel stays open with the server's reason if the API still rejects the move.
-          onComplete={async (typed) => {
-            await patch.mutateAsync({ id: gate.row.id, patch: { [gate.field]: gate.value, ...typed, ...(gate.position !== undefined ? { position: gate.position } : {}) }, updatedAt: gate.row.updatedAt });
-            setGate(null);
-          }}
-        />
-      )}
+      {gate && !(view?.type === 'KANBAN' && !trash && gate.value) && gatePanel(false)}
       {recordActions.dialogs}
       <ExportDialog open={exporting} onOpenChange={setExporting} object={object} viewId={view?.id} filter={selection.size ? undefined : queryFilter} sort={state?.sorts} columns={state ? cols.map((c) => c.field.apiName) : undefined} ids={selection.size && !allMatching ? [...selection] : undefined} />
       <Dialog

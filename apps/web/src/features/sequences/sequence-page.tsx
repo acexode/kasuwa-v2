@@ -156,7 +156,7 @@ export function SequencePage({ id }: { id: string }) {
           <Crumbs items={[{ label: s('crumb.marketing'), href: `/${tenant}/marketing/sequences` }, { label: s('crumb.sequences'), href: `/${tenant}/marketing/sequences` }, seq.name]} />
           <div className="flex flex-wrap items-center gap-3">
             <input aria-label={s('name')} value={name ?? seq.name} onChange={(e) => setName(e.target.value)} onBlur={() => { if (name !== null && name.trim() && name !== seq.name) patch.mutate({ name: name.trim() }); setName(null); }}
-              className="m-0 min-w-[8ch] max-w-full flex-[0_1_auto] bg-transparent [field-sizing:content] text-2xl leading-[1.25] font-semibold tracking-[-0.02em] outline-none" />
+              className="m-0 min-w-[8ch] max-w-full flex-[0_1_auto] bg-transparent [field-sizing:content] text-2xl leading-[1.25] font-semibold tracking-[-0.02em] outline-none focus-visible:ring-2 focus-visible:ring-focus" />
             <Pill tone={TONE[seq.status] ?? 'neutral'}>{s(`status.${seq.status}`)}</Pill>
           </div>
           <span className="text-md text-slate tabular-nums">{sub}</span>

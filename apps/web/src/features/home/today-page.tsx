@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -146,7 +147,7 @@ function SalesAside({ data, tenant }: { data: TodayData; tenant: string }) {
   const money = (m: { amountMinor: string; currencyCode: string } | null) => (m ? <span title={f.money(m)}>{compactMoney(m.amountMinor, m.currencyCode, locale)}</span> : '—');
   return (
     <>
-      <Block title={t('title')} hint={new Intl.DateTimeFormat(locale, { month: 'long' }).format(now)}>
+      <Block title={t('title')} hint={userDateTimeFormat(locale, { month: 'long' }).format(now)}>
         <Numbers>
           <Stat label={t('pipeline')} value={money(pipeline)} delta={t('openDeals', { count: open.length })} />
           <Stat label={t('won')} value={money(won)} delta={t('wonDeals', { count: data.won.length })} />
@@ -289,7 +290,7 @@ export function TodayPage() {
     snooze: (item, c) => local.snooze(item.id, c.until),
   };
 
-  const dateLine = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
+  const dateLine = userDateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
   const greeting = name ? t(`greeting.${greetingKey(now.getHours())}`, { name }) : t(`greetingAnon.${greetingKey(now.getHours())}`);
 
   const shell = (body: ReactNode) => (
@@ -308,8 +309,8 @@ export function TodayPage() {
 
   // Desktop sales reps and managers get the dashboard; the mobile Today and the other layouts keep the list-led page below.
   if (desktop && (layout === 'sales' || layout === 'manager')) {
-    const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hour12: false, timeZoneName: 'short' }).format(now);
-    const parts = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).formatToParts(now);
+    const time = userDateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hour12: false, timeZoneName: 'short' }).format(now);
+    const parts = userDateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).formatToParts(now);
     const p = (k: string) => parts.find((x) => x.type === k)?.value ?? '';
     const line = [`${p('weekday')} ${p('day')} ${p('month')}`, time, layout === 'manager' && role ? role : null].filter(Boolean).join(' · ');
     const headline = <Headline facts={facts} tenant={tenant} compact />;

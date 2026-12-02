@@ -268,6 +268,24 @@ describe('Queues screen', () => {
     await waitFor(() => expect(saved?.keys[0]?.name).toBe('Pay a bill'));
   });
 
+  it('uploads a recording for a key and saves its file with the menu', async () => {
+    let saved: Ivr | undefined;
+    const chunks: number[] = [];
+    server.use(...handlers,
+      http.post('/api/v1/uploads', () => HttpResponse.json({ data: { id: 's1', received: 0, totalSize: 5, status: 'open', fileId: null } }, { status: 201 })),
+      http.put('/api/v1/uploads/s1', async ({ request }) => { chunks.push((await request.arrayBuffer()).byteLength); return HttpResponse.json({ data: { id: 's1', received: 5, totalSize: 5, status: 'complete', fileId: 'f1' } }); }),
+      http.put('/api/v1/telephony/ivr', async ({ request }) => { saved = (await request.json()) as Ivr; return HttpResponse.json({ data: { config: saved } }); }));
+    renderApp(<QueuesPage />, { msgs });
+    await userEvent.click(await screen.findByRole('tab', { name: 'Recording' }));
+    expect(screen.queryByText(/not connected yet/)).not.toBeInTheDocument();
+    const file = new File(['hello'], 'welcome.mp3', { type: 'audio/mpeg' });
+    await userEvent.upload(screen.getByLabelText('Upload recording', { selector: 'input' }), file);
+    expect(await screen.findByText('welcome.mp3', {}, { timeout: 6000 })).toBeInTheDocument();
+    expect(chunks).toEqual([5]);
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(saved?.keys[0]?.message?.recording).toMatchObject({ name: 'welcome.mp3', fileId: 'f1' }));
+  });
+
   it('lists each queue with agents, wait and service level against target, and the long-wait rules', async () => {
     server.use(...handlers);
     renderApp(<QueuesPage />, { msgs });

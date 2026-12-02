@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import type { ReactNode } from 'react';
 import { DropdownMenu, cn, type MenuItem } from '@kasuwa/ui';
 import { MoreGlyph, moreBtnCls } from '@/features/settings/ws-ui';
@@ -94,7 +95,7 @@ const ZONE_ABBR: Record<string, string> = {
 export function zoneLabel(zone: string, locale: string, at = new Date()): string {
   if (ZONE_ABBR[zone]) return ZONE_ABBR[zone]!;
   try {
-    return new Intl.DateTimeFormat(locale, { timeZone: zone, timeZoneName: 'short' }).formatToParts(at).find((p) => p.type === 'timeZoneName')?.value ?? zone;
+    return userDateTimeFormat(locale, { timeZone: zone, timeZoneName: 'short' }).formatToParts(at).find((p) => p.type === 'timeZoneName')?.value ?? zone;
   } catch {
     return zone;
   }

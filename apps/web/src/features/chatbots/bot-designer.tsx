@@ -69,7 +69,7 @@ export function PhonePreview({ name, sim, onSend, onRestart }: { name: string; s
               <div ref={end} />
             </div>
             <form className="mx-2 mb-2.5 flex h-11 flex-none items-center rounded-full bg-surface px-3" onSubmit={(e) => { e.preventDefault(); const v = draft.trim(); if (v && waiting) { onSend(v); setDraft(''); } }}>
-              <input aria-label={t('testInputs')} value={draft} disabled={!waiting} onChange={(e) => setDraft(e.target.value)} placeholder={waiting ? t('designer.typeReply') : ''} className="min-w-0 flex-1 bg-transparent text-[12.5px] outline-none placeholder:text-slate" />
+              <input aria-label={t('testInputs')} value={draft} disabled={!waiting} onChange={(e) => setDraft(e.target.value)} placeholder={waiting ? t('designer.typeReply') : ''} className="min-w-0 flex-1 bg-transparent text-[12.5px] outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" />
             </form>
           </div>
         </div>

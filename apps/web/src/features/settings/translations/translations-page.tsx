@@ -89,6 +89,17 @@ export function TranslationsPage() {
     onError: (e) => notify.error(e),
   });
 
+  // Missing labels of the object on screen, in batches the server accepts. Drafts only fill the boxes: the admin still reviews and saves.
+  const missingRows = objectRows.filter((r) => !isTranslated(r)).slice(0, 150);
+  const draftAi = useMutation({
+    mutationFn: async () => (await api.post<{ data: Record<string, string> }>('/metadata/translations/draft', { locale: cur, items: missingRows.map((r) => ({ id: r.id, text: r.source })) })).data,
+    onSuccess: (drafts) => {
+      setEdits((e) => ({ ...e, [cur]: { ...(e[cur] ?? {}), ...drafts } }));
+      notify.success(t('drafted', { n: Object.keys(drafts).length }));
+    },
+    onError: (e) => notify.error(e),
+  });
+
   const exportCsv = () => {
     const rows = list.flatMap((o) => (rowsOf.get(o.id) ?? []).map((r) => ({ object: o.labelPlural, kind: kindOf(r), english: english(r), translated: storedByRowId.get(r.id) ?? '' })));
     const url = URL.createObjectURL(new Blob(['﻿' + translatorCsv(rows)], { type: 'text/csv;charset=utf-8' }));
@@ -153,7 +164,7 @@ export function TranslationsPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <FilterChip label={t('status')} idle={t('allLabels')} value={status} onChange={setStatus} options={[{ value: 'missing', label: t('missingOnly') }, { value: 'done', label: t('translatedOnly') }]} anyLabel={t('allLabels')} prefix={false} />
                 <span className="flex-1" />
-                <button type="button" disabled title={t('aiNotYet')} className={cn(relBtn, '!h-8 !rounded-[8px] !text-[13px]')}><SparklesIcon size={14} />{t('draftAi')}</button>
+                <button type="button" disabled={!missingRows.length || draftAi.isPending} title={t('draftAiHint')} onClick={() => draftAi.mutate()} className={cn(relBtn, '!h-8 !rounded-[8px] !text-[13px]')}><SparklesIcon size={14} />{draftAi.isPending ? t('drafting') : t('draftAi')}</button>
               </div>
               <Surface>
                 <div role="table" aria-label={t('title')}>

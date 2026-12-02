@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
 import { z } from 'zod';
+import { BigQueryDriver, SnowflakeDriver } from './warehouse.rest-drivers';
 
 export type WarehouseColumn = { name: string; type: 'text' | 'double precision' | 'boolean' | 'timestamptz' | 'date' | 'jsonb' };
 
@@ -73,23 +74,11 @@ export class PostgresDriver implements WarehouseDriver {
   }
 }
 
-/** Interface-complete stub: the real client is added when a tenant needs it, without changing callers. */
-class StubDriver implements WarehouseDriver {
-  constructor(readonly id: 'bigquery' | 'snowflake') {}
-  async test(): Promise<void> {
-    throw new DriverNotAvailableError(`The ${this.id} driver is not available yet`);
-  }
-  async replaceTable(): Promise<number> {
-    throw new DriverNotAvailableError(`The ${this.id} driver is not available yet`);
-  }
-  async close(): Promise<void> {}
-}
-
 export function createDriver(id: string, config: unknown): WarehouseDriver {
   switch (id) {
     case 'postgres': return new PostgresDriver(PostgresConfigSchema.parse(config));
-    case 'bigquery': BigQueryConfigSchema.parse(config); return new StubDriver('bigquery');
-    case 'snowflake': SnowflakeConfigSchema.parse(config); return new StubDriver('snowflake');
+    case 'bigquery': return new BigQueryDriver(BigQueryConfigSchema.parse(config));
+    case 'snowflake': return new SnowflakeDriver(SnowflakeConfigSchema.parse(config));
     default: throw new Error(`Unknown warehouse driver "${id}"`);
   }
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -34,9 +35,9 @@ const PERIODS: BoardPeriod[] = ['week', 'month', 'quarter'];
 
 function periodLabel(b: Pick<Board, 'period' | 'from'>, fmt: string, t: (k: string, v?: Record<string, string | number>) => string): string {
   const d = new Date(new Date(b.from).getTime() + 3_600_000); // local midnight is UTC+1
-  if (b.period === 'month') return new Intl.DateTimeFormat(fmt, { month: 'long', timeZone: 'UTC' }).format(d);
+  if (b.period === 'month') return userDateTimeFormat(fmt, { month: 'long', timeZone: 'UTC' }).format(d);
   if (b.period === 'quarter') return t('quarterLabel', { q: Math.floor(d.getUTCMonth() / 3) + 1, year: d.getUTCFullYear() });
-  return t('weekOf', { date: new Intl.DateTimeFormat(fmt, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d) });
+  return t('weekOf', { date: userDateTimeFormat(fmt, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d) });
 }
 
 function WeightsSheet({ open, onOpenChange, board }: { open: boolean; onOpenChange: (o: boolean) => void; board: Board }) {

@@ -25,7 +25,7 @@ export function SearchBox({ value, onChange, placeholder, collapsed }: { value: 
   return (
     <label className="flex h-8 w-[284px] max-w-full items-center gap-2 rounded-[8px] bg-surface px-3 text-[13px] text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)] focus-within:shadow-[inset_0_0_0_2px_var(--k-focus)]">
       <SearchIcon size={14} strokeWidth={2} aria-hidden className="shrink-0" />
-      <input ref={ref} type="search" onBlur={() => { if (collapsed && !value) setOpen(false); }} aria-label={t('searchInView')} placeholder={placeholder ?? t('searchInView')} value={value} onChange={(e) => onChange(e.target.value)} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-slate" />
+      <input ref={ref} type="search" onBlur={() => { if (collapsed && !value) setOpen(false); }} aria-label={t('searchInView')} placeholder={placeholder ?? t('searchInView')} value={value} onChange={(e) => onChange(e.target.value)} className="min-w-0 flex-1 bg-transparent text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" />
     </label>
   );
 }

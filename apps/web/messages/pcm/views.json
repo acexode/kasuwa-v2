@@ -180,5 +180,7 @@
   "wipNone": "None",
   "wipCount": "{count} of {limit} cards",
   "wipOver": "{extra, plural, one {# pass the limit} other {# pass the limit}}",
-  "wipFull": "E don reach limit"
+  "wipFull": "E don reach limit",
+  "shareByValue": "Share of the pipeline by value, by stage",
+  "shareByCount": "Share of the pipeline by number of deals, by stage"
 }

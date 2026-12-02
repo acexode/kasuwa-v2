@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -202,7 +203,7 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
   const channelLabel = channel === 'whatsapp' ? 'WhatsApp' : channel === 'email' ? 'Email' : 'SMS';
   const budget = est?.budget ?? null;
   const money = (minor: number | string, currencyCode: string) => f.money({ amountMinor: String(Math.round(Number(minor))), currencyCode });
-  const monthName = new Intl.DateTimeFormat(f.locale, { month: 'long' }).format(new Date());
+  const monthName = userDateTimeFormat(f.locale, { month: 'long' }).format(new Date());
   const sendClick = async () => {
     if (budget?.over) {
       const over = budget.thisSendMinor + budget.spentMinor - budget.budgetMinor;
@@ -246,7 +247,7 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
         <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-1.5">
           <Crumbs items={[{ label: t('crumb.marketing'), href: `/${tenant}/marketing/broadcasts` }, { label: t('crumb.broadcasts'), href: `/${tenant}/marketing/broadcasts` }, title]} />
           <div className="flex flex-wrap items-center gap-3">
-            <input aria-label={t('name')} placeholder={t('namePlaceholder')} value={name} onChange={(e) => setName(e.target.value)} className="m-0 min-w-[8ch] max-w-full flex-[0_1_auto] bg-transparent [field-sizing:content] text-2xl leading-[1.25] font-semibold tracking-[-0.02em] outline-none placeholder:text-text-disabled" />
+            <input aria-label={t('name')} placeholder={t('namePlaceholder')} value={name} onChange={(e) => setName(e.target.value)} className="m-0 min-w-[8ch] max-w-full flex-[0_1_auto] bg-transparent [field-sizing:content] text-2xl leading-[1.25] font-semibold tracking-[-0.02em] outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-text-disabled" />
             <Pill tone="neutral">{t(`status.${saved.data?.status ?? 'draft'}`)}</Pill>
           </div>
         </div>

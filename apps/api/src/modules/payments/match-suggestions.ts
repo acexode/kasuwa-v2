@@ -23,11 +23,13 @@ export function nameSimilarity(a: string | null | undefined, b: string | null | 
   return both / Math.min(x.size, y.size);
 }
 
-export function scoreInvoice(p: MatchPayment, inv: MatchInvoice): { score: number; reasons: MatchReason[] } {
+export type ScoreOptions = { /** Look for the invoice number in the narration and reference. */ byReference?: boolean };
+
+export function scoreInvoice(p: MatchPayment, inv: MatchInvoice, opts: ScoreOptions = {}): { score: number; reasons: MatchReason[] } {
   const reasons: MatchReason[] = [];
   let score = 0;
   const haystack = `${p.narration ?? ''} ${p.reference ?? ''}`.toLowerCase();
-  if (inv.number && haystack.includes(inv.number.toLowerCase())) { score += 50; reasons.push({ code: 'numberInNarration' }); }
+  if ((opts.byReference ?? true) && inv.number && haystack.includes(inv.number.toLowerCase())) { score += 50; reasons.push({ code: 'numberInNarration' }); }
   if (inv.rememberedCompany) { score += 40; reasons.push({ code: 'rememberedName' }); }
   else {
     const sim = nameSimilarity(p.payerName, inv.customer);
@@ -45,9 +47,9 @@ export function scoreInvoice(p: MatchPayment, inv: MatchInvoice): { score: numbe
 }
 
 /** Best first; ties go to the larger balance so part payments land on the bigger debt. */
-export function rankInvoices(p: MatchPayment, invoices: MatchInvoice[]) {
+export function rankInvoices(p: MatchPayment, invoices: MatchInvoice[], opts: ScoreOptions = {}) {
   return invoices
-    .map((inv) => ({ inv, ...scoreInvoice(p, inv) }))
+    .map((inv) => ({ inv, ...scoreInvoice(p, inv, opts) }))
     .sort((a, b) => b.score - a.score || (a.inv.balanceMinor > b.inv.balanceMinor ? -1 : 1));
 }
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -10,6 +11,7 @@ import { errMessage, usePortal } from './portal-context';
 type Programme = { id: string; name: string };
 type Resp<T> = { data: T; meta?: { available?: boolean; capabilities?: Record<string, boolean> } };
 type Metric = { key: string; label: string; value: number | null; target: number | null; unit: string };
+type Trend = { key: string; label: string; unit: string; points: { date: string; value: number | null }[] };
 type Script = { id: string; name: string; version: string; summary: string | null };
 type Report = { id: string; name: string; period: string; url: string | null; pdfUrl?: string | null };
 type UsageLine = { label: string; quantity: number; unit: string; amountMinor: string | null; currencyCode: string | null };
@@ -33,9 +35,31 @@ function Section<T>({ q, children, empty }: { q: ReturnType<typeof useSection<T>
 
 const money = (minor: string, currency: string | null): string => (Number(minor) / 100).toLocaleString(undefined, { style: 'currency', currency: currency ?? 'NGN' });
 
+/** A daily line chart. Days without a value leave a gap rather than dropping to zero. */
+export function TrendChart({ trend, label }: { trend: Trend; label: string }) {
+  const w = 240, h = 56, pad = 4;
+  const vals = trend.points.map((p) => p.value);
+  const nums = vals.filter((v): v is number => v !== null);
+  if (!nums.length) return <p className="text-[13px] text-slate">{label}</p>;
+  const lo = trend.unit === 'percent' ? Math.min(0, ...nums) : 0;
+  const hi = Math.max(trend.unit === 'percent' ? 100 : 1, ...nums);
+  const x = (i: number) => pad + (i * (w - pad * 2)) / Math.max(1, vals.length - 1);
+  const y = (v: number) => h - pad - ((v - lo) / (hi - lo || 1)) * (h - pad * 2);
+  // Break the line wherever a day has no value.
+  const runs: string[] = [];
+  let cur: string[] = [];
+  vals.forEach((v, i) => { if (v === null) { if (cur.length) runs.push(cur.join(' ')); cur = []; } else cur.push(`${x(i).toFixed(1)},${y(v).toFixed(1)}`); });
+  if (cur.length) runs.push(cur.join(' '));
+  return (
+    <svg role="img" aria-label={label} viewBox={`0 0 ${w} ${h}`} className="h-14 w-full text-jade">
+      {runs.map((r, i) => (r.includes(' ') ? <polyline key={i} points={r} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /> : <circle key={i} cx={r.split(',')[0]} cy={r.split(',')[1]} r="2.5" fill="currentColor" />))}
+    </svg>
+  );
+}
+
 function Dashboard({ programme }: { programme: string }) {
   const t = useTranslations('portal.bpo');
-  const q = useSection<{ asOf: string; metrics: Metric[] }>(programme, 'dashboard');
+  const q = useSection<{ asOf: string; metrics: Metric[]; trends?: Trend[] }>(programme, 'dashboard');
   return (
     <Section q={q}>
       {(d) => (
@@ -50,6 +74,26 @@ function Dashboard({ programme }: { programme: string }) {
               </div>
             );
           })}
+          {(d.trends ?? []).length > 0 && (
+            <section className="col-span-2 mt-2 flex flex-col gap-3 md:col-span-4" aria-label={t('trends.title')}>
+              <h3 className="m-0 text-[15px] font-semibold">{t('trends.title')}</h3>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
+                {d.trends!.map((tr) => {
+                  const last = [...tr.points].reverse().find((p) => p.value !== null)?.value ?? null;
+                  const name = t.has(`trends.${tr.key}`) ? t(`trends.${tr.key}`) : tr.label;
+                  return (
+                    <div key={tr.key} className="flex flex-col gap-2 rounded-xl p-3.5 ring-1 ring-ring md:p-5">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className="text-[13.5px] text-slate-strong">{name}</p>
+                        <p className="text-[13px] font-semibold tabular-nums">{last === null ? t('noValue') : tr.unit === 'percent' ? `${last}%` : last}</p>
+                      </div>
+                      <TrendChart trend={tr} label={t('trends.chart', { name })} />
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
         </div>
       )}
     </Section>
@@ -165,7 +209,7 @@ function RecordingItem({ programme, rec }: { programme: string; rec: RecordingRo
   const p = usePortal();
   const [url, setUrl] = useState<string | null>(null);
   const [stale, setStale] = useState(false);
-  const fmtDate = (iso: string) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  const fmtDate = (iso: string) => userDateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
   const play = useMutation({
     mutationFn: () => p.get<{ data: { url: string } }>(`/portal/bpo/programmes/${programme}/recordings/${rec.id}/url`),
     onSuccess: (r) => { setStale(false); setUrl(r.data.url); },
@@ -207,7 +251,7 @@ export function BpoPortal() {
   if (!list.length) return <EmptyState title={t('noProgrammes')} />;
   const programme = chosen || list[0]!.id;
   const tab = (value: string, perm: string, content: React.ReactNode) => ({ value, label: t(`tabs.${value}`), content, disabled: !p.can(perm) });
-  const fmtDate = (iso: string) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  const fmtDate = (iso: string) => userDateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
   const items = [
     tab('dashboard', 'bpo.dashboard', <Dashboard programme={programme} />),
     tab('tickets', 'bpo.tickets', <SimpleList<{ id: string; number: string | null; subject: string; status: string }> programme={programme} section="tickets" enabled={p.can('bpo.tickets')} render={(r) => <div className="flex gap-3"><span className="font-mono text-xs text-slate">{r.number}</span><span className="flex-1">{r.subject}</span><Tag>{r.status}</Tag></div>} />),

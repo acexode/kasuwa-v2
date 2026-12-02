@@ -215,5 +215,10 @@
     "apiName": "API NAME",
     "type": "TYPE",
     "required": "REQUIRED"
-  }
+  },
+  "indexQueued": "Index build queued",
+  "indexRunning": "Building the search index: {done} of {total}",
+  "indexDone": "Search index is up to date ({total} records)",
+  "indexFailed": "Index build failed: {error}",
+  "rebuildIndex": "Rebuild index"
 }

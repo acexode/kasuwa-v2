@@ -1,3 +1,4 @@
+import { isReservedSlug } from '../../core/tenancy/reserved-slugs';
 import { randomBytes } from 'node:crypto';
 import { promises as dns } from 'node:dns';
 import { Injectable } from '@nestjs/common';
@@ -73,6 +74,14 @@ const present = (t: TenantRow): Workspace => ({
 export class WorkspaceService {
   constructor(private readonly db: DbService) {}
 
+  /** What a customer-facing page may show about the workspace: its name, logo and policy links. Nothing else leaves the tenant row. */
+  async publicBranding(slug: string) {
+    const t = await this.db.withGlobalTx((tx) => row<{ name: string; slug: string; status: string; settings: { logoUrl?: string; legal?: { privacyPolicyUrl?: string; termsUrl?: string } } }>(tx, sql`select name, slug, status, settings from tenant where slug = ${slug.toLowerCase()}`));
+    if (!t || t.status !== 'active') throw notFound('Workspace not found');
+    const https = (u?: string) => (u && /^https?:\/\//i.test(u) ? u : null);
+    return { name: t.name, slug: t.slug, logoUrl: https(t.settings?.logoUrl), privacyPolicyUrl: https(t.settings?.legal?.privacyPolicyUrl), termsUrl: https(t.settings?.legal?.termsUrl) };
+  }
+
   async get(ctx: RequestContext): Promise<Workspace> {
     const t = await this.db.withGlobalTx((tx) => row<TenantRow>(tx, sql`select * from tenant where id = ${ctx.tenantId}`));
     if (!t) throw notFound('Workspace');
@@ -96,6 +105,7 @@ export class WorkspaceService {
     if (p.languages !== undefined) settingsPatch.languages = p.languages;
     await this.db.withGlobalTx(async (tx) => {
       if (p.slug) {
+        if (isReservedSlug(p.slug)) throw conflict('That workspace address is reserved');
         const taken = await row(tx, sql`select 1 as x from tenant where slug = ${p.slug} and id <> ${ctx.tenantId}`);
         if (taken) throw conflict('That workspace address is taken');
       }

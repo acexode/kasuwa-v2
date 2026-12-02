@@ -11,7 +11,9 @@
     "recommended": "We recommend am",
     "noProviders": "No way to connect this channel dey yet.",
     "facebook": "Continue with Facebook",
-    "facebookNote": "Sign in with Facebook no dey yet. Put the access token and IDs from your Meta app for the next step.",
+    "facebookNote": "Sign in with Facebook and pick the account wey you wan connect. Or put the access token and IDs from your Meta app for the next step.",
+    "facebookNotSetUp": "Facebook sign-in never set up for this server yet. Admin must set {needs}. Before then, put the access token and IDs from your Meta app for the next step.",
+    "metaPick": {"title":"Choose wetin to connect","body":"Na the accounts wey you share with Kasuwa be these. Pick the one wey you wan connect.","expired":"This Facebook sign-in don expire. Close am and start again."},
     "secretsNote": "We lock tokens and secrets, and dem no go show again.",
     "ussdBody": "You go build USSD menu for Chatbots. Set one up there and e go show here with im short code.",
     "ussdOpen": "Open Chatbots",
@@ -44,7 +46,13 @@
     "templatesHint": "You need dem to start conversation or message person after 24 hours",
     "sync": "Sync from Meta",
     "noTemplates": "No template yet. Sync from Meta or add the Kasuwa templates.",
-    "col": { "template": "Template", "type": "Type", "languages": "Languages", "status": "Status", "use": "Use" },
+    "col": {
+      "template": "Template",
+      "type": "Type",
+      "languages": "Languages",
+      "status": "Status",
+      "use": "Use"
+    },
     "inReview": "Dem dey check am",
     "rejectedNoReason": "Meta reject am",
     "ready": "Ready to send",
@@ -69,7 +77,9 @@
     "quality": "Quality rating",
     "lastIn": "Last message wey enter",
     "approved": "Approved templates",
-    "provider": "Provider"
+    "provider": "Provider",
+    "quickReplies": "Quick replies",
+    "quickRepliesHint": "Buttons wey dey show for chat window before visitor type. One for each line, up to {max}."
   },
   "overview": {
     "title": "Communication overview",
@@ -80,7 +90,14 @@
     "notSetUpValue": "Dem no set am up",
     "finishDns": "Finish DNS setup",
     "domainNote": "Emails dey go from shared sender until {domain} verify. Customers go see different sender and more emails go enter spam. Add the DNS records to finish.",
-    "names": { "WHATSAPP": "WhatsApp", "EMAIL": "Email", "SMS": "SMS", "VOICE": "Voice", "WEBCHAT": "Web chat", "USSD": "USSD" },
+    "names": {
+      "WHATSAPP": "WhatsApp",
+      "EMAIL": "Email",
+      "SMS": "SMS",
+      "VOICE": "Voice",
+      "WEBCHAT": "Web chat",
+      "USSD": "USSD"
+    },
     "sub": {
       "WHATSAPP": "Dem never connect am",
       "EMAIL": "No sending domain yet",
@@ -91,7 +108,12 @@
       "domainPending": "{domain} · domain never verify",
       "senderId": "Sender ID {id}"
     },
-    "status": { "working": "E dey work", "attention": "E need attention", "paused": "Dem pause am", "notSetUp": "Dem no set am up" },
+    "status": {
+      "working": "E dey work",
+      "attention": "E need attention",
+      "paused": "Dem pause am",
+      "notSetUp": "Dem no set am up"
+    },
     "f": {
       "quality": "Quality rating",
       "templates": "Approved templates",
@@ -149,7 +171,12 @@
     "title": "Email and sending domains",
     "description": "The domains wey your email dey come from, who fit opt out, and who no go ever get marketing email.",
     "tabsLabel": "Email",
-    "tab": { "domains": "Sending domains", "topics": "Unsubscribe topics", "suppression": "Suppression list", "settings": "Sending settings" },
+    "tab": {
+      "domains": "Sending domains",
+      "topics": "Unsubscribe topics",
+      "suppression": "Suppression list",
+      "settings": "Sending settings"
+    },
     "copied": "Don copy",
     "mailSubject": "DNS records to add for {domain}",
     "mailBody": "Abeg add these DNS records for {domain} so our email go deliver and dem go trust am:",
@@ -165,8 +192,20 @@
     "removeTitle": "Remove {domain}?",
     "removeBody": "Dem no fit send email from this domain again.",
     "records": "DNS records",
-    "col": { "record": "Record", "type": "Type", "host": "Host", "value": "Value", "status": "Status" },
-    "purpose": { "dkim": "DKIM", "spf": "SPF", "mail_from": "Return path", "dmarc": "DMARC", "verification": "Verification" },
+    "col": {
+      "record": "Record",
+      "type": "Type",
+      "host": "Host",
+      "value": "Value",
+      "status": "Status"
+    },
+    "purpose": {
+      "dkim": "DKIM",
+      "spf": "SPF",
+      "mail_from": "Return path",
+      "dmarc": "DMARC",
+      "verification": "Verification"
+    },
     "purposeHint": {
       "dkim": "E dey prove say the emails really come from you",
       "spf": "E dey allow Kasuwa send for {domain}",
@@ -201,7 +240,12 @@
       "new": "New topic",
       "empty": "No topic yet",
       "emptyHint": "Make topic for each kind of email, so people fit opt out of one without to leave all.",
-      "col": { "topic": "Topic", "subscribed": "Subscribed", "optedOut": "Opted out", "type": "Type" },
+      "col": {
+        "topic": "Topic",
+        "subscribed": "Subscribed",
+        "optedOut": "Opted out",
+        "type": "Type"
+      },
       "always": "Dem dey always send",
       "canOptOut": "Dem fit opt out",
       "actions": "Topic actions",
@@ -226,9 +270,23 @@
       "hint": "Dem no dey send marketing email to dem. Billing emails go still enter.",
       "add": "Add address",
       "empty": "Nobody dey suppressed",
-      "col": { "address": "Address", "why": "Why", "how": "How", "since": "Since" },
-      "why": { "unsubscribe": "Unsubscribe from everything", "complaint": "Dem mark as spam", "bounce": "Hard bounce · mailbox no dey", "manual": "Dem add am by hand" },
-      "how": { "footer": "Footer link", "automatic": "By itself", "manual": "By hand" },
+      "col": {
+        "address": "Address",
+        "why": "Why",
+        "how": "How",
+        "since": "Since"
+      },
+      "why": {
+        "unsubscribe": "Unsubscribe from everything",
+        "complaint": "Dem mark as spam",
+        "bounce": "Hard bounce · mailbox no dey",
+        "manual": "Dem add am by hand"
+      },
+      "how": {
+        "footer": "Footer link",
+        "automatic": "By itself",
+        "manual": "By hand"
+      },
       "actions": "Address actions",
       "remove": "Remove from list",
       "removed": "Dem don remove am from suppression list",
@@ -247,8 +305,13 @@
       "note": "E dey for the footer of every marketing email."
     },
     "settingsTab": {
-      "title": "Sending settings no dey yet",
-      "body": "Default sender, reply-to address and tracking go dey here. Before then, each campaign dey set im own sender."
+      "saved": "Sending settings don save",
+      "adminOnly": "Na only workspace admins fit change sending settings",
+      "summary": "Email sending settings",
+      "invalidEmail": "Put correct email address",
+      "sender": {"title":"Default sender","hint":"Dem go use am for every email wey no name im own sender: campaigns, journeys and workflow emails.","name":"Sender name","email":"Sender address","note":"Dem go block mail from domain wey you never verify once you add sending domain."},
+      "replyTo": {"title":"Reply-to","hint":"Where replies go when email no set im own reply-to address.","label":"Reply-to address"},
+      "tracking": {"title":"Tracking","hint":"E apply to every tracked email. If you off one switch, e stop everywhere, no matter wetin campaign ask.","opens":"Track opens","opensHint":"Small hidden image go show you when person open email.","clicks":"Track clicks","clicksHint":"Links go pass short link so dem fit count clicks."}
     }
   },
   "telephony": {
@@ -275,9 +338,19 @@
     "removeBody": "Calls wey dem don log go remain. New calls and events from this platform go stop.",
     "webhook": "Webhook address",
     "agentsHint": "{linked} for {total} platform agents don link to Kasuwa member, so screen-pops go reach the correct person",
-    "col": { "member": "Kasuwa member", "agent": "Platform agent", "state": "Right now" },
+    "col": {
+      "member": "Kasuwa member",
+      "agent": "Platform agent",
+      "state": "Right now"
+    },
     "chooseMember": "Choose member",
-    "state": { "OFFLINE": "Offline", "AVAILABLE": "Dey available", "DIALING": "Dey dial", "ON_CALL": "Dey on call", "WRAP_UP": "Dey wrap up" },
+    "state": {
+      "OFFLINE": "Offline",
+      "AVAILABLE": "Dey available",
+      "DIALING": "Dey dial",
+      "ON_CALL": "Dey on call",
+      "WRAP_UP": "Dey wrap up"
+    },
     "agentActions": "Agent actions",
     "unlink": "Unlink",
     "recording": {
@@ -308,7 +381,14 @@
     "cancel": "Cancel",
     "save": "Save",
     "channels": "Channels",
-    "channel": { "WHATSAPP": "WhatsApp", "SMS": "SMS", "WEBCHAT": "Web chat", "MESSENGER": "Facebook", "INSTAGRAM": "Instagram", "TELEGRAM": "Telegram" },
+    "channel": {
+      "WHATSAPP": "WhatsApp",
+      "SMS": "SMS",
+      "WEBCHAT": "Web chat",
+      "MESSENGER": "Facebook",
+      "INSTAGRAM": "Instagram",
+      "TELEGRAM": "Telegram"
+    },
     "agentHint": "Status, skills and how much work this agent fit hold.",
     "limit": "Most open chats and calls",
     "limitHint": "E go spread for the channels. Leave am empty to keep the limit wey dey now.",
@@ -317,7 +397,19 @@
     "waitingNote": "{name} get {count, plural, one {# conversation} other {# conversations}} wey dey wait. Add agents or skills so dem go pick dem quick.",
     "noQueues": "No queue yet",
     "noQueuesHint": "Queue dey hold conversations wey dey wait until agent with correct skills take dem.",
-    "col": { "queue": "Queue", "channels": "Channels", "how": "How dem dey give work", "skills": "Skills wey dem need", "waiting": "Dey wait", "first": "First reply", "agents": "Agents", "agentSkills": "Skills", "status": "Status", "load": "Open chats and calls", "agent": "Agent" },
+    "col": {
+      "queue": "Queue",
+      "channels": "Channels",
+      "how": "How dem dey give work",
+      "skills": "Skills wey dem need",
+      "waiting": "Dey wait",
+      "first": "First reply",
+      "agents": "Agents",
+      "agentSkills": "Skills",
+      "status": "Status",
+      "load": "Open chats and calls",
+      "agent": "Agent"
+    },
     "anyChannel": "Any",
     "pushShort": "Push · by itself",
     "pullShort": "Pull · agents dey take",
@@ -341,12 +433,19 @@
     "apply": "Apply",
     "categoryHint": "E dey group outcomes for the list, for example Connected.",
     "callbackHint": "Agent go set callback time.",
-    "then": { "callback": "E go schedule callback" },
+    "then": {
+      "callback": "E go schedule callback"
+    },
     "treeHint": "{campaign} · {count, plural, one {# outcome} other {# outcomes}}",
     "allCampaigns": "All campaigns",
     "noOutcomes": "No outcome yet",
     "noOutcomesHint": "Add the outcomes wey agents fit pick when call end.",
-    "col": { "outcome": "Outcome", "code": "Code", "fill": "Agent must fill", "then": "Then" },
+    "col": {
+      "outcome": "Outcome",
+      "code": "Code",
+      "fill": "Agent must fill",
+      "then": "Then"
+    },
     "noCategory": "Others",
     "agentSetsCallback": "Agent dey set callback time",
     "outcomeActions": "Outcome actions",
@@ -356,7 +455,12 @@
     "removeTitle": "Remove {name}?",
     "reordered": "{count, plural, one {# outcome don change place} other {# outcomes don change place}}",
     "edited": "Outcomes don change",
-    "preview": { "title": "Wetin agents dey see", "question": "How the call take end?", "wrap": "Wrap-up · {n}s remain", "none": "No outcome yet." },
+    "preview": {
+      "title": "Wetin agents dey see",
+      "question": "How the call take end?",
+      "wrap": "Wrap-up · {n}s remain",
+      "none": "No outcome yet."
+    },
     "newList": "New list",
     "newListHint": "List of outcomes for one kind of call.",
     "description": "How each call dey end, wetin agent must fill, and wetin go happen next.",

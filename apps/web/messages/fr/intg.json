@@ -164,7 +164,7 @@
     "matched": "Rapproché des factures",
     "unmatched": "En attente de rapprochement",
     "transfers": "{count, plural, one {# paiement} other {# paiements}}",
-    "matching": { "title": "Rapprochement et reçus", "hint": "Comment l'argent reçu trouve sa facture, et ce que le client reçoit.", "notYet": "Le rapprochement par lien ou référence, les suggestions pour les virements et les reçus fonctionnent toujours. Les désactiver un par un n'est pas encore possible." }
+    "matching": { "title": "Rapprochement et reçus", "hint": "Comment l'argent reçu trouve sa facture, et ce que le client reçoit.", "saved": "Règles de rapprochement enregistrées", "linkOffNote": "Sans rapprochement par lien, les paiements faits par lien de paiement attendent dans À rapprocher jusqu'à ce que quelqu'un les rapproche.", "rules": {"matchByLink":{"title":"Rapprocher par lien de paiement","hint":"Un paiement fait via le lien d'une facture règle aussitôt cette facture."},"matchByReference":{"title":"Rapprocher par numéro de facture","hint":"Les virements qui mentionnent un numéro de facture dans le libellé ou la référence passent en premier."},"suggestMatches":{"title":"Suggérer des rapprochements pour les virements","hint":"À rapprocher montre la facture la plus probable, d'après le nom, le montant et le numéro."},"sendReceipts":{"title":"Proposer des reçus","hint":"Rapprocher un paiement peut envoyer un reçu au client."}} }
   },
   "invoices": {
     "description": "Conditions de paiement, numérotation, et relances que les clients reçoivent jusqu'au paiement.",
@@ -200,6 +200,7 @@
     "of": "sur {amount}",
     "noCost": "Pas de coût par message",
     "often": { "title": "Fréquence", "hint": "Pour les diffusions, parcours et séquences." },
-    "when": { "title": "Quand", "hint": "Les messages attendent l'ouverture de la plage.", "notYet": "Les heures calmes suivent le fuseau horaire de chaque contact et se règlent sous Conformité. Bloquer des jours entiers et des mots de désabonnement personnalisés ne sont pas encore disponibles." }
+    "when": { "title": "Quand", "hint": "Les messages attendent l'ouverture de la plage.", "quiet": "Les heures calmes suivent le fuseau horaire de chaque contact et se règlent sous Conformité.", "days": "Jours sans envoi", "daysHint": "Les messages prévus ces jours-là attendent le prochain jour ouvert. Utilise le fuseau horaire de l'espace.", "dates": "Dates précises", "datesHint": "Jours fériés ou jours ponctuels où retenir le marketing.", "addDate": "Ajouter une date", "removeDate": "Retirer {date}", "weekday": {"0":"Dim","1":"Lun","2":"Mar","3":"Mer","4":"Jeu","5":"Ven","6":"Sam"} },
+    "words": {"title":"Vos propres mots de désabonnement","hint":"Une réponse qui est uniquement l'un de ces mots (ou qui commence par lui dans un message court) désabonne la personne. STOP, UNSUBSCRIBE et les mots intégrés fonctionnent toujours.","remove":"Retirer {word}","none":"Aucun mot personnalisé.","add":"Ajouter un mot","addButton":"Ajouter"}
   }
 }

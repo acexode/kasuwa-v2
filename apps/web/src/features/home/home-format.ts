@@ -1,7 +1,8 @@
+import { userNumberFormat } from '@/lib/locale-defaults';
 /** Small pure formatters for the Home widgets. */
 
 export const fullMoney = (minor: string | number, currencyCode: string, locale: string): string =>
-  new Intl.NumberFormat(locale, { style: 'currency', currency: currencyCode, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(Number(minor) / 100);
+  userNumberFormat(locale, { style: 'currency', currency: currencyCode, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(Number(minor) / 100);
 
 /** "NEGOTIATION" -> "Negotiation". Stage labels live in object metadata; Home only has the stored value. */
 export const stageLabel = (stage?: string): string => (stage ? stage.charAt(0) + stage.slice(1).toLowerCase().replace(/_/g, ' ') : '');
@@ -33,7 +34,7 @@ export function sliceOf(rows: { forecast: { CLOSED: number; COMMIT: number; BEST
 /** "NGN" -> "₦", "USD" -> "$"; the code itself when the locale has no short symbol. */
 export function currencySymbol(code: string, locale = 'en'): string {
   try {
-    const s = new Intl.NumberFormat(locale, { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(0).replace(/[\d\s.,]/g, '');
+    const s = userNumberFormat(locale, { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(0).replace(/[\d\s.,]/g, '');
     return s || code;
   } catch {
     return code;

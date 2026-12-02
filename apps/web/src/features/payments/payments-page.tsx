@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -65,7 +66,7 @@ export function PaymentsPage() {
   const s = o?.summary;
   const po = o?.payout;
   const delta = s ? BigInt(s.receivedToday.amountMinor) - BigInt(s.receivedToday.yesterdayMinor) : 0n;
-  const yDay = new Intl.DateTimeFormat(f.locale, { weekday: 'long', timeZone: f.timeZone }).format(new Date(Date.now() - 86_400_000));
+  const yDay = userDateTimeFormat(f.locale, { weekday: 'long', timeZone: f.timeZone }).format(new Date(Date.now() - 86_400_000));
   const receivedSub = s
     ? [t('payments', { count: s.receivedToday.count }), BigInt(s.receivedToday.yesterdayMinor) === 0n ? null : delta === 0n ? t('sameAs', { day: yDay }) : t(delta > 0n ? 'moreThan' : 'lessThan', { amount: money((delta < 0n ? -delta : delta).toString()), day: yDay })].filter(Boolean).join(' · ')
     : ' ';

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { EndCallIcon, HoldIcon, MuteIcon, RecordingIcon, TransferIcon, cn } from '@kasuwa/ui';
 import { useSaveNote, type RichDoc } from '@/features/activities/api';
 import { ScriptRunner } from '@/features/scripting/script-runner';
+import { useMyCard } from '@/lib/member-profile';
 import { useFormat } from '@/lib/preferences';
 import { DispositionForm } from './disposition-form';
 import { post, useAct } from './hooks';
@@ -43,7 +44,7 @@ function LiveNotes({ pop }: { pop: ScreenPop }) {
         value={text}
         disabled={!pop.contact}
         onChange={(e) => setText(e.target.value)}
-        className="min-h-40 flex-1 resize-none rounded-[8px] bg-transparent p-3 text-[14px] leading-[1.55] shadow-[inset_0_0_0_1.5px_var(--k-jade)] outline-none disabled:shadow-[inset_0_0_0_1px_var(--k-ring-control)]"
+        className="min-h-40 flex-1 resize-none rounded-[8px] bg-transparent p-3 text-[14px] leading-[1.55] shadow-[inset_0_0_0_1.5px_var(--k-jade)] outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:shadow-[inset_0_0_0_1px_var(--k-ring-control)]"
       />
     </section>
   );
@@ -62,6 +63,7 @@ export function CallMode({ pop, onEnded }: { pop: ScreenPop; onEnded: (talkSecs:
     return () => clearInterval(id);
   }, []);
   const hangup = useAct(() => post(`/telephony/calls/${pop.callId}/hangup`), { onDone: () => onEnded(secs) });
+  const me = useMyCard();
   const name = pop.contact?.name ?? t('unknownCaller');
   const script = pop.extras.script;
   const controls = [
@@ -78,6 +80,7 @@ export function CallMode({ pop, onEnded }: { pop: ScreenPop; onEnded: (talkSecs:
             <span className="mt-1 inline-flex size-9 flex-none items-center justify-center rounded-full bg-status-offline-tint text-[12px] font-bold text-slate-strong">{initials(name)}</span>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <h2 className="m-0 text-[22px] font-semibold leading-[1.2] tracking-[-0.02em]">{name}</h2>
+              {me?.pronunciation && <span className="text-[12.5px] text-slate">{t('yourName', { guide: me.pronunciation })}</span>}
               <span className="text-[13px] text-slate-strong">{pop.direction === 'INBOUND' ? t('inbound') : t('outbound')}{pop.number ? <> · <span className="tabular-nums">{pop.number}</span></> : null}</span>
             </div>
             <div className="flex flex-col items-end gap-0.5">

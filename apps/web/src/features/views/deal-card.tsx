@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat, userNumberFormat } from '@/lib/locale-defaults';
 import { useLocale, useTranslations } from 'next-intl';
 import { CalendarIcon, ClockIcon, cn } from '@kasuwa/ui';
 import type { FieldMetadata, Money, RecordRow } from '@/lib/contracts';
@@ -56,7 +57,7 @@ export function DealCard({ row, fields, titleText, usdRate, onOpen }: { row: Rec
   const flag = dealFlag(row, now, (k, v) => t(k as never, v as never));
   const age = stageAge(row, now);
   // "27 Nov": day and month, the way the board draws it (English uses the day-first form).
-  const close = typeof row.closeDate === 'string' ? new Intl.DateTimeFormat(locale.startsWith('en') ? 'en-GB' : locale, { day: 'numeric', month: 'short' }).format(new Date(`${row.closeDate.slice(0, 10)}T00:00:00`)) : null;
+  const close = typeof row.closeDate === 'string' ? userDateTimeFormat(locale.startsWith('en') ? 'en-GB' : locale, { day: 'numeric', month: 'short' }).format(new Date(`${row.closeDate.slice(0, 10)}T00:00:00`)) : null;
   const usd = amount && usdRate ? Number(amount.amountMinor) / 100 / usdRate : null;
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -65,7 +66,7 @@ export function DealCard({ row, fields, titleText, usdRate, onOpen }: { row: Rec
         <SubLine object="opportunity" fields={fields} row={row} wrap />
       </div>
       {amount && <span className="text-lg font-semibold tabular-nums">{fmt.money(amount).replace(/[.,]00$/, '')}</span>}
-      {usd !== null && <span className="text-sm text-slate tabular-nums" data-testid="usd-line">≈ {new Intl.NumberFormat('en', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(usd).replace('$', 'US$')}</span>}
+      {usd !== null && <span className="text-sm text-slate tabular-nums" data-testid="usd-line">≈ {userNumberFormat('en', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(usd).replace('$', 'US$')}</span>}
       {flag && (
         <span className="self-start">
           <span className={cn('inline-flex h-6 items-center gap-1 rounded-[3px] px-2 text-sm font-medium whitespace-nowrap', flagClass[flag.tone])}>

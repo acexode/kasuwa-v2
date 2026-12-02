@@ -10,6 +10,7 @@ import { useObjectMeta } from '@/features/objects/use-object';
 import { AsideCard } from '@/features/settings/you-ui';
 import { SaveBar } from '@/features/settings/chrome';
 import { requirableFields } from '@/features/sales/stage-draft';
+import { useData, type Role } from '@/features/settings/security/use-s1';
 import { useWfMutation, useWfQuery, wfApi, type Requirements, type TransitionDef } from './api';
 
 export type Stage = { value: string; label: string; color?: string };
@@ -78,6 +79,7 @@ export function BlueprintEditor({ object, field, stages, toolbar }: { object: st
   const defs = useWfQuery(['blueprint', object, field], () => wfApi.transitionDefs(object, field));
   const processes = useWfQuery(['approval-processes'], wfApi.approvalProcesses);
   const meta = useObjectMeta(object);
+  const roles = useData<Role[]>('/roles');
   const [rows, setRows] = useState<DraftTransition[]>([]);
   const [saved, setSaved] = useState<DraftTransition[]>([]);
   const [sel, setSel] = useState<{ from: string; to: string } | null>(null);
@@ -198,8 +200,16 @@ export function BlueprintEditor({ object, field, stages, toolbar }: { object: st
               {allowed ? (
                 <>
                   <Section title={t('panel.who')}>
-                    <Select aria-label={t('panel.who')} disabled value="anyone" onValueChange={() => undefined} options={[{ value: 'anyone', label: t('panel.anyone') }]} />
-                    <span className="text-[12px] text-slate">{t('panel.whoHint')}</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {(r.allowedRoleIds ?? []).map((id) => { const n = roles.data?.find((x) => x.id === id)?.label ?? id; return <Chip key={id} label={n} removeLabel={t('panel.remove', { name: n })} onRemove={() => edit((q) => ({ ...q, allowedRoleIds: (q.allowedRoleIds ?? []).filter((x) => x !== id) }))} />; })}
+                      {(roles.data ?? []).filter((x) => !(r.allowedRoleIds ?? []).includes(x.id)).length ? (
+                        <DropdownMenu
+                          trigger={<button type="button" className="inline-flex h-8 items-center gap-1 rounded-full bg-surface px-3 text-[13px] font-medium text-slate-strong shadow-[inset_0_0_0_1px_var(--k-ring-control)] hover:bg-surface-sunken"><PlusIcon size={12} />{t('panel.role')}</button>}
+                          items={(roles.data ?? []).filter((x) => !(r.allowedRoleIds ?? []).includes(x.id)).map((x) => ({ label: x.label, onSelect: () => edit((q) => ({ ...q, allowedRoleIds: [...(q.allowedRoleIds ?? []), x.id] })) }))}
+                        />
+                      ) : null}
+                    </div>
+                    <span className="text-[12px] text-slate">{(r.allowedRoleIds ?? []).length ? t('panel.whoLimited') : t('panel.whoHint')}</span>
                   </Section>
                   <Section title={t('panel.fields')}>
                     <div className="flex flex-wrap items-center gap-2">
@@ -230,8 +240,15 @@ export function BlueprintEditor({ object, field, stages, toolbar }: { object: st
                   <Checkbox label={t('panel.condition')} checked={!!r.condition} onCheckedChange={(c) => edit((q) => ({ ...q, condition: c === true ? {} : undefined }))} />
                   <div className="flex items-start gap-4">
                     <div className="flex min-w-0 flex-1 flex-col gap-px"><span className="text-[14px] font-medium">{t('panel.task')}</span><span className="text-[12px] text-slate">{t('panel.taskHint')}</span></div>
-                    <Switch checked={false} disabled onCheckedChange={() => undefined} aria-label={t('panel.task')} />
+                    <Switch checked={!!r.createTask} onCheckedChange={(on) => edit((q) => ({ ...q, createTask: on ? { title: t('panel.taskDefault', { to: label(sel.to) }) } : undefined }))} aria-label={t('panel.task')} />
                   </div>
+                  {r.createTask ? (
+                    <Section title={t('panel.taskTitle')}>
+                      <input aria-label={t('panel.taskTitle')} value={r.createTask.title} onChange={(e) => edit((q) => ({ ...q, createTask: { ...(q.createTask ?? { title: '' }), title: e.target.value } }))} className="h-9 rounded-[8px] bg-transparent px-3 text-[13px] text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus:shadow-[inset_0_0_0_2px_var(--k-focus)]" />
+                      <NumberInput aria-label={t('panel.taskDue')} min={0} value={r.createTask.dueInDays ?? null} onValueChange={(n) => edit((q) => ({ ...q, createTask: { ...(q.createTask ?? { title: '' }), dueInDays: n ?? undefined } }))} />
+                      <span className="text-[12px] text-slate">{t('panel.taskDueHint')}</span>
+                    </Section>
+                  ) : null}
                 </>
               ) : null}
             </AsideCard>

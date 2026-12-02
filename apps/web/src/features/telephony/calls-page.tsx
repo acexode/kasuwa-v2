@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
@@ -80,8 +81,8 @@ export function CallsPage() {
   });
   const o = data.data;
   const s = o?.stats;
-  const hm = new Intl.DateTimeFormat(locale, { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false });
-  const day = (d: Date) => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }).format(d);
+  const hm = userDateTimeFormat(locale, { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false });
+  const day = (d: Date) => userDateTimeFormat(locale === 'en' ? 'en-GB' : locale, { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }).format(d);
   const rangeLabel = (r: Range): string => {
     const now = new Date();
     if (r === 'today') return t('subtitleDay', { when: t('range.today'), date: day(now) });
@@ -120,7 +121,7 @@ export function CallsPage() {
                 onKeyDown={(e) => { if (e.key === 'Enter' && dial.trim().length >= 3) place.mutate(dial.trim()); }}
                 placeholder={t('dialPlaceholder')}
                 aria-label={t('dialPlaceholder')}
-                className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-slate"
+                className="min-w-0 flex-1 bg-transparent text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate"
               />
             </label>
             <DropdownMenu

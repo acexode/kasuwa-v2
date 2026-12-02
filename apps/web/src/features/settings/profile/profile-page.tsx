@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -132,7 +133,7 @@ function Previews({ d, email, tz, workspace }: { d: Draft; email: string; tz: st
   const ty = useTranslations('you.profile');
   const tl = useTranslations('you.langs');
   const time = useMemo(() => {
-    try { return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date()); } catch { return ''; }
+    try { return userDateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date()); } catch { return ''; }
   }, [tz]);
   const city = tz.split('/').pop()?.replace(/_/g, ' ') ?? tz;
   const name = d.display || email;
@@ -271,7 +272,7 @@ export function ProfilePage() {
                   <input
                     id={id} type="tel" autoComplete="tel" inputMode="tel" placeholder={phoneParts.dial ? '803 000 0000' : '+2348012345678'} aria-invalid={phoneBad}
                     value={phoneParts.rest} onChange={(e) => set('phone')(joinPhone(phoneParts.dial, e.target.value))}
-                    className="h-full min-w-0 flex-1 bg-transparent px-3 text-[14px] tabular-nums outline-none placeholder:text-slate"
+                    className="h-full min-w-0 flex-1 bg-transparent px-3 text-[14px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate"
                   />
                 </span>
               )}

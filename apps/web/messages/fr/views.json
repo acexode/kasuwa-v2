@@ -180,5 +180,7 @@
   "wipNone": "Aucune",
   "wipCount": "{count} sur {limit} cartes",
   "wipOver": "{extra, plural, one {# au-dessus de la limite} other {# au-dessus de la limite}}",
-  "wipFull": "Limite atteinte"
+  "wipFull": "Limite atteinte",
+  "shareByValue": "Part du pipeline par valeur, par étape",
+  "shareByCount": "Part du pipeline par nombre d’affaires, par étape"
 }

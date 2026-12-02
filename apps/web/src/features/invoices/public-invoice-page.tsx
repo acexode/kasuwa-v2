@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat, userNumberFormat } from '@/lib/locale-defaults';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -48,9 +49,9 @@ export function PublicInvoicePage({ token }: { token: string }) {
   if (!view) return frame(<div className="p-6"><Skeleton className="h-64" /></div>);
 
   const money = (m: Money | undefined) => {
-    try { return new Intl.NumberFormat(locale, { style: 'currency', currency: view.currency, currencyDisplay: 'narrowSymbol' }).format(Number(minor(m)) / 100); } catch { return `${view.currency} ${Number(minor(m)) / 100}`; }
+    try { return userNumberFormat(locale, { style: 'currency', currency: view.currency, currencyDisplay: 'narrowSymbol' }).format(Number(minor(m)) / 100); } catch { return `${view.currency} ${Number(minor(m)) / 100}`; }
   };
-  const day = (iso: string | null) => (iso ? new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso.slice(0, 10)}T00:00:00Z`)) : '—');
+  const day = (iso: string | null) => (iso ? userDateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso.slice(0, 10)}T00:00:00Z`)) : '—');
   const terms = !view.paymentTerms ? null : view.paymentTerms === 'DUE_ON_RECEIPT' || view.paymentTermsDays === 0 ? t('terms.DUE_ON_RECEIPT') : view.paymentTerms === 'CUSTOM' ? t('terms.customDays', { days: view.paymentTermsDays ?? 0 }) : t(`terms.${view.paymentTerms}`);
   const paid = view.status === 'PAID';
   const voided = view.status === 'VOID';

@@ -11,7 +11,9 @@
     "recommended": "Recommandé",
     "noProviders": "Aucun moyen de connecter ce canal n'est encore disponible.",
     "facebook": "Continuer avec Facebook",
-    "facebookNote": "La connexion avec Facebook n'est pas encore disponible. Saisissez le jeton d'accès et les identifiants de votre application Meta à l'étape suivante.",
+    "facebookNote": "Connectez-vous avec Facebook et choisissez le compte à connecter. Ou saisissez le jeton d'accès et les identifiants de votre application Meta à l'étape suivante.",
+    "facebookNotSetUp": "La connexion avec Facebook n'est pas encore configurée sur ce serveur. Un administrateur doit définir {needs}. D'ici là, saisissez le jeton d'accès et les identifiants de votre application Meta à l'étape suivante.",
+    "metaPick": {"title":"Choisir quoi connecter","body":"Voici les comptes que vous avez partagés avec Kasuwa. Choisissez celui à connecter.","expired":"Cette connexion Facebook a expiré. Fermez et recommencez."},
     "secretsNote": "Les jetons et secrets sont stockés chiffrés et ne sont plus jamais affichés.",
     "ussdBody": "Les menus USSD se créent dans Chatbots. Configurez un menu là-bas et il apparaîtra ici avec son code court.",
     "ussdOpen": "Ouvrir Chatbots",
@@ -44,7 +46,13 @@
     "templatesHint": "Nécessaires pour démarrer une conversation ou écrire à quelqu'un après 24 heures",
     "sync": "Synchroniser depuis Meta",
     "noTemplates": "Aucun modèle pour l'instant. Synchronisez depuis Meta ou ajoutez les modèles Kasuwa.",
-    "col": { "template": "Modèle", "type": "Type", "languages": "Langues", "status": "Statut", "use": "Utilisation" },
+    "col": {
+      "template": "Modèle",
+      "type": "Type",
+      "languages": "Langues",
+      "status": "Statut",
+      "use": "Utilisation"
+    },
     "inReview": "En cours d'examen",
     "rejectedNoReason": "Refusé par Meta",
     "ready": "Prêt à envoyer",
@@ -69,7 +77,9 @@
     "quality": "Note de qualité",
     "lastIn": "Dernier message reçu",
     "approved": "Modèles approuvés",
-    "provider": "Fournisseur"
+    "provider": "Fournisseur",
+    "quickReplies": "Réponses rapides",
+    "quickRepliesHint": "Boutons affichés dans la fenêtre de chat avant que le visiteur écrive. Un par ligne, jusqu'à {max}."
   },
   "overview": {
     "title": "Vue d'ensemble des communications",
@@ -80,7 +90,14 @@
     "notSetUpValue": "Non configuré",
     "finishDns": "Terminer la configuration DNS",
     "domainNote": "Les e-mails partent d'un expéditeur partagé tant que {domain} n'est pas vérifié. Les clients voient un autre expéditeur et davantage d'e-mails finissent en spam. Ajoutez les enregistrements DNS pour terminer.",
-    "names": { "WHATSAPP": "WhatsApp", "EMAIL": "E-mail", "SMS": "SMS", "VOICE": "Voix", "WEBCHAT": "Chat web", "USSD": "USSD" },
+    "names": {
+      "WHATSAPP": "WhatsApp",
+      "EMAIL": "E-mail",
+      "SMS": "SMS",
+      "VOICE": "Voix",
+      "WEBCHAT": "Chat web",
+      "USSD": "USSD"
+    },
     "sub": {
       "WHATSAPP": "Pas encore connecté",
       "EMAIL": "Aucun domaine d'envoi",
@@ -91,7 +108,12 @@
       "domainPending": "{domain} · domaine pas encore vérifié",
       "senderId": "Identifiant d'expéditeur {id}"
     },
-    "status": { "working": "En service", "attention": "À vérifier", "paused": "En pause", "notSetUp": "Non configuré" },
+    "status": {
+      "working": "En service",
+      "attention": "À vérifier",
+      "paused": "En pause",
+      "notSetUp": "Non configuré"
+    },
     "f": {
       "quality": "Note de qualité",
       "templates": "Modèles approuvés",
@@ -149,7 +171,12 @@
     "title": "E-mail et domaines d'envoi",
     "description": "Les domaines d'où partent vos e-mails, qui peut se désabonner, et qui ne reçoit jamais d'e-mail marketing.",
     "tabsLabel": "E-mail",
-    "tab": { "domains": "Domaines d'envoi", "topics": "Sujets de désabonnement", "suppression": "Liste de suppression", "settings": "Paramètres d'envoi" },
+    "tab": {
+      "domains": "Domaines d'envoi",
+      "topics": "Sujets de désabonnement",
+      "suppression": "Liste de suppression",
+      "settings": "Paramètres d'envoi"
+    },
     "copied": "Copié",
     "mailSubject": "Enregistrements DNS à ajouter pour {domain}",
     "mailBody": "Merci d'ajouter ces enregistrements DNS pour {domain} afin que nos e-mails soient livrés et reconnus comme fiables :",
@@ -165,8 +192,20 @@
     "removeTitle": "Supprimer {domain} ?",
     "removeBody": "Il ne sera plus possible d'envoyer des e-mails depuis ce domaine.",
     "records": "Enregistrements DNS",
-    "col": { "record": "Enregistrement", "type": "Type", "host": "Hôte", "value": "Valeur", "status": "Statut" },
-    "purpose": { "dkim": "DKIM", "spf": "SPF", "mail_from": "Chemin de retour", "dmarc": "DMARC", "verification": "Vérification" },
+    "col": {
+      "record": "Enregistrement",
+      "type": "Type",
+      "host": "Hôte",
+      "value": "Valeur",
+      "status": "Statut"
+    },
+    "purpose": {
+      "dkim": "DKIM",
+      "spf": "SPF",
+      "mail_from": "Chemin de retour",
+      "dmarc": "DMARC",
+      "verification": "Vérification"
+    },
     "purposeHint": {
       "dkim": "Prouve que les e-mails viennent bien de vous",
       "spf": "Permet à Kasuwa d'envoyer pour {domain}",
@@ -201,7 +240,12 @@
       "new": "Nouveau sujet",
       "empty": "Aucun sujet",
       "emptyHint": "Créez un sujet pour chaque type d'e-mail, afin que l'on puisse se désabonner d'un seul sans tout quitter.",
-      "col": { "topic": "Sujet", "subscribed": "Abonnés", "optedOut": "Désabonnés", "type": "Type" },
+      "col": {
+        "topic": "Sujet",
+        "subscribed": "Abonnés",
+        "optedOut": "Désabonnés",
+        "type": "Type"
+      },
       "always": "Toujours envoyé",
       "canOptOut": "Désabonnement possible",
       "actions": "Actions du sujet",
@@ -226,9 +270,23 @@
       "hint": "Ne reçoivent jamais d'e-mail marketing. Les e-mails de facturation partent toujours.",
       "add": "Ajouter une adresse",
       "empty": "Personne n'est supprimé",
-      "col": { "address": "Adresse", "why": "Pourquoi", "how": "Comment", "since": "Depuis" },
-      "why": { "unsubscribe": "Désabonné de tout", "complaint": "Signalé comme spam", "bounce": "Rebond définitif · la boîte n'existe pas", "manual": "Ajouté à la main" },
-      "how": { "footer": "Lien en pied de page", "automatic": "Automatique", "manual": "Manuel" },
+      "col": {
+        "address": "Adresse",
+        "why": "Pourquoi",
+        "how": "Comment",
+        "since": "Depuis"
+      },
+      "why": {
+        "unsubscribe": "Désabonné de tout",
+        "complaint": "Signalé comme spam",
+        "bounce": "Rebond définitif · la boîte n'existe pas",
+        "manual": "Ajouté à la main"
+      },
+      "how": {
+        "footer": "Lien en pied de page",
+        "automatic": "Automatique",
+        "manual": "Manuel"
+      },
       "actions": "Actions de l'adresse",
       "remove": "Retirer de la liste",
       "removed": "Retiré de la liste de suppression",
@@ -247,8 +305,13 @@
       "note": "Lien placé en pied de chaque e-mail marketing."
     },
     "settingsTab": {
-      "title": "Les paramètres d'envoi ne sont pas encore disponibles",
-      "body": "L'expéditeur par défaut, l'adresse de réponse et le suivi se régleront ici. D'ici là, chaque campagne définit son propre expéditeur."
+      "saved": "Paramètres d'envoi enregistrés",
+      "adminOnly": "Seuls les administrateurs de l'espace peuvent modifier les paramètres d'envoi",
+      "summary": "Paramètres d'envoi des e-mails",
+      "invalidEmail": "Saisissez une adresse e-mail valide",
+      "sender": {"title":"Expéditeur par défaut","hint":"Utilisé pour tout e-mail qui n'indique pas son propre expéditeur : campagnes, parcours et e-mails de workflow.","name":"Nom de l'expéditeur","email":"Adresse de l'expéditeur","note":"Les e-mails d'un domaine non vérifié sont bloqués dès que vous ajoutez un domaine d'envoi."},
+      "replyTo": {"title":"Adresse de réponse","hint":"Où vont les réponses quand un e-mail ne définit pas sa propre adresse de réponse.","label":"Adresse de réponse"},
+      "tracking": {"title":"Suivi","hint":"S'applique à chaque e-mail suivi. Désactiver un réglage l'arrête partout, quoi que demande une campagne.","opens":"Suivre les ouvertures","opensHint":"Une minuscule image cachée indique quand un e-mail est ouvert.","clicks":"Suivre les clics","clicksHint":"Les liens passent par un lien court pour compter les clics."}
     }
   },
   "telephony": {
@@ -275,9 +338,19 @@
     "removeBody": "Les appels déjà enregistrés restent. Les nouveaux appels et événements de cette plateforme s'arrêtent.",
     "webhook": "Adresse du webhook",
     "agentsHint": "{linked} agents de la plateforme sur {total} sont liés à un membre Kasuwa, pour que les fenêtres d'appel arrivent à la bonne personne",
-    "col": { "member": "Membre Kasuwa", "agent": "Agent de la plateforme", "state": "En ce moment" },
+    "col": {
+      "member": "Membre Kasuwa",
+      "agent": "Agent de la plateforme",
+      "state": "En ce moment"
+    },
     "chooseMember": "Choisir un membre",
-    "state": { "OFFLINE": "Hors ligne", "AVAILABLE": "Disponible", "DIALING": "Numérotation", "ON_CALL": "En appel", "WRAP_UP": "Post-appel" },
+    "state": {
+      "OFFLINE": "Hors ligne",
+      "AVAILABLE": "Disponible",
+      "DIALING": "Numérotation",
+      "ON_CALL": "En appel",
+      "WRAP_UP": "Post-appel"
+    },
     "agentActions": "Actions de l'agent",
     "unlink": "Dissocier",
     "recording": {
@@ -308,7 +381,14 @@
     "cancel": "Annuler",
     "save": "Enregistrer",
     "channels": "Canaux",
-    "channel": { "WHATSAPP": "WhatsApp", "SMS": "SMS", "WEBCHAT": "Chat web", "MESSENGER": "Facebook", "INSTAGRAM": "Instagram", "TELEGRAM": "Telegram" },
+    "channel": {
+      "WHATSAPP": "WhatsApp",
+      "SMS": "SMS",
+      "WEBCHAT": "Chat web",
+      "MESSENGER": "Facebook",
+      "INSTAGRAM": "Instagram",
+      "TELEGRAM": "Telegram"
+    },
     "agentHint": "Statut, compétences et charge maximale de cet agent.",
     "limit": "Maximum de chats et d'appels ouverts",
     "limitHint": "Réparti entre les canaux. Laissez vide pour garder la limite actuelle.",
@@ -317,7 +397,19 @@
     "waitingNote": "{name} a {count, plural, one {# conversation} other {# conversations}} en attente. Ajoutez des agents ou des compétences pour qu'elles soient prises plus vite.",
     "noQueues": "Aucune file d'attente",
     "noQueuesHint": "Une file garde les conversations en attente jusqu'à ce qu'un agent avec les bonnes compétences les prenne.",
-    "col": { "queue": "File", "channels": "Canaux", "how": "Distribution du travail", "skills": "Compétences requises", "waiting": "En attente", "first": "Première réponse", "agents": "Agents", "agentSkills": "Compétences", "status": "Statut", "load": "Chats et appels ouverts", "agent": "Agent" },
+    "col": {
+      "queue": "File",
+      "channels": "Canaux",
+      "how": "Distribution du travail",
+      "skills": "Compétences requises",
+      "waiting": "En attente",
+      "first": "Première réponse",
+      "agents": "Agents",
+      "agentSkills": "Compétences",
+      "status": "Statut",
+      "load": "Chats et appels ouverts",
+      "agent": "Agent"
+    },
     "anyChannel": "Tous",
     "pushShort": "Push · automatique",
     "pullShort": "Pull · les agents prennent",
@@ -341,12 +433,19 @@
     "apply": "Appliquer",
     "categoryHint": "Regroupe les résultats dans la liste, par exemple Joint.",
     "callbackHint": "L'agent fixe une heure de rappel.",
-    "then": { "callback": "Planifie un rappel" },
+    "then": {
+      "callback": "Planifie un rappel"
+    },
     "treeHint": "{campaign} · {count, plural, one {# résultat} other {# résultats}}",
     "allCampaigns": "Toutes les campagnes",
     "noOutcomes": "Aucun résultat",
     "noOutcomesHint": "Ajoutez les résultats que les agents peuvent choisir en fin d'appel.",
-    "col": { "outcome": "Résultat", "code": "Code", "fill": "L'agent doit remplir", "then": "Ensuite" },
+    "col": {
+      "outcome": "Résultat",
+      "code": "Code",
+      "fill": "L'agent doit remplir",
+      "then": "Ensuite"
+    },
     "noCategory": "Autres",
     "agentSetsCallback": "L'agent fixe une heure de rappel",
     "outcomeActions": "Actions du résultat",
@@ -356,7 +455,12 @@
     "removeTitle": "Supprimer {name} ?",
     "reordered": "{count, plural, one {# résultat réordonné} other {# résultats réordonnés}}",
     "edited": "Résultats modifiés",
-    "preview": { "title": "Ce que voient les agents", "question": "Comment l'appel s'est-il terminé ?", "wrap": "Post-appel · {n} s restantes", "none": "Aucun résultat." },
+    "preview": {
+      "title": "Ce que voient les agents",
+      "question": "Comment l'appel s'est-il terminé ?",
+      "wrap": "Post-appel · {n} s restantes",
+      "none": "Aucun résultat."
+    },
     "newList": "Nouvelle liste",
     "newListHint": "Une liste de résultats pour un type d'appel.",
     "description": "Comment chaque appel se termine, ce que l'agent doit remplir et ce qui se passe ensuite.",
