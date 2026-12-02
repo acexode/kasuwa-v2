@@ -338,7 +338,7 @@ describe('Leaderboard', () => {
     server.use(...handlers(board(), seen));
     renderApp(<CallCentreLeaderboardPage />, { msgs });
     await userEvent.click(await screen.findByRole('button', { name: 'Change weights' }));
-    expect(await screen.findByText('Adherence is not available yet', { exact: false })).toBeInTheDocument();
+    expect(await screen.findByText('Schedule adherence is not connected', { exact: false })).toBeInTheDocument();
     const qa = screen.getByLabelText('QA weight, percent');
     await userEvent.clear(qa);
     await userEvent.type(qa, '50');

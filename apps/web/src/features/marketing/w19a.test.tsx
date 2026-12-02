@@ -74,7 +74,7 @@ describe('Settings → Marketing', () => {
     await user.type(cap, '5');
     await user.type(screen.getByLabelText('SMS'), '50000');
     await user.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(saved).toEqual({ frequencyCapEnabled: true, frequencyCapMax: 5, budgets: { whatsapp: '120000000', sms: '5000000', email: null, events_ads: null }, defaultFromName: null, defaultFromEmail: null }));
+    await waitFor(() => expect(saved).toEqual({ frequencyCapEnabled: true, frequencyCapMax: 5, budgets: { whatsapp: '120000000', sms: '5000000', email: null, events_ads: null }, defaultFromName: null, defaultFromEmail: null, blockedWeekdays: [], blockedDates: [] }));
   });
 
   it('refuses a cap outside 1 to 50 and lets an admin switch the cap off', async () => {
