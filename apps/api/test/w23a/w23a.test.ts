@@ -7,6 +7,7 @@ import { DbService, row } from '../../src/core/db/db.service';
 import { systemContext } from '../../src/core/request-context/request-context';
 import { FAKE_DRIVERS } from '../../src/modules/channels/omnichannel.module';
 import { AuditService } from '../../src/modules/audit/audit.service';
+import { seatLimitMessage } from '../../src/modules/security/invitations.service';
 import { TwoFactorService } from '../../src/modules/security/two-factor.service';
 import { TransactionalMail } from '../../src/modules/messaging/transactional/transactional';
 import { DailySummaryService } from '../../src/modules/wiring/daily-summary.service';
@@ -182,7 +183,6 @@ describe('locale chosen marker', () => {
 
 describe('seat limit blocks direct adds', () => {
   it('stops a single-sign-on or domain join once the seats are used', async () => {
-    const { seatLimitMessage } = await import('../../src/modules/security/invitations.service');
     const setSeats = (n: number) => tx((x) => x.execute(sql`update usage_limit set max_value = ${n} where metric = 'seats' and kind = 'stock'`));
     await setSeats(1);
     expect(await tx<string | null>((x) => seatLimitMessage(x))).toContain('seat limit of 1');
