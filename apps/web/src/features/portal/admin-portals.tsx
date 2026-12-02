@@ -6,16 +6,17 @@ import { Button, cn, CheckIcon, Dialog, OpenIcon, PlusIcon, Select, Skeleton, Sw
 import { api, getTenant } from '@/lib/api';
 import { Pill } from '@/features/relay/relay-ui';
 import { SaveBar, SettingsBlock, SettingsCard, SettingsPage } from '@/features/settings/chrome';
-import { ghostBtn, jadeBtn, MiniTag, outlineBtn, PickCard, SplitBody, Unavailable } from '@/features/settings/layouts-portals/lp-ui';
+import { ghostBtn, jadeBtn, MiniTag, outlineBtn, PickCard, SplitBody } from '@/features/settings/layouts-portals/lp-ui';
 import { Labelled, LabelledSelect, selectCls, YouInput } from '@/features/settings/you-ui';
 import { useAdminAction, useAdminList } from './admin-hooks';
 import { ACCENTS } from './portal-client';
+import { Callbacks, SsoDialog, type Sso } from './sso-dialog';
 
-type Features = { tickets?: boolean; help?: boolean; community?: boolean };
+type Features = { tickets?: boolean; help?: boolean; community?: boolean; assistant?: boolean; invoices?: boolean; contact?: boolean; callback?: boolean; chat?: boolean };
 type Portal = {
   id: string; kind: 'customer' | 'partner' | 'bpo'; name: string; slug: string; status: string; branding: { accent?: string; title?: string; welcome?: string; logoUrl?: string | null };
   customDomain: string | null; domainStatus: string; domainVerification?: { recordName: string; recordType: string; recordValue: string };
-  authSettings: { password?: boolean; emailOtp?: boolean; otpAfterPassword?: boolean; sso?: unknown };
+  authSettings: { password?: boolean; emailOtp?: boolean; otpAfterPassword?: boolean; sso?: Sso };
   settings: Record<string, unknown> & { features?: Features };
 };
 type PortalUser = { id: string; email: string; name: string; status: string; roleKey: string; lastLoginAt: string | null };
@@ -171,18 +172,20 @@ function PortalEditor({ portal }: { portal: Portal }) {
     name: portal.name, title: portal.branding.title ?? '', welcome: portal.branding.welcome ?? '', logoUrl: portal.branding.logoUrl ?? '', accent: portal.branding.accent ?? '',
     password: portal.authSettings.password !== false, emailOtp: portal.authSettings.emailOtp !== false, otpAfterPassword: !!portal.authSettings.otpAfterPassword,
     tickets: portal.settings.features?.tickets !== false, help: portal.settings.features?.help !== false, community: portal.settings.features?.community !== false,
+    assistant: portal.settings.features?.assistant !== false, invoices: portal.settings.features?.invoices === true, contact: portal.settings.features?.contact === true, callback: portal.settings.features?.callback === true, chat: portal.settings.features?.chat === true,
   }), [portal]);
   const [d, setD] = useState(baseline);
   const [host, setHost] = useState(portal.customDomain ?? '');
   const dirty = JSON.stringify(d) !== JSON.stringify(baseline);
   const set = <K extends keyof typeof d>(k: K, v: (typeof d)[K]) => setD({ ...d, [k]: v });
+  const [ssoOpen, setSsoOpen] = useState(false);
   const noMethod = !d.password && !d.emailOtp && !portal.authSettings.sso;
 
   const save = useAdminAction('portals', () => api.patch(`/portals/${portal.id}`, {
     name: d.name.trim() || portal.name,
     branding: { title: d.title || undefined, welcome: d.welcome || undefined, logoUrl: d.logoUrl || undefined, accent: d.accent || undefined },
     authSettings: { password: d.password, emailOtp: d.emailOtp, otpAfterPassword: d.otpAfterPassword },
-    settings: { ...portal.settings, features: { tickets: d.tickets, help: d.help, community: d.community } },
+    settings: { ...portal.settings, features: { tickets: d.tickets, help: d.help, community: d.community, assistant: d.assistant, invoices: d.invoices, contact: d.contact, callback: d.callback, chat: d.chat } },
   }), { success: t('saved') });
   const setDomain = useAdminAction('portals', () => api.put(`/portals/${portal.id}/domain`, { host: host || null }));
   const verify = useAdminAction('portals', () => api.post(`/portals/${portal.id}/domain/verify`), { success: t('verified') });
@@ -234,10 +237,11 @@ function PortalEditor({ portal }: { portal: Portal }) {
             <Feature title={t('can.community')} checked={d.community} onChange={(v) => set('community', v)} />
             {portal.kind === 'customer' ? (
               <>
-                <Feature title={t('can.invoices')} hint={<Unavailable>{t('notYet')}</Unavailable>} checked={false} off />
-                <Feature title={t('can.contact')} hint={<Unavailable>{t('notYet')}</Unavailable>} checked={false} off />
-                <Feature title={t('can.callback')} hint={<Unavailable>{t('notYet')}</Unavailable>} checked={false} off />
-                <Feature title={t('can.chat')} hint={<Unavailable>{t('notYet')}</Unavailable>} checked={false} off />
+                <Feature title={t('can.assistant')} hint={t('can.assistantHint')} checked={d.assistant} onChange={(v) => set('assistant', v)} />
+                <Feature title={t('can.invoices')} hint={t('can.invoicesHint')} checked={d.invoices} onChange={(v) => set('invoices', v)} />
+                <Feature title={t('can.contact')} checked={d.contact} onChange={(v) => set('contact', v)} />
+                <Feature title={t('can.callback')} hint={t('can.callbackHint')} checked={d.callback} onChange={(v) => set('callback', v)} />
+                <Feature title={t('can.chat')} hint={t('can.chatHint')} checked={d.chat} onChange={(v) => set('chat', v)} />
               </>
             ) : null}
           </div>
@@ -246,17 +250,19 @@ function PortalEditor({ portal }: { portal: Portal }) {
           <div className="flex gap-2 max-sm:flex-col">
             <MethodCard title={t('method.emailOtp')} hint={t('method.emailOtpHint')} on={d.emailOtp} onToggle={() => set('emailOtp', !d.emailOtp)} />
             <MethodCard title={t('method.password')} hint={t('method.passwordHint')} on={d.password} onToggle={() => set('password', !d.password)} />
-            <MethodCard title={t('method.sso')} hint={t('notYet')} on={!!portal.authSettings.sso} disabled onToggle={() => undefined} />
+            <MethodCard title={t('method.sso')} hint={portal.authSettings.sso ? t('sso.on', { name: portal.authSettings.sso.label || portal.authSettings.sso.issuer || '' }) : t('sso.off')} on={!!portal.authSettings.sso} onToggle={() => setSsoOpen(true)} />
           </div>
           {noMethod ? <p role="alert" className="m-0 text-[12px] text-status-critical-text">{t('keepOne')}</p> : null}
           <Feature title={t('otpAfterPassword')} checked={d.otpAfterPassword && d.password} off={!d.password} onChange={(v) => set('otpAfterPassword', v)} />
         </SettingsBlock>
+        {portal.kind === 'customer' && portal.settings.features?.callback === true ? <SettingsBlock title={t('callbacks.title')} description={t('callbacks.help')}><Callbacks portalId={portal.id} /></SettingsBlock> : null}
         <SettingsBlock title={t('peopleBlock')} description={t('peopleBlockHelp')}><Users portal={portal} /></SettingsBlock>
         <SettingsBlock title={t('rolesBlock')} description={t('rolesBlockHelp')}><RolesList portal={portal} /></SettingsBlock>
         <SettingsBlock title={t('statusTitle')} description={t('statusHelp')} danger={portal.status === 'active'}>
           <div><Button variant={portal.status === 'active' ? 'danger' : 'primary'} loading={status.isPending} onClick={() => status.mutate(undefined)}>{portal.status === 'active' ? t('disablePortal') : t('enablePortal')}</Button></div>
         </SettingsBlock>
       </SettingsCard>
+      <SsoDialog portal={portal} open={ssoOpen} onOpenChange={setSsoOpen} />
       <SaveBar dirty={dirty && !noMethod} saving={save.isPending} summary={summary} onSave={() => save.mutate(undefined)} onDiscard={() => setD(baseline)} />
     </div>
   );

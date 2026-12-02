@@ -12,7 +12,9 @@ type Deal = { id: string; name: string; customerName: string; amount: Money | nu
 type Lead = { id: string; status: string; dueAt: string | null; lead: Record<string, string | null> };
 type Mdf = { id: string; title: string; status: string; budget: Money | null; approvedAmount: Money | null; claimAmount: Money | null };
 type Asset = { id: string; name: string; description: string | null; category: string | null };
-type Opp = { id: string; name: string; stage: string; amount: Money | null; closeDate: string | null };
+type OppQuote = { id: string; number: string | null; status: string; total: Money | null };
+type Opp = { id: string; name: string; stage: string; amount: Money | null; closeDate: string | null; quotes?: OppQuote[] };
+type QuoteDetail = { id: string; number: string | null; name: string; status: string; version: number; expiryDate: string | null; terms: string | null; subtotal: Money | null; discountTotal: Money | null; taxTotal: Money | null; total: Money | null; lines: { description: string; quantity: string; unitPrice: Money | null; discountPct: string; lineTotal: Money | null }[] };
 
 const money = (m: Money | null) => (m ? (Number(m.amountMinor) / 100).toLocaleString(m.currencyCode === 'NGN' ? 'en-NG' : undefined, { style: 'currency', currency: m.currencyCode, maximumFractionDigits: 0 }) : '');
 const toMoney = (v: string, currencyCode = 'NGN'): Money | null => (v && Number(v) > 0 ? { amountMinor: String(Math.round(Number(v) * 100)), currencyCode } : null);
@@ -179,6 +181,39 @@ function Assets() {
   );
 }
 
+/** One quote on a registered opportunity: status, validity, the lines and the totals. */
+function QuoteRow({ q }: { q: OppQuote }) {
+  const t = useTranslations('partners.portal.overview');
+  const p = usePortal();
+  const [open, setOpen] = useState(false);
+  const d = useQuery({ queryKey: ['portal', p.tenant, p.portal, 'quote', q.id], enabled: open, queryFn: async () => (await p.get<{ data: QuoteDetail }>(`/portal/partner/quotes/${q.id}`)).data });
+  return (
+    <div className="flex flex-col gap-2">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex items-center gap-3 border-0 bg-transparent p-0 text-start text-[14px]">
+        <span className="font-medium">{q.number ?? t('quote')}</span><Pill tone="gray">{q.status}</Pill><span className="ms-auto tabular-nums">{money(q.total)}</span>
+        <span className="text-[13px] font-semibold text-[var(--t-brand)]">{open ? t('hideQuote') : t('showQuote')}</span>
+      </button>
+      {open ? (
+        d.isLoading ? <Skeleton className="h-16" /> : d.error ? <Banner tone="danger">{errMessage(d.error, t('quoteFailed'))}</Banner> : d.data ? (
+          <div className="flex flex-col gap-2 rounded-xl p-4 ring-1 ring-ring">
+            <p className="m-0 text-[13px] text-slate">{[t('version', { n: d.data.version }), d.data.expiryDate ? t('validUntil', { date: d.data.expiryDate }) : null].filter(Boolean).join(' · ')}</p>
+            <table className="w-full text-[13px]">
+              <thead><tr className="text-slate"><th className="text-start font-medium">{t('item')}</th><th className="text-end font-medium">{t('qty')}</th><th className="text-end font-medium">{t('unit')}</th><th className="text-end font-medium">{t('lineTotal')}</th></tr></thead>
+              <tbody>{d.data.lines.map((l, i) => <tr key={i}><td>{l.description}</td><td className="text-end tabular-nums">{l.quantity}</td><td className="text-end tabular-nums">{money(l.unitPrice)}</td><td className="text-end tabular-nums">{money(l.lineTotal)}</td></tr>)}</tbody>
+            </table>
+            <dl className="m-0 ms-auto flex flex-col gap-0.5 text-[13px]">
+              {d.data.subtotal ? <div className="flex justify-between gap-6"><dt className="text-slate">{t('subtotal')}</dt><dd className="m-0 tabular-nums">{money(d.data.subtotal)}</dd></div> : null}
+              {d.data.taxTotal ? <div className="flex justify-between gap-6"><dt className="text-slate">{t('tax')}</dt><dd className="m-0 tabular-nums">{money(d.data.taxTotal)}</dd></div> : null}
+              <div className="flex justify-between gap-6 font-semibold"><dt>{t('total')}</dt><dd className="m-0 tabular-nums">{money(d.data.total)}</dd></div>
+            </dl>
+            {d.data.terms ? <p className="m-0 whitespace-pre-wrap text-[12px] text-slate">{d.data.terms}</p> : null}
+          </div>
+        ) : null
+      ) : null}
+    </div>
+  );
+}
+
 function Overview() {
   const t = useTranslations('partners.portal.overview');
   const p = usePortal();
@@ -196,7 +231,7 @@ function Overview() {
         ))}
       </div>
       <h2 className="text-lg font-semibold">{t('opportunities')}</h2>
-      {opps.data?.data.length ? <ul className="flex flex-col overflow-hidden rounded-xl ring-1 ring-ring">{opps.data.data.map((o) => <li key={o.id} className="flex items-center gap-3 border-b border-ring px-5 py-3.5 last:border-b-0"><span className="flex-1 text-[15px] font-semibold">{o.name}</span><Pill tone="gray">{o.stage}</Pill><span className="tabular-nums">{money(o.amount)}</span></li>)}</ul> : <p className="text-slate">{t('noOpportunities')}</p>}
+      {opps.data?.data.length ? <ul className="flex flex-col overflow-hidden rounded-xl ring-1 ring-ring">{opps.data.data.map((o) => <li key={o.id} className="flex flex-col gap-2 border-b border-ring px-5 py-3.5 last:border-b-0"><div className="flex items-center gap-3"><span className="flex-1 text-[15px] font-semibold">{o.name}</span><Pill tone="gray">{o.stage}</Pill><span className="tabular-nums">{money(o.amount)}</span></div>{o.quotes?.map((q) => <QuoteRow key={q.id} q={q} />)}</li>)}</ul> : <p className="text-slate">{t('noOpportunities')}</p>}
       {opps.data?.meta?.quotesAvailable === false && <Banner tone="info">{t('quotesUnavailable')}</Banner>}
     </div>
   );
