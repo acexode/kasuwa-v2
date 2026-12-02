@@ -3,8 +3,6 @@ import { Body, Controller, Get, Headers, HttpCode, Param, Post, Query, Req, Res,
 import { ApiExcludeController } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import { sql } from 'drizzle-orm';
-import { DbService, row } from '../../core/db/db.service';
 import { badRequest, notFound, parse, ProblemException } from '../../core/http/problem';
 import { BookingService } from '../calendar/booking.service';
 import { CampaignsService, parseResendFeedback, parseSesFeedback } from '../campaigns/campaigns.service';
@@ -36,7 +34,6 @@ export class PublicController {
     private readonly campaigns: CampaignsService,
     private readonly shared: SharedInboxService,
     private readonly push: PushService,
-    private readonly db: DbService,
   ) {}
 
   private guard(secret: string | undefined, header: string | undefined): void {
@@ -79,14 +76,6 @@ export class PublicController {
   async oneClick(@Param('token') token: string) {
     await this.unsub.oneClick(token);
     return { data: { ok: true } };
-  }
-
-  /** The workspace's privacy-policy and terms links, for the footer of every public page (booking, e-sign, survey, unsubscribe). */
-  @Get('public/tenants/:tenant/legal')
-  async legal(@Param('tenant') tenant: string) {
-    const t = await row<{ name: string; settings: { legal?: { privacyPolicyUrl?: string; termsUrl?: string } } | null }>(this.db.ownerDb, sql`select name, settings from tenant where slug = ${tenant.toLowerCase()} and status = 'active'`);
-    if (!t) throw notFound('Workspace not found');
-    return { data: { name: t.name, privacyPolicyUrl: t.settings?.legal?.privacyPolicyUrl ?? null, termsUrl: t.settings?.legal?.termsUrl ?? null } };
   }
 
   // Booking -------------------------------------------------------------------------
