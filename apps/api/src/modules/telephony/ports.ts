@@ -37,8 +37,11 @@ export type OpenTicketsPort = { openTickets(ctx: RequestContext, personId: strin
 /** Consumed from the WFM system. Fallback reports `configured: false`. */
 export const WFM_PORT = 'WFM_PORT';
 export type AdherenceRow = { memberId: string; scheduledState: string; actualState: string; adherent: boolean };
+export type AdherenceHistoryRow = { memberId: string; adherencePct: number | null };
 export type WfmPort = {
   scheduleAdherence(ctx: RequestContext, memberIds: string[], at: Date): Promise<{ configured: boolean; rows: AdherenceRow[] }>;
+  /** Share of scheduled time each member spent in the scheduled state over a period (0-100); null when the member had no schedule. */
+  adherenceHistory(ctx: RequestContext, memberIds: string[], from: Date, to: Date): Promise<{ configured: boolean; rows: AdherenceHistoryRow[] }>;
 };
 
 /** Consumed from W4-1: creates a lead for a missed inbound call. Optional; no-op when unbound. */

@@ -13,7 +13,8 @@ import { CcHub } from './cc-hub';
 import { ConnectionsService } from './connections.service';
 import { DiallerDriver } from './drivers/dialler.driver';
 import { FakeTelephonyDriver } from './drivers/fake.driver';
-import { OPEN_TICKETS_PORT, TELEPHONY_PORT } from './ports';
+import { OPEN_TICKETS_PORT, TELEPHONY_PORT, WFM_PORT } from './ports';
+import { wfmFromEnv } from './wfm-http.adapter';
 import { TELEPHONY_PROVIDERS, type TelephonyProvider } from './provider';
 import { RecordingsService } from './recordings.service';
 import { RecordsTicketLookup, TelephonyRegistrations } from './registrations';
@@ -59,8 +60,9 @@ class CallFieldsBootstrap implements OnApplicationBootstrap {
     { provide: TELEPHONY_PROVIDERS, useFactory: (): Map<string, TelephonyProvider> => new Map<string, TelephonyProvider>([['dialler', new DiallerDriver()], ['fake', new FakeTelephonyDriver()]]) },
     ConnectionsService, CallsService, CallsOverviewService, CcQueuesService, ScreenPopService, RecordingsService, CampaignControlService, TranscriptsService, WfmService, CcHub, TelephonyRegistrations, CallFieldsBootstrap,
     TelephonyPortService, { provide: TELEPHONY_PORT, useExisting: TelephonyPortService },
+    { provide: WFM_PORT, useFactory: () => wfmFromEnv() },
     RecordsTicketLookup, { provide: OPEN_TICKETS_PORT, useExisting: RecordsTicketLookup },
   ],
-  exports: [TELEPHONY_PORT, TELEPHONY_PROVIDERS, ConnectionsService, CallsService, ScreenPopService, RecordingsService, CampaignControlService, TranscriptsService, CcHub, WfmService, CcQueuesService],
+  exports: [TELEPHONY_PORT, WFM_PORT, TELEPHONY_PROVIDERS, ConnectionsService, CallsService, ScreenPopService, RecordingsService, CampaignControlService, TranscriptsService, CcHub, WfmService, CcQueuesService],
 })
 export class TelephonyModule {}
