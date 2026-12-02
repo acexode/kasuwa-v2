@@ -46,7 +46,7 @@ function Row({ item, open, onOpen, onDecide, busy }: { item: ApprovalItem; open:
                 if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); act('approve'); }
                 if ((e.metaKey || e.ctrlKey) && e.key === 'Backspace') { e.preventDefault(); act('reject'); }
               }}
-              className="min-h-10 w-full resize-none rounded-control bg-surface px-3 py-2.5 text-[14px] text-ink shadow-[inset_0_0_0_1.5px_var(--k-jade)] outline-none placeholder:text-slate"
+              className="min-h-10 w-full resize-none rounded-control bg-surface px-3 py-2.5 text-[14px] text-ink shadow-[inset_0_0_0_1.5px_var(--k-jade)] outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate"
             />
             <div className="flex items-center gap-2">
               <span className="text-[12.5px] text-slate">{item.submitterName ? t('inbox.commentGoes', { name: item.submitterName }) : t('commentRequired')}</span>

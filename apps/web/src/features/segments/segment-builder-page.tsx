@@ -189,7 +189,7 @@ export function SegmentBuilderPage({ id }: { id?: string }) {
         <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-1.5">
           <Crumbs items={[{ label: t('crumb.marketing'), href: `/${tenant}/marketing/segments` }, { label: t('crumb.segments'), href: `/${tenant}/marketing/segments` }, title]} />
           <div className="flex flex-wrap items-center gap-3">
-            <input aria-label={t('name')} placeholder={t('namePlaceholder')} value={name} onChange={(e) => setName(e.target.value)} className="m-0 min-w-[8ch] max-w-full flex-[0_1_auto] bg-transparent [field-sizing:content] text-2xl leading-[1.25] font-semibold tracking-[-0.02em] outline-none placeholder:text-text-disabled" />
+            <input aria-label={t('name')} placeholder={t('namePlaceholder')} value={name} onChange={(e) => setName(e.target.value)} className="m-0 min-w-[8ch] max-w-full flex-[0_1_auto] bg-transparent [field-sizing:content] text-2xl leading-[1.25] font-semibold tracking-[-0.02em] outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-text-disabled" />
             <Pill tone={saved.data?.mode === 'static' ? 'neutral' : 'jade'}>{t(saved.data?.mode === 'static' ? 'static' : 'dynamic')}</Pill>
             {dirty && <Pill tone="champagne">{t('unsaved')}</Pill>}
           </div>

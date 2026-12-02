@@ -99,7 +99,9 @@
     "refreshed": "Segment refreshed",
     "deleted": "Segment deleted",
     "empty": "No segments yet. Create one to build an audience from rules.",
-    "noMatch": "No segment matches those filters."
+    "noMatch": "No segment matches those filters.",
+    "restored": "Segment restored",
+    "undo": "Undo"
   },
   "builder": {
     "untitled": "New segment",

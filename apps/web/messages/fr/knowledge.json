@@ -301,6 +301,9 @@
       "yo": "Yorùbá",
       "ha": "Haoussa",
       "fr": "Français"
-    }
+    },
+    "archivedToast": "Article archivé",
+    "undone": "Annulé",
+    "undo": "Annuler"
   }
 }

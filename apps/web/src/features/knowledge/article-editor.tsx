@@ -5,7 +5,9 @@ import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckIcon, ChevronRightIcon, ClockIcon, Dialog, DropdownMenu, MoreIcon, SmsIcon, SparklesIcon, ViewedIcon } from '@kasuwa/ui';
-import { api } from '@/lib/api';
+import { useQueryClient } from '@tanstack/react-query';
+import { api, getTenant } from '@/lib/api';
+import { qk } from '@/lib/query-client';
 import { useAuth } from '@/lib/auth';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
@@ -176,14 +178,27 @@ export function ArticleEditor({ article, initialTitle, onClose, onOpenArticle }:
   const changeFacts = (v: boolean) => { setFacts(v); if (idRef.current) void saveMeta(idRef.current, { factsChecked: v }); };
   const changeReviewer = (v: string) => { setReviewerId(v); if (idRef.current) void saveMeta(idRef.current, { reviewerId: v }); };
 
+  const qc = useQueryClient();
+  // The toast outlives the editor, so the undo talks to the API directly and refreshes the lists itself.
+  const undoable = (title: string, path: string) => notify.undoable(title, async () => {
+    try { await api.post(path); void qc.invalidateQueries({ queryKey: qk(getTenant(), 'service') }); notify.success(te('undone')); } catch (e) { notify.error(e); }
+  }, te('undo'));
   const act = useServiceAction(async (action: string) => {
     const articleId = await ensureId();
     if (!articleId) throw new Error(te('saveFailed'));
     if (dirty && action !== 'reject') { const ok = await persist(); if (!ok) throw new Error(te('saveFailed')); }
-    return api.post(`/knowledge/articles/${articleId}/${action}`, action === 'reject' ? { note } : action === 'submit' ? { reviewerId: reviewerId || null } : {});
-  }, { onDone: onClose });
+    await api.post(`/knowledge/articles/${articleId}/${action}`, action === 'reject' ? { note } : action === 'submit' ? { reviewerId: reviewerId || null } : {});
+    return { action, articleId };
+  }, {
+    onDone: (r) => {
+      onClose();
+      if (r.action === 'archive') undoable(te('archivedToast'), `/knowledge/articles/${r.articleId}/restore`);
+    },
+  });
   const restoreVersion = useServiceAction((v: number) => api.post(`/knowledge/articles/${id}/versions/${v}/restore`), { success: te('restored'), onDone: onClose });
-  const remove = useServiceAction(() => api.delete(`/records/knowledgeArticle/${id}`), { success: te('deleted'), onDone: onClose });
+  const remove = useServiceAction(() => api.delete(`/records/knowledgeArticle/${id}`), {
+    onDone: () => { onClose(); undoable(te('deleted'), `/records/knowledgeArticle/${id}/restore`); },
+  });
   const saveNow = useServiceAction(async () => { const ok = await persist(); if (!ok) throw new Error(te('saveFailed')); }, { success: t('saved') });
 
   const translate = async (code: string) => {
@@ -303,9 +318,9 @@ export function ArticleEditor({ article, initialTitle, onClose, onOpenArticle }:
             )}
             <div className="flex flex-col gap-2">
               <textarea rows={1} aria-label={te('titleLabel')} placeholder={te('titlePlaceholder')} value={title} disabled={locked} onChange={(e) => { setTitle(oneLine(e.target.value)); touch(); }} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
-                className="m-0 box-border w-full border-0 bg-transparent p-0 text-[32px] leading-[1.15] font-semibold tracking-[-0.025em] text-ink outline-none placeholder:text-text-disabled field-sizing-content resize-none" />
+                className="m-0 box-border w-full border-0 bg-transparent p-0 text-[32px] leading-[1.15] font-semibold tracking-[-0.025em] text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-text-disabled field-sizing-content resize-none" />
               <textarea rows={1} aria-label={t('summary')} placeholder={te('summaryPlaceholder')} value={summary} disabled={locked} onChange={(e) => { setSummary(oneLine(e.target.value)); touch(); }} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
-                className="m-0 box-border w-full border-0 bg-transparent p-0 text-[16px] leading-normal text-slate-strong outline-none placeholder:text-text-disabled field-sizing-content resize-none" />
+                className="m-0 box-border w-full border-0 bg-transparent p-0 text-[16px] leading-normal text-slate-strong outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-text-disabled field-sizing-content resize-none" />
               <span className={`text-[12px] tabular-nums ${count > TITLE_MAX ? 'text-status-critical-text' : 'text-slate'}`}>{te('titleHint', { count })}</span>
             </div>
             <div className="h-px bg-divider" />
@@ -326,7 +341,7 @@ export function ArticleEditor({ article, initialTitle, onClose, onOpenArticle }:
             <section className="mt-5 flex flex-col gap-2 rounded-card bg-surface p-5 shadow-[0_0_0_1px_var(--k-ring)]">
               <span className="text-[16px] font-semibold">{te('reviewTitle')}</span>
               <p className="m-0 text-md text-slate-strong">{te('reviewHint')}</p>
-              <input aria-label={t('rejectNote')} placeholder={t('rejectNote')} value={note} onChange={(e) => setNote(e.target.value)} className="h-9 rounded-[8px] bg-transparent px-2.5 text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none" />
+              <input aria-label={t('rejectNote')} placeholder={t('rejectNote')} value={note} onChange={(e) => setNote(e.target.value)} className="h-9 rounded-[8px] bg-transparent px-2.5 text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:ring-2 focus-visible:ring-focus" />
             </section>
           )}
         </div>

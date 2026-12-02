@@ -117,7 +117,7 @@ function ProductPicker({ products, bookLabel, onPick }: { products: Product[]; b
             else if (e.key === 'Enter' && hits[at]) { e.preventDefault(); pick(hits[at]!); }
             else if (e.key === 'Escape') setOpen(false);
           }}
-          className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-text-disabled"
+          className="min-w-0 flex-1 bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-text-disabled"
         />
         {bookLabel && <span className="text-[12px] whitespace-nowrap text-slate">{t('priceBookLine', { name: bookLabel })}</span>}
       </label>

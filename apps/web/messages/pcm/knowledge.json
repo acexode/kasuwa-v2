@@ -301,6 +301,9 @@
       "yo": "Yorùbá",
       "ha": "Hausa",
       "fr": "French"
-    }
+    },
+    "archivedToast": "Article don archive",
+    "undone": "Don undo am",
+    "undo": "Undo"
   }
 }

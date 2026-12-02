@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { DbService, row, rows, toDate, toIso } from '../../core/db/db.service';
+import { tenantBranding } from '../workspace/tenant-branding';
 import { badRequest, notFound } from '../../core/http/problem';
 import { RecordsService } from '../../core/records/records.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
@@ -166,9 +167,10 @@ export class SurveysService {
 
   async publicView(token: string) {
     const { inv, s, sys } = await this.loadInvite(token);
-    const t = await this.db.withTenantTx(sys, (tx) => row<{ number: number }>(tx, sql`select number from ticket where id = ${inv.ticket_id}`));
+    const { t, workspace } = await this.db.withTenantTx(sys, async (tx) => ({ t: await row<{ number: number }>(tx, sql`select number from ticket where id = ${inv.ticket_id}`), workspace: await tenantBranding(tx, sys.tenantId) }));
     const [min, max] = scoreRange(s.kind);
     return {
+      workspace,
       question: s.question, kind: s.kind, min, max, thankYou: s.thank_you, ticketNumber: t?.number ?? null,
       state: inv.status === 'responded' ? 'responded' : toDate(inv.expires_at) < new Date() ? 'expired' : 'open',
     };

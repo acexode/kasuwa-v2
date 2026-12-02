@@ -7,7 +7,7 @@ import { Skeleton } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { PublicFrame, PublicHeader } from '@/features/public/public-frame';
 
-type View = { question: string; kind: 'csat' | 'nps'; min: number; max: number; thankYou: string; ticketNumber: number | null; state: 'open' | 'responded' | 'expired' };
+type View = { workspace?: { name: string; logoUrl: string | null } | null; question: string; kind: 'csat' | 'nps'; min: number; max: number; thankYou: string; ticketNumber: number | null; state: 'open' | 'responded' | 'expired' };
 
 const primary = 'flex h-12 w-full items-center justify-center rounded-xl bg-[var(--t-brand)] text-[15.5px] font-semibold text-[var(--t-brand-ink)] disabled:opacity-50';
 
@@ -41,7 +41,7 @@ export function SurveyResponsePage({ token }: { token: string }) {
 
   const frame = (body: ReactNode, center = false) => (
     <PublicFrame poweredBy={t('poweredBy')}>
-      <PublicHeader name={t('brand')} />
+      <PublicHeader name={view?.workspace?.name ?? t('brand')} logoUrl={view?.workspace?.logoUrl} />
       <div className={`flex flex-1 flex-col gap-[22px] px-4 py-5 ${center ? 'justify-center' : ''}`}>{body}</div>
     </PublicFrame>
   );
@@ -81,7 +81,7 @@ export function SurveyResponsePage({ token }: { token: string }) {
             <button type="button" className="font-semibold text-[var(--t-brand)]" onClick={() => setStep(1)}>{t('change')}</button>
           </span>
           {title(t('commentTitle'), t('commentHint'))}
-          <textarea aria-label={t('comment')} placeholder={t('comment')} rows={4} value={comment} onChange={(e) => setComment(e.target.value)} className="min-h-[120px] resize-none rounded-[10px] bg-surface px-3.5 py-3 text-base leading-normal text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--t-brand)]" />
+          <textarea aria-label={t('comment')} placeholder={t('comment')} rows={4} value={comment} onChange={(e) => setComment(e.target.value)} className="min-h-[120px] resize-none rounded-[10px] bg-surface px-3.5 py-3 text-base leading-normal text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:shadow-[inset_0_0_0_2px_var(--t-brand)]" />
           <button type="button" className={primary} onClick={() => void submit(true)}>{t('send')}</button>
           <button type="button" className="self-center text-sm text-slate-strong" onClick={() => void submit(false)}>{t('skip')}</button>
         </>

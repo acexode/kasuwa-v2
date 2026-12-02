@@ -99,7 +99,9 @@
     "refreshed": "Segment actualisé",
     "deleted": "Segment supprimé",
     "empty": "Aucun segment pour l’instant. Créez-en un pour bâtir une audience à partir de règles.",
-    "noMatch": "Aucun segment ne correspond à ces filtres."
+    "noMatch": "Aucun segment ne correspond à ces filtres.",
+    "restored": "Segment restauré",
+    "undo": "Annuler"
   },
   "builder": {
     "untitled": "Nouveau segment",

@@ -73,6 +73,14 @@ const present = (t: TenantRow): Workspace => ({
 export class WorkspaceService {
   constructor(private readonly db: DbService) {}
 
+  /** What a customer-facing page may show about the workspace: its name, logo and policy links. Nothing else leaves the tenant row. */
+  async publicBranding(slug: string) {
+    const t = await this.db.withGlobalTx((tx) => row<{ name: string; slug: string; status: string; settings: { logoUrl?: string; legal?: { privacyPolicyUrl?: string; termsUrl?: string } } }>(tx, sql`select name, slug, status, settings from tenant where slug = ${slug.toLowerCase()}`));
+    if (!t || t.status !== 'active') throw notFound('Workspace not found');
+    const https = (u?: string) => (u && /^https?:\/\//i.test(u) ? u : null);
+    return { name: t.name, slug: t.slug, logoUrl: https(t.settings?.logoUrl), privacyPolicyUrl: https(t.settings?.legal?.privacyPolicyUrl), termsUrl: https(t.settings?.legal?.termsUrl) };
+  }
+
   async get(ctx: RequestContext): Promise<Workspace> {
     const t = await this.db.withGlobalTx((tx) => row<TenantRow>(tx, sql`select * from tenant where id = ${ctx.tenantId}`));
     if (!t) throw notFound('Workspace');

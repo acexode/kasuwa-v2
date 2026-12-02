@@ -173,7 +173,7 @@ export function TicketWorkspace({ id }: { id: string }) {
         <DCard title={t('workspace.merge')} gap={2}>
           <p className="m-0 text-[12.5px] text-slate">{t('workspace.mergeHint')}</p>
           <div className="flex items-center gap-2">
-            <input aria-label={t('workspace.mergeInto')} placeholder={t('workspace.mergeInto')} value={mergeInto} onChange={(e) => setMergeInto(e.target.value.trim())} className="h-9 flex-1 rounded-[8px] bg-transparent px-2.5 text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none" />
+            <input aria-label={t('workspace.mergeInto')} placeholder={t('workspace.mergeInto')} value={mergeInto} onChange={(e) => setMergeInto(e.target.value.trim())} className="h-9 flex-1 rounded-[8px] bg-transparent px-2.5 text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:ring-2 focus-visible:ring-focus" />
             <button type="button" disabled={!/^[0-9a-f-]{36}$/i.test(mergeInto) || merge.isPending} onClick={() => merge.mutate(undefined)} className={relBtn}>{t('workspace.mergeAction')}</button>
           </div>
         </DCard>
@@ -246,7 +246,7 @@ export function TicketWorkspace({ id }: { id: string }) {
                     <button type="button" aria-pressed={kind === 'public'} onClick={() => setKind('public')} className={cn('h-7 rounded-[7px] px-2.5 text-[13px]', kind === 'public' ? 'bg-divider font-semibold text-ink' : 'font-medium text-slate-strong')}>{t('workspace.publicReply')}</button>
                     <button type="button" aria-pressed={kind === 'internal'} onClick={() => setKind('internal')} className={cn('h-7 rounded-[7px] px-2.5 text-[13px]', kind === 'internal' ? 'bg-divider font-semibold text-ink' : 'font-medium text-slate-strong')}>{t('workspace.internalNote')}</button>
                   </div>
-                  <textarea id="ticket-composer" aria-label={t('workspace.compose')} rows={3} value={body} onChange={(e) => setBody(e.target.value)} className="min-h-12 resize-none bg-transparent px-3 py-2.5 text-[14px] leading-[1.55] outline-none placeholder:text-slate" placeholder={t('workspace.placeholder')} />
+                  <textarea id="ticket-composer" aria-label={t('workspace.compose')} rows={3} value={body} onChange={(e) => setBody(e.target.value)} className="min-h-12 resize-none bg-transparent px-3 py-2.5 text-[14px] leading-[1.55] outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" placeholder={t('workspace.placeholder')} />
                   <div className="flex items-center gap-1 px-2 pt-1 pb-2">
                     <span className="ml-1 text-[12px] text-slate"><span className={kbd}>/</span> {t('workspace.canned')}</span>
                     <span className="flex-1" />
@@ -290,7 +290,7 @@ export function TicketWorkspace({ id }: { id: string }) {
               {!childCount && !addingChild && <p className="m-0 py-1 text-md text-slate-strong">{t('workspace.noLinked')}</p>}
               {addingChild && (
                 <div className="flex items-center gap-2 pt-2">
-                  <input autoFocus aria-label={t('workspace.childSubject')} placeholder={t('workspace.childSubject')} value={childSubject} onChange={(e) => setChildSubject(e.target.value)} className="h-8 min-w-0 flex-1 rounded-[8px] bg-transparent px-2.5 text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none" />
+                  <input autoFocus aria-label={t('workspace.childSubject')} placeholder={t('workspace.childSubject')} value={childSubject} onChange={(e) => setChildSubject(e.target.value)} className="h-8 min-w-0 flex-1 rounded-[8px] bg-transparent px-2.5 text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:ring-2 focus-visible:ring-focus" />
                   <button type="button" disabled={!childSubject.trim() || addChild.isPending} onClick={() => addChild.mutate(undefined)} className={relBtn}>{t('workspace.addChild')}</button>
                 </div>
               )}

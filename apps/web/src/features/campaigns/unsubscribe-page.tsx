@@ -6,7 +6,7 @@ import { Skeleton } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { PublicFrame, PublicHeader } from '@/features/public/public-frame';
 
-type Prefs = { email: string; suppressed: boolean; topics: { id: string; name: string; description: string | null; subscribed: boolean }[] };
+type Prefs = { workspace?: { name: string; logoUrl: string | null } | null; email: string; suppressed: boolean; topics: { id: string; name: string; description: string | null; subscribed: boolean }[] };
 
 function Toggle({ on, label, onChange }: { on: boolean; label: string; onChange: (v: boolean) => void }) {
   return (
@@ -35,7 +35,7 @@ export function UnsubscribePage({ token }: { token: string }) {
   };
   const frame = (body: ReactNode) => (
     <PublicFrame poweredBy={t('poweredBy')}>
-      <PublicHeader name={t('brand')} />
+      <PublicHeader name={prefs?.workspace?.name ?? t('brand')} logoUrl={prefs?.workspace?.logoUrl} />
       <div className="flex flex-1 flex-col gap-1.5 px-4 py-5">{body}</div>
     </PublicFrame>
   );

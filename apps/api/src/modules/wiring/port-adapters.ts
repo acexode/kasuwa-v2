@@ -15,7 +15,8 @@ import { MissedCallService } from '../leads/missed-call.service';
 import type { ChannelMessage, ChannelSendPort as MarketingSendPort, ConsentPort as MarketingConsentPort, LeadPort as MarketingLeadPort, ScoringPort as MarketingScoringPort } from '../marketing/ports';
 import { type Mailer } from '../messaging/mailer/mailer';
 import { pgArray } from '../portal/pg';
-import { LogPortalMail, type BpoPortalPort, type KbArticle, type KbArticleSummary, type LeadPort as PartnerLeadPort, type PortalMailPort, type PortalScope, type PortalTicketDetail, type PortalTicketMessage, type PortalTicketSummary, type PricingPort as PortalPricingPort, type ServicePortalPort as PortalPort } from '../portal/ports';
+import { LogPortalMail, type BpoPortalPort, type DailyTrend, type KbArticle, type KbArticleSummary, type LeadPort as PartnerLeadPort, type PortalMailPort, type PortalScope, type PortalTicketDetail, type PortalTicketMessage, type PortalTicketSummary, type PricingPort as PortalPricingPort, type ServicePortalPort as PortalPort } from '../portal/ports';
+import { buildTrends, TREND_DAYS } from './bpo-trends';
 import type { PricingPort } from '../catalog/ports';
 import type { MissedCallLeadPort } from '../telephony/ports';
 import type { ConsentPort as TelephonyConsentPort } from '../telephony/ports';
@@ -464,7 +465,23 @@ export class BpoPortalAdapter implements BpoPortalPort {
         { key: 'sla', label: 'Within SLA', value: total ? Math.round(((total - breached) / total) * 1000) / 10 : null, target: 95, unit: 'percent' },
         { key: 'firstResponse', label: 'Average first response', value: m?.avg_first ? Math.round(Number(m.avg_first)) : null, target: null, unit: 'minutes' },
       ],
+      trends: await this.trends(tenantId, programmeId),
     };
+  }
+
+  /** Last 14 days, one point per day, for the portal's charts: ticket volume, share within SLA and the average QA score. */
+  private async trends(tenantId: string, programmeId: string): Promise<DailyTrend[]> {
+    const days = TREND_DAYS;
+    const [t, q] = await this.db.withTenantTx(systemContext(tenantId), async (tx) => [
+      await rows<{ day: string; total: string; breached: string }>(tx, sql`
+        select to_char(created_at::date, 'YYYY-MM-DD') as day, count(*)::text as total, count(*) filter (where sla_breached)::text as breached
+        from ticket where programme_id = ${programmeId} and deleted_at is null and merged_into_id is null and created_at >= current_date - ${days - 1}::int
+        group by 1`),
+      await rows<{ day: string; avg: string }>(tx, sql`
+        select to_char(submitted_at::date, 'YYYY-MM-DD') as day, avg(score)::text as avg from qa_evaluation
+        where programme_id = ${programmeId} and status = 'SUBMITTED' and score is not null and submitted_at >= current_date - ${days - 1}::int group by 1`),
+    ] as const);
+    return buildTrends(days, new Date(), t.map((r) => ({ day: r.day, total: Number(r.total), breached: Number(r.breached) })), q.map((r) => ({ day: r.day, avg: Number(r.avg) })));
   }
 
   async recordings(tenantId: string, programmeId: string, opts: { limit: number }): ReturnType<NonNullable<BpoPortalPort['recordings']>> {

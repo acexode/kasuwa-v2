@@ -31,11 +31,17 @@ export function PublicBooking({ tenant, slug }: { tenant: string; slug: string }
   const [month, setMonth] = useState(() => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), 1); });
   const [busy, setBusy] = useState(false);
   const base = `/public/booking/${encodeURIComponent(tenant)}/${encodeURIComponent(slug)}`;
-  const tenantName = humanize(tenant);
+  const [brand, setBrand] = useState<{ name: string; logoUrl: string | null } | null>(null);
+  const tenantName = brand?.name ?? humanize(tenant);
   const zone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
   const timeFmt = useMemo(() => new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hour12: false }), []);
   const longDay = useMemo(() => new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }), []);
   const shortWhen = useMemo(() => new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' }), []);
+
+  // The workspace's real name and logo; the slug-derived name stays until (or unless) it loads.
+  useEffect(() => {
+    api.get<{ data: { name: string; logoUrl: string | null } }>(`/public/branding/${encodeURIComponent(tenant)}`).then((r) => setBrand(r.data)).catch(() => undefined);
+  }, [tenant]);
 
   useEffect(() => {
     void (async () => {
@@ -73,7 +79,7 @@ export function PublicBooking({ tenant, slug }: { tenant: string; slug: string }
 
   const header = (
     <header className="flex h-14 flex-none items-center gap-2.5 border-b border-ring px-4 md:hidden">
-      <BrandTile name={tenantName} /><span className="text-[15px] font-semibold">{tenantName}</span>
+      <BrandTile name={tenantName} logoUrl={brand?.logoUrl} /><span className="text-[15px] font-semibold">{tenantName}</span>
     </header>
   );
   if (error && !page) return <PublicFrame poweredBy={t('poweredBy')}>{header}<p className="p-10 text-center text-slate-strong">{error}</p></PublicFrame>;
@@ -156,7 +162,7 @@ export function PublicBooking({ tenant, slug }: { tenant: string; slug: string }
       {header}
       <div className="flex flex-1 flex-col md:flex-row">
         <aside className="hidden flex-col gap-3 p-7 md:flex md:w-[300px] md:border-e md:border-ring">
-          <span className="flex items-center gap-2.5"><BrandTile name={tenantName} /><span className="text-[15px] font-semibold">{tenantName}</span></span>
+          <span className="flex items-center gap-2.5"><BrandTile name={tenantName} logoUrl={brand?.logoUrl} /><span className="text-[15px] font-semibold">{tenantName}</span></span>
           <h1 className="text-[26px] font-semibold tracking-[-0.02em]">{page.title}</h1>
           <p className="inline-flex items-center gap-1.5 text-[13.5px] text-slate-strong"><ClockIcon size={15} aria-hidden />{t('minutes', { minutes: page.durationMinutes })}</p>
           {page.description && <p className="text-[14px] leading-[1.6] text-slate-strong">{page.description}</p>}

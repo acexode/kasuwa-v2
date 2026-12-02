@@ -130,6 +130,7 @@ export function CommandMenu() {
       }
       const tenant = getTenant();
       if (tenant && row.href) pushRecent(tenant, { key: row.key, label: row.label, description: row.description, kind: row.kind ?? '', href: row.href });
+      else if (tenant && (row.section === 'commands' || row.section === 'context')) pushRecent(tenant, { key: `cmd:${row.key}`, label: row.label, kind: t('kindCommand') });
       const opened = { v: false };
       const ctx = ctxFor(opened);
       const res = await row.run(ctx);
@@ -140,7 +141,7 @@ export function CommandMenu() {
         reset();
       }
     },
-    [ctxFor, reset],
+    [ctxFor, reset, t],
   );
 
   // Commands triggered by their keyboard shortcut run without opening the menu.
@@ -220,7 +221,13 @@ export function CommandMenu() {
 
     if (!q) {
       const recent: Row[] = mode === 'all'
-        ? getRecent(getTenant() ?? '').map((e) => ({ key: `recent:${e.key}`, label: e.label, description: e.description, kind: e.kind, href: e.href, icon: ClockIcon, group: t('groupRecent'), section: 'recent' as const, run: (ctx: CommandContext) => { if (e.href) ctx.push(e.href); } }))
+        ? getRecent(getTenant() ?? '').flatMap((e): Row[] => {
+            const base = { key: `recent:${e.key}`, label: e.label, description: e.description, kind: e.kind, href: e.href, icon: ClockIcon, group: t('groupRecent'), section: 'recent' as const };
+            if (!e.key.startsWith('cmd:')) return [{ ...base, run: (ctx: CommandContext) => { if (e.href) ctx.push(e.href); } }];
+            // Recent commands re-run the live command, so access rules still apply.
+            const live = allowed.find((c) => c.id === e.key.slice(4));
+            return live ? [{ ...base, icon: live.icon ?? ClockIcon, shortcut: live.shortcut, run: live.run }] : [];
+          })
         : [];
       const mapped = pool.map(toRow);
       const ctxRows = mapped.filter((r) => r.section === 'context');
@@ -306,7 +313,7 @@ export function CommandMenu() {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder={page?.placeholder ?? t('placeholder')}
-            className="h-full min-w-0 flex-1 bg-transparent text-lg text-ink outline-none placeholder:text-slate"
+            className="h-full min-w-0 flex-1 bg-transparent text-lg text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate"
           />
           <kbd className="rounded-chip border border-ring-control px-1.5 py-px font-mono text-xs text-slate">esc</kbd>
         </div>

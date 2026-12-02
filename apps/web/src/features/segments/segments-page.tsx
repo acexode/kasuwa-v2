@@ -5,7 +5,10 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Banner, ConversationsIcon, DownloadIcon, DropdownMenu, EmailIcon, MoreIcon, PlusIcon, SmsIcon, Skeleton, WarningIcon, cn } from '@kasuwa/ui';
+import { useQueryClient } from '@tanstack/react-query';
 import { api, getTenant } from '@/lib/api';
+import { qk } from '@/lib/query-client';
+import { notify } from '@/shell/notify';
 import { useFormat } from '@/lib/preferences';
 import { MarketingNav, stamp } from '@/features/marketing/marketing-nav';
 import { useMk, useMkAction, type IntegrationStatus } from '@/features/marketing/hooks';
@@ -37,7 +40,12 @@ export function SegmentsPage() {
   const [usedIn, setUsedIn] = useState('');
   const [owner, setOwner] = useState('');
   const refresh = useMkAction((id: string) => api.post(`/segments/${id}/refresh`), { success: t('refreshed') });
-  const remove = useMkAction((id: string) => api.delete(`/records/segment/${id}`), { success: t('deleted') });
+  const qc = useQueryClient();
+  const remove = useMkAction(async (id: string) => { await api.delete(`/records/segment/${id}`); return id; }, {
+    onDone: (id) => notify.undoable(t('deleted'), async () => {
+      try { await api.post(`/records/segment/${id}/restore`); void qc.invalidateQueries({ queryKey: qk(getTenant(), 'marketing') }); notify.success(t('restored')); } catch (e) { notify.error(e); }
+    }, t('undo')),
+  });
   const rows = q.data?.segments ?? [];
   const owners = useMemo(() => [...new Set(rows.map((r) => r.owner).filter((o): o is string => !!o))], [rows]);
   const shown = rows.filter((r) => {

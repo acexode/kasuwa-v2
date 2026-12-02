@@ -109,7 +109,7 @@ function ChangePassword({ open, onOpenChange }: { open: boolean; onOpenChange: (
 }
 
 function MethodCard({ icon, title, badge, children, onClick }: { icon: ReactNode; title: string; badge?: ReactNode; children: ReactNode; onClick?: () => void }) {
-  const cls = 'flex flex-col gap-2 rounded-nav p-4 text-left shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none';
+  const cls = 'flex flex-col gap-2 rounded-nav p-4 text-left shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:ring-2 focus-visible:ring-focus';
   const body = (
     <>
       <span className="flex items-center gap-2 text-[14px] font-semibold">{icon}<span className="min-w-0 flex-1">{title}</span>{badge}</span>

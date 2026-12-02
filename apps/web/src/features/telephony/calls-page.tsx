@@ -120,7 +120,7 @@ export function CallsPage() {
                 onKeyDown={(e) => { if (e.key === 'Enter' && dial.trim().length >= 3) place.mutate(dial.trim()); }}
                 placeholder={t('dialPlaceholder')}
                 aria-label={t('dialPlaceholder')}
-                className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-slate"
+                className="min-w-0 flex-1 bg-transparent text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate"
               />
             </label>
             <DropdownMenu

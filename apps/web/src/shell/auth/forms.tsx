@@ -244,7 +244,7 @@ export function CreateWorkspaceForm() {
         <AuthField label={tc('webAddress')} error={fieldErrors.slug}>
           {(id) => (
             <span className="flex h-11 items-center rounded-nav bg-surface px-3 font-mono text-[15px] shadow-[inset_0_0_0_1.5px_var(--k-jade)]">
-              <input id={id} required value={slug} onChange={(e) => { setSlugTouched(true); setSlug(slugify(e.target.value)); }} aria-invalid={!!fieldErrors.slug} className="min-w-0 flex-1 bg-transparent font-mono outline-none" style={{ maxWidth: `${Math.max(slug.length, 1)}ch` }} />
+              <input id={id} required value={slug} onChange={(e) => { setSlugTouched(true); setSlug(slugify(e.target.value)); }} aria-invalid={!!fieldErrors.slug} className="min-w-0 flex-1 bg-transparent font-mono outline-none focus-visible:ring-2 focus-visible:ring-focus" style={{ maxWidth: `${Math.max(slug.length, 1)}ch` }} />
               <span className="text-slate">.kasuwa.ng</span>
             </span>
           )}

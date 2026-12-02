@@ -293,7 +293,7 @@ export function SecurityPage() {
           </div>
           {addingIp && (
             <div className="flex items-center gap-2">
-              <input autoFocus aria-label={t('security.addAddress')} value={ip} placeholder="102.89.34.0/24" onChange={(e) => setIp(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addIp(); }} className="h-10 w-full min-w-0 rounded-nav bg-surface px-3 font-mono text-[13px] text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--k-focus)]" />
+              <input autoFocus aria-label={t('security.addAddress')} value={ip} placeholder="102.89.34.0/24" onChange={(e) => setIp(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addIp(); }} className="h-10 w-full min-w-0 rounded-nav bg-surface px-3 font-mono text-[13px] text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:shadow-[inset_0_0_0_2px_var(--k-focus)]" />
               <button type="button" className={relPrimary} onClick={addIp}>{t('general.add')}</button>
             </div>
           )}
