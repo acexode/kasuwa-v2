@@ -7,7 +7,7 @@ import { CAMPAIGN_SECRET } from './campaigns.service';
 import { verifyUnsubscribe } from './unsubscribe-token';
 
 export type Preferences = {
-  workspace: { name: string; logoUrl: string | null } | null;
+  workspace: { name: string; logoUrl: string | null; privacyPolicyUrl?: string | null; termsUrl?: string | null } | null;
   email: string;
   suppressed: boolean;
   topics: { id: string; name: string; description: string | null; subscribed: boolean }[];
