@@ -210,15 +210,22 @@ export class BookingService {
 
   /** Sends the 1-hour reminders that are due. Each booking is claimed with one UPDATE, so two workers never send twice. Returns how many were claimed. */
   async sendDueReminders(now: Date = new Date()): Promise<number> {
-    const due = await rows<{ id: string; tenant_id: string; guest_name: string; guest_phone: string; starts_at: string; title: string; time_zone: string }>(
-      this.db.ownerDb,
-      sql`update booking b set reminder_sent_at = ${now.toISOString()}
-          from booking_page p
-          where p.id = b.page_id and p.whatsapp_enabled and b.status = 'confirmed' and b.reminder_sent_at is null and b.guest_phone is not null
-            and b.starts_at > ${now.toISOString()} and b.starts_at <= ${new Date(now.getTime() + REMINDER_LEAD_MINUTES * 60000).toISOString()}
-          returning b.id, b.tenant_id, b.guest_name, b.guest_phone, b.starts_at, p.title, p.time_zone`,
-    );
-    for (const b of due) await this.sendWhatsapp(b.tenant_id, b.id, { phone: b.guest_phone, name: b.guest_name, title: b.title, startsAt: new Date(b.starts_at), timeZone: b.time_zone, kind: 'reminder' });
-    return due.length;
+    const tenants = await rows<{ id: string }>(this.db.ownerDb, sql`select id from tenant where status = 'active'`);
+    let total = 0;
+    for (const t of tenants) {
+      const due = await withTenantOwnerTx(this.db, t.id, (tx) =>
+        rows<{ id: string; tenant_id: string; guest_name: string; guest_phone: string; starts_at: string; title: string; time_zone: string }>(
+          tx,
+          sql`update booking b set reminder_sent_at = ${now.toISOString()}
+              from booking_page p
+              where p.id = b.page_id and p.whatsapp_enabled and b.status = 'confirmed' and b.reminder_sent_at is null and b.guest_phone is not null
+                and b.starts_at > ${now.toISOString()} and b.starts_at <= ${new Date(now.getTime() + REMINDER_LEAD_MINUTES * 60000).toISOString()}
+              returning b.id, b.tenant_id, b.guest_name, b.guest_phone, b.starts_at, p.title, p.time_zone`,
+        ),
+      ).catch(() => []);
+      for (const x of due) await this.sendWhatsapp(x.tenant_id, x.id, { phone: x.guest_phone, name: x.guest_name, title: x.title, startsAt: new Date(x.starts_at), timeZone: x.time_zone, kind: 'reminder' });
+      total += due.length;
+    }
+    return total;
   }
 }

@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { AppConfig } from '../../../core/config/config';
 import { EncryptionService } from '../../../core/crypto/encryption.service';
@@ -99,15 +100,15 @@ describe('gateway fallback, workspace keys and skill scope (database)', () => {
   });
   afterAll(() => s.close());
 
-  const gatewayWith = (overrides: LlmProvider[]) => new AiGateway(s.dbs, s.usage, overrides, crypto);
+  const gatewayWith = (overrides: LlmProvider[]) => new AiGateway(s.dbs, s.usage, overrides, s.redis, undefined, crypto);
   const smartReq = () => ({ ctx: t.ctx, purpose: 'w23d', tier: 'smart' as const, cache: false, messages: [{ role: 'user' as const, content: 'hello' }] });
 
   it('stores a workspace key encrypted, shows only its last four characters, and removes it', async () => {
     const gw = gatewayWith([]);
     const info = await gw.setProviderKey(t.ctx, 'openai', { apiKey: 'sk-live-ABCD1234' });
     expect(info.last4).toBe('1234');
-    const stored = await s.dbs.ownerPool.query('select provider_keys from ai_settings where tenant_id = $1', [t.tenantId]);
-    expect(JSON.stringify(stored.rows[0].provider_keys)).not.toContain('ABCD');
+    const stored = await s.dbs.withTenantTx(t.ctx, (tx) => tx.execute(sql`select provider_keys from ai_settings`));
+    expect(JSON.stringify(stored.rows[0]?.provider_keys)).not.toContain('ABCD');
     const settings = await gw.getSettings(t.tenantId);
     expect(settings.providerKeys.openai).toEqual({ last4: '1234' });
     expect(JSON.stringify(settings)).not.toContain('enc');

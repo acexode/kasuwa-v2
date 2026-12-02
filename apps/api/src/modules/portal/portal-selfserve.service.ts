@@ -5,7 +5,7 @@ import { DbService, row, rows, toIso } from '../../core/db/db.service';
 import { forbidden, notFound, parse, ProblemException, unprocessable } from '../../core/http/problem';
 import { OutboxService } from '../../core/events/outbox.service';
 import { RecordsService } from '../../core/records/records.service';
-import type { RequestContext } from '../../core/request-context/request-context';
+import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { portalSystemContext, type PortalPrincipal } from './portal-auth';
 import { PORTAL_BILLING_PORT, PORTAL_CHAT_PORT, type PortalBillingPort, type PortalChatPort } from './ports';
 
@@ -62,6 +62,8 @@ export class PortalSelfServeService {
   async updateContact(p: PortalPrincipal, input: unknown) {
     const body = parse(contactSchema, input);
     const ctx = portalSystemContext(p.tenantId, p.portalUserId);
+    // The portal actor has no object access of its own; this one write is limited to the signed-in user's own contact, whose id comes from their user row.
+    const writer = { ...systemContext(p.tenantId), userName: p.name };
     await this.dbs.withTenantTx(ctx, async (tx) => {
       if (body.name) await tx.execute(sql`update portal_user set name = ${body.name}, updated_at = now() where id = ${p.portalUserId}`);
       if (!p.personId) return;
@@ -71,7 +73,7 @@ export class PortalSelfServeService {
         patch.name = { firstName: first ?? body.name, lastName: rest.join(' ') };
       }
       if (body.phone !== undefined) patch.phones = { primaryPhoneNumber: body.phone ? body.phone.replace(/[^\d+]/g, '') : '', additionalPhones: [] };
-      if (Object.keys(patch).length) await this.records.update(tx, ctx, 'person', p.personId, patch);
+      if (Object.keys(patch).length) await this.records.update(tx, writer, 'person', p.personId, patch);
     });
     return this.contact({ ...p, name: body.name ?? p.name });
   }

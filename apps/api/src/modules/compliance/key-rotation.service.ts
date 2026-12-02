@@ -95,12 +95,15 @@ export class KeyRotationService {
 
   /** Picks up rotations that were running when a process stopped. Called from a schedule. */
   async resumeInterrupted(): Promise<number> {
-    const open = await rows<{ id: string; tenant_id: string }>(this.dbs.ownerDb, sql`select id, tenant_id from encryption_key_rotation where status = 'running'`);
+    const tenants = await rows<{ id: string }>(this.dbs.ownerDb, sql`select id from tenant where status = 'active'`);
     let n = 0;
-    for (const r of open) {
-      if (this.active.has(r.id)) continue;
-      this.launch(r.tenant_id, r.id);
-      n++;
+    for (const t of tenants) {
+      const open = await this.dbs.withTenantTx(systemContext(t.id), (tx) => rows<{ id: string }>(tx, sql`select id from encryption_key_rotation where status = 'running'`));
+      for (const r of open) {
+        if (this.active.has(r.id)) continue;
+        this.launch(t.id, r.id);
+        n++;
+      }
     }
     return n;
   }

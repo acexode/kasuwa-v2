@@ -152,8 +152,13 @@ export class OptinService {
 
   /** Daily: pending requests past their expiry are marked so the page counts stay honest. */
   async expireStale(): Promise<number> {
-    const r = await this.dbs.ownerDb.execute(sql`update optin_request set status = 'expired' where status = 'pending' and expires_at < now()`);
-    return r.rowCount ?? 0;
+    const tenants = await rows<{ id: string }>(this.dbs.ownerDb, sql`select id from tenant where status = 'active'`);
+    let n = 0;
+    for (const t of tenants) {
+      const r = await this.dbs.withTenantTx(systemContext(t.id), (tx) => tx.execute(sql`update optin_request set status = 'expired' where status = 'pending' and expires_at < now()`));
+      n += r.rowCount ?? 0;
+    }
+    return n;
   }
 }
 
