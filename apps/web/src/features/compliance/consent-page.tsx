@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
-import { DropdownMenu, PaperPlaneIcon, PlusIcon, Skeleton } from '@kasuwa/ui';
+import { DropdownMenu, PlusIcon, Skeleton } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { relChip } from '@/features/relay/relay-ui';
 import { StatCards, type StatItem } from '@/features/relay/relay-ui';
@@ -10,6 +10,7 @@ import { SaveBar, SettingsBlock, SettingsCard, SettingsPage } from '@/features/s
 import { AsideCard, Labelled, LabelledSelect, ToggleRow, YouInput } from '@/features/settings/you-ui';
 import { countryParts, COUNTRY_ZONE, CpCard, zoneLabel, minutesOf } from './cp-ui';
 import { useData, useDo } from './hooks';
+import { OptinPanel } from './optin-panel';
 
 export type ComplianceSettings = {
   optInMode: boolean; defaultCountry: string; defaultTimezone: string; regime: string;
@@ -73,12 +74,7 @@ export function ConsentPage() {
           </li>
         ))}
       </ul>
-      {/* Sending opt-in requests needs a broadcast to the people without a ledger row; that is not built yet, so the button stays off. */}
-      <button type="button" disabled title={t('consent.optInSoon')} className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-nav border border-ring-control bg-surface px-3 text-[14px] font-medium text-ink outline-none disabled:opacity-50">
-        <PaperPlaneIcon size={16} aria-hidden />
-        {t('consent.optInRequest', { count: sum?.noConsentRecord ?? 0 })}
-      </button>
-      <span className="text-[12px] text-slate">{t('consent.optInSoon')}</span>
+      <OptinPanel withoutConsent={sum?.noConsentRecord ?? 0} />
     </AsideCard>
   );
 

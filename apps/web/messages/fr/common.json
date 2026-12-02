@@ -23,5 +23,9 @@
   "expand": "Ouvrir en pleine page",
   "language": "Langue",
   "items": "{count, plural, =0 {Aucun élément} one {# élément} other {# éléments}}",
-  "leavePrompt": "Vous avez des modifications non enregistrées. Quitter cette page ?"
+  "leavePrompt": "Vous avez des modifications non enregistrées. Quitter cette page ?",
+  "publicLegal": {
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions"
+  }
 }

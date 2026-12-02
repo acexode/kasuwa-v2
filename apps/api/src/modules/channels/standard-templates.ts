@@ -14,7 +14,35 @@ export const NOTIFICATION_TEMPLATE: StandardTemplate = {
   },
 };
 
-export const STANDARD_TEMPLATES: StandardTemplate[] = [INVOICE_REMINDER_TEMPLATE as StandardTemplate, NOTIFICATION_TEMPLATE];
+/** Booking pages: sent to a guest who gave a WhatsApp number. Variables: first name, page title, time. */
+export const BOOKING_CONFIRMATION_TEMPLATE: StandardTemplate = {
+  name: 'booking_confirmation',
+  category: 'UTILITY',
+  languages: {
+    en: 'Hello {{1}}, your booking "{{2}}" is confirmed for {{3}}. We look forward to speaking with you.',
+    fr: 'Bonjour {{1}}, votre rendez-vous "{{2}}" est confirmé pour {{3}}. Nous avons hâte de vous parler.',
+  },
+};
+export const BOOKING_REMINDER_TEMPLATE: StandardTemplate = {
+  name: 'booking_reminder',
+  category: 'UTILITY',
+  languages: {
+    en: 'Hello {{1}}, a reminder that your booking "{{2}}" starts at {{3}}. See you soon.',
+    fr: 'Bonjour {{1}}, un rappel : votre rendez-vous "{{2}}" commence à {{3}}. À bientôt.',
+  },
+};
+
+/** Double opt-in request over WhatsApp. Variables: first name, business name, confirmation link. */
+export const OPTIN_REQUEST_TEMPLATE: StandardTemplate = {
+  name: 'optin_request',
+  category: 'UTILITY',
+  languages: {
+    en: 'Hello {{1}}, {{2}} would like your permission to send you updates. To agree, confirm here: {{3}} If this was not you, you can ignore this message.',
+    fr: 'Bonjour {{1}}, {{2}} souhaite votre autorisation pour vous envoyer des informations. Pour accepter, confirmez ici : {{3}} Si ce n’était pas vous, ignorez ce message.',
+  },
+};
+
+export const STANDARD_TEMPLATES: StandardTemplate[] = [INVOICE_REMINDER_TEMPLATE as StandardTemplate, NOTIFICATION_TEMPLATE, BOOKING_CONFIRMATION_TEMPLATE, BOOKING_REMINDER_TEMPLATE, OPTIN_REQUEST_TEMPLATE];
 
 /**
  * Lists each standard template against every active WhatsApp number as PENDING, so admins see the exact text and can submit it.

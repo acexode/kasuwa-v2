@@ -55,6 +55,8 @@
     "next": "Next month",
     "continueWith": "Continue with {time}",
     "youreBooked": "You’re booked",
-    "pickTime": "Pick a time"
+    "pickTime": "Pick a time",
+    "phone": "WhatsApp number (optional)",
+    "phoneHint": "With country code. We send a confirmation and a reminder an hour before."
   }
 }

@@ -211,7 +211,12 @@
       "invoices": "See and pay invoices",
       "contact": "Update their contact details",
       "callback": "Book a support callback",
-      "chat": "Chat with an agent"
+      "chat": "Chat with an agent",
+      "assistant": "Ask the assistant",
+      "assistantHint": "Answers from your knowledge base",
+      "invoicesHint": "Account admins only. Paid through your payment gateway.",
+      "callbackHint": "Requests appear here for your team",
+      "chatHint": "Needs a web chat channel in Channels"
     },
     "notYet": "Not available yet",
     "signIn": "How they sign in",
@@ -252,6 +257,34 @@
       "tickets": "Tickets changed",
       "help": "Help articles changed",
       "community": "Community changed"
+    },
+    "sso": {
+      "off": "Not set up",
+      "on": "On: {name}",
+      "title": "Single sign-on",
+      "help": "Connect any OpenID Connect provider. People still need an invitation before they can sign in this way.",
+      "redirect": "Redirect address",
+      "redirectHint": "Add this to your provider as an allowed redirect.",
+      "issuer": "Issuer",
+      "issuerHint": "The address that ends before /.well-known, such as https://accounts.example.com.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "A secret is saved. Leave empty to keep it.",
+      "label": "Button name",
+      "labelHint": "Shown as Continue with … on the sign-in page.",
+      "save": "Save",
+      "remove": "Turn off",
+      "test": "Test connection",
+      "saved": "Single sign-on saved",
+      "removed": "Single sign-on turned off",
+      "testOk": "The provider answered. Connection works."
+    },
+    "callbacks": {
+      "title": "Callback requests",
+      "help": "Customers who asked to be called from this portal.",
+      "empty": "No requests yet.",
+      "markDone": "Mark done",
+      "reopen": "Reopen"
     }
   },
   "booking": {
@@ -347,6 +380,7 @@
     "create": "Create",
     "slug": "Address name",
     "defaultHours": "New pages start with 09:00 to 17:00, Monday to Friday. You can change that next.",
-    "created": "Booking page created"
+    "created": "Booking page created",
+    "whatsappHint": "Needs a connected WhatsApp number. Guests give their number when they book."
   }
 }

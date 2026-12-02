@@ -6,10 +6,17 @@ import type { RequestContext } from '../../../core/request-context/request-conte
 import { PermissionFlag } from '@kasuwa/shared';
 import type { ToolRegistry } from '../tools/registry';
 
-export type Skill = { id: string; name: string; label: string; description: string; body: string; isSystem: boolean; isActive: boolean };
+export type Skill = { id: string; name: string; label: string; description: string; body: string; isSystem: boolean; isActive: boolean; allowedRoleIds: string[]; allowedTeamIds: string[] };
 
-type SkillRow = { id: string; name: string; label: string; description: string; body: string; is_system: boolean; is_active: boolean };
-const toSkill = (r: SkillRow): Skill => ({ id: r.id, name: r.name, label: r.label, description: r.description, body: r.body, isSystem: r.is_system, isActive: r.is_active });
+type SkillRow = { id: string; name: string; label: string; description: string; body: string; is_system: boolean; is_active: boolean; allowed_role_ids: string[]; allowed_team_ids: string[] };
+const toSkill = (r: SkillRow): Skill => ({ id: r.id, name: r.name, label: r.label, description: r.description, body: r.body, isSystem: r.is_system, isActive: r.is_active, allowedRoleIds: r.allowed_role_ids ?? [], allowedTeamIds: r.allowed_team_ids ?? [] });
+const uuidArray = (a: string[]) => `{${a.join(',')}}`;
+
+/** Pure: may this person use the skill? No limit means everyone; otherwise one matching role or team is enough. */
+export function canUseSkill(skill: Pick<Skill, 'allowedRoleIds' | 'allowedTeamIds'>, who: { roleIds: string[]; teamIds: string[] }): boolean {
+  if (!skill.allowedRoleIds.length && !skill.allowedTeamIds.length) return true;
+  return skill.allowedRoleIds.some((r) => who.roleIds.includes(r)) || skill.allowedTeamIds.some((t) => who.teamIds.includes(t));
+}
 
 export const SEED_SKILLS: Array<Pick<Skill, 'name' | 'label' | 'description' | 'body'>> = [
   {
@@ -58,25 +65,42 @@ export class SkillService {
     });
   }
 
-  async list(ctx: RequestContext, opts: { activeOnly?: boolean } = {}): Promise<Skill[]> {
+  /** The teams the caller belongs to (skills can be limited to teams). */
+  private async teamIds(ctx: RequestContext): Promise<string[]> {
+    if (ctx.actor.type !== 'user') return [];
+    return (await this.dbs.withTenantTx(ctx, (tx) => rows<{ team_id: string }>(tx, sql`select team_id from team_member where user_id = ${ctx.userId}`))).map((r) => r.team_id);
+  }
+
+  /** `usableOnly` hides skills the caller's roles and teams do not allow; the settings page lists everything. Non-user actors (agents, workflows) are never limited. */
+  async list(ctx: RequestContext, opts: { activeOnly?: boolean; usableOnly?: boolean } = {}): Promise<Skill[]> {
     await this.ensureSeeded(ctx);
     const r = await this.dbs.withTenantTx(ctx, (tx) => rows<SkillRow>(tx, opts.activeOnly ? sql`select * from ai_skill where is_active order by label` : sql`select * from ai_skill order by label`));
-    return r.map(toSkill);
+    const all = r.map(toSkill);
+    return opts.usableOnly && ctx.actor.type === 'user' ? this.filterUsable(ctx, all) : all;
+  }
+
+  private async filterUsable(ctx: RequestContext, all: Skill[]): Promise<Skill[]> {
+    if (!all.some((s) => s.allowedRoleIds.length || s.allowedTeamIds.length)) return all;
+    const who = { roleIds: ctx.roleIds, teamIds: await this.teamIds(ctx) };
+    return all.filter((s) => canUseSkill(s, who));
   }
 
   async getByName(ctx: RequestContext, name: string): Promise<Skill | undefined> {
     await this.ensureSeeded(ctx);
     const r = await this.dbs.withTenantTx(ctx, (tx) => row<SkillRow>(tx, sql`select * from ai_skill where name = ${name} and is_active`));
-    return r ? toSkill(r) : undefined;
+    if (!r) return undefined;
+    const skill = toSkill(r);
+    if (ctx.actor.type !== 'user') return skill;
+    return (await this.filterUsable(ctx, [skill])).length ? skill : undefined;
   }
 
-  async upsert(ctx: RequestContext, input: { name: string; label: string; description?: string; body: string; isActive?: boolean }): Promise<Skill> {
+  async upsert(ctx: RequestContext, input: { name: string; label: string; description?: string; body: string; isActive?: boolean; allowedRoleIds?: string[]; allowedTeamIds?: string[] }): Promise<Skill> {
     if (!/^[a-z0-9][a-z0-9-]{1,48}$/.test(input.name)) throw new RangeError('Skill name must be lowercase letters, digits and dashes');
     const r = await this.dbs.withTenantTx(ctx, (tx) =>
       row<SkillRow>(
         tx,
-        sql`insert into ai_skill (tenant_id, name, label, description, body, is_active) values (${ctx.tenantId}, ${input.name}, ${input.label}, ${input.description ?? ''}, ${input.body}, ${input.isActive ?? true})
-            on conflict (tenant_id, name) do update set label = excluded.label, description = excluded.description, body = excluded.body, is_active = excluded.is_active, updated_at = now() returning *`,
+        sql`insert into ai_skill (tenant_id, name, label, description, body, is_active, allowed_role_ids, allowed_team_ids) values (${ctx.tenantId}, ${input.name}, ${input.label}, ${input.description ?? ''}, ${input.body}, ${input.isActive ?? true}, ${uuidArray(input.allowedRoleIds ?? [])}::uuid[], ${uuidArray(input.allowedTeamIds ?? [])}::uuid[])
+            on conflict (tenant_id, name) do update set label = excluded.label, description = excluded.description, body = excluded.body, is_active = excluded.is_active, allowed_role_ids = excluded.allowed_role_ids, allowed_team_ids = excluded.allowed_team_ids, updated_at = now() returning *`,
       ),
     );
     return toSkill(r!);
@@ -102,7 +126,7 @@ export class SkillService {
       schema: z.object({}),
       kind: 'read',
       flag: PermissionFlag.AI,
-      execute: async (_a, { ctx }) => (await this.list(ctx, { activeOnly: true })).map((s) => ({ name: s.name, description: s.description })),
+      execute: async (_a, { ctx }) => (await this.list(ctx, { activeOnly: true, usableOnly: true })).map((s) => ({ name: s.name, description: s.description })),
     });
     reg.register({
       name: 'load_skill',

@@ -15,9 +15,11 @@ import { MissedCallService } from '../leads/missed-call.service';
 import type { ChannelMessage, ChannelSendPort as MarketingSendPort, ConsentPort as MarketingConsentPort, LeadPort as MarketingLeadPort, ScoringPort as MarketingScoringPort } from '../marketing/ports';
 import { type Mailer } from '../messaging/mailer/mailer';
 import { pgArray } from '../portal/pg';
-import { LogPortalMail, type BpoPortalPort, type DailyTrend, type KbArticle, type KbArticleSummary, type LeadPort as PartnerLeadPort, type PortalMailPort, type PortalScope, type PortalTicketDetail, type PortalTicketMessage, type PortalTicketSummary, type PricingPort as PortalPricingPort, type ServicePortalPort as PortalPort } from '../portal/ports';
+import { LogPortalMail, type PortalBillingPort, type PortalChatPort, type PortalInvoice, type BpoPortalPort, type DailyTrend, type KbArticle, type KbArticleSummary, type LeadPort as PartnerLeadPort, type PortalMailPort, type PortalScope, type PortalTicketDetail, type PortalTicketMessage, type PortalTicketSummary, type PricingPort as PortalPricingPort, type ServicePortalPort as PortalPort } from '../portal/ports';
 import { buildTrends, TREND_DAYS } from './bpo-trends';
 import type { PricingPort } from '../catalog/ports';
+import { WebchatService } from '../channels/webchat.service';
+import { PaymentsService } from '../payments/payments.service';
 import type { MissedCallLeadPort } from '../telephony/ports';
 import type { ConsentPort as TelephonyConsentPort } from '../telephony/ports';
 import type { ConsentPort as SalesConsentPort, SalesTicketsPort, ScoringPort as SalesScoringPort, TerritoryPort as SalesTerritoryPort } from '../sales/ports';
@@ -513,5 +515,39 @@ export class MailerPortalMail implements PortalMailPort {
     }
     const r = await this.mailer.send({ to: msg.to, subject: msg.subject, text: msg.text });
     if (!r.accepted.length && r.rejected.length) this.log.warn(`portal mail to ${msg.to} was rejected`);
+  }
+}
+
+// ---- PORTAL_BILLING_PORT and PORTAL_CHAT_PORT (customer portal self-service) ---------------------------------------------------
+
+/** A customer sees and pays only invoices of their own account; the pay link is the payments module's normal gateway link. */
+@Injectable()
+export class PortalBillingAdapter implements PortalBillingPort {
+  constructor(private readonly pricing: PricingPort, private readonly payments: PaymentsService) {}
+
+  async invoices(scope: { tenantId: string; accountId: string }): Promise<PortalInvoice[]> {
+    const list = await this.pricing.invoicesForCompany(systemContext(scope.tenantId), scope.accountId, { limit: 100 });
+    return list.filter((i) => i.kind === 'INVOICE').map((i) => ({
+      id: i.id, number: i.number, status: i.status, currency: i.currency, totalMinor: i.totalMinor, balanceDueMinor: i.balanceDueMinor, dueDate: i.dueDate, issueDate: i.issueDate,
+      payable: ['ISSUED', 'PARTIALLY_PAID'].includes(i.status) && BigInt(i.balanceDueMinor || '0') > 0n,
+    }));
+  }
+
+  async payLink(scope: { tenantId: string; accountId: string }, invoiceId: string): Promise<{ url: string } | null> {
+    const own = (await this.invoices(scope)).find((i) => i.id === invoiceId);
+    if (!own?.payable) return null;
+    const made = await this.payments.createLink({ ...systemContext(scope.tenantId), userName: 'Customer (portal)' }, { invoiceId, expiresInHours: 72 });
+    return made.url ? { url: made.url } : null;
+  }
+}
+
+@Injectable()
+export class PortalChatAdapter implements PortalChatPort {
+  constructor(private readonly webchat: WebchatService) {}
+  available(tenantId: string): Promise<boolean> {
+    return this.webchat.hasChannel(tenantId);
+  }
+  start(tenantId: string, visitor: { name?: string; email?: string }) {
+    return this.webchat.startForTenant(tenantId, visitor);
   }
 }

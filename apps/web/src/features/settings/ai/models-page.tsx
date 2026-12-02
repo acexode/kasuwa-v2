@@ -10,6 +10,7 @@ import { relRowBtn } from '@/features/relay/relay-ui';
 import { SaveBar, SettingsBlock, SettingsCard, SettingsPage } from '../chrome';
 import { AsideCard, AsideNote, LabelledSelect, ToggleRow } from '../you-ui';
 import { aiCard, ChipEditor, StatLine, StatusDot, TierPill } from './ai-ui';
+import { ProviderKeyDialog } from './provider-key-dialog';
 
 /** Everything the page edits, as plain values so "unsaved" is a string compare. */
 export type ModelsDraft = {
@@ -22,6 +23,7 @@ export type ModelsDraft = {
   retention: string;
   smart: string;
   fast: string;
+  fallback: boolean;
   /** Monthly credit limit as a digit string; empty means no limit. */
   limit: string;
 };
@@ -40,6 +42,7 @@ export const toDraft = (s: AiSettings): ModelsDraft => ({
   retention: String(s.auditRetentionDays),
   smart: s.defaultSmartModel ?? '',
   fast: s.defaultFastModel ?? '',
+  fallback: !!s.fallbackEnabled,
   limit: s.monthlyCreditLimit === null ? '' : String(s.monthlyCreditLimit),
 });
 
@@ -54,6 +57,7 @@ export const toPatch = (d: ModelsDraft): Partial<AiSettings> => ({
   auditRetentionDays: Math.min(1095, Math.max(1, Number(d.retention) || 90)),
   defaultSmartModel: d.smart || null,
   defaultFastModel: d.fast || null,
+  fallbackEnabled: d.fallback,
   monthlyCreditLimit: Number(d.limit) > 0 ? Math.round(Number(d.limit)) : null,
 });
 
@@ -63,7 +67,7 @@ export const LIMIT_PRESETS = [10_000, 50_000, 100_000, 250_000, 500_000, 1_000_0
 export function changedParts(a: ModelsDraft, b: ModelsDraft): Array<'defaults' | 'models' | 'regions' | 'masking' | 'cost'> {
   const same = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y);
   const out: Array<'defaults' | 'models' | 'regions' | 'masking' | 'cost'> = [];
-  if (!same([a.smart, a.fast], [b.smart, b.fast])) out.push('defaults');
+  if (!same([a.smart, a.fast, a.fallback], [b.smart, b.fast, b.fallback])) out.push('defaults');
   if (!same(a.enabled, b.enabled)) out.push('models');
   if (!same([a.regions, a.providers], [b.regions, b.providers])) out.push('regions');
   if (!same([a.sensitive, a.redaction], [b.sensitive, b.redaction])) out.push('masking');
@@ -79,7 +83,8 @@ const MARKS: Record<string, { name: string; letter: string; tone: string }> = {
 
 const modelRow = 'grid min-h-11 grid-cols-[minmax(0,1fr)_88px_120px_160px_40px] items-center gap-3 border-t border-divider text-[14px] max-md:grid-cols-[minmax(0,1fr)_auto_40px] max-md:gap-x-3 max-md:py-2';
 
-function ProviderCard({ provider, models, usage, isOn, onToggle }: { provider: string; models: ModelInfo[]; usage: AiUsage | undefined; isOn: (id: string) => boolean; onToggle: (id: string, on: boolean) => void }) {
+function ProviderCard({ provider, models, usage, isOn, onToggle, keyInfo }: { provider: string; models: ModelInfo[]; usage: AiUsage | undefined; isOn: (id: string) => boolean; onToggle: (id: string, on: boolean) => void; keyInfo?: { last4: string; baseUrl?: string; model?: string } }) {
+  const [keyOpen, setKeyOpen] = useState(false);
   const t = useTranslations('w20f.models');
   const f = useFormat();
   const own = provider === 'openai-compatible';
@@ -105,10 +110,11 @@ function ProviderCard({ provider, models, usage, isOn, onToggle }: { provider: s
             {own ? t('own.hint') : working ? t('workingHint', { region: models[0] ? regionOf(models[0]) : '' }) : t('noKey')}
           </span>
         </span>
-        <button type="button" disabled title={t('keysSoon')} className={relRowBtn}>
+        <button type="button" onClick={() => setKeyOpen(true)} className={relRowBtn}>
           {working && !own ? <LockIcon size={16} aria-hidden /> : <PlusIcon size={16} aria-hidden />}
           {own ? t('addEndpoint') : working ? t('key') : t('addKey')}
         </button>
+        <ProviderKeyDialog provider={provider} open={keyOpen} onOpenChange={setKeyOpen} current={keyInfo} name={own ? t('own.title') : mark?.name ?? provider} />
       </div>
       {models.map((m) => {
         const on = m.available && isOn(m.id);
@@ -128,6 +134,7 @@ function ProviderCard({ provider, models, usage, isOn, onToggle }: { provider: s
 
 export function ModelsPage() {
   const t = useTranslations('w20f.models');
+  const tw = useTranslations('w23d.ai');
   const f = useFormat();
   const models = useModels();
   const settings = useAiSettings();
@@ -204,12 +211,12 @@ export function ModelsPage() {
             <LabelledSelect label={t('defaults.smart')} value={d.smart || AUTO} options={choices('smart')} onValueChange={(v) => set({ smart: v === AUTO ? '' : v })} />
             <LabelledSelect label={t('defaults.fast')} value={d.fast || AUTO} options={choices('fast')} onValueChange={(v) => set({ fast: v === AUTO ? '' : v })} />
           </div>
-          <ToggleRow title={t('defaults.fallback')} hint={t('defaults.fallbackSoon')} checked={false} onChange={() => {}} disabled />
+          <ToggleRow title={t('defaults.fallback')} hint={tw('fallbackHint')} checked={d.fallback} onChange={(fallback) => set({ fallback })} />
         </SettingsBlock>
       </SettingsCard>
 
-      {(['anthropic', 'openai', 'google'] as const).map((p) => <ProviderCard key={p} provider={p} models={byProvider(p)} usage={u} isOn={isOn} onToggle={toggle} />)}
-      <ProviderCard provider="openai-compatible" models={byProvider('openai-compatible').filter((m) => m.available)} usage={u} isOn={isOn} onToggle={toggle} />
+      {(['anthropic', 'openai', 'google'] as const).map((p) => <ProviderCard key={p} provider={p} models={byProvider(p)} usage={u} isOn={isOn} onToggle={toggle} keyInfo={settings.data?.providerKeys?.[p]} />)}
+      <ProviderCard provider="openai-compatible" models={byProvider('openai-compatible').filter((m) => m.available)} usage={u} isOn={isOn} onToggle={toggle} keyInfo={settings.data?.providerKeys?.['openai-compatible']} />
 
       <SettingsCard>
         <SettingsBlock title={t('regions.title')} description={t('regions.description')}>

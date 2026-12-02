@@ -11,6 +11,7 @@ import { brandStyle, getPortalToken, portalFetch, portalHref, setPortalToken, ty
 import { BpoPortal } from './bpo-portal';
 import { errMessage, PortalContext, usePortal, type PortalCtx } from './portal-context';
 import { CustomerPortal } from './customer-portal';
+import { SsoCallback } from './sso-callback';
 import { tabClass } from './portal-ui';
 import { CommunityPortal } from '../community/community-portal';
 import { PartnerPortal } from '../partners/partner-portal';
@@ -50,6 +51,11 @@ function SignIn({ tenant, portal, info, onToken }: { tenant: string; portal: str
     setNotice(t('codeSent'));
   });
   const verify = () => run(async () => done((await portalFetch<{ data: { accessToken: string } }>(`${base}/otp/verify`, { method: 'POST', body: { email, code } })).data));
+  const sso = () => run(async () => {
+    const r = (await portalFetch<{ data: { url: string; state: string } }>(`${base}/sso/start`, { method: 'POST', body: {} })).data;
+    try { sessionStorage.setItem(`kasuwa.portal.sso.${tenant}.${portal}`, r.state); } catch { /* the callback then refuses, which is the safe outcome */ }
+    window.location.assign(r.url);
+  });
   const forgot = () => run(async () => {
     await portalFetch(`${base}/password/forgot`, { method: 'POST', body: { email } });
     setNotice(t('resetSent'));
@@ -72,6 +78,9 @@ function SignIn({ tenant, portal, info, onToken }: { tenant: string; portal: str
           <label className={label}>{t('password')}<input className={publicInput} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
           <button type="button" className={publicPrimary} disabled={busy || !email || !password} onClick={() => void login()}>{t('signIn')}</button>
         </>
+      )}
+      {step === 'credentials' && info.signIn.sso && (
+        <button type="button" className={publicSecondary} disabled={busy} onClick={() => void sso()}>{t('sso', { name: info.signIn.ssoLabel || t('ssoDefault') })}</button>
       )}
       {step === 'credentials' && info.signIn.emailOtp && (
         <button type="button" className={publicSecondary} disabled={!email || busy} onClick={() => void requestCode()}>{t('emailMeCode')}</button>
@@ -221,7 +230,7 @@ export function PortalApp({ tenant, portal, path }: { tenant: string; portal: st
       <PublicFrame poweredBy={t('shell.poweredBy')} style={style} legal={{ ...info.data.legal, privacyLabel: t('shell.privacyPolicy'), termsLabel: t('shell.terms') }}>
         <PublicHeader name={info.data.branding.title ?? info.data.name} logoUrl={info.data.branding.logoUrl} />
         <div className="flex flex-1 flex-col px-4 py-5">
-          {first === 'accept' ? <Accept tenant={tenant} portal={portal} onToken={onToken} /> : token ? <Skeleton className="h-48" /> : <SignIn tenant={tenant} portal={portal} info={info.data} onToken={onToken} />}
+          {first === 'accept' ? <Accept tenant={tenant} portal={portal} onToken={onToken} /> : first === 'sso' && path[1] === 'callback' ? <SsoCallback tenant={tenant} portal={portal} onToken={onToken} /> : token ? <Skeleton className="h-48" /> : <SignIn tenant={tenant} portal={portal} info={info.data} onToken={onToken} />}
         </div>
       </PublicFrame>
     );
@@ -233,6 +242,10 @@ export function PortalApp({ tenant, portal, path }: { tenant: string; portal: st
     { path: '/tickets', label: t('nav.tickets'), show: kind === 'customer' && ctx.can('tickets.read') && ctx.info.features?.tickets !== false },
     { path: '/help', label: t('nav.help'), show: ctx.can('kb.read') && ctx.info.features?.help !== false },
     { path: '/community', label: t('nav.community'), show: ctx.can('community.read') && ctx.info.features?.community !== false },
+    { path: '/invoices', label: t('nav.invoices'), show: kind === 'customer' && !!ctx.me.capabilities.invoices && ctx.can('account.users') },
+    { path: '/callback', label: t('nav.callback'), show: kind === 'customer' && !!ctx.me.capabilities.callback },
+    { path: '/chat', label: t('nav.chat'), show: kind === 'customer' && !!ctx.me.capabilities.chat },
+    { path: '/contact', label: t('nav.contact'), show: kind === 'customer' && !!ctx.me.capabilities.contact },
     { path: '/deals', label: t('nav.deals'), show: kind === 'partner' && ctx.can('partner.deals') },
     { path: '/leads', label: t('nav.leads'), show: kind === 'partner' && ctx.can('partner.leads') },
     { path: '/mdf', label: t('nav.mdf'), show: kind === 'partner' && ctx.can('partner.mdf') },

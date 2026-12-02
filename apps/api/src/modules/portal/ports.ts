@@ -106,3 +106,22 @@ export class LogPortalMail implements PortalMailPort {
     this.log.log(`portal mail to ${msg.to}: ${msg.subject}`);
   }
 }
+
+// ---- customer self-service: invoices and chat (W23-D) ----------------------------------------------------------------------
+
+export type PortalInvoice = {
+  id: string; number: string | null; status: string; currency: string; totalMinor: string; balanceDueMinor: string; dueDate: string | null; issueDate: string | null; payable: boolean;
+};
+/** PORTAL_BILLING_PORT: the customer's own account only. `payLink` returns null when the invoice is not on the account or has no balance. */
+export type PortalBillingPort = {
+  invoices(scope: { tenantId: string; accountId: string }): Promise<PortalInvoice[]>;
+  payLink(scope: { tenantId: string; accountId: string }, invoiceId: string): Promise<{ url: string } | null>;
+};
+export const PORTAL_BILLING_PORT = Symbol('PORTAL_BILLING_PORT');
+
+/** PORTAL_CHAT_PORT: opens a session on the workspace web chat channel; the browser then uses the public web chat endpoints with the token. */
+export type PortalChatPort = {
+  available(tenantId: string): Promise<boolean>;
+  start(tenantId: string, visitor: { name?: string; email?: string }): Promise<{ sessionToken: string; online: boolean } | null>;
+};
+export const PORTAL_CHAT_PORT = Symbol('PORTAL_CHAT_PORT');

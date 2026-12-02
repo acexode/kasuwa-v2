@@ -114,6 +114,22 @@ export class WebchatService implements OnModuleInit {
     return { sessionToken };
   }
 
+  /** A signed-in portal customer opens a chat on the workspace's first live web chat channel. Null when there is none. */
+  async startForTenant(tenantId: string, visitor: { name?: string; email?: string }): Promise<{ sessionToken: string; online: boolean } | null> {
+    const ctx = systemContext(tenantId);
+    const a = await this.db.withTenantTx(ctx, (tx) => row<AccRow>(tx, sql`select * from channel_account where kind = 'WEBCHAT' and status = 'ACTIVE' and deleted_at is null order by created_at limit 1`));
+    if (!a) return null;
+    const sessionToken = randomBytes(32).toString('base64url');
+    const online = await this.db.withTenantTx(ctx, async (tx) => Number((await row<{ n: string }>(tx, sql`select count(*) n from agent_routing_profile where presence = 'ONLINE'`))!.n) > 0);
+    await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`insert into webchat_session (tenant_id, channel_account_id, token_hash, name, email) values (${tenantId}, ${a.id}, ${hashToken(sessionToken)}, ${visitor.name ?? null}, ${visitor.email ?? null})`));
+    return { sessionToken, online };
+  }
+
+  /** Whether the workspace has a live web chat channel at all. */
+  async hasChannel(tenantId: string): Promise<boolean> {
+    return !!(await this.db.withTenantTx(systemContext(tenantId), (tx) => row(tx, sql`select 1 from channel_account where kind = 'WEBCHAT' and status = 'ACTIVE' and deleted_at is null limit 1`)));
+  }
+
   async post(sessionToken: string | undefined, raw: unknown, ip: string) {
     const body = z.object({ text: z.string().max(4000).optional(), fileId: z.string().uuid().optional() }).refine((b) => b.text?.trim() || b.fileId, 'Say something or attach a file').parse(raw);
     const { s, ctx, acct } = await this.sessionOf(sessionToken);

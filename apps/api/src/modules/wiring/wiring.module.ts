@@ -12,10 +12,12 @@ import { TerritoriesModule } from '../territories/territories.module';
 import { CommerceModule } from '../catalog/commerce.module';
 import { ScriptingModule } from '../scripting/scripting.module';
 import { INVOICE_MESSENGER } from '../billing-docs/invoice-messenger';
+import { BOOKING_MESSENGER } from '../calendar/booking-messenger';
+import { OPTIN_MESSENGER } from '../compliance/optin-messenger';
 import { PORT_BINDINGS, PORT_TOKENS } from './port-bindings';
 import { AI_PORT, MAILER_PORT, NOTIFICATION_PORT } from '../workflows/run-engine.service';
 import { WorkflowsModule } from '../workflows/workflows.module';
-import { AgentViewsPort, AgentWorkflowPort, FilesResolver, NotificationEmailChannel, InvoiceMessengerAdapter, NotificationWhatsappChannel, WorkflowAiPort, WorkflowMailerPort, WorkflowNotificationPort } from './ports';
+import { AgentViewsPort, AgentWorkflowPort, FilesResolver, NotificationEmailChannel, InvoiceMessengerAdapter, BookingMessengerAdapter, OptinMessengerAdapter, NotificationWhatsappChannel, WorkflowAiPort, WorkflowMailerPort, WorkflowNotificationPort } from './ports';
 import { WORKSPACE_SMS } from '../security/ports';
 import { WorkspaceSmsCodeSender } from '../channels/otp-sms.service';
 import { DailySummaryService } from './daily-summary.service';
@@ -32,8 +34,10 @@ import { ModuleSchedules } from './schedules';
 @Module({
   imports: [S4Module, EmailModule, WorkflowsModule, ViewsModule, OmnichannelModule, LeadsModule, InsightsModule, TerritoriesModule, CommerceModule, ScriptingModule],
   providers: [
-    WorkflowMailerPort, WorkflowNotificationPort, WorkflowAiPort, NotificationEmailChannel, NotificationWhatsappChannel, FilesResolver, AgentWorkflowPort, AgentViewsPort, InvoiceMessengerAdapter,
+    WorkflowMailerPort, WorkflowNotificationPort, WorkflowAiPort, NotificationEmailChannel, NotificationWhatsappChannel, FilesResolver, AgentWorkflowPort, AgentViewsPort, InvoiceMessengerAdapter, BookingMessengerAdapter, OptinMessengerAdapter,
+    { provide: OPTIN_MESSENGER, useExisting: OptinMessengerAdapter },
     { provide: INVOICE_MESSENGER, useExisting: InvoiceMessengerAdapter },
+    { provide: BOOKING_MESSENGER, useExisting: BookingMessengerAdapter },
     { provide: WORKSPACE_SMS, useExisting: WorkspaceSmsCodeSender },
     { provide: MAILER_PORT, useExisting: WorkflowMailerPort },
     { provide: NOTIFICATION_PORT, useExisting: WorkflowNotificationPort },
@@ -46,6 +50,6 @@ import { ModuleSchedules } from './schedules';
     CrossModuleRegistrations, ModuleSchedules, DailySummaryService,
     ...PORT_BINDINGS,
   ],
-  exports: [WORKSPACE_SMS, MAILER_PORT, NOTIFICATION_PORT, AI_PORT, EMAIL_CHANNEL, WHATSAPP_CHANNEL, FILE_RESOLVER, WORKFLOW_PORT, VIEWS_PORT, INVOICE_MESSENGER, ...PORT_TOKENS],
+  exports: [WORKSPACE_SMS, MAILER_PORT, NOTIFICATION_PORT, AI_PORT, EMAIL_CHANNEL, WHATSAPP_CHANNEL, FILE_RESOLVER, WORKFLOW_PORT, VIEWS_PORT, INVOICE_MESSENGER, BOOKING_MESSENGER, OPTIN_MESSENGER, ...PORT_TOKENS],
 })
 export class WiringModule {}

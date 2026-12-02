@@ -84,7 +84,20 @@
       "leadsWaiting": "Leads en attente",
       "opportunities": "Vos affaires",
       "noOpportunities": "Aucune affaire pour le moment.",
-      "quotesUnavailable": "Les détails des devis ne sont pas encore disponibles."
+      "quotesUnavailable": "Les devis ne sont pas disponibles pour cet espace.",
+      "quote": "Devis",
+      "showQuote": "Détails",
+      "hideQuote": "Masquer",
+      "quoteFailed": "Impossible de charger ce devis.",
+      "version": "Version {n}",
+      "validUntil": "Valable jusqu’au {date}",
+      "item": "Article",
+      "qty": "Qté",
+      "unit": "Prix unitaire",
+      "lineTotal": "Total",
+      "subtotal": "Sous-total",
+      "tax": "Taxe",
+      "total": "Total"
     }
   },
   "admin": {

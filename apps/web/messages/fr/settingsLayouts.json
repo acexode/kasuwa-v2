@@ -211,7 +211,12 @@
       "invoices": "Voir et payer les factures",
       "contact": "Mettre à jour leurs coordonnées",
       "callback": "Réserver un rappel du support",
-      "chat": "Discuter avec un agent"
+      "chat": "Discuter avec un agent",
+      "assistant": "Poser une question à l’assistant",
+      "assistantHint": "Réponses issues de votre base de connaissances",
+      "invoicesHint": "Réservé aux administrateurs du compte. Paiement via votre passerelle.",
+      "callbackHint": "Les demandes apparaissent ici pour votre équipe",
+      "chatHint": "Nécessite un canal de chat web dans Canaux"
     },
     "notYet": "Pas encore disponible",
     "signIn": "Comment ils se connectent",
@@ -252,6 +257,34 @@
       "tickets": "Tickets modifiés",
       "help": "Articles d’aide modifiés",
       "community": "Communauté modifiée"
+    },
+    "sso": {
+      "off": "Non configuré",
+      "on": "Actif : {name}",
+      "title": "Authentification unique",
+      "help": "Connectez un fournisseur OpenID Connect. Il faut toujours une invitation pour se connecter ainsi.",
+      "redirect": "Adresse de redirection",
+      "redirectHint": "Ajoutez-la chez votre fournisseur comme redirection autorisée.",
+      "issuer": "Émetteur",
+      "issuerHint": "L’adresse avant /.well-known, par exemple https://accounts.example.com.",
+      "clientId": "ID client",
+      "clientSecret": "Secret client",
+      "secretKept": "Un secret est enregistré. Laissez vide pour le garder.",
+      "label": "Nom du bouton",
+      "labelHint": "Affiché « Continuer avec … » sur la page de connexion.",
+      "save": "Enregistrer",
+      "remove": "Désactiver",
+      "test": "Tester la connexion",
+      "saved": "Authentification unique enregistrée",
+      "removed": "Authentification unique désactivée",
+      "testOk": "Le fournisseur a répondu. La connexion fonctionne."
+    },
+    "callbacks": {
+      "title": "Demandes de rappel",
+      "help": "Clients ayant demandé à être rappelés depuis ce portail.",
+      "empty": "Aucune demande.",
+      "markDone": "Marquer comme fait",
+      "reopen": "Rouvrir"
     }
   },
   "booking": {
@@ -347,6 +380,7 @@
     "create": "Créer",
     "slug": "Nom dans l’adresse",
     "defaultHours": "Les nouvelles pages commencent de 09:00 à 17:00, du lundi au vendredi. Vous pouvez changer ensuite.",
-    "created": "Page de réservation créée"
+    "created": "Page de réservation créée",
+    "whatsappHint": "Nécessite un numéro WhatsApp connecté. Les invités donnent leur numéro en réservant."
   }
 }

@@ -3,6 +3,7 @@ import { resolveTxt } from 'node:dns/promises';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { EncryptionService } from '../../core/crypto/encryption.service';
 import { DbService, row, rows, toIso, type Tx } from '../../core/db/db.service';
 import { OutboxService } from '../../core/events/outbox.service';
 import { badRequest, conflict, notFound, parse, unprocessable } from '../../core/http/problem';
@@ -10,6 +11,7 @@ import type { RequestContext } from '../../core/request-context/request-context'
 import { sha256 } from '../security/lib/tokens';
 import { pgArray } from './pg';
 import { BRAND_ACCENTS, DEFAULT_ROLE_KEY, DEFAULT_ROLES, PORTAL_KINDS, PORTAL_PERMISSIONS, type PortalKind } from './portal-roles';
+import { defaultOidcClient, OIDC_CLIENT, type OidcClient } from './portal-sso';
 import { LogPortalMail, PORTAL_MAIL_PORT, type PortalMailPort } from './ports';
 
 export const INVITE_TTL_DAYS = 14;
@@ -30,7 +32,10 @@ const authSettingsSchema = z.object({
   password: z.boolean().optional(),
   emailOtp: z.boolean().optional(),
   otpAfterPassword: z.boolean().optional(),
-  sso: z.object({ issuer: z.string().url(), jwksUri: z.string().url(), audience: z.string().min(1) }).nullish(),
+  sso: z.object({
+    issuer: z.string().url(), clientId: z.string().trim().min(1).max(300).optional(), clientSecret: z.string().min(1).max(500).optional(), label: z.string().trim().max(60).optional(),
+    jwksUri: z.string().url().optional(), audience: z.string().min(1).optional(),
+  }).nullish(),
 }).strict();
 
 const createPortalSchema = z.object({
@@ -73,9 +78,16 @@ type PortalRow = {
   id: string; programme_id: string | null; kind: PortalKind; name: string; slug: string; status: string; branding: Record<string, unknown>;
   custom_domain: string | null; domain_status: string; domain_token: string | null; auth_settings: Record<string, unknown>; settings: Record<string, unknown>; created_at: string;
 };
+/** The client secret never leaves the server: callers only learn whether one is stored. */
+function publicAuth(a: Record<string, unknown>): Record<string, unknown> {
+  const sso = a.sso as { clientSecretEnc?: string } | null | undefined;
+  if (!sso) return a;
+  const { clientSecretEnc, ...rest } = sso;
+  return { ...a, sso: { ...rest, clientSecretSet: !!clientSecretEnc } };
+}
 const presentPortal = (r: PortalRow) => ({
   id: r.id, programmeId: r.programme_id, kind: r.kind, name: r.name, slug: r.slug, status: r.status, branding: r.branding,
-  customDomain: r.custom_domain, domainStatus: r.domain_status, authSettings: r.auth_settings, settings: r.settings, createdAt: toIso(r.created_at),
+  customDomain: r.custom_domain, domainStatus: r.domain_status, authSettings: publicAuth(r.auth_settings), settings: r.settings, createdAt: toIso(r.created_at),
   ...(r.custom_domain && r.domain_status === 'pending' ? { domainVerification: { recordName: `_kasuwa-portal.${r.custom_domain}`, recordType: 'TXT', recordValue: r.domain_token } } : {}),
 });
 
@@ -98,7 +110,40 @@ export class PortalService {
     private readonly outbox: OutboxService,
     @Optional() @Inject(PORTAL_MAIL_PORT) private readonly mail: PortalMailPort = new LogPortalMail(),
     @Optional() @Inject(DNS_TXT_RESOLVER) private readonly dns: DnsTxtResolver = defaultDnsResolver,
+    @Optional() private readonly crypto?: EncryptionService,
+    @Optional() @Inject(OIDC_CLIENT) private readonly oidc: OidcClient = defaultOidcClient,
   ) {}
+
+  /** "Test connection": reads the provider's discovery document for the saved issuer. */
+  async testSso(ctx: RequestContext, id: string) {
+    const r = await this.t(ctx, (tx) => row<{ auth_settings: { sso?: { issuer?: string } } }>(tx, sql`select auth_settings from portal where id = ${id}`));
+    if (!r) throw notFound('Portal not found');
+    const issuer = r.auth_settings.sso?.issuer;
+    if (!issuer) throw unprocessable('Save the single sign-on settings first');
+    try {
+      const m = await this.oidc.discover(issuer);
+      return { ok: true, issuer: m.issuer, authorizationEndpoint: m.authorization_endpoint };
+    } catch (e) {
+      throw unprocessable((e as Error).message);
+    }
+  }
+
+  /** Merges an auth-settings patch: seals a new client secret, keeps the stored one when none is sent. */
+  private mergeAuth(cur: Record<string, unknown>, patch: z.infer<typeof authSettingsSchema> | undefined): Record<string, unknown> {
+    if (!patch) return cur;
+    const { sso, ...flags } = patch;
+    const out: Record<string, unknown> = { ...cur, ...flags };
+    if (sso === null) delete out.sso;
+    else if (sso) {
+      const old = (cur.sso as { clientSecretEnc?: string } | undefined) ?? {};
+      const { clientSecret, ...rest } = sso;
+      if (clientSecret && !this.crypto) throw unprocessable('Single sign-on needs the workspace encryption key');
+      const enc = clientSecret ? this.crypto!.encrypt(clientSecret) : old.clientSecretEnc;
+      if (!rest.jwksUri && !(rest.clientId && enc)) throw unprocessable('Enter the client ID and client secret from your identity provider', [{ field: 'sso', message: 'Client ID and secret are required' }]);
+      out.sso = { ...rest, ...(enc ? { clientSecretEnc: enc } : {}) };
+    }
+    return out;
+  }
 
   private t<T>(ctx: RequestContext, fn: (tx: Tx) => Promise<T>): Promise<T> {
     return this.dbs.withTenantTx(ctx, fn);
@@ -124,7 +169,7 @@ export class PortalService {
       const r = await row<PortalRow>(tx, sql`
         insert into portal (tenant_id, programme_id, kind, name, slug, branding, auth_settings)
         values (${ctx.tenantId}, ${body.programmeId ?? null}, ${body.kind}, ${body.name}, ${body.slug}, ${JSON.stringify(body.branding ?? {})}::jsonb,
-          ${JSON.stringify({ password: true, emailOtp: true, ...(body.authSettings ?? {}) })}::jsonb) returning *`);
+          ${JSON.stringify(this.mergeAuth({ password: true, emailOtp: true }, body.authSettings))}::jsonb) returning *`);
       for (const role of DEFAULT_ROLES[body.kind]) {
         await tx.execute(sql`insert into portal_role (tenant_id, portal_id, key, label, permissions, is_system)
           values (${ctx.tenantId}, ${r!.id}, ${role.key}, ${role.label}, ${pgArray(role.permissions)}::text[], true)`);
@@ -140,7 +185,7 @@ export class PortalService {
       const cur = await row<PortalRow>(tx, sql`select * from portal where id = ${id} for update`);
       if (!cur) throw notFound('Portal not found');
       const branding = body.branding ? { ...cur.branding, ...body.branding } : cur.branding;
-      const auth = body.authSettings ? { ...cur.auth_settings, ...body.authSettings } : cur.auth_settings;
+      const auth = this.mergeAuth(cur.auth_settings, body.authSettings);
       if (auth.password === false && auth.emailOtp === false && !auth.sso) throw unprocessable('At least one sign-in method must stay enabled');
       const r = await row<PortalRow>(tx, sql`
         update portal set name = ${body.name ?? cur.name}, status = ${body.status ?? cur.status}, branding = ${JSON.stringify(branding)}::jsonb,

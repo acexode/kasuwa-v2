@@ -65,3 +65,8 @@ export function PublicFrame({ children, style, className = '', poweredBy, wide =
 export const publicInput = "h-12 w-full rounded-[10px] border border-[var(--k-ring-control)] bg-surface px-3.5 text-[15px] font-normal text-ink outline-none focus-visible:border-[var(--t-brand)] focus-visible:ring-2 focus-visible:ring-[var(--t-brand-edge)]";
 export const publicPrimary = "flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--t-brand)] text-[15.5px] font-semibold text-[var(--t-brand-ink)] disabled:opacity-50";
 export const publicSecondary = "flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--k-ring-control)] bg-surface text-[15px] font-semibold text-ink disabled:opacity-50";
+
+/** Legal-footer props from a workspace's branding (booking, e-signature, survey and unsubscribe pages all carry the same shape). */
+export function legalOf(w: { privacyPolicyUrl?: string | null; termsUrl?: string | null } | null | undefined, labels: { privacy: string; terms: string }): LegalLinks | undefined {
+  return w ? { privacyPolicyUrl: w.privacyPolicyUrl, termsUrl: w.termsUrl, privacyLabel: labels.privacy, termsLabel: labels.terms } : undefined;
+}

@@ -12,6 +12,7 @@ import type { RequestContext } from '../../core/request-context/request-context'
 import { CONSENT_CHANNELS, CONSENT_PURPOSES, type ConsentChannel } from './consent.port';
 import { ConsentService } from './consent.service';
 import { DndService } from './dnd.service';
+import { OptinService } from '../compliance/optin.service';
 
 const Channel = z.enum(CONSENT_CHANNELS);
 const Uuid = z.string().uuid();
@@ -50,6 +51,7 @@ export class ConsentController {
     private readonly consent: ConsentService,
     private readonly dnd: DndService,
     private readonly permissions: PermissionService,
+    private readonly optin: OptinService,
   ) {}
 
   private admin(ctx: RequestContext): void {
@@ -64,6 +66,28 @@ export class ConsentController {
   @ApiOperation({ summary: 'Consent and quiet-hours settings of the tenant' })
   async settings(@Ctx() ctx: RequestContext) {
     return { data: await this.dbs.withTenantTx(ctx, (tx) => this.consent.settings(tx)) };
+  }
+
+  @Post('optin-requests')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Ask contacts to confirm their consent (double opt-in) by email, SMS or WhatsApp' })
+  async sendOptin(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    this.admin(ctx);
+    return { data: await this.optin.send(ctx, body) };
+  }
+
+  @Get('optin-requests')
+  @ApiOperation({ summary: 'Recent opt-in requests and their state' })
+  async optinRequests(@Ctx() ctx: RequestContext) {
+    this.admin(ctx);
+    return { data: await this.optin.list(ctx) };
+  }
+
+  @Get('optin-summary')
+  @ApiOperation({ summary: 'Pending, confirmed and failed opt-in requests (counts)' })
+  async optinSummary(@Ctx() ctx: RequestContext) {
+    this.admin(ctx);
+    return { data: await this.optin.summary(ctx) };
   }
 
   @Get('summary')

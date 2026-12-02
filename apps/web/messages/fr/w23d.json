@@ -1,0 +1,76 @@
+{
+  "ai": {
+    "fallbackHint": "Si un appel échoue, essayer une fois un autre modèle autorisé au lieu d’afficher une erreur.",
+    "askFor": "Approbation pour {name}",
+    "askDefaultYes": "Demande (par défaut)",
+    "askDefaultNo": "Ne demande pas (par défaut)",
+    "keyDialog": {
+      "title": "Clé {name}",
+      "help": "Utilisez votre propre clé pour ce fournisseur. Elle est stockée chiffrée et n’est plus jamais affichée.",
+      "currentHint": "Une clé se terminant par {last4} est enregistrée. Saisissez-en une nouvelle pour la remplacer.",
+      "apiKey": "Clé API",
+      "apiKeyHint": "Écriture seule.",
+      "baseUrl": "Adresse du point d’accès",
+      "model": "Nom du modèle (facultatif)",
+      "save": "Enregistrer la clé",
+      "remove": "Supprimer la clé",
+      "saved": "Clé {name} enregistrée",
+      "removed": "Clé {name} supprimée"
+    },
+    "skills": {
+      "everyone": "Tout l’espace peut utiliser cette compétence.",
+      "limited": "Seuls les rôles et équipes ci-dessous peuvent l’utiliser.",
+      "roles": "Rôles",
+      "teams": "Équipes",
+      "addRole": "Ajouter un rôle",
+      "addTeam": "Ajouter une équipe",
+      "remove": "Retirer {name}",
+      "summaryAccess": "qui peut l’utiliser"
+    }
+  },
+  "optin": {
+    "setup": "Connectez l’e-mail, le SMS ou WhatsApp pour envoyer des demandes de consentement.",
+    "status": "{pending} en attente · {confirmed} confirmées en 30 jours · {failed} non envoyées",
+    "title": "Demander le consentement",
+    "explain": "Chaque personne reçoit un message avec un lien. Le consentement n’est enregistré qu’après confirmation.",
+    "channel": "Envoyer par",
+    "channels": {
+      "EMAIL": "E-mail",
+      "SMS": "SMS",
+      "WHATSAPP": "WhatsApp"
+    },
+    "send": "Envoyer les demandes",
+    "done": "Terminé",
+    "sent": "{count, plural, =0 {Aucune demande envoyée} one {# demande envoyée} other {# demandes envoyées}}",
+    "noAddress": "{count} sans adresse pour ce canal",
+    "already": "{count} avaient déjà accepté",
+    "failed": "{count} n’ont pas pu être envoyées"
+  },
+  "rotation": {
+    "rotate": "Renouveler la clé",
+    "rotateConfirmTitle": "Renouveler la clé de chiffrement ?",
+    "rotateConfirmBody": "Une nouvelle clé est utilisée immédiatement. Les valeurs stockées sont rechiffrées en arrière-plan ; vous pouvez continuer à travailler.",
+    "rotateStarted": "Renouvellement de la clé lancé",
+    "rotateProgress": "{done} valeurs sur {total} rechiffrées",
+    "rotateFailed": "Renouvellement interrompu : {error}",
+    "rotatedAt": "Clé version {version}, renouvelée {when}",
+    "neverRotated": "Clé version {version}, jamais renouvelée"
+  },
+  "optinPublic": {
+    "brand": "Demande d’autorisation",
+    "poweredBy": "Propulsé par Kasuwa",
+    "invalid": "Ce lien n’est pas valide.",
+    "expired": "Ce lien a expiré. Demandez à l’entreprise d’en envoyer un nouveau.",
+    "title": "{business} souhaite votre autorisation",
+    "confirm": "Oui, j’accepte",
+    "note": "Vous pouvez vous retirer à tout moment. Si ce n’était pas vous, fermez cette page.",
+    "thanks": "Merci",
+    "thanksBody": "{business} peut désormais vous envoyer des informations.",
+    "failed": "Impossible d’enregistrer votre réponse. Réessayez.",
+    "body": {
+      "EMAIL": "{business} souhaite vous envoyer des informations par e-mail. Confirmez pour accepter.",
+      "SMS": "{business} souhaite vous envoyer des informations par SMS. Confirmez pour accepter.",
+      "WHATSAPP": "{business} souhaite vous envoyer des informations sur WhatsApp. Confirmez pour accepter."
+    }
+  }
+}

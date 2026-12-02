@@ -9,6 +9,7 @@ import { Banner, Button, Card, EmptyState, Input, Skeleton, Textarea } from '@ka
 import { errMessage, usePortal } from './portal-context';
 import { PortalApiError } from './portal-client';
 import { RequestCenter, Unavailable, type ListResp } from './request-center';
+import { CallbackPage, ChatPage, ContactPage, InvoicesPage } from './customer-selfserve';
 
 
 type Article = { id: string; slug: string | null; title: string; excerpt: string };
@@ -45,7 +46,7 @@ function Help({ article }: { article?: string }) {
         </ul>
         {search.data && !unavailable && !search.data.data.length && <p className="text-fg-muted">{t('noResults')}</p>}
       </section>
-      {p.can('answerbot.use') && (
+      {p.can('answerbot.use') && p.me.capabilities.assistant !== false && (
         <Card className="flex flex-col gap-2">
           <h2 className="font-semibold">{t('askTitle')}</h2>
           <Textarea aria-label={t('askTitle')} rows={3} value={question} onChange={(e) => setQuestion(e.target.value)} />
@@ -70,6 +71,10 @@ export function CustomerPortal({ path }: { path: string[] }) {
   const [a, b] = path;
   if (a === 'tickets') return <RequestCenter id={b} />;
   if (a === 'help') return <Help article={b} />;
+  if (a === 'invoices' && p.me.capabilities.invoices) return <InvoicesPage />;
+  if (a === 'contact' && p.me.capabilities.contact) return <ContactPage />;
+  if (a === 'callback' && p.me.capabilities.callback) return <CallbackPage />;
+  if (a === 'chat' && p.me.capabilities.chat) return <ChatPage />;
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">{t('welcome', { name: p.me.name || p.me.email })}</h1>
@@ -77,6 +82,10 @@ export function CustomerPortal({ path }: { path: string[] }) {
       <div className="grid gap-3 sm:grid-cols-2">
         {p.can('tickets.read') && <Link href={p.href('/tickets')}><Card className="hover:bg-surface-hover"><p className="font-medium">{t('myTickets')}</p><p className="text-sm text-fg-muted">{t('myTicketsHint')}</p></Card></Link>}
         {p.can('kb.read') && <Link href={p.href('/help')}><Card className="hover:bg-surface-hover"><p className="font-medium">{t('help')}</p><p className="text-sm text-fg-muted">{t('helpHint')}</p></Card></Link>}
+        {p.me.capabilities.invoices && p.can('account.users') && <Link href={p.href('/invoices')}><Card className="hover:bg-surface-hover"><p className="font-medium">{t('invoices')}</p><p className="text-sm text-fg-muted">{t('invoicesHint')}</p></Card></Link>}
+        {p.me.capabilities.callback && <Link href={p.href('/callback')}><Card className="hover:bg-surface-hover"><p className="font-medium">{t('callback')}</p><p className="text-sm text-fg-muted">{t('callbackHint')}</p></Card></Link>}
+        {p.me.capabilities.chat && <Link href={p.href('/chat')}><Card className="hover:bg-surface-hover"><p className="font-medium">{t('chat')}</p><p className="text-sm text-fg-muted">{t('chatHint')}</p></Card></Link>}
+        {p.me.capabilities.contact && <Link href={p.href('/contact')}><Card className="hover:bg-surface-hover"><p className="font-medium">{t('contact')}</p><p className="text-sm text-fg-muted">{t('contactHint')}</p></Card></Link>}
         {p.can('community.read') && <Link href={p.href('/community')}><Card className="hover:bg-surface-hover"><p className="font-medium">{t('community')}</p><p className="text-sm text-fg-muted">{t('communityHint')}</p></Card></Link>}
       </div>
     </div>

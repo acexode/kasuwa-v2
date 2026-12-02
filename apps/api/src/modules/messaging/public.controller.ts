@@ -98,7 +98,7 @@ export class PublicController {
 
   @Post('public/booking/:tenant/:slug/book')
   async book(@Param('tenant') tenant: string, @Param('slug') slug: string, @Body() body: unknown) {
-    const b = parse(z.object({ name: z.string().min(1).max(200), email: z.string().email(), startsAt: z.coerce.date(), notes: z.string().max(2000).optional(), answers: z.array(z.object({ questionId: z.string().max(40), answer: z.string().max(1000) })).max(12).optional() }), body);
+    const b = parse(z.object({ name: z.string().min(1).max(200), email: z.string().email(), phone: z.string().max(40).optional(), startsAt: z.coerce.date(), notes: z.string().max(2000).optional(), answers: z.array(z.object({ questionId: z.string().max(40), answer: z.string().max(1000) })).max(12).optional() }), body);
     return { data: await this.booking.book(tenant, slug, b) };
   }
 

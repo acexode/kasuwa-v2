@@ -340,6 +340,11 @@ export class ConsentService implements ConsentPort {
     return this.dbs.withTenantTx(ctx, (tx) => fn(tx, ctx));
   }
 
+  /** Addresses of one contact (decrypted when the workspace encrypts them), for sending an opt-in request. */
+  addressesOf(tx: Tx, ctx: RequestContext, personId: string) {
+    return this.personAddresses(tx, ctx, personId);
+  }
+
   /** person.emails / person.phones, decrypted when the tenant marked them encrypted. */
   private async personAddresses(tx: Tx, ctx: RequestContext, personId: string): Promise<{ emails: string[]; phones: string[]; defaultCountry: string } | null> {
     const p = await row<{ emails: unknown; phones: unknown }>(tx, sql`select emails, phones from person where id = ${personId} and deleted_at is null`);

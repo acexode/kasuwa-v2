@@ -5,6 +5,8 @@ import { FallbackLeadPort } from '../marketing/lead-fallback';
 import * as catalog from '../catalog/ports';
 import * as channels from '../channels/ports';
 import { ChannelSendService } from '../channels/send.service';
+import { WebchatService } from '../channels/webchat.service';
+import { PaymentsService } from '../payments/payments.service';
 import { ConsentService } from '../consent/consent.service';
 import { ScoringService } from '../insights/scoring.service';
 import { LeadCaptureService } from '../leads/capture.service';
@@ -24,7 +26,7 @@ import { BusinessHoursService } from '../business-hours/business-hours.service';
 import {
   BpoPortalAdapter, ChannelsAnswerBotAdapter, ChannelsConsentAdapter, ChannelsHoursAdapter, ChannelsLeadAdapter, MailerPortalMail, MarketingConsentAdapter, MarketingLeadAdapter,
   MarketingScoringAdapter, MarketingSendAdapter, MissedCallAdapter, PartnerLeadAdapter, PortalPricingAdapter, PortalServiceDeskAdapter, SalesConsentAdapter, SalesScoringAdapter,
-  SalesTerritoryAdapter, SalesTicketsAdapter, ServiceSendAdapter, TelephonyConsentAdapter,
+  PortalBillingAdapter, PortalChatAdapter, SalesTerritoryAdapter, SalesTicketsAdapter, ServiceSendAdapter, TelephonyConsentAdapter,
 } from './port-adapters';
 
 type Token = string | symbol | Type<unknown>;
@@ -72,6 +74,8 @@ export const PORT_BINDINGS: Provider[] = [
     inject: [DbService, { token: ScriptingService, optional: true }, { token: RecordingsService, optional: true }],
     useFactory: (d: DbService, s?: ScriptingService, r?: RecordingsService) => new BpoPortalAdapter(d, s, r),
   },
+  bind(portal.PORTAL_BILLING_PORT, [catalog.PRICING_PORT, PaymentsService], (p: catalog.PricingPort, pay: PaymentsService) => new PortalBillingAdapter(p, pay)),
+  bind(portal.PORTAL_CHAT_PORT, [WebchatService], (w: WebchatService) => new PortalChatAdapter(w)),
   // PORTAL_MAIL_PORT: the platform mailer, or the log driver when no mailer is loaded.
   { provide: portal.PORTAL_MAIL_PORT, inject: [{ token: MAILER, optional: true }], useFactory: (m?: Mailer) => (m ? new MailerPortalMail(m) : new LogPortalMail()) },
 ];

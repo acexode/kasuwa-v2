@@ -3,8 +3,8 @@ import { api } from '@/lib/api';
 import type { ItemResponse } from '@/lib/contracts';
 
 export type Thread = { id: string; title: string | null; ownerMemberId: string; updatedAt: string; shared?: boolean };
-export type Skill = { id: string; name: string; label: string; description: string; body: string; isSystem: boolean; isActive: boolean };
-export type ModelInfo = { id: string; provider: string; region: string; tier: 'fast' | 'smart'; label: string; contextWindow: number; creditsPer1kInput: number; creditsPer1kOutput: number; eligible: boolean; available: boolean };
+export type Skill = { id: string; name: string; label: string; description: string; body: string; isSystem: boolean; isActive: boolean; allowedRoleIds?: string[]; allowedTeamIds?: string[] };
+export type ModelInfo = { id: string; provider: string; region: string; tier: 'fast' | 'smart'; label: string; contextWindow: number; creditsPer1kInput: number; creditsPer1kOutput: number; eligible: boolean; available: boolean; ownKey?: boolean };
 export type AiSettings = {
   enabledModels: string[] | null;
   allowedProviders: string[] | null;
@@ -18,6 +18,10 @@ export type AiSettings = {
   defaultFastModel: string | null;
   /** Credits per month before AI stops for the workspace; null means no limit. */
   monthlyCreditLimit: number | null;
+  /** Retry once on another allowed model when a call fails. */
+  fallbackEnabled?: boolean;
+  /** Provider keys the workspace brought itself: only the last four characters are known to the browser. */
+  providerKeys?: Record<string, { last4: string; baseUrl?: string; model?: string }>;
 };
 export type AgentTrigger = { type: 'record_event'; event: string; object?: string; batchSeconds?: number } | { type: 'cron'; cron: string };
 export type Agent = { id: string; name: string; prompt: string; modelTier: 'fast' | 'smart'; model: string | null; tools: string[]; responseSchema: Record<string, unknown> | null; roleId: string | null; triggers: AgentTrigger[]; isActive: boolean };
@@ -33,6 +37,8 @@ export type AiUsage = {
 export type ToolRow = {
   name: string; description: string; kind: 'read' | 'write' | 'pause' | 'meta'; flag: string | null; source: 'builtin' | 'mcp';
   needsApproval: boolean; locked: boolean; enabled: boolean;
+  /** What the tool does on its own, and the workspace override (default follows the tool). */
+  defaultNeedsApproval?: boolean; approval?: 'default' | 'always' | 'never';
 };
 export type McpApiKey = { id: string; label: string; createdAt: string | null; revoked: boolean };
 export type McpServer = { id: string; name: string; url: string; isActive: boolean; authType: string; tools: Array<{ name: string; description: string }>; lastSyncedAt: string | null };
@@ -85,7 +91,7 @@ export function useSaveSettings() {
 export function useSaveSkill() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (s: { name: string; label: string; description: string; body: string; isActive: boolean }) => api.put(`/ai/skills/${s.name}`, { label: s.label, description: s.description, body: s.body, isActive: s.isActive }),
+    mutationFn: (s: { name: string; label: string; description: string; body: string; isActive: boolean; allowedRoleIds?: string[]; allowedTeamIds?: string[] }) => api.put(`/ai/skills/${s.name}`, { label: s.label, description: s.description, body: s.body, isActive: s.isActive, allowedRoleIds: s.allowedRoleIds ?? [], allowedTeamIds: s.allowedTeamIds ?? [] }),
     onSuccess: () => qc.invalidateQueries({ queryKey: aiKeys.skills }),
   });
 }
