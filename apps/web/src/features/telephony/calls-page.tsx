@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
@@ -80,8 +81,8 @@ export function CallsPage() {
   });
   const o = data.data;
   const s = o?.stats;
-  const hm = new Intl.DateTimeFormat(locale, { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false });
-  const day = (d: Date) => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }).format(d);
+  const hm = userDateTimeFormat(locale, { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false });
+  const day = (d: Date) => userDateTimeFormat(locale === 'en' ? 'en-GB' : locale, { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }).format(d);
   const rangeLabel = (r: Range): string => {
     const now = new Date();
     if (r === 'today') return t('subtitleDay', { when: t('range.today'), date: day(now) });

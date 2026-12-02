@@ -17,6 +17,8 @@ type MemberRow = {
   last_active_at: Date | string | null;
   two_factor: boolean;
   team_names: string[] | null;
+  job_title: string | null;
+  pronunciation: string | null;
 };
 
 const presentMember = (m: MemberRow) => ({
@@ -32,6 +34,8 @@ const presentMember = (m: MemberRow) => ({
   lastActiveAt: m.last_active_at ? new Date(m.last_active_at).toISOString() : null,
   twoFactor: !!m.two_factor,
   teamNames: m.team_names ?? [],
+  jobTitle: m.job_title || null,
+  pronunciation: m.pronunciation || null,
 });
 
 @Injectable()
@@ -43,6 +47,7 @@ export class MembersService {
       rows<MemberRow>(
         tx,
         sql`select m.id, m.user_id, u.email, u.name, m.status, m.joined_at, m.attributes,
+              u.preferences #>> '{profile,jobTitle}' as job_title, u.preferences #>> '{profile,pronunciation}' as pronunciation,
               (select array_agg(ra.role_id) from role_assignment ra where ra.target_type = 'member' and ra.target_id = m.id) as role_ids,
               (select max(s.last_active_at) from session s where s.user_id = m.user_id and s.scope_tenant_id = m.tenant_id) as last_active_at,
               (exists (select 1 from user_totp tt where tt.user_id = m.user_id and tt.confirmed_at is not null)

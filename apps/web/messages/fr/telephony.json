@@ -162,6 +162,7 @@
     "autosaved": "Enregistré à {time}",
     "noOpen": "Aucun ticket ouvert",
     "wrapUp": "Post-appel",
-    "callEnded": "Appel terminé à {time} · durée {talk}"
+    "callEnded": "Appel terminé à {time} · durée {talk}",
+    "yourName": "Votre nom, tel que vous le prononcez : {guide}"
   }
 }

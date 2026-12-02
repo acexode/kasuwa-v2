@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat, userNumberFormat } from '@/lib/locale-defaults';
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { Skeleton } from '@kasuwa/ui';
@@ -33,9 +34,9 @@ export function SalesTvPage({ period = 'month' }: { period?: 'week' | 'month' | 
   if (top.length === 0) return <div data-theme="dark" data-testid="tv" className="fixed inset-0 bg-canvas p-16 text-[34px] text-slate">{s('empty')}</div>;
 
   const label = period === 'month'
-    ? new Intl.DateTimeFormat(fmt, { month: 'long', timeZone: 'UTC' }).format(new Date(new Date(b.from).getTime() + 3_600_000))
+    ? userDateTimeFormat(fmt, { month: 'long', timeZone: 'UTC' }).format(new Date(new Date(b.from).getTime() + 3_600_000))
     : t(`periods.${period}`);
-  const num = new Intl.NumberFormat(fmt);
+  const num = userNumberFormat(fmt);
   const quota = (v: number | null) => (v === null ? DASH : `${v}%`);
   const workspace = state.me?.memberships.find((m) => m.slug === tenant)?.name ?? tenant ?? '';
 

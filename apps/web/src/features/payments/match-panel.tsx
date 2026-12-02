@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -41,7 +42,7 @@ export function MatchPanel({ paymentId, queue, onClose, onSwitch }: { paymentId:
     { success: t('panel.matched', { number: chosen?.number ?? '' }), onDone: () => (next ? onSwitch(next) : onClose()) },
   );
 
-  const dueText = (d: string | null) => (d ? t('panel.due', { date: new Intl.DateTimeFormat(f.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`)) }) : '');
+  const dueText = (d: string | null) => (d ? t('panel.due', { date: userDateTimeFormat(f.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`)) }) : '');
   const line3 = (i: Suggestion): string => {
     const paid = BigInt(p?.amountMinor ?? '0');
     const bal = BigInt(i.balanceMinor);

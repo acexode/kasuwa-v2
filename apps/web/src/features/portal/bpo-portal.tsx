@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -165,7 +166,7 @@ function RecordingItem({ programme, rec }: { programme: string; rec: RecordingRo
   const p = usePortal();
   const [url, setUrl] = useState<string | null>(null);
   const [stale, setStale] = useState(false);
-  const fmtDate = (iso: string) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  const fmtDate = (iso: string) => userDateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
   const play = useMutation({
     mutationFn: () => p.get<{ data: { url: string } }>(`/portal/bpo/programmes/${programme}/recordings/${rec.id}/url`),
     onSuccess: (r) => { setStale(false); setUrl(r.data.url); },
@@ -207,7 +208,7 @@ export function BpoPortal() {
   if (!list.length) return <EmptyState title={t('noProgrammes')} />;
   const programme = chosen || list[0]!.id;
   const tab = (value: string, perm: string, content: React.ReactNode) => ({ value, label: t(`tabs.${value}`), content, disabled: !p.can(perm) });
-  const fmtDate = (iso: string) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  const fmtDate = (iso: string) => userDateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
   const items = [
     tab('dashboard', 'bpo.dashboard', <Dashboard programme={programme} />),
     tab('tickets', 'bpo.tickets', <SimpleList<{ id: string; number: string | null; subject: string; status: string }> programme={programme} section="tickets" enabled={p.can('bpo.tickets')} render={(r) => <div className="flex gap-3"><span className="font-mono text-xs text-slate">{r.number}</span><span className="flex-1">{r.subject}</span><Tag>{r.status}</Tag></div>} />),

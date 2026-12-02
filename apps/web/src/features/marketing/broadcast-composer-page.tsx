@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -202,7 +203,7 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
   const channelLabel = channel === 'whatsapp' ? 'WhatsApp' : channel === 'email' ? 'Email' : 'SMS';
   const budget = est?.budget ?? null;
   const money = (minor: number | string, currencyCode: string) => f.money({ amountMinor: String(Math.round(Number(minor))), currencyCode });
-  const monthName = new Intl.DateTimeFormat(f.locale, { month: 'long' }).format(new Date());
+  const monthName = userDateTimeFormat(f.locale, { month: 'long' }).format(new Date());
   const sendClick = async () => {
     if (budget?.over) {
       const over = budget.thisSendMinor + budget.spentMinor - budget.budgetMinor;

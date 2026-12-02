@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -120,7 +121,7 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
   const sentVia = d?.sentVia?.length ? new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(d.sentVia.map(channelInline)) : '';
   const nextAt = (iso: string) => {
     const d = new Date(iso);
-    const wk = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: f.timeZone }).format(d);
+    const wk = userDateTimeFormat(locale, { weekday: 'short', timeZone: f.timeZone }).format(d);
     return `${wk} ${dayTime(d, locale, f.timeZone)}`;
   };
   const stepName = (k: { kind?: string; days?: number }) => t(`reminders.step.${k.kind ?? 'on'}`, { days: k.days ?? 0 });

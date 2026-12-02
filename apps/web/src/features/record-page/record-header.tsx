@@ -12,7 +12,14 @@ import { labelOf } from '@/features/fields/titles';
 import { refTarget } from '@/features/fields/targets';
 import type { FieldMetadata, ObjectMetadata, RecordRow } from '@/lib/contracts';
 import { notify } from '@/shell/notify';
+import { useMemberCard } from '@/lib/member-profile';
 import { useRecordUpdate } from './use-record-update';
+
+/** How the owner says their name, from their profile card; nothing when they have not set one. */
+function OwnerGuide({ id }: { id: string }) {
+  const card = useMemberCard(id);
+  return card?.pronunciation ? <span className="ml-1 text-slate" title={card.jobTitle ?? undefined}>({card.pronunciation})</span> : null;
+}
 
 const PERSON_OBJECTS = new Set(['person', 'contact', 'lead', 'user']);
 const SUMMARY_TYPES = new Set(['TEXT', 'SELECT', 'RELATION', 'PHONES', 'EMAILS', 'CURRENCY', 'DATE', 'NUMBER', 'ADDRESS']);
@@ -68,7 +75,7 @@ export function RecordHeader({ object, objectMeta, recordId, record, variant = '
     const target = refTarget(f);
     const v = record[f.apiName];
     const node = target?.kind === 'record' && typeof v === 'string'
-      ? <RelChip object={target.object} id={v} size="md" plain={variant === 'page' ? (OWNER.test(f.apiName) ? 'ink' : 'link') : undefined} className={variant === 'page' ? undefined : 'font-medium'} />
+      ? <><RelChip object={target.object} id={v} size="md" plain={variant === 'page' ? (OWNER.test(f.apiName) ? 'ink' : 'link') : undefined} className={variant === 'page' ? undefined : 'font-medium'} />{OWNER.test(f.apiName) && <OwnerGuide id={v} />}</>
       : <span className="tabular-nums"><FieldDisplay field={f} value={v} mode="compact" /></span>;
     return <span key={f.id} className="inline-flex items-center">{OWNER.test(f.apiName) ? <>{tw('owner')}&nbsp;</> : null}{node}</span>;
   });

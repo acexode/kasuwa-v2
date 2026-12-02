@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { cn } from '@kasuwa/ui';
@@ -71,7 +72,7 @@ export function ActivityPane({ ctx, readOnly, recordLabel, stacked }: { ctx: Wid
       <div className={cn('mt-[18px]', d(cn('md:mt-0 md:flex md:flex-col md:gap-3', rpCard)))}>
       <div className={cn('hidden items-center justify-between gap-3', d('md:flex'))}>
         <span className="text-[16px] font-semibold">{t('timelineTitle')}</span>
-        <span className="text-[13px] text-slate">{t('timesIn', { zone: new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value ?? '' })}</span>
+        <span className="text-[13px] text-slate">{t('timesIn', { zone: userDateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value ?? '' })}</span>
       </div>
       <div className="flex items-center gap-3">
         <div role="group" aria-label={t('viewLabel')} className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-xl bg-seg-track p-[3px]">

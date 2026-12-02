@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat, userNumberFormat } from '@/lib/locale-defaults';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -84,9 +85,9 @@ export function SettingsForecastingPage() {
   });
   const patch = (p: Partial<ForecastSettings>) => setForm((x) => (x ? { ...x, ...p } : x));
 
-  const days = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2023, 0, 1 + i))));
-  const short = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2023, 0, 1 + i))));
-  const tz = form ? new Intl.DateTimeFormat(locale, { timeZone: form.lockTimeZone, timeZoneName: 'short' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value ?? form.lockTimeZone : '';
+  const days = Array.from({ length: 7 }, (_, i) => userDateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2023, 0, 1 + i))));
+  const short = Array.from({ length: 7 }, (_, i) => userDateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2023, 0, 1 + i))));
+  const tz = form ? userDateTimeFormat(locale, { timeZone: form.lockTimeZone, timeZoneName: 'short' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value ?? form.lockTimeZone : '';
 
   const amountFields = useMemo<FieldMetadata[]>(() => (deal.data?.fields ?? []).filter((x) => x.isActive !== false && (x.type === 'CURRENCY' || x.apiName === form?.amountField)), [deal.data, form?.amountField]);
   const stageName = (key: string) => pipelines.data?.flatMap((p) => p.stages).find((s) => s.key === key)?.name ?? key;
@@ -99,7 +100,7 @@ export function SettingsForecastingPage() {
   const left = forecast.data ? untilLock(forecast.data.lock.lockAt, new Date()) : null;
   const submitted = forecast.data?.submissions.length ?? 0;
   const reps = forecast.data?.rows.length ?? 0;
-  const money = (minor: number | null) => (minor === null ? '—' : new Intl.NumberFormat(locale, { style: 'currency', currency: f.currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(minor / 100));
+  const money = (minor: number | null) => (minor === null ? '—' : userNumberFormat(locale, { style: 'currency', currency: f.currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(minor / 100));
 
   return (
     <SettingsPage

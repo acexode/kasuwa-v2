@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { Button, EmptyState, IconButton, Tabs, ChevronLeftIcon, ChevronRightIcon } from '@kasuwa/ui';
@@ -38,7 +39,7 @@ export function CalendarView({ fields, settings, rows, titleField, anchor, onAnc
   const days: Date[][] = layout === 'month' ? monthGrid(anchor, weekStartsOn) : layout === 'week' ? [weekDays(anchor, weekStartsOn)] : [[anchor]];
   const range = visibleRange(anchor, layout, weekStartsOn);
   const today = ymd(new Date());
-  const title = new Intl.DateTimeFormat(fmt.locale, layout === 'month' ? { month: 'long', year: 'numeric' } : { dateStyle: 'long' }).format(layout === 'week' ? parseYmd(range.from) : anchor);
+  const title = userDateTimeFormat(fmt.locale, layout === 'month' ? { month: 'long', year: 'numeric' } : { dateStyle: 'long' }).format(layout === 'week' ? parseYmd(range.from) : anchor);
 
   const drop = (day: string) => {
     const row = rows.find((r) => r.id === dragId);
@@ -56,7 +57,7 @@ export function CalendarView({ fields, settings, rows, titleField, anchor, onAnc
     onReschedule(row, patch);
   };
 
-  const weekdayLabels = weekDays(anchor, weekStartsOn).map((d) => new Intl.DateTimeFormat(fmt.locale, { weekday: 'short' }).format(d));
+  const weekdayLabels = weekDays(anchor, weekStartsOn).map((d) => userDateTimeFormat(fmt.locale, { weekday: 'short' }).format(d));
 
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="calendar">

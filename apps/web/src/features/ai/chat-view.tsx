@@ -1,5 +1,6 @@
 'use client';
 
+import { userNumberFormat } from '@/lib/locale-defaults';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FilePlus2, ListChecks, RotateCw, Share2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -401,7 +402,7 @@ type Decide = (approvalId: string, body: { decision: 'approve' | 'reject'; edite
 
 function CreditsBanner({ status, locale }: { status: AiStatus; locale: string }) {
   const t = useTranslations('ai');
-  const value = status.credits ? new Intl.NumberFormat(locale, { style: 'currency', currency: status.credits.currency, maximumFractionDigits: 2 }).format(status.credits.valueMinor / 100) : null;
+  const value = status.credits ? userNumberFormat(locale, { style: 'currency', currency: status.credits.currency, maximumFractionDigits: 2 }).format(status.credits.valueMinor / 100) : null;
   return (
     <Banner tone="warning" title={t('creditsTitle')}>
       {value ? t('creditsLeft', { value }) : t('creditsHint')}

@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat, userNumberFormat } from '@/lib/locale-defaults';
 import type { ReactNode } from 'react';
 import { CalendarIcon, ConversationsIcon, EmailIcon, FormsIcon, SmsIcon, WarningIcon, cn, type IconComponent } from '@kasuwa/ui';
 
@@ -15,7 +16,7 @@ export function ChannelLabel({ channel, label }: { channel: string; label: strin
 export function moneyText(minor: string | number, currency: string, locale: string, whole = false): string {
   const major = whole ? Math.round(Number(minor) / 100) : Number(minor) / 100;
   try {
-    return new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: Number.isInteger(major) ? 0 : 2, maximumFractionDigits: 2 }).format(major);
+    return userNumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: Number.isInteger(major) ? 0 : 2, maximumFractionDigits: 2 }).format(major);
   } catch {
     return `${major}`;
   }
@@ -44,8 +45,8 @@ export const PERIOD_KEYS: PeriodKey[] = ['q0', 'q1', 'ytd', 'd30', 'd90'];
 /** Quarter number and year of the start of a period, for the "Q4 2026" label. */
 export const quarterOf = (iso: string, tz = 'UTC') => {
   const d = new Date(iso);
-  const month = Number(new Intl.DateTimeFormat('en', { month: 'numeric', timeZone: tz }).format(d));
-  return { q: Math.floor((month - 1) / 3) + 1, year: Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: tz }).format(d)) };
+  const month = Number(userDateTimeFormat('en', { month: 'numeric', timeZone: tz }).format(d));
+  return { q: Math.floor((month - 1) / 3) + 1, year: Number(userDateTimeFormat('en', { year: 'numeric', timeZone: tz }).format(d)) };
 };
 
 /** The quarter that `q0` / `q1` stand for right now, for their "Q4 2026" labels. */

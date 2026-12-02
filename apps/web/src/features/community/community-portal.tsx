@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -12,7 +13,7 @@ type Topic = { id: string; title: string; body: string | null; status: string; a
 type Reply = { id: string; body: string; status: string; author: string | null; upvotes: number; isBest: boolean; voted: boolean; createdAt: string };
 type TopicDetail = Topic & { voted: boolean; replies: Reply[] };
 
-const fmt = (iso: string) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+const fmt = (iso: string) => userDateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 
 function List() {
   const t = useTranslations('community.portal');

@@ -1,5 +1,6 @@
 'use client';
 
+import { userNumberFormat } from '@/lib/locale-defaults';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import {
@@ -55,7 +56,7 @@ export function ObjectTile({ object, size = 32 }: { object: Pick<AdminObject, 'a
   );
 }
 
-export const fmt = (n: number, locale?: string) => new Intl.NumberFormat(locale).format(n);
+export const fmt = (n: number, locale?: string) => userNumberFormat(locale).format(n);
 
 /** Eyebrow line used above groups of fields in the settings cards. */
 export function GroupLabel({ children }: { children: ReactNode }) {

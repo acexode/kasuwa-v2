@@ -1,5 +1,6 @@
 'use client';
 
+import { LeaveGuardHost } from '@/shell/leave-guard-host';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
@@ -34,6 +35,7 @@ export function Providers({ children }: { children: ReactNode }) {
             <TooltipProvider>
               <UiLabelsWithI18n>
                 <ConfirmProvider>
+                  <LeaveGuardHost />
                   {children}
                   <ToasterWithI18n />
                 </ConfirmProvider>

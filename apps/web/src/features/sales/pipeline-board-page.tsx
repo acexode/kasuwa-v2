@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -60,7 +61,7 @@ function DealCard({ deal: d, stage, stages, locale, tenant, onMove, onDrag }: Ca
   const t = useTranslations('sales');
   const overdue = !!d.closeDate && stage.type === 'OPEN' && new Date(String(d.closeDate)) < new Date(new Date().toDateString());
   const note = overdue ? 'critical' : d.isRotting ? 'warn' : null;
-  const closeLabel = d.closeDate ? new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short' }).format(new Date(String(d.closeDate))) : null;
+  const closeLabel = d.closeDate ? userDateTimeFormat(locale, { day: '2-digit', month: 'short' }).format(new Date(String(d.closeDate))) : null;
   return (
     <li
       draggable
@@ -142,7 +143,7 @@ export function PipelineBoardPage() {
   const openTotal = sumTotals(openStages.map((s) => s.total));
   const weightedTotal = sumTotals(openStages.map((s) => s.weighted));
   const pipelineName = pipelines.data?.find((p) => p.id === current)?.name ?? board.data?.pipeline.name ?? t('board.title');
-  const month = new Intl.DateTimeFormat(locale, { month: 'long' }).format(new Date());
+  const month = userDateTimeFormat(locale, { month: 'long' }).format(new Date());
   const dropOn = (stage: BoardStage | undefined) => {
     const d = (deals.data ?? []).find((x) => x.id === dragId);
     if (d && stage) request(d, stage);
