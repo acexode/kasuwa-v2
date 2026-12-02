@@ -5,7 +5,9 @@ import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckIcon, ChevronRightIcon, ClockIcon, Dialog, DropdownMenu, MoreIcon, SmsIcon, SparklesIcon, ViewedIcon } from '@kasuwa/ui';
-import { api } from '@/lib/api';
+import { useQueryClient } from '@tanstack/react-query';
+import { api, getTenant } from '@/lib/api';
+import { qk } from '@/lib/query-client';
 import { useAuth } from '@/lib/auth';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
@@ -176,14 +178,27 @@ export function ArticleEditor({ article, initialTitle, onClose, onOpenArticle }:
   const changeFacts = (v: boolean) => { setFacts(v); if (idRef.current) void saveMeta(idRef.current, { factsChecked: v }); };
   const changeReviewer = (v: string) => { setReviewerId(v); if (idRef.current) void saveMeta(idRef.current, { reviewerId: v }); };
 
+  const qc = useQueryClient();
+  // The toast outlives the editor, so the undo talks to the API directly and refreshes the lists itself.
+  const undoable = (title: string, path: string) => notify.undoable(title, async () => {
+    try { await api.post(path); void qc.invalidateQueries({ queryKey: qk(getTenant(), 'service') }); notify.success(te('undone')); } catch (e) { notify.error(e); }
+  }, te('undo'));
   const act = useServiceAction(async (action: string) => {
     const articleId = await ensureId();
     if (!articleId) throw new Error(te('saveFailed'));
     if (dirty && action !== 'reject') { const ok = await persist(); if (!ok) throw new Error(te('saveFailed')); }
-    return api.post(`/knowledge/articles/${articleId}/${action}`, action === 'reject' ? { note } : action === 'submit' ? { reviewerId: reviewerId || null } : {});
-  }, { onDone: onClose });
+    await api.post(`/knowledge/articles/${articleId}/${action}`, action === 'reject' ? { note } : action === 'submit' ? { reviewerId: reviewerId || null } : {});
+    return { action, articleId };
+  }, {
+    onDone: (r) => {
+      onClose();
+      if (r.action === 'archive') undoable(te('archivedToast'), `/knowledge/articles/${r.articleId}/restore`);
+    },
+  });
   const restoreVersion = useServiceAction((v: number) => api.post(`/knowledge/articles/${id}/versions/${v}/restore`), { success: te('restored'), onDone: onClose });
-  const remove = useServiceAction(() => api.delete(`/records/knowledgeArticle/${id}`), { success: te('deleted'), onDone: onClose });
+  const remove = useServiceAction(() => api.delete(`/records/knowledgeArticle/${id}`), {
+    onDone: () => { onClose(); undoable(te('deleted'), `/records/knowledgeArticle/${id}/restore`); },
+  });
   const saveNow = useServiceAction(async () => { const ok = await persist(); if (!ok) throw new Error(te('saveFailed')); }, { success: t('saved') });
 
   const translate = async (code: string) => {

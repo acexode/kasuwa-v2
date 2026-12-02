@@ -32,6 +32,7 @@
     "groupThisRecord": "This record",
     "groupRecent": "Recent",
     "groupSuggested": "Suggested",
+    "kindCommand": "Command",
     "askAi": "Ask Kasuwa AI: “{query}”",
     "groupAskAi": "Ask AI",
     "modeCommands": "Commands",
