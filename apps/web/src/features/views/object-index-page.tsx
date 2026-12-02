@@ -18,6 +18,7 @@ import { useAccess } from '@/features/actions/access';
 import { titleValue } from '@/features/actions/action-model';
 import { ApiError } from '@/lib/api';
 import { InlineNewRow, useCreateRecord } from '@/features/actions/create-record';
+import { SPLIT_OPEN_EVENT, type SplitOpenDetail } from '@/features/actions/open-created';
 import { ObjectOptionsMenu } from '@/features/actions/options-menu';
 import { RowContextMenu } from '@/features/actions/row-context-menu';
 import { SelectionBar } from '@/features/actions/selection-bar';
@@ -134,6 +135,17 @@ export function ObjectIndexPage({ object }: { object: string }) {
     void savePrefs({ rowsPerPage: n });
   };
   const [splitId, setSplitId] = useState<string | null>(null);
+  // A record just created in "split" mode opens beside this list.
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<SplitOpenDetail>).detail;
+      if (d.object !== object || trash) return;
+      d.handled = true;
+      setSplitId(d.id);
+    };
+    window.addEventListener(SPLIT_OPEN_EVENT, on);
+    return () => window.removeEventListener(SPLIT_OPEN_EVENT, on);
+  }, [object, trash]);
 
   // Re-seed the editable state when the user switches views or the saved view / metadata changes.
   useEffect(() => {

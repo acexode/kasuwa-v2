@@ -1,3 +1,4 @@
+import { userNumberFormat } from '@/lib/locale-defaults';
 import { currencyDecimals, formatMoney } from '@/lib/format';
 import type { Totals } from './api';
 
@@ -17,7 +18,7 @@ export const needsReason = (stage: { type: 'OPEN' | 'WON' | 'LOST' }): boolean =
 export function compactMoney(m: { amountMinor: string; currencyCode: string }, locale = 'en'): string {
   const decimals = currencyDecimals(m.currencyCode);
   const n = Number(m.amountMinor) / 10 ** decimals;
-  const symbol = new Intl.NumberFormat(locale, { style: 'currency', currency: m.currencyCode, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? m.currencyCode;
+  const symbol = userNumberFormat(locale, { style: 'currency', currency: m.currencyCode, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? m.currencyCode;
   const abs = Math.abs(n);
   const body = abs >= 1e6 ? `${(abs / 1e6).toFixed(1)}m` : abs >= 1e3 ? `${(abs / 1e3).toFixed(1)}k` : abs.toFixed(0);
   return `${n < 0 ? '-' : ''}${symbol}${body}`;

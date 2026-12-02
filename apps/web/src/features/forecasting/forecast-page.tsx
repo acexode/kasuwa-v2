@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat, userNumberFormat } from '@/lib/locale-defaults';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -44,9 +45,9 @@ export function ForecastPage() {
   const flags = profile.data?.permissionFlags ?? [];
   const isManager = flags.includes('FORECAST_ADJUST') || flags.includes('REVENUE_ADMIN');
 
-  const symbol = new Intl.NumberFormat(fmt.locale, { style: 'currency', currency: fmt.currency, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? fmt.currency;
+  const symbol = userNumberFormat(fmt.locale, { style: 'currency', currency: fmt.currency, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? fmt.currency;
   /** Whole-number minor units to "₦580.0m": one decimal, millions, everywhere. */
-  const oneDecimal = new Intl.NumberFormat(fmt.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const oneDecimal = userNumberFormat(fmt.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const M = (minor: number) => `${symbol}${oneDecimal.format(minor / 100 / 1_000_000)}m`;
   const money = (minor: number) => fmt.money({ amountMinor: String(Math.round(minor)), currencyCode: fmt.currency });
 
@@ -79,8 +80,8 @@ export function ForecastPage() {
   const total = { quota: tt?.quota ?? 0, closed: tt?.closed ?? 0, commit: tt?.commit ?? 0, best: tt?.bestCase ?? 0, pipeline: tt?.pipeline ?? 0 };
   const pct = (v: number, of: number) => (of > 0 ? Math.round((v / of) * 100) : 0);
   const submittedCount = rows.filter((r) => subs.has(r.memberId)).length;
-  const range = period ? `${new Intl.DateTimeFormat(fmt.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${period.startsOn}T00:00:00Z`))} – ${new Intl.DateTimeFormat(fmt.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${period.endsOn}T00:00:00Z`))}` : '';
-  const updated = (iso: string) => t('updated', { when: `${new Intl.DateTimeFormat(fmt.locale, { weekday: 'short', timeZone: fmt.timeZone }).format(new Date(iso))} ${new Intl.DateTimeFormat(fmt.locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: fmt.timeZone }).format(new Date(iso))}` });
+  const range = period ? `${userDateTimeFormat(fmt.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${period.startsOn}T00:00:00Z`))} – ${userDateTimeFormat(fmt.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${period.endsOn}T00:00:00Z`))}` : '';
+  const updated = (iso: string) => t('updated', { when: `${userDateTimeFormat(fmt.locale, { weekday: 'short', timeZone: fmt.timeZone }).format(new Date(iso))} ${userDateTimeFormat(fmt.locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: fmt.timeZone }).format(new Date(iso))}` });
 
   const exportCsv = () => {
     const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;

@@ -1,3 +1,4 @@
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import type { FieldMetadata, RecordRow } from '@/lib/contracts';
 
 export const EMPTY_GROUP = '__empty__';
@@ -98,7 +99,7 @@ export function dayOf(value: unknown, timeZone?: string): Ymd | null {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return null;
   if (!timeZone) return ymd(d);
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d).map((x) => [x.type, x.value]));
+  const p = Object.fromEntries(userDateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d).map((x) => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day}`;
 }
 

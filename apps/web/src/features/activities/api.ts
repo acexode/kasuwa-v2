@@ -16,7 +16,7 @@ export type Task = {
   targets: Target[]; reminders: { id: string; remindAt: string; firedAt: string | null }[]; createdAt: string;
 };
 export type Comment = { id: string; parentId: string | null; authorMemberId: string | null; body: RichDoc; bodyText: string; createdAt: string; updatedAt: string; replies: Comment[] };
-export type Member = { id: string; name: string; email: string };
+export type Member = { id: string; name: string; email: string; jobTitle?: string | null; pronunciation?: string | null };
 export type StoredFile = { id: string; name: string; mimeType: string; size: number; createdAt: string; attachmentId: string | null };
 export type TimelineEntry = {
   id: string; name: string; happenedAt: string; properties: { diff?: Record<string, { before: unknown; after: unknown }>; label?: string | null; title?: string | null; callId?: string; direction?: string; durationSeconds?: number | null } | null;

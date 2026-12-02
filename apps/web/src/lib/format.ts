@@ -10,7 +10,7 @@ export type NumberFormatPref = 'auto' | 'comma-dot' | 'dot-comma' | 'space-comma
 export type FormatOptions = { locale?: string; timeZone?: string; dateFormat?: DateFormatPref; timeFormat?: TimeFormatPref; numberFormat?: NumberFormatPref };
 
 /** Locale whose digit grouping and decimal mark implement each explicit number-format preference. */
-const NUMBER_LOCALES: Record<Exclude<NumberFormatPref, 'auto'>, string> = { 'comma-dot': 'en-US', 'dot-comma': 'de-DE', 'space-comma': 'fr-FR', 'apostrophe-dot': 'de-CH' };
+export const NUMBER_LOCALES: Record<Exclude<NumberFormatPref, 'auto'>, string> = { 'comma-dot': 'en-US', 'dot-comma': 'de-DE', 'space-comma': 'fr-FR', 'apostrophe-dot': 'de-CH' };
 export const numLocale = (o: FormatOptions) => (o.numberFormat && o.numberFormat !== 'auto' ? NUMBER_LOCALES[o.numberFormat] : safeLocale(o.locale));
 const hour12 = (o: FormatOptions) => (o.timeFormat === '12h' ? true : o.timeFormat === '24h' ? false : undefined);
 

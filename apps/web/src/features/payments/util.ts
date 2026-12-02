@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useCallback } from 'react';
 import { useFormat } from '@/lib/preferences';
 import type { Reason } from './types';
@@ -21,7 +22,7 @@ export function useMoney(defaultCurrency: string) {
 
 export function useHm() {
   const f = useFormat();
-  return useCallback((iso: string) => new Intl.DateTimeFormat(f.locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: f.timeZone }).format(new Date(iso)), [f.locale, f.timeZone]);
+  return useCallback((iso: string) => userDateTimeFormat(f.locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: f.timeZone }).format(new Date(iso)), [f.locale, f.timeZone]);
 }
 
 /** "Same payer name; amount is 40% of ₦450,000 (part payment)": reasons joined into one sentence, first letter capitalised. */
@@ -33,7 +34,7 @@ export function reasonText(reasons: Reason[], t: T, fmt: (minor: string) => stri
 
 /** "Sat 28 Nov, 06:00 WAT": the moment in the payout's own time zone, with its short name. Nigerian English names the zone WAT where plain English says GMT+1. */
 export function arrivalText(iso: string, timeZone: string, locale: string): string {
-  const parts = (loc: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(loc, { timeZone, ...o }).formatToParts(new Date(iso));
+  const parts = (loc: string, o: Intl.DateTimeFormatOptions) => userDateTimeFormat(loc, { timeZone, ...o }).formatToParts(new Date(iso));
   const pick = (ps: Intl.DateTimeFormatPart[], type: string) => ps.find((p) => p.type === type)?.value ?? '';
   const day = parts(locale, { weekday: 'short', day: 'numeric', month: 'short' });
   const time = parts(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });

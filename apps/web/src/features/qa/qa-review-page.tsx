@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -90,13 +91,13 @@ export function QaReviewPage() {
   const when = (iso: string | null): string => {
     if (!iso) return '';
     const d = new Date(iso);
-    const day = (x: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(x);
+    const day = (x: Date) => userDateTimeFormat('en-CA', { timeZone: TZ }).format(x);
     const today = new Date();
     const diff = Math.round((Date.parse(day(today)) - Date.parse(day(d))) / 86_400_000);
-    const time = new Intl.DateTimeFormat(fmt, { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
+    const time = userDateTimeFormat(fmt, { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
     if (diff === 0) return `${t('today')} ${time}`;
     if (diff === 1) return t('yesterday');
-    return new Intl.DateTimeFormat(fmt, { timeZone: TZ, day: 'numeric', month: 'short' }).format(d);
+    return userDateTimeFormat(fmt, { timeZone: TZ, day: 'numeric', month: 'short' }).format(d);
   };
 
   const tabs = [
@@ -210,8 +211,8 @@ function ReviewBody({ r, audio, fmt, onSaved }: { r: Review; audio: ReturnType<t
   const startedFmt = (() => {
     if (!r.call.startedAt) return '';
     const d = new Date(r.call.startedAt);
-    const day = new Intl.DateTimeFormat(fmt, { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }).format(d).replace(',', '');
-    const time = new Intl.DateTimeFormat(fmt, { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
+    const day = userDateTimeFormat(fmt, { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }).format(d).replace(',', '');
+    const time = userDateTimeFormat(fmt, { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
     return `${day}, ${time}`;
   })();
 

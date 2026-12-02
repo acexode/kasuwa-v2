@@ -13,6 +13,7 @@ import { FxService } from '../formula/fx';
 import { RecomputeScheduler } from '../formula/recompute.scheduler';
 import { SEARCH_PERMISSIONS, SearchService, type SearchPermissions } from '../search/search.service';
 import { SearchController } from '../search/search.controller';
+import { SearchIndexJobsService } from '../search/search-index-jobs.service';
 import { ValidationController } from '../validation/validation.controller';
 import { ValidationService } from '../validation/validation.service';
 import { AdvancedController } from './advanced.controller';
@@ -43,7 +44,7 @@ const searchPermissions = {
 @Module({
   controllers: [ValidationController, FxController, FormulaController, RollupController, SearchController, DedupController, GraphqlController, AdvancedController],
   providers: [
-    DefsService, FxService, FormulaService, RecomputeScheduler, ValidationService, DedupService, SearchService,
+    DefsService, FxService, FormulaService, RecomputeScheduler, ValidationService, DedupService, SearchService, SearchIndexJobsService,
     searchPermissions, DataModelSubscribers, GraphqlService, OptionsService, RecordTypesService,
     TranslationsService, TranslationDraftService, ManyToManyService, ExportService, AutoNumberService, ObjectIndexService,
   ],

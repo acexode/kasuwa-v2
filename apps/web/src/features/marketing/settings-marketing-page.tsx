@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { EmptyState, Skeleton } from '@kasuwa/ui';
@@ -95,7 +96,7 @@ export function SettingsMarketingPage() {
   const save = useMkAction(() => api.put('/marketing/settings', { frequencyCapEnabled: cap!.enabled, frequencyCapMax: max, budgets: Object.fromEntries(CHANNELS.map((c) => [c, toMinor(draft!.budgets[c])])), blockedWeekdays: draft!.blockedWeekdays, blockedDates: draft!.blockedDates, defaultFromName: sender.name.trim() || null, defaultFromEmail: sender.email.trim() || null }), { success: t('saved') });
   const cur = settings.data?.currencyCode ?? '';
   const patch = (p: Partial<Draft>) => setDraft((d) => (d ? { ...d, ...p } : d));
-  const monthName = new Intl.DateTimeFormat(locale, { month: 'long' }).format(new Date());
+  const monthName = userDateTimeFormat(locale, { month: 'long' }).format(new Date());
 
   const aside = isAdmin && draft ? (
     <Surface className="flex flex-col gap-4 p-5">

@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -64,7 +65,7 @@ export function FirstRun({ tenant, data, name }: { tenant: string; data: TodayDa
   ];
   const done = steps.filter((s) => s.done).length;
   const current = steps.findIndex((s) => !s.done && !setup.skipped.includes(s.id));
-  const date = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()).toUpperCase();
+  const date = userDateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()).toUpperCase();
   const label = (s: Step, i: number) => `${i + 1} · ${t(`steps.${s.id}`)}`;
 
   return (

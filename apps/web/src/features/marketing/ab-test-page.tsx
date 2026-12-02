@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { Fragment } from 'react';
@@ -28,7 +29,7 @@ export type AbDetail = {
 };
 
 const card = 'flex min-w-0 flex-col gap-3 rounded-card bg-surface p-5 shadow-[0_0_0_1px_var(--k-ring)]';
-const hm = (iso: string, locale: string, tz: string) => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date(iso));
+const hm = (iso: string, locale: string, tz: string) => userDateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date(iso));
 /** The sample name the preview shows in place of merge fields. */
 export const preview = (body: string): string => body.replace(/\{\{\s*(?:person\.name\.firstName|first_name)\s*\}\}/g, 'Amaka').replace(/\{\{[^}]*\}\}/g, '…');
 const GRID_STEPS = [0.5, 1, 2, 4, 5, 10, 20, 25, 50, 100];
