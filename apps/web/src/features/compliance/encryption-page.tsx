@@ -2,13 +2,14 @@
 
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { Switch, LockIcon, RetryIcon, WarningIcon } from '@kasuwa/ui';
+import { Switch, LockIcon, WarningIcon } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { BodyRow, FilterChip, HeadRow, Pill, SearchBox } from '@/features/relay/relay-ui';
 import { SaveBar, SettingsPage } from '@/features/settings/chrome';
 import { AttentionBar } from '@/features/settings/you-ui';
 import { useConfirm } from '@/shell/confirm';
 import { TableFrame } from './cp-ui';
+import { KeyRotation } from './key-rotation';
 import { useData, useDo } from './hooks';
 
 export type FieldRow = { object: string; objectLabel: string; field: string; label: string; type: string; encrypted: boolean };
@@ -66,11 +67,7 @@ export function EncryptionPage() {
           <span className="text-[16px] font-semibold">{t('encryption.key')}</span>
           <span className="text-[13px] text-slate">{legal?.dataProcessingRegion ? t('encryption.keySub', { region: legal.dataProcessingRegion }) : t('encryption.keySubNoRegion')}</span>
         </span>
-        {/* Rotating the key re-encrypts every stored value and is not built yet; the button says so rather than pretending. */}
-        <span className="flex flex-col items-end gap-1">
-          <button type="button" disabled className="inline-flex h-8 items-center gap-2 rounded-nav border border-ring-control bg-surface px-3 text-[14px] font-medium text-ink outline-none disabled:opacity-50"><RetryIcon size={16} aria-hidden />{t('encryption.rotate')}</button>
-          <span className="text-[12px] text-slate">{t('encryption.rotateSoon')}</span>
-        </span>
+        <KeyRotation />
       </section>
       {flagged.length > 0 ? (
         <AttentionBar icon={<WarningIcon size={16} aria-hidden />}>
