@@ -57,6 +57,14 @@ export class OfflineQueue {
     if (j) await this.store.put(this.bucket, id, { ...j, ifMatch: undefined, status: 'pending', error: undefined });
   }
 
+  /** Per-field resolution: resend only the fields I picked, against the server version I just saw. Nothing picked drops the write. */
+  async resolve(id: string, body: Record<string, unknown>, ifMatch?: string): Promise<void> {
+    const j = await this.store.get<QueuedWrite>(this.bucket, id);
+    if (!j) return;
+    if (Object.keys(body).length === 0) return this.store.del(this.bucket, id);
+    await this.store.put(this.bucket, id, { ...j, body, ifMatch, status: 'pending', error: undefined });
+  }
+
   /**
    * Sends every pending write, oldest first. `send` performs the request (the api client) and throws on failure.
    * Stops at the first network error: the rest wait for the next reconnect.

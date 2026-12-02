@@ -64,6 +64,7 @@ export function syncNow(): Promise<ReplayReport> {
 export const listQueued = (): Promise<QueuedWrite[]> => queue().list();
 export const discardQueued = async (id: string) => { await queue().discard(id); notify(); };
 export const overwriteQueued = async (id: string) => { await queue().overwrite(id); notify(); };
+export const resolveQueued = async (id: string, body: Record<string, unknown>, ifMatch?: string) => { await queue().resolve(id, body, ifMatch); notify(); };
 export const clearOfflineData = (): Promise<void> => cache().clear();
 
 const subscribeOnline = (cb: () => void) => { window.addEventListener('online', cb); window.addEventListener('offline', cb); return () => { window.removeEventListener('online', cb); window.removeEventListener('offline', cb); }; };
