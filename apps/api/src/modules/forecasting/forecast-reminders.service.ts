@@ -9,6 +9,7 @@ import { NotificationService } from '../notifications/notifications.service';
 import { FiscalService, type FiscalPeriod } from './fiscal.service';
 import { ForecastService } from './forecast.service';
 import { reminderDue } from './lock.logic';
+import { QUEUE_JOB_DEFAULTS } from '../../core/queue-defaults';
 
 export const FORECAST_REMINDER_QUEUE = 'w13c-forecast-reminders';
 /** Hourly: a rep is reminded at most once a day, so the exact minute does not matter. */
@@ -38,7 +39,7 @@ export class ForecastRemindersService implements OnModuleInit, OnApplicationShut
   async start(): Promise<void> {
     if (this.worker) return;
     const connection = this.redis.options;
-    this.queue = new Queue(FORECAST_REMINDER_QUEUE, { connection });
+    this.queue = new Queue(FORECAST_REMINDER_QUEUE, { connection, defaultJobOptions: QUEUE_JOB_DEFAULTS });
     await this.queue.upsertJobScheduler('remind', SCHEDULE, { name: 'remind' });
     this.worker = new Worker(FORECAST_REMINDER_QUEUE, () => this.runAll().then(() => undefined), { connection, concurrency: 1 });
     this.worker.on('error', (e) => this.log.error(e.message));

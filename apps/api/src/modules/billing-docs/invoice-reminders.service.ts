@@ -12,6 +12,7 @@ import { writeTimeline } from '../workflows/timeline';
 import { INVOICE_MESSENGER, type InvoiceMessageResult, type InvoiceMessenger } from './invoice-messenger';
 import { invoiceEmail, messageLocale, reminderEmail, templateLanguage, type MessageLocale, type ReminderCopy } from './invoice-messages';
 import { dueNow, type PlanInput, type ReminderChannel, type ReminderStep } from './reminder-schedule';
+import { QUEUE_JOB_DEFAULTS } from '../../core/queue-defaults';
 
 export const INVOICE_REMINDER_QUEUE = 'w16b-invoice-reminders';
 /** Hourly: send times are on the hour in the workspace time zone. */
@@ -46,7 +47,7 @@ export class InvoiceRemindersService implements OnModuleInit, OnApplicationShutd
   async start(): Promise<void> {
     if (this.worker) return;
     const connection = this.redis.options;
-    this.queue = new Queue(INVOICE_REMINDER_QUEUE, { connection });
+    this.queue = new Queue(INVOICE_REMINDER_QUEUE, { connection, defaultJobOptions: QUEUE_JOB_DEFAULTS });
     await this.queue.upsertJobScheduler('remind', SCHEDULE, { name: 'remind' });
     this.worker = new Worker(INVOICE_REMINDER_QUEUE, () => this.runAll().then(() => undefined), { connection, concurrency: 1 });
     this.worker.on('error', (e) => this.log.error(e.message));

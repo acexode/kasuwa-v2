@@ -13,6 +13,7 @@ import { KeyRotationService } from '../compliance/key-rotation.service';
 import { OptinService } from '../compliance/optin.service';
 import { UsageService } from '../usage/usage.service';
 import { DailySummaryService } from './daily-summary.service';
+import { QUEUE_JOB_DEFAULTS } from '../../core/queue-defaults';
 
 export const SCHEDULE_QUEUE = 'w3-schedules';
 
@@ -64,7 +65,7 @@ export class ModuleSchedules implements OnModuleInit, OnApplicationShutdown {
   async start(): Promise<void> {
     if (this.worker) return;
     const connection = this.redis.options;
-    this.queue = new Queue(SCHEDULE_QUEUE, { connection });
+    this.queue = new Queue(SCHEDULE_QUEUE, { connection, defaultJobOptions: QUEUE_JOB_DEFAULTS });
     for (const [name, opts] of Object.entries(SCHEDULES)) await this.queue.upsertJobScheduler(name, opts, { name });
     this.worker = new Worker(SCHEDULE_QUEUE, (job) => this.run(job.name as ScheduleName), { connection, concurrency: 1 });
     this.worker.on('error', (e) => this.log.error(e.message));

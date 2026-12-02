@@ -1,3 +1,4 @@
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { Injectable, Logger } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -92,7 +93,7 @@ export class MetadataService {
   // ---- cache ----------------------------------------------------------------
 
   private versionKey = (tenantId: string) => `kasuwa:meta:v:${tenantId}`;
-  private snapKey = (tenantId: string, v: number) => `kasuwa:meta:s:${tenantId}:${v}`;
+  private snapKey = (tenantId: string, v: number) => `kasuwa:meta:z:${tenantId}:${v}`;
 
   /**
    * Tenant metadata, cached in Redis (versioned) and in process memory. Pass `tx` when you are already inside
@@ -104,9 +105,9 @@ export class MetadataService {
       version = Number((await this.redis.client.get(this.versionKey(tenantId))) ?? 0);
       const hit = this.local.get(tenantId);
       if (hit && hit.version === version) return hit;
-      const cached = await this.redis.client.get(this.snapKey(tenantId, version));
+      const cached = await this.redis.client.getBuffer(this.snapKey(tenantId, version));
       if (cached) {
-        const idx = new MetadataIndex(JSON.parse(cached) as MetadataSnapshot);
+        const idx = new MetadataIndex(JSON.parse(gunzipSync(cached).toString('utf8')) as MetadataSnapshot);
         this.local.set(tenantId, idx);
         return idx;
       }
@@ -117,7 +118,8 @@ export class MetadataService {
     }
     const snap = await this.loadSnapshot(tenantId, version, tx);
     try {
-      await this.redis.client.set(this.snapKey(tenantId, version), JSON.stringify(snap), 'EX', 3600);
+      // gzip: a snapshot is ~0.5 MB of repetitive JSON; uncompressed, a few hundred workspaces fill Redis.
+      await this.redis.client.set(this.snapKey(tenantId, version), gzipSync(JSON.stringify(snap)), 'EX', 3600);
     } catch {
       /* cache is best-effort */
     }

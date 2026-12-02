@@ -13,13 +13,14 @@ beforeAll(async () => {
 afterAll(async () => { await app?.close(); });
 
 describe('lab flags only offer what the app reads', () => {
-  it('marks the two switches nothing reads as unavailable and refuses to turn them on', async () => {
+  it('offers every switch now that WIP limits and version diff are built', async () => {
     const list = (await A.get('/workspace/lab')).body.data as { key: string; available: boolean; enabled: boolean }[];
-    expect(list.filter((f) => !f.available).map((f) => f.key).sort()).toEqual(['kanban-wip-limits', 'workflow-versions-diff']);
+    expect(list.filter((f) => !f.available)).toEqual([]);
     const r = await A.put('/workspace/lab/kanban-wip-limits', { enabled: true });
-    expect(r.status).toBe(400);
+    expect(r.status).toBe(200);
     const after = (await A.get('/workspace/lab')).body.data as { key: string; enabled: boolean }[];
-    expect(after.find((f) => f.key === 'kanban-wip-limits')!.enabled).toBe(false);
+    expect(after.find((f) => f.key === 'kanban-wip-limits')!.enabled).toBe(true);
+    await A.put('/workspace/lab/kanban-wip-limits', { enabled: false });
   });
 
   it('keeps already-shipped features on until a workspace opts out', async () => {

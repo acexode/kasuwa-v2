@@ -6,6 +6,7 @@ import { OutboxDispatcher } from './dispatcher.service';
 import { EventRegistry } from './event-registry';
 import { WorkerRegistry } from './worker-registry';
 import { EVENTS_QUEUE, type KasuwaEvent } from './events.types';
+import { QUEUE_JOB_DEFAULTS } from '../queue-defaults';
 
 export const MAINTENANCE_QUEUE = 'maintenance';
 
@@ -38,7 +39,7 @@ export class WorkersService implements OnApplicationShutdown {
       new Worker(MAINTENANCE_QUEUE, async (job) => (job.name === 'trash-cleanup' ? this.maintenance.purgeTrash() : undefined), { connection, concurrency: 1 }),
     );
     for (const w of this.workers) w.on('error', (e) => this.log.error(e.message));
-    this.maintenanceQueue = new Queue(MAINTENANCE_QUEUE, { connection });
+    this.maintenanceQueue = new Queue(MAINTENANCE_QUEUE, { connection, defaultJobOptions: QUEUE_JOB_DEFAULTS });
     await this.maintenanceQueue.upsertJobScheduler('trash-cleanup', { every: 60 * 60 * 1000 }, { name: 'trash-cleanup' });
 
     this.poller = setInterval(() => {

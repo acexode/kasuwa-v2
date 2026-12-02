@@ -5,7 +5,7 @@
  */
 export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   // top-level routes of apps/web/src/app
-  'book', 'portal', 'tv', 'sign', 'survey', 'unsubscribe', 'mcp', 'ui', 'i', 'p',
+  'book', 'portal', 'tv', 'sign', 'survey', 'unsubscribe', 'optin', 'mcp', 'ui', 'i', 'p',
   'confirm-email', 'create-workspace', 'invite', 'join', 'sign-in', 'sign-up',
   // API, auth and framework paths
   'api', 'auth', 'public', 'health', 'webhooks', 'oauth', 'static', 'assets', '_next',

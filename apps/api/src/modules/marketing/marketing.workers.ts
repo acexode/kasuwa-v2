@@ -13,6 +13,7 @@ import { BroadcastsService } from './broadcasts.service';
 import { EventRemindersService } from './event-reminders.service';
 import { JourneysService } from './journeys.service';
 import { ScoringService } from './scoring.service';
+import { QUEUE_JOB_DEFAULTS } from '../../core/queue-defaults';
 
 export const MARKETING_QUEUE = 'w44-marketing';
 
@@ -56,7 +57,7 @@ export class MarketingWorkers implements OnModuleInit, OnApplicationShutdown {
   async start(): Promise<void> {
     if (this.worker) return;
     const connection = this.redis.options;
-    this.queue = new Queue(MARKETING_QUEUE, { connection });
+    this.queue = new Queue(MARKETING_QUEUE, { connection, defaultJobOptions: QUEUE_JOB_DEFAULTS });
     for (const [name, opts] of Object.entries(MARKETING_JOBS)) await this.queue.upsertJobScheduler(name, opts, { name });
     this.worker = new Worker(MARKETING_QUEUE, (job) => this.run(job.name as MarketingJobName), { connection, concurrency: 2 });
     this.worker.on('error', (e) => this.log.error(e.message));

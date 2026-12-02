@@ -14,6 +14,7 @@ import { ParticipantService } from './participants.service';
 import { PushService } from './push.service';
 import { SendingDomainsService } from './sending-domains/sending-domains.service';
 import { SyncService } from './sync/sync.service';
+import { QUEUE_JOB_DEFAULTS } from '../../core/queue-defaults';
 
 export const MAIL_QUEUE = 's6-mail';
 
@@ -55,7 +56,7 @@ export class S6Workers implements OnModuleInit, OnApplicationShutdown {
   async start(): Promise<void> {
     if (this.worker) return;
     const connection = this.redis.options;
-    this.queue = new Queue(MAIL_QUEUE, { connection });
+    this.queue = new Queue(MAIL_QUEUE, { connection, defaultJobOptions: QUEUE_JOB_DEFAULTS });
     for (const [name, opts] of Object.entries(MAIL_JOBS)) await this.queue.upsertJobScheduler(name, opts, { name });
     this.worker = new Worker(MAIL_QUEUE, (job) => this.run(job.name as MailJobName), { connection, concurrency: 2 });
     this.worker.on('error', (e) => this.log.error(e.message));

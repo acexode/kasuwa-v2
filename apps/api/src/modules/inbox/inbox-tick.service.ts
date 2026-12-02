@@ -9,6 +9,7 @@ import { systemContext } from '../../core/request-context/request-context';
 import { NotificationService } from '../notifications/notifications.service';
 import { RoutingService } from '../routing/routing.service';
 import { ConversationsService } from './conversations.service';
+import { QUEUE_JOB_DEFAULTS } from '../../core/queue-defaults';
 
 export const INBOX_TICK_QUEUE = 'w45-inbox-tick';
 
@@ -38,7 +39,7 @@ export class InboxTickService implements OnModuleInit, OnApplicationShutdown {
   async start(): Promise<void> {
     if (this.worker) return;
     const connection = this.redis.options;
-    this.queue = new Queue(INBOX_TICK_QUEUE, { connection });
+    this.queue = new Queue(INBOX_TICK_QUEUE, { connection, defaultJobOptions: QUEUE_JOB_DEFAULTS });
     await this.queue.upsertJobScheduler('inbox-tick', { every: 30_000 }, { name: 'tick' });
     this.worker = new Worker(INBOX_TICK_QUEUE, () => this.runAll().then(() => undefined), { connection, concurrency: 1 });
     this.worker.on('error', (e) => this.log.error(e.message));
