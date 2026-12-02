@@ -11,7 +11,9 @@
     "recommended": "Recommandé",
     "noProviders": "Aucun moyen de connecter ce canal n'est encore disponible.",
     "facebook": "Continuer avec Facebook",
-    "facebookNote": "La connexion avec Facebook n'est pas encore disponible. Saisissez le jeton d'accès et les identifiants de votre application Meta à l'étape suivante.",
+    "facebookNote": "Connectez-vous avec Facebook et choisissez le compte à connecter. Ou saisissez le jeton d'accès et les identifiants de votre application Meta à l'étape suivante.",
+    "facebookNotSetUp": "La connexion avec Facebook n'est pas encore configurée sur ce serveur. Un administrateur doit définir {needs}. D'ici là, saisissez le jeton d'accès et les identifiants de votre application Meta à l'étape suivante.",
+    "metaPick": {"title":"Choisir quoi connecter","body":"Voici les comptes que vous avez partagés avec Kasuwa. Choisissez celui à connecter.","expired":"Cette connexion Facebook a expiré. Fermez et recommencez."},
     "secretsNote": "Les jetons et secrets sont stockés chiffrés et ne sont plus jamais affichés.",
     "ussdBody": "Les menus USSD se créent dans Chatbots. Configurez un menu là-bas et il apparaîtra ici avec son code court.",
     "ussdOpen": "Ouvrir Chatbots",
@@ -247,8 +249,13 @@
       "note": "Lien placé en pied de chaque e-mail marketing."
     },
     "settingsTab": {
-      "title": "Les paramètres d'envoi ne sont pas encore disponibles",
-      "body": "L'expéditeur par défaut, l'adresse de réponse et le suivi se régleront ici. D'ici là, chaque campagne définit son propre expéditeur."
+      "saved": "Paramètres d'envoi enregistrés",
+      "adminOnly": "Seuls les administrateurs de l'espace peuvent modifier les paramètres d'envoi",
+      "summary": "Paramètres d'envoi des e-mails",
+      "invalidEmail": "Saisissez une adresse e-mail valide",
+      "sender": {"title":"Expéditeur par défaut","hint":"Utilisé pour tout e-mail qui n'indique pas son propre expéditeur : campagnes, parcours et e-mails de workflow.","name":"Nom de l'expéditeur","email":"Adresse de l'expéditeur","note":"Les e-mails d'un domaine non vérifié sont bloqués dès que vous ajoutez un domaine d'envoi."},
+      "replyTo": {"title":"Adresse de réponse","hint":"Où vont les réponses quand un e-mail ne définit pas sa propre adresse de réponse.","label":"Adresse de réponse"},
+      "tracking": {"title":"Suivi","hint":"S'applique à chaque e-mail suivi. Désactiver un réglage l'arrête partout, quoi que demande une campagne.","opens":"Suivre les ouvertures","opensHint":"Une minuscule image cachée indique quand un e-mail est ouvert.","clicks":"Suivre les clics","clicksHint":"Les liens passent par un lien court pour compter les clics."}
     }
   },
   "telephony": {

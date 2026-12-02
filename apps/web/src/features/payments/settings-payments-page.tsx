@@ -13,7 +13,7 @@ import { relPrimary, Surface } from '@/features/relay/relay-ui';
 import { StatusDot } from '@/features/channels/ch-ui';
 import { SettingsBlock, SettingsCard, SettingsPage } from '@/features/settings/chrome';
 import { LetterMark } from '@/features/settings/integrations/intg-ui';
-import { Labelled, LabelledSelect, YouInput } from '@/features/settings/you-ui';
+import { Labelled, LabelledSelect, ToggleRow, YouInput } from '@/features/settings/you-ui';
 import { useMyProfile } from '@/features/settings/profile/use-profile';
 import type { Overview, Settlement } from './types';
 import { providerLabel } from './util';
@@ -21,6 +21,24 @@ import { providerLabel } from './util';
 type Provider = { provider: string; configured: boolean; isActive: boolean; publicKey: string | null; feePercentBps: number; feeFlatMinor: string; feeCapMinor: string | null };
 type SettlementRow = Settlement & { timeZone: string };
 const PROVIDERS = ['paystack', 'flutterwave', 'log'] as const;
+type MatchingRules = { matchByLink: boolean; matchByReference: boolean; suggestMatches: boolean; sendReceipts: boolean };
+const RULES = ['matchByLink', 'matchByReference', 'suggestMatches', 'sendReceipts'] as const;
+
+/** Each matching rule is a switch that saves as soon as it is flipped, so turning one off takes effect on the very next payment. */
+function MatchingRulesBlock() {
+  const ti = useTranslations('intg.payments');
+  const rules = useCommerceGet<MatchingRules>('/payments/matching-rules', true);
+  const save = useCommerceAction((next: MatchingRules) => api.put('/payments/matching-rules', next), { success: ti('matching.saved') });
+  const data = rules.data;
+  return (
+    <SettingsBlock title={ti('matching.title')} description={ti('matching.hint')}>
+      {data ? RULES.map((r) => (
+        <ToggleRow key={r} title={ti(`matching.rules.${r}.title`)} hint={ti(`matching.rules.${r}.hint`)} checked={data[r]} disabled={save.isPending} onChange={(v) => save.mutate({ ...data, [r]: v })} />
+      )) : <Skeleton className="h-24 w-full" />}
+      {data && !data.matchByLink ? <span className="text-[13px] leading-normal text-slate">{ti('matching.linkOffNote')}</span> : null}
+    </SettingsBlock>
+  );
+}
 
 /** Major units typed by an admin ("1.5", "100") to whole minor units; null for anything that is not a plain non-negative number. */
 const toMinor = (v: string): number | null => (/^\d+(\.\d{1,2})?$/.test(v.trim()) ? Math.round(Number(v) * 100) : null);
@@ -165,9 +183,7 @@ export function SettingsPaymentsPage() {
               </div>
               <div><button type="button" className={relPrimary} disabled={!bankValid || saveBank.isPending} onClick={() => saveBank.mutate(undefined)}>{t('settings.saveSettlement')}</button></div>
             </SettingsBlock>
-            <SettingsBlock title={ti('matching.title')} description={ti('matching.hint')}>
-              <span className="text-[13px] leading-normal text-slate">{ti('matching.notYet')}</span>
-            </SettingsBlock>
+            <MatchingRulesBlock />
           </SettingsCard>
         </>
       )}

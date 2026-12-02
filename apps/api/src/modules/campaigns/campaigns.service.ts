@@ -12,12 +12,13 @@ import { MAILER, type Mailer } from '../messaging/mailer/mailer';
 import { renderMergeFields } from '../messaging/merge-fields';
 import { TrackingService } from '../messaging/tracking.service';
 import { UsageService } from '../usage/usage.service';
+import { SendingPolicyService } from '../messaging/sending-policy.service';
 import { signUnsubscribe } from './unsubscribe-token';
 
 export const CAMPAIGN_SECRET = Symbol('CAMPAIGN_SECRET');
 
 export type CampaignInput = {
-  name: string; subject: string; bodyHtml: string; fromEmail: string; fromName?: string; replyTo?: string;
+  name: string; subject: string; bodyHtml: string; fromEmail?: string; fromName?: string; replyTo?: string;
   listId?: string; topicId?: string; throttlePerMinute?: number;
 };
 
@@ -41,6 +42,7 @@ export class CampaignsService {
     @Optional() @Inject(PUBLIC_BASE_URL) private readonly publicBaseUrl: string = process.env.PUBLIC_BASE_URL ?? 'http://localhost:4100',
     // Settings > Usage limits on `email_sent` apply to every campaign email.
     @Optional() private readonly usage?: UsageService,
+    @Optional() private readonly policy?: SendingPolicyService,
   ) {}
 
   // Lists ------------------------------------------------------------------
@@ -130,11 +132,16 @@ export class CampaignsService {
   }
 
   // Campaigns --------------------------------------------------------------
+  /** A campaign without its own sender uses the workspace default sender and reply-to (Settings > Email > Sending settings). */
   create(ctx: RequestContext, i: CampaignInput): Promise<{ id: string }> {
-    return this.db.withTenantTx(ctx, async (tx) =>
-      (await row<{ id: string }>(tx, sql`insert into message_campaign (tenant_id, name, subject, body_html, from_email, from_name, reply_to, list_id, topic_id, throttle_per_minute)
-        values (${ctx.tenantId}, ${i.name}, ${i.subject}, ${i.bodyHtml}, ${normalizeEmail(i.fromEmail)}, ${i.fromName ?? null}, ${i.replyTo ?? null}, ${i.listId ?? null}, ${i.topicId ?? null}, ${i.throttlePerMinute ?? 600}) returning id`))!,
-    );
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const ws = this.policy ? await this.policy.getIn(tx, ctx.tenantId) : null;
+      const fromEmail = i.fromEmail ?? ws?.defaultFromEmail;
+      if (!fromEmail) throw badRequest('Add a sender address, or set a default sender in Settings > Email > Sending settings.', [{ field: 'fromEmail', message: 'required' }]);
+      const fromName = i.fromName ?? (i.fromEmail ? null : ws?.defaultFromName ?? null);
+      return (await row<{ id: string }>(tx, sql`insert into message_campaign (tenant_id, name, subject, body_html, from_email, from_name, reply_to, list_id, topic_id, throttle_per_minute)
+        values (${ctx.tenantId}, ${i.name}, ${i.subject}, ${i.bodyHtml}, ${normalizeEmail(fromEmail)}, ${fromName}, ${i.replyTo ?? ws?.replyTo ?? null}, ${i.listId ?? null}, ${i.topicId ?? null}, ${i.throttlePerMinute ?? 600}) returning id`))!;
+    });
   }
 
   async update(ctx: RequestContext, id: string, i: Partial<CampaignInput>): Promise<void> {
@@ -302,9 +309,10 @@ export class CampaignsService {
       const pageUrl = `${process.env.WEB_URL ?? 'http://localhost:3100'}/unsubscribe/${token}`; // human preference page
       let html = renderMergeFields(c.body_html, { ...mergeCtx, unsubscribeUrl: pageUrl }, { html: true });
       if (!html.includes(pageUrl)) html += `<p style="font-size:12px;color:#666"><a href="${pageUrl}">Unsubscribe</a></p>`;
-      const out = await this.db.withTenantTx(ctx, (tx) => this.tracking.instrument(tx, { tenantId: ctx.tenantId, deliveryId: d.id }, html, { opens: true, clicks: true }));
+      const ws = this.policy ? await this.policy.forTenant(ctx.tenantId) : null;
+      const out = await this.db.withTenantTx(ctx, (tx) => this.tracking.instrument(tx, { tenantId: ctx.tenantId, deliveryId: d.id }, html, { opens: ws?.trackOpens ?? true, clicks: ws?.trackClicks ?? true }));
       const res = await this.mailer.send({
-        from: c.from_name ? { email: c.from_email, name: c.from_name } : c.from_email, to: d.email, replyTo: c.reply_to ?? undefined,
+        from: c.from_name ? { email: c.from_email, name: c.from_name } : c.from_email, to: d.email, replyTo: c.reply_to ?? ws?.replyTo ?? undefined,
         subject: renderMergeFields(c.subject, mergeCtx), html: out.html, messageId: `<${d.id}@campaigns.kasuwa>`,
         headers: { 'List-Unsubscribe': `<${unsubUrl}>, <mailto:unsubscribe@${c.from_email.split('@')[1]}?subject=unsubscribe>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click', 'X-Kasuwa-Delivery': d.id, Precedence: 'bulk' },
       });

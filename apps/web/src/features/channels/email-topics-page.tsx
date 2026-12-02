@@ -1,15 +1,17 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { CheckIcon, EmptyState, PlusIcon, Sheet, Skeleton, Switch } from '@kasuwa/ui';
-import { api } from '@/lib/api';
+import { useQuery } from '@tanstack/react-query';
+import { api, getTenant } from '@/lib/api';
+import { qk } from '@/lib/query-client';
 import { useAuth } from '@/lib/auth';
 import { useConfirm } from '@/shell/confirm';
 import { useAction, useList } from '@/features/email/hooks';
-import { SettingsPage } from '@/features/settings/chrome';
-import { Labelled, YouInput } from '@/features/settings/you-ui';
+import { SaveBar, SettingsBlock, SettingsCard, SettingsPage } from '@/features/settings/chrome';
+import { Labelled, ToggleRow, YouInput } from '@/features/settings/you-ui';
 import { BodyRow, HeadRow, Surface, relPrimary } from '@/features/relay/relay-ui';
 import { EmailPageTabs } from '@/features/settings-accounts/sending-domains-page';
 import { btnGhost32, btnSecondary32, CardHead, fmt, MoreMenu, TypeChip, shortDate } from './ch-ui';
@@ -157,12 +159,56 @@ export function EmailTopicsPage() {
   );
 }
 
-/** Sending settings are not built yet: the tab says so instead of showing controls that do nothing. */
+export type SendingSettings = { defaultFromName: string | null; defaultFromEmail: string | null; replyTo: string | null; trackOpens: boolean; trackClicks: boolean };
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const blankOk = (v: string): boolean => !v.trim() || EMAIL_RE.test(v.trim());
+
+/** Email → Sending settings: the default sender, reply-to and open/click tracking every email the workspace sends starts from. */
 export function EmailSettingsPage() {
   const t = useTranslations('chan.email');
+  const s = useTranslations('chan.email.settingsTab');
+  const profile = useQuery({ queryKey: qk(getTenant(), 'me', 'profile'), queryFn: async () => (await api.get<{ data: { permissionFlags: string[] } }>('/me/profile')).data });
+  const isAdmin = profile.data?.permissionFlags.includes('WORKSPACE') ?? false;
+  const q = useQuery({ queryKey: qk(getTenant(), 'mail', 'sending-settings'), enabled: isAdmin, queryFn: async () => (await api.get<{ data: SendingSettings }>('/email/sending-settings')).data });
+  const [draft, setDraft] = useState<{ name: string; email: string; replyTo: string; opens: boolean; clicks: boolean } | null>(null);
+  const [base, setBase] = useState('');
+  useEffect(() => {
+    if (!q.data) return;
+    const d = { name: q.data.defaultFromName ?? '', email: q.data.defaultFromEmail ?? '', replyTo: q.data.replyTo ?? '', opens: q.data.trackOpens, clicks: q.data.trackClicks };
+    setDraft(d);
+    setBase(JSON.stringify(d));
+  }, [q.data]);
+  const valid = !!draft && blankOk(draft.email) && blankOk(draft.replyTo);
+  const dirty = !!draft && JSON.stringify(draft) !== base;
+  const save = useAction(() => api.put('/email/sending-settings', {
+    defaultFromName: draft!.name.trim() || null, defaultFromEmail: draft!.email.trim() || null, replyTo: draft!.replyTo.trim() || null, trackOpens: draft!.opens, trackClicks: draft!.clicks,
+  }), { success: s('saved') });
+  const patch = (p: Partial<NonNullable<typeof draft>>) => setDraft((d) => (d ? { ...d, ...p } : d));
   return (
     <SettingsPage wide title={t('title')} description={t('description')} tabs={<EmailPageTabs active="settings" />}>
-      <Surface className="p-6"><EmptyState title={t('settingsTab.title')} description={t('settingsTab.body')} /></Surface>
+      {profile.isPending || (isAdmin && !draft) ? <Skeleton className="h-40 w-full" /> : !isAdmin ? (
+        <Surface className="p-6"><EmptyState title={s('adminOnly')} /></Surface>
+      ) : draft ? (
+        <>
+          <SettingsCard>
+            <SettingsBlock title={s('sender.title')} description={s('sender.hint')}>
+              <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+                <Labelled label={s('sender.name')}>{(id) => <YouInput id={id} value={draft.name} maxLength={120} onChange={(e) => patch({ name: e.target.value })} />}</Labelled>
+                <Labelled label={s('sender.email')} error={blankOk(draft.email) ? undefined : s('invalidEmail')}>{(id) => <YouInput id={id} type="email" value={draft.email} placeholder="hello@yourcompany.com" aria-invalid={!blankOk(draft.email)} onChange={(e) => patch({ email: e.target.value })} />}</Labelled>
+              </div>
+              <span className="text-[13px] leading-normal text-slate">{s('sender.note')}</span>
+            </SettingsBlock>
+            <SettingsBlock title={s('replyTo.title')} description={s('replyTo.hint')}>
+              <div className="w-full max-w-md"><Labelled label={s('replyTo.label')} error={blankOk(draft.replyTo) ? undefined : s('invalidEmail')}>{(id) => <YouInput id={id} type="email" value={draft.replyTo} placeholder="support@yourcompany.com" aria-invalid={!blankOk(draft.replyTo)} onChange={(e) => patch({ replyTo: e.target.value })} />}</Labelled></div>
+            </SettingsBlock>
+            <SettingsBlock title={s('tracking.title')} description={s('tracking.hint')}>
+              <ToggleRow title={s('tracking.opens')} hint={s('tracking.opensHint')} checked={draft.opens} onChange={(v) => patch({ opens: v })} />
+              <ToggleRow title={s('tracking.clicks')} hint={s('tracking.clicksHint')} checked={draft.clicks} onChange={(v) => patch({ clicks: v })} />
+            </SettingsBlock>
+          </SettingsCard>
+          <SaveBar dirty={dirty} saving={save.isPending} summary={s('summary')} onSave={() => { if (valid) save.mutate(undefined); }} onDiscard={() => setDraft(JSON.parse(base) as typeof draft)} />
+        </>
+      ) : null}
     </SettingsPage>
   );
 }

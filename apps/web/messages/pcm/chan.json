@@ -11,7 +11,9 @@
     "recommended": "We recommend am",
     "noProviders": "No way to connect this channel dey yet.",
     "facebook": "Continue with Facebook",
-    "facebookNote": "Sign in with Facebook no dey yet. Put the access token and IDs from your Meta app for the next step.",
+    "facebookNote": "Sign in with Facebook and pick the account wey you wan connect. Or put the access token and IDs from your Meta app for the next step.",
+    "facebookNotSetUp": "Facebook sign-in never set up for this server yet. Admin must set {needs}. Before then, put the access token and IDs from your Meta app for the next step.",
+    "metaPick": {"title":"Choose wetin to connect","body":"Na the accounts wey you share with Kasuwa be these. Pick the one wey you wan connect.","expired":"This Facebook sign-in don expire. Close am and start again."},
     "secretsNote": "We lock tokens and secrets, and dem no go show again.",
     "ussdBody": "You go build USSD menu for Chatbots. Set one up there and e go show here with im short code.",
     "ussdOpen": "Open Chatbots",
@@ -247,8 +249,13 @@
       "note": "E dey for the footer of every marketing email."
     },
     "settingsTab": {
-      "title": "Sending settings no dey yet",
-      "body": "Default sender, reply-to address and tracking go dey here. Before then, each campaign dey set im own sender."
+      "saved": "Sending settings don save",
+      "adminOnly": "Na only workspace admins fit change sending settings",
+      "summary": "Email sending settings",
+      "invalidEmail": "Put correct email address",
+      "sender": {"title":"Default sender","hint":"Dem go use am for every email wey no name im own sender: campaigns, journeys and workflow emails.","name":"Sender name","email":"Sender address","note":"Dem go block mail from domain wey you never verify once you add sending domain."},
+      "replyTo": {"title":"Reply-to","hint":"Where replies go when email no set im own reply-to address.","label":"Reply-to address"},
+      "tracking": {"title":"Tracking","hint":"E apply to every tracked email. If you off one switch, e stop everywhere, no matter wetin campaign ask.","opens":"Track opens","opensHint":"Small hidden image go show you when person open email.","clicks":"Track clicks","clicksHint":"Links go pass short link so dem fit count clicks."}
     }
   },
   "telephony": {

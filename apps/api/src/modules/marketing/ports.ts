@@ -11,7 +11,7 @@ export type MarketingChannel = 'email' | 'whatsapp' | 'sms';
 export const CONSENT_PORT = Symbol('CONSENT_PORT');
 export type ConsentDecision = {
   allowed: boolean;
-  /** Why not: `not_configured` (fallback), `no_consent`, `dnd`, `quiet_hours`. */
+  /** Why not: `not_configured` (fallback), `no_consent`, `dnd`, `quiet_hours`, `frequency_cap`, `blocked_day`. */
   reason?: string;
   /** For `quiet_hours`: the first moment sending is allowed again. */
   retryAt?: Date;

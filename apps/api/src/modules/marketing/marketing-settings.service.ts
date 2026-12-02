@@ -19,6 +19,9 @@ export const MarketingSettingsInput = z.object({
   /** The default From of email broadcasts. Both blank clears it; an address without a name is fine. */
   defaultFromName: z.string().trim().max(120).nullable().optional(),
   defaultFromEmail: z.string().trim().toLowerCase().email().max(254).or(z.literal('')).nullable().optional(),
+  /** Whole days nothing marketing goes out: weekdays 0 (Sunday) to 6, and one-off dates (YYYY-MM-DD). Messages wait for the next open day. */
+  blockedWeekdays: z.array(z.number().int().min(0).max(6)).max(7).default([]),
+  blockedDates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).max(200).default([]),
 });
 
 /** Settings → Marketing: the frequency cap and the optional monthly budgets, with this month's spend beside each budget. */
@@ -32,17 +35,17 @@ export class MarketingSettingsService {
     const s = await this.db.withTenantTx(ctx, (tx) => this.gate.settings(tx, ctx.tenantId));
     const { currencyCode, spent } = await this.broadcasts.monthlySpend(ctx);
     const sender = await this.db.withTenantTx(ctx, (tx) => defaultSender(tx, ctx.tenantId));
-    return { defaultFromName: sender.name, defaultFromEmail: sender.email, frequencyCapEnabled: s.frequencyCapEnabled, frequencyCapMax: s.frequencyCapMax, windowDays: 7, budgets: Object.fromEntries(BUDGET_CHANNELS.map((c) => [c, s.budgets[c] ?? null])) as Record<BudgetChannel, string | null>, spentMinor: Object.fromEntries(BUDGET_CHANNELS.map((c) => [c, String(spent[c])])) as Record<BudgetChannel, string>, currencyCode };
+    return { defaultFromName: sender.name, defaultFromEmail: sender.email, frequencyCapEnabled: s.frequencyCapEnabled, frequencyCapMax: s.frequencyCapMax, windowDays: 7, blockedWeekdays: s.blockedWeekdays, blockedDates: s.blockedDates, budgets: Object.fromEntries(BUDGET_CHANNELS.map((c) => [c, s.budgets[c] ?? null])) as Record<BudgetChannel, string | null>, spentMinor: Object.fromEntries(BUDGET_CHANNELS.map((c) => [c, String(spent[c])])) as Record<BudgetChannel, string>, currencyCode };
   }
 
   async put(ctx: RequestContext, body: unknown) {
     const b = parse(MarketingSettingsInput, body);
     const budgets: Record<string, string> = {};
     for (const c of BUDGET_CHANNELS) if (b.budgets[c] && BigInt(b.budgets[c]!) > 0n) budgets[c] = b.budgets[c]!;
-    await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`insert into marketing_settings (tenant_id, frequency_cap_enabled, frequency_cap_max, budgets, default_from_name, default_from_email, updated_by, updated_at)
-      values (${ctx.tenantId}, ${b.frequencyCapEnabled}, ${b.frequencyCapMax}, ${JSON.stringify(budgets)}::jsonb, ${b.defaultFromName || null}, ${b.defaultFromEmail || null}, ${ctx.memberId ?? null}, now())
-      on conflict (tenant_id) do update set frequency_cap_enabled = excluded.frequency_cap_enabled, frequency_cap_max = excluded.frequency_cap_max, budgets = excluded.budgets, default_from_name = excluded.default_from_name, default_from_email = excluded.default_from_email, updated_by = excluded.updated_by, updated_at = now()`));
-    await this.audit?.log(ctx, 'marketing.settings_changed', { payload: { frequencyCapEnabled: b.frequencyCapEnabled, frequencyCapMax: b.frequencyCapMax, budgetChannels: Object.keys(budgets) } });
+    await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`insert into marketing_settings (tenant_id, frequency_cap_enabled, frequency_cap_max, budgets, default_from_name, default_from_email, blocked_weekdays, blocked_dates, updated_by, updated_at)
+      values (${ctx.tenantId}, ${b.frequencyCapEnabled}, ${b.frequencyCapMax}, ${JSON.stringify(budgets)}::jsonb, ${b.defaultFromName || null}, ${b.defaultFromEmail || null}, ${[...new Set(b.blockedWeekdays)].sort()}::smallint[], ${[...new Set(b.blockedDates)].sort()}::text[], ${ctx.memberId ?? null}, now())
+      on conflict (tenant_id) do update set frequency_cap_enabled = excluded.frequency_cap_enabled, frequency_cap_max = excluded.frequency_cap_max, budgets = excluded.budgets, default_from_name = excluded.default_from_name, default_from_email = excluded.default_from_email, blocked_weekdays = excluded.blocked_weekdays, blocked_dates = excluded.blocked_dates, updated_by = excluded.updated_by, updated_at = now()`));
+    await this.audit?.log(ctx, 'marketing.settings_changed', { payload: { frequencyCapEnabled: b.frequencyCapEnabled, frequencyCapMax: b.frequencyCapMax, budgetChannels: Object.keys(budgets), blockedWeekdays: b.blockedWeekdays, blockedDates: b.blockedDates.length } });
     return this.get(ctx);
   }
 }

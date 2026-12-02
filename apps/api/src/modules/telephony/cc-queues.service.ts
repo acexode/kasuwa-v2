@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { PermissionFlag } from '@kasuwa/shared';
-import { DbService, row, rows, toIso } from '../../core/db/db.service';
+import { DbService, row, rows, toIso, type Tx } from '../../core/db/db.service';
+import { badRequest } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 
@@ -13,8 +14,8 @@ const KeyChar = z.string().regex(/^[0-9*#]$/);
 const Message = z.object({
   mode: z.enum(['RECORDING', 'TEXT']).default('TEXT'),
   text: z.string().max(2000).default(''),
-  // Recording upload is not connected yet; the name and length are kept so a recording added later shows here.
-  recording: z.object({ name: z.string().min(1).max(200), seconds: z.number().int().min(0).nullish(), uploadedAt: z.string().nullish() }).nullish(),
+  // An uploaded audio file (stored through the files API). `uploadedAt` is stamped by the server when the file is first attached.
+  recording: z.object({ name: z.string().min(1).max(200), seconds: z.number().int().min(0).nullish(), uploadedAt: z.string().nullish(), fileId: uuid.nullish() }).nullish(),
 });
 const LeafKey = z.object({
   key: KeyChar, name: z.string().min(1).max(80), action: z.enum(['QUEUE', 'MESSAGE', 'VOICEMAIL']),
@@ -58,10 +59,28 @@ export class CcQueuesService {
   async putIvr(ctx: RequestContext, raw: unknown) {
     this.perms.assertFlag(ctx, PermissionFlag.ROUTING_MANAGE);
     const config = IvrConfig.parse(raw);
+    await this.db.withTenantTx(ctx, async (tx) => { await this.attachRecordings(tx, config); });
     await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`insert into ivr_config (tenant_id, config, updated_at, updated_by_name)
       values (${ctx.tenantId}, ${JSON.stringify(config)}::jsonb, now(), ${ctx.userName ?? null})
       on conflict (tenant_id) do update set config = excluded.config, updated_at = now(), updated_by_name = excluded.updated_by_name`));
     return this.getIvr(ctx);
+  }
+
+  /** Every recording must point at an audio file of this workspace; the first time a file is attached it is dated. */
+  private async attachRecordings(tx: Tx, config: IvrConfigT): Promise<void> {
+    const messages: { recording?: { name: string; seconds?: number | null; uploadedAt?: string | null; fileId?: string | null } | null }[] = [];
+    for (const k of config.keys) {
+      if (k.message) messages.push(k.message);
+      for (const c of k.submenu?.keys ?? []) if (c.message) messages.push(c.message);
+    }
+    for (const m of messages) {
+      const rec = m.recording;
+      if (!rec?.fileId) continue;
+      const f = await row<{ name: string; mime_type: string }>(tx, sql`select name, mime_type from stored_file where id = ${rec.fileId} and deleted_at is null`);
+      if (!f) throw badRequest('That recording file was not found. Upload it again.', [{ field: 'recording.fileId', message: 'not_found' }]);
+      if (!f.mime_type.toLowerCase().startsWith('audio/')) throw badRequest('Recordings must be audio files (MP3, WAV, OGG or M4A).', [{ field: 'recording.fileId', message: 'not_audio' }]);
+      rec.uploadedAt = rec.uploadedAt ?? new Date().toISOString();
+    }
   }
 
   /**

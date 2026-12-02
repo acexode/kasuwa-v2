@@ -14,12 +14,78 @@ import { notify } from '@/shell/notify';
 import { CallCentreNav } from '@/features/relay/call-centre-nav';
 import { ghostIconBtn } from '@/features/relay/detail-ui';
 import { BodyRow, HeadRow, Pill, RelayHeader, RelayPage, RelayTabs, Seg, Surface, relBtn, relChip, relPrimary } from '@/features/relay/relay-ui';
+import { uploadFile } from '@/features/activities/upload';
 import { mss, prettyNumber } from './calls-page';
+
+/** Length in whole seconds of an audio file, read in the browser; null when the browser cannot decode it. */
+function audioSeconds(file: Blob): Promise<number | null> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const a = new Audio();
+    const done = (v: number | null) => { URL.revokeObjectURL(url); resolve(v); };
+    a.preload = 'metadata';
+    a.onloadedmetadata = () => done(Number.isFinite(a.duration) ? Math.round(a.duration) : null);
+    a.onerror = () => done(null);
+    a.src = url;
+    // Some formats never report a length; the upload must not wait for it.
+    setTimeout(() => done(null), 2000);
+  });
+}
+
+/** The recording a key plays: upload, replace and listen. The file goes through the files API; the menu keeps its id, name and length. */
+function RecordingField({ recording, onChange }: { recording: Message['recording']; onChange: (r: NonNullable<Message['recording']>) => void }) {
+  const t = useTranslations('callCentre.queues');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const pick = async (file: File | undefined) => {
+    if (!file) return;
+    setError(null);
+    if (!file.type.startsWith('audio/')) { setError(t('inspect.notAudio')); return; }
+    setBusy(true);
+    try {
+      const [{ fileId }, seconds] = await Promise.all([uploadFile(file), audioSeconds(file)]);
+      onChange({ name: file.name, seconds, uploadedAt: null, fileId });
+      setPreview(null);
+    } catch (e) {
+      setError((e as Error).message || t('inspect.uploadFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const listen = async () => {
+    if (!recording?.fileId) return;
+    try {
+      const r = await api.get<{ data: { url: string } }>(`/files/${recording.fileId}/download-url`);
+      setPreview(r.data.url);
+    } catch {
+      setError(t('inspect.uploadFailed'));
+    }
+  };
+  return (
+    <div className="flex flex-col gap-2">
+      {recording ? (
+        <div className="flex items-center gap-3 rounded-[10px] px-3 py-2 shadow-[inset_0_0_0_1px_var(--k-ring-control)]">
+          <button type="button" aria-label={t('inspect.listen')} disabled={!recording.fileId} onClick={() => void listen()} className="flex size-8 flex-none items-center justify-center rounded-full border-0 bg-jade text-white outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"><PlayIcon size={12} strokeWidth={2.2} /></button>
+          <span className="flex flex-1 flex-col"><span className="text-[14px] font-medium">{recording.name}</span><span className="text-[12px] text-slate tabular-nums">{[recording.seconds != null ? mss(recording.seconds) : null, recording.uploadedAt ? new Date(recording.uploadedAt).toLocaleDateString() : null].filter(Boolean).join(' · ')}</span></span>
+          <label className={cn(relBtn, 'cursor-pointer', busy && 'pointer-events-none opacity-60')}>{busy ? t('inspect.uploading') : t('inspect.replace')}<input type="file" accept="audio/*" className="sr-only" disabled={busy} onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} /></label>
+        </div>
+      ) : (
+        <div className="flex items-center gap-3 rounded-[10px] bg-surface-sunken px-3 py-2">
+          <p className="m-0 flex-1 text-[13px] text-slate-strong">{t('inspect.noRecording')}</p>
+          <label className={cn(relBtn, 'cursor-pointer', busy && 'pointer-events-none opacity-60')}>{busy ? t('inspect.uploading') : t('inspect.upload')}<input type="file" accept="audio/*" className="sr-only" disabled={busy} onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} /></label>
+        </div>
+      )}
+      {preview && <audio controls autoPlay src={preview} className="h-9 w-full" />}
+      {error && <span role="alert" className="text-[12px] text-danger">{error}</span>}
+    </div>
+  );
+}
 
 // ---- types (mirror the API) ------------------------------------------------------------------------------------------
 
 type KeyAction = 'QUEUE' | 'MESSAGE' | 'MENU' | 'VOICEMAIL';
-type Message = { mode: 'RECORDING' | 'TEXT'; text: string; recording?: { name: string; seconds?: number | null; uploadedAt?: string | null } | null };
+type Message = { mode: 'RECORDING' | 'TEXT'; text: string; recording?: { name: string; seconds?: number | null; uploadedAt?: string | null; fileId?: string | null } | null };
 type LeafKey = { key: string; name: string; action: Exclude<KeyAction, 'MENU'>; queueId?: string | null; thenQueue: boolean; message?: Message };
 type MenuKey = { key: string; name: string; action: KeyAction; queueId?: string | null; thenQueue: boolean; message?: Message; submenu?: { name: string; keys: LeafKey[] } | null };
 export type Ivr = {
@@ -349,13 +415,7 @@ function Inspector({ cfg, queues, edits, sel, setSel, change, setEdits, t }: { c
           <Seg label={t('inspect.hearsFirst')} value={msg.mode} onChange={(v) => setMsg({ mode: v })} options={[{ value: 'RECORDING', label: t('inspect.recording') }, { value: 'TEXT', label: t('inspect.readOut') }]} />
         </span>
         {msg.mode === 'RECORDING' ? (
-          msg.recording ? (
-            <div className="flex items-center gap-3 rounded-[10px] px-3 py-2 shadow-[inset_0_0_0_1px_var(--k-ring-control)]">
-              <span aria-hidden className="flex size-8 flex-none items-center justify-center rounded-full bg-jade text-white"><PlayIcon size={12} strokeWidth={2.2} /></span>
-              <span className="flex flex-1 flex-col"><span className="text-[14px] font-medium">{msg.recording.name}</span><span className="text-[12px] text-slate tabular-nums">{[msg.recording.seconds != null ? mss(msg.recording.seconds) : null, msg.recording.uploadedAt].filter(Boolean).join(' · ')}</span></span>
-              <button type="button" className={relBtn} disabled title={t('inspect.uploadSoon')}>{t('inspect.replace')}</button>
-            </div>
-          ) : <p className="m-0 rounded-[10px] bg-surface-sunken px-3 py-2 text-[13px] text-slate-strong">{t('inspect.noRecording')}</p>
+          <RecordingField recording={msg.recording} onChange={(recording) => setMsg({ recording })} />
         ) : (
           <textarea aria-label={t('inspect.readOut')} className="min-h-[72px] resize-none rounded-[10px] bg-surface p-3 text-[14px] leading-normal shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus:shadow-[inset_0_0_0_2px_var(--k-jade)]" value={msg.text} onChange={(e) => setMsg({ text: e.target.value })} />
         )}

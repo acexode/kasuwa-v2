@@ -8,7 +8,7 @@ import { MailErrorFilter } from '../mail-common/error-filter';
 import { CampaignsService } from './campaigns.service';
 
 const campaign = z.object({
-  name: z.string().min(1), subject: z.string().min(1), bodyHtml: z.string().min(1), fromEmail: z.string().email(), fromName: z.string().optional(), replyTo: z.string().email().optional(),
+  name: z.string().min(1), subject: z.string().min(1), bodyHtml: z.string().min(1), fromEmail: z.string().email().optional(), fromName: z.string().optional(), replyTo: z.string().email().optional(),
   listId: z.string().uuid().optional(), topicId: z.string().uuid().optional(), throttlePerMinute: z.number().int().min(1).max(100000).optional(),
 });
 

@@ -16,6 +16,7 @@ import { renderMergeFields } from '../messaging/merge-fields';
 import { TrackingService } from '../messaging/tracking.service';
 import { NotificationService } from '../notifications/notifications.service';
 import { writeTimeline } from '../workflows/timeline';
+import { SendingPolicyService } from '../messaging/sending-policy.service';
 import { emitMarketing } from './emit';
 import { CHANNEL_SEND_PORT, CONSENT_PORT, denyConsentFallback, unavailableChannelFallback, type ChannelSendPort, type ConsentPort, type MarketingChannel } from './ports';
 import { SendGateService } from './send-gate';
@@ -57,6 +58,7 @@ export class JourneysService {
     @Optional() private readonly notifications?: NotificationService,
     @Optional() @Inject(CONSENT_PORT) private readonly consentPort?: ConsentPort,
     @Optional() @Inject(CHANNEL_SEND_PORT) private readonly channelPort?: ChannelSendPort,
+    @Optional() private readonly policy?: SendingPolicyService,
   ) {}
 
   private readonly gate = new SendGateService();
@@ -398,7 +400,7 @@ export class JourneysService {
     const decision = await this.gate.check(tx, ctx.tenantId, this.consent, { personId: person.id, channel, purpose: 'marketing' });
     if (!decision.allowed) {
       // Quiet hours and a full frequency cap both wait: the person keeps their place and the step runs at the next free slot.
-      if ((decision.reason === 'quiet_hours' || decision.reason === 'frequency_cap') && decision.retryAt) {
+      if ((decision.reason === 'quiet_hours' || decision.reason === 'frequency_cap' || decision.reason === 'blocked_day') && decision.retryAt) {
         await tx.execute(sql`update journey_enrolment set next_run_at = ${decision.retryAt.toISOString()} where id = ${e.id}`);
         return false;
       }
@@ -423,11 +425,17 @@ export class JourneysService {
         const pageUrl = `${process.env.WEB_URL ?? 'http://localhost:3100'}/unsubscribe/${token}`;
         let html = renderMergeFields(String(s.html ?? ''), { ...mergeCtx, unsubscribeUrl: pageUrl }, { html: true });
         if (!html.includes(pageUrl)) html += `<p style="font-size:12px;color:#666"><a href="${pageUrl}">Unsubscribe</a></p>`;
-        const out = await this.tracking.instrument(tx, { tenantId: ctx.tenantId, deliveryId: sendId }, html, { opens: true, clicks: true });
+        // Same workspace rules as campaigns: verified sending domain, monthly email limit, tracking and reply-to settings.
+        const gate = await this.policy?.gate(ctx.tenantId, from, tx);
+        if (gate && !gate.ok) throw new Error(gate.reason === 'usage_limit' ? 'usage_limit' : gate.reason);
+        const ws = this.policy ? await this.policy.getIn(tx, ctx.tenantId) : null;
+        const out = await this.tracking.instrument(tx, { tenantId: ctx.tenantId, deliveryId: sendId }, html, { opens: ws?.trackOpens ?? true, clicks: ws?.trackClicks ?? true });
         await this.mailer.send({
+          replyTo: ws?.replyTo ?? undefined,
           from: (s.fromName || (!s.fromEmail && sender.name)) ? { email: from, name: String(s.fromName || sender.name) } : from, to, subject: renderMergeFields(String(s.subject ?? ''), mergeCtx), html: out.html, messageId: `<${sendId}@journeys.kasuwa>`,
           headers: { 'List-Unsubscribe': `<${base}/api/v1/public/unsubscribe/${token}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click', Precedence: 'bulk' },
         });
+        await this.policy?.recordSent(ctx.tenantId, { journeyId: j.id });
       } else {
         const phone = primaryPhone(person.phones) ?? (typeof s.to === 'string' ? normalisePhone(s.to) : null);
         if (!phone) { await this.finish(tx, e.id, 'exited', 'no_phone'); return false; }
