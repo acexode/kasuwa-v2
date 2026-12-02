@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { EmptyState, LinkIcon, PlusIcon, RetryIcon, SettingsIcon, Skeleton, Sheet, Switch } from '@kasuwa/ui';
+import { EmptyState, LinkIcon, PlusIcon, RetryIcon, SettingsIcon, Skeleton, Sheet, Switch, Textarea } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { useConfirm } from '@/shell/confirm';
 import { SettingsPage } from '@/features/settings/chrome';
@@ -11,6 +11,7 @@ import { BodyRow, HeadRow, Pill, Surface, relPrimary, type PillTone } from '@/fe
 import { btnGhost32, btnSecondary32, ChannelMark, InfoTile, MoreMenu, StatusDot, TypeChip, timeAgo, shortDate } from './ch-ui';
 import { ConnectChannelSheet } from './connect-sheet';
 import { useAccounts, useChannelAction, useSummary, useTemplates, type Account, type Template } from './ch-data';
+import { MAX_QUICK_REPLIES, parseQuickReplies, quickRepliesText } from './quick-replies';
 
 export { CREDENTIAL_FIELDS } from './connect-sheet';
 export type { Account } from './ch-data';
@@ -96,21 +97,24 @@ function Templates({ account, templates }: { account: Account; templates: Templa
 export function AccountSheet({ account, onOpenChange }: { account: Account | null; onOpenChange: (o: boolean) => void }) {
   const t = useTranslations('channels');
   const tc = useTranslations('chan.channels');
-  const [draft, setDraft] = useState<{ id: string; name: string; identifier: string } | null>(null);
-  const d = account ? (draft?.id === account.id ? draft : { id: account.id, name: account.name, identifier: account.identifier ?? '' }) : null;
+  const [draft, setDraft] = useState<{ id: string; name: string; identifier: string; quickReplies: string } | null>(null);
+  const d = account ? (draft?.id === account.id ? draft : { id: account.id, name: account.name, identifier: account.identifier ?? '', quickReplies: quickRepliesText(account.config) }) : null;
   const save = useChannelAction((v: Record<string, unknown>) => api.patch(`/channels/accounts/${account!.id}`, v), { success: tc('saved') });
   return (
     <Sheet open={!!account} onOpenChange={(o) => { if (!o) setDraft(null); onOpenChange(o); }} title={account?.name ?? ''} subtitle={account ? `${t(`kinds.${account.kind}`)} · ${t.has(`providers.${account.provider}`) ? t(`providers.${account.provider}`) : account.provider}` : ''} closeLabel={tc('close')} className="!max-w-[480px]"
       footer={account && d ? (
         <>
           <button type="button" className={btnSecondary32} onClick={() => { setDraft(null); onOpenChange(false); }}>{tc('cancel')}</button>
-          <button type="button" className={relPrimary} disabled={!d.name.trim() || save.isPending} onClick={() => save.mutate({ name: d.name.trim(), identifier: d.identifier.trim() || null })}>{tc('save')}</button>
+          <button type="button" className={relPrimary} disabled={!d.name.trim() || save.isPending} onClick={() => save.mutate({ name: d.name.trim(), identifier: d.identifier.trim() || null, ...(account.kind === 'WEBCHAT' ? { config: { ...account.config, quickReplies: parseQuickReplies(d.quickReplies) } } : {}) })}>{tc('save')}</button>
         </>
       ) : undefined}>
       {account && d && (
         <div className="flex flex-col gap-5 p-6">
           <Labelled label={t('name')}>{(id) => <YouInput id={id} value={d.name} onChange={(e) => setDraft({ ...d, name: e.target.value })} />}</Labelled>
           <Labelled label={t('identifier')} hint={t('identifierHint')}>{(id) => <YouInput id={id} value={d.identifier} onChange={(e) => setDraft({ ...d, identifier: e.target.value })} />}</Labelled>
+          {account.kind === 'WEBCHAT' && (
+            <Labelled label={tc('quickReplies')} hint={tc('quickRepliesHint', { max: MAX_QUICK_REPLIES })}>{(id) => <Textarea id={id} rows={4} value={d.quickReplies} onChange={(e) => setDraft({ ...d, quickReplies: e.target.value })} />}</Labelled>
+          )}
           <div className="flex items-start gap-4">
             <span className="flex min-w-0 flex-1 flex-col gap-px">
               <span className="text-[14px] font-medium">{tc('active')}</span>

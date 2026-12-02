@@ -145,7 +145,14 @@
     "linkExpired": "Di link don expire. Press Play again.",
     "decided": "We don record your decision.",
     "programme": "Programme",
-    "readOnly": "Read-only"
+    "readOnly": "Read-only",
+    "trends": {
+      "title": "Last 14 days",
+      "tickets": "Tickets per day",
+      "sla": "Within SLA",
+      "qa": "Average QA score",
+      "chart": "Daily trend: {name}"
+    }
   },
   "admin": {
     "nav": "Portals",

@@ -8,6 +8,7 @@ import { BrandTile, PublicFrame } from '@/features/public/public-frame';
 
 type SigningField = { id: string; type: 'SIGNATURE' | 'INITIALS' | 'DATE' | 'TEXT'; label: string | null; required: boolean };
 type View = {
+  workspace?: { name: string; logoUrl: string | null } | null;
   envelope: { name: string; message: string | null; status: string; requireOtp: boolean; isProposal: boolean };
   signer: { name: string; email: string; status: string };
   canSign: boolean; blockedReason: string | null; otpVerified: boolean; fields: SigningField[];
@@ -147,7 +148,7 @@ export function SigningPage({ token }: { token: string }) {
   return (
     <PublicFrame poweredBy={t('poweredBy')} wide>
       <header className="flex h-14 flex-none items-center gap-2.5 border-b border-ring px-4">
-        <BrandTile name={view.envelope.name} />
+        <BrandTile name={view.workspace?.name ?? view.envelope.name} logoUrl={view.workspace?.logoUrl} />
         <span className="flex min-w-0 flex-col"><span className="truncate text-[14.5px] font-semibold">{view.envelope.name}</span><span className="text-xs text-slate">{t('progress', { signed: view.progress.signed, total: view.progress.total })}</span></span>
       </header>
       <div className="flex flex-1 flex-col gap-3.5 bg-surface-sunken p-3.5">

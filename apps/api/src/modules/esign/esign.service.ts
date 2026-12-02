@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import { PDFDocument } from 'pdf-lib';
 import { z } from 'zod';
 import { DbService, row, rows, toIso, type Tx } from '../../core/db/db.service';
+import { tenantBranding } from '../workspace/tenant-branding';
 import { OutboxService } from '../../core/events/outbox.service';
 import { badRequest, conflict, forbidden, notFound, ProblemException, unprocessable } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
@@ -369,6 +370,7 @@ export class EsignService {
       const gate = this.canSignNow(env, signer, all);
       const verified = !!signer.otp_verified_at && Date.now() - new Date(toIso(signer.otp_verified_at)).getTime() < OTP_VERIFIED_TTL_MS;
       return {
+        workspace: await tenantBranding(tx, ctx.tenantId),
         envelope: { name: env.name, subject: env.subject, message: env.message, status: env.status, requireOtp: env.require_otp, isProposal: env.is_proposal },
         signer: { name: signer.name, email: signer.email, role: signer.role, status: signer.status === 'SENT' ? 'VIEWED' : signer.status },
         canSign: gate.ok, blockedReason: gate.reason ?? null, otpVerified: !env.require_otp || verified, fields: fields.map((f) => fieldDto(f)),

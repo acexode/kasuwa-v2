@@ -145,7 +145,14 @@
     "linkExpired": "The playback link has expired. Press Play again.",
     "decided": "Your decision has been recorded.",
     "programme": "Programme",
-    "readOnly": "Read-only"
+    "readOnly": "Read-only",
+    "trends": {
+      "title": "Last 14 days",
+      "tickets": "Tickets per day",
+      "sla": "Within SLA",
+      "qa": "Average QA score",
+      "chart": "Daily trend: {name}"
+    }
   },
   "admin": {
     "nav": "Portals",

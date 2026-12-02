@@ -145,7 +145,14 @@
     "linkExpired": "Le lien d’écoute a expiré. Appuyez de nouveau sur Écouter.",
     "decided": "Votre décision a été enregistrée.",
     "programme": "Programme",
-    "readOnly": "Lecture seule"
+    "readOnly": "Lecture seule",
+    "trends": {
+      "title": "14 derniers jours",
+      "tickets": "Tickets par jour",
+      "sla": "Dans le SLA",
+      "qa": "Score QA moyen",
+      "chart": "Tendance quotidienne : {name}"
+    }
   },
   "admin": {
     "nav": "Portails",
