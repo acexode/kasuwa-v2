@@ -83,6 +83,33 @@ export class PartnerPortalService {
     };
   }
 
+  /**
+   * One quote on an opportunity the partner registered: header and lines. Only quotes that have left draft and review are visible,
+   * and the partner must hold an approved registration pointing at the quote's opportunity.
+   */
+  async quote(p: PortalPrincipal, id: string) {
+    const partnerId = this.partnerOf(p);
+    const ctx = portalSystemContext(p.tenantId, p.portalUserId);
+    const q = await this.dbs.withTenantTx(ctx, async (tx) => {
+      const h = await row<{ id: string; quote_number: string | null; name: string; status: string; version: number; currency: string; expiry_date: string | null; sent_at: string | null; terms: string | null; subtotal: unknown; discount_total: unknown; tax_total: unknown; total: unknown; opportunity_id: string | null; opp_name: string | null }>(tx, sql`
+        select q.id, q.quote_number, q.name, q.status, q.version, q.currency, q.expiry_date::text, q.sent_at, q.terms, q.subtotal, q.discount_total, q.tax_total, q.total, q.opportunity_id,
+          (select name from opportunity o where o.id = q.opportunity_id) as opp_name
+        from quote q where q.id = ${id} and q.deleted_at is null and q.status not in ('DRAFT', 'IN_REVIEW')
+          and exists (select 1 from deal_registration d where d.partner_id = ${partnerId} and d.opportunity_id = q.opportunity_id and d.deleted_at is null)`);
+      if (!h) return null;
+      const lines = await rows<{ description: string | null; quantity: string; unit_price: unknown; discount_pct: string; line_total: unknown; product: string | null }>(tx, sql`
+        select l.description, l.quantity::text as quantity, l.unit_price, l.discount_pct::text as discount_pct, l.line_total, (select name from product pr where pr.id = l.product_id) as product
+        from quote_line l where l.quote_id = ${id} and l.deleted_at is null and l.parent_line_id is null order by l.created_at`);
+      return { h, lines };
+    });
+    if (!q) throw notFound('Quote not found');
+    return {
+      id: q.h.id, number: q.h.quote_number, name: q.h.name, status: q.h.status, version: q.h.version, currency: q.h.currency, expiryDate: q.h.expiry_date, sentAt: q.h.sent_at ? toIso(q.h.sent_at) : null,
+      terms: q.h.terms, opportunity: q.h.opp_name, subtotal: q.h.subtotal, discountTotal: q.h.discount_total, taxTotal: q.h.tax_total, total: q.h.total,
+      lines: q.lines.map((l) => ({ description: l.description || l.product || '', quantity: l.quantity, unitPrice: l.unit_price, discountPct: l.discount_pct, lineTotal: l.line_total })),
+    };
+  }
+
   async team(p: PortalPrincipal) {
     const partnerId = this.partnerOf(p);
     const r = await this.dbs.withTenantTx(portalSystemContext(p.tenantId, p.portalUserId), (tx) =>

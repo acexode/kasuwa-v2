@@ -8,6 +8,9 @@ import { systemContext } from '../../core/request-context/request-context';
 import { AgentService } from '../ai/agents/agent.service';
 import { AiGateway } from '../ai/gateway/gateway.service';
 import { AuditService } from '../audit/audit.service';
+import { BookingService } from '../calendar/booking.service';
+import { KeyRotationService } from '../compliance/key-rotation.service';
+import { OptinService } from '../compliance/optin.service';
 import { UsageService } from '../usage/usage.service';
 
 export const SCHEDULE_QUEUE = 'w3-schedules';
@@ -22,6 +25,12 @@ export const SCHEDULES = {
   'usage-rollover': { pattern: '30 3 * * *' },
   /** S7: AI prompt/response audit older than each tenant's retention, per tenant. */
   'ai-log-purge': { pattern: '45 3 * * *' },
+  /** W23-D: booking WhatsApp reminders an hour before the start. */
+  'booking-reminders': { every: 60_000 },
+  /** W23-D: picks up an encryption key rotation that a restart interrupted. */
+  'key-rotation-resume': { every: 30_000 },
+  /** W23-D: opt-in requests that were never confirmed expire. */
+  'optin-expire': { pattern: '20 4 * * *' },
 } as const;
 export type ScheduleName = keyof typeof SCHEDULES;
 
@@ -39,6 +48,9 @@ export class ModuleSchedules implements OnModuleInit, OnApplicationShutdown {
     private readonly audit: AuditService,
     private readonly usage: UsageService,
     private readonly gateway: AiGateway,
+    private readonly bookings: BookingService,
+    private readonly optins: OptinService,
+    private readonly rotation: KeyRotationService,
   ) {}
 
   onModuleInit(): void {
@@ -74,6 +86,9 @@ export class ModuleSchedules implements OnModuleInit, OnApplicationShutdown {
   async run(name: ScheduleName): Promise<number> {
     if (name === 'agents-tick') return this.agents.tickAll();
     if (name === 'audit-cleanup') return this.audit.cleanup();
+    if (name === 'booking-reminders') return this.bookings.sendDueReminders();
+    if (name === 'optin-expire') return this.optins.expireStale();
+    if (name === 'key-rotation-resume') return this.rotation.resumeInterrupted();
     let total = 0;
     for (const tenantId of await this.tenants()) {
       try {

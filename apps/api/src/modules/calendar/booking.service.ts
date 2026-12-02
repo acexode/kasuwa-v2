@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { DbService, row, rows, type Tx } from '../../core/db/db.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
@@ -10,11 +10,13 @@ import { MAILER, type Mailer } from '../messaging/mailer/mailer';
 import { ParticipantService } from '../messaging/participants.service';
 import { computeSlots, validateRules, type AvailabilityRule, type Slot, type SlotConfig } from './availability';
 import { buildIcs } from './drivers';
+import { BOOKING_MESSENGER, type BookingMessenger } from './booking-messenger';
 
 export type BookingPageInput = {
   slug: string; title: string; description?: string; durationMinutes?: number; bufferBeforeMinutes?: number; bufferAfterMinutes?: number;
   minNoticeMinutes?: number; maxDaysAhead?: number; timeZone?: string; availability: AvailabilityRule[]; hostEmail: string; ownerMemberId?: string | null; isActive?: boolean;
   questions?: BookingQuestion[];
+  whatsappEnabled?: boolean;
 };
 
 /** An extra question on the public booking form. `id` is stable so answers stay attached when labels change. */
@@ -22,7 +24,7 @@ export type BookingQuestion = { id: string; label: string; required: boolean };
 
 type PageRow = {
   id: string; tenant_id: string; owner_member_id: string | null; slug: string; title: string; description: string | null; duration_minutes: number; buffer_before_minutes: number; buffer_after_minutes: number;
-  min_notice_minutes: number; max_days_ahead: number; time_zone: string; availability: AvailabilityRule[]; host_email: string; is_active: boolean; questions: BookingQuestion[];
+  min_notice_minutes: number; max_days_ahead: number; time_zone: string; availability: AvailabilityRule[]; host_email: string; is_active: boolean; questions: BookingQuestion[]; whatsapp_enabled: boolean;
 };
 
 const cfgOf = (p: PageRow): SlotConfig => ({
@@ -32,9 +34,22 @@ const cfgOf = (p: PageRow): SlotConfig => ({
 
 export class SlotUnavailableError extends Error {}
 
+/** International format only: a bare local number cannot be routed. Returns the digits with a leading plus, or null. */
+export function normaliseGuestPhone(raw: string): string | null {
+  const v = raw.replace(/[\s().-]/g, '');
+  return /^\+[1-9]\d{7,14}$/.test(v) ? v : null;
+}
+
+export const REMINDER_LEAD_MINUTES = 60;
+
 @Injectable()
 export class BookingService {
-  constructor(private readonly db: DbService, private readonly participants: ParticipantService, @Inject(MAILER) private readonly mailer: Mailer) {}
+  constructor(
+    private readonly db: DbService,
+    private readonly participants: ParticipantService,
+    @Inject(MAILER) private readonly mailer: Mailer,
+    @Optional() @Inject(BOOKING_MESSENGER) private readonly messenger?: BookingMessenger,
+  ) {}
 
   // Admin ---------------------------------------------------------------------
   async createPage(ctx: RequestContext, i: BookingPageInput): Promise<{ id: string }> {
@@ -44,9 +59,9 @@ export class BookingService {
     return this.db.withTenantTx(ctx, async (tx) =>
       (await row<{ id: string }>(
         tx,
-        sql`insert into booking_page (tenant_id, owner_member_id, slug, title, description, duration_minutes, buffer_before_minutes, buffer_after_minutes, min_notice_minutes, max_days_ahead, time_zone, availability, host_email, questions)
+        sql`insert into booking_page (tenant_id, owner_member_id, slug, title, description, duration_minutes, buffer_before_minutes, buffer_after_minutes, min_notice_minutes, max_days_ahead, time_zone, availability, host_email, questions, whatsapp_enabled)
             values (${ctx.tenantId}, ${i.ownerMemberId === undefined ? ctx.memberId : i.ownerMemberId}, ${i.slug}, ${i.title}, ${i.description ?? null}, ${i.durationMinutes ?? 30}, ${i.bufferBeforeMinutes ?? 0}, ${i.bufferAfterMinutes ?? 0},
-                    ${i.minNoticeMinutes ?? 60}, ${i.maxDaysAhead ?? 60}, ${i.timeZone ?? 'UTC'}, ${json(rules)}, ${normalizeEmail(i.hostEmail)}, ${json(i.questions ?? [])}) returning id`,
+                    ${i.minNoticeMinutes ?? 60}, ${i.maxDaysAhead ?? 60}, ${i.timeZone ?? 'UTC'}, ${json(rules)}, ${normalizeEmail(i.hostEmail)}, ${json(i.questions ?? [])}, ${i.whatsappEnabled ?? false}) returning id`,
       ))!,
     );
   }
@@ -57,7 +72,7 @@ export class BookingService {
       tx.execute(sql`update booking_page set title = coalesce(${i.title ?? null}, title), description = coalesce(${i.description ?? null}, description), duration_minutes = coalesce(${i.durationMinutes ?? null}, duration_minutes),
         buffer_before_minutes = coalesce(${i.bufferBeforeMinutes ?? null}, buffer_before_minutes), buffer_after_minutes = coalesce(${i.bufferAfterMinutes ?? null}, buffer_after_minutes),
         min_notice_minutes = coalesce(${i.minNoticeMinutes ?? null}, min_notice_minutes), max_days_ahead = coalesce(${i.maxDaysAhead ?? null}, max_days_ahead), time_zone = coalesce(${i.timeZone ?? null}, time_zone),
-        availability = coalesce(${rules ? json(rules) : null}::jsonb, availability), is_active = coalesce(${i.isActive ?? null}, is_active), questions = coalesce(${i.questions ? json(i.questions) : null}::jsonb, questions) where id = ${id} and tenant_id = ${ctx.tenantId}`),
+        availability = coalesce(${rules ? json(rules) : null}::jsonb, availability), is_active = coalesce(${i.isActive ?? null}, is_active), questions = coalesce(${i.questions ? json(i.questions) : null}::jsonb, questions), whatsapp_enabled = coalesce(${i.whatsappEnabled ?? null}, whatsapp_enabled) where id = ${id} and tenant_id = ${ctx.tenantId}`),
     );
   }
 
@@ -81,9 +96,9 @@ export class BookingService {
     return withTenantOwnerTx(this.db, t.id, (tx) => row<PageRow>(tx, sql`select * from booking_page where tenant_id = ${t.id} and slug = ${slug} and is_active`));
   }
 
-  async publicPage(tenantSlug: string, slug: string): Promise<{ title: string; description: string | null; durationMinutes: number; timeZone: string; questions: BookingQuestion[] } | undefined> {
+  async publicPage(tenantSlug: string, slug: string): Promise<{ title: string; description: string | null; durationMinutes: number; timeZone: string; questions: BookingQuestion[]; askPhone: boolean } | undefined> {
     const p = await this.resolve(tenantSlug, slug);
-    return p && { title: p.title, description: p.description, durationMinutes: p.duration_minutes, timeZone: p.time_zone, questions: p.questions };
+    return p && { title: p.title, description: p.description, durationMinutes: p.duration_minutes, timeZone: p.time_zone, questions: p.questions, askPhone: p.whatsapp_enabled };
   }
 
   private async busy(tx: Tx, p: PageRow, from: Date, to: Date): Promise<{ start: Date; end: Date }[]> {
@@ -108,11 +123,13 @@ export class BookingService {
   }
 
   /** Books a slot atomically: re-checks availability under a per-page advisory lock so two guests cannot take one slot. */
-  async book(tenantSlug: string, slug: string, input: { name: string; email: string; startsAt: Date; notes?: string; answers?: { questionId: string; answer: string }[] }): Promise<{ bookingId: string; eventId: string; startsAt: string; endsAt: string }> {
+  async book(tenantSlug: string, slug: string, input: { name: string; email: string; phone?: string; startsAt: Date; notes?: string; answers?: { questionId: string; answer: string }[] }): Promise<{ bookingId: string; eventId: string; startsAt: string; endsAt: string }> {
     const p = await this.resolve(tenantSlug, slug);
     if (!p) throw new Error('Booking page not found');
     if (!isValidEmail(input.email) || !input.name.trim()) throw new Error('Name and a valid email are required');
     const guest = normalizeEmail(input.email);
+    const phone = input.phone?.trim() ? normaliseGuestPhone(input.phone) : null;
+    if (input.phone?.trim() && !phone) throw new Error('Enter your WhatsApp number with the country code, for example +234 801 234 5678');
     const ends = new Date(input.startsAt.getTime() + p.duration_minutes * 60000);
     // Only questions the page asks are kept; a missing required answer is refused.
     const answers = p.questions.map((q) => ({ questionId: q.id, label: q.label, answer: (input.answers?.find((a) => a.questionId === q.id)?.answer ?? '').trim().slice(0, 1000) }));
@@ -144,7 +161,9 @@ export class BookingService {
         await tx.execute(sql`insert into timeline_activity (tenant_id, name, properties, happened_at, target_object, target_id, linked_object, linked_id, linked_cached_name)
           values (${p.tenant_id}, 'calendar_event.linked', ${json({ booking: true })}, ${input.startsAt.toISOString()}, ${object}, ${id}, 'calendar_event', ${ev!.id}, ${p.title})`);
       }
-      const b = await row<{ id: string }>(tx, sql`insert into booking (tenant_id, page_id, event_id, guest_name, guest_email, starts_at, ends_at, answers) values (${p.tenant_id}, ${p.id}, ${ev!.id}, ${input.name.trim()}, ${guest}, ${input.startsAt.toISOString()}, ${ends.toISOString()}, ${json(answers)}) returning id`);
+      const b = await row<{ id: string }>(tx, sql`insert into booking (tenant_id, page_id, event_id, guest_name, guest_email, guest_phone, starts_at, ends_at, answers, reminder_sent_at)
+        values (${p.tenant_id}, ${p.id}, ${ev!.id}, ${input.name.trim()}, ${guest}, ${p.whatsapp_enabled ? phone : null}, ${input.startsAt.toISOString()}, ${ends.toISOString()}, ${json(answers)},
+          ${input.startsAt.getTime() - Date.now() <= REMINDER_LEAD_MINUTES * 60000 ? new Date().toISOString() : null}) returning id`);
       for (const id of created) await emitMailEvent(tx, p.tenant_id, sys.actor, 'record.created', 'person', id, { record: { id, source: 'booking' }, programmeId: null });
       // onBooked: workflows subscribe to this outbox event.
       await emitMailEvent(tx, p.tenant_id, sys.actor, 'calendar.booked', 'booking', b!.id, {
@@ -167,6 +186,39 @@ export class BookingService {
     } catch {
       // surfaced via mail logs; the booking stands
     }
+    if (p.whatsapp_enabled && phone) await this.sendWhatsapp(p.tenant_id, out.bookingId, { phone, name: input.name, title: p.title, startsAt: input.startsAt, timeZone: p.time_zone, kind: 'confirmation' });
     return { ...out, startsAt: input.startsAt.toISOString(), endsAt: ends.toISOString() };
+  }
+
+  private readonly log = new Logger(BookingService.name);
+
+  /** One WhatsApp message to a guest. The outcome is kept on the booking; a failure never undoes the booking. */
+  private async sendWhatsapp(tenantId: string, bookingId: string, m: { phone: string; name: string; title: string; startsAt: Date; timeZone: string; kind: 'confirmation' | 'reminder' }): Promise<void> {
+    let status = 'not_configured';
+    if (this.messenger) {
+      try {
+        const when = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: m.timeZone }).format(m.startsAt);
+        const r = await this.messenger.whatsapp(tenantId, { to: m.phone, kind: m.kind, language: 'en', variables: [splitDisplayName(m.name, '').firstName || m.name, m.title, `${when} (${m.timeZone})`] });
+        status = r.ok ? `${m.kind}_sent` : `${m.kind}_failed: ${r.error}`.slice(0, 200);
+        if (!r.ok) this.log.warn(`booking ${bookingId} WhatsApp ${m.kind} failed: ${r.error}`);
+      } catch (e) {
+        status = `${m.kind}_failed: ${(e as Error).message}`.slice(0, 200);
+      }
+    }
+    await withTenantOwnerTx(this.db, tenantId, (tx) => tx.execute(sql`update booking set whatsapp_status = ${status} where id = ${bookingId}`)).catch(() => undefined);
+  }
+
+  /** Sends the 1-hour reminders that are due. Each booking is claimed with one UPDATE, so two workers never send twice. Returns how many were claimed. */
+  async sendDueReminders(now: Date = new Date()): Promise<number> {
+    const due = await rows<{ id: string; tenant_id: string; guest_name: string; guest_phone: string; starts_at: string; title: string; time_zone: string }>(
+      this.db.ownerDb,
+      sql`update booking b set reminder_sent_at = ${now.toISOString()}
+          from booking_page p
+          where p.id = b.page_id and p.whatsapp_enabled and b.status = 'confirmed' and b.reminder_sent_at is null and b.guest_phone is not null
+            and b.starts_at > ${now.toISOString()} and b.starts_at <= ${new Date(now.getTime() + REMINDER_LEAD_MINUTES * 60000).toISOString()}
+          returning b.id, b.tenant_id, b.guest_name, b.guest_phone, b.starts_at, p.title, p.time_zone`,
+    );
+    for (const b of due) await this.sendWhatsapp(b.tenant_id, b.id, { phone: b.guest_phone, name: b.guest_name, title: b.title, startsAt: new Date(b.starts_at), timeZone: b.time_zone, kind: 'reminder' });
+    return due.length;
   }
 }

@@ -20,7 +20,7 @@ const rule = z.object({ day: z.number().int().min(0).max(6), start: z.string(), 
 const pageSchema = z.object({
   slug: z.string(), title: z.string().min(1), description: z.string().optional(), durationMinutes: z.number().int().optional(), bufferBeforeMinutes: z.number().int().min(0).optional(),
   bufferAfterMinutes: z.number().int().min(0).optional(), minNoticeMinutes: z.number().int().min(0).optional(), maxDaysAhead: z.number().int().min(1).optional(), timeZone: z.string().optional(),
-  availability: z.array(rule), hostEmail: z.string().email(), isActive: z.boolean().optional(),
+  availability: z.array(rule), hostEmail: z.string().email(), isActive: z.boolean().optional(), whatsappEnabled: z.boolean().optional(),
   questions: z.array(z.object({ id: z.string().min(1).max(40), label: z.string().min(1).max(200), required: z.boolean() })).max(12).optional(),
 });
 

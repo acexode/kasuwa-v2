@@ -7,7 +7,7 @@ import { AiGateway } from './gateway/gateway.service';
 import { BUILTIN_TEMPLATES, pickTemplate } from './gateway/prompts';
 import { UsageService } from '../usage/usage.service';
 import { limitStatus } from './gateway/monthly-limit';
-import { LOCKED_TOOLS, ToolRegistry } from './tools/registry';
+import { LOCKED_TOOLS, ToolRegistry, type ApprovalMode } from './tools/registry';
 
 /** Prompts a workspace admin may rewrite, with the variables each one receives. */
 export const EDITABLE_PROMPTS: Record<string, string[]> = {
@@ -30,6 +30,12 @@ export class AiAdminService {
   attach(): void {
     this.registry.setDisabledLoader((tenantId) =>
       this.dbs.withTenantTx(systemContext(tenantId), async (tx) => (await rows<{ tool_name: string }>(tx, sql`select tool_name from ai_tool_setting where not enabled`)).map((r) => r.tool_name)),
+    );
+    this.registry.setApprovalLoader((tenantId) =>
+      this.dbs.withTenantTx(systemContext(tenantId), async (tx) => {
+        const r = await rows<{ tool_name: string; approval: ApprovalMode }>(tx, sql`select tool_name, approval from ai_tool_setting where approval <> 'default'`);
+        return Object.fromEntries(r.map((x) => [x.tool_name, x.approval]));
+      }),
     );
   }
 
@@ -98,23 +104,27 @@ export class AiAdminService {
         kind: t.kind,
         flag: t.flag ?? null,
         source: t.tenantId ? 'mcp' : 'builtin',
-        needsApproval: t.kind === 'pause' || typeof t.needsApproval === 'function' || t.needsApproval === true,
+        /** What the tool does on its own; `approval` is the workspace override and `needsApproval` the effective answer. */
+        defaultNeedsApproval: t.kind === 'pause' || typeof t.needsApproval === 'function' || t.needsApproval === true,
+        approval: this.registry.approvalMode(ctx.tenantId, t.name),
+        needsApproval: t.kind === 'pause' || this.registry.approvalMode(ctx.tenantId, t.name) === 'always' || (this.registry.approvalMode(ctx.tenantId, t.name) !== 'never' && (typeof t.needsApproval === 'function' || t.needsApproval === true)),
         locked: LOCKED_TOOLS.has(t.name),
         enabled: !this.registry.isDisabled(ctx.tenantId, t.name),
       }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  async setTool(ctx: RequestContext, name: string, enabled: boolean) {
+  async setTool(ctx: RequestContext, name: string, patch: { enabled?: boolean; approval?: ApprovalMode }) {
     const t = this.registry.get(name);
     if (!t || (t.tenantId && t.tenantId !== ctx.tenantId)) throw notFound(`Unknown tool ${name}`);
-    if (LOCKED_TOOLS.has(name)) throw unprocessable(`${name} is required by every agent and cannot be switched off`);
+    if (LOCKED_TOOLS.has(name)) throw unprocessable(`${name} is required by every agent and cannot be changed`);
+    if (patch.approval && t.kind === 'pause') throw unprocessable(`${name} always waits for a person`);
     await this.dbs.withTenantTx(ctx, (tx) =>
-      tx.execute(sql`insert into ai_tool_setting (tenant_id, tool_name, enabled, updated_by) values (${ctx.tenantId}, ${name}, ${enabled}, ${ctx.userId})
-        on conflict (tenant_id, tool_name) do update set enabled = excluded.enabled, updated_by = excluded.updated_by, updated_at = now()`),
+      tx.execute(sql`insert into ai_tool_setting (tenant_id, tool_name, enabled, approval, updated_by) values (${ctx.tenantId}, ${name}, ${patch.enabled ?? true}, ${patch.approval ?? 'default'}, ${ctx.userId})
+        on conflict (tenant_id, tool_name) do update set enabled = coalesce(${patch.enabled ?? null}, ai_tool_setting.enabled), approval = coalesce(${patch.approval ?? null}, ai_tool_setting.approval), updated_by = excluded.updated_by, updated_at = now()`),
     );
     await this.registry.refreshDisabled(ctx.tenantId, true);
-    return { name, enabled };
+    return { name, enabled: !this.registry.isDisabled(ctx.tenantId, name), approval: this.registry.approvalMode(ctx.tenantId, name) };
   }
 
   // ---- usage ---------------------------------------------------------------------------------------------------

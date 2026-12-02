@@ -9,6 +9,7 @@ import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { CertificateService } from './certificate.service';
 import { FieldEncryptionAdminService } from './field-encryption-admin.service';
+import { KeyRotationService } from './key-rotation.service';
 import { LegalHoldService } from './legal-hold.service';
 import { RegistersService, TRANSFER_MECHANISMS } from './registers.service';
 import { RetentionService } from './retention.service';
@@ -44,6 +45,7 @@ export class ComplianceController {
     private readonly retention: RetentionService,
     private readonly certs: CertificateService,
     private readonly encryption: FieldEncryptionAdminService,
+    private readonly rotation: KeyRotationService,
     private readonly registers: RegistersService,
   ) {}
 
@@ -126,6 +128,21 @@ export class ComplianceController {
   async setEncrypted(@Ctx() ctx: RequestContext, @Param('object') object: string, @Param('field') field: string, @Body() body: unknown) {
     this.admin(ctx);
     return { data: await this.encryption.setEncrypted(ctx, object, field, parse(EncryptBody, body).encrypted) };
+  }
+
+  @Get('key-rotation')
+  @ApiOperation({ summary: 'Data key version, last change and the newest rotation with its progress' })
+  async keyRotation(@Ctx() ctx: RequestContext) {
+    this.admin(ctx);
+    return { data: await this.rotation.status(ctx) };
+  }
+
+  @Post('key-rotation')
+  @HttpCode(202)
+  @ApiOperation({ summary: 'Rotate the data key: new writes use it at once; stored values are re-encrypted in the background' })
+  async rotateKey(@Ctx() ctx: RequestContext) {
+    this.admin(ctx);
+    return { data: await this.rotation.start(ctx) };
   }
 
   // ---- registers -----------------------------------------------------------------

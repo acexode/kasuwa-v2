@@ -4,6 +4,7 @@ import { hash, verify } from '@node-rs/argon2';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { EncryptionService } from '../../core/crypto/encryption.service';
 import { DbService, row, type Tx } from '../../core/db/db.service';
 import { forbidden, notFound, parse, ProblemException, unauthorized, unprocessable } from '../../core/http/problem';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
@@ -12,6 +13,7 @@ import { sha256 } from '../security/lib/tokens';
 import { formatPortalToken, type PortalPrincipal } from './portal-auth';
 import type { PortalKind } from './portal-roles';
 import { portalUrl, INVITE_TTL_DAYS } from './portal.service';
+import { authorizationUrl, defaultOidcClient, newPkce, OIDC_CLIENT, type OidcClient, type PortalSsoConfig } from './portal-sso';
 import { LogPortalMail, PORTAL_MAIL_PORT, type PortalMailPort } from './ports';
 
 export const SESSION_TTL_DAYS = 7;
@@ -52,6 +54,8 @@ export class PortalAuthService {
     private readonly dbs: DbService,
     @Optional() @Inject(PORTAL_MAIL_PORT) private readonly mail: PortalMailPort = new LogPortalMail(),
     @Optional() @Inject(PORTAL_SSO_VERIFIER) private readonly sso: SsoVerifier = defaultSsoVerifier,
+    @Optional() private readonly crypto?: EncryptionService,
+    @Optional() @Inject(OIDC_CLIENT) private readonly oidc: OidcClient = defaultOidcClient,
   ) {}
 
   private sys(tenantId: string): RequestContext {
@@ -78,7 +82,7 @@ export class PortalAuthService {
   async info(tenantSlug: string, portalSlug: string) {
     const p = await this.resolve(tenantSlug, portalSlug);
     const a = p.auth as { password?: boolean; emailOtp?: boolean; otpAfterPassword?: boolean; sso?: unknown };
-    return { name: p.name, kind: p.kind, slug: p.slug, tenant: p.tenantSlug, branding: p.branding, features: p.features, legal: p.legal, signIn: { password: a.password !== false, emailOtp: a.emailOtp !== false, otpAfterPassword: !!a.otpAfterPassword, sso: !!a.sso } };
+    return { name: p.name, kind: p.kind, slug: p.slug, tenant: p.tenantSlug, branding: p.branding, features: p.features, legal: p.legal, signIn: { password: a.password !== false, emailOtp: a.emailOtp !== false, otpAfterPassword: !!a.otpAfterPassword, sso: !!a.sso, ssoLabel: (a.sso as { label?: string } | null | undefined)?.label ?? null } };
   }
 
   private async newSession(tx: Tx, tenantId: string, userId: string, meta: { ip?: string; userAgent?: string }) {
@@ -190,19 +194,86 @@ export class PortalAuthService {
     return outcome;
   }
 
-  /** OIDC id_token exchange: the user must already exist and be active (invited users accept first). */
+  private ssoConfig(p: Resolved): PortalSsoConfig | null {
+    return (p.auth as { sso?: PortalSsoConfig | null }).sso ?? null;
+  }
+
+  /** OIDC id_token exchange (older flow, the browser already holds the token): the user must already exist and be active. */
   async ssoExchange(tenantSlug: string, portalSlug: string, input: unknown, meta: { ip?: string; userAgent?: string }) {
     const body = parse(z.object({ idToken: z.string().min(20).max(8000) }), input);
     const p = await this.resolve(tenantSlug, portalSlug);
-    const cfg = (p.auth as { sso?: { issuer: string; jwksUri: string; audience: string } | null }).sso;
+    const cfg = this.ssoConfig(p);
     if (!cfg) throw forbidden('Single sign-on is not set up for this portal');
-    const claims = await this.sso(body.idToken, cfg);
+    if (!cfg.jwksUri || !cfg.audience) throw forbidden('This portal uses the redirect sign-in flow');
+    const claims = await this.sso(body.idToken, { issuer: cfg.issuer, jwksUri: cfg.jwksUri, audience: cfg.audience });
     if (!claims) throw unauthorized('Single sign-on failed');
+    return this.ssoSession(p, claims.email, meta);
+  }
+
+  private ssoSession(p: Resolved, email: string, meta: { ip?: string; userAgent?: string }) {
     return this.dbs.withTenantTx(this.sys(p.tenantId), async (tx) => {
-      const u = await this.findUser(tx, p.portalId, claims.email);
+      const u = await this.findUser(tx, p.portalId, email);
       if (!u || u.status !== 'active') throw unauthorized('Single sign-on failed');
       return this.newSession(tx, p.tenantId, u.id, meta);
     });
+  }
+
+  private requireCrypto(): EncryptionService {
+    if (!this.crypto) throw new ProblemException(503, 'Service Unavailable', 'Single sign-on needs the workspace encryption key', undefined, 'not-available');
+    return this.crypto;
+  }
+
+  private redirectUri(p: Resolved): string {
+    return portalUrl(p.tenantSlug, p.slug, '/sso/callback');
+  }
+
+  /** Step 1 of the redirect flow: where to send the browser. The state is sealed so nothing has to be stored server-side. */
+  async ssoStart(tenantSlug: string, portalSlug: string, input: unknown): Promise<{ url: string; state: string }> {
+    const body = parse(z.object({ returnTo: z.string().max(300).regex(/^\/[^/\\]/).optional() }), input ?? {});
+    const p = await this.resolve(tenantSlug, portalSlug);
+    const cfg = this.ssoConfig(p);
+    if (!cfg?.clientId || !cfg.clientSecretEnc) throw forbidden('Single sign-on is not set up for this portal');
+    let meta;
+    try {
+      meta = await this.oidc.discover(cfg.issuer);
+    } catch (e) {
+      throw new ProblemException(502, 'Bad Gateway', `Single sign-on provider unavailable: ${(e as Error).message}`, undefined, 'sso-provider');
+    }
+    const pkce = newPkce();
+    const nonce = randomBytes(16).toString('base64url');
+    const state = this.requireCrypto().encrypt(JSON.stringify({ t: p.tenantSlug, p: p.slug, n: nonce, v: pkce.verifier, e: Date.now() + 10 * 60_000, r: body.returnTo ?? null, k: randomBytes(8).toString('hex') }));
+    return { url: authorizationUrl(meta, { clientId: cfg.clientId, redirectUri: this.redirectUri(p), state, nonce, challenge: pkce.challenge }), state };
+  }
+
+  /** Step 2: the provider sent the browser back with a code. Only an existing, active portal user gets a session. */
+  async ssoCallback(tenantSlug: string, portalSlug: string, input: unknown, meta: { ip?: string; userAgent?: string }) {
+    const body = parse(z.object({ code: z.string().min(1).max(4000), state: z.string().min(20).max(4000) }), input);
+    const p = await this.resolve(tenantSlug, portalSlug);
+    const cfg = this.ssoConfig(p);
+    if (!cfg?.clientId || !cfg.clientSecretEnc) throw forbidden('Single sign-on is not set up for this portal');
+    const crypto = this.requireCrypto();
+    let st: { t: string; p: string; n: string; v: string; e: number; r: string | null };
+    try {
+      st = JSON.parse(crypto.decrypt(body.state)) as typeof st;
+    } catch {
+      throw unauthorized('Single sign-on failed');
+    }
+    if (st.e < Date.now() || st.t !== p.tenantSlug || st.p !== p.slug) throw unauthorized('The sign-in attempt expired. Please try again.');
+    let claims;
+    try {
+      claims = await this.oidc.exchange({ meta: await this.oidc.discover(cfg.issuer), clientId: cfg.clientId, clientSecret: crypto.decrypt(cfg.clientSecretEnc), code: body.code, redirectUri: this.redirectUri(p), verifier: st.v, nonce: st.n });
+    } catch {
+      throw unauthorized('Single sign-on failed');
+    }
+    // An address the provider has not verified proves nothing about who is signing in.
+    if (!claims.email || claims.emailVerified === false) throw unauthorized('Single sign-on failed');
+    return { ...(await this.ssoSession(p, claims.email, meta)), returnTo: st.r };
+  }
+
+  /** For the admin "Test connection" button: can the provider's discovery document be read? */
+  async ssoDiscover(issuer: string) {
+    const m = await this.oidc.discover(issuer);
+    return { issuer: m.issuer, authorizationEndpoint: m.authorization_endpoint, tokenEndpoint: m.token_endpoint };
   }
 
   async forgotPassword(tenantSlug: string, portalSlug: string, input: unknown): Promise<void> {

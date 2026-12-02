@@ -71,6 +71,7 @@ export class PartnerPortalController {
   @Get('assets') @PortalRequire({ kind: 'partner', perms: ['partner.assets'] }) async assets(@Portal() p: PortalPrincipal) { return { data: await this.portal.assets(p) }; }
   @Get('assets/:id/download') @PortalRequire({ kind: 'partner', perms: ['partner.assets'] }) async download(@Portal() p: PortalPrincipal, @Param('id', ParseUUIDPipe) id: string) { return { data: await this.portal.assetDownload(p, id) }; }
   @Get('opportunities') @PortalRequire({ kind: 'partner', perms: ['partner.opportunities'] }) opportunities(@Portal() p: PortalPrincipal) { return this.portal.opportunities(p); }
+  @Get('quotes/:id') @PortalRequire({ kind: 'partner', perms: ['partner.opportunities'] }) async quote(@Portal() p: PortalPrincipal, @Param('id', ParseUUIDPipe) id: string) { return { data: await this.portal.quote(p, id) }; }
   @Get('team') @PortalRequire({ kind: 'partner', perms: ['partner.team'] }) async team(@Portal() p: PortalPrincipal) { return { data: await this.portal.team(p) }; }
   @Post('referrals') @HttpCode(201) @PortalRequire({ kind: 'partner', perms: ['partner.referrals'] }) async referral(@Portal() p: PortalPrincipal, @Body() body: unknown) { return { data: await this.portal.referral(p, body) }; }
 }

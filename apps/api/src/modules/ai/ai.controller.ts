@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, ForbiddenException, Get, Param, Patch, Post, Put, Query, Res } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Param, Patch, Post, Put, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { z } from 'zod';
 import { FilterSchema, PermissionFlag } from '@kasuwa/shared';
@@ -126,10 +126,26 @@ export class AiController {
         defaultSmartModel: z.string().nullable(),
         defaultFastModel: z.string().nullable(),
         monthlyCreditLimit: z.number().int().min(1).max(1_000_000_000).nullable(),
+        fallbackEnabled: z.boolean(),
       })
       .partial()
       .parse(body);
     return { data: await this.gateway.setSettings(ctx, b) };
+  }
+
+  /** Workspace-owned provider keys. The key is write-only: it is encrypted on arrival and only its last four characters are ever shown again. */
+  @Put('provider-keys/:provider')
+  async setProviderKey(@Param('provider') provider: string, @Body() body: unknown) {
+    const ctx = ctxFor(PermissionFlag.AI_SETTINGS);
+    const b = z.object({ apiKey: z.string().trim().min(8).max(500), baseUrl: z.string().url().max(300).optional(), model: z.string().trim().max(100).optional() }).parse(body);
+    if (provider === 'openai-compatible' && !b.baseUrl) throw new BadRequestException('An OpenAI-compatible endpoint needs its base URL');
+    return { data: await this.gateway.setProviderKey(ctx, provider, b) };
+  }
+
+  @Delete('provider-keys/:provider')
+  async removeProviderKey(@Param('provider') provider: string) {
+    await this.gateway.removeProviderKey(ctxFor(PermissionFlag.AI_SETTINGS), provider);
+    return { data: { ok: true } };
   }
 
   @Get('usage')
@@ -180,8 +196,8 @@ export class AiController {
 
   @Put('tools/:name')
   async setTool(@Param('name') name: string, @Body() body: unknown) {
-    const b = z.object({ enabled: z.boolean() }).parse(body);
-    return { data: await this.admin.setTool(ctxFor(PermissionFlag.AI_SETTINGS), name, b.enabled) };
+    const b = z.object({ enabled: z.boolean().optional(), approval: z.enum(['default', 'always', 'never']).optional() }).refine((v) => v.enabled !== undefined || v.approval !== undefined, 'Nothing to change').parse(body);
+    return { data: await this.admin.setTool(ctxFor(PermissionFlag.AI_SETTINGS), name, b) };
   }
 
   // ---- threads and chat ----------------------------------------------------------------------------------------
@@ -260,13 +276,15 @@ export class AiController {
 
   @Get('skills')
   async listSkills() {
-    return { data: await this.skills.list(ctxFor()) };
+    const ctx = ctxFor();
+    // Admins see (and edit) every skill; everyone else only the ones their roles and teams allow.
+    return { data: await this.skills.list(ctx, { usableOnly: !ctx.permissionFlags.has(PermissionFlag.AI_SETTINGS) }) };
   }
 
   @Put('skills/:name')
   async putSkill(@Param('name') name: string, @Body() body: unknown) {
     const ctx = ctxFor(PermissionFlag.AI_SETTINGS);
-    const b = z.object({ label: z.string().min(1), description: z.string().default(''), body: z.string().min(1), isActive: z.boolean().default(true) }).parse(body);
+    const b = z.object({ label: z.string().min(1), description: z.string().default(''), body: z.string().min(1), isActive: z.boolean().default(true), allowedRoleIds: z.array(z.string().uuid()).max(50).default([]), allowedTeamIds: z.array(z.string().uuid()).max(50).default([]) }).parse(body);
     return { data: await this.skills.upsert(ctx, { name, ...b }) };
   }
 
