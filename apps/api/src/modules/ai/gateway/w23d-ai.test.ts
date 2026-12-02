@@ -17,6 +17,7 @@ const reply = (text: string): LlmResponse => ({ text, toolCalls: [], usage: { in
 const failing = (id: string, seen: string[]): LlmProvider => ({
   id,
   async generate(req: LlmRequest) { seen.push(`${id}:${req.model}`); throw new Error(`${id} is down`); },
+  // eslint-disable-next-line require-yield
   async *stream(req: LlmRequest) { seen.push(`${id}:${req.model}`); throw new Error(`${id} is down`); },
 });
 const working = (id: string, seen: string[]): LlmProvider => ({

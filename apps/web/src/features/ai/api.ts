@@ -3,7 +3,7 @@ import { api } from '@/lib/api';
 import type { ItemResponse } from '@/lib/contracts';
 
 export type Thread = { id: string; title: string | null; ownerMemberId: string; updatedAt: string; shared?: boolean };
-export type Skill = { id: string; name: string; label: string; description: string; body: string; isSystem: boolean; isActive: boolean; allowedRoleIds: string[]; allowedTeamIds: string[] };
+export type Skill = { id: string; name: string; label: string; description: string; body: string; isSystem: boolean; isActive: boolean; allowedRoleIds?: string[]; allowedTeamIds?: string[] };
 export type ModelInfo = { id: string; provider: string; region: string; tier: 'fast' | 'smart'; label: string; contextWindow: number; creditsPer1kInput: number; creditsPer1kOutput: number; eligible: boolean; available: boolean; ownKey?: boolean };
 export type AiSettings = {
   enabledModels: string[] | null;
@@ -19,9 +19,9 @@ export type AiSettings = {
   /** Credits per month before AI stops for the workspace; null means no limit. */
   monthlyCreditLimit: number | null;
   /** Retry once on another allowed model when a call fails. */
-  fallbackEnabled: boolean;
+  fallbackEnabled?: boolean;
   /** Provider keys the workspace brought itself: only the last four characters are known to the browser. */
-  providerKeys: Record<string, { last4: string; baseUrl?: string; model?: string }>;
+  providerKeys?: Record<string, { last4: string; baseUrl?: string; model?: string }>;
 };
 export type AgentTrigger = { type: 'record_event'; event: string; object?: string; batchSeconds?: number } | { type: 'cron'; cron: string };
 export type Agent = { id: string; name: string; prompt: string; modelTier: 'fast' | 'smart'; model: string | null; tools: string[]; responseSchema: Record<string, unknown> | null; roleId: string | null; triggers: AgentTrigger[]; isActive: boolean };

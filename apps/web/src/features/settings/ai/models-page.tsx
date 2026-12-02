@@ -42,7 +42,7 @@ export const toDraft = (s: AiSettings): ModelsDraft => ({
   retention: String(s.auditRetentionDays),
   smart: s.defaultSmartModel ?? '',
   fast: s.defaultFastModel ?? '',
-  fallback: s.fallbackEnabled,
+  fallback: !!s.fallbackEnabled,
   limit: s.monthlyCreditLimit === null ? '' : String(s.monthlyCreditLimit),
 });
 
@@ -215,8 +215,8 @@ export function ModelsPage() {
         </SettingsBlock>
       </SettingsCard>
 
-      {(['anthropic', 'openai', 'google'] as const).map((p) => <ProviderCard key={p} provider={p} models={byProvider(p)} usage={u} isOn={isOn} onToggle={toggle} keyInfo={settings.data?.providerKeys[p]} />)}
-      <ProviderCard provider="openai-compatible" models={byProvider('openai-compatible').filter((m) => m.available)} usage={u} isOn={isOn} onToggle={toggle} keyInfo={settings.data?.providerKeys['openai-compatible']} />
+      {(['anthropic', 'openai', 'google'] as const).map((p) => <ProviderCard key={p} provider={p} models={byProvider(p)} usage={u} isOn={isOn} onToggle={toggle} keyInfo={settings.data?.providerKeys?.[p]} />)}
+      <ProviderCard provider="openai-compatible" models={byProvider('openai-compatible').filter((m) => m.available)} usage={u} isOn={isOn} onToggle={toggle} keyInfo={settings.data?.providerKeys?.['openai-compatible']} />
 
       <SettingsCard>
         <SettingsBlock title={t('regions.title')} description={t('regions.description')}>
