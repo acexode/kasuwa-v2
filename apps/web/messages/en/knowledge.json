@@ -215,7 +215,7 @@
       "restoreVersion": "Restore v{version}",
       "deleteDraft": "Delete draft",
       "noVersions": "No earlier versions",
-      "discard": "Delete this draft? This cannot be undone."
+      "discard": "Delete this draft? You can undo it for a few seconds."
     },
     "deleted": "Draft deleted",
     "banner": {

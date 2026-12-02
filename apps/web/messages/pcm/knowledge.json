@@ -215,7 +215,7 @@
       "restoreVersion": "Bring back v{version}",
       "deleteDraft": "Delete draft",
       "noVersions": "No old version dey",
-      "discard": "Delete dis draft? You no fit undo am."
+      "discard": "Delete dis draft? You fit undo am for small time."
     },
     "deleted": "Draft don delete",
     "banner": {

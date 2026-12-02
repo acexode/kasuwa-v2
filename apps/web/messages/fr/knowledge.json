@@ -215,7 +215,7 @@
       "restoreVersion": "Restaurer la v{version}",
       "deleteDraft": "Supprimer le brouillon",
       "noVersions": "Aucune version antérieure",
-      "discard": "Supprimer ce brouillon ? Cette action est définitive."
+      "discard": "Supprimer ce brouillon ? Vous pourrez annuler pendant quelques secondes."
     },
     "deleted": "Brouillon supprimé",
     "banner": {
