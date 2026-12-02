@@ -1,3 +1,4 @@
+import { isReservedSlug } from '../../core/tenancy/reserved-slugs';
 import { randomBytes } from 'node:crypto';
 import { promises as dns } from 'node:dns';
 import { Injectable } from '@nestjs/common';
@@ -96,6 +97,7 @@ export class WorkspaceService {
     if (p.languages !== undefined) settingsPatch.languages = p.languages;
     await this.db.withGlobalTx(async (tx) => {
       if (p.slug) {
+        if (isReservedSlug(p.slug)) throw conflict('That workspace address is reserved');
         const taken = await row(tx, sql`select 1 as x from tenant where slug = ${p.slug} and id <> ${ctx.tenantId}`);
         if (taken) throw conflict('That workspace address is taken');
       }

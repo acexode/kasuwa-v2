@@ -37,9 +37,15 @@ export function userDateTimeFormat(locale?: Intl.LocalesArgument, opts?: Intl.Da
   const orderable = o.dateFormat && o.dateFormat !== 'auto' && (style === 'short' || style === 'medium' || style === 'long') && !opts?.timeZone;
   if (!orderable) return base;
   const fo: FormatOptions = { ...o, locale: typeof locale === 'string' ? locale : o.locale };
-  return Object.assign(Object.create(base) as Intl.DateTimeFormat, {
-    format: (d?: Date | number) => (opts?.timeStyle ? formatDateTime(d ?? new Date(), { ...fo, style: style === 'long' ? 'medium' : style }) : formatDate(d ?? new Date(), { ...fo, style })),
-  });
+  // `format` is a prototype getter, so wrap rather than assign; the other methods pass through.
+  const format = (d?: Date | number) => (opts?.timeStyle ? formatDateTime(d ?? new Date(), { ...fo, style: style === 'long' ? 'medium' : style }) : formatDate(d ?? new Date(), { ...fo, style }));
+  return {
+    format,
+    formatToParts: (d?: Date | number) => base.formatToParts(d),
+    formatRange: (a: Date | number, b: Date | number) => base.formatRange(a, b),
+    formatRangeToParts: (a: Date | number, b: Date | number) => base.formatRangeToParts(a, b),
+    resolvedOptions: () => base.resolvedOptions(),
+  } as Intl.DateTimeFormat;
 }
 
 /** Drop-in for `new Intl.NumberFormat(locale, opts)` that applies the user's separators. */
