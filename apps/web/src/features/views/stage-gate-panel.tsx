@@ -35,13 +35,15 @@ export type StageGatePanelProps = {
   /** Called once every item is done, with the values typed into inline fields. Resolves when the move was sent. */
   /** A rejected promise keeps the panel open and shows the server's reason (and the fields it names). */
   onComplete: (patch: Record<string, unknown>) => void | Promise<unknown>;
+  /** Draws the form in place (inside a board column) instead of as a right-hand panel. */
+  inline?: boolean;
 };
 
 /**
  * "Complete to move to Negotiation": the steps (and inline fields) a stage asks for, as a right-hand panel.
  * The deal moves by itself as soon as the last one is done.
  */
-export function StageGatePanel({ open, onClose, row, title, fromLabel, toLabel, items, fields, onComplete }: StageGatePanelProps) {
+export function StageGatePanel({ open, onClose, row, title, fromLabel, toLabel, items, fields, onComplete, inline }: StageGatePanelProps) {
   const t = useTranslations('views');
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const [values, setValues] = useState<Record<string, unknown>>({});
@@ -65,16 +67,16 @@ export function StageGatePanel({ open, onClose, row, title, fromLabel, toLabel, 
     if (open && state.complete) send();
   }, [open, state.complete]);
 
-  return (
-    <Modal open={open} onOpenChange={(o) => !o && onClose()} label={t('gateTitle', { stage: toLabel })} className="!top-0 !right-0 !bottom-0 !left-auto flex leading-[normal] !w-[480px] !max-w-full !translate-x-0 flex-col !rounded-none overflow-auto">
-      <header className="flex items-start gap-3 border-b border-ring px-6 py-5">
+  const content = (
+    <>
+      <header className={cn('flex items-start gap-3 border-b border-ring', inline ? 'px-4 py-3' : 'px-6 py-5')}>
         <span className="flex flex-1 flex-col gap-1">
-          <span className="text-lg font-semibold">{t('gateTitle', { stage: toLabel })}</span>
+          <span className={cn('font-semibold', inline ? 'text-base' : 'text-lg')}>{t('gateTitle', { stage: toLabel })}</span>
           <span className="text-[13px] text-slate">{title} · {fromLabel} → {toLabel}</span>
         </span>
         <IconButton label={t('gateClose')} icon={<CloseIcon size={18} strokeWidth={1.9} />} onClick={onClose} />
       </header>
-      <ul className="flex flex-1 flex-col px-6 py-2" aria-label={t('gateSteps')}>
+      <ul className={cn('flex flex-1 flex-col py-2', inline ? 'px-4' : 'px-6')} aria-label={t('gateSteps')}>
         {items.map((it) => {
           const done = state.done.has(it.id);
           const f = it.field ? fields.find((x) => x.apiName === it.field) : undefined;
@@ -109,6 +111,18 @@ export function StageGatePanel({ open, onClose, row, title, fromLabel, toLabel, 
           <button type="button" onClick={send} disabled={sending} className="self-start rounded-md px-3 py-1.5 font-semibold text-jade outline-none focus-visible:ring-2 focus-visible:ring-focus">{t('gateRetry')}</button>
         </div>
       )}
+    </>
+  );
+  if (inline) {
+    return (
+      <div role="group" aria-label={t('gateTitle', { stage: toLabel })} data-testid="inline-gate" className="flex flex-col rounded-[12px] bg-surface shadow-[0_0_0_2px_var(--k-jade)]">
+        {content}
+      </div>
+    );
+  }
+  return (
+    <Modal open={open} onOpenChange={(o) => !o && onClose()} label={t('gateTitle', { stage: toLabel })} className="!top-0 !right-0 !bottom-0 !left-auto flex leading-[normal] !w-[480px] !max-w-full !translate-x-0 flex-col !rounded-none overflow-auto">
+      {content}
     </Modal>
   );
 }

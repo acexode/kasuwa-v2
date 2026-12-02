@@ -63,14 +63,15 @@ export type ApprovalStepDef = { id: string; approvers: ApproverRef[]; mode: 'any
 export type ApprovalProcess = { id: string; object: string; name: string; entryCriteria?: Filter; steps: ApprovalStepDef[] };
 export type ApprovalItem = { id: string; processName: string; object: string; recordId: string; recordLabel?: string; submitterName?: string; submittedAt: string; stepIndex: number };
 
-export type Requirements = { requiredFields: string[]; requiredAttachments: number; checklist: { id: string; label: string }[]; approvalProcessId?: string; maxDurationHours?: number; condition?: Filter };
+export type Requirements = { requiredFields: string[]; requiredAttachments: number; checklist: { id: string; label: string }[]; approvalProcessId?: string; maxDurationHours?: number; condition?: Filter; allowedRoleIds?: string[]; createTask?: { title: string; dueInDays?: number } };
 export type TransitionDef = { id: string; object: string; field: string; fromOption: string | null; toOption: string; requirements: Requirements };
 export type MissingRequirement =
   | { kind: 'field'; field: string }
   | { kind: 'attachments'; needed: number; have: number }
   | { kind: 'checklist'; itemId: string; label: string }
   | { kind: 'approval'; approvalProcessId: string }
-  | { kind: 'condition' };
+  | { kind: 'condition' }
+  | { kind: 'role' };
 export type TransitionOption = { transition: TransitionDef; missing: MissingRequirement[]; allowed: boolean; overdue?: boolean };
 
 export type Webhook = { id: string; url: string; eventPatterns: string[]; isActive: boolean; description?: string | null; secret?: string };

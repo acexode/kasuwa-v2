@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { findPeriod, standardYear, validateCustom, weekYear } from './fiscal.logic';
 import {
-  addAmounts, attainment, buildRoleRows, categoryOf, cumulative, DEFAULT_STAGE_MAP, descendantRoles, latestAdjustments, rollupByRole, sumByOwner, teamTotals, zero,
+  addAmounts, attainment, buildRoleRows, callAccuracy, categoryOf, cumulative, DEFAULT_STAGE_MAP, descendantRoles, latestAdjustments, parseQuotaRows, rollupByRole, sumByOwner, teamTotals, zero,
 } from './forecast.logic';
 
 describe('fiscal calendars', () => {
@@ -131,5 +131,28 @@ describe('buildRoleRows and teamTotals', () => {
     const adj = [{ subjectMemberId: 'r1', category: 'COMMIT' as const, amountMinor: 90, createdAt: '2026-02-01' }];
     const flat = teamTotals(buildRoleRows(flatOrg, own, quotas, adj).rows);
     expect(flat.commit).toBe(10 + (100 + 90) + (40 + 10));
+  });
+});
+
+describe('call accuracy and quota import (W23-B)', () => {
+  const now = new Date('2026-12-30T12:00:00Z');
+  const d = (days: number) => new Date(now.getTime() - days * 86_400_000);
+  it('scores last week\'s call as the smaller over the larger', () => {
+    const log = [
+      { memberId: 'a', callMinor: 1000, closedMinor: 200, submittedAt: d(10) }, // expected 800
+      { memberId: 'a', callMinor: 1200, closedMinor: 200, submittedAt: d(8) }, // latest in window: expected 1000
+      { memberId: 'b', callMinor: 500, closedMinor: 0, submittedAt: d(2) }, // too recent: ignored
+    ];
+    const r = callAccuracy(log, new Map([['a', 700], ['b', 900]]), now);
+    expect(r).toMatchObject({ expectedMinor: 1000, actualMinor: 500, pct: 50, members: 1 });
+  });
+  it('is null when nothing was called', () => {
+    expect(callAccuracy([], new Map(), now).pct).toBeNull();
+  });
+  it('parses quota rows and reports bad lines', () => {
+    const r = parseQuotaRows([['Amount', 'Email'], ['1,500.50', 'A@x.com'], ['x', 'b@x.com'], ['10', 'nope'], ['5', 'a@x.com']]);
+    expect(r.rows).toEqual([{ email: 'a@x.com', amountMinor: 150050 }]);
+    expect(r.errors.map((e) => e.line)).toEqual([3, 4, 5]);
+    expect(parseQuotaRows([['name']]).errors).toHaveLength(1);
   });
 });

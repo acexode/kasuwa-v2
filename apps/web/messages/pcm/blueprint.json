@@ -15,7 +15,8 @@
     "move": "Move am",
     "attachments": "Attach {needed} file(s) to the record first ({have} don dey there).",
     "approval": "This stage need request wey dem don approve. Send the record for approval first.",
-    "condition": "The record no meet the condition for this stage."
+    "condition": "The record no meet the condition for this stage.",
+    "role": "Your role no fit make this move."
   },
   "editor": {
     "anyStage": "Any stage",
