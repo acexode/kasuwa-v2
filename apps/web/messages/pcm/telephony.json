@@ -78,6 +78,7 @@
     "empty": "No call dey for dis record yet."
   },
   "pop": {
+    "sayName": "How to talk am: {guide}",
     "title": "Call dey come",
     "inbound": "Dem call us",
     "outbound": "We call dem",
@@ -163,6 +164,6 @@
     "noOpen": "No open ticket",
     "wrapUp": "Wrap-up",
     "callEnded": "Call end {time} · talk time {talk}",
-    "yourName": "Your name, how you dey talk am: {guide}"
+    "sayName": "How to talk am: {guide}"
   }
 }

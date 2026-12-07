@@ -160,6 +160,13 @@ describe('call lifecycle, screen-pop and timeline', () => {
     expect(r.body.data.extras).toHaveProperty('script');
   });
 
+  it("screen-pop carries how to say the caller's name", async () => {
+    expect((await A.patch(`/records/person/${personId}`, { namePronunciation: 'AH-dah OH-bee' })).status).toBe(200);
+    const c = await callByExt('ext-1');
+    const r = await A.get(`/telephony/calls/${c.id}/screen-pop`);
+    expect(r.body.data.contact.namePronunciation).toBe('AH-dah OH-bee');
+  });
+
   it('marks an unanswered inbound call as missed and emits call.missed', async () => {
     await hook([
       ev({ kind: 'call.ringing', externalCallId: 'ext-2', direction: 'INBOUND', from: '+2348099999999', to: '+2347000000001', at: ago(40) }),

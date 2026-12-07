@@ -131,6 +131,7 @@ const STANDARD_OBJECTS: StdObjectDef[] = [
       { apiName: 'vip', label: 'VIP', type: 'BOOLEAN', isNullable: false, defaultValue: false },
       { apiName: 'preferredLanguage', label: 'Preferred language', type: 'SELECT', options: PREFERRED_LANGUAGES },
       { apiName: 'address', label: 'Address', type: 'ADDRESS' },
+      { apiName: 'namePronunciation', label: 'Name pronunciation', type: 'TEXT', description: 'How to say the name, shown to agents on calls.' },
       { apiName: 'tagIds', label: 'Tags', type: 'ARRAY', description: TAG_DESC, settings: TAG_SETTINGS },
     ],
   },

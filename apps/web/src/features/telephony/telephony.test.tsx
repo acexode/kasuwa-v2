@@ -150,6 +150,12 @@ describe('Open the caller record preference', () => {
     await waitFor(() => expect(getSidePanelStack().at(-1)).toMatchObject({ pageId: 'record.preview', props: { object: 'person', id: 'p9' } }));
   });
 
+  it("shows how to say the caller's name", async () => {
+    renderApp(<ScreenPopHost />, { msgs });
+    act(() => Source.last!.listeners.get('screen-pop')!({ data: JSON.stringify({ ...pop, contact: { ...pop.contact, namePronunciation: 'AH-dah OH-bee' } }) } as MessageEvent));
+    expect(await screen.findByText(/AH-dah OH-bee/)).toBeTruthy();
+  });
+
   it('does nothing when the switch is off', async () => {
     localStorage.setItem('kasuwa.prefs.v2', JSON.stringify({ openCallerRecord: false }));
     renderApp(<ScreenPopHost />, { msgs });
