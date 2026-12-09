@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Banner, Button, Card, Field, Input, Select, Switch, Textarea, toast } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { useConfirm } from '@/shell/confirm';
+import { FormulaRecomputeCard } from '@/features/w24d/data-model/formula-recompute-card';
 import { errText, useInvalidate, type AdminObject } from './admin-model';
 
 type ObjectDetail = AdminObject & { description?: string | null; icon?: string | null };
@@ -53,6 +54,7 @@ export function ObjectSettingsTab({ object }: { object: ObjectDetail }) {
         {save.error ? <Banner tone="danger">{errText(save.error)}</Banner> : null}
         <div><Button variant="primary" disabled={!dirty || save.isPending} onClick={() => save.mutate()}>{t('save')}</Button></div>
       </Card>
+      <FormulaRecomputeCard object={object} />
       {object.isCustom ? (
         <Card className="flex flex-col gap-2 border-danger">
           <h3 className="font-semibold text-danger">{t('dangerTitle')}</h3>

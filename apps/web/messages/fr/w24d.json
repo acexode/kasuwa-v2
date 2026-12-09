@@ -1,0 +1,101 @@
+{
+  "nav": { "dataWarehouse": "Entrepôt de données" },
+  "optionUsage": {
+    "title": "Où ces options sont utilisées", "total": "{n} enregistrements", "loadError": "Impossible de charger l'utilisation des options.", "unused": "Aucun enregistrement n'utilise encore ces options.",
+    "hint": "Renommer une option conserve ses enregistrements. En supprimer une demande où placer ces enregistrements.",
+    "cols": { "option": "Option", "value": "Valeur stockée", "records": "Enregistrements", "share": "Part" }
+  },
+  "autoNumber": {
+    "open": "Nouveau champ de numérotation", "title": "Nouveau champ de numérotation automatique", "lead": "Numérote chaque nouvel enregistrement dans l'ordre, par exemple JOB-00001.", "close": "Fermer", "cancel": "Annuler", "create": "Créer le champ",
+    "created": "{label} créé", "failed": "Impossible de créer le champ", "label": "Nom du champ", "labelPlaceholder": "Numéro de travail", "apiName": "Nom d'API", "apiNameHint": "Lettres et chiffres, en commençant par une minuscule.",
+    "apiNameInvalid": "Utilisez uniquement des lettres et des chiffres, en commençant par une minuscule.", "apiNameTaken": "Un champ avec ce nom d'API existe déjà.", "prefix": "Préfixe", "digits": "Chiffres", "startsAt": "Commence à",
+    "preview": "Premiers enregistrements :", "readOnlyNote": "Personne ne peut modifier ce champ. Les numéros sont attribués à la création et ne sont jamais réutilisés.", "existing": "Champs de numérotation de cet objet"
+  },
+  "picklists": {
+    "loadError": "Impossible de charger les types d'enregistrement.", "empty": "Aucun type d'enregistrement. Créez-en un ci-dessous, puis choisissez les options de liste qu'il propose.", "noPicklists": "Cet objet n'a aucune liste à restreindre.",
+    "types": "Types d'enregistrement", "restricted": "{n} restreintes", "allOptions": "Toutes les options", "heading": "Options proposées à {type}", "lead": "Décochez une option pour la masquer pour ce type. Un champ dont toutes les options sont cochées n'est pas restreint.",
+    "save": "Enregistrer les listes", "saved": "Listes enregistrées", "failed": "Impossible d'enregistrer les listes", "discard": "Annuler les modifications", "readOnly": "Seules les personnes qui gèrent le modèle de données peuvent les modifier."
+  },
+  "localizedObjects": {
+    "title": "Noms des objets en {language}", "loadError": "Impossible de charger les noms traduits.", "empty": "Aucun objet à afficher.",
+    "cols": { "object": "Objet", "original": "Original", "translated": "En {language}" }
+  },
+  "recompute": {
+    "eyebrow": "Formules", "title": "Recalculer les valeurs stockées", "lead": "Les valeurs des formules et cumuls se mettent à jour quand les enregistrements changent. Lancez ce calcul après un import en masse ou une modification de formule pour tout recalculer.",
+    "fields": "{n, plural, one {1 champ est recalculé : {names}} other {# champs sont recalculés : {names}}}", "none": "Cet objet n'a pas encore de champ formule ou cumul.", "progress": "Progression du recalcul",
+    "running": "Recalcul en cours... {pct} %", "done": "{n} enregistrements recalculés.", "failed": "Le recalcul ne s'est pas terminé. Réessayez dans un instant.", "run": "Recalculer maintenant", "lastRun": "Dernier calcul {when}",
+    "neverRun": "Pas encore lancé", "adminOnly": "Seules les personnes qui gèrent le modèle de données peuvent le lancer."
+  },
+  "ngLocations": { "state": "État", "lga": "Zone de gouvernement local" },
+  "duplicates": {
+    "on": { "name": "nom", "emails": "e-mail", "phones": "téléphone", "domain": "domaine", "website": "site web" },
+    "compact": "Doublon possible ({pct} % de correspondance) :", "more": "et {n} autres", "title": "Cela ressemble à un enregistrement existant", "titleMany": "Cela ressemble à des enregistrements existants",
+    "matched": "{pct} % de correspondance sur {on}", "hint": "Vous pouvez quand même enregistrer. Ouvrez d'abord la correspondance pour éviter un doublon."
+  },
+  "docPreview": {
+    "open": "Aperçu", "title": "Aperçu : {name}", "lead": "Le modèle rempli avec les valeurs de cet enregistrement.", "close": "Fermer", "view": "Vue", "tabPreview": "Aperçu", "tabFields": "Champs ({n})",
+    "loadError": "Impossible de charger l'aperçu.", "missing": "{n, plural, one {1 champ de fusion n'a pas de valeur sur cet enregistrement} other {# champs de fusion n'ont pas de valeur sur cet enregistrement}}", "emptyTemplate": "Ce modèle est vide",
+    "emptyTemplateHint": "Ajoutez des blocs au modèle pour les voir ici.", "page": "Aperçu du document", "fieldsFor": "Champs de fusion utilisés par ce modèle, lus sur les enregistrements {object}.", "fieldsAny": "Champs de fusion utilisés par ce modèle.",
+    "noFields": "Ce modèle n'a aucun champ de fusion.", "validate": "Vérifier le modèle", "valid": "Modèle valide : {fields} champs de fusion dans {blocks} blocs.", "invalid": "Le modèle contient des erreurs."
+  },
+  "library": {
+    "open": "Bibliothèque", "title": "Bibliothèque de documents", "lead": "Liez des fichiers existants à cet enregistrement, ou classez-en de nouveaux dans des dossiers.", "close": "Fermer", "search": "Rechercher des fichiers", "folders": "Dossiers", "all": "Tous les fichiers",
+    "newFolder": "Nouveau dossier", "folderName": "Nom du dossier", "createFolder": "Créer", "loadError": "Impossible de charger la bibliothèque.", "noMatch": "Aucun fichier ne correspond", "empty": "La bibliothèque est vide", "emptyHint": "Les documents générés et téléversés sont classés ici.",
+    "kind": { "UPLOAD": "Téléversé", "GENERATED": "Généré", "SIGNED": "Signé" }, "link": "Lier à l'enregistrement", "unlink": "Lié", "linked": "{name} lié à cet enregistrement", "unlinked": "{name} dissocié", "failed": "Cela n'a pas fonctionné. Réessayez."
+  },
+  "esign": {
+    "title": "Demandes de signature", "manage": "Gérer", "close": "Fermer", "cancel": "Annuler", "failed": "Cela n'a pas fonctionné. Réessayez.", "loadError": "Impossible de charger cette demande.",
+    "status": { "DRAFT": "Brouillon", "SENT": "Envoyée", "IN_PROGRESS": "En cours", "COMPLETED": "Terminée", "DECLINED": "Refusée", "VOIDED": "Annulée", "EXPIRED": "Expirée" },
+    "signedOf": "{done} sur {total} signées", "notSent": "Non envoyée, créée {when}", "readOnly": "Vous pouvez voir cette demande mais pas l'envoyer, la relancer ni l'annuler.",
+    "send": "Envoyer pour signature", "remind": "Envoyer un rappel", "void": "Annuler", "sentToast": "Envoyée pour signature", "remindedToast": "Rappel envoyé", "voidedToast": "Demande annulée",
+    "signers": "Signataires", "role": { "signer": "Signataire", "witness": "Témoin", "approver": "Approbateur", "cc": "Copie" }, "signer": { "PENDING": "En attente", "SENT": "Invité", "VIEWED": "Ouvert", "SIGNED": "Signé", "DECLINED": "Refusé" },
+    "viewedTimes": "{n, plural, one {Ouvert une fois} other {Ouvert # fois}}, dernière fois {when}", "notOpened": "Pas encore ouvert", "tracking": "Suivi", "trackingLine": "Ouvert {views} fois, {time} au total.", "noViews": "Personne ne l'a encore ouvert.",
+    "downloads": "Fichiers", "file": { "original": "Original", "signed": "Copie signée", "certificate": "Certificat" }, "audit": "Activité", "noAudit": "Aucune activité pour l'instant.",
+    "event": { "created": "Demande créée", "sent": "Envoyée pour signature", "viewed": "Ouverte par le signataire", "otp_sent": "Code envoyé au signataire", "otp_verified": "Le signataire a confirmé son code", "signed": "Signée", "declined": "Refusée", "voided": "Annulée", "reminded": "Rappel envoyé", "completed": "Toutes les signatures recueillies" },
+    "voidTitle": "Annuler cette demande ?", "voidLead": "Les signataires ne pourront plus signer. Cette action est irréversible.", "voidReason": "Motif (facultatif)", "voidConfirm": "Annuler la demande"
+  },
+  "warehouse": {
+    "title": "Entrepôt de données", "description": "Copiez les données du CRM dans votre propre entrepôt selon un calendrier, et transférez des enregistrements entre propriétaires en masse.", "tabs": "Sections de l'entrepôt de données", "tabSyncs": "Synchronisations", "tabTransfers": "Transferts de propriétaire",
+    "adminOnly": "Seuls les administrateurs des revenus peuvent gérer ceci.", "adminOnlyHint": "Vous pouvez lire cette page mais pas la modifier.", "new": "Nouvelle synchronisation", "neverRan": "{name} ne s'est pas encore exécutée.", "neverRanHint": "Utilisez Lancer pour vérifier la connexion.",
+    "loadError": "Impossible de charger les synchronisations.", "empty": "Aucune synchronisation d'entrepôt", "emptyHint": "Connectez BigQuery, Snowflake ou Postgres pour conserver une copie de vos données CRM pour les rapports.",
+    "cols": { "sync": "Synchronisation", "objects": "Objets", "every": "Exécution", "last": "Dernière exécution" }, "drivers": { "bigquery": "BigQuery", "snowflake": "Snowflake", "postgres": "Postgres" },
+    "intervals": { "60": "Toutes les heures", "360": "Toutes les 6 heures", "1440": "Tous les jours", "10080": "Toutes les semaines" }, "active": "Active", "paused": "En pause", "never": "Jamais exécutée", "runNow": "Lancer", "runStarted": "{name} est en cours",
+    "failed": "Cela n'a pas fonctionné. Réessayez.", "actions": "Actions de la synchronisation", "pause": "Mettre en pause", "resume": "Reprendre", "delete": "Supprimer", "deleteTitle": "Supprimer {name} ?", "deleteBody": "Le calendrier et son historique sont supprimés. Les données déjà dans votre entrepôt restent.",
+    "runs": { "title": "Historique : {name}", "lead": "Les dernières exécutions, les plus récentes en premier.", "started": "Début", "result": "Résultat", "rows": "Lignes copiées", "took": "Durée", "detail": "Détail", "empty": "Cette synchronisation ne s'est pas encore exécutée.", "status": { "SUCCESS": "Réussie", "PARTIAL": "Partielle", "FAILED": "Échec" } },
+    "sheet": {
+      "title": "Nouvelle synchronisation d'entrepôt", "lead": "Kasuwa teste la connexion avant d'enregistrer.", "close": "Fermer", "cancel": "Annuler", "create": "Connecter et enregistrer", "created": "{name} connecté", "failed": "Connexion impossible. Vérifiez les informations.",
+      "name": "Nom", "namePlaceholder": "Reporting financier", "driver": "Entrepôt", "drivers": { "bigquery": "BigQuery", "snowflake": "Snowflake", "postgres": "Postgres" },
+      "config": { "connectionString": "Chaîne de connexion", "projectId": "ID du projet", "dataset": "Jeu de données", "credentialsJson": "Clé de compte de service (JSON)", "account": "Compte", "user": "Utilisateur", "password": "Mot de passe", "warehouse": "Entrepôt", "database": "Base de données" },
+      "secretHint": "Stocké chiffré. Il n'est plus affiché ensuite.", "schema": "Schéma cible", "schemaHint": "Les tables sont créées ici et remplacées à chaque exécution.", "objects": "Objets à copier", "every": "Exécution",
+      "intervals": { "60": "Toutes les heures", "360": "Toutes les 6 heures", "1440": "Tous les jours", "10080": "Toutes les semaines" }
+    }
+  },
+  "transfers": {
+    "title": "Transférer des enregistrements à un autre propriétaire", "lead": "Pour un départ ou un changement de territoire. Faites d'abord un aperçu pour voir combien d'enregistrements sont concernés.", "object": "Enregistrements", "from": "Propriétaire actuel", "to": "Nouveau propriétaire", "unassigned": "Sans propriétaire",
+    "objects": { "lead": "Prospects", "company": "Comptes", "person": "Contacts", "opportunity": "Affaires", "ticket": "Tickets" }, "previewResult": "{n} {object} seraient transférés.", "doneResult": "{n} sur {total} transférés.",
+    "preview": "Aperçu", "move": "Transférer", "previewFirst": "Un aperçu est requis avant le transfert.", "adminOnly": "Seuls les administrateurs des revenus peuvent transférer des enregistrements.", "history": "Historique des transferts",
+    "cols": { "when": "Quand", "object": "Enregistrements", "owners": "Propriétaires", "found": "Trouvés", "moved": "Transférés", "mode": "Type" }, "modePreview": "Aperçu", "modeMoved": "Transféré", "empty": "Aucun transfert pour l'instant.", "loadError": "Impossible de charger l'historique.",
+    "confirmTitle": "Transférer ces enregistrements ?", "confirmBody": "Tous les {object} de {from} iront à {to}.", "moved": "{n} enregistrements transférés", "failed": "Impossible de transférer les enregistrements"
+  },
+  "gamification": {
+    "metrics": { "won_amount": "Revenu gagné", "won_count": "Affaires gagnées", "pipeline_created": "Pipeline créé", "deals_created": "Affaires créées", "tasks_completed": "Tâches terminées" },
+    "newTarget": "Fixer un objectif", "targetLead": "Les objectifs s'affichent en progression sur le classement.", "close": "Fermer", "cancel": "Annuler", "save": "Enregistrer l'objectif", "targetSaved": "Objectif enregistré", "failed": "Cela n'a pas fonctionné. Réessayez.",
+    "who": "Qui", "wholeTeam": "Toute l'équipe", "metric": "Mesure", "amount": "Objectif", "amountMoney": "En nairas", "starts": "Début", "ends": "Fin", "endsBefore": "La date de fin précède le début.",
+    "targetsTitle": "Objectifs", "loadError": "Impossible de charger ceci.", "noTargets": "Aucun objectif fixé.", "removeTarget": "Supprimer l'objectif", "targetRemoved": "Objectif supprimé", "adminOnly": "Seuls les administrateurs des revenus peuvent fixer des objectifs et lancer des concours.",
+    "contestsTitle": "Concours", "noContests": "Aucun concours.", "endsOn": "finit le {date}", "status": { "DRAFT": "Brouillon", "ACTIVE": "En cours", "FINISHED": "Terminé" }, "start": "Lancer", "started": "{name} lancé",
+    "noStandings": "Pas encore de classement.", "standings": "Classement : {name}"
+  },
+  "fieldMap": {
+    "home": "Accueil", "title": "Carte terrain", "subtitle": "Où votre équipe est passée, et où se trouvent vos comptes", "show": "Afficher", "checkIns": "Pointages", "objects": { "checkIn": "Pointages", "company": "Comptes" },
+    "loadError": "Impossible de charger les points de la carte", "lowBandwidth": "La carte est désactivée en mode bas débit. Les étapes sont listées à côté.", "mapLabel": "Carte des étapes terrain", "empty": "Rien à afficher pour l'instant",
+    "emptyHint": "Les pointages avec position apparaissent ici.", "stops": "{count, plural, one {1 étape} other {# étapes}}", "unlocated": "{count, plural, one {1 enregistrement n'a pas de position} other {# enregistrements n'ont pas de position}}", "open": "Voir les pointages sur la carte"
+  },
+  "timeline": { "eventType": "Type d'événement", "anyEvent": "Tous les événements" },
+  "approval": {
+    "title": "Approbation", "status": { "PENDING": "En attente", "APPROVED": "Approuvé", "REJECTED": "Rejeté", "RECALLED": "Rappelé" },
+    "explain": { "PENDING": "En attente des approbateurs. Vos modifications peuvent relancer la demande.", "APPROVED": "Cet enregistrement a été approuvé.", "REJECTED": "Un approbateur a rejeté cet enregistrement. Corrigez-le et soumettez à nouveau.", "RECALLED": "La demande a été rappelée." },
+    "noProcess": "Aucun processus d'approbation ne s'applique à ce type d'enregistrement.", "process": "Processus d'approbation", "processLabel": "{name} ({n, plural, one {1 étape} other {# étapes}})", "submit": "Soumettre pour approbation",
+    "submitted": "Soumis pour approbation", "failed": "Impossible de soumettre", "loadError": "Impossible de charger l'état d'approbation.", "runs": "Exécutions de workflows", "noRuns": "Aucun workflow ne s'est exécuté sur cet enregistrement.",
+    "run": { "RUNNING": "En cours", "WAITING": "En attente", "SUCCEEDED": "Terminé", "FAILED": "Échec", "STOPPED": "Arrêté" }
+  }
+}

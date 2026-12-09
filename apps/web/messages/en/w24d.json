@@ -1,0 +1,101 @@
+{
+  "nav": { "dataWarehouse": "Data warehouse" },
+  "optionUsage": {
+    "title": "Where these options are used", "total": "{n} records", "loadError": "Could not load option usage.", "unused": "No records use these options yet.",
+    "hint": "Renaming an option keeps its records. Removing one asks where those records should go.",
+    "cols": { "option": "Option", "value": "Stored value", "records": "Records", "share": "Share" }
+  },
+  "autoNumber": {
+    "open": "New auto-number field", "title": "New auto-number field", "lead": "Numbers each new record in order, for example JOB-00001.", "close": "Close", "cancel": "Cancel", "create": "Create field",
+    "created": "{label} created", "failed": "Could not create the field", "label": "Field name", "labelPlaceholder": "Job number", "apiName": "API name", "apiNameHint": "Letters and numbers, starting with a lowercase letter.",
+    "apiNameInvalid": "Use letters and numbers only, starting with a lowercase letter.", "apiNameTaken": "A field with this API name already exists.", "prefix": "Prefix", "digits": "Digits", "startsAt": "Starts at",
+    "preview": "First records:", "readOnlyNote": "People cannot edit this field. Numbers are given when a record is created and are never reused.", "existing": "Auto-number fields on this object"
+  },
+  "picklists": {
+    "loadError": "Could not load record types.", "empty": "No record types yet. Create one below, then choose which picklist options it offers.", "noPicklists": "This object has no picklist fields to restrict.",
+    "types": "Record types", "restricted": "{n} restricted", "allOptions": "All options", "heading": "Options offered to {type}", "lead": "Untick an option to hide it for records of this type. A field with every option ticked is not restricted.",
+    "save": "Save picklists", "saved": "Picklists saved", "failed": "Could not save the picklists", "discard": "Discard changes", "readOnly": "Only people who manage the data model can change these."
+  },
+  "localizedObjects": {
+    "title": "Object names in {language}", "loadError": "Could not load translated names.", "empty": "No objects to show.",
+    "cols": { "object": "Object", "original": "Original", "translated": "In {language}" }
+  },
+  "recompute": {
+    "eyebrow": "Formulas", "title": "Recompute stored values", "lead": "Formula and rollup values update as records change. Run this after a bulk import or a change to a formula to recalculate every record of this object.",
+    "fields": "{n, plural, one {1 field is recalculated: {names}} other {# fields are recalculated: {names}}}", "none": "This object has no formula or rollup fields yet.", "progress": "Recompute progress",
+    "running": "Recalculating... {pct}%", "done": "Recalculated {n} records.", "failed": "The recompute did not finish. Try again in a moment.", "run": "Recompute now", "lastRun": "Last run {when}",
+    "neverRun": "Not run yet", "adminOnly": "Only people who manage the data model can run this."
+  },
+  "ngLocations": { "state": "State", "lga": "Local government area" },
+  "duplicates": {
+    "on": { "name": "name", "emails": "email", "phones": "phone", "domain": "domain", "website": "website" },
+    "compact": "Possible duplicate ({pct}% match):", "more": "and {n} more", "title": "This looks like a record you already have", "titleMany": "These look like records you already have",
+    "matched": "{pct}% match on {on}", "hint": "You can still save. Open the match first to avoid a duplicate."
+  },
+  "docPreview": {
+    "open": "Preview", "title": "Preview: {name}", "lead": "The template filled in with this record's values.", "close": "Close", "view": "View", "tabPreview": "Preview", "tabFields": "Fields ({n})",
+    "loadError": "Could not load the preview.", "missing": "{n, plural, one {1 merge field has no value on this record} other {# merge fields have no value on this record}}", "emptyTemplate": "This template is empty",
+    "emptyTemplateHint": "Add blocks to the template to see them here.", "page": "Document preview", "fieldsFor": "Merge fields this template uses, read from {object} records.", "fieldsAny": "Merge fields this template uses.",
+    "noFields": "This template has no merge fields.", "validate": "Check template", "valid": "Template is valid: {fields} merge fields in {blocks} blocks.", "invalid": "The template has errors."
+  },
+  "library": {
+    "open": "Library", "title": "Document library", "lead": "Link existing files to this record, or file new ones in folders.", "close": "Close", "search": "Search files", "folders": "Folders", "all": "All files",
+    "newFolder": "New folder", "folderName": "Folder name", "createFolder": "Create", "loadError": "Could not load the library.", "noMatch": "No files match", "empty": "The library is empty", "emptyHint": "Generated and uploaded documents are filed here.",
+    "kind": { "UPLOAD": "Uploaded", "GENERATED": "Generated", "SIGNED": "Signed" }, "link": "Link to record", "unlink": "Linked", "linked": "{name} linked to this record", "unlinked": "{name} unlinked", "failed": "That did not work. Try again."
+  },
+  "esign": {
+    "title": "Signature requests", "manage": "Manage", "close": "Close", "cancel": "Cancel", "failed": "That did not work. Try again.", "loadError": "Could not load this request.",
+    "status": { "DRAFT": "Draft", "SENT": "Sent", "IN_PROGRESS": "In progress", "COMPLETED": "Completed", "DECLINED": "Declined", "VOIDED": "Voided", "EXPIRED": "Expired" },
+    "signedOf": "{done} of {total} signed", "notSent": "Not sent, created {when}", "readOnly": "You can see this request but not send, remind or void it.",
+    "send": "Send for signature", "remind": "Send reminder", "void": "Void", "sentToast": "Sent for signature", "remindedToast": "Reminder sent", "voidedToast": "Request voided",
+    "signers": "Signers", "role": { "signer": "Signer", "witness": "Witness", "approver": "Approver", "cc": "Copy" }, "signer": { "PENDING": "Waiting", "SENT": "Invited", "VIEWED": "Opened", "SIGNED": "Signed", "DECLINED": "Declined" },
+    "viewedTimes": "{n, plural, one {Opened once} other {Opened # times}}, last {when}", "notOpened": "Not opened yet", "tracking": "Tracking", "trackingLine": "Opened {views} times, {time} in total.", "noViews": "Nobody has opened it yet.",
+    "downloads": "Files", "file": { "original": "Original", "signed": "Signed copy", "certificate": "Certificate" }, "audit": "Activity", "noAudit": "No activity yet.",
+    "event": { "created": "Request created", "sent": "Sent for signature", "viewed": "Opened by signer", "otp_sent": "Code sent to signer", "otp_verified": "Signer confirmed their code", "signed": "Signed", "declined": "Declined", "voided": "Voided", "reminded": "Reminder sent", "completed": "All signatures collected" },
+    "voidTitle": "Void this request?", "voidLead": "Signers can no longer sign. This cannot be undone.", "voidReason": "Reason (optional)", "voidConfirm": "Void request"
+  },
+  "warehouse": {
+    "title": "Data warehouse", "description": "Copy CRM data into your own warehouse on a schedule, and move records between owners in bulk.", "tabs": "Data warehouse sections", "tabSyncs": "Warehouse syncs", "tabTransfers": "Owner transfers",
+    "adminOnly": "Only revenue admins can manage this.", "adminOnlyHint": "You can read this page but not change it.", "new": "New sync", "neverRan": "{name} has not run yet.", "neverRanHint": "Use Run now to check the connection.",
+    "loadError": "Could not load warehouse syncs.", "empty": "No warehouse syncs yet", "emptyHint": "Connect BigQuery, Snowflake or Postgres to keep a copy of your CRM data for reporting.",
+    "cols": { "sync": "Sync", "objects": "Objects", "every": "Runs", "last": "Last run" }, "drivers": { "bigquery": "BigQuery", "snowflake": "Snowflake", "postgres": "Postgres" },
+    "intervals": { "60": "Hourly", "360": "Every 6 hours", "1440": "Daily", "10080": "Weekly" }, "active": "Active", "paused": "Paused", "never": "Never run", "runNow": "Run now", "runStarted": "{name} is running",
+    "failed": "That did not work. Try again.", "actions": "Sync actions", "pause": "Pause", "resume": "Resume", "delete": "Delete", "deleteTitle": "Delete {name}?", "deleteBody": "The schedule and its run history are removed. Data already in your warehouse stays.",
+    "runs": { "title": "Run history: {name}", "lead": "The latest runs, newest first.", "started": "Started", "result": "Result", "rows": "Rows copied", "took": "Took", "detail": "Detail", "empty": "This sync has not run yet.", "status": { "SUCCESS": "Succeeded", "PARTIAL": "Partly done", "FAILED": "Failed" } },
+    "sheet": {
+      "title": "New warehouse sync", "lead": "Kasuwa tests the connection before saving.", "close": "Close", "cancel": "Cancel", "create": "Connect and save", "created": "{name} connected", "failed": "Could not connect. Check the details.",
+      "name": "Name", "namePlaceholder": "Finance reporting", "driver": "Warehouse", "drivers": { "bigquery": "BigQuery", "snowflake": "Snowflake", "postgres": "Postgres" },
+      "config": { "connectionString": "Connection string", "projectId": "Project ID", "dataset": "Dataset", "credentialsJson": "Service account key (JSON)", "account": "Account", "user": "User", "password": "Password", "warehouse": "Warehouse", "database": "Database" },
+      "secretHint": "Stored encrypted. It is not shown again.", "schema": "Target schema", "schemaHint": "Tables are created here and replaced on each run.", "objects": "Objects to copy", "every": "Runs",
+      "intervals": { "60": "Hourly", "360": "Every 6 hours", "1440": "Daily", "10080": "Weekly" }
+    }
+  },
+  "transfers": {
+    "title": "Move records to another owner", "lead": "For when someone leaves or territories change. Preview first to see how many records are affected.", "object": "Records", "from": "From owner", "to": "To owner", "unassigned": "No owner",
+    "objects": { "lead": "Leads", "company": "Accounts", "person": "Contacts", "opportunity": "Deals", "ticket": "Tickets" }, "previewResult": "{n} {object} would move.", "doneResult": "Moved {n} of {total}.",
+    "preview": "Preview", "move": "Move records", "previewFirst": "Preview is required before moving.", "adminOnly": "Only revenue admins can move records.", "history": "Transfer history",
+    "cols": { "when": "When", "object": "Records", "owners": "Owners", "found": "Found", "moved": "Moved", "mode": "Type" }, "modePreview": "Preview", "modeMoved": "Moved", "empty": "No transfers yet.", "loadError": "Could not load the history.",
+    "confirmTitle": "Move these records?", "confirmBody": "All {object} owned by {from} will move to {to}.", "moved": "Moved {n} records", "failed": "Could not move the records"
+  },
+  "gamification": {
+    "metrics": { "won_amount": "Revenue won", "won_count": "Deals won", "pipeline_created": "Pipeline created", "deals_created": "Deals created", "tasks_completed": "Tasks completed" },
+    "newTarget": "Set a target", "targetLead": "Targets show as progress on the leaderboard.", "close": "Close", "cancel": "Cancel", "save": "Save target", "targetSaved": "Target saved", "failed": "That did not work. Try again.",
+    "who": "Who", "wholeTeam": "Whole team", "metric": "Measure", "amount": "Target", "amountMoney": "In naira", "starts": "Starts", "ends": "Ends", "endsBefore": "End date is before the start.",
+    "targetsTitle": "Targets", "loadError": "Could not load this.", "noTargets": "No targets set yet.", "removeTarget": "Remove target", "targetRemoved": "Target removed", "adminOnly": "Only revenue admins can set targets and start contests.",
+    "contestsTitle": "Contests", "noContests": "No contests yet.", "endsOn": "ends {date}", "status": { "DRAFT": "Draft", "ACTIVE": "Running", "FINISHED": "Finished" }, "start": "Start", "started": "{name} started",
+    "noStandings": "No standings yet.", "standings": "Standings: {name}"
+  },
+  "fieldMap": {
+    "home": "Home", "title": "Field map", "subtitle": "Where your team has been, and where your accounts are", "show": "Show", "checkIns": "Check-ins", "objects": { "checkIn": "Check-ins", "company": "Accounts" },
+    "loadError": "Could not load map points", "lowBandwidth": "The map is off in low-bandwidth mode. The stops are listed beside it.", "mapLabel": "Map of field stops", "empty": "Nothing to map yet",
+    "emptyHint": "Check-ins with a location appear here.", "stops": "{count, plural, one {1 stop} other {# stops}}", "unlocated": "{count, plural, one {1 record has no location} other {# records have no location}}", "open": "View check-ins on the map"
+  },
+  "timeline": { "eventType": "Event type", "anyEvent": "All events" },
+  "approval": {
+    "title": "Approval", "status": { "PENDING": "Waiting", "APPROVED": "Approved", "REJECTED": "Rejected", "RECALLED": "Recalled" },
+    "explain": { "PENDING": "Waiting for approvers. Changes you make now may restart the request.", "APPROVED": "This record has been approved.", "REJECTED": "An approver rejected this record. Fix it and submit again.", "RECALLED": "The request was recalled." },
+    "noProcess": "No approval process applies to this kind of record.", "process": "Approval process", "processLabel": "{name} ({n, plural, one {1 step} other {# steps}})", "submit": "Submit for approval",
+    "submitted": "Submitted for approval", "failed": "Could not submit", "loadError": "Could not load the approval state.", "runs": "Workflow runs", "noRuns": "No workflow has run on this record.",
+    "run": { "RUNNING": "Running", "WAITING": "Waiting", "SUCCEEDED": "Done", "FAILED": "Failed", "STOPPED": "Stopped" }
+  }
+}

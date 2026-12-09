@@ -9,11 +9,12 @@ import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import type { WidgetProps } from '@/features/layouts/types';
 import { notify } from '@/shell/notify';
+import { DocumentLibrarySheet } from '@/features/w24d/documents/document-library-sheet';
+import { DocumentPreviewDialog } from '@/features/w24d/documents/document-preview-dialog';
+import { EnvelopeList } from '@/features/w24d/esign/envelope-list';
 
 type Template = { id: string; name: string };
 type Item = { id: string; fileId: string; name: string; kind: string; size: number; createdAt: string };
-type Envelope = { id: string; name: string; status: string; signers: { name: string; viewCount: number; viewSeconds: number; status: string }[] };
-const STATUS_COLOR: Record<string, 'gray' | 'blue' | 'orange' | 'green' | 'red'> = { DRAFT: 'gray', SENT: 'blue', IN_PROGRESS: 'orange', COMPLETED: 'green', DECLINED: 'red', VOIDED: 'gray', EXPIRED: 'gray' };
 
 /** Record-page widget (custom widget name `documents`): generate PDFs, file them, send for signature, track proposals. */
 export function DocumentsWidget({ object, recordId, editing }: WidgetProps) {
@@ -22,6 +23,9 @@ export function DocumentsWidget({ object, recordId, editing }: WidgetProps) {
   const tenant = getTenant();
   const [format, setFormat] = useState<'pdf' | 'docx'>('pdf');
   const [templateId, setTemplateId] = useState<string | null>(null);
+  const w = useTranslations('w24d');
+  const [preview, setPreview] = useState(false);
+  const [library, setLibrary] = useState(false);
   const [signFor, setSignFor] = useState<Item | null>(null);
   const [signer, setSigner] = useState({ name: '', email: '' });
 
@@ -35,11 +39,6 @@ export function DocumentsWidget({ object, recordId, editing }: WidgetProps) {
     queryFn: async () => (await api.get<{ data: Item[] }>('/documents/library/items', { query: { object, id: recordId } })).data,
     enabled: !editing,
   });
-  const envelopes = useQuery({
-    queryKey: qk(tenant, 'envelopes', object, recordId),
-    queryFn: async () => (await api.get<{ data: Envelope[] }>('/esign/envelopes', { query: { object, id: recordId } })).data,
-    enabled: !editing,
-  });
   const fail = (e: unknown) => notify.error(e, t('failed'));
   const generate = useMutation({
     mutationFn: () => api.post('/documents/generate', { templateId: templateId ?? templates.data?.[0]?.id, object, recordId, format }),
@@ -48,7 +47,7 @@ export function DocumentsWidget({ object, recordId, editing }: WidgetProps) {
   });
   const sendForSignature = useMutation({
     mutationFn: () => api.post('/esign/envelopes', { name: signFor!.name.replace(/\.pdf$/i, ''), source: { fileId: signFor!.fileId }, target: { object, id: recordId }, signers: [signer], send: true }),
-    onSuccess: () => { notify.success(t('sent')); setSignFor(null); void qc.invalidateQueries({ queryKey: qk(tenant, 'envelopes', object, recordId) }); },
+    onSuccess: () => { notify.success(t('sent')); setSignFor(null); void qc.invalidateQueries({ queryKey: qk(tenant, 'doc-items', object, recordId) }); },
     onError: fail,
   });
   const download = async (id: string) => window.open((await api.get<{ data: { url: string } }>(`/documents/library/items/${id}/download`)).data.url, '_blank', 'noopener');
@@ -62,6 +61,8 @@ export function DocumentsWidget({ object, recordId, editing }: WidgetProps) {
           <Field label={t('template')}>{(id) => <Select id={id} value={templateId ?? templates.data![0]!.id} onValueChange={setTemplateId} options={templates.data!.map((x) => ({ value: x.id, label: x.name }))} />}</Field>
           <Field label={t('format')}>{(id) => <Select id={id} value={format} onValueChange={(v) => setFormat(v as 'pdf' | 'docx')} options={[{ value: 'pdf', label: 'PDF' }, { value: 'docx', label: 'DOCX' }]} />}</Field>
           <Button variant="primary" leftIcon={<FileTextIcon size={14} />} loading={generate.isPending} onClick={() => generate.mutate()}>{t('generate')}</Button>
+          <Button variant="secondary" onClick={() => setPreview(true)}>{w('docPreview.open')}</Button>
+          <Button variant="ghost" onClick={() => setLibrary(true)}>{w('library.open')}</Button>
         </div>
       ) : (
         <Banner tone="info" title={t('noTemplates')} />
@@ -80,18 +81,9 @@ export function DocumentsWidget({ object, recordId, editing }: WidgetProps) {
       ) : (
         <EmptyState title={t('empty')} />
       )}
-      {!!envelopes.data?.length && (
-        <div className="flex flex-col gap-1 border-t border-border pt-2">
-          <strong className="text-sm">{t('signatures')}</strong>
-          {envelopes.data.map((e) => (
-            <div key={e.id} className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="min-w-0 flex-1 truncate">{e.name}</span>
-              <Tag color={STATUS_COLOR[e.status] ?? 'gray'}>{t(`status.${e.status}`)}</Tag>
-              <span className="text-fg-muted">{t('views', { count: e.signers.reduce((n, s) => n + s.viewCount, 0) })}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      <EnvelopeList object={object} recordId={recordId} canSend />
+      {preview && templates.data?.length ? <DocumentPreviewDialog open templateId={templateId ?? templates.data[0]!.id} templateName={templates.data.find((x) => x.id === (templateId ?? templates.data![0]!.id))?.name ?? ''} object={object} recordId={recordId} onClose={() => setPreview(false)} /> : null}
+      <DocumentLibrarySheet object={object} recordId={recordId} open={library} onClose={() => setLibrary(false)} />
       <Dialog
         open={!!signFor}
         onOpenChange={(o) => !o && setSignFor(null)}

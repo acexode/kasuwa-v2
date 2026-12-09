@@ -11,8 +11,11 @@ import { countLayoutsShowing } from './layout-usage';
 import { useConfirm } from '@/shell/confirm';
 import { errText, useInvalidate, type AdminField, type AdminObject } from './admin-model';
 import { OptionEditor } from './option-editor';
-import { BodyRow, FilterChip, HeadRow, Pill, SearchBox, Surface } from '@/features/relay/relay-ui';
+import { OptionUsageCard } from '@/features/w24d/data-model/option-usage-card';
+import { AutoNumberDialog } from '@/features/w24d/data-model/auto-number-dialog';
+import { BodyRow, FilterChip, HeadRow, Pill, relBtn, SearchBox, Surface } from '@/features/relay/relay-ui';
 import { KIND_TILES } from './new-field-sheet';
+import { useMyProfile } from '@/features/settings/profile/use-profile';
 
 /** Edit dialog for one field. Standard fields only allow label, description and visibility; custom fields also delete. */
 const ENCRYPTABLE = ['TEXT', 'EMAILS', 'PHONES'];
@@ -94,6 +97,7 @@ export function FieldEditDialog({ field, onClose, objectApiName }: { field: Admi
             <OptionEditor fieldId={field.id} options={field.options ?? []} isNullable={field.isNullable !== false} />
           </section>
         )}
+        {isSelect && (field.options ?? []).length > 0 && <OptionUsageCard fieldId={field.id} options={field.options ?? []} />}
       </div>
     </Dialog>
   );
@@ -128,6 +132,9 @@ export function FieldsTab({ object, allObjects }: { object: AdminObject; allObje
   const [source, setSource] = useState('');
   const [req, setReq] = useState('');
   const [showSystem, setShowSystem] = useState(false);
+  const [autoNumber, setAutoNumber] = useState(false);
+  const canEdit = useMyProfile().data?.permissionFlags.includes('DATA_MODEL') ?? false;
+  const w = useTranslations('w24d');
   const editField = object.fields.find((x) => x.id === editing);
   const visible = object.fields.filter((x) => x.isActive || x.isCustom);
   const system = visible.filter((x) => x.isSystem);
@@ -143,6 +150,7 @@ export function FieldsTab({ object, allObjects }: { object: AdminObject; allObje
         <SearchBox value={search} onChange={setSearch} placeholder={o('findField')} className="!w-[260px]" />
         <FilterChip label={o('source')} idle={o('anySource')} value={source} onChange={setSource} options={[{ value: 'custom', label: o('customOnly') }, { value: 'standard', label: o('standardOnly') }]} anyLabel={o('anySource')} prefix={false} />
         <FilterChip label={o('required')} idle={o('required')} value={req} onChange={setReq} options={[{ value: 'required', label: o('requiredOnly') }, { value: 'optional', label: o('optionalOnly') }]} anyLabel={o('anyRequired')} prefix={false} />
+        {canEdit ? <button type="button" className={`${relBtn} ml-auto`} onClick={() => setAutoNumber(true)}>{w('autoNumber.open')}</button> : null}
       </div>
       <Surface>
         <div role="table" aria-label={o('fields')}>
@@ -176,6 +184,7 @@ export function FieldsTab({ object, allObjects }: { object: AdminObject; allObje
           ) : null}
         </div>
       </Surface>
+      <AutoNumberDialog objectId={object.id} open={autoNumber} onClose={() => setAutoNumber(false)} />
       {editField && <FieldEditDialog key={editField.id} field={editField} objectApiName={object.apiName} onClose={() => setEditing(null)} />}
     </div>
   );

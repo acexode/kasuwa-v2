@@ -5,6 +5,7 @@ import { EmptyState } from '@kasuwa/ui';
 import { Disc } from '@/features/callcentre/cc-ui';
 import { BodyRow, HeadRow, Surface } from '@/features/relay/relay-ui';
 import { useGet } from '@/features/telephony/hooks';
+import { ContestsCard, TargetsAdminCard } from '@/features/w24d/sales/gamification-admin';
 import { BadgeChips, Podium, RankChange, RecentBadgesCard, SideSection, TargetsCard, useMetricFormat, type BadgeChip, type RecentBadge, type TargetProgress } from './board-parts';
 
 export type SalesRow = { rank: number; rankChange: number | null; memberId: string; name: string; team: string | null; wonAmount: number; wonCount: number; pipeline: number; quotaPct: number | null; badges: BadgeChip[] };
@@ -74,6 +75,8 @@ export function SalesView({ board }: { board: SalesBoard }) {
             ))}
           </SideSection>
           <TargetsCard targets={me.data?.progress ?? []} />
+          <TargetsAdminCard />
+          <ContestsCard />
           <RecentBadgesCard badges={board.recentBadges} />
         </div>
       </div>

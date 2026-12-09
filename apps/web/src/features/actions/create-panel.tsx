@@ -14,6 +14,7 @@ import { closeSidePanel, sidePanelBack } from '@/shell/registry/side-panels';
 import { useCreateRecord } from './create-record';
 import { useOpenRecord } from './open-created';
 import { LoadError } from '@/shell/load-error';
+import { DuplicateWarning } from '@/features/w24d/records/duplicate-warning';
 
 export type CreateRecordPanelProps = { object: string; defaults?: Record<string, unknown> };
 
@@ -66,6 +67,7 @@ export default function CreateRecordPanel({ object, defaults }: CreateRecordPane
       {fields.map((f) => (
         <FormField key={f.id} field={f} value={values[f.apiName]} error={errors[f.apiName]} onChange={(v) => setValues((s) => ({ ...s, [f.apiName]: v }))} />
       ))}
+      <DuplicateWarning object={object} record={values} />
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={sidePanelBack}>{t('cancel')}</Button>
         <Button type="submit" variant="primary" disabled={create.isPending}>{t('save')}</Button>

@@ -48,3 +48,4 @@ import './catalog/register';
 import './invoices/register';
 import './payments/register';
 import './quotes/register';
+import './w24d/register';
