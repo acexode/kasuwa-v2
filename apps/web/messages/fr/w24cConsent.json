@@ -1,0 +1,52 @@
+{
+  "manage": {
+    "open": "Gérer",
+    "title": "Gérer le consentement",
+    "subtitle": "Pour {name}",
+    "permission": "Autorisation de contacter",
+    "basis": "Base légale pour conserver ses données",
+    "done": "Terminé",
+    "note": "Chaque changement est inscrit au registre de consentement avec vous comme source. Un refus arrête aussitôt le marketing sur ce canal."
+  },
+  "channels": {
+    "purpose": "Finalité",
+    "none": "Aucun consentement n'a encore été enregistré pour cette finalité.",
+    "error": "Impossible de charger le registre de consentement.",
+    "since": "Depuis le {date}",
+    "noRecord": "Rien d'enregistré",
+    "noRecordShort": "Aucun",
+    "optIn": "Enregistrer l'accord",
+    "optOut": "Enregistrer le refus",
+    "noAccess": "Vous n'avez pas l'autorisation de modifier le consentement ici.",
+    "channel": { "EMAIL": "E-mail", "SMS": "SMS", "WHATSAPP": "WhatsApp", "VOICE": "Appels" }
+  },
+  "processing": {
+    "none": "Aucune base légale n'a encore été enregistrée.",
+    "error": "Impossible de charger la base légale.",
+    "basis": "Base légale",
+    "notice": "Version de l'avis",
+    "noticeHint": "L'avis de confidentialité qu'elle a vu, le cas échéant.",
+    "record": "Enregistrer la base",
+    "noAccess": "Vous n'avez pas l'autorisation de modifier le consentement ici."
+  },
+  "lead": {
+    "title": "Consentement",
+    "manage": "Gérer",
+    "empty": "Aucun consentement enregistré pour ce prospect.",
+    "error": "Impossible de charger le registre de consentement.",
+    "basis": "Base : {basis}",
+    "noBasis": "Aucune base légale enregistrée",
+    "channel": { "EMAIL": "E-mail", "SMS": "SMS", "WHATSAPP": "WhatsApp", "VOICE": "Appels", "PUSH": "Notif." }
+  },
+  "point": {
+    "title": "Rechercher une adresse",
+    "sub": "Consultez et enregistrez le consentement d'une adresse e-mail ou d'un numéro de téléphone, quel que soit son utilisateur.",
+    "address": "Adresse e-mail ou numéro de téléphone",
+    "invalid": "Saisissez une adresse e-mail ou un numéro de téléphone valide.",
+    "lookup": "Rechercher",
+    "history": "Changements récents",
+    "noHistory": "Rien n'a été enregistré sur cette adresse.",
+    "note": "Un refus enregistré ici s'applique à tous les contacts et prospects qui utilisent cette adresse.",
+    "channel": { "EMAIL": "E-mail", "SMS": "SMS", "WHATSAPP": "WhatsApp", "VOICE": "Appels", "PUSH": "Notif." }
+  }
+}

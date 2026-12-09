@@ -14,6 +14,7 @@ import { BodyRow, Crumbs, HeadRow, Pill, RelayHeader, RelayPage, Seg, StatCards,
 import { useMyProfile } from '@/features/settings/profile/use-profile';
 import { ForecastChart } from './forecast-chart';
 import { dayKey, whenText } from './lock-format';
+import { PeriodControls } from './period-controls';
 
 type Amounts = { PIPELINE: number; BEST_CASE: number; COMMIT: number; CLOSED: number };
 type Period = { id: string; name: string; kind: string; startsOn: string; endsOn: string };
@@ -128,6 +129,7 @@ export function ForecastPage() {
                   trigger={<button type="button" className={relChip} aria-label={t('period')}><CalendarIcon size={14} aria-hidden />{period.name}<ChevronDownIcon size={12} aria-hidden /></button>}
                   items={(periods.data ?? []).map((p) => ({ label: p.name, icon: p.id === periodId ? <CheckIcon size={14} /> : <span className="size-3.5" />, onSelect: () => setPeriodId(p.id) }))}
                 />
+                {isManager && lock && <PeriodControls periodId={periodId} periodName={period.name} lockAt={lock.lockAt} custom={lock.custom} locked={lock.locked} notSubmitted={Math.max(0, rows.length - submittedCount)} />}
                 <Seg label={t('title')} value={tab} onChange={setTab} options={[{ value: 'role', label: t('byRep') }, { value: 'territory', label: t('byTerritory') }]} />
                 <button type="button" className={relBtn} onClick={exportCsv}><DownloadIcon size={16} aria-hidden />{t('export')}</button>
                 <button type="button" className={relPrimary} disabled={submit.isPending || !rows.length || !!lock?.locked} onClick={() => submit.mutate()}>{t('submitTeam')}</button>

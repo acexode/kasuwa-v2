@@ -1,0 +1,52 @@
+{
+  "manage": {
+    "open": "Manage",
+    "title": "Manage consent",
+    "subtitle": "For {name}",
+    "permission": "Permission to message",
+    "basis": "Lawful basis to hold their data",
+    "done": "Done",
+    "note": "Every change go enter the consent ledger with you as the source. If person opt out, marketing for that channel go stop sharp sharp."
+  },
+  "channels": {
+    "purpose": "Purpose",
+    "none": "No consent don record for this purpose yet.",
+    "error": "We no fit load the consent record.",
+    "since": "Since {date}",
+    "noRecord": "Nothing don record",
+    "noRecordShort": "No record",
+    "optIn": "Record opt-in",
+    "optOut": "Record opt-out",
+    "noAccess": "You no get permission to change consent here.",
+    "channel": { "EMAIL": "Email", "SMS": "SMS", "WHATSAPP": "WhatsApp", "VOICE": "Phone calls" }
+  },
+  "processing": {
+    "none": "No lawful basis don record yet.",
+    "error": "We no fit load the lawful basis.",
+    "basis": "Lawful basis",
+    "notice": "Notice version",
+    "noticeHint": "The privacy notice wey the person see, if e get.",
+    "record": "Record basis",
+    "noAccess": "You no get permission to change consent here."
+  },
+  "lead": {
+    "title": "Consent",
+    "manage": "Manage",
+    "empty": "No consent don record for this lead yet.",
+    "error": "We no fit load the consent record.",
+    "basis": "Basis: {basis}",
+    "noBasis": "No lawful basis don record",
+    "channel": { "EMAIL": "Email", "SMS": "SMS", "WHATSAPP": "WhatsApp", "VOICE": "Calls", "PUSH": "Push" }
+  },
+  "point": {
+    "title": "Look up address",
+    "sub": "See and record consent for one email address or phone number, no matter who dey use am.",
+    "address": "Email address or phone number",
+    "invalid": "Enter correct email address or phone number.",
+    "lookup": "Look up",
+    "history": "Recent changes",
+    "noHistory": "Nothing don record for this address.",
+    "note": "If you record opt-out here, e go apply to every contact and lead wey dey use this address.",
+    "channel": { "EMAIL": "Email", "SMS": "SMS", "WHATSAPP": "WhatsApp", "VOICE": "Calls", "PUSH": "Push" }
+  }
+}

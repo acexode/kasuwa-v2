@@ -8,6 +8,7 @@ import { ContactAside } from './contact-aside';
 import { ContactDetails } from './contact-details';
 import { Facts } from './facts';
 import { RelationSections } from './record-fields';
+import { RecordSideTools } from './record-side-tools';
 import { rpCard } from './rp-ui';
 
 /** Default record layout: facts (300px) | activity | context (290px). Below `lg` the columns stack, activity first. `stacked` is the side-panel form. */
@@ -30,7 +31,7 @@ export function RecordWorkspace({ ctx, recordLabel, stacked, layoutName }: { ctx
         <ActivityPane ctx={ctx} readOnly={deleted} recordLabel={recordLabel} stacked={stacked} />
       </div>
       <aside aria-label={t('contextLabel')} className={cn('min-w-0 pb-6 pt-1', stacked ? 'order-3 px-4' : cn('max-lg:order-3 max-md:px-4 md:pb-5 md:pt-5', rpCard))}>
-        {contact ? <ContactAside personId={ctx.recordId} name={recordLabel} /> : <RelationSections object={ctx.object} recordId={ctx.recordId} />}
+        {contact ? <ContactAside personId={ctx.recordId} name={recordLabel} /> : <><RecordSideTools object={ctx.object} recordId={ctx.recordId} record={ctx.record} name={recordLabel} /><RelationSections object={ctx.object} recordId={ctx.recordId} /></>}
       </aside>
     </div>
   );

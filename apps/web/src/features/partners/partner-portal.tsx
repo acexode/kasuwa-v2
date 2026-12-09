@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Banner, Button, Card, EmptyState, Field, FileIcon, Input, Skeleton, Textarea } from '@kasuwa/ui';
+import { MdfClaimForm } from './mdf-claim-form';
 import { Pill } from '../portal/portal-ui';
 import { errMessage, usePortal } from '../portal/portal-context';
 
@@ -128,6 +129,8 @@ function MdfPage() {
   const p = usePortal();
   const q = useRows<Mdf>('/portal/partner/mdf');
   const [open, setOpen] = useState(false);
+  const [claiming, setClaiming] = useState<string | null>(null);
+  const tc = useTranslations('w24cSales.claim');
   const [form, setForm] = useState({ title: '', description: '', budget: '' });
   const create = useDo('/portal/partner/mdf', async (submit: boolean) => p.send('POST', '/portal/partner/mdf', { title: form.title, description: form.description || undefined, budget: toMoney(form.budget), submit }));
   const submit = useDo('/portal/partner/mdf', async (id: string) => p.send('POST', `/portal/partner/mdf/${id}/submit`));
@@ -148,7 +151,7 @@ function MdfPage() {
       {!rows.length ? <EmptyState title={t('empty')} /> : (
         <ul className="flex flex-col overflow-hidden rounded-xl ring-1 ring-ring">
           {rows.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-ring px-4 py-3.5 last:border-b-0 md:px-5"><span className="min-w-0 flex-1 text-[15px] font-semibold">{r.title}</span><span className="text-[15px] font-semibold tabular-nums">{money(r.approvedAmount ?? r.budget)}</span><Pill tone="gray">{t(`status.${r.status}`)}</Pill>{r.status === 'DRAFT' && <Button size="sm" variant="primary" onClick={() => submit.mutate(r.id)}>{t('submit')}</Button>}</li>
+            <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-ring px-4 py-3.5 last:border-b-0 md:px-5"><span className="min-w-0 flex-1 text-[15px] font-semibold">{r.title}</span><span className="text-[15px] font-semibold tabular-nums">{money(r.approvedAmount ?? r.budget)}</span><Pill tone="gray">{t(`status.${r.status}`)}</Pill>{r.status === 'DRAFT' && <Button size="sm" variant="primary" onClick={() => submit.mutate(r.id)}>{t('submit')}</Button>}{(r.status === 'APPROVED' || r.status === 'CLAIM_REJECTED') && r.approvedAmount && <Button size="sm" variant="primary" onClick={() => setClaiming(claiming === r.id ? null : r.id)}>{tc('open')}</Button>}{claiming === r.id && r.approvedAmount && <div className="w-full pt-2"><MdfClaimForm id={r.id} approved={r.approvedAmount} onDone={() => setClaiming(null)} /></div>}</li>
           ))}
         </ul>
       )}

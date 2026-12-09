@@ -160,7 +160,7 @@ export function ContactAside({ personId, name }: ContactAsideProps) {
           <button type="button" aria-pressed={showEmpty} onClick={() => setShowEmpty((s) => !s)} className="w-fit border-t border-divider pt-3 text-[13px] font-medium text-jade-link hover:underline">{showEmpty ? t('hideEmpty') : t('showEmpty')}</button>
         )}
       </div>
-      <div className="border-t border-divider pt-3"><ConsentHistoryCard personId={personId} /></div>
+      <div className="border-t border-divider pt-3"><ConsentHistoryCard personId={personId} name={name} /></div>
       <div className="border-t border-divider pt-3"><ContactMarketingCard personId={personId} /></div>
     </div>
   );
