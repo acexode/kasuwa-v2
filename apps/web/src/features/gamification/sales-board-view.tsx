@@ -37,7 +37,13 @@ export function SalesView({ board }: { board: SalesBoard }) {
   const { short, full } = useMetricFormat();
   const me = useGet<Me>('/gamification/me');
   const rows = board.rows;
-  if (rows.length === 0) return <Surface className="p-6"><EmptyState title={s('empty')} description={s('emptyHint')} /></Surface>;
+  if (rows.length === 0) return (
+    <div className="flex flex-col gap-4">
+      <Surface className="p-6"><EmptyState title={s('empty')} description={s('emptyHint')} /></Surface>
+      <TargetsAdminCard />
+      <ContestsCard />
+    </div>
+  );
   const quota = (v: number | null) => (v === null ? '—' : `${v}%`);
   return (
     <>
