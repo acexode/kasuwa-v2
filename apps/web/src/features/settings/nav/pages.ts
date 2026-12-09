@@ -36,9 +36,9 @@ const ROWS: Row[] = [
   ['channels', 'telephony', 'telephony', 'call'],
   ['channels', 'routing', 'routing', 'routing'],
   ['channels', 'dispositions', 'dispositions', 'split'],
-  ['channels', 'service-desk', 'service-desk', 'tickets'],
-  ['channels', 'ticket-rules', 'ticket-rules', 'routing'],
-  ['channels', 'shared-inboxes', 'shared-inboxes', 'email'],
+  ['channels', 'service-desk', 'service-desk', 'wrench'],
+  ['channels', 'ticket-rules', 'ticket-rules', 'alarm'],
+  ['channels', 'shared-inboxes', 'shared-inboxes', 'inbox'],
   ['channels', 'scripts', '/scripts', 'knowledge-base'], // not in the design: a shortcut to the call centre's scripts (a leading slash is a tenant-level route, not under /settings)
 
   ['layouts', 'navigation', 'navigation', 'sitemap', 'LAYOUTS'],
