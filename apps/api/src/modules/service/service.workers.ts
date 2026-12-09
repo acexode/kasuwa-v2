@@ -7,6 +7,7 @@ import { RecordsService } from '../../core/records/records.service';
 import { RedisService } from '../../core/redis/redis.module';
 import { systemContext } from '../../core/request-context/request-context';
 import { SlaService } from './sla.service';
+import { QUEUE_JOB_DEFAULTS } from '../../core/queue-defaults';
 
 export const SERVICE_QUEUE = 'w43-service';
 export const SERVICE_JOBS = { 'sla-sweep': { every: 60_000 }, 'auto-close': { every: 15 * 60_000 } } as const;
@@ -36,7 +37,7 @@ export class ServiceWorkers implements OnModuleInit, OnApplicationShutdown {
   async start(): Promise<void> {
     if (this.worker) return;
     const connection = this.redis.options;
-    this.queue = new Queue(SERVICE_QUEUE, { connection });
+    this.queue = new Queue(SERVICE_QUEUE, { connection, defaultJobOptions: QUEUE_JOB_DEFAULTS });
     for (const [name, opts] of Object.entries(SERVICE_JOBS)) await this.queue.upsertJobScheduler(name, opts, { name });
     this.worker = new Worker(SERVICE_QUEUE, (job) => this.run(job.name as ServiceJobName), { connection, concurrency: 1 });
     this.worker.on('error', (e) => this.log.error(e.message));

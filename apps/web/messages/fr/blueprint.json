@@ -15,7 +15,8 @@
     "move": "Passer",
     "attachments": "Joignez d'abord {needed} fichier(s) à la fiche ({have} joint(s)).",
     "approval": "Cette étape nécessite une demande approuvée. Soumettez d'abord la fiche pour approbation.",
-    "condition": "La fiche ne remplit pas les conditions de cette étape."
+    "condition": "La fiche ne remplit pas les conditions de cette étape.",
+    "role": "Votre rôle n'est pas autorisé à faire ce passage."
   },
   "editor": {
     "anyStage": "Toute étape",

@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
@@ -196,7 +197,7 @@ export function ContactTimelineCard({ personId, extraViews }: { personId: string
   const noteById = new Map((notes.data ?? []).map((n) => [n.id, n]));
   const callById = new Map((calls.data ?? []).map((c) => [c.id, c]));
   const label = (at: string) => {
-    const key = (d: string) => new Intl.DateTimeFormat('en-CA', { timeZone: fmt.timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(d));
+    const key = (d: string) => userDateTimeFormat('en-CA', { timeZone: fmt.timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(d));
     const now = new Date();
     if (key(at) === key(now.toISOString())) return tr('today');
     if (key(at) === key(new Date(now.getTime() - 86_400_000).toISOString())) return tr('yesterday');

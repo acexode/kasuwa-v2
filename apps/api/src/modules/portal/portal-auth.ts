@@ -96,7 +96,11 @@ export class PortalSessionResolver {
   }
 }
 
-type PortalRouteOpts = { kind?: PortalKind; perms?: string[]; feature?: 'tickets' | 'help' | 'community' };
+/** Features a portal must switch on (a missing key means off); every other feature is on until switched off. */
+export const OPT_IN_FEATURES: ReadonlySet<string> = new Set(['invoices', 'contact', 'callback', 'chat']);
+export const featureOn = (features: Readonly<Record<string, boolean>>, key: string): boolean => (OPT_IN_FEATURES.has(key) ? features[key] === true : features[key] !== false);
+
+type PortalRouteOpts = { kind?: PortalKind; perms?: string[]; feature?: 'tickets' | 'help' | 'community' | 'assistant' | 'invoices' | 'contact' | 'callback' | 'chat' };
 const PORTAL_ROUTE_KEY = 'kasuwa:portal-route';
 
 /** Guards a portal route: opaque portal token only (member JWTs are rejected), optional portal kind and permissions. */
@@ -113,7 +117,7 @@ export class PortalGuard implements CanActivate {
     if (!principal) throw unauthorized();
     const opts = this.reflector.getAllAndOverride<PortalRouteOpts | undefined>(PORTAL_ROUTE_KEY, [context.getHandler(), context.getClass()]) ?? {};
     if (opts.kind && principal.portalKind !== opts.kind) throw forbidden('This area belongs to a different portal');
-    if (opts.feature && principal.features[opts.feature] === false) throw forbidden('This feature is turned off for this portal');
+    if (opts.feature && !featureOn(principal.features, opts.feature)) throw forbidden('This feature is turned off for this portal');
     for (const perm of opts.perms ?? []) if (!principal.permissions.has(perm)) throw forbidden('Your portal role does not allow this');
     req.portal = principal;
     return true;

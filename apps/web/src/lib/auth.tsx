@@ -10,7 +10,7 @@ type AuthState =
   | { status: 'anonymous'; me: null }
   | { status: 'authenticated'; me: MeResponse };
 
-export type SignInResult = { status: 'ok'; me: MeResponse } | { status: 'challenge'; token: string };
+export type SignInResult = { status: 'ok'; me: MeResponse } | { status: 'challenge'; token: string; methods?: { code: boolean; sms: boolean } };
 
 export type SignUpInput = { name: string; email: string; password: string; workspaceName?: string };
 
@@ -89,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refreshMe,
       signIn: async (email, password) => {
         const r = await api.post<TokenResponse | LoginChallenge>('/auth/login', { email, password });
-        if ('challenge' in r) return { status: 'challenge', token: r.challenge.token };
+        if ('challenge' in r) return { status: 'challenge', token: r.challenge.token, methods: r.challenge.methods };
         return { status: 'ok', me: await afterToken(r) };
       },
       completeSignIn: async () => {

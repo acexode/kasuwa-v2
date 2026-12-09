@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
+import { EncryptionService } from '../../../core/crypto/encryption.service';
 import { DbService, row, rows } from '../../../core/db/db.service';
 import { type RequestContext, systemContext } from '../../../core/request-context/request-context';
 import { UsageService } from '../../usage/usage.service';
@@ -10,7 +11,11 @@ import { defaultModel, MODEL_CATALOGUE, providerAvailability } from '../llm/cata
 import { MockProvider } from '../llm/mock.provider';
 import type { CatalogueModel, LlmMessage, LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent, LlmToolSpec, ModelTier } from '../llm/types';
 import { BUILTIN_TEMPLATES, LANGUAGE_NAMES, PromptTemplate, pickTemplate, renderTemplate } from './prompts';
-import { AiMonthlyLimitError, MonthlyUsageCache } from './monthly-limit';
+import type Redis from 'ioredis';
+import { NotificationService } from '../../notifications/notifications.service';
+import { S7_REDIS } from '../../usage/redis';
+import { AiMonthlyLimitError, MonthlyUsageCache, limitStatus } from './monthly-limit';
+import { MONTH_RESERVE, MonthlyMeter } from './monthly-meter';
 import { createRedactor, Redactor } from './redact';
 
 export type AiSettings = {
@@ -27,7 +32,42 @@ export type AiSettings = {
   defaultFastModel: string | null;
   /** Credits the workspace may spend per calendar month; null means no limit. */
   monthlyCreditLimit: number | null;
+  /** When a call fails, retry once on another allowed model (a different provider when there is one). */
+  fallbackEnabled: boolean;
+  /** Provider keys this workspace brought itself. Only a hint (last four characters) is ever shown; the key stays encrypted. */
+  providerKeys: Record<string, ProviderKeyInfo>;
 };
+
+export type ProviderKeyInfo = { last4: string; baseUrl?: string; model?: string };
+type KeyBlob = Record<string, ProviderKeyInfo & { enc: string }>;
+
+const KEY_ENV: Record<string, string> = { anthropic: 'ANTHROPIC_API_KEY', openai: 'OPENAI_API_KEY', google: 'GOOGLE_GENERATIVE_AI_API_KEY', 'openai-compatible': 'OPENAI_COMPATIBLE_API_KEY' };
+export const KEYED_PROVIDERS = Object.keys(KEY_ENV);
+
+/**
+ * The environment the model call sees: platform keys, overlaid by the workspace's own. Without `decrypt` the overlaid values are
+ * placeholders, which is enough to answer "is this provider available?".
+ */
+export function effectiveEnv(settings: Pick<AiSettings, 'providerKeys'>, env: NodeJS.ProcessEnv = process.env, keys?: KeyBlob, decrypt?: (enc: string) => string): NodeJS.ProcessEnv {
+  const out: NodeJS.ProcessEnv = { ...env };
+  for (const [provider, info] of Object.entries(settings.providerKeys)) {
+    const name = KEY_ENV[provider];
+    if (!name) continue;
+    const enc = keys?.[provider]?.enc;
+    out[name] = decrypt && enc ? decrypt(enc) : 'workspace-key';
+    if (provider === 'openai-compatible') {
+      if (info.baseUrl) out.OPENAI_COMPATIBLE_BASE_URL = info.baseUrl;
+      if (info.model) out.OPENAI_COMPATIBLE_MODEL = info.model;
+    }
+  }
+  return out;
+}
+
+/** Pure: where to retry when `failed` errored. A different provider first (same tier, then any tier), then another model of the same provider. The offline mock is never a fallback. */
+export function pickFallback(failed: CatalogueModel, candidates: CatalogueModel[]): CatalogueModel | undefined {
+  const pool = candidates.filter((m) => m.id !== failed.id && m.provider !== 'mock');
+  return pool.find((m) => m.provider !== failed.provider && m.tier === failed.tier) ?? pool.find((m) => m.provider !== failed.provider) ?? pool.find((m) => m.tier === failed.tier) ?? pool[0];
+}
 
 export const DEFAULT_AI_SETTINGS: AiSettings = {
   enabledModels: null,
@@ -41,6 +81,8 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   defaultSmartModel: null,
   defaultFastModel: null,
   monthlyCreditLimit: null,
+  fallbackEnabled: false,
+  providerKeys: {},
 };
 
 export class AiPolicyError extends Error {
@@ -71,7 +113,7 @@ export type GatewayRequest = {
   signal?: AbortSignal;
 };
 
-export type GatewayResponse = LlmResponse & { model: string; provider: string; credits: number; cacheHit: boolean; redactions: number; callLogId?: string };
+export type GatewayResponse = LlmResponse & { model: string; provider: string; credits: number; cacheHit: boolean; redactions: number; callLogId?: string; fellBackFrom?: string };
 
 type Prepared = {
   model: CatalogueModel;
@@ -81,10 +123,14 @@ type Prepared = {
   template?: PromptTemplate;
   cacheKey: string | null;
   useCache: boolean;
+  /** Candidates the policy allows, and the environment (platform keys plus the workspace's own) providers run with. */
+  candidates: CatalogueModel[];
+  env: NodeJS.ProcessEnv;
+  fellBackFrom?: string;
 };
 
 /** Pure policy filter: which catalogue models may this tenant use right now. */
-export function eligibleModels(settings: AiSettings, catalogue: CatalogueModel[] = MODEL_CATALOGUE, env: NodeJS.ProcessEnv = process.env): CatalogueModel[] {
+export function eligibleModels(settings: AiSettings, catalogue: CatalogueModel[] = MODEL_CATALOGUE, env: NodeJS.ProcessEnv = effectiveEnv(settings)): CatalogueModel[] {
   const avail = providerAvailability(env);
   return catalogue.filter(
     (m) =>
@@ -101,18 +147,26 @@ export function eligibleModels(settings: AiSettings, catalogue: CatalogueModel[]
 @Injectable()
 export class AiGateway {
   private readonly providers = new Map<string, LlmProvider>();
+  /** The workspace's limit setting, cached briefly; the credits spent live in the shared meter. */
   private readonly monthly = new MonthlyUsageCache();
+  private readonly meter: MonthlyMeter;
 
   constructor(
     private readonly dbs: DbService,
     private readonly usage: UsageService,
     @Optional() @Inject('AI_PROVIDER_OVERRIDES') overrides?: LlmProvider[],
+    @Optional() @Inject(S7_REDIS) redis?: Redis,
+    @Optional() private readonly notifications?: NotificationService,
+    @Optional() private readonly crypto?: EncryptionService,
   ) {
+    this.meter = new MonthlyMeter(redis);
     this.providers.set('mock', new MockProvider());
     for (const p of overrides ?? []) this.providers.set(p.id, p);
   }
 
-  private provider(id: string): LlmProvider {
+  /** Registered providers (mock, tests) win; a workspace with its own key for the provider gets a client built with that key. */
+  private provider(id: string, env?: NodeJS.ProcessEnv, own = false): LlmProvider {
+    if (own && env && !this.providers.has(id)) return new AiSdkProvider(id as CatalogueModel['provider'], env);
     let p = this.providers.get(id);
     if (!p) {
       p = new AiSdkProvider(id as CatalogueModel['provider']);
@@ -124,23 +178,44 @@ export class AiGateway {
   // ---- settings ------------------------------------------------------------------------------------------------
 
   async getSettings(tenantId: string): Promise<AiSettings> {
+    return (await this.load(tenantId)).settings;
+  }
+
+  private async load(tenantId: string): Promise<{ settings: AiSettings; keys: KeyBlob }> {
     const r = await this.dbs.withTenantTx(systemContext(tenantId), (tx) => row<Record<string, unknown>>(tx, sql`select * from ai_settings`)).catch(() => undefined);
-    return r ? toSettings(r) : DEFAULT_AI_SETTINGS;
+    return r ? { settings: toSettings(r), keys: (r.provider_keys as KeyBlob | null) ?? {} } : { settings: DEFAULT_AI_SETTINGS, keys: {} };
+  }
+
+  /** Stores (or replaces) the workspace's own key for one provider, encrypted. */
+  async setProviderKey(ctx: RequestContext, provider: string, input: { apiKey: string; baseUrl?: string; model?: string }): Promise<ProviderKeyInfo> {
+    if (!KEY_ENV[provider]) throw new AiPolicyError(`${provider} does not take an API key`);
+    if (!this.crypto) throw new AiPolicyError('The workspace encryption key is not configured');
+    const info: ProviderKeyInfo = { last4: input.apiKey.slice(-4), ...(input.baseUrl ? { baseUrl: input.baseUrl } : {}), ...(input.model ? { model: input.model } : {}) };
+    const blob = JSON.stringify({ [provider]: { ...info, enc: this.crypto.encrypt(input.apiKey) } });
+    await this.dbs.withTenantTx(ctx, (tx) => tx.execute(sql`insert into ai_settings (tenant_id, provider_keys) values (${ctx.tenantId}, ${blob}::jsonb)
+      on conflict (tenant_id) do update set provider_keys = ai_settings.provider_keys || excluded.provider_keys, updated_at = now()`));
+    return info;
+  }
+
+  async removeProviderKey(ctx: RequestContext, provider: string): Promise<void> {
+    await this.dbs.withTenantTx(ctx, (tx) => tx.execute(sql`update ai_settings set provider_keys = provider_keys - ${provider}, updated_at = now()`));
   }
 
   async setSettings(ctx: RequestContext, patch: Partial<AiSettings>): Promise<AiSettings> {
     const s = { ...(await this.getSettings(ctx.tenantId)), ...patch };
     await this.dbs.withTenantTx(ctx, (tx) =>
       tx.execute(
-        sql`insert into ai_settings (tenant_id, enabled_models, allowed_providers, allowed_regions, redaction_enabled, sensitive_fields, cache_enabled, audit_retention_days, mcp_client_enabled, default_smart_model, default_fast_model, monthly_credit_limit)
-            values (${ctx.tenantId}, ${pgArr(s.enabledModels)}, ${pgArr(s.allowedProviders)}, ${pgArr(s.allowedRegions)}, ${s.redactionEnabled}, ${JSON.stringify(s.sensitiveFields)}::jsonb, ${s.cacheEnabled}, ${s.auditRetentionDays}, ${s.mcpClientEnabled}, ${s.defaultSmartModel}, ${s.defaultFastModel}, ${s.monthlyCreditLimit})
+        sql`insert into ai_settings (tenant_id, enabled_models, allowed_providers, allowed_regions, redaction_enabled, sensitive_fields, cache_enabled, audit_retention_days, mcp_client_enabled, fallback_enabled, default_smart_model, default_fast_model, monthly_credit_limit)
+            values (${ctx.tenantId}, ${pgArr(s.enabledModels)}, ${pgArr(s.allowedProviders)}, ${pgArr(s.allowedRegions)}, ${s.redactionEnabled}, ${JSON.stringify(s.sensitiveFields)}::jsonb, ${s.cacheEnabled}, ${s.auditRetentionDays}, ${s.mcpClientEnabled}, ${s.fallbackEnabled}, ${s.defaultSmartModel}, ${s.defaultFastModel}, ${s.monthlyCreditLimit})
             on conflict (tenant_id) do update set enabled_models = excluded.enabled_models, allowed_providers = excluded.allowed_providers,
               allowed_regions = excluded.allowed_regions, redaction_enabled = excluded.redaction_enabled, sensitive_fields = excluded.sensitive_fields,
-              cache_enabled = excluded.cache_enabled, audit_retention_days = excluded.audit_retention_days, mcp_client_enabled = excluded.mcp_client_enabled,
+              cache_enabled = excluded.cache_enabled, audit_retention_days = excluded.audit_retention_days, mcp_client_enabled = excluded.mcp_client_enabled, fallback_enabled = excluded.fallback_enabled,
               default_smart_model = excluded.default_smart_model, default_fast_model = excluded.default_fast_model, monthly_credit_limit = excluded.monthly_credit_limit, updated_at = now()`,
       ),
     );
     this.monthly.clear(ctx.tenantId);
+    // The limit may have moved either way: let the next call re-read the audit so the counter is exact.
+    await this.meter.reset(ctx.tenantId);
     return s;
   }
 
@@ -150,21 +225,59 @@ export class AiGateway {
     return Number(r?.c ?? 0);
   }
 
-  /** Refuses new calls once this month's credits reach the workspace limit. Cached for a few seconds. */
-  private async assertWithinMonthlyLimit(tenantId: string): Promise<void> {
+  /**
+   * Refuses new calls once this month's credits reach the workspace limit, and holds a small reservation for the call that is about to run.
+   * Check and hold are one atomic step on the shared meter, so parallel calls (even across API processes) cannot overshoot by a refresh window.
+   * Returns the credits held, to be settled by `finish` or released if the call fails.
+   */
+  private async reserveMonthly(tenantId: string): Promise<{ limit: number | null; held: number }> {
     let e = this.monthly.get(tenantId);
     if (!e) {
-      const limit = (await this.getSettings(tenantId)).monthlyCreditLimit;
-      this.monthly.set(tenantId, limit, limit === null ? 0 : await this.monthCredits(tenantId));
+      this.monthly.set(tenantId, (await this.getSettings(tenantId)).monthlyCreditLimit, 0);
       e = this.monthly.get(tenantId)!;
     }
-    if (e.limit !== null && e.used >= e.limit) throw new AiMonthlyLimitError(e.used, e.limit);
+    if (e.limit === null) return { limit: null, held: 0 };
+    const r = await this.meter.reserve(tenantId, e.limit, MONTH_RESERVE, () => this.monthCredits(tenantId));
+    if (!r.ok) {
+      await this.tellAdmins(tenantId, e.limit, r.used);
+      throw new AiMonthlyLimitError(r.used, e.limit);
+    }
+    return { limit: e.limit, held: MONTH_RESERVE };
+  }
+
+  /** Gives back a reservation when the call never produced a cost (provider error, cache hit, aborted stream). */
+  private async release(tenantId: string, held: number): Promise<void> {
+    if (held) await this.meter.settle(tenantId, -held);
+  }
+
+  /** In-app plus email notice to workspace admins, once per month at 80% and once at 100%. */
+  private async tellAdmins(tenantId: string, limit: number, used: number): Promise<void> {
+    if (!this.notifications) return;
+    const state = limitStatus(used, limit).state;
+    if (state !== 'warning' && state !== 'reached') return;
+    if (!(await this.meter.firstTime(tenantId, state))) return;
+    const admins = await this.dbs.withTenantTx(systemContext(tenantId), (tx) => rows<{ id: string }>(tx, sql`select distinct ra.target_id as id from role_assignment ra
+      join role_permission_flag f on f.role_id = ra.role_id where ra.target_type = 'member' and f.flag in ('WORKSPACE', 'AI_SETTINGS')`)).catch(() => []);
+    if (!admins.length) return;
+    const pct = Math.round((used / limit) * 100);
+    const reached = state === 'reached';
+    await this.notifications.notify(tenantId, {
+      memberIds: admins.map((a) => a.id),
+      type: reached ? 'ai.limit_reached' : 'ai.limit_warning',
+      title: reached ? 'Monthly AI limit reached' : `Monthly AI limit at ${pct}%`,
+      body: reached
+        ? `This workspace has used all ${limit.toLocaleString('en-US')} AI credits for the month. AI answers pause until next month, or until you raise the limit in Settings, AI, Models.`
+        : `This workspace has used ${Math.round(used).toLocaleString('en-US')} of ${limit.toLocaleString('en-US')} AI credits this month.`,
+      link: '/settings/ai/models',
+      data: { used: Math.round(used), limit, percent: pct },
+    }).catch(() => undefined);
   }
 
   async listModels(ctx: RequestContext) {
     const settings = await this.getSettings(ctx.tenantId);
     const ok = new Set(eligibleModels(settings).map((m) => m.id));
-    return MODEL_CATALOGUE.map((m) => ({ ...m, eligible: ok.has(m.id), available: providerAvailability()[m.provider] }));
+    const env = effectiveEnv(settings);
+    return MODEL_CATALOGUE.map((m) => ({ ...m, eligible: ok.has(m.id), available: providerAvailability(env)[m.provider], ownKey: !!settings.providerKeys[m.provider] }));
   }
 
   // ---- templates -----------------------------------------------------------------------------------------------
@@ -195,8 +308,10 @@ export class AiGateway {
   // ---- calls ---------------------------------------------------------------------------------------------------
 
   private async prepare(req: GatewayRequest): Promise<Prepared> {
-    const settings = await this.getSettings(req.ctx.tenantId);
-    const candidates = eligibleModels(settings);
+    const { settings, keys } = await this.load(req.ctx.tenantId);
+    const decrypt = this.crypto ? (enc: string) => this.crypto!.decrypt(enc) : undefined;
+    const env = effectiveEnv(settings, process.env, keys, decrypt);
+    const candidates = eligibleModels(settings, MODEL_CATALOGUE, effectiveEnv(settings));
     if (!candidates.length) throw new AiPolicyError('No AI model is allowed by this workspace data policy');
     let model: CatalogueModel | undefined;
     if (req.model) {
@@ -205,7 +320,7 @@ export class AiGateway {
     } else {
       const tier = req.tier ?? 'smart';
       const chosen = tier === 'smart' ? settings.defaultSmartModel : settings.defaultFastModel;
-      model = candidates.find((m) => m.id === chosen && m.tier === tier) ?? defaultModel(tier, candidates) ?? candidates.find((m) => m.tier === (req.tier ?? 'smart')) ?? candidates[0];
+      model = candidates.find((m) => m.id === chosen && m.tier === tier) ?? defaultModel(tier, candidates, effectiveEnv(settings)) ?? candidates.find((m) => m.tier === (req.tier ?? 'smart')) ?? candidates[0];
     }
     if (!model) throw new AiPolicyError('No matching model');
 
@@ -232,40 +347,76 @@ export class AiGateway {
     };
     const useCache = (req.cache ?? true) && settings.cacheEnabled && !req.tools?.length;
     const cacheKey = useCache ? createHash('sha256').update(JSON.stringify({ m: model.id, s: llmReq.system, ms: llmReq.messages, r: llmReq.responseSchema })).digest('hex') : null;
-    return { model, llmReq, redactor, settings, template, cacheKey, useCache };
+    return { model, llmReq, redactor, settings, template, cacheKey, useCache, candidates, env };
   }
 
-  private async gate(req: GatewayRequest): Promise<void> {
-    await this.assertWithinMonthlyLimit(req.ctx.tenantId);
-    const res = await this.usage.check({ tenantId: req.ctx.tenantId, metric: 'ai_tokens', quantity: 0, memberId: req.ctx.memberId, subjects: req.subjects });
-    if (!res.allowed) throw new AiLimitError(res);
-    // A per-call rate limit (metric `ai_call`) can be configured separately from the token quota.
-    const rate = await this.usage.check({ tenantId: req.ctx.tenantId, metric: 'ai_call', quantity: 1, memberId: req.ctx.memberId, subjects: req.subjects });
-    if (!rate.allowed) throw new AiLimitError(rate);
+  /** Runs every limit check; returns the monthly credits held for this call. */
+  private async gate(req: GatewayRequest): Promise<number> {
+    const { held } = await this.reserveMonthly(req.ctx.tenantId);
+    try {
+      const res = await this.usage.check({ tenantId: req.ctx.tenantId, metric: 'ai_tokens', quantity: 0, memberId: req.ctx.memberId, subjects: req.subjects });
+      if (!res.allowed) throw new AiLimitError(res);
+      // A per-call rate limit (metric `ai_call`) can be configured separately from the token quota.
+      const rate = await this.usage.check({ tenantId: req.ctx.tenantId, metric: 'ai_call', quantity: 1, memberId: req.ctx.memberId, subjects: req.subjects });
+      if (!rate.allowed) throw new AiLimitError(rate);
+    } catch (e) {
+      await this.release(req.ctx.tenantId, held);
+      throw e;
+    }
+    return held;
   }
 
   async complete(req: GatewayRequest): Promise<GatewayResponse> {
-    await this.gate(req);
-    const p = await this.prepare(req);
-    if (p.cacheKey) {
-      const hit = await this.dbs.withTenantTx(req.ctx, (tx) => row<{ response: string }>(tx, sql`select response from ai_cache where key = ${p.cacheKey} and created_at > now() - interval '24 hours'`));
-      if (hit) {
-        const out: LlmResponse = { text: hit.response, toolCalls: [], usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, finish: 'stop' };
-        const log = await this.finish(req, p, out, true);
-        return { ...out, text: p.redactor.restore(out.text), ...log, cacheHit: true };
+    const held = await this.gate(req);
+    try {
+      const p = await this.prepare(req);
+      if (p.cacheKey) {
+        const hit = await this.dbs.withTenantTx(req.ctx, (tx) => row<{ response: string }>(tx, sql`select response from ai_cache where key = ${p.cacheKey} and created_at > now() - interval '24 hours'`));
+        if (hit) {
+          const out: LlmResponse = { text: hit.response, toolCalls: [], usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, finish: 'stop' };
+          const log = await this.finish(req, p, out, true, held);
+          return { ...out, text: p.redactor.restore(out.text), ...log, cacheHit: true };
+        }
       }
+      let used = p;
+      let raw: LlmResponse;
+      try {
+        raw = await this.run(used).generate(used.llmReq);
+      } catch (e) {
+        used = this.fallback(req, p, e);
+        raw = await this.run(used).generate(used.llmReq);
+      }
+      return await this.afterCall(req, used, raw, held);
+    } catch (e) {
+      await this.release(req.ctx.tenantId, held);
+      throw e;
     }
-    const raw = await this.provider(p.model.provider).generate(p.llmReq);
-    return this.afterCall(req, p, raw);
   }
 
   /** Streams text deltas (placeholders restored on the fly), then a final `done` with usage. */
   async *stream(req: GatewayRequest): AsyncGenerator<LlmStreamEvent | { type: 'meta'; response: GatewayResponse }> {
-    await this.gate(req);
+    const held = await this.gate(req);
+    let settled = false;
+    try {
     const p = await this.prepare({ ...req, cache: false });
     let pending = '';
     let final: LlmResponse | undefined;
-    for await (const ev of this.provider(p.model.provider).stream(p.llmReq)) {
+    let started = false;
+    let used = p;
+    const events = async function* (self: AiGateway): AsyncGenerator<LlmStreamEvent> {
+      try {
+        for await (const ev of self.run(used).stream(used.llmReq)) {
+          if (ev.type === 'text') started = true;
+          yield ev;
+        }
+      } catch (e) {
+        // Once text has reached the user the answer cannot be swapped for another model's.
+        if (started) throw e;
+        used = self.fallback(req, used, e);
+        for await (const ev of self.run(used).stream(used.llmReq)) yield ev;
+      }
+    };
+    for await (const ev of events(this)) {
       if (ev.type === 'done') {
         final = ev.response;
         continue;
@@ -280,13 +431,30 @@ export class AiGateway {
     }
     if (pending) yield { type: 'text', delta: p.redactor.restore(pending) };
     if (!final) throw new Error('Provider stream ended without a result');
-    const response = await this.afterCall(req, p, final);
+    settled = true;
+    const response = await this.afterCall(req, used, final, held);
     yield { type: 'done', response };
     yield { type: 'meta', response };
+    } finally {
+      // An aborted or failed stream never reached `finish`, so its reservation goes back.
+      if (!settled) await this.release(req.ctx.tenantId, held);
+    }
   }
 
-  private async afterCall(req: GatewayRequest, p: Prepared, raw: LlmResponse): Promise<GatewayResponse> {
-    const log = await this.finish(req, p, raw, false);
+  private run(p: Prepared): LlmProvider {
+    return this.provider(p.model.provider, p.env, true);
+  }
+
+  /** The prepared call retargeted at the fallback model, or the original error when fallback is off, not allowed or has nowhere to go. */
+  private fallback(req: GatewayRequest, p: Prepared, error: unknown): Prepared {
+    if (!p.settings.fallbackEnabled || req.signal?.aborted || (error as { name?: string } | undefined)?.name === 'AbortError' || p.fellBackFrom) throw error;
+    const alt = pickFallback(p.model, p.candidates);
+    if (!alt) throw error;
+    return { ...p, model: alt, llmReq: { ...p.llmReq, model: alt.id }, fellBackFrom: p.model.id, cacheKey: null, useCache: false };
+  }
+
+  private async afterCall(req: GatewayRequest, p: Prepared, raw: LlmResponse, held: number): Promise<GatewayResponse> {
+    const log = await this.finish(req, p, raw, false, held);
     if (p.cacheKey && raw.finish === 'stop' && raw.text) {
       await this.dbs.withTenantTx(req.ctx, (tx) =>
         tx.execute(sql`insert into ai_cache (tenant_id, key, response, model) values (${req.ctx.tenantId}, ${p.cacheKey}, ${raw.text}, ${p.model.id})
@@ -299,15 +467,19 @@ export class AiGateway {
       toolCalls: raw.toolCalls.map((c) => ({ ...c, args: p.redactor.restoreDeep(c.args) })),
       ...log,
       cacheHit: false,
+      ...(p.fellBackFrom ? { fellBackFrom: p.fellBackFrom } : {}),
     };
   }
 
   /** Records usage, credits and the redacted prompt/response audit row. */
-  private async finish(req: GatewayRequest, p: Prepared, res: LlmResponse, cacheHit: boolean) {
+  private async finish(req: GatewayRequest, p: Prepared, res: LlmResponse, cacheHit: boolean, held = 0) {
     const m = p.model;
     const credits = (res.usage.input / 1000) * m.creditsPer1kInput + (res.usage.output / 1000) * m.creditsPer1kOutput + ((res.usage.cacheRead + res.usage.cacheWrite) / 1000) * m.creditsPer1kCache;
+    // Turn the reservation into the real cost; at 80% and 100% the admins hear about it once.
+    const total = await this.meter.settle(req.ctx.tenantId, (cacheHit ? 0 : credits) - held);
+    const limit = this.monthly.get(req.ctx.tenantId)?.limit ?? null;
+    if (total !== null && limit !== null) void this.tellAdmins(req.ctx.tenantId, limit, total);
     if (!cacheHit) {
-      this.monthly.add(req.ctx.tenantId, credits);
       await this.usage.record({
         tenantId: req.ctx.tenantId,
         kind: 'ai_tokens',
@@ -367,6 +539,8 @@ function toSettings(r: Record<string, unknown>): AiSettings {
     defaultSmartModel: (r.default_smart_model as string | null) ?? null,
     defaultFastModel: (r.default_fast_model as string | null) ?? null,
     monthlyCreditLimit: r.monthly_credit_limit == null ? null : Number(r.monthly_credit_limit),
+    fallbackEnabled: r.fallback_enabled === true,
+    providerKeys: Object.fromEntries(Object.entries((r.provider_keys as KeyBlob | null) ?? {}).map(([k, v]) => [k, { last4: v.last4, ...(v.baseUrl ? { baseUrl: v.baseUrl } : {}), ...(v.model ? { model: v.model } : {}) }])),
   };
 }
 
@@ -374,7 +548,7 @@ function toSettings(r: Record<string, unknown>): AiSettings {
  * Whether chat can answer at all: a real provider key is configured and allowed by the workspace policy.
  * Outside production the built-in mock provider also counts, so local setups keep working without keys.
  */
-export function isAiConfigured(settings: AiSettings, env: NodeJS.ProcessEnv = process.env): boolean {
+export function isAiConfigured(settings: AiSettings, env: NodeJS.ProcessEnv = effectiveEnv(settings)): boolean {
   const models = eligibleModels(settings, MODEL_CATALOGUE, env);
   if (models.some((m) => m.provider !== 'mock')) return true;
   return env.NODE_ENV !== 'production' && models.length > 0;

@@ -84,7 +84,20 @@
       "leadsWaiting": "Leads waiting",
       "opportunities": "Your deals",
       "noOpportunities": "No deals yet.",
-      "quotesUnavailable": "Quote details are not available yet."
+      "quotesUnavailable": "Quotes are not available for this workspace.",
+      "quote": "Quote",
+      "showQuote": "Details",
+      "hideQuote": "Hide",
+      "quoteFailed": "Could not load this quote.",
+      "version": "Version {n}",
+      "validUntil": "Valid until {date}",
+      "item": "Item",
+      "qty": "Qty",
+      "unit": "Unit price",
+      "lineTotal": "Total",
+      "subtotal": "Subtotal",
+      "tax": "Tax",
+      "total": "Total"
     }
   },
   "admin": {

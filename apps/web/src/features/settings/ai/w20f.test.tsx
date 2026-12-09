@@ -7,6 +7,7 @@ import { server } from '@/test/msw';
 import { messages, renderApp } from '@/test/render';
 import settingsNav from '../../../../messages/en/settingsNav.json';
 import w20f from '../../../../messages/en/w20f.json';
+import w23d from '../../../../messages/en/w23d.json';
 import wsettings from '../../../../messages/en/wsettings.json';
 import frW from '../../../../messages/fr/w20f.json';
 import pcmW from '../../../../messages/pcm/w20f.json';
@@ -24,7 +25,7 @@ vi.mock('next/navigation', async () => {
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => '/acme/settings/ai', useParams: () => ({ tenant: 'acme' }) };
 });
 
-const msgs = { ...messages, settingsNav, w20f, wsettings };
+const msgs = { ...messages, settingsNav, w20f, w23d, wsettings };
 const ok = (data: unknown) => HttpResponse.json({ data });
 const DAY = 86_400_000;
 
@@ -93,7 +94,8 @@ describe('models and data policy', () => {
     expect(screen.getByText('74,000')).toBeTruthy();
     expect(screen.getByText('card_number')).toBeTruthy();
     expect(screen.getByRole('switch', { name: 'GPT-4.1' }).hasAttribute('disabled')).toBe(true);
-    expect(screen.getAllByRole('button', { name: /Add API key/ })[0]!.hasAttribute('disabled')).toBe(true);
+    // Workspace keys are real now: the button opens the key dialog.
+    expect(screen.getAllByRole('button', { name: /Add API key/ })[0]!.hasAttribute('disabled')).toBe(false);
   });
 
   it('saves a switched-off model, a new field and a default model in one request', async () => {
@@ -333,7 +335,8 @@ describe('tools', () => {
     expect(screen.getByText('Ask a person')).toBeTruthy();
     expect(await screen.findByText('4,210')).toBeTruthy();
     expect(screen.getAllByText('Always on')).toHaveLength(2);
-    expect(screen.getByText('Always asks')).toBeTruthy();
+    // Each tool that is not locked has an approval choice that starts on the tool's own rule.
+    expect(screen.getAllByText(/(tool default)/)).toHaveLength(2);
     expect(screen.getByText('4 of 4 tools shown')).toBeTruthy();
     expect(screen.getByRole('switch', { name: 'get_record' }).hasAttribute('disabled')).toBe(true);
   });
@@ -373,7 +376,25 @@ describe('skills', () => {
 
   const skill = (over: Partial<Skill>): Skill => ({ id: 's1', name: 'collections-call-prep', label: 'Collections call prep', description: 'Before a collections call', body: '## Before the call\n1. Get the account', isSystem: false, isActive: true, ...over });
   const list = [skill({}), skill({ id: 's2', name: 'deal-review', label: 'Deal review', description: 'Risks and next steps', isSystem: true, body: '- Risks' })];
-  const base = () => server.use(http.get('/api/v1/ai/skills', () => ok(list)));
+  const base = () => server.use(
+    http.get('/api/v1/ai/skills', () => ok(list)),
+    http.get('/api/v1/roles', () => ok([{ id: 'r-sales', label: 'Sales rep' }])),
+    http.get('/api/v1/teams', () => ok([{ id: 't-collect', name: 'Collections' }])),
+  );
+
+  it('limits a skill to a role and saves the limit', async () => {
+    base();
+    let body: unknown;
+    server.use(http.put('/api/v1/ai/skills/:name', async ({ request }) => { body = await request.json(); return ok({}); }));
+    renderApp(<SkillsPage />, { msgs });
+    expect(await screen.findByDisplayValue('Collections call prep')).toBeTruthy();
+    expect(screen.getByText('Everyone in the workspace can use this skill.')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: /Add a role/ }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Sales rep' }));
+    expect(screen.getByText('Only the roles and teams below can use this skill.')).toBeTruthy();
+    await userEvent.click(await screen.findByRole('button', { name: /^Save/ }));
+    await waitFor(() => expect(body).toMatchObject({ allowedRoleIds: ['r-sales'], allowedTeamIds: [] }));
+  });
 
   it('lists skills with their kind and renders the playbook preview', async () => {
     base();
@@ -383,7 +404,7 @@ describe('skills', () => {
     expect(screen.getByText('Built-in')).toBeTruthy();
     const preview = screen.getByLabelText('Preview');
     expect(within(preview).getByText('Before the call')).toBeTruthy();
-    expect(screen.getByText(/Limiting a skill to roles or teams is not available yet/)).toBeTruthy();
+    expect(screen.getByText('Everyone in the workspace can use this skill.')).toBeTruthy();
   });
 
   it('saves an edited playbook', async () => {

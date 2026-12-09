@@ -84,7 +84,20 @@
       "leadsWaiting": "Leads wey dey wait",
       "opportunities": "Your deals",
       "noOpportunities": "No deal yet.",
-      "quotesUnavailable": "Quote details never dey available."
+      "quotesUnavailable": "Quotes no dey for this workspace.",
+      "quote": "Quote",
+      "showQuote": "Details",
+      "hideQuote": "Hide",
+      "quoteFailed": "We no fit load this quote.",
+      "version": "Version {n}",
+      "validUntil": "Valid reach {date}",
+      "item": "Item",
+      "qty": "Qty",
+      "unit": "Unit price",
+      "lineTotal": "Total",
+      "subtotal": "Subtotal",
+      "tax": "Tax",
+      "total": "Total"
     }
   },
   "admin": {

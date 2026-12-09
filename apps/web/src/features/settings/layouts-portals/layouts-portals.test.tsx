@@ -228,10 +228,11 @@ describe('portals page', () => {
     expect(screen.getByRole('button', { name: 'Partner portal' })).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Open and follow tickets' })).toBeChecked();
     expect(screen.getByRole('switch', { name: 'Join the community' })).not.toBeChecked();
-    // Capabilities that do not exist yet are shown off, disabled, and say so.
-    expect(screen.getByRole('switch', { name: 'See and pay invoices' })).toBeDisabled();
-    expect(screen.getAllByText('Not available yet').length).toBeGreaterThanOrEqual(5);
-    expect(screen.getByRole('checkbox', { name: /Company SSO/ })).toBeDisabled();
+    // Customer-only capabilities are real, opt-in switches, and single sign-on can be set up.
+    expect(screen.getByRole('switch', { name: 'See and pay invoices' })).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: 'See and pay invoices' })).toBeEnabled();
+    expect(screen.queryByText('Not available yet')).toBeNull();
+    expect(screen.getByRole('checkbox', { name: /Company SSO/ })).toBeEnabled();
   });
 
   it('saves the feature switches inside settings and keeps the other settings', async () => {
@@ -274,7 +275,7 @@ describe('booking pages page', () => {
     expect(screen.getByRole('switch', { name: 'Saturday' })).not.toBeChecked();
     expect(screen.getAllByText('Unavailable')).toHaveLength(5);
     expect(screen.getByLabelText('Question 1')).toHaveValue('How many vans?');
-    expect(screen.getByRole('switch', { name: /Confirm on WhatsApp/ })).toBeDisabled();
+    expect(screen.getByRole('switch', { name: /Confirm on WhatsApp/ })).toBeEnabled();
   });
 
   it('saves edited hours and an added question, leaving untouched days as stored', async () => {

@@ -44,6 +44,7 @@ const PROBES: Record<string, string> = {
   OmnichannelModule: '/channels/accounts',
   CommerceModule: '/commerce/settings',
   Contact360Module: '/contacts/{personId}/profile',
+  SubscriptionModule: '/billing/plans',
 };
 
 let app: NestExpressApplication;

@@ -37,6 +37,7 @@ export function ScreenPopCard({ pop, onClose }: { pop: ScreenPop; onClose: () =>
         <div className="min-w-0 flex-1">
           <div className="text-xs text-fg-muted">{pop.direction === 'INBOUND' ? t('inbound') : t('outbound')} · {pop.number ?? t('unknownNumber')}</div>
           <h2 className="truncate text-md font-semibold">{pop.contact?.name || t('unknownCaller')}</h2>
+          {pop.contact?.namePronunciation && <div className="text-sm text-fg-muted">{t('sayName', { guide: pop.contact.namePronunciation })}</div>}
           {pop.contact && <div className="text-sm text-fg-muted">{[pop.contact.jobTitle, pop.contact.companyName].filter(Boolean).join(' · ')}</div>}
         </div>
         <IconButton label={t('dismiss')} icon={<CloseIcon size={16} />} onClick={onClose} />

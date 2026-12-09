@@ -48,15 +48,15 @@ export type PortalInfo = {
   name: string; kind: 'customer' | 'partner' | 'bpo'; slug: string; tenant: string;
   branding: { logoUrl?: string | null; accent?: string; radius?: string; title?: string; welcome?: string; supportEmail?: string };
   /** What the portal turns on for its users (Settings > Portals). Missing means on. */
-  features?: { tickets?: boolean; help?: boolean; community?: boolean };
-  signIn: { password: boolean; emailOtp: boolean; otpAfterPassword: boolean; sso: boolean };
+  features?: { tickets?: boolean; help?: boolean; community?: boolean; assistant?: boolean; invoices?: boolean; contact?: boolean; callback?: boolean; chat?: boolean };
+  signIn: { password: boolean; emailOtp: boolean; otpAfterPassword: boolean; sso: boolean; ssoLabel?: string | null };
   /** The workspace's published policies (Settings > Legal). */
   legal?: { privacyPolicyUrl: string | null; termsUrl: string | null };
 };
 
 export type PortalMe = {
   id: string; email: string; name: string; locale: string; role: string; kind: 'customer' | 'partner' | 'bpo'; permissions: string[];
-  accountId: string | null; partnerId: string | null; programmeIds: string[]; capabilities: { support: boolean };
+  accountId: string | null; partnerId: string | null; programmeIds: string[]; capabilities: { support: boolean; invoices?: boolean; contact?: boolean; callback?: boolean; chat?: boolean; assistant?: boolean };
 };
 
 /** Allowed accent names (design tokens). Anything else falls back to the default primary. */

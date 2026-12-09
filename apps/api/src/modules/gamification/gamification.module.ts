@@ -12,6 +12,7 @@ import { CallCentreBoardService } from './call-centre-board.service';
 import { GamificationController } from './gamification.controller';
 import { BadgeRuleSchema, METRICS } from './gamification.logic';
 import { GamificationService } from './gamification.service';
+import { QUEUE_JOB_DEFAULTS } from '../../core/queue-defaults';
 
 registerStandardObject({
   apiName: 'badge', labelSingular: 'Badge', labelPlural: 'Badges', icon: 'award', tableName: 'badge', labelIdentifierField: 'name', programmeScoped: true,
@@ -87,7 +88,7 @@ export class GamificationSchedules implements OnModuleInit, OnApplicationShutdow
   async start(): Promise<void> {
     if (this.worker) return;
     const connection = this.redis.options;
-    this.queue = new Queue('w47-gamification', { connection });
+    this.queue = new Queue('w47-gamification', { connection, defaultJobOptions: QUEUE_JOB_DEFAULTS });
     await this.queue.upsertJobScheduler('tick', { pattern: '40 * * * *' }, { name: 'tick' });
     this.worker = new Worker('w47-gamification', () => this.tick(), { connection, concurrency: 1 });
     this.worker.on('error', (e) => this.log.error(e.message));

@@ -55,7 +55,7 @@ export function TermsField({ value, onChange, label }: { value: Terms; onChange:
         </div>
         {value.code === 'CUSTOM' && (
           <span className={`${fieldBox} w-24`}>
-            <input aria-label={t('terms.customLabel')} inputMode="numeric" value={value.customDays} placeholder={t('terms.days')} onChange={(e) => onChange({ ...value, customDays: e.target.value.replace(/\D/g, '').slice(0, 3) })} className="min-w-0 flex-1 bg-transparent text-right tabular-nums text-ink outline-none placeholder:text-slate" />
+            <input aria-label={t('terms.customLabel')} inputMode="numeric" value={value.customDays} placeholder={t('terms.days')} onChange={(e) => onChange({ ...value, customDays: e.target.value.replace(/\D/g, '').slice(0, 3) })} className="min-w-0 flex-1 bg-transparent text-right tabular-nums text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" />
           </span>
         )}
       </div>

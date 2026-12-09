@@ -78,6 +78,7 @@
     "empty": "Aucun appel avec cette fiche pour le moment."
   },
   "pop": {
+    "sayName": "Prononciation : {guide}",
     "title": "Appel entrant",
     "inbound": "Appel entrant",
     "outbound": "Appel sortant",
@@ -162,6 +163,7 @@
     "autosaved": "Enregistré à {time}",
     "noOpen": "Aucun ticket ouvert",
     "wrapUp": "Post-appel",
-    "callEnded": "Appel terminé à {time} · durée {talk}"
+    "callEnded": "Appel terminé à {time} · durée {talk}",
+    "sayName": "Prononciation : {guide}"
   }
 }

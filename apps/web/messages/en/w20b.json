@@ -388,7 +388,7 @@
     "note": "Teams decide who gets new leads and chats, who managers can see in reports, and who shares a forecast. Roles decide what each person can do."
   },
   "usage": {
-    "description": "What you’ve used this month and what is left. Plans and invoices are not connected yet.",
+    "description": "What you’ve used this month, what is left, and your plan, invoices and credit top-ups.",
     "plan": "Your plan",
     "planName": "Plan and billing",
     "notConnected": "Not connected",

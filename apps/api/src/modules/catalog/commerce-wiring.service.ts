@@ -15,6 +15,7 @@ import { QuotesService } from '../quotes/quotes.service';
 import { registerTimelineActivityType } from '../timeline/timeline.registry';
 import type { TriggerDefinition } from '../workflows/engine/registry';
 import { RunEngineService } from '../workflows/run-engine.service';
+import { QUEUE_JOB_DEFAULTS } from '../../core/queue-defaults';
 
 export const COMMERCE_QUEUE = 'w42-commerce';
 export const COMMERCE_SCHEDULES = {
@@ -106,7 +107,7 @@ export class CommerceWiringService implements OnModuleInit, OnApplicationBootstr
   async start(): Promise<void> {
     if (this.worker) return;
     const connection = this.redis.options;
-    this.queue = new Queue(COMMERCE_QUEUE, { connection });
+    this.queue = new Queue(COMMERCE_QUEUE, { connection, defaultJobOptions: QUEUE_JOB_DEFAULTS });
     for (const [name, opts] of Object.entries(COMMERCE_SCHEDULES)) await this.queue.upsertJobScheduler(name, opts, { name });
     this.worker = new Worker(COMMERCE_QUEUE, (job) => this.run(job.name as CommerceJob).then(() => undefined), { connection, concurrency: 1 });
     this.worker.on('error', (e) => this.log.error(e.message));

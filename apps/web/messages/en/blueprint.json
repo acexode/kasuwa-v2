@@ -15,7 +15,8 @@
     "move": "Move",
     "attachments": "Attach {needed} file(s) to the record first ({have} attached).",
     "approval": "This stage needs an approved request. Submit the record for approval first.",
-    "condition": "The record does not meet the conditions for this stage."
+    "condition": "The record does not meet the conditions for this stage.",
+    "role": "Your role is not allowed to make this move."
   },
   "editor": {
     "anyStage": "Any stage",

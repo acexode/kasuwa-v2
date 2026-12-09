@@ -6,14 +6,14 @@ import { CcHub } from './cc-hub';
 import { numberTail } from './number';
 import { OPEN_TICKETS_PORT, type OpenTicketsPort, type TicketBrief } from './ports';
 
-export type PersonMatch = { id: string; name: string; companyId: string | null; companyName: string | null; programmeId: string | null; jobTitle: string | null };
+export type PersonMatch = { id: string; name: string; companyId: string | null; companyName: string | null; programmeId: string | null; jobTitle: string | null; namePronunciation: string | null };
 
 /** Matches by the last nine digits so `0803…`, `+234803…` and `234803…` all find the same person. */
 export async function findPersonByNumber(tx: Tx, tenantId: string, number: string): Promise<PersonMatch | null> {
   const tail = numberTail(number);
   if (tail.length < 7) return null;
-  const r = await row<{ id: string; name: { firstName?: string; lastName?: string } | null; company_id: string | null; company_name: string | null; programme_id: string | null; job_title: string | null }>(tx, sql`
-    select p.id, p.name, p.company_id, c.name as company_name, p.programme_id, p.job_title
+  const r = await row<{ id: string; name: { firstName?: string; lastName?: string } | null; company_id: string | null; company_name: string | null; programme_id: string | null; job_title: string | null; name_pronunciation: string | null }>(tx, sql`
+    select p.id, p.name, p.company_id, c.name as company_name, p.programme_id, p.job_title, p.name_pronunciation
     from person p left join company c on c.id = p.company_id
     where p.tenant_id = ${tenantId} and p.deleted_at is null and (
       right(regexp_replace(coalesce(p.phones->>'primaryPhoneNumber', ''), '\D', '', 'g'), 9) = ${tail}
@@ -22,15 +22,15 @@ export async function findPersonByNumber(tx: Tx, tenantId: string, number: strin
     order by p.updated_at desc limit 1`);
   if (!r) return null;
   const name = [r.name?.firstName, r.name?.lastName].filter(Boolean).join(' ');
-  return { id: r.id, name, companyId: r.company_id, companyName: r.company_name, programmeId: r.programme_id, jobTitle: r.job_title };
+  return { id: r.id, name, companyId: r.company_id, companyName: r.company_name, programmeId: r.programme_id, jobTitle: r.job_title, namePronunciation: r.name_pronunciation };
 }
 
 export async function personById(tx: Tx, tenantId: string, id: string): Promise<PersonMatch | null> {
-  const r = await row<{ id: string; name: { firstName?: string; lastName?: string } | null; company_id: string | null; company_name: string | null; programme_id: string | null; job_title: string | null }>(tx, sql`
-    select p.id, p.name, p.company_id, c.name as company_name, p.programme_id, p.job_title
+  const r = await row<{ id: string; name: { firstName?: string; lastName?: string } | null; company_id: string | null; company_name: string | null; programme_id: string | null; job_title: string | null; name_pronunciation: string | null }>(tx, sql`
+    select p.id, p.name, p.company_id, c.name as company_name, p.programme_id, p.job_title, p.name_pronunciation
     from person p left join company c on c.id = p.company_id where p.tenant_id = ${tenantId} and p.id = ${id} and p.deleted_at is null`);
   if (!r) return null;
-  return { id: r.id, name: [r.name?.firstName, r.name?.lastName].filter(Boolean).join(' '), companyId: r.company_id, companyName: r.company_name, programmeId: r.programme_id, jobTitle: r.job_title };
+  return { id: r.id, name: [r.name?.firstName, r.name?.lastName].filter(Boolean).join(' '), companyId: r.company_id, companyName: r.company_name, programmeId: r.programme_id, jobTitle: r.job_title, namePronunciation: r.name_pronunciation };
 }
 
 export type ScreenPop = {

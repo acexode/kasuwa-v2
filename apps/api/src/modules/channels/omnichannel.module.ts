@@ -15,9 +15,11 @@ import { UssdController } from '../ussd/ussd.controller';
 import { UssdService } from '../ussd/ussd.service';
 import { WorkflowsModule } from '../workflows/workflows.module';
 import { ChannelAccountsService, DRIVER_REGISTRY } from './accounts.service';
-import { ChannelsController } from './channels.controller';
+import { ChannelsController, MetaOAuthController } from './channels.controller';
+import { MetaOAuthService } from './meta-oauth.service';
 import { createDriverRegistry } from './drivers';
 import { InboundService } from './inbound.service';
+import { WorkspaceSmsCodeSender } from './otp-sms.service';
 import { CHANNEL_SEND_PORT } from './ports';
 import { OmnichannelPublicController } from './public.controller';
 import { OmnichannelRegistrations } from './registrations';
@@ -37,15 +39,15 @@ const bundle = createDriverRegistry({ fake: process.env.NODE_ENV === 'test' || p
  */
 @Module({
   imports: [WorkflowsModule, S4Module],
-  controllers: [ChannelsController, InboxController, RoutingController, ChatbotsController, UssdController, OmnichannelPublicController],
+  controllers: [ChannelsController, MetaOAuthController, InboxController, RoutingController, ChatbotsController, UssdController, OmnichannelPublicController],
   providers: [
     { provide: DRIVER_REGISTRY, useValue: bundle.registry },
     { provide: FAKE_DRIVERS, useValue: bundle.fakes },
     { provide: LOG_SMS_DRIVER, useValue: bundle.log },
-    ChannelAccountsService, ChannelSendService, { provide: CHANNEL_SEND_PORT, useExisting: ChannelSendService },
+    ChannelAccountsService, MetaOAuthService, WorkspaceSmsCodeSender, ChannelSendService, { provide: CHANNEL_SEND_PORT, useExisting: ChannelSendService },
     InboxEvents, ConversationsService, InboxService, InboxTickService, RoutingService, InboundService, WebchatService, ChatbotsService, UssdService, OmnichannelRegistrations,
   ],
-  exports: [CHANNEL_SEND_PORT, ChannelSendService, ChannelAccountsService, ConversationsService, RoutingService, InboundService, InboxService, InboxTickService, FAKE_DRIVERS, LOG_SMS_DRIVER],
+  exports: [CHANNEL_SEND_PORT, WorkspaceSmsCodeSender, ChannelSendService, ChannelAccountsService, ConversationsService, RoutingService, InboundService, InboxService, InboxTickService, FAKE_DRIVERS, LOG_SMS_DRIVER],
 })
 export class OmnichannelModule implements NestModule {
   /** The widget runs on customers' websites, so the public web chat API answers cross-origin calls (no cookies are involved). */

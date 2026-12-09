@@ -1,10 +1,12 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { PermissionFlag } from '@kasuwa/shared';
 import { DbService, row, rows, type Tx } from '../../core/db/db.service';
 import { badRequest } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
+import { WFM_PORT, type WfmPort } from '../telephony/ports';
+import { unconfiguredWfm } from '../telephony/wfm-http.adapter';
 import { deriveFlags, type TranscriptLine } from '../qa/review.logic';
 import {
   DEFAULT_CALLS_PER_DAY, DEFAULT_WEIGHTS, LOCAL_OFFSET_MS, biggestMove, callsPart, csatPart, overallScore, periodBounds, rankAgents, validWeights, weekdaysBetween,
@@ -20,18 +22,29 @@ type Agent = {
   memberId: string; name: string; team: string | null; calls: number; ahtSeconds: number | null; qa: number | null; csat: number | null; adherence: number | null; overall: number | null;
 };
 
-/** Period schedule adherence needs the WFM system to report history; the platform's WFM port only answers "right now", so it is not available yet. */
-const ADHERENCE_COVERAGE = 'unavailable' as const;
-
 const n = (v: string | null): number | null => (v === null ? null : Number(v));
 
 @Injectable()
 export class CallCentreBoardService {
-  constructor(private readonly db: DbService, private readonly permissions: PermissionService) {}
+  constructor(
+    private readonly db: DbService,
+    private readonly permissions: PermissionService,
+    @Optional() @Inject(WFM_PORT) private readonly wfm?: WfmPort,
+  ) {}
+
+  /** Period adherence per member from the WFM system, when one is configured. Members it has no schedule for stay out of the map. */
+  private async adherenceFor(ctx: RequestContext, from: Date, to: Date): Promise<Map<string, number>> {
+    const byMember = new Map<string, number>();
+    if (!this.wfm || this.wfm === unconfiguredWfm) return byMember;
+    const ids = await this.db.withTenantTx(ctx, (tx) => rows<{ id: string }>(tx, sql`select id from tenant_member where status = 'active'`));
+    const res = await this.wfm.adherenceHistory(ctx, ids.map((i) => i.id), from, to);
+    for (const r of res.rows) if (r.adherencePct !== null) byMember.set(r.memberId, r.adherencePct);
+    return byMember;
+  }
 
   async scoring(ctx: RequestContext) {
     const r = await this.db.withTenantTx(ctx, (tx) => row<{ weights: Weights; calls_per_day: number; updated_by_name: string | null }>(tx, sql`select weights, calls_per_day, updated_by_name from call_centre_scoring`));
-    return { weights: r?.weights ?? DEFAULT_WEIGHTS, callsPerDay: r?.calls_per_day ?? DEFAULT_CALLS_PER_DAY, updatedBy: r?.updated_by_name ?? null, adherence: ADHERENCE_COVERAGE };
+    return { weights: r?.weights ?? DEFAULT_WEIGHTS, callsPerDay: r?.calls_per_day ?? DEFAULT_CALLS_PER_DAY, updatedBy: r?.updated_by_name ?? null, adherence: (this.wfm && this.wfm !== unconfiguredWfm ? 'live' : 'unavailable') as 'live' | 'unavailable' };
   }
 
   async setScoring(ctx: RequestContext, input: { weights: Weights; callsPerDay: number }) {
@@ -43,7 +56,7 @@ export class CallCentreBoardService {
     return this.scoring(ctx);
   }
 
-  private async window(tx: Tx, w: Window, perDay: number, weights: Weights): Promise<Agent[]> {
+  private async window(tx: Tx, w: Window, perDay: number, weights: Weights, adherence: Map<string, number>): Promise<Agent[]> {
     const from = w.from.toISOString();
     const to = w.to.toISOString();
     const rs = await rows<AgentRow>(tx, sql`
@@ -67,8 +80,8 @@ export class CallCentreBoardService {
       const qa = n(r.qa) === null ? null : Math.round(n(r.qa)!);
       const csat = n(r.csat) === null ? null : Math.round(n(r.csat)! * 10) / 10;
       const calls = Number(r.calls);
-      const parts = { qa, csat: csatPart(csat), calls: calls > 0 ? callsPart(calls, perDay, days) : null, adherence: null };
-      return { memberId: r.member_id, name: r.name, team: r.team, calls, ahtSeconds: n(r.aht) === null ? null : Math.round(n(r.aht)!), qa, csat, adherence: null, overall: overallScore(parts, weights) };
+      const parts = { qa, csat: csatPart(csat), calls: calls > 0 ? callsPart(calls, perDay, days) : null, adherence: adherence.get(r.member_id) ?? null };
+      return { memberId: r.member_id, name: r.name, team: r.team, calls, ahtSeconds: n(r.aht) === null ? null : Math.round(n(r.aht)!), qa, csat, adherence: parts.adherence, overall: overallScore(parts, weights) };
     });
   }
 
@@ -95,9 +108,11 @@ export class CallCentreBoardService {
     const supervisor = this.permissions.hasFlag(ctx, PermissionFlag.QA_MANAGE) || this.permissions.hasFlag(ctx, PermissionFlag.TELEPHONY_ADMIN);
     const cfg = await this.scoring(ctx);
     const b = periodBounds(f.period);
+    const adhNow = await this.adherenceFor(ctx, b.from, b.to);
+    const adhBefore = await this.adherenceFor(ctx, b.prevFrom, b.prevTo);
     const { now, before, coached, stats } = await this.db.withTenantTx(ctx, async (tx) => {
-      const now = await this.window(tx, { from: b.from, to: b.to }, cfg.callsPerDay, cfg.weights);
-      const before = await this.window(tx, { from: b.prevFrom, to: b.prevTo }, cfg.callsPerDay, cfg.weights);
+      const now = await this.window(tx, { from: b.from, to: b.to }, cfg.callsPerDay, cfg.weights, adhNow);
+      const before = await this.window(tx, { from: b.prevFrom, to: b.prevTo }, cfg.callsPerDay, cfg.weights, adhBefore);
       const coachedRows = await rows<{ agent_id: string }>(tx, sql`select distinct e.agent_id from qa_coaching_note cn join qa_evaluation e on e.id = cn.evaluation_id
         where e.agent_id is not null and cn.created_at >= ${b.prevFrom.toISOString()} and cn.created_at < ${b.to.toISOString()}`);
       return { now, before, coached: new Set(coachedRows.map((r) => r.agent_id)), stats: await this.teamStats(tx, b.from, b.to) };

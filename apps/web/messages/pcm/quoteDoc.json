@@ -220,5 +220,39 @@
     "order": "Order don create",
     "created": "Quote don create"
   },
-  "today": "today"
+  "today": "today",
+  "wizard": {
+    "stepOf": "Step {n} for {total}: {name}",
+    "steps": "Quote steps",
+    "step": {
+      "template": "Template",
+      "products": "Products",
+      "send": "Send"
+    },
+    "back": "Back",
+    "next": "Next",
+    "blank": "Empty quote",
+    "blankHint": "Start from nothing and add products yourself.",
+    "deal": "From a deal",
+    "dealHint": "Copy the deal customer and products.",
+    "copy": "Copy old quote",
+    "copyHint": "Use products from quote wey you don already make.",
+    "pickDeal": "Choose deal",
+    "copyFrom": "Quote to copy",
+    "pickQuote": "Choose quote",
+    "dealProducts": "We don copy the deal products. You fit change dem for the builder.",
+    "addProduct": "Add product",
+    "pickProduct": "Choose product",
+    "noProducts": "No product yet. You fit add dem for the builder too.",
+    "customLine": "Custom line",
+    "qty": "Quantity of {name}",
+    "remove": "Remove {name}",
+    "startedFrom": "Started from",
+    "productCount": "Products",
+    "total": "Total",
+    "sendHint": "Save draft make you continue edit am, or create am and send am to the customer now. Quote wey need discount approval go stay draft.",
+    "saveDraft": "Save as draft",
+    "createSend": "Create and send",
+    "sent": "Quote don send"
+  }
 }

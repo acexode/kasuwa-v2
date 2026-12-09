@@ -5,7 +5,7 @@ import { AccessService } from '../permissions/access.service';
 import { PermissionSetsService } from '../permissions/permission-sets.service';
 import { RlsSyncService } from '../permissions/rls/rls-sync.service';
 import { RolesService } from '../permissions/roles.service';
-import { WorkspaceController } from '../workspace/workspace.controller';
+import { PublicBrandingController, WorkspaceController } from '../workspace/workspace.controller';
 import { WorkspaceService } from '../workspace/workspace.service';
 import { ApiKeysService } from './api-keys.service';
 import { ApprovedDomainsService } from './approved-domains.service';
@@ -20,7 +20,7 @@ import { InvitationsService } from './invitations.service';
 import { LoginGuardService } from './login-guard.service';
 import { MembersService } from './members.service';
 import { PasskeysService } from './passkeys.service';
-import { LogSmsSender, Mailer, SmsSender } from './ports';
+import { ChannelBackedSmsSender, LogSmsSender, Mailer, SmsSender, WORKSPACE_SMS, type WorkspaceSms } from './ports';
 import { LogMailer } from './ports';
 import { MAILER as S6_MAILER, type Mailer as S6Mailer } from '../messaging/mailer/mailer';
 import { ApiKeysController, ImpersonationController, InvitationsController, LoginSecurityController, MembersController, MyProfileController, ProfileSecurityController, SecuritySettingsController, SsoAdminController } from './security.controller';
@@ -35,7 +35,7 @@ import { UserProfileService } from './user-profile.service';
  * (S6 provides the real Mailer) when importing this module.
  */
 @Module({
-  controllers: [LoginFlowsController, SecuritySettingsController, InvitationsController, MembersController, MyProfileController, ProfileSecurityController, LoginSecurityController, ApiKeysController, ImpersonationController, SsoAdminController, RolesController, PermissionSetsController, AccessController, WorkspaceController],
+  controllers: [LoginFlowsController, SecuritySettingsController, InvitationsController, MembersController, MyProfileController, ProfileSecurityController, LoginSecurityController, ApiKeysController, ImpersonationController, SsoAdminController, RolesController, PermissionSetsController, AccessController, WorkspaceController, PublicBrandingController],
   providers: [
     FlagGuard, SettingsService, InvitationsService, ApprovedDomainsService, MembersService, TwoFactorService, PasskeysService, SessionsService, LoginGuardService,
     ApiKeysService, ImpersonationService, SsoService, RolesService, PermissionSetsService, AccessService, RlsSyncService, WorkspaceService, UserProfileService, EmailChangeService,
@@ -48,7 +48,11 @@ import { UserProfileService } from './user-profile.service';
       inject: [{ token: S6_MAILER, optional: true }],
       useFactory: (s6?: S6Mailer): Mailer => (s6 ? { send: async (m) => { await s6.send({ to: m.to, subject: m.subject, text: m.text }); } } : new LogMailer()),
     },
-    { provide: SmsSender, useClass: LogSmsSender },
+    {
+      provide: SmsSender,
+      inject: [{ token: WORKSPACE_SMS, optional: true }],
+      useFactory: (ws?: WorkspaceSms): SmsSender => (ws ? new ChannelBackedSmsSender(ws) : new LogSmsSender()),
+    },
   ],
   exports: [SettingsService, LoginGuardService, TwoFactorService, PasskeysService, SessionsService, ApiKeysService, ImpersonationService, SsoService, ApprovedDomainsService, InvitationsService, PermissionSetsService, RlsSyncService, MembersService],
 })

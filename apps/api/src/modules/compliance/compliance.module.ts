@@ -12,6 +12,9 @@ import { FieldEncryptionAdminService } from './field-encryption-admin.service';
 import { LegalHoldService } from './legal-hold.service';
 import { RegistersService } from './registers.service';
 import { RetentionService } from './retention.service';
+import { OptinPublicController } from './optin.public.controller';
+import { OptinService } from './optin.service';
+import { KeyRotationService } from './key-rotation.service';
 import './standard-objects';
 
 /**
@@ -21,11 +24,11 @@ import './standard-objects';
 @Global()
 @Module({
   imports: [S4Module],
-  controllers: [ConsentController, ComplianceController, PrivacyController],
+  controllers: [ConsentController, ComplianceController, PrivacyController, OptinPublicController],
   providers: [
-    ConsentService, DndService, LegalHoldService, CertificateService, RetentionService, FieldEncryptionAdminService, RegistersService, DsarService,
+    ConsentService, DndService, LegalHoldService, CertificateService, RetentionService, FieldEncryptionAdminService, RegistersService, DsarService, OptinService, KeyRotationService,
     { provide: CONSENT_PORT, useExisting: ConsentService },
   ],
-  exports: [CONSENT_PORT, ConsentService, LegalHoldService, DndService, CertificateService],
+  exports: [CONSENT_PORT, OptinService, KeyRotationService, ConsentService, LegalHoldService, DndService, CertificateService],
 })
 export class ComplianceModule {}

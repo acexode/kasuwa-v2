@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useQueries } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -59,7 +60,7 @@ function Deliveries({ hook }: { hook: Webhook }) {
   const [open, setOpen] = useState<string | null>(null);
   const [result, setResult] = useState<TestResult | null>(null);
   const sendTest = useWfMutation((id: string) => wfApi.sendTest(id), [['deliveries', hook.id]]);
-  const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  const time = userDateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
   return (
     <Surface className="flex flex-col gap-1 p-6">
       <div className="flex items-center gap-3 pb-2">
@@ -135,7 +136,7 @@ export function WebhooksPage() {
       {secret && <NoteBar icon={<AlertIcon size={16} />} action={<button type="button" className={relRowBtn} onClick={() => setSecret(null)}>{ti('close')}</button>}><b>{t('webhooks.secretTitle')}</b> {t('webhooks.secretHint')} <code className="font-mono">{secret}</code></NoteBar>}
       {worst && (
         <NoteBar icon={<AlertIcon size={16} />} action={<button type="button" className={`${relRowBtn} !bg-surface`} onClick={() => setSelected(worst.h.id)}>{ti('viewErrors')}</button>}>
-          <b className="text-ink">{ti('failing', { name: label(worst.h), count: worst.v.failed, date: worst.v.since ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(worst.v.since)) : '' })}</b> {ti('failingHint')}
+          <b className="text-ink">{ti('failing', { name: label(worst.h), count: worst.v.failed, date: worst.v.since ? userDateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(worst.v.since)) : '' })}</b> {ti('failingHint')}
         </NoteBar>
       )}
       {list.isLoading ? <Skeleton className="h-32 w-full" /> : hooks.length === 0 ? (
@@ -157,7 +158,7 @@ export function WebhooksPage() {
                   <span className="text-[14px] font-semibold tabular-nums">{v.rate === null ? '—' : `${v.rate}%`}</span>
                   <span className="flex flex-col">
                     <StatusDot tone={tone}>{!h.isActive ? t('webhooks.paused') : tone === 'bad' ? ti('failingState') : ti('working')}</StatusDot>
-                    <span className="text-[12px] text-slate">{tone === 'bad' && v.since ? ti('failingSince', { date: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(v.since)) }) : v.last ? timeAgo(v.last.createdAt, locale) : ti('noEvents')}</span>
+                    <span className="text-[12px] text-slate">{tone === 'bad' && v.since ? ti('failingSince', { date: userDateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(v.since)) }) : v.last ? timeAgo(v.last.createdAt, locale) : ti('noEvents')}</span>
                   </span>
                   <MoreMenu label={ti('actions')} items={[
                     { label: t('edit'), onSelect: () => setEditing({ hook: h, open: true }) },

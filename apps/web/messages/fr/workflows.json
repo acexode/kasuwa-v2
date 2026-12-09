@@ -131,5 +131,48 @@
     "flow": "Flux",
     "ai": "IA"
   },
-  "run": {"stepEyebrow": "Étape {n} · {type}", "output": "Sortie", "viewRaw": "Voir le brut", "attemptsLabel": "Tentatives", "retried": "Réessayé {n} fois.", "title": "Exécution #{id}", "started": "Démarrée {at}", "triggeredBy": "Déclenchée par {type}", "runsTitle": "Exécutions", "activeChip": "Actif · v{v}", "subtitle": "Workflow · {n} exécutions affichées · {failed} en échec", "editWorkflow": "Modifier le workflow", "listTitle": "Exécutions", "listCount": "{n} · {failed} en échec"}
+  "run": {
+    "stepEyebrow": "Étape {n} · {type}",
+    "output": "Sortie",
+    "viewRaw": "Voir le brut",
+    "attemptsLabel": "Tentatives",
+    "retried": "Réessayé {n} fois.",
+    "title": "Exécution #{id}",
+    "started": "Démarrée {at}",
+    "triggeredBy": "Déclenchée par {type}",
+    "runsTitle": "Exécutions",
+    "activeChip": "Actif · v{v}",
+    "subtitle": "Workflow · {n} exécutions affichées · {failed} en échec",
+    "editWorkflow": "Modifier le workflow",
+    "listTitle": "Exécutions",
+    "listCount": "{n} · {failed} en échec"
+  },
+  "diff": {
+    "open": "Comparer les versions",
+    "title": "Comparer les versions",
+    "description": "Version la plus ancienne à gauche, la plus récente à droite.",
+    "older": "Version plus ancienne",
+    "newer": "Version plus récente",
+    "trigger": "Déclencheur",
+    "samePick": "Choisissez deux versions différentes à comparer.",
+    "identical": "Ces deux versions sont identiques.",
+    "summary": "{added, plural, one {# étape ajoutée} other {# étapes ajoutées}}, {removed, plural, one {# étape supprimée} other {# étapes supprimées}}, {changed, plural, one {# modification} other {# modifications}}.",
+    "needTwo": "Un workflow doit avoir au moins deux versions pour pouvoir les comparer.",
+    "status": {
+      "added": "Ajoutée",
+      "removed": "Supprimée",
+      "changed": "Modifiée",
+      "same": "Inchangée"
+    },
+    "fields": {
+      "name": "Nom",
+      "type": "Type",
+      "next": "Mène à",
+      "ifTrue": "Si oui",
+      "ifFalse": "Si non",
+      "body": "Corps de boucle",
+      "retries": "Nouvelles tentatives",
+      "continueOnFailure": "Continuer en cas d’échec"
+    }
+  }
 }

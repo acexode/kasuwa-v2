@@ -203,6 +203,11 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
+/** The language to show: the person's own once they chose one, otherwise their workspace's default. Pure, exported for tests. */
+export function effectiveLocale(user: { locale?: string | null; localeChosen?: boolean }, workspaceDefault?: string): string | null | undefined {
+  return user.localeChosen === false && isLocale(workspaceDefault) ? workspaceDefault : user.locale;
+}
+
 /** Pulls the signed-in user server preferences into the provider, the theme and the locale cookie. Render inside <AuthProvider>. */
 export function PreferencesSync() {
   const { state } = useAuth();
@@ -213,13 +218,14 @@ export function PreferencesSync() {
   const router = useRouter();
   const user = state.status === 'authenticated' ? state.me.user : null;
   const tenant = state.status === 'authenticated' ? state.me.memberships.find((m) => m.slug === params?.tenant) : undefined;
-  const sig = user ? JSON.stringify([user.id, user.timeZone, user.locale, user.preferences, tenant?.defaultCurrency, tenant?.defaultTimeZone]) : '';
+  const wanted = user ? effectiveLocale(user, tenant?.defaultLocale) : null;
+  const sig = user ? JSON.stringify([user.id, user.timeZone, wanted, user.preferences, tenant?.defaultCurrency, tenant?.defaultTimeZone]) : '';
   useEffect(() => {
     if (!user) return;
     hydrate(user, { currency: tenant?.defaultCurrency, timeZone: tenant?.defaultTimeZone });
     if (user.preferences?.theme) setTheme(user.preferences.theme);
-    if (isLocale(user.locale) && user.locale !== locale) {
-      document.cookie = `${LOCALE_COOKIE}=${user.locale}; path=/; max-age=31536000; samesite=lax`;
+    if (isLocale(wanted) && wanted !== locale) {
+      document.cookie = `${LOCALE_COOKIE}=${wanted}; path=/; max-age=31536000; samesite=lax`;
       router.refresh();
     }
     // `sig` captures every input; hydrate and setTheme are stable.

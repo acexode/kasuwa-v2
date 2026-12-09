@@ -1,6 +1,8 @@
 import { Body, Controller, Delete, ForbiddenException, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { PermissionFlag } from '@kasuwa/shared';
+import { sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { DbService, row } from '../../core/db/db.service';
 import { getRequestContext } from '../../core/request-context/request-context';
 import { tenantRoute } from './route';
 import { UsageService } from './usage.service';
@@ -26,7 +28,15 @@ function requireBilling() {
 @tenantRoute()
 @Controller('usage')
 export class UsageController {
-  constructor(private readonly usage: UsageService) {}
+  constructor(private readonly usage: UsageService, private readonly db: DbService) {}
+
+  /** Same rule as the instance admin console: the user flag, or an address listed in INSTANCE_ADMIN_EMAILS. */
+  private async isInstanceAdmin(userId: string): Promise<boolean> {
+    const u = await this.db.withGlobalTx((tx) => row<{ email: string; is_instance_admin: boolean }>(tx, sql`select email, is_instance_admin from "user" where id = ${userId}`));
+    if (!u) return false;
+    const env = (process.env.INSTANCE_ADMIN_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+    return u.is_instance_admin || env.includes(u.email.toLowerCase());
+  }
 
   @Get('balance')
   async balance() {
@@ -47,6 +57,10 @@ export class UsageController {
   async grant(@Body() body: unknown) {
     const ctx = requireBilling();
     const b = z.object({ kind: z.enum(['trial', 'topup', 'compensation', 'plan']), amount: z.number().positive(), expiresAt: z.string().datetime().optional(), note: z.string().optional() }).parse(body);
+    // Paid credits come through /billing/topups; handing them out free is for development and the instance operator.
+    if ((b.kind === 'topup' || b.kind === 'plan') && process.env.NODE_ENV === 'production' && !(await this.isInstanceAdmin(ctx.userId))) {
+      throw new ForbiddenException('Credit top-ups are paid for through billing');
+    }
     return { data: await this.usage.grant(ctx.tenantId, b.kind, b.amount, { expiresAt: b.expiresAt ? new Date(b.expiresAt) : null, note: b.note, createdBy: ctx.userId }) };
   }
 

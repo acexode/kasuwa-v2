@@ -71,7 +71,7 @@ export function SettingsSearchDialog({ tenant, groups, open, onClose }: { tenant
       >
         <label className="flex h-14 items-center gap-3 border-b border-divider px-4 text-[17px]">
           <SearchIcon size={18} className="text-slate" />
-          <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('search')} aria-label={t('search')} className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-slate" />
+          <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('search')} aria-label={t('search')} className="min-w-0 flex-1 bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" />
           <span className="ml-auto text-[12.5px] text-slate">{t('results', { count: hits.length, q })}</span>
         </label>
         <div className="flex max-h-[60vh] flex-col gap-0.5 overflow-auto p-2" role="listbox" aria-label={t('search')}>

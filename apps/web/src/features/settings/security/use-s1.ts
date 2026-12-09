@@ -26,4 +26,4 @@ export type Role = {
   canReadAll: boolean; canCreateAll: boolean; canUpdateAll: boolean; canSoftDeleteAll: boolean; canDestroyAll: boolean;
   canUpdateSettings: boolean; accessAllProgrammes: boolean; isDefault: boolean; parentRoleId: string | null; flags: string[];
 };
-export type Member = { id: string; userId: string; email: string; name: string; status: string; roleIds: string[]; attributes: Record<string, unknown> };
+export type Member = { id: string; userId: string; email: string; name: string; status: string; roleIds: string[]; attributes: Record<string, unknown>; jobTitle?: string | null };

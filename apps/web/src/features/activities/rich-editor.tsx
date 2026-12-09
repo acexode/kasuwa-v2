@@ -148,7 +148,7 @@ export function RichEditor({ value, onChange, editable = true, placeholder, aria
         items: async ({ query }: { query: string }) => (await searchMembersFn(query).catch(() => [])) as unknown[],
         // The suggestion lifecycle is generic over item type; ours is driven through `toItems`, so the loose cast is safe.
         render: suggestionRender(setPopup, (p) =>
-          (p.items as Member[]).map((m) => ({ key: m.id, label: m.name, hint: m.email, run: () => p.command({ id: m.id, label: m.name }) }))) as never,
+          (p.items as Member[]).map((m) => ({ key: m.id, label: m.name, hint: [m.jobTitle, m.email].filter(Boolean).join(' · '), run: () => p.command({ id: m.id, label: m.name }) }))) as never,
       },
     }),
     Extension.create({

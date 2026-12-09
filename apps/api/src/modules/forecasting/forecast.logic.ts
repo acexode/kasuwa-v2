@@ -184,3 +184,56 @@ export function teamTotals(rows: RoleForecastRow[]): TeamTotals {
   };
 }
 const CATEGORY_KEYS = FORECAST_CATEGORIES;
+
+export type CallLogEntry = { memberId: string; callMinor: number; closedMinor: number; submittedAt: Date };
+export type Accuracy = { expectedMinor: number; actualMinor: number; pct: number | null; members: number };
+
+/**
+ * Last week's call against what closed. For each member, the latest call made between 14 and 7 days ago:
+ * "expected" is what they said would still close (call minus already closed), "actual" is what closed since.
+ * Accuracy is the smaller over the larger, so over- and under-calling both cost; null when nobody called anything.
+ */
+export function callAccuracy(log: CallLogEntry[], closedNow: Map<string, number>, now: Date): Accuracy {
+  const to = now.getTime() - 7 * 86_400_000;
+  const from = to - 7 * 86_400_000;
+  const latest = new Map<string, CallLogEntry>();
+  for (const e of log) {
+    const t = e.submittedAt.getTime();
+    if (t < from || t >= to) continue;
+    const cur = latest.get(e.memberId);
+    if (!cur || cur.submittedAt < e.submittedAt) latest.set(e.memberId, e);
+  }
+  let expected = 0;
+  let actual = 0;
+  for (const e of latest.values()) {
+    expected += Math.max(0, e.callMinor - e.closedMinor);
+    actual += Math.max(0, (closedNow.get(e.memberId) ?? 0) - e.closedMinor);
+  }
+  const hi = Math.max(expected, actual);
+  return { expectedMinor: expected, actualMinor: actual, pct: hi === 0 ? null : Math.round((Math.min(expected, actual) / hi) * 100), members: latest.size };
+}
+
+export type QuotaImportRow = { email: string; amountMinor: number };
+
+/** Parses a quota CSV (columns email and amount, any order; amount in whole currency units, decimals allowed). Bad rows are reported by line. */
+export function parseQuotaRows(table: string[][]): { rows: QuotaImportRow[]; errors: { line: number; message: string }[] } {
+  const head = (table[0] ?? []).map((h) => h.trim().toLowerCase());
+  const ei = head.indexOf('email');
+  const ai = head.findIndex((h) => h === 'amount' || h === 'quota');
+  if (ei < 0 || ai < 0) return { rows: [], errors: [{ line: 1, message: 'The first row must have "email" and "amount" columns' }] };
+  const rows: QuotaImportRow[] = [];
+  const errors: { line: number; message: string }[] = [];
+  const seen = new Set<string>();
+  table.slice(1).forEach((r, i) => {
+    const line = i + 2;
+    const email = (r[ei] ?? '').trim().toLowerCase();
+    if (!email && !(r[ai] ?? '').trim()) return;
+    const raw = (r[ai] ?? '').trim().replace(/[,\s]/g, '');
+    const n = Number(raw);
+    if (!/^[^@\s]+@[^@\s]+$/.test(email)) errors.push({ line, message: 'Invalid email' });
+    else if (!raw || !Number.isFinite(n) || n < 0) errors.push({ line, message: 'Amount must be a number of zero or more' });
+    else if (seen.has(email)) errors.push({ line, message: 'Duplicate email' });
+    else { seen.add(email); rows.push({ email, amountMinor: Math.round(n * 100) }); }
+  });
+  return { rows, errors };
+}

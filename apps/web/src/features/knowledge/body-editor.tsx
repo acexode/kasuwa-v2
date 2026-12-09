@@ -48,7 +48,7 @@ export function roundTripMarkdown(md: string): string {
 const tool = 'inline-flex h-8 min-w-8 flex-none items-center justify-center gap-1 rounded-[6px] px-0 text-[13px] font-semibold text-slate-strong outline-none hover:bg-surface hover:text-ink focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-40 aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[inset_0_0_0_1px_var(--k-ring-control)]';
 const sep = <span aria-hidden className="h-5 w-px flex-none bg-ring" />;
 const miniBtn = 'inline-flex h-8 items-center justify-center rounded-[6px] px-2 text-[13px] font-semibold text-slate-strong outline-none hover:bg-surface hover:text-ink focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-40';
-const textField = 'h-8 min-w-0 rounded-[8px] bg-transparent px-2 text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none placeholder:text-text-disabled';
+const textField = 'h-8 min-w-0 rounded-[8px] bg-transparent px-2 text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-text-disabled';
 
 // The article body type scale from the design: 16px text on a 1.65 line, 16px semibold headings.
 const surface = cn(

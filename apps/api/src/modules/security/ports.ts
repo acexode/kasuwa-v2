@@ -2,7 +2,24 @@ import { Injectable, Logger } from '@nestjs/common';
 
 /** Outbound SMS. Real drivers (Termii, Africa's Talking, Twilio) implement this and replace the log driver. */
 export abstract class SmsSender {
-  abstract send(to: string, text: string): Promise<void>;
+  abstract send(to: string, text: string, userId?: string): Promise<void>;
+}
+
+/** Sends a sign-in code through a workspace SMS provider. Returns false when the user's workspaces have none. */
+export const WORKSPACE_SMS = Symbol('WORKSPACE_SMS');
+export type WorkspaceSms = { send(userId: string, to: string, text: string): Promise<boolean> };
+
+/** Real SMS through the workspace channel. Bare setups without the channel module keep the log sender (see SecurityModule). */
+export class ChannelBackedSmsSender extends SmsSender {
+  constructor(private readonly channel: WorkspaceSms) { super(); }
+  async send(to: string, text: string, userId?: string): Promise<void> {
+    if (userId && (await this.channel.send(userId, to, text))) return;
+    throw new SmsUnavailableError();
+  }
+}
+
+export class SmsUnavailableError extends Error {
+  constructor() { super('SMS sign-in is not available: your workspace has no active SMS channel'); }
 }
 
 @Injectable()

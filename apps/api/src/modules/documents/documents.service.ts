@@ -105,14 +105,23 @@ export class DocumentsService {
       return { template: t, doc: renderTemplate(t.body, data), object: input.object ?? t.targetObject, programmeId: (((data as Record<string, unknown>).record as { programmeId?: string | null } | undefined)?.programmeId ?? null) };
     });
     const base = safeName(input.fileName ?? template.name).replace(/\.(pdf|docx)$/i, '');
+    const target = object && input.recordId ? { object, id: input.recordId } : undefined;
+    // Same template content, same format and title: the stored file is still right, so reuse it instead of rendering again.
+    const contentHash = createHash('sha256').update(JSON.stringify({ format: input.format, title: base, doc })).digest('hex');
+    const mimeType = input.format === 'docx' ? DOCX_MIME : PDF_MIME;
+    const prior = await this.library.findGenerated(ctx, { templateId: template.id, contentHash, mimeType, target });
+    if (prior) {
+      const { renderMeta, ...item } = prior;
+      const file = await this.files.getFile(ctx, prior.fileId).catch(() => null);
+      if (file) return { item, file, pages: renderMeta?.pages ?? 0, missing: doc.missing, sha256: item.sha256 ?? '', anchors: (renderMeta?.anchors ?? []) as Anchor[] };
+    }
     const out = await this.renderBytes(doc, input.format, base);
     const name = `${base}.${out.ext}`;
-    const target = object && input.recordId ? { object, id: input.recordId } : undefined;
     const file = await this.files.upload(ctx, { name, mimeType: out.mime, data: out.bytes, target });
     const sha256 = createHash('sha256').update(out.bytes).digest('hex');
     const item = await this.library.addItem(ctx, {
       fileId: file.id, name, kind: 'GENERATED', mimeType: out.mime, size: file.size, templateId: template.id, sha256, folderId: input.folderId ?? null, programmeId: target ? programmeId : undefined,
-      links: target ? [target] : [],
+      links: target ? [target] : [], contentHash, renderMeta: { pages: out.pages, anchors: out.anchors },
     });
     return { item, file, pages: out.pages, missing: doc.missing, sha256, anchors: out.anchors };
   }

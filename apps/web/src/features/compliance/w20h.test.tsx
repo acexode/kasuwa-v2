@@ -13,6 +13,7 @@ import audit from '../../../messages/en/audit.json';
 import settingsCompliance from '../../../messages/en/settingsCompliance.json';
 import settingsNav from '../../../messages/en/settingsNav.json';
 import wsettings from '../../../messages/en/wsettings.json';
+import w23d from '../../../messages/en/w23d.json';
 import { AuditPage, changeDetail, describe as describeEvent, windowStart, type AuditRow } from '../settings/audit/audit-page';
 import { checklist, LegalPage, type Legal } from '../settings/privacy/legal-page';
 import { DsarPage, dsarFigures, type Dsar } from '../privacy/dsar-page';
@@ -29,7 +30,7 @@ vi.mock('next/navigation', async () => {
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => '/acme/settings/compliance', useParams: () => ({ tenant: 'acme' }) };
 });
 
-const msgs = { ...messages, compliance, privacy, audit, settingsCompliance, settingsNav, wsettings };
+const msgs = { ...messages, compliance, privacy, audit, settingsCompliance, settingsNav, wsettings, w23d };
 const common = [
   http.post('/api/v1/auth/refresh', () => HttpResponse.json({ accessToken: 'jwt' })),
   http.get('/api/v1/auth/me', () => HttpResponse.json({ data: { user: { id: 'u1', email: 'ada@acme.test', name: 'Ada' }, memberships: [{ memberId: 'm1', status: 'active', tenant: { id: 't1', slug: 'acme', name: 'Acme' } }] } })),
@@ -111,6 +112,7 @@ describe('Consent and quiet hours', () => {
   const handlers = (put?: (b: unknown) => void) => [
     http.get('/api/v1/consent/settings', () => HttpResponse.json({ data: SETTINGS })),
     http.get('/api/v1/consent/summary', () => HttpResponse.json({ data: SUMMARY })),
+    http.get('/api/v1/consent/optin-summary', () => HttpResponse.json({ data: { pending: 2, confirmed: 5, failed: 0, available: true } })),
     http.put('/api/v1/consent/settings', async ({ request }) => { put?.(await request.json()); return HttpResponse.json({ data: SETTINGS }); }),
   ];
 
@@ -123,7 +125,22 @@ describe('Consent and quiet hours', () => {
     expect(screen.getByText('web-form')).toBeInTheDocument();
     expect(screen.getByText('Why we may message')).toBeInTheDocument();
     expect(screen.getByText('Legitimate interest')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Send opt-in request to 12/ })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: /Send opt-in request to 12/ })).toBeEnabled();
+    expect(await screen.findByText(/2 waiting · 5 confirmed in 30 days/)).toBeInTheDocument();
+  });
+
+  it('sends opt-in requests on the chosen channel and reports what happened', async () => {
+    let body: unknown;
+    server.use(
+      ...handlers(),
+      http.post('/api/v1/consent/optin-requests', async ({ request }) => { body = await request.json(); return HttpResponse.json({ data: { requested: 12, sent: 9, skippedNoAddress: 3, alreadyConsented: 0, failed: 0 } }); }),
+    );
+    renderApp(<ConsentPage />, { msgs });
+    await userEvent.click(await screen.findByRole('button', { name: /Send opt-in request to 12/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Send requests' }));
+    expect(await screen.findByText('9 requests sent')).toBeInTheDocument();
+    expect(screen.getByText('3 had no address for this channel')).toBeInTheDocument();
+    expect(body).toEqual({ channel: 'EMAIL' });
   });
 
   it('stages a change behind the save bar and saves the whole settings', async () => {
@@ -276,6 +293,7 @@ describe('Encryption', () => {
     const puts: string[] = [];
     server.use(
       http.get('/api/v1/compliance/encrypted-fields', () => HttpResponse.json({ data: FIELDS })),
+      http.get('/api/v1/compliance/key-rotation', () => HttpResponse.json({ data: { keyVersion: 1, lastRotatedAt: null, rotation: null } })),
       http.get('/api/v1/workspace/legal', () => HttpResponse.json({ data: { dataProcessingRegion: 'Lagos, Nigeria' } })),
       http.put('/api/v1/compliance/encrypted-fields/:object/:field', ({ params }) => { puts.push(`${String(params.object)}.${String(params.field)}`); return HttpResponse.json({ data: {} }); }),
     );
@@ -285,7 +303,7 @@ describe('Encryption', () => {
     expect(await screen.findByText('AES-256-GCM · stored in Lagos, Nigeria')).toBeInTheDocument();
     expect(screen.queryByText('Nickname')).toBeNull();
     expect(screen.getByText('Showing fields that could hold personal data · 3 of 4 fields')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Rotate key' })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: 'Rotate key' })).toBeEnabled();
 
     await userEvent.click(screen.getByRole('switch', { name: 'Encrypt Date of birth on Contacts' }));
     const bar = await screen.findByRole('region', { name: 'Unsaved changes' });
@@ -293,6 +311,22 @@ describe('Encryption', () => {
     await userEvent.click(within(bar).getByRole('button', { name: /^Save/ }));
     await userEvent.click(await screen.findByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(puts).toEqual(['person.dateOfBirth']));
+  });
+});
+
+describe('Key rotation', () => {
+  it('starts a rotation after confirming and shows progress while it runs', async () => {
+    let started = false;
+    server.use(
+      http.get('/api/v1/compliance/encrypted-fields', () => HttpResponse.json({ data: [] })),
+      http.get('/api/v1/compliance/key-rotation', () => HttpResponse.json({ data: { keyVersion: started ? 2 : 1, lastRotatedAt: null, rotation: started ? { id: 'r1', status: 'running', total: 200, processed: 50, error: null } : null } })),
+      http.post('/api/v1/compliance/key-rotation', () => { started = true; return HttpResponse.json({ data: { id: 'r1', status: 'running', total: 200, processed: 0, error: null } }, { status: 202 }); }),
+    );
+    renderApp(<EncryptionPage />, { msgs });
+    await userEvent.click(await screen.findByRole('button', { name: 'Rotate key' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Rotate key', hidden: false }).then(async () => (await screen.findAllByRole('button', { name: 'Rotate key' })).at(-1)!));
+    expect(await screen.findByText('50 of 200 values re-encrypted')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25');
   });
 });
 

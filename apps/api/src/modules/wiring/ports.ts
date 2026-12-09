@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { uuidv7 } from '@kasuwa/shared';
 import { DbService, row } from '../../core/db/db.service';
@@ -11,13 +11,16 @@ import type { AppAiPort, AppMessagingPort } from '../apps/ports';
 import { FilesService } from '../files/files.service';
 import { ImportService, type ChannelRow } from '../messaging/import.service';
 import type { FileResolver } from '../messaging/composer.service';
-import { MAILER, type Mailer } from '../messaging/mailer/mailer';
+import { MAILER, type MailAddress, type Mailer } from '../messaging/mailer/mailer';
+import { SendingPolicyService } from '../messaging/sending-policy.service';
 import { TransactionalMail } from '../messaging/transactional/transactional';
 import { NotificationService, type EmailChannel, type WhatsappChannel } from '../notifications/notifications.service';
 import { INVOICE_REMINDER_TEMPLATE } from '../billing-docs/reminder-schedule';
 import type { InvoiceMessageResult, InvoiceMessenger } from '../billing-docs/invoice-messenger';
 import { ChannelSendService } from '../channels/send.service';
-import { ensureStandardTemplates, NOTIFICATION_TEMPLATE } from '../channels/standard-templates';
+import { BOOKING_CONFIRMATION_TEMPLATE, BOOKING_REMINDER_TEMPLATE, ensureStandardTemplates, NOTIFICATION_TEMPLATE, OPTIN_REQUEST_TEMPLATE } from '../channels/standard-templates';
+import type { BookingMessageResult, BookingMessenger } from '../calendar/booking-messenger';
+import type { OptinMessenger, OptinSendResult } from '../compliance/optin-messenger';
 import { ViewService } from '../views/view.service';
 import type { AiPort, MailerPort, NotificationPort, PortScope } from '../workflows/ports';
 import { WorkflowsService } from '../workflows/workflows.service';
@@ -25,11 +28,19 @@ import { WorkflowsService } from '../workflows/workflows.service';
 /** S5 `send_email` step -> the platform mailer (S6). */
 @Injectable()
 export class WorkflowMailerPort implements MailerPort {
-  constructor(@Inject(MAILER) private readonly mailer: Mailer) {}
+  constructor(@Inject(MAILER) private readonly mailer: Mailer, @Optional() private readonly policy?: SendingPolicyService) {}
 
-  async send(msg: { to: string[]; subject: string; body: string; from?: string }): Promise<{ messageId: string }> {
-    const r = await this.mailer.send({ to: msg.to, subject: msg.subject, text: msg.body, from: msg.from });
+  /** With a tenant scope the workspace email rules apply: default sender and reply-to, verified sending domain, monthly email limit. */
+  async send(msg: { to: string[]; subject: string; body: string; from?: string }, scope?: PortScope): Promise<{ messageId: string }> {
+    let out: { from?: MailAddress; replyTo?: MailAddress } = { from: msg.from };
+    if (scope && this.policy) {
+      out = this.policy.withDefaults(out, await this.policy.forTenant(scope.tenantId));
+      const gate = await this.policy.gate(scope.tenantId, out.from);
+      if (!gate.ok) throw new Error(gate.detail);
+    }
+    const r = await this.mailer.send({ to: msg.to, subject: msg.subject, text: msg.body, from: out.from, replyTo: out.replyTo });
     if (!r.accepted.length && r.rejected.length) throw new Error(`Mail was rejected for ${r.rejected.join(', ')}`);
+    if (scope) await this.policy?.recordSent(scope.tenantId, { source: 'workflow' });
     return { messageId: r.messageId };
   }
 }
@@ -244,5 +255,52 @@ export class S6MessagingIngestPort implements AppMessagingPort {
       if (!out.messageId) throw new AppsError('skipped', `Message was not imported (${out.reason ?? out.status})`, 422);
       return { messageId: out.messageId };
     });
+  }
+}
+
+/** Booking confirmations and reminders to a guest's WhatsApp number, through approved templates (they land outside the 24-hour window). */
+@Injectable()
+export class BookingMessengerAdapter implements BookingMessenger {
+  constructor(private readonly db: DbService, private readonly sender: ChannelSendService) {}
+
+  async whatsapp(tenantId: string, m: { to: string; kind: 'confirmation' | 'reminder'; language: string; variables: string[] }): Promise<BookingMessageResult> {
+    const tpl = m.kind === 'confirmation' ? BOOKING_CONFIRMATION_TEMPLATE : BOOKING_REMINDER_TEMPLATE;
+    await this.db.withTenantTx(systemContext(tenantId), (tx) => ensureStandardTemplates(tx, tenantId, [tpl.name]));
+    const ctx = systemContext(tenantId);
+    const send = (language: string) => this.sender.send(ctx, { channel: 'WHATSAPP', purpose: 'transactional', to: m.to, template: { name: tpl.name, language, variables: m.variables }, sender: { type: 'SYSTEM' } });
+    let r = await send(m.language);
+    if (r.status === 'BLOCKED' && r.reason === 'TEMPLATE_NOT_APPROVED' && m.language !== 'en') r = await send('en');
+    if (r.status === 'SENT') return { ok: true };
+    return { ok: false, error: r.status === 'BLOCKED' ? `${r.reason}: ${r.detail}` : r.detail };
+  }
+}
+
+/** Opt-in requests: a plain email, a plain SMS, or the approved WhatsApp template (a business-initiated message needs one). */
+@Injectable()
+export class OptinMessengerAdapter implements OptinMessenger {
+  constructor(private readonly db: DbService, private readonly sender: ChannelSendService, @Inject(MAILER) private readonly mailer: Mailer) {}
+
+  async send(tenantId: string, m: { channel: 'EMAIL' | 'SMS' | 'WHATSAPP'; to: string; firstName: string; business: string; link: string }): Promise<OptinSendResult> {
+    const text = `Hello ${m.firstName}, ${m.business || 'we'} would like your permission to send you updates. To agree, confirm here: ${m.link}
+If this was not you, you can ignore this message.`;
+    if (m.channel === 'EMAIL') {
+      try {
+        const r = await this.mailer.send({ to: m.to, subject: `Please confirm: updates from ${m.business || 'us'}`, text });
+        return !r.accepted.length && r.rejected.length ? { ok: false, error: `Mail was rejected for ${r.rejected.join(', ')}` } : { ok: true };
+      } catch (e) {
+        return { ok: false, error: (e as Error).message };
+      }
+    }
+    const ctx = systemContext(tenantId);
+    let r;
+    if (m.channel === 'WHATSAPP') {
+      await this.db.withTenantTx(ctx, (tx) => ensureStandardTemplates(tx, tenantId, [OPTIN_REQUEST_TEMPLATE.name]));
+      const variables = [m.firstName, m.business || 'We', m.link];
+      r = await this.sender.send(ctx, { channel: 'WHATSAPP', purpose: 'transactional', to: m.to, template: { name: OPTIN_REQUEST_TEMPLATE.name, language: 'en', variables }, sender: { type: 'SYSTEM' } });
+    } else {
+      r = await this.sender.send(ctx, { channel: 'SMS', purpose: 'transactional', to: m.to, text, sender: { type: 'SYSTEM' } });
+    }
+    if (r.status === 'SENT') return { ok: true };
+    return { ok: false, error: r.status === 'BLOCKED' ? `${r.reason}: ${r.detail}` : r.detail };
   }
 }

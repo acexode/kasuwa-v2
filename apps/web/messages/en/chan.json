@@ -11,7 +11,9 @@
     "recommended": "Recommended",
     "noProviders": "No way to connect this channel is available yet.",
     "facebook": "Continue with Facebook",
-    "facebookNote": "Signing in with Facebook is not available yet. Enter the access token and IDs from your Meta app on the next step.",
+    "facebookNote": "Sign in with Facebook and pick the account to connect. Or enter the access token and IDs from your Meta app on the next step.",
+    "facebookNotSetUp": "Facebook sign-in is not set up on this server yet. An administrator needs to set {needs}. Until then, enter the access token and IDs from your Meta app on the next step.",
+    "metaPick": {"title":"Choose what to connect","body":"These are the accounts you shared with Kasuwa. Pick the one to connect.","expired":"This Facebook sign-in has expired. Close this and start again."},
     "secretsNote": "Tokens and secrets are stored encrypted and are never shown again.",
     "ussdBody": "USSD menus are built in Chatbots. Set up a menu there and it shows here with its short code.",
     "ussdOpen": "Open Chatbots",
@@ -44,7 +46,13 @@
     "templatesHint": "Needed to start a conversation or message someone after 24 hours",
     "sync": "Sync from Meta",
     "noTemplates": "No templates yet. Sync from Meta or add the Kasuwa templates.",
-    "col": { "template": "Template", "type": "Type", "languages": "Languages", "status": "Status", "use": "Use" },
+    "col": {
+      "template": "Template",
+      "type": "Type",
+      "languages": "Languages",
+      "status": "Status",
+      "use": "Use"
+    },
     "inReview": "In review",
     "rejectedNoReason": "Rejected by Meta",
     "ready": "Ready to send",
@@ -69,7 +77,9 @@
     "quality": "Quality rating",
     "lastIn": "Last message in",
     "approved": "Approved templates",
-    "provider": "Provider"
+    "provider": "Provider",
+    "quickReplies": "Quick replies",
+    "quickRepliesHint": "Buttons shown in the chat window before the visitor types. One per line, up to {max}."
   },
   "overview": {
     "title": "Communication overview",
@@ -80,7 +90,14 @@
     "notSetUpValue": "Not set up",
     "finishDns": "Finish DNS setup",
     "domainNote": "Emails go out from a shared sender until {domain} is verified. Customers see a different sender and more emails land in spam. Add the DNS records to finish.",
-    "names": { "WHATSAPP": "WhatsApp", "EMAIL": "Email", "SMS": "SMS", "VOICE": "Voice", "WEBCHAT": "Web chat", "USSD": "USSD" },
+    "names": {
+      "WHATSAPP": "WhatsApp",
+      "EMAIL": "Email",
+      "SMS": "SMS",
+      "VOICE": "Voice",
+      "WEBCHAT": "Web chat",
+      "USSD": "USSD"
+    },
     "sub": {
       "WHATSAPP": "Not connected yet",
       "EMAIL": "No sending domain yet",
@@ -91,7 +108,12 @@
       "domainPending": "{domain} · domain not verified yet",
       "senderId": "Sender ID {id}"
     },
-    "status": { "working": "Working", "attention": "Needs attention", "paused": "Paused", "notSetUp": "Not set up" },
+    "status": {
+      "working": "Working",
+      "attention": "Needs attention",
+      "paused": "Paused",
+      "notSetUp": "Not set up"
+    },
     "f": {
       "quality": "Quality rating",
       "templates": "Approved templates",
@@ -149,7 +171,12 @@
     "title": "Email and sending domains",
     "description": "The domains your email goes out from, who can opt out, and who never gets marketing email.",
     "tabsLabel": "Email",
-    "tab": { "domains": "Sending domains", "topics": "Unsubscribe topics", "suppression": "Suppression list", "settings": "Sending settings" },
+    "tab": {
+      "domains": "Sending domains",
+      "topics": "Unsubscribe topics",
+      "suppression": "Suppression list",
+      "settings": "Sending settings"
+    },
     "copied": "Copied",
     "mailSubject": "DNS records to add for {domain}",
     "mailBody": "Please add these DNS records for {domain} so our email can be delivered and trusted:",
@@ -165,8 +192,20 @@
     "removeTitle": "Remove {domain}?",
     "removeBody": "Email can no longer be sent from this domain.",
     "records": "DNS records",
-    "col": { "record": "Record", "type": "Type", "host": "Host", "value": "Value", "status": "Status" },
-    "purpose": { "dkim": "DKIM", "spf": "SPF", "mail_from": "Return path", "dmarc": "DMARC", "verification": "Verification" },
+    "col": {
+      "record": "Record",
+      "type": "Type",
+      "host": "Host",
+      "value": "Value",
+      "status": "Status"
+    },
+    "purpose": {
+      "dkim": "DKIM",
+      "spf": "SPF",
+      "mail_from": "Return path",
+      "dmarc": "DMARC",
+      "verification": "Verification"
+    },
     "purposeHint": {
       "dkim": "Proves emails really come from you",
       "spf": "Lets Kasuwa send for {domain}",
@@ -201,7 +240,12 @@
       "new": "New topic",
       "empty": "No topics yet",
       "emptyHint": "Create a topic for each kind of email, so people can opt out of one without leaving all of them.",
-      "col": { "topic": "Topic", "subscribed": "Subscribed", "optedOut": "Opted out", "type": "Type" },
+      "col": {
+        "topic": "Topic",
+        "subscribed": "Subscribed",
+        "optedOut": "Opted out",
+        "type": "Type"
+      },
       "always": "Always sent",
       "canOptOut": "Can opt out",
       "actions": "Topic actions",
@@ -226,9 +270,23 @@
       "hint": "Never sent marketing email. Billing emails still go out.",
       "add": "Add address",
       "empty": "Nobody is suppressed",
-      "col": { "address": "Address", "why": "Why", "how": "How", "since": "Since" },
-      "why": { "unsubscribe": "Unsubscribed from everything", "complaint": "Marked as spam", "bounce": "Hard bounce · mailbox doesn't exist", "manual": "Added by hand" },
-      "how": { "footer": "Footer link", "automatic": "Automatic", "manual": "Manual" },
+      "col": {
+        "address": "Address",
+        "why": "Why",
+        "how": "How",
+        "since": "Since"
+      },
+      "why": {
+        "unsubscribe": "Unsubscribed from everything",
+        "complaint": "Marked as spam",
+        "bounce": "Hard bounce · mailbox doesn't exist",
+        "manual": "Added by hand"
+      },
+      "how": {
+        "footer": "Footer link",
+        "automatic": "Automatic",
+        "manual": "Manual"
+      },
       "actions": "Address actions",
       "remove": "Remove from list",
       "removed": "Removed from the suppression list",
@@ -247,8 +305,13 @@
       "note": "Linked from the footer of every marketing email."
     },
     "settingsTab": {
-      "title": "Sending settings are not available yet",
-      "body": "Default sender, reply-to address and tracking will be set here. Until then, each campaign sets its own sender."
+      "saved": "Sending settings saved",
+      "adminOnly": "Only workspace admins can change sending settings",
+      "summary": "Email sending settings",
+      "invalidEmail": "Enter a valid email address",
+      "sender": {"title":"Default sender","hint":"Used for every email that does not name its own sender: campaigns, journeys and workflow emails.","name":"Sender name","email":"Sender address","note":"Mail from a domain you have not verified is blocked once you add a sending domain."},
+      "replyTo": {"title":"Reply-to","hint":"Where replies go when an email does not set its own reply-to address.","label":"Reply-to address"},
+      "tracking": {"title":"Tracking","hint":"Applies to every tracked email. Turning a switch off stops it everywhere, whatever a campaign asks for.","opens":"Track opens","opensHint":"A tiny hidden image tells you when an email is opened.","clicks":"Track clicks","clicksHint":"Links go through a short link so clicks can be counted."}
     }
   },
   "telephony": {
@@ -275,9 +338,19 @@
     "removeBody": "Calls already logged stay. New calls and events from this platform stop.",
     "webhook": "Webhook address",
     "agentsHint": "{linked} of {total} platform agents are linked to a Kasuwa member, so screen-pops reach the right person",
-    "col": { "member": "Kasuwa member", "agent": "Platform agent", "state": "Right now" },
+    "col": {
+      "member": "Kasuwa member",
+      "agent": "Platform agent",
+      "state": "Right now"
+    },
     "chooseMember": "Choose a member",
-    "state": { "OFFLINE": "Offline", "AVAILABLE": "Available", "DIALING": "Dialling", "ON_CALL": "On a call", "WRAP_UP": "Wrapping up" },
+    "state": {
+      "OFFLINE": "Offline",
+      "AVAILABLE": "Available",
+      "DIALING": "Dialling",
+      "ON_CALL": "On a call",
+      "WRAP_UP": "Wrapping up"
+    },
     "agentActions": "Agent actions",
     "unlink": "Unlink",
     "recording": {
@@ -308,7 +381,14 @@
     "cancel": "Cancel",
     "save": "Save",
     "channels": "Channels",
-    "channel": { "WHATSAPP": "WhatsApp", "SMS": "SMS", "WEBCHAT": "Web chat", "MESSENGER": "Facebook", "INSTAGRAM": "Instagram", "TELEGRAM": "Telegram" },
+    "channel": {
+      "WHATSAPP": "WhatsApp",
+      "SMS": "SMS",
+      "WEBCHAT": "Web chat",
+      "MESSENGER": "Facebook",
+      "INSTAGRAM": "Instagram",
+      "TELEGRAM": "Telegram"
+    },
     "agentHint": "Status, skills and how much work this agent can hold.",
     "limit": "Most open chats and calls",
     "limitHint": "Spread across the channels. Leave blank to keep the current limit.",
@@ -317,7 +397,19 @@
     "waitingNote": "{name} has {count, plural, one {# conversation} other {# conversations}} waiting. Add agents or skills so they are picked up sooner.",
     "noQueues": "No queues yet",
     "noQueuesHint": "A queue holds waiting conversations until an agent with the right skills takes them.",
-    "col": { "queue": "Queue", "channels": "Channels", "how": "How work is given", "skills": "Skills needed", "waiting": "Waiting", "first": "First reply", "agents": "Agents", "agentSkills": "Skills", "status": "Status", "load": "Open chats and calls", "agent": "Agent" },
+    "col": {
+      "queue": "Queue",
+      "channels": "Channels",
+      "how": "How work is given",
+      "skills": "Skills needed",
+      "waiting": "Waiting",
+      "first": "First reply",
+      "agents": "Agents",
+      "agentSkills": "Skills",
+      "status": "Status",
+      "load": "Open chats and calls",
+      "agent": "Agent"
+    },
     "anyChannel": "Any",
     "pushShort": "Push · automatic",
     "pullShort": "Pull · agents take",
@@ -341,12 +433,19 @@
     "apply": "Apply",
     "categoryHint": "Groups outcomes in the list, for example Connected.",
     "callbackHint": "The agent sets a callback time.",
-    "then": { "callback": "Schedules a callback" },
+    "then": {
+      "callback": "Schedules a callback"
+    },
     "treeHint": "{campaign} · {count, plural, one {# outcome} other {# outcomes}}",
     "allCampaigns": "All campaigns",
     "noOutcomes": "No outcomes yet",
     "noOutcomesHint": "Add the outcomes agents can pick when a call ends.",
-    "col": { "outcome": "Outcome", "code": "Code", "fill": "Agent must fill", "then": "Then" },
+    "col": {
+      "outcome": "Outcome",
+      "code": "Code",
+      "fill": "Agent must fill",
+      "then": "Then"
+    },
     "noCategory": "Other",
     "agentSetsCallback": "Agent sets a callback time",
     "outcomeActions": "Outcome actions",
@@ -356,7 +455,12 @@
     "removeTitle": "Remove {name}?",
     "reordered": "{count, plural, one {# outcome reordered} other {# outcomes reordered}}",
     "edited": "Outcomes changed",
-    "preview": { "title": "What agents see", "question": "How did the call end?", "wrap": "Wrap-up · {n}s left", "none": "No outcomes yet." },
+    "preview": {
+      "title": "What agents see",
+      "question": "How did the call end?",
+      "wrap": "Wrap-up · {n}s left",
+      "none": "No outcomes yet."
+    },
     "newList": "New list",
     "newListHint": "A list of outcomes for one kind of call.",
     "description": "How each call ends, what the agent must fill in, and what happens next.",

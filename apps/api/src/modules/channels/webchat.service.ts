@@ -21,6 +21,19 @@ export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME = /^(image\/(png|jpeg|gif|webp)|application\/pdf|text\/plain|application\/(msword|vnd\.openxmlformats-officedocument\.[\w.]+))$/;
 const STALE_MS = 2 * 60_000;
 
+/** Suggested first messages shown as buttons in the widget: at most six, trimmed, one line each, no duplicates. */
+export const MAX_QUICK_REPLIES = 6;
+export function cleanQuickReplies(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  const out: string[] = [];
+  for (const x of v) {
+    const t = typeof x === 'string' ? x.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+    if (t && !out.includes(t)) out.push(t);
+    if (out.length === MAX_QUICK_REPLIES) break;
+  }
+  return out;
+}
+
 const hashToken = (t: string): string => createHash('sha256').update(t).digest('hex');
 
 export const StartSession = z.object({ name: z.string().max(120).optional(), email: z.string().email().max(320).optional(), phone: z.string().max(40).optional() });
@@ -87,8 +100,8 @@ export class WebchatService implements OnModuleInit {
     const a = await this.account(token);
     const ctx = systemContext(a.tenant_id);
     const online = await this.db.withTenantTx(ctx, async (tx) => Number((await row<{ n: string }>(tx, sql`select count(*) n from agent_routing_profile where presence = 'ONLINE'`))!.n) > 0);
-    const c = a.config as { greeting?: string; brandColor?: string; title?: string; preChatFields?: string[]; offlineMessage?: string };
-    return { name: a.name, title: c.title ?? a.name, greeting: c.greeting ?? 'Hi! How can we help?', brandColor: c.brandColor ?? '#2563eb', preChatFields: c.preChatFields ?? ['name', 'email'], offlineMessage: c.offlineMessage ?? 'We are away right now. Leave your email and a message and we will reply.', online };
+    const c = a.config as { greeting?: string; brandColor?: string; title?: string; preChatFields?: string[]; offlineMessage?: string; quickReplies?: unknown };
+    return { name: a.name, title: c.title ?? a.name, greeting: c.greeting ?? 'Hi! How can we help?', brandColor: c.brandColor ?? '#2563eb', preChatFields: c.preChatFields ?? ['name', 'email'], offlineMessage: c.offlineMessage ?? 'We are away right now. Leave your email and a message and we will reply.', quickReplies: cleanQuickReplies(c.quickReplies), online };
   }
 
   async start(token: string, raw: unknown, ip: string) {
@@ -99,6 +112,22 @@ export class WebchatService implements OnModuleInit {
     const ctx = systemContext(a.tenant_id);
     await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`insert into webchat_session (tenant_id, channel_account_id, token_hash, name, email, phone) values (${a.tenant_id}, ${a.id}, ${hashToken(sessionToken)}, ${i.name ?? null}, ${i.email ?? null}, ${i.phone ?? null})`));
     return { sessionToken };
+  }
+
+  /** A signed-in portal customer opens a chat on the workspace's first live web chat channel. Null when there is none. */
+  async startForTenant(tenantId: string, visitor: { name?: string; email?: string }): Promise<{ sessionToken: string; online: boolean } | null> {
+    const ctx = systemContext(tenantId);
+    const a = await this.db.withTenantTx(ctx, (tx) => row<AccRow>(tx, sql`select * from channel_account where kind = 'WEBCHAT' and status = 'ACTIVE' and deleted_at is null order by created_at limit 1`));
+    if (!a) return null;
+    const sessionToken = randomBytes(32).toString('base64url');
+    const online = await this.db.withTenantTx(ctx, async (tx) => Number((await row<{ n: string }>(tx, sql`select count(*) n from agent_routing_profile where presence = 'ONLINE'`))!.n) > 0);
+    await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`insert into webchat_session (tenant_id, channel_account_id, token_hash, name, email) values (${tenantId}, ${a.id}, ${hashToken(sessionToken)}, ${visitor.name ?? null}, ${visitor.email ?? null})`));
+    return { sessionToken, online };
+  }
+
+  /** Whether the workspace has a live web chat channel at all. */
+  async hasChannel(tenantId: string): Promise<boolean> {
+    return !!(await this.db.withTenantTx(systemContext(tenantId), (tx) => row(tx, sql`select 1 from channel_account where kind = 'WEBCHAT' and status = 'ACTIVE' and deleted_at is null limit 1`)));
   }
 
   async post(sessionToken: string | undefined, raw: unknown, ip: string) {

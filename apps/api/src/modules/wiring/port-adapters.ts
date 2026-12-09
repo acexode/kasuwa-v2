@@ -15,8 +15,11 @@ import { MissedCallService } from '../leads/missed-call.service';
 import type { ChannelMessage, ChannelSendPort as MarketingSendPort, ConsentPort as MarketingConsentPort, LeadPort as MarketingLeadPort, ScoringPort as MarketingScoringPort } from '../marketing/ports';
 import { type Mailer } from '../messaging/mailer/mailer';
 import { pgArray } from '../portal/pg';
-import { LogPortalMail, type BpoPortalPort, type KbArticle, type KbArticleSummary, type LeadPort as PartnerLeadPort, type PortalMailPort, type PortalScope, type PortalTicketDetail, type PortalTicketMessage, type PortalTicketSummary, type PricingPort as PortalPricingPort, type ServicePortalPort as PortalPort } from '../portal/ports';
+import { LogPortalMail, type PortalBillingPort, type PortalChatPort, type PortalInvoice, type BpoPortalPort, type DailyTrend, type KbArticle, type KbArticleSummary, type LeadPort as PartnerLeadPort, type PortalMailPort, type PortalScope, type PortalTicketDetail, type PortalTicketMessage, type PortalTicketSummary, type PricingPort as PortalPricingPort, type ServicePortalPort as PortalPort } from '../portal/ports';
+import { buildTrends, TREND_DAYS } from './bpo-trends';
 import type { PricingPort } from '../catalog/ports';
+import { WebchatService } from '../channels/webchat.service';
+import { PaymentsService } from '../payments/payments.service';
 import type { MissedCallLeadPort } from '../telephony/ports';
 import type { ConsentPort as TelephonyConsentPort } from '../telephony/ports';
 import type { ConsentPort as SalesConsentPort, SalesTicketsPort, ScoringPort as SalesScoringPort, TerritoryPort as SalesTerritoryPort } from '../sales/ports';
@@ -464,7 +467,23 @@ export class BpoPortalAdapter implements BpoPortalPort {
         { key: 'sla', label: 'Within SLA', value: total ? Math.round(((total - breached) / total) * 1000) / 10 : null, target: 95, unit: 'percent' },
         { key: 'firstResponse', label: 'Average first response', value: m?.avg_first ? Math.round(Number(m.avg_first)) : null, target: null, unit: 'minutes' },
       ],
+      trends: await this.trends(tenantId, programmeId),
     };
+  }
+
+  /** Last 14 days, one point per day, for the portal's charts: ticket volume, share within SLA and the average QA score. */
+  private async trends(tenantId: string, programmeId: string): Promise<DailyTrend[]> {
+    const days = TREND_DAYS;
+    const [t, q] = await this.db.withTenantTx(systemContext(tenantId), async (tx) => [
+      await rows<{ day: string; total: string; breached: string }>(tx, sql`
+        select to_char(created_at::date, 'YYYY-MM-DD') as day, count(*)::text as total, count(*) filter (where sla_breached)::text as breached
+        from ticket where programme_id = ${programmeId} and deleted_at is null and merged_into_id is null and created_at >= current_date - ${days - 1}::int
+        group by 1`),
+      await rows<{ day: string; avg: string }>(tx, sql`
+        select to_char(submitted_at::date, 'YYYY-MM-DD') as day, avg(score)::text as avg from qa_evaluation
+        where programme_id = ${programmeId} and status = 'SUBMITTED' and score is not null and submitted_at >= current_date - ${days - 1}::int group by 1`),
+    ] as const);
+    return buildTrends(days, new Date(), t.map((r) => ({ day: r.day, total: Number(r.total), breached: Number(r.breached) })), q.map((r) => ({ day: r.day, avg: Number(r.avg) })));
   }
 
   async recordings(tenantId: string, programmeId: string, opts: { limit: number }): ReturnType<NonNullable<BpoPortalPort['recordings']>> {
@@ -496,5 +515,39 @@ export class MailerPortalMail implements PortalMailPort {
     }
     const r = await this.mailer.send({ to: msg.to, subject: msg.subject, text: msg.text });
     if (!r.accepted.length && r.rejected.length) this.log.warn(`portal mail to ${msg.to} was rejected`);
+  }
+}
+
+// ---- PORTAL_BILLING_PORT and PORTAL_CHAT_PORT (customer portal self-service) ---------------------------------------------------
+
+/** A customer sees and pays only invoices of their own account; the pay link is the payments module's normal gateway link. */
+@Injectable()
+export class PortalBillingAdapter implements PortalBillingPort {
+  constructor(private readonly pricing: PricingPort, private readonly payments: PaymentsService) {}
+
+  async invoices(scope: { tenantId: string; accountId: string }): Promise<PortalInvoice[]> {
+    const list = await this.pricing.invoicesForCompany(systemContext(scope.tenantId), scope.accountId, { limit: 100 });
+    return list.filter((i) => i.kind === 'INVOICE').map((i) => ({
+      id: i.id, number: i.number, status: i.status, currency: i.currency, totalMinor: i.totalMinor, balanceDueMinor: i.balanceDueMinor, dueDate: i.dueDate, issueDate: i.issueDate,
+      payable: ['ISSUED', 'PARTIALLY_PAID'].includes(i.status) && BigInt(i.balanceDueMinor || '0') > 0n,
+    }));
+  }
+
+  async payLink(scope: { tenantId: string; accountId: string }, invoiceId: string): Promise<{ url: string } | null> {
+    const own = (await this.invoices(scope)).find((i) => i.id === invoiceId);
+    if (!own?.payable) return null;
+    const made = await this.payments.createLink({ ...systemContext(scope.tenantId), userName: 'Customer (portal)' }, { invoiceId, expiresInHours: 72 });
+    return made.url ? { url: made.url } : null;
+  }
+}
+
+@Injectable()
+export class PortalChatAdapter implements PortalChatPort {
+  constructor(private readonly webchat: WebchatService) {}
+  available(tenantId: string): Promise<boolean> {
+    return this.webchat.hasChannel(tenantId);
+  }
+  start(tenantId: string, visitor: { name?: string; email?: string }) {
+    return this.webchat.startForTenant(tenantId, visitor);
   }
 }

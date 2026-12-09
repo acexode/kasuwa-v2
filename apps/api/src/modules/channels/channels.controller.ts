@@ -1,11 +1,12 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, Redirect } from '@nestjs/common';
+import { ApiExcludeEndpoint, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { Ctx, TenantRoute } from '../../core/auth/guards';
 import { parse, unprocessable } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { ChannelAccountsService } from './accounts.service';
+import { META_KINDS, MetaOAuthService, type MetaKind } from './meta-oauth.service';
 import { ChannelSendService } from './send.service';
 import { CHANNEL_KINDS, type ChannelKind } from './spi';
 
@@ -24,6 +25,45 @@ const EstimateBody = z.object({
   channel: kind, recipients: z.array(z.string()).max(100_000).optional(), countries: z.record(z.string(), z.number().int().min(0)).optional(), text: z.string().optional(),
   template: z.object({ name: z.string(), language: z.string().optional() }).optional(), category: z.enum(['MARKETING', 'UTILITY', 'AUTHENTICATION', 'SERVICE']).optional(),
 });
+
+/** "Continue with Facebook" for WhatsApp, Messenger and Instagram. The callback is public (Meta redirects the browser); everything else is a tenant route. */
+@ApiTags('channels')
+@Controller('channels/meta/oauth')
+export class MetaOAuthController {
+  constructor(private readonly meta: MetaOAuthService) {}
+
+  @Get('status')
+  @TenantRoute()
+  status() {
+    return { data: this.meta.status() };
+  }
+
+  @Get('start')
+  @TenantRoute()
+  start(@Ctx() ctx: RequestContext, @Query('kind') k = 'WHATSAPP') {
+    const kindParam = parse(z.enum(Object.keys(META_KINDS) as [MetaKind, ...MetaKind[]]), k, 'kind');
+    return { data: this.meta.start(ctx, kindParam) };
+  }
+
+  @Get('callback')
+  @ApiExcludeEndpoint()
+  @Redirect()
+  async callback(@Query() q: { code?: string; state?: string; error?: string; error_description?: string }) {
+    return { url: await this.meta.callback(q), statusCode: 302 };
+  }
+
+  @Get('sessions/:id')
+  @TenantRoute()
+  async session(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) {
+    return { data: await this.meta.session(ctx, id) };
+  }
+
+  @Post('sessions/:id/connect')
+  @TenantRoute()
+  async connect(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
+    return { data: await this.meta.connect(ctx, id, body) };
+  }
+}
 
 @ApiTags('channels')
 @Controller('channels')

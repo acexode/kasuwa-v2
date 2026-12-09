@@ -12,6 +12,7 @@ import type { MailAttachment, MailerMessage } from './mailer/mailer';
 import { renderMergeFields, type MergeContext } from './merge-fields';
 import type { ParsedMessage } from './parse';
 import { DriverFactory } from './sync/driver-factory';
+import { SendingPolicyService } from './sending-policy.service';
 import { TrackingService } from './tracking.service';
 
 /** Resolves a platform file (S4) to bytes. Bound to FILE_RESOLVER when the files module is available. */
@@ -57,6 +58,7 @@ export class ComposerService {
     private readonly importer: ImportService,
     private readonly tracking: TrackingService,
     @Optional() @Inject(FILE_RESOLVER) private readonly files?: FileResolver,
+    @Optional() private readonly policy?: SendingPolicyService,
   ) {}
 
   async saveDraft(ctx: RequestContext, input: ComposeInput, id?: string): Promise<{ id: string }> {
@@ -143,8 +145,10 @@ export class ComposerService {
       const headerId = `${randomUUID()}@${emailDomain(sender) || 'kasuwa.local'}`;
 
       const attachments = await this.resolveAttachments(ctx, input.attachments ?? []);
+      // A workspace that turned tracking off in Sending settings is never tracked, whatever the compose box asks for.
+      const ws = this.policy ? await this.policy.forTenant(ctx.tenantId) : null;
       const instrumented = await this.db.withTenantTx(ctx, (tx) =>
-        this.tracking.instrument(tx, { tenantId: ctx.tenantId }, html, { opens: !!input.trackOpens, clicks: !!input.trackClicks }),
+        this.tracking.instrument(tx, { tenantId: ctx.tenantId }, html, { opens: !!input.trackOpens && (ws?.trackOpens ?? true), clicks: !!input.trackClicks && (ws?.trackClicks ?? true) }),
       );
       html = instrumented.html;
 

@@ -28,7 +28,7 @@ export function createBlueprintHook(port: BlueprintDataPort, now: () => Date = (
       if (!defs.length) return;
       const merged = { ...(input.before ?? {}), ...input.patch };
       const base = await port.facts(input, input.object, input.id, merged);
-      const violations = checkGatedWrite(defs, input.object, input.before, input.patch, (record) => ({ ...base, record, now: now() }));
+      const violations = checkGatedWrite(defs, input.object, input.before, input.patch, (record) => ({ ...base, record, now: now(), roleIds: input.ctx.roleIds }));
       if (violations.length) {
         throw new UnprocessableEntityException({
           message: violations.map((v) => v.message).join('; '),

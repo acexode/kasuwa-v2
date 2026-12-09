@@ -15,11 +15,9 @@ import { PermissionService } from '../permissions/permission.service';
 import { RedisService } from '../redis/redis.module';
 import { NIL_UUID, RequestContext, setRequestContext } from '../request-context/request-context';
 import { AuthPrincipal, AuthStrategyRegistry } from './auth-strategy';
+import { QUERY_AUTH_PATH } from './query-auth-path';
 
 export type KasuwaRequest = Request & { principal?: AuthPrincipal; kasuwaCtx?: RequestContext };
-
-/** The SSE route cannot set headers (EventSource), so it may pass the token and tenant as query parameters. */
-const QUERY_AUTH_PATH = /\/events\/stream$/;
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {

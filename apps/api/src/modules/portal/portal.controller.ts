@@ -6,16 +6,17 @@ import { Ctx, Throttle, ThrottleGuard } from '../../core/auth/guards';
 import { badRequest } from '../../core/http/problem';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { requireFlag, TenantRoute } from '../common/foundation';
-import { Portal, PortalRequire, PortalRoute, type PortalPrincipal } from './portal-auth';
+import { featureOn, Portal, PortalRequire, PortalRoute, type PortalPrincipal } from './portal-auth';
 import { PortalAuthService } from './portal-auth.service';
 import { PortalCustomerService } from './portal-customer.service';
+import { PortalSelfServeService } from './portal-selfserve.service';
 import { PortalService } from './portal.service';
 
 /** Admin side (tenant members with PORTALS_MANAGE). */
 @Controller('portals')
 @TenantRoute()
 export class PortalAdminController {
-  constructor(private readonly svc: PortalService) {}
+  constructor(private readonly svc: PortalService, private readonly selfServe: PortalSelfServeService) {}
 
   private guard(ctx: RequestContext): RequestContext {
     requireFlag(ctx, PermissionFlag.PORTALS_MANAGE);
@@ -32,6 +33,11 @@ export class PortalAdminController {
     return { data: await this.svc.setDomain(this.guard(ctx), id, body.host ?? null) };
   }
   @Post(':id/domain/verify') @HttpCode(200) async verifyDomain(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) { return { data: await this.svc.verifyDomain(this.guard(ctx), id) }; }
+
+  @Post(':id/sso/test') @HttpCode(200) async ssoTest(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) { return { data: await this.svc.testSso(this.guard(ctx), id) }; }
+
+  @Get(':id/callbacks') async callbacks(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) { return { data: await this.selfServe.listCallbacks(this.guard(ctx), id) }; }
+  @Patch(':id/callbacks/:cid') async callback(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Param('cid', ParseUUIDPipe) cid: string, @Body() body: { status?: string }) { return { data: await this.selfServe.setCallbackStatus(this.guard(ctx), id, cid, body.status) }; }
 
   @Get(':id/roles') async roles(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) { return { data: await this.svc.roles(this.guard(ctx), id) }; }
   @Post(':id/roles') async saveRole(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) { return { data: await this.svc.saveRole(this.guard(ctx), id, body) }; }
@@ -77,6 +83,12 @@ export class PortalPublicController {
   @Post(':tenant/:portal/sso') @HttpCode(200) @Throttle({ name: 'portal-sso', capacity: 10, perMinute: 10 })
   async sso(@Param('tenant') t: string, @Param('portal') p: string, @Body() body: unknown, @Req() req: Request, @Ip() ip: string) { return { data: await this.auth.ssoExchange(t, p, body, meta(req, ip)) }; }
 
+  @Post(':tenant/:portal/sso/start') @HttpCode(200) @Throttle({ name: 'portal-sso', capacity: 10, perMinute: 10 })
+  async ssoStart(@Param('tenant') t: string, @Param('portal') p: string, @Body() body: unknown) { return { data: await this.auth.ssoStart(t, p, body) }; }
+
+  @Post(':tenant/:portal/sso/callback') @HttpCode(200) @Throttle({ name: 'portal-sso', capacity: 10, perMinute: 10 })
+  async ssoCallback(@Param('tenant') t: string, @Param('portal') p: string, @Body() body: unknown, @Req() req: Request, @Ip() ip: string) { return { data: await this.auth.ssoCallback(t, p, body, meta(req, ip)) }; }
+
   @Post(':tenant/:portal/password/forgot') @HttpCode(202) @Throttle({ name: 'portal-forgot', capacity: 5, perMinute: 5 })
   async forgot(@Param('tenant') t: string, @Param('portal') p: string, @Body() body: unknown) { await this.auth.forgotPassword(t, p, body); return { data: { accepted: true } }; }
 
@@ -99,7 +111,7 @@ export class PortalPublicController {
 @Controller('portal')
 @PortalRoute()
 export class PortalSelfController {
-  constructor(private readonly auth: PortalAuthService, private readonly customer: PortalCustomerService) {}
+  constructor(private readonly auth: PortalAuthService, private readonly customer: PortalCustomerService, private readonly selfServe: PortalSelfServeService) {}
 
   @Get('me')
   async me(@Portal() p: PortalPrincipal) {
@@ -107,7 +119,7 @@ export class PortalSelfController {
       data: {
         id: p.portalUserId, email: p.email, name: p.name, locale: p.locale, role: p.roleKey, kind: p.portalKind, permissions: [...p.permissions].sort(),
         accountId: p.companyId, partnerId: p.partnerId, programmeIds: p.programmeIds,
-        capabilities: { support: this.customer.available },
+        capabilities: { support: this.customer.available, invoices: p.portalKind === 'customer' && featureOn(p.features, 'invoices'), contact: p.portalKind === 'customer' && featureOn(p.features, 'contact'), callback: p.portalKind === 'customer' && featureOn(p.features, 'callback'), chat: p.portalKind === 'customer' && featureOn(p.features, 'chat'), assistant: featureOn(p.features, 'assistant') },
       },
     };
   }
@@ -137,11 +149,29 @@ export class PortalSelfController {
     return { data: await this.customer.upload(p, { name: decodeURIComponent(name), mimeType: type ?? 'application/octet-stream', data }) };
   }
 
+  // ---- opt-in customer features (Settings > Portals > can do)
+  @Get('invoices') @PortalRequire({ kind: 'customer', feature: 'invoices', perms: ['account.users'] })
+  async invoices(@Portal() p: PortalPrincipal) { return this.selfServe.invoices(p); }
+  @Post('invoices/:id/pay') @HttpCode(200) @PortalRequire({ kind: 'customer', feature: 'invoices', perms: ['account.users'] })
+  async payInvoice(@Portal() p: PortalPrincipal, @Param('id', ParseUUIDPipe) id: string) { return { data: await this.selfServe.payInvoice(p, id) }; }
+  @Get('contact') @PortalRequire({ kind: 'customer', feature: 'contact' })
+  async contact(@Portal() p: PortalPrincipal) { return { data: await this.selfServe.contact(p) }; }
+  @Patch('contact') @PortalRequire({ kind: 'customer', feature: 'contact' })
+  async updateContact(@Portal() p: PortalPrincipal, @Body() body: unknown) { return { data: await this.selfServe.updateContact(p, body) }; }
+  @Get('callbacks') @PortalRequire({ kind: 'customer', feature: 'callback' })
+  async myCallbacks(@Portal() p: PortalPrincipal) { return { data: await this.selfServe.myCallbacks(p) }; }
+  @Post('callbacks') @PortalRequire({ kind: 'customer', feature: 'callback' })
+  async requestCallback(@Portal() p: PortalPrincipal, @Body() body: unknown) { return { data: await this.selfServe.requestCallback(p, body) }; }
+  @Get('chat') @PortalRequire({ kind: 'customer', feature: 'chat' })
+  async chat(@Portal() p: PortalPrincipal) { return { data: await this.selfServe.chatStatus(p) }; }
+  @Post('chat/session') @HttpCode(200) @PortalRequire({ kind: 'customer', feature: 'chat' })
+  async chatSession(@Portal() p: PortalPrincipal) { return { data: await this.selfServe.chatStart(p) }; }
+
   @Get('kb/search') @PortalRequire({ feature: 'help', perms: ['kb.read'] })
   async kbSearch(@Portal() p: PortalPrincipal, @Query('q') q?: string) { return this.customer.searchKb(p.tenantId, p.locale, q); }
   @Get('kb/articles/:id') @PortalRequire({ feature: 'help', perms: ['kb.read'] })
   async kbArticle(@Portal() p: PortalPrincipal, @Param('id') id: string) { return { data: await this.customer.article(p.tenantId, p.locale, id) }; }
-  @Post('answer-bot') @PortalRequire({ kind: 'customer', feature: 'help', perms: ['answerbot.use'] })
+  @Post('answer-bot') @PortalRequire({ kind: 'customer', feature: 'assistant', perms: ['answerbot.use'] })
   async ask(@Portal() p: PortalPrincipal, @Body() body: unknown) { return { data: await this.customer.ask(p.tenantId, p.locale, body) }; }
 }
 

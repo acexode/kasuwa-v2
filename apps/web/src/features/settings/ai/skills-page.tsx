@@ -1,8 +1,11 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { CopyIcon, DropdownMenu, PlusIcon, cn } from '@kasuwa/ui';
+import { api, getTenant } from '@/lib/api';
+import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
 import { useDeleteSkill, useSaveSkill, useSkills, type Skill } from '@/features/ai/api';
 import { MarkdownView } from '@/features/knowledge/markdown';
@@ -10,10 +13,10 @@ import { relPrimary, relRowBtn } from '@/features/relay/relay-ui';
 import { SaveBar, SettingsBlock, SettingsCard, SettingsPage } from '../chrome';
 import { Labelled, ToggleRow, YouInput } from '../you-ui';
 import { moreBtnCls, MoreGlyph } from '../ws-ui';
-import { areaCls, Tag } from './ai-ui';
+import { areaCls, ChipEditor, Tag } from './ai-ui';
 
-export type SkillDraft = Pick<Skill, 'name' | 'label' | 'description' | 'body' | 'isActive'>;
-const BLANK: SkillDraft = { name: '', label: '', description: '', body: '', isActive: true };
+export type SkillDraft = Pick<Skill, 'name' | 'label' | 'description' | 'body' | 'isActive'> & Partial<Pick<Skill, 'allowedRoleIds' | 'allowedTeamIds'>>;
+const BLANK: SkillDraft = { name: '', label: '', description: '', body: '', isActive: true, allowedRoleIds: [], allowedTeamIds: [] };
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** Pure: "Collections call prep" becomes "collections-call-prep". */
@@ -22,8 +25,9 @@ export const slugify = (label: string): string => label.toLowerCase().normalize(
 /** Pure: the copy "Duplicate" starts from; the name is free once a built-in is copied. */
 export const duplicate = (s: SkillDraft): SkillDraft => ({ ...s, name: `${s.name}-copy`, label: `${s.label} (copy)`, isActive: true });
 
-export function changedSkillParts(a: SkillDraft, b: SkillDraft): Array<'about' | 'playbook' | 'status'> {
-  const out: Array<'about' | 'playbook' | 'status'> = [];
+export function changedSkillParts(a: SkillDraft, b: SkillDraft): Array<'about' | 'playbook' | 'status' | 'access'> {
+  const out: Array<'about' | 'playbook' | 'status' | 'access'> = [];
+  if (JSON.stringify([a.allowedRoleIds ?? [], a.allowedTeamIds ?? []]) !== JSON.stringify([b.allowedRoleIds ?? [], b.allowedTeamIds ?? []])) out.push('access');
   if (a.name !== b.name || a.label !== b.label || a.description !== b.description) out.push('about');
   if (a.body !== b.body) out.push('playbook');
   if (a.isActive !== b.isActive) out.push('status');
@@ -32,9 +36,14 @@ export function changedSkillParts(a: SkillDraft, b: SkillDraft): Array<'about' |
 
 export function SkillsPage() {
   const t = useTranslations('w20f.skills');
+  const tw = useTranslations('w23d.ai.skills');
   const skills = useSkills();
   const save = useSaveSkill();
   const del = useDeleteSkill();
+  const roles = useQuery({ queryKey: qk(getTenant(), 'ai', 'skill-roles'), staleTime: 60_000, queryFn: async () => (await api.get<{ data: { id: string; label: string }[] }>('/roles')).data });
+  const teams = useQuery({ queryKey: qk(getTenant(), 'ai', 'skill-teams'), staleTime: 60_000, queryFn: async () => (await api.get<{ data: { id: string; name: string }[] }>('/teams')).data });
+  const roleName = (id: string) => roles.data?.find((r) => r.id === id)?.label ?? id.slice(0, 8);
+  const teamName = (id: string) => teams.data?.find((x) => x.id === id)?.name ?? id.slice(0, 8);
   const [sel, setSel] = useState<string | null>(null);
   const [edit, setEdit] = useState<SkillDraft | null>(null);
   const list = skills.data ?? [];
@@ -121,7 +130,15 @@ export function SkillsPage() {
                 </div>
               </SettingsBlock>
               <SettingsBlock title={t('who.title')}>
-                <p className="m-0 text-[13px] leading-normal text-slate">{t('who.note')}</p>
+                <p className="m-0 text-[13px] leading-normal text-slate">{(d.allowedRoleIds?.length ?? 0) + (d.allowedTeamIds?.length ?? 0) === 0 ? tw('everyone') : tw('limited')}</p>
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-[13px] font-medium">{tw('roles')}</span>
+                  <ChipEditor values={d.allowedRoleIds ?? []} onChange={(allowedRoleIds) => set({ allowedRoleIds })} options={(roles.data ?? []).map((r) => r.id)} label={roleName} addLabel={tw('addRole')} removeLabel={(v) => tw('remove', { name: roleName(v) })} />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-[13px] font-medium">{tw('teams')}</span>
+                  <ChipEditor values={d.allowedTeamIds ?? []} onChange={(allowedTeamIds) => set({ allowedTeamIds })} options={(teams.data ?? []).map((x) => x.id)} label={teamName} addLabel={tw('addTeam')} removeLabel={(v) => tw('remove', { name: teamName(v) })} />
+                </div>
               </SettingsBlock>
             </SettingsCard>
           </div>
@@ -130,7 +147,7 @@ export function SkillsPage() {
       <SaveBar
         dirty={dirty || (isNew && !!edit)}
         saving={save.isPending}
-        summary={d && base ? changedSkillParts(base, d).map((p) => t(`summary.${p}`)).join(' · ') : ''}
+        summary={d && base ? changedSkillParts(base, d).map((p) => (p === 'access' ? tw('summaryAccess') : t(`summary.${p}`))).join(' · ') : ''}
         onDiscard={() => { setEdit(null); if (isNew) setSel(list[0]?.name ?? null); }}
         onSave={submit}
       />

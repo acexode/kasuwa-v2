@@ -486,7 +486,7 @@ describe('warehouse sync', () => {
     app.get(WarehouseService).useFactory(createDriver);
     const bq = await A.post('/warehouse-syncs', { name: 'BQ', driver: 'bigquery', config: { projectId: 'p', dataset: 'd', credentialsJson: '{}' }, objects: ['company'] });
     expect(bq.status).toBe(400);
-    expect(JSON.stringify(bq.body)).toContain('not available');
+    expect(JSON.stringify(bq.body)).toContain('client_email');
     expect((await A.delete(`/warehouse-syncs/${s.body.data.id}`)).status).toBe(204);
   });
 });

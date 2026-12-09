@@ -10,6 +10,7 @@ import { Labelled, YouInput } from '@/features/settings/you-ui';
 import { relPrimary } from '@/features/relay/relay-ui';
 import { btnGhost36, btnSecondary32, ChannelMark } from './ch-ui';
 import { useChannelAction, useProviders, type Account } from './ch-data';
+import { FacebookSignIn, META_PROVIDER_KIND } from './meta-connect';
 
 /** The kinds a workspace can connect here, in the design's order. Telegram is not drawn in the design but has a driver, so it follows the six. */
 const KINDS = ['WHATSAPP', 'SMS', 'WEBCHAT', 'MESSENGER', 'INSTAGRAM', 'USSD', 'TELEGRAM'] as const;
@@ -114,12 +115,7 @@ export function ConnectChannelSheet({ open, onOpenChange, initialKind, onCreated
                 {!providers.isLoading && options.length === 0 && <p className="m-0 text-[13px] text-slate">{tc('noProviders')}</p>}
               </div>
             </div>
-            {chosen === 'meta_cloud' && (
-              <>
-                <button type="button" disabled className="flex h-11 items-center justify-center gap-2.5 rounded-[10px] border-0 bg-ch-facebook text-[14px] font-semibold text-white opacity-50">{tc('facebook')}</button>
-                <span className="text-[12px] leading-normal text-slate">{tc('facebookNote')}</span>
-              </>
-            )}
+            {META_PROVIDER_KIND[chosen] && <FacebookSignIn kind={META_PROVIDER_KIND[chosen]} />}
           </>
         )}
 
@@ -138,5 +134,5 @@ export function ConnectChannelSheet({ open, onOpenChange, initialKind, onCreated
   );
 }
 
-const btnSecondary36 =
+export const btnSecondary36 =
   'inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-ring-control bg-surface px-3 text-md font-medium text-ink outline-none hover:bg-surface-sunken focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50';

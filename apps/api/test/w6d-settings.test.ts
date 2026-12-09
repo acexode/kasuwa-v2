@@ -204,7 +204,7 @@ describe('AI tools', () => {
     const target = tools.find((t) => !t.locked && t.name === 'search_records') ?? tools.find((t) => !t.locked)!;
 
     const off = await A.put(`/ai/tools/${target.name}`, { enabled: false });
-    expect(off.body.data).toEqual({ name: target.name, enabled: false });
+    expect(off.body.data).toMatchObject({ name: target.name, enabled: false });
     expect((await A.get('/ai/tools')).body.data.find((t: { name: string }) => t.name === target.name).enabled).toBe(false);
     expect((await B.get('/ai/tools')).body.data.find((t: { name: string }) => t.name === target.name).enabled).toBe(true);
 

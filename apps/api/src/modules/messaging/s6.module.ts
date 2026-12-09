@@ -22,6 +22,7 @@ import { PublicController } from './public.controller';
 import { PushService } from './push.service';
 import { S6Workers } from './s6.workers';
 import { LogDriver, ResendDriver, SesDriver, type SendingDomainDriver } from './sending-domains/drivers';
+import { SendingPolicyService } from './sending-policy.service';
 import { SENDING_DOMAIN_DRIVERS, SendingDomainsService } from './sending-domains/sending-domains.service';
 import { SharedInboxService } from './shared-inbox.service';
 import { DriverFactory } from './sync/driver-factory';
@@ -52,9 +53,9 @@ import { TransactionalMail } from './transactional/transactional';
       }),
     },
     AccountsService, DriverFactory, ParticipantService, ImportService, SyncService, MessagesService, BlocklistService, ChannelsService, ComposerService, TrackingService,
-    TemplatesService, SharedInboxService, SendingDomainsService, PushService, TransactionalMail, CalendarDriverFactory, CalendarService, BookingService,
+    TemplatesService, SharedInboxService, SendingDomainsService, SendingPolicyService, PushService, TransactionalMail, CalendarDriverFactory, CalendarService, BookingService,
     CampaignsService, UnsubscribeService, S6Workers,
   ],
-  exports: [MAILER, TransactionalMail, ComposerService, CampaignsService, MessagesService, CalendarService, BookingService, ImportService],
+  exports: [MAILER, SendingPolicyService, TransactionalMail, ComposerService, CampaignsService, MessagesService, CalendarService, BookingService, ImportService],
 })
 export class EmailModule {}

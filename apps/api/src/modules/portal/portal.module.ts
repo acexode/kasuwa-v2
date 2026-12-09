@@ -5,7 +5,9 @@ import { BpoPortalController } from './bpo.controller';
 import { BpoPortalService } from './bpo.service';
 import { PortalGuard, PortalSessionResolver } from './portal-auth';
 import { defaultSsoVerifier, PORTAL_SSO_VERIFIER, PortalAuthService } from './portal-auth.service';
+import { defaultOidcClient, OIDC_CLIENT } from './portal-sso';
 import { MAX_PORTAL_UPLOAD_BYTES, PortalCustomerService } from './portal-customer.service';
+import { PortalSelfServeService } from './portal-selfserve.service';
 import { PortalAdminController, PortalPublicController, PortalSelfController } from './portal.controller';
 import { defaultDnsResolver, DNS_TXT_RESOLVER, PortalService } from './portal.service';
 
@@ -18,8 +20,9 @@ import { defaultDnsResolver, DNS_TXT_RESOLVER, PortalService } from './portal.se
   imports: [S4Module],
   controllers: [PortalAdminController, PortalPublicController, PortalSelfController, BpoPortalController],
   providers: [
-    PortalService, PortalAuthService, PortalSessionResolver, PortalGuard, PortalCustomerService, BpoPortalService,
+    PortalService, PortalAuthService, PortalSessionResolver, PortalGuard, PortalCustomerService, PortalSelfServeService, BpoPortalService,
     { provide: PORTAL_SSO_VERIFIER, useValue: defaultSsoVerifier },
+    { provide: OIDC_CLIENT, useValue: defaultOidcClient },
     { provide: DNS_TXT_RESOLVER, useValue: defaultDnsResolver },
   ],
   exports: [PortalService, PortalAuthService, PortalSessionResolver, PortalGuard],

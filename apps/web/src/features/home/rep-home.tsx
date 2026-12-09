@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -74,7 +75,7 @@ function Agenda({ tenant, now }: { tenant: string; now: Date }) {
     .sort((a, b) => new Date(a.dueAt!).getTime() - new Date(b.dueAt!).getTime());
   const nowIdx = today.findIndex((x) => new Date(x.dueAt!).getTime() > now.getTime());
   const marker = nowIdx === -1 ? today.length : nowIdx;
-  const dp = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).formatToParts(now);
+  const dp = userDateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).formatToParts(now);
   const dateShort = `${dp.find((x) => x.type === 'weekday')?.value} ${dp.find((x) => x.type === 'day')?.value} ${dp.find((x) => x.type === 'month')?.value}`;
   const rows: ReactNode[] = [];
   today.forEach((x, i) => {
@@ -126,7 +127,7 @@ function DealsAttention({ tenant, now }: { tenant: string; now: Date }) {
   const att = figures.data?.me?.attention;
   const list = att?.items ?? [];
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const date = (iso: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(iso));
+  const date = (iso: string) => userDateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(iso));
   return (
     <Widget icon={WarningIcon} title={t('title')} subtitle={att ? `${t('subtitle')} · ${t('count', { count: att.count })}` : t('subtitle')} menuHref={`/${tenant}/objects/opportunity`} className={span[6]} testId="widget-deals">
       {list.length === 0 ? (

@@ -8,7 +8,11 @@
     "leads": "Leads",
     "mdf": "MDF",
     "assets": "Materials",
-    "client": "Programmes"
+    "client": "Programmes",
+    "invoices": "Invoices",
+    "callback": "Callback",
+    "chat": "Chat",
+    "contact": "My details"
   },
   "signIn": {
     "title": "Sign in",
@@ -22,7 +26,11 @@
     "failed": "Sign-in no work. Check wetin you put and try again.",
     "codeSent": "If dis email get access, code dey come.",
     "resetSent": "If dis email get access, reset link dey come.",
-    "titleFor": "Sign in to {name}"
+    "titleFor": "Sign in to {name}",
+    "sso": "Continue with {name}",
+    "ssoDefault": "single sign-on",
+    "ssoFailed": "Single sign-on no work. Abeg try again.",
+    "backToSignIn": "Go back to sign in"
   },
   "accept": {
     "title": "Set your password",
@@ -53,7 +61,15 @@
     "help": "Help centre",
     "helpHint": "Search articles or ask question.",
     "community": "Community",
-    "communityHint": "Ask question and share answers."
+    "communityHint": "Ask question and share answers.",
+    "invoices": "Invoices",
+    "invoicesHint": "See wetin you owe and pay online.",
+    "callback": "Ask us to call you",
+    "callbackHint": "Tell us when to call you.",
+    "chat": "Chat with us",
+    "chatHint": "Talk to agent now.",
+    "contact": "My details",
+    "contactHint": "Change your name and phone number."
   },
   "tickets": {
     "title": "My tickets",
@@ -145,7 +161,14 @@
     "linkExpired": "Di link don expire. Press Play again.",
     "decided": "We don record your decision.",
     "programme": "Programme",
-    "readOnly": "Read-only"
+    "readOnly": "Read-only",
+    "trends": {
+      "title": "Last 14 days",
+      "tickets": "Tickets per day",
+      "sla": "Within SLA",
+      "qa": "Average QA score",
+      "chart": "Daily trend: {name}"
+    }
   },
   "admin": {
     "nav": "Portals",
@@ -233,5 +256,62 @@
     "roles": {
       "builtIn": "Built in"
     }
+  },
+  "invoices": {
+    "title": "Invoices",
+    "empty": "No invoice yet.",
+    "unavailable": "Invoices no dey for this workspace.",
+    "draft": "Invoice",
+    "due": "Due {date}",
+    "ofTotal": "from {total}",
+    "pay": "Pay now",
+    "payFailed": "We no fit open the payment page. Abeg try again.",
+    "status": {
+      "ISSUED": "No pay yet",
+      "PARTIALLY_PAID": "Part pay",
+      "PAID": "Paid",
+      "VOID": "Cancelled",
+      "DRAFT": "Draft",
+      "OVERDUE": "Late",
+      "CANCELLED": "Cancelled"
+    }
+  },
+  "contact": {
+    "title": "My details",
+    "name": "Name",
+    "email": "Email",
+    "emailHint": "If you wan change your email, talk to support.",
+    "phone": "Phone number",
+    "notLinked": "Your portal account no connect to contact record, so na only your name we go keep.",
+    "save": "Save",
+    "saved": "We don update your details.",
+    "failed": "We no fit save your details."
+  },
+  "callback": {
+    "title": "Ask us to call you",
+    "intro": "Leave your number make we call you back.",
+    "phone": "Phone number",
+    "when": "Best time to call (if you want)",
+    "whenHint": "Pick time for your own time zone.",
+    "topic": "Wetin e be about? (if you want)",
+    "send": "Ask for callback",
+    "requested": "Thank you. We go call you back.",
+    "failed": "We no fit send your request.",
+    "recent": "Your recent requests",
+    "status": {
+      "open": "E dey wait",
+      "done": "Done"
+    }
+  },
+  "chat": {
+    "title": "Chat with us",
+    "intro": "Start to talk with one of our agents.",
+    "start": "Start chat",
+    "unavailable": "Chat no dey available now.",
+    "offline": "No agent dey online. Leave message and we go reply by email.",
+    "failed": "Chat no fit connect.",
+    "empty": "Say hello to start.",
+    "message": "Type message",
+    "sendMessage": "Send"
   }
 }

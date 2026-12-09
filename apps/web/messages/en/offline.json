@@ -18,5 +18,21 @@
   "syncNow": "Sync now",
   "synced": "{count, plural, one {# change synced} other {# changes synced}}",
   "conflictsFound": "{count, plural, one {# change needs your decision} other {# changes need your decision}}",
-  "statusDetails": "Details"
+  "statusDetails": "Details",
+  "review": {
+    "open": "Review changes",
+    "title": "Resolve conflicting changes",
+    "body": "Someone changed this record while you were offline. For each field, keep your value or take theirs.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "apply": "Apply my choices",
+    "loading": "Loading the current version...",
+    "loadFailed": "Could not load the current version. Try again when you are online.",
+    "nothingDiffers": "The record already matches your changes. Apply to clear this item.",
+    "allMine": "Keep all mine",
+    "allTheirs": "Take all theirs",
+    "mine": "Mine",
+    "theirs": "Theirs",
+    "empty": "(empty)"
+  }
 }

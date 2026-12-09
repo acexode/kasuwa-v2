@@ -18,5 +18,21 @@
   "syncNow": "Synchroniser maintenant",
   "synced": "{count, plural, one {# modification synchronisée} other {# modifications synchronisées}}",
   "conflictsFound": "{count, plural, one {# modification demande votre décision} other {# modifications demandent votre décision}}",
-  "statusDetails": "Détails"
+  "statusDetails": "Détails",
+  "review": {
+    "open": "Examiner les modifications",
+    "title": "Résoudre les modifications en conflit",
+    "body": "Quelqu'un a modifié cet enregistrement pendant que vous étiez hors ligne. Pour chaque champ, gardez votre valeur ou prenez la leur.",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "apply": "Appliquer mes choix",
+    "loading": "Chargement de la version actuelle...",
+    "loadFailed": "Impossible de charger la version actuelle. Réessayez une fois en ligne.",
+    "nothingDiffers": "L'enregistrement correspond déjà à vos modifications. Appliquez pour retirer cet élément.",
+    "allMine": "Tout garder des miens",
+    "allTheirs": "Tout prendre des leurs",
+    "mine": "Le mien",
+    "theirs": "Le leur",
+    "empty": "(vide)"
+  }
 }

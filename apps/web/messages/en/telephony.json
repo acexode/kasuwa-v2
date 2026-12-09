@@ -78,6 +78,7 @@
     "empty": "No calls with this record yet."
   },
   "pop": {
+    "sayName": "Say it: {guide}",
     "title": "Incoming call",
     "inbound": "Inbound call",
     "outbound": "Outbound call",
@@ -162,6 +163,7 @@
     "autosaved": "Autosaved {time}",
     "noOpen": "No open tickets",
     "wrapUp": "Wrap-up",
-    "callEnded": "Call ended {time} · talk time {talk}"
+    "callEnded": "Call ended {time} · talk time {talk}",
+    "sayName": "Say it: {guide}"
   }
 }

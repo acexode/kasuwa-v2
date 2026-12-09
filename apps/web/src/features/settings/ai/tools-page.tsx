@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { LockIcon, Switch, cn } from '@kasuwa/ui';
+import { LockIcon, Select, Switch, cn } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
@@ -31,6 +31,7 @@ const cols = 'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_200px_96px_56px] items
 /** Every tool agents and chat can call, with a per-workspace switch. Core tools stay on. */
 export function ToolsPage() {
   const t = useTranslations('w20f.tools');
+  const tw = useTranslations('w23d.ai');
   const f = useFormat();
   const qc = useQueryClient();
   const tools = useAiTools();
@@ -39,10 +40,17 @@ export function ToolsPage() {
   const [status, setStatus] = useState('');
   const [kind, setKind] = useState('');
   const [changes, setChanges] = useState<Record<string, boolean>>({});
+  const [approvals, setApprovals] = useState<Record<string, 'default' | 'always' | 'never'>>({});
+  const mode = (x: ToolRow) => approvals[x.name] ?? x.approval ?? 'default';
+  const setMode = (x: ToolRow, v: 'default' | 'always' | 'never') => setApprovals((a) => {
+    const next = { ...a };
+    if (v === (x.approval ?? 'default')) delete next[x.name]; else next[x.name] = v;
+    return next;
+  });
   const all = tools.data ?? [];
   const on = (x: ToolRow) => changes[x.name] ?? x.enabled;
   const shown = narrow(all, q, status, kind, on);
-  const changed = Object.keys(changes);
+  const changed = [...new Set([...Object.keys(changes), ...Object.keys(approvals)])];
   const uses = usage.data?.tools ?? {};
 
   const toggle = (x: ToolRow, v: boolean) => setChanges((c) => {
@@ -51,11 +59,11 @@ export function ToolsPage() {
     return next;
   });
   const save = useMutation({
-    mutationFn: () => Promise.all(changed.map((name) => api.put(`/ai/tools/${name}`, { enabled: changes[name] }))),
-    onSuccess: async () => { await qc.invalidateQueries({ queryKey: aiKeys.tools }); setChanges({}); notify.success(t('saved')); },
+    mutationFn: () => Promise.all(changed.map((name) => api.put(`/ai/tools/${name}`, { ...(name in changes ? { enabled: changes[name] } : {}), ...(name in approvals ? { approval: approvals[name] } : {}) }))),
+    onSuccess: async () => { await qc.invalidateQueries({ queryKey: aiKeys.tools }); setChanges({}); setApprovals({}); notify.success(t('saved')); },
     onError: (e) => notify.error(e),
   });
-  const summary = changed.length === 1 ? t('turned', { name: changed[0]!, state: changes[changed[0]!] ? t('stateOn') : t('stateOff') }) : t('changedMany', { n: changed.length });
+  const summary = changed.length === 1 && changed[0]! in changes && !(changed[0]! in approvals) ? t('turned', { name: changed[0]!, state: changes[changed[0]!] ? t('stateOn') : t('stateOff') }) : t('changedMany', { n: changed.length });
 
   return (
     <SettingsPage wide title={t('title')} description={t('description')}>
@@ -92,7 +100,19 @@ export function ToolsPage() {
                     </span>
                     <span title={x.description} className="line-clamp-2 text-[13px] text-slate-strong max-md:hidden">{x.description}</span>
                     <span className="inline-flex items-center gap-1.5 text-[13px] text-slate max-md:hidden">
-                      {x.locked ? <><LockIcon size={12} aria-hidden />{t('always')}</> : x.needsApproval ? t('alwaysAsks') : t('neverAsks')}
+                      {x.locked || x.kind === 'pause' ? <><LockIcon size={12} aria-hidden />{t('always')}</> : (
+                        <Select
+                          aria-label={tw('askFor', { name: x.name })}
+                          className="!h-8 !min-h-8 !rounded-nav !px-2 !text-[13px]"
+                          value={mode(x)}
+                          onValueChange={(v) => setMode(x, v as 'default' | 'always' | 'never')}
+                          options={[
+                            { value: 'default', label: x.defaultNeedsApproval ? tw('askDefaultYes') : tw('askDefaultNo') },
+                            { value: 'always', label: t('alwaysAsks') },
+                            { value: 'never', label: t('neverAsks') },
+                          ]}
+                        />
+                      )}
                     </span>
                     <span className="text-right text-[14px] tabular-nums max-md:hidden">{f.number(uses[x.name] ?? 0)}</span>
                     <span className="flex justify-end">
@@ -108,7 +128,7 @@ export function ToolsPage() {
         <p className="m-0 border-t border-divider px-5 py-3.5 text-[13px] text-slate">{t('shown', { shown: shown.length, total: all.length })}</p>
       </section>
 
-      <SaveBar dirty={changed.length > 0} saving={save.isPending} summary={summary} onDiscard={() => setChanges({})} onSave={() => save.mutate()} />
+      <SaveBar dirty={changed.length > 0} saving={save.isPending} summary={summary} onDiscard={() => { setChanges({}); setApprovals({}); }} onSave={() => save.mutate()} />
     </SettingsPage>
   );
 }

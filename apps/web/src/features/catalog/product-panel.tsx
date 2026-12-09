@@ -1,5 +1,6 @@
 'use client';
 
+import { userNumberFormat } from '@/lib/locale-defaults';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Checkbox, Select, Sheet } from '@kasuwa/ui';
@@ -38,7 +39,7 @@ export function ProductPanel({ open, onOpenChange }: { open: boolean; onOpenChan
   const [off, setOff] = useState<Set<string>>(new Set());
 
   const currency = settings.data?.defaultCurrency ?? f.currency;
-  const symbol = (new Intl.NumberFormat(f.locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((p) => p.type === 'currency')?.value) ?? currency;
+  const symbol = (userNumberFormat(f.locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((p) => p.type === 'currency')?.value) ?? currency;
   const minor = parseAmount(price);
   const rate = rules.data?.find((r) => r.kind === 'VAT' && r.category === tax)?.rateBps ?? (tax === 'STANDARD' ? 750 : 0);
   const withVat = minor !== null && !settings.data?.taxInclusive && rate > 0 ? minor + (minor * BigInt(rate) + 5000n) / 10000n : null;
@@ -70,9 +71,9 @@ export function ProductPanel({ open, onOpenChange }: { open: boolean; onOpenChan
       }
     >
       <div className="flex flex-col gap-5 px-6 py-5">
-        <label className="flex flex-col gap-1"><span className={labelCls}>{t('products.name')}</span><span className={fieldBox}><input value={name} onChange={(e) => setName(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" /></span></label>
+        <label className="flex flex-col gap-1"><span className={labelCls}>{t('products.name')}</span><span className={fieldBox}><input value={name} onChange={(e) => setName(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-focus" /></span></label>
         <div className="flex gap-3">
-          <label className="flex w-[200px] flex-col gap-1"><span className={labelCls}>{t('products.sku')}</span><span className={fieldBox}><input value={sku} onChange={(e) => setSku(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" /></span></label>
+          <label className="flex w-[200px] flex-col gap-1"><span className={labelCls}>{t('products.sku')}</span><span className={fieldBox}><input value={sku} onChange={(e) => setSku(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-focus" /></span></label>
           <div className="flex flex-col gap-1"><span className={labelCls}>{t('list.type')}</span><Seg size={32} label={t('list.type')} value={kind} onChange={setKind} options={[{ value: 'SERVICE', label: t('kind.SERVICE') }, { value: 'PRODUCT', label: t('kind.PRODUCT') }]} /></div>
         </div>
         <div className="flex flex-col gap-1"><span className={labelCls}>{t('list.billing')}</span><Seg className="w-full" size={32} label={t('list.billing')} value={period} onChange={setPeriod} options={(['ONE_OFF', 'MONTHLY', 'ANNUAL'] as const).map((p) => ({ value: p, label: t(`period.${p}`) }))} /></div>
@@ -81,11 +82,11 @@ export function ProductPanel({ open, onOpenChange }: { open: boolean; onOpenChan
             <span className={labelCls}>{t('products.price')}</span>
             <span className={fieldBox}>
               <span aria-hidden className="-ml-3 mr-3 flex h-full items-center border-r border-ring-control px-3 text-[13px] text-slate">{symbol}</span>
-              <input value={price} inputMode="decimal" onChange={(e) => setPrice(e.target.value)} onBlur={() => minor !== null && setPrice(new Intl.NumberFormat(f.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(minor) / 100))} className="min-w-0 flex-1 bg-transparent tabular-nums outline-none" />
+              <input value={price} inputMode="decimal" onChange={(e) => setPrice(e.target.value)} onBlur={() => minor !== null && setPrice(userNumberFormat(f.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(minor) / 100))} className="min-w-0 flex-1 bg-transparent tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-focus" />
             </span>
             {withVat !== null && <span className="text-[12px] text-slate">{t('panel.withVat', { amount: money(withVat) })}</span>}
           </label>
-          <label className="flex w-[200px] flex-col gap-1"><span className={labelCls}>{t('panel.unit')}</span><span className={fieldBox}><input value={unit} placeholder={t('panel.unitHint')} onChange={(e) => setUnit(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-slate" /></span></label>
+          <label className="flex w-[200px] flex-col gap-1"><span className={labelCls}>{t('panel.unit')}</span><span className={fieldBox}><input value={unit} placeholder={t('panel.unitHint')} onChange={(e) => setUnit(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" /></span></label>
         </div>
         <div className="flex flex-col gap-1">
           <span className={labelCls}>{t('products.taxCategory')}</span>

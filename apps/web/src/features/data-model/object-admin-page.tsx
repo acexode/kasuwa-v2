@@ -81,21 +81,42 @@ function RulesTab({ object }: { object: AdminObject }) {
   );
 }
 
+type IndexStatus = { status: 'queued' | 'running' | 'done' | 'failed'; total: number; processed: number; error: string | null };
+
 function SearchTab({ object }: { object: AdminObject }) {
   const t = useTranslations('dataModel');
+  const qc = useQueryClient();
   const key = qk(getTenant(), 'metadata', 'search-config', object.id);
+  const statusKey = qk(getTenant(), 'metadata', 'search-index-status', object.id);
   const cfg = useQuery({ queryKey: key, queryFn: async () => (await api.get<{ data: { fields: string[] } }>(`/metadata/objects/${object.id}/search-config`)).data });
   const [text, setText] = useState<string | null>(null);
   const value = text ?? (cfg.data?.fields ?? []).join(', ');
   const save = useMutation({
     mutationFn: () => api.put(`/metadata/objects/${object.id}/search-config`, { fields: value.split(',').map((s) => s.trim()).filter(Boolean) }),
-    onSuccess: () => toast({ title: t('saved'), variant: 'success' }),
+    onSuccess: () => { toast({ title: t('saved'), variant: 'success' }); void qc.invalidateQueries({ queryKey: statusKey }); },
   });
+  // The index is built in the background; poll while it runs.
+  const status = useQuery({
+    queryKey: statusKey,
+    queryFn: async () => (await api.get<{ data: IndexStatus | null }>(`/metadata/objects/${object.id}/search-index-status`)).data,
+    refetchInterval: (q) => (q.state.data?.status === 'queued' || q.state.data?.status === 'running' ? 1500 : false),
+  });
+  const rebuild = useMutation({ mutationFn: () => api.post(`/metadata/objects/${object.id}/search-reindex`, {}), onSuccess: () => void qc.invalidateQueries({ queryKey: statusKey }) });
+  const st = status.data;
+  const busy = st?.status === 'queued' || st?.status === 'running';
   return (
     <Card className="flex flex-col gap-3">
       <Field label={t('searchHint')}>{(id) => <Input id={id} value={value} onChange={(e) => setText(e.target.value)} />}</Field>
       {save.error ? <Banner tone="danger">{errText(save.error)}</Banner> : null}
-      <div><Button variant="primary" onClick={() => save.mutate()}>{t('save')}</Button></div>
+      {st ? (
+        <p role="status" className={st.status === 'failed' ? 'text-status-critical-text' : 'text-fg-muted'}>
+          {st.status === 'queued' ? t('indexQueued') : st.status === 'running' ? t('indexRunning', { done: st.processed, total: st.total }) : st.status === 'done' ? t('indexDone', { total: st.total }) : t('indexFailed', { error: st.error ?? '' })}
+        </p>
+      ) : null}
+      <div className="flex gap-2">
+        <Button variant="primary" onClick={() => save.mutate()}>{t('save')}</Button>
+        <Button variant="secondary" disabled={busy || rebuild.isPending} onClick={() => rebuild.mutate()}>{t('rebuildIndex')}</Button>
+      </div>
     </Card>
   );
 }

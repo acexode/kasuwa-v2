@@ -8,6 +8,7 @@ import { WorkerRegistry } from '../../core/events/worker-registry';
 import { RedisService } from '../../core/redis/redis.module';
 import { systemContext } from '../../core/request-context/request-context';
 import { STORAGE_DRIVER, type StorageDriver } from './storage';
+import { QUEUE_JOB_DEFAULTS } from '../../core/queue-defaults';
 
 export const STORAGE_SWEEP_QUEUE = 'w8b-storage-sweep';
 export const DEFAULT_GRACE_HOURS = 24;
@@ -63,7 +64,7 @@ export class StorageSweepService implements OnApplicationShutdown {
   start(): void {
     if (!this.redis || this.worker) return;
     const connection = this.redis.options;
-    this.queue = new Queue(STORAGE_SWEEP_QUEUE, { connection });
+    this.queue = new Queue(STORAGE_SWEEP_QUEUE, { connection, defaultJobOptions: QUEUE_JOB_DEFAULTS });
     this.worker = new Worker(STORAGE_SWEEP_QUEUE, async (job) => {
       if (job.name === 'sweep-tenant') await this.sweepTenant((job.data as { tenantId: string }).tenantId);
       else await this.sweepAll();

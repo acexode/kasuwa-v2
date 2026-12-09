@@ -9,6 +9,7 @@ import { AnomalyService } from './anomaly.service';
 import { KIND_OF_OBJECT } from './scoring.logic';
 import { ScoringService } from './scoring.service';
 import { WarehouseService } from './warehouse.service';
+import { QUEUE_JOB_DEFAULTS } from '../../core/queue-defaults';
 
 export const INSIGHTS_QUEUE = 'w47-insights';
 export const INSIGHT_JOBS = {
@@ -41,7 +42,7 @@ export class InsightsSchedules implements OnModuleInit, OnApplicationShutdown {
   async start(): Promise<void> {
     if (this.worker) return;
     const connection = this.redis.options;
-    this.queue = new Queue(INSIGHTS_QUEUE, { connection });
+    this.queue = new Queue(INSIGHTS_QUEUE, { connection, defaultJobOptions: QUEUE_JOB_DEFAULTS });
     for (const [name, opts] of Object.entries(INSIGHT_JOBS)) await this.queue.upsertJobScheduler(name, opts, { name });
     this.worker = new Worker(INSIGHTS_QUEUE, (job) => this.run(job.name as InsightJob), { connection, concurrency: 1 });
     this.worker.on('error', (e) => this.log.error(e.message));

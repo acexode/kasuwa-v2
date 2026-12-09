@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -17,8 +18,8 @@ export type ListResp<T> = { data: T[]; meta?: { available?: boolean } };
 
 const isClosed = (s: string) => s === 'solved' || s === 'closed';
 const tone = (s: string): 'green' | 'gray' | 'amber' | 'brand' => (s === 'solved' ? 'green' : s === 'closed' ? 'gray' : s === 'pending' || s === 'on_hold' ? 'amber' : 'brand');
-const day = (iso: string) => new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(new Date(iso));
-const clock = (iso: string) => new Intl.DateTimeFormat(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+const day = (iso: string) => userDateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(new Date(iso));
+const clock = (iso: string) => userDateTimeFormat(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 
 export function Unavailable() {
   const t = useTranslations('portal.common');

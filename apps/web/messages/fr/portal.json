@@ -8,7 +8,11 @@
     "leads": "Leads",
     "mdf": "MDF",
     "assets": "Ressources",
-    "client": "Programmes"
+    "client": "Programmes",
+    "invoices": "Factures",
+    "callback": "Rappel",
+    "chat": "Chat",
+    "contact": "Mes informations"
   },
   "signIn": {
     "title": "Connexion",
@@ -22,7 +26,11 @@
     "failed": "Échec de la connexion. Vérifiez vos informations et réessayez.",
     "codeSent": "Si cette adresse a un accès, un code vous a été envoyé.",
     "resetSent": "Si cette adresse a un accès, un lien de réinitialisation vous a été envoyé.",
-    "titleFor": "Se connecter à {name}"
+    "titleFor": "Se connecter à {name}",
+    "sso": "Continuer avec {name}",
+    "ssoDefault": "l’authentification unique",
+    "ssoFailed": "L’authentification unique a échoué. Réessayez.",
+    "backToSignIn": "Retour à la connexion"
   },
   "accept": {
     "title": "Choisissez votre mot de passe",
@@ -53,7 +61,15 @@
     "help": "Centre d'aide",
     "helpHint": "Cherchez des articles ou posez une question.",
     "community": "Communauté",
-    "communityHint": "Posez des questions et partagez des réponses."
+    "communityHint": "Posez des questions et partagez des réponses.",
+    "invoices": "Factures",
+    "invoicesHint": "Consultez ce que vous devez et payez en ligne.",
+    "callback": "Demander un rappel",
+    "callbackHint": "Dites-nous quand vous appeler.",
+    "chat": "Discuter avec nous",
+    "chatHint": "Parlez à un conseiller maintenant.",
+    "contact": "Mes informations",
+    "contactHint": "Mettez à jour votre nom et votre numéro."
   },
   "tickets": {
     "title": "Mes tickets",
@@ -145,7 +161,14 @@
     "linkExpired": "Le lien d’écoute a expiré. Appuyez de nouveau sur Écouter.",
     "decided": "Votre décision a été enregistrée.",
     "programme": "Programme",
-    "readOnly": "Lecture seule"
+    "readOnly": "Lecture seule",
+    "trends": {
+      "title": "14 derniers jours",
+      "tickets": "Tickets par jour",
+      "sla": "Dans le SLA",
+      "qa": "Score QA moyen",
+      "chart": "Tendance quotidienne : {name}"
+    }
   },
   "admin": {
     "nav": "Portails",
@@ -233,5 +256,62 @@
     "roles": {
       "builtIn": "Intégré"
     }
+  },
+  "invoices": {
+    "title": "Factures",
+    "empty": "Aucune facture pour le moment.",
+    "unavailable": "Les factures ne sont pas disponibles pour cet espace.",
+    "draft": "Facture",
+    "due": "Échéance {date}",
+    "ofTotal": "sur {total}",
+    "pay": "Payer",
+    "payFailed": "Impossible d’ouvrir la page de paiement. Réessayez.",
+    "status": {
+      "ISSUED": "Impayée",
+      "PARTIALLY_PAID": "Partiellement payée",
+      "PAID": "Payée",
+      "VOID": "Annulée",
+      "DRAFT": "Brouillon",
+      "OVERDUE": "En retard",
+      "CANCELLED": "Annulée"
+    }
+  },
+  "contact": {
+    "title": "Mes informations",
+    "name": "Nom",
+    "email": "E-mail",
+    "emailHint": "Pour changer d’adresse e-mail, contactez l’assistance.",
+    "phone": "Numéro de téléphone",
+    "notLinked": "Votre compte n’est pas lié à une fiche contact : seul votre nom est conservé.",
+    "save": "Enregistrer",
+    "saved": "Vos informations ont été mises à jour.",
+    "failed": "Enregistrement impossible."
+  },
+  "callback": {
+    "title": "Demander un rappel",
+    "intro": "Laissez votre numéro et nous vous rappellerons.",
+    "phone": "Numéro de téléphone",
+    "when": "Meilleur moment (facultatif)",
+    "whenHint": "Choisissez une heure dans votre fuseau horaire.",
+    "topic": "De quoi s’agit-il ? (facultatif)",
+    "send": "Demander un rappel",
+    "requested": "Merci. Nous vous rappellerons.",
+    "failed": "Envoi impossible.",
+    "recent": "Vos demandes récentes",
+    "status": {
+      "open": "En attente",
+      "done": "Terminé"
+    }
+  },
+  "chat": {
+    "title": "Discuter avec nous",
+    "intro": "Démarrez une conversation avec un conseiller.",
+    "start": "Démarrer le chat",
+    "unavailable": "Le chat n’est pas disponible pour le moment.",
+    "offline": "Aucun conseiller n’est en ligne. Laissez un message, nous répondrons par e-mail.",
+    "failed": "Connexion au chat impossible.",
+    "empty": "Dites bonjour pour commencer.",
+    "message": "Écrivez un message",
+    "sendMessage": "Envoyer"
   }
 }

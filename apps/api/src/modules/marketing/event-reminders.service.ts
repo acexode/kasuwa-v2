@@ -88,7 +88,7 @@ export class EventRemindersService {
       if (blocked) { await record('skipped', rem.channel === 'email' ? 'suppressed' : 'opted_out'); return 'skipped'; }
       const decision = await this.db.withTenantTx(ctx, (tx) => this.gate.check(tx, tenantId, this.consent, { personId: p.person_id!, channel: rem.channel, purpose: 'marketing' }));
       // Quiet hours and a full frequency cap both wait for the next free slot; the registration stays pending until then.
-      if (!decision.allowed && (decision.reason === 'quiet_hours' || decision.reason === 'frequency_cap')) return 'deferred';
+      if (!decision.allowed && (decision.reason === 'quiet_hours' || decision.reason === 'frequency_cap' || decision.reason === 'blocked_day')) return 'deferred';
       if (!decision.allowed) { await record('skipped', decision.reason ?? 'no_consent'); return 'skipped'; }
 
       const person = await this.db.withTenantTx(ctx, (tx) => row<{ name: unknown; job_title: string | null; city: string | null }>(tx, sql`select name, job_title, city from person where id = ${p.person_id}`));

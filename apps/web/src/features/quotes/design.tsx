@@ -1,5 +1,6 @@
 'use client';
 
+import { userDateTimeFormat, userNumberFormat } from '@/lib/locale-defaults';
 import type { ReactNode } from 'react';
 import { KbdChip, Button, type ButtonProps } from '@kasuwa/ui';
 
@@ -72,12 +73,12 @@ export function Callout({ children, className = '' }: { children: ReactNode; cla
 /** Whole numbers with thin grouping and two decimals, as the design shows line amounts (no currency symbol). */
 export const plain = (minor: string | number | bigint | undefined, locale?: string) => {
   const n = Number(minor ?? 0) / 100;
-  return new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+  return userNumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 };
 
 /** "Fri 4 Dec 2026": weekday, day, month, year in that order whatever the locale. */
 export function dayDate(d: string | Date, locale: string, opts: { year?: boolean } = { year: true }): string {
-  const parts = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).formatToParts(new Date(d));
+  const parts = userDateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).formatToParts(new Date(d));
   const g = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
   return `${g('weekday')} ${g('day')} ${g('month')}${opts.year === false ? '' : ` ${g('year')}`}`;
 }

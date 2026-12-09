@@ -8,6 +8,8 @@ import { idxBtn } from './index-ui';
 import type { FieldMetadata } from '@/lib/contracts';
 import { gridFields, moveField, setFieldProp, type ViewState } from './view-state';
 import type { ViewType } from './model';
+import { withWipLimit } from './kanban-math';
+import { useLabFlag } from '@/features/settings/lab/use-lab-flag';
 
 export function SearchBox({ value, onChange, placeholder, collapsed }: { value: string; onChange: (v: string) => void; placeholder?: string; collapsed?: boolean }) {
   const t = useTranslations('views');
@@ -23,7 +25,7 @@ export function SearchBox({ value, onChange, placeholder, collapsed }: { value: 
   return (
     <label className="flex h-8 w-[284px] max-w-full items-center gap-2 rounded-[8px] bg-surface px-3 text-[13px] text-slate shadow-[inset_0_0_0_1px_var(--k-ring-control)] focus-within:shadow-[inset_0_0_0_2px_var(--k-focus)]">
       <SearchIcon size={14} strokeWidth={2} aria-hidden className="shrink-0" />
-      <input ref={ref} type="search" onBlur={() => { if (collapsed && !value) setOpen(false); }} aria-label={t('searchInView')} placeholder={placeholder ?? t('searchInView')} value={value} onChange={(e) => onChange(e.target.value)} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-slate" />
+      <input ref={ref} type="search" onBlur={() => { if (collapsed && !value) setOpen(false); }} aria-label={t('searchInView')} placeholder={placeholder ?? t('searchInView')} value={value} onChange={(e) => onChange(e.target.value)} className="min-w-0 flex-1 bg-transparent text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate" />
     </label>
   );
 }
@@ -108,6 +110,8 @@ export function ViewSettingsMenu({ type, fields, state, setState }: { type: View
   const groupable = fields.filter((f) => f.isActive && ['SELECT', 'TEXT', 'BOOLEAN', 'RELATION', 'RATING', 'NUMBER'].includes(f.type)).map((f) => ({ value: f.apiName, label: f.label }));
   const set = (patch: Record<string, unknown>) => setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
   const none = '__none__';
+  const wipOn = useLabFlag('kanban-wip-limits');
+  const columns = fields.find((f) => f.apiName === state.settings.kanbanField)?.options ?? [];
   const grouped = type === 'TABLE' || type === 'LIST';
   const groupLabel = groupable.find((g) => g.value === state.groupBy[0]?.field)?.label ?? t('none');
   return (
@@ -137,6 +141,23 @@ export function ViewSettingsMenu({ type, fields, state, setState }: { type: View
                 options={[{ value: none, label: t('noTotal') }, ...fields.filter((f) => ['NUMBER', 'NUMERIC', 'CURRENCY'].includes(f.type)).map((f) => ({ value: f.apiName, label: `${t('sumOf')} ${f.label}` }))]}
               />)}</Field>
             <Checkbox label={t('hideEmptyGroups')} checked={!!state.settings.hideEmptyGroups} onCheckedChange={(c) => set({ hideEmptyGroups: c === true })} />
+            {wipOn && columns.length > 0 && (
+              <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
+                <legend className="mb-1 p-0 text-[13px] font-medium">{t('wipTitle')}</legend>
+                <span className="text-[12px] text-slate">{t('wipHint')}</span>
+                {columns.map((o) => (
+                  <label key={o.value} className="flex items-center gap-2 text-[13px]">
+                    <span className="min-w-0 flex-1 truncate">{o.label}</span>
+                    <input
+                      type="number" min={1} inputMode="numeric" aria-label={t('wipFor', { column: o.label })} placeholder={t('wipNone')}
+                      value={state.settings.kanbanWipLimits?.[o.value] ?? ''}
+                      onChange={(e) => set({ kanbanWipLimits: withWipLimit(state.settings.kanbanWipLimits, o.value, e.target.value) })}
+                      className="h-8 w-20 rounded-nav bg-surface px-2 text-right text-[13px] tabular-nums shadow-[inset_0_0_0_1px_var(--k-ring-control)] focus-visible:shadow-[inset_0_0_0_2px_var(--k-focus)] focus-visible:outline-none"
+                    />
+                  </label>
+                ))}
+              </fieldset>
+            )}
           </>
         )}
         {type === 'CALENDAR' && (

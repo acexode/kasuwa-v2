@@ -1,5 +1,6 @@
 'use client';
 
+import { userNumberFormat } from '@/lib/locale-defaults';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -121,7 +122,7 @@ export function DealSummary({ totals, stages, fx, showUsd }: { totals: ColumnTot
     <p className="m-0 text-base text-slate tabular-nums" data-testid="deal-summary">
       {t('openPipeline')} <span className={b}>{money(s.open)}</span> · {t('weightedLabel')} <span className={b}>{money(s.weighted)}</span> · {t('wonLabel')} <span className={b}>{money(s.won)}</span> · {t('openDeals', { count: s.openCount })}
       {noRate && <> · {t('usdNoRate')}</>}
-      {fx && <> · {t('usdRate', { rate: new Intl.NumberFormat('en').format(fx.rate), symbol: money(0).replace(/[\d.,\s]/g, ''), source: fx.source })}</>}
+      {fx && <> · {t('usdRate', { rate: userNumberFormat('en').format(fx.rate), symbol: money(0).replace(/[\d.,\s]/g, ''), source: fx.source })}</>}
     </p>
   );
 }

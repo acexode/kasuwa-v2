@@ -211,7 +211,12 @@
       "invoices": "See and pay invoices",
       "contact": "Update their contact details",
       "callback": "Book a support callback",
-      "chat": "Chat with an agent"
+      "chat": "Chat with an agent",
+      "assistant": "Ask the assistant",
+      "assistantHint": "Answers from your knowledge base",
+      "invoicesHint": "Na only account admins. Dem go pay through your payment gateway.",
+      "callbackHint": "Requests go show here for your team",
+      "chatHint": "E need web chat channel for Channels"
     },
     "notYet": "E never dey yet",
     "signIn": "How dem go sign in",
@@ -252,6 +257,34 @@
       "tickets": "Tickets changed",
       "help": "Help articles changed",
       "community": "Community changed"
+    },
+    "sso": {
+      "off": "Never set up",
+      "on": "On: {name}",
+      "title": "Single sign-on",
+      "help": "Connect any OpenID Connect provider. Person still need invitation before e fit sign in this way.",
+      "redirect": "Redirect address",
+      "redirectHint": "Add this for your provider as allowed redirect.",
+      "issuer": "Issuer",
+      "issuerHint": "The address wey end before /.well-known, like https://accounts.example.com.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Secret don save. Leave am empty to keep am.",
+      "label": "Button name",
+      "labelHint": "E go show as Continue with … for sign-in page.",
+      "save": "Save",
+      "remove": "Turn off",
+      "test": "Test connection",
+      "saved": "Single sign-on don save",
+      "removed": "Single sign-on don off",
+      "testOk": "Provider reply. Connection dey work."
+    },
+    "callbacks": {
+      "title": "Callback requests",
+      "help": "Customers wey ask make you call dem from this portal.",
+      "empty": "No request yet.",
+      "markDone": "Mark done",
+      "reopen": "Open again"
     }
   },
   "booking": {
@@ -347,6 +380,7 @@
     "create": "Create",
     "slug": "Address name",
     "defaultHours": "New pages dey start from 09:00 to 17:00, Monday to Friday. You fit change am next.",
-    "created": "Booking page created"
+    "created": "Booking page created",
+    "whatsappHint": "E need connected WhatsApp number. Guests go give their number when dem dey book."
   }
 }

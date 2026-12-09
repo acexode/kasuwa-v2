@@ -115,6 +115,14 @@ export class SearchService {
     else await this.indexRecord(tx, tenantId, o, ev.recordId);
   }
 
+  /** Ids of every live record of the object, for a background build. */
+  async indexableIds(tx: Tx, o: ObjectDef): Promise<string[]> {
+    const src = o.storage === 'generic' ? 'custom_record' : `"${o.tableName}"`;
+    const { values, sink } = makeSink();
+    const where = o.storage === 'generic' ? `object_id = ${sink.param(o.id)}::uuid AND deleted_at IS NULL` : 'deleted_at IS NULL';
+    return (await rows<{ id: string }>(tx, bindSql(`SELECT id FROM ${src} WHERE ${where} ORDER BY id`, values))).map((r) => r.id);
+  }
+
   async reindexObject(tx: Tx, tenantId: string, o: ObjectDef): Promise<number> {
     await tx.execute(sql`delete from search_doc where object = ${o.apiName}`);
     const src = o.storage === 'generic' ? 'custom_record' : `"${o.tableName}"`;

@@ -27,6 +27,8 @@ const QUIET_DEFAULT = { on: false, from: '21:00', to: '07:00', weekends: false, 
 const HOURS = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
 
 type Quiet = typeof QUIET_DEFAULT;
+const SUMMARY_DEFAULT = { on: false, hour: 7 };
+type Summary = typeof SUMMARY_DEFAULT;
 
 function CheckCell({ on, disabled, label, onChange }: { on: boolean; disabled?: boolean; label: string; onChange: (v: boolean) => void }) {
   return (
@@ -62,11 +64,14 @@ export function NotificationsSettingsPage() {
   useEffect(() => void pushStatus().then(setPush).catch(() => setPush('unsupported')), []);
   const [matrix, setMatrix] = useState<Record<string, boolean>>({});
   const [quietEdit, setQuietEdit] = useState<Partial<Quiet>>({});
+  const [summaryEdit, setSummaryEdit] = useState<Partial<Summary>>({});
   const [busy, setBusy] = useState(false);
 
   const data: Preference[] = useMemo(() => prefs.data ?? [], [prefs.data]);
   const savedQuiet: Quiet = { ...QUIET_DEFAULT, ...profile.data?.preferences.notifications?.quiet };
   const quiet: Quiet = { ...savedQuiet, ...quietEdit };
+  const savedSummary: Summary = { ...SUMMARY_DEFAULT, ...profile.data?.preferences.notifications?.summary };
+  const summaryNow: Summary = { ...savedSummary, ...summaryEdit };
 
   if (prefs.error) return <SettingsPage title={t('title')}><LoadError error={prefs.error} onRetry={() => void prefs.refetch()} /></SettingsPage>;
   if (!prefs.data) return <SettingsPage title={t('title')}><Skeleton className="h-64 w-full" /></SettingsPage>;
@@ -81,7 +86,8 @@ export function NotificationsSettingsPage() {
   const changedKeys = Object.keys(matrix).filter((k) => { const [type, c] = k.split('|') as [string, Channel]; return matrix[k] !== effective(data, type, c); });
   const alertsChanged = new Set(changedKeys.map((k) => k.split('|')[0])).size;
   const quietChanged = (Object.keys(quietEdit) as (keyof Quiet)[]).filter((k) => quietEdit[k] !== savedQuiet[k]);
-  const dirty = changedKeys.length > 0 || quietChanged.length > 0;
+  const summaryChanged = (Object.keys(summaryEdit) as (keyof Summary)[]).filter((k) => summaryEdit[k] !== savedSummary[k]);
+  const dirty = changedKeys.length > 0 || quietChanged.length > 0 || summaryChanged.length > 0;
   const noPhone = !!profile.data && !profile.data.phone;
   const label = (type: string) => (t.has(`types.${typeKey(type)}`) ? t(`types.${typeKey(type)}`) : ty.has(`alerts.${typeKey(type)}`) ? ty(`alerts.${typeKey(type)}`) : type);
 
@@ -90,7 +96,8 @@ export function NotificationsSettingsPage() {
     try {
       await Promise.all(changedKeys.map((k) => { const [type, channel] = k.split('|') as [string, Channel]; return setPref.mutateAsync({ type, channel, enabled: matrix[k]! }); }));
       if (quietChanged.length) await update.mutateAsync({ preferences: { notifications: { quiet: Object.fromEntries(quietChanged.map((k) => [k, quietEdit[k]])) } } });
-      setMatrix({}); setQuietEdit({});
+      if (summaryChanged.length) await update.mutateAsync({ preferences: { notifications: { summary: Object.fromEntries(summaryChanged.map((k) => [k, summaryEdit[k]])) } } });
+      setMatrix({}); setQuietEdit({}); setSummaryEdit({});
       notify.success(ty('saved'));
     } catch (e) {
       notify.error(e);
@@ -104,7 +111,7 @@ export function NotificationsSettingsPage() {
     } catch (e) { notify.error(e); }
   };
   const browser = browserName() || ty('thisBrowser');
-  const summary = [alertsChanged ? ty('alertsChanged', { count: alertsChanged }) : '', quietChanged.length ? ty('quietChanged') : ''].filter(Boolean).join(' · ');
+  const summary = [alertsChanged ? ty('alertsChanged', { count: alertsChanged }) : '', quietChanged.length ? ty('quietChanged') : '', summaryChanged.length ? ty('summaryChanged') : ''].filter(Boolean).join(' · ');
   const hourOpts = HOURS.map((h) => ({ value: h, label: h }));
 
   return (
@@ -177,10 +184,10 @@ export function NotificationsSettingsPage() {
           <ToggleRow title={ty('urgent')} hint={ty('urgentHint')} checked={quiet.urgent} onChange={(urgent) => setQuietEdit((q) => ({ ...q, urgent }))} />
         </SettingsBlock>
         <SettingsBlock title={ty('summary')} description={ty('summaryHint')}>
-          <div className="flex items-center gap-3">
-            <span className="text-[14px] text-slate-strong">{ty('summaryUnavailable')}</span>
-            <Pill tone="neutral">{ty('notAvailable')}</Pill>
-          </div>
+          <ToggleRow title={ty('summaryTitle')} hint={ty('summaryOnHint')} checked={summaryNow.on} onChange={(on) => setSummaryEdit((s) => ({ ...s, on }))} />
+          {summaryNow.on && (
+            <LabelledSelect label={ty('summaryAt')} hint={ty('summaryAtHint')} value={HOURS[summaryNow.hour] ?? HOURS[7]!} options={hourOpts} onValueChange={(h) => setSummaryEdit((s) => ({ ...s, hour: Number(h.slice(0, 2)) }))} />
+          )}
         </SettingsBlock>
         <SettingsBlock title={ty('device')} description={ty('deviceHint')}>
           {push === 'unsupported' ? (
@@ -198,7 +205,7 @@ export function NotificationsSettingsPage() {
           )}
         </SettingsBlock>
       </SettingsCard>
-      <SaveBar dirty={dirty} saving={busy} onSave={() => void save()} onDiscard={() => { setMatrix({}); setQuietEdit({}); }} summary={summary} />
+      <SaveBar dirty={dirty} saving={busy} onSave={() => void save()} onDiscard={() => { setMatrix({}); setQuietEdit({}); setSummaryEdit({}); }} summary={summary} />
     </SettingsPage>
   );
 }

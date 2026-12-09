@@ -55,6 +55,8 @@
     "next": "Next month",
     "continueWith": "Continue with {time}",
     "youreBooked": "Dem don book you",
-    "pickTime": "Pick time"
+    "pickTime": "Pick time",
+    "phone": "WhatsApp number (if you want)",
+    "phoneHint": "With country code. We go send confirmation and reminder one hour before."
   }
 }

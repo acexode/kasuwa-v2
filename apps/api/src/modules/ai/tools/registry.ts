@@ -4,6 +4,7 @@ import type { RequestContext } from '../../../core/request-context/request-conte
 import type { LlmToolSpec } from '../llm/types';
 
 export type ToolKind = 'read' | 'write' | 'pause' | 'meta';
+export type ApprovalMode = 'default' | 'always' | 'never';
 
 /** What the user is looking at in the web app, sent with each chat message. Already validated by the controller. */
 export type ChatContext = {
@@ -63,6 +64,25 @@ export class ToolRegistry {
   /** Per-tenant switches (ai_tool_setting). `visible` is synchronous, so callers `await refreshDisabled` first; entries expire after a few seconds so other instances catch up. */
   private readonly disabled = new Map<string, { names: Set<string>; at: number }>();
   private loadDisabled: ((tenantId: string) => Promise<string[]>) | undefined;
+  /** Per-tenant approval overrides (ai_tool_setting.approval): always asks every time, never skips the ask for write tools. */
+  private readonly approvals = new Map<string, Record<string, ApprovalMode>>();
+  private loadApprovals: ((tenantId: string) => Promise<Record<string, ApprovalMode>>) | undefined;
+
+  setApprovalLoader(fn: (tenantId: string) => Promise<Record<string, ApprovalMode>>): void {
+    this.loadApprovals = fn;
+  }
+
+  /** How this workspace overrides the tool's own approval rule. Needs a prior refreshDisabled. */
+  approvalMode(tenantId: string, name: string): ApprovalMode {
+    return LOCKED_TOOLS.has(name) ? 'default' : this.approvals.get(tenantId)?.[name] ?? 'default';
+  }
+
+  /** Whether a call would pause for a human, with the workspace override applied. Pause tools always do. */
+  needsApprovalFor(tenantId: string, t: ToolDef, args: unknown): boolean {
+    if (t.kind === 'pause') return true;
+    const mode = this.approvalMode(tenantId, t.name);
+    return mode === 'always' ? true : mode === 'never' ? false : this.requiresApproval(t, args);
+  }
 
   setDisabledLoader(fn: (tenantId: string) => Promise<string[]>): void {
     this.loadDisabled = fn;
@@ -72,6 +92,7 @@ export class ToolRegistry {
     const hit = this.disabled.get(tenantId);
     if (!this.loadDisabled || (!force && hit && Date.now() - hit.at < DISABLED_TTL_MS)) return;
     this.disabled.set(tenantId, { names: new Set(await this.loadDisabled(tenantId)), at: Date.now() });
+    if (this.loadApprovals) this.approvals.set(tenantId, await this.loadApprovals(tenantId));
   }
 
   isDisabled(tenantId: string, name: string): boolean {
@@ -141,7 +162,7 @@ export class ToolRegistry {
     const parsed = t.schema.safeParse(rawArgs ?? {});
     if (!parsed.success) return { status: 'error', error: `Invalid arguments: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}` };
     const args = parsed.data as Record<string, unknown>;
-    const gate = t.kind === 'pause' || this.requiresApproval(t, args);
+    const gate = this.needsApprovalFor(env.ctx.tenantId, t, args);
     if (gate && !env.approved && !(opts.skipApproval && t.kind !== 'pause')) {
       return { status: 'approval_required', kind: t.kind, args, summary: t.describe?.(args as never) ?? `${name} ${JSON.stringify(args).slice(0, 200)}` };
     }

@@ -28,3 +28,14 @@ describe('personal behaviour helpers', () => {
     expect(pickDefaultView([], 'opportunity', 'board')).toBeUndefined();
   });
 });
+
+describe('workspace default language', () => {
+  it('applies to people who never chose a language, and never overrides a choice', async () => {
+    const { effectiveLocale } = await import('./preferences');
+    expect(effectiveLocale({ locale: 'en', localeChosen: false }, 'fr')).toBe('fr');
+    expect(effectiveLocale({ locale: 'en', localeChosen: true }, 'fr')).toBe('en');
+    expect(effectiveLocale({ locale: 'en' }, 'fr')).toBe('en');
+    expect(effectiveLocale({ locale: 'en', localeChosen: false }, 'xx')).toBe('en');
+    expect(effectiveLocale({ locale: 'en', localeChosen: false }, undefined)).toBe('en');
+  });
+});

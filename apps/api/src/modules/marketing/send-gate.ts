@@ -9,8 +9,28 @@ export const BUDGET_CHANNELS = ['whatsapp', 'sms', 'email', 'events_ads'] as con
 export type BudgetChannel = (typeof BUDGET_CHANNELS)[number];
 export type SendSource = 'broadcast' | 'journey' | 'sequence' | 'event_reminder' | 'ab_test';
 
-export type MarketingSettings = { frequencyCapEnabled: boolean; frequencyCapMax: number; budgets: Partial<Record<BudgetChannel, string>> };
-export const DEFAULT_SETTINGS: MarketingSettings = { frequencyCapEnabled: true, frequencyCapMax: 3, budgets: {} };
+export type MarketingSettings = { frequencyCapEnabled: boolean; frequencyCapMax: number; budgets: Partial<Record<BudgetChannel, string>>; blockedWeekdays: number[]; blockedDates: string[] };
+export const DEFAULT_SETTINGS: MarketingSettings = { frequencyCapEnabled: true, frequencyCapMax: 3, budgets: {}, blockedWeekdays: [], blockedDates: [] };
+
+const localDate = (at: Date, timeZone: string): string => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(at);
+const localWeekday = (at: Date, timeZone: string): number => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short' }).format(at));
+
+/** True when the local calendar day of `at` is one marketing must not send on. */
+export function isBlockedDay(at: Date, timeZone: string, weekdays: number[], dates: string[]): boolean {
+  return weekdays.includes(localWeekday(at, timeZone)) || dates.includes(localDate(at, timeZone));
+}
+
+/** When `at` is on a blocked day, the first moment of the next day that is not blocked; null when sending is allowed now (or every weekday is blocked). */
+export function blockedDayRetry(at: Date, timeZone: string, weekdays: number[], dates: string[]): Date | null {
+  if (!isBlockedDay(at, timeZone, weekdays, dates)) return null;
+  if (new Set(weekdays).size >= 7) return null;
+  let t = at;
+  for (let i = 0; i < 400; i++) {
+    t = addMinutes(t, 1440 - localMinutes(t, timeZone));
+    if (!isBlockedDay(t, timeZone, weekdays, dates)) return t;
+  }
+  return null;
+}
 
 /** When a person at the cap can next be messaged: the moment enough old sends leave the rolling window. `sends` are send timestamps; null means not at the cap. */
 export function capRetryAt(sends: Date[], max: number, now: Date): Date | null {
@@ -57,8 +77,8 @@ export function nextAtHour(hour: number, from: Date, timeZone: string): Date {
  */
 export class SendGateService {
   async settings(tx: Tx, tenantId: string): Promise<MarketingSettings> {
-    const r = await row<{ frequency_cap_enabled: boolean; frequency_cap_max: number; budgets: Record<string, string> | null }>(tx, sql`select frequency_cap_enabled, frequency_cap_max, budgets from marketing_settings where tenant_id = ${tenantId}`);
-    return r ? { frequencyCapEnabled: r.frequency_cap_enabled, frequencyCapMax: r.frequency_cap_max, budgets: r.budgets ?? {} } : { ...DEFAULT_SETTINGS };
+    const r = await row<{ frequency_cap_enabled: boolean; frequency_cap_max: number; budgets: Record<string, string> | null; blocked_weekdays: number[] | null; blocked_dates: string[] | null }>(tx, sql`select frequency_cap_enabled, frequency_cap_max, budgets, blocked_weekdays, blocked_dates from marketing_settings where tenant_id = ${tenantId}`);
+    return r ? { frequencyCapEnabled: r.frequency_cap_enabled, frequencyCapMax: r.frequency_cap_max, budgets: r.budgets ?? {}, blockedWeekdays: r.blocked_weekdays ?? [], blockedDates: r.blocked_dates ?? [] } : { ...DEFAULT_SETTINGS };
   }
 
   /** Marketing sends per person inside the rolling window, for the given people. */
@@ -93,6 +113,11 @@ export class SendGateService {
   async capCheck(tx: Tx, tenantId: string, personId: string, decision: ConsentDecision, counts = true, now = new Date()): Promise<ConsentDecision> {
     if (!decision.allowed || !counts) return decision;
     const s = await this.settings(tx, tenantId);
+    if (s.blockedWeekdays.length || s.blockedDates.length) {
+      const tz = (await row<{ default_timezone: string }>(tx, sql`select default_timezone from compliance_settings where tenant_id = ${tenantId}`))?.default_timezone ?? 'Africa/Lagos';
+      const retryAt = blockedDayRetry(now, tz, s.blockedWeekdays, s.blockedDates);
+      if (retryAt) return { allowed: false, reason: 'blocked_day', retryAt };
+    }
     if (!s.frequencyCapEnabled) return decision;
     const sends = (await this.windowSends(tx, tenantId, [personId], now)).get(personId) ?? [];
     const retryAt = capRetryAt(sends, s.frequencyCapMax, now);

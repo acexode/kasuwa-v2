@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
+import { ZodError } from 'zod';
 import { EncryptionService } from '../../core/crypto/encryption.service';
 import { DbService, row, rows } from '../../core/db/db.service';
 import { badRequest, notFound } from '../../core/http/problem';
@@ -39,7 +40,14 @@ export class WarehouseService {
 
   async create(ctx: RequestContext, input: SyncInput): Promise<SyncRow> {
     const schema = snake(input.targetSchema ?? 'kasuwa');
-    const driver = this.factory(input.driver, input.config); // validates the config shape
+    let driver: WarehouseDriver;
+    try {
+      driver = this.factory(input.driver, input.config); // validates the config shape
+    } catch (e) {
+      if (e instanceof ZodError) throw e;
+      // e.g. a BigQuery key that is not a service-account key
+      throw badRequest(`Invalid warehouse settings: ${(e as Error).message}`, [{ field: 'config', message: (e as Error).message }]);
+    }
     try {
       await driver.test();
     } catch (e) {

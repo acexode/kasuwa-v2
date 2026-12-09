@@ -160,6 +160,34 @@ describe('call lifecycle, screen-pop and timeline', () => {
     expect(r.body.data.extras).toHaveProperty('script');
   });
 
+  it('live streams take the token and tenant from the query (EventSource cannot set headers); other routes do not', async () => {
+    await app.listen(0);
+    const port = (app.getHttpServer().address() as AddressInfo).port;
+    const base = `http://127.0.0.1:${port}/api/v1`;
+    const auth = `access_token=${a.token}&tenant=${a.slug}`;
+    const ctrl = new AbortController();
+    try {
+      const live = await fetch(`${base}/telephony/stream?${auth}`, { signal: ctrl.signal });
+      expect(live.status).toBe(200);
+      expect(live.headers.get('content-type')).toContain('text/event-stream');
+      expect((await fetch(`${base}/telephony/stream?access_token=nonsense&tenant=${a.slug}`)).status).toBe(401);
+      expect((await fetch(`${base}/telephony/stream?tenant=${a.slug}`)).status).toBe(401);
+      // The wallboard stream is the same kind of route: past authentication, an unknown board is a 404.
+      expect((await fetch(`${base}/wallboards/00000000-0000-4000-8000-000000000001/stream?${auth}`)).status).toBe(404);
+      // A query token never works on an ordinary route.
+      expect((await fetch(`${base}/records/person?${auth}`)).status).toBe(401);
+    } finally {
+      ctrl.abort();
+    }
+  });
+
+  it("screen-pop carries how to say the caller's name", async () => {
+    expect((await A.patch(`/records/person/${personId}`, { namePronunciation: 'AH-dah OH-bee' })).status).toBe(200);
+    const c = await callByExt('ext-1');
+    const r = await A.get(`/telephony/calls/${c.id}/screen-pop`);
+    expect(r.body.data.contact.namePronunciation).toBe('AH-dah OH-bee');
+  });
+
   it('marks an unanswered inbound call as missed and emits call.missed', async () => {
     await hook([
       ev({ kind: 'call.ringing', externalCallId: 'ext-2', direction: 'INBOUND', from: '+2348099999999', to: '+2347000000001', at: ago(40) }),

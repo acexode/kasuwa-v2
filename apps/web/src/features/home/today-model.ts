@@ -1,3 +1,4 @@
+import { userNumberFormat } from '@/lib/locale-defaults';
 import type { Conversation } from '@/features/inbox/api';
 import type { Task } from '@/features/activities/api';
 import type { Money, RecordRow } from '@/lib/contracts';
@@ -119,7 +120,7 @@ export function pickHeadline(facts: Fact[]): Fact[] {
 /** Compact money for the headline (₦71.4m); the caller keeps the full value for hover. */
 export function compactMoney(minor: string, currencyCode: string, locale: string): string {
   const major = Number(minor) / 100;
-  const sym = new Intl.NumberFormat(locale, { style: 'currency', currency: currencyCode, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(0).replace(/[\d\s.,]/g, '');
+  const sym = userNumberFormat(locale, { style: 'currency', currency: currencyCode, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(0).replace(/[\d\s.,]/g, '');
   const abs = Math.abs(major);
   const [div, suffix] = abs >= 1e9 ? [1e9, 'bn'] : abs >= 1e6 ? [1e6, 'm'] : abs >= 1e3 ? [1e3, 'k'] : [1, ''];
   const n = major / (div as number);
