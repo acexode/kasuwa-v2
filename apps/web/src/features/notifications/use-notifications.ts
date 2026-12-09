@@ -19,6 +19,18 @@ export function useNotifications(enabled = true) {
   });
 }
 
+/** Mirrors GET /notifications/unread-count ({ data: { count } }). Phase 1 reads the count the list already carries; phase 2 calls the endpoint. */
+export type UnreadCount = { data: { count: number } };
+export function useUnreadCount(enabled = true) {
+  return useQuery({
+    queryKey: key('list'),
+    enabled,
+    refetchInterval: 30_000,
+    queryFn: async () => api.get<{ data: AppNotification[]; unreadCount: number }>('/notifications', { query: { limit: 30 } }),
+    select: (d): UnreadCount => ({ data: { count: d.unreadCount } }),
+  });
+}
+
 function useInvalidating<T>(fn: (v: T) => Promise<unknown>) {
   const qc = useQueryClient();
   return useMutation({ mutationFn: fn, onSuccess: () => qc.invalidateQueries({ queryKey: key() }) });

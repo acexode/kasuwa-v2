@@ -7,12 +7,14 @@ import { AbTestsIcon, Banner, Button, CalendarIcon, ChevronDownIcon, ChevronRigh
 import { streamSse } from '@/features/ai/sse';
 import { TableFrame } from '@/features/compliance/cp-ui';
 import { BodyRow, FilterChip, HeadRow, Pill, SearchBox, relBtn, type PillTone } from '@/features/relay/relay-ui';
-import { API_BASE, api, getAccessToken, getTenant } from '@/lib/api';
+import { api } from '@/lib/api';
 import type { ItemResponse } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
 import { SettingsPage } from '../chrome';
 import { auditPhrase } from '../home/settings-home';
+import { useSettingsFlags } from '../nav/use-flags';
+import { useAuditExport } from './use-audit-export';
 
 export type AuditRow = { id: string; seq: number; category: string; type: string; actor: { type: string; id: string; name?: string }; object: string | null; recordId: string | null; ip?: string | null; payload: Record<string, unknown>; createdAt: string };
 type Verify = { ok: boolean; checked: number; startSeq: number | null; brokenAtSeq?: number; reason?: string };
@@ -87,6 +89,7 @@ export function AuditPage() {
   const t = useTranslations('audit');
   const ts = useTranslations('settingsCompliance');
   const fmt = useFormat();
+  const flags = useSettingsFlags();
   const [applied, setApplied] = useState<Filters>({ ...EMPTY, from: windowStart('today') });
   const [rows, setRows] = useState<AuditRow[]>([]);
   const [next, setNext] = useState<string | null>(null);
@@ -127,16 +130,18 @@ export function AuditPage() {
     return () => ac.abort();
   }, [live]);
 
-  const exportCsv = async () => {
-    const res = await fetch(`${API_BASE}/audit/events/export.csv?${filterQuery(applied)}`, { headers: { Authorization: `Bearer ${getAccessToken() ?? ''}`, 'X-Kasuwa-Tenant': getTenant() ?? '' } });
-    if (!res.ok) return notify.error(new Error(res.statusText));
-    const url = URL.createObjectURL(await res.blob());
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'audit-log.csv';
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  const exporter = useAuditExport();
+  const exportCsv = () => exporter.mutate(filterQuery(applied), {
+    onSuccess: ({ filename, csv }) => {
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    },
+    onError: (e) => notify.error(e),
+  });
   const saveRetention = useMutation({
     mutationFn: () => api.put('/audit/settings', { retentionDays: Number(retention) }),
     onSuccess: () => notify.success(t('saveRetention')),
@@ -163,7 +168,7 @@ export function AuditPage() {
       wide
       title={t('title')}
       description={ts('audit.description')}
-      actions={<button type="button" className={relBtn} onClick={() => void exportCsv()}><AbTestsIcon size={16} aria-hidden />{t('export')}</button>}
+      actions={flags && !flags.has('EXPORT_CSV') ? undefined : <button type="button" className={relBtn} disabled={exporter.isPending} onClick={exportCsv}><AbTestsIcon size={16} aria-hidden />{t('export')}</button>}
     >
       <div role="status" className={cn('flex items-center gap-3 rounded-card px-5 py-3.5 text-[14px]', banner.tone === 'good' ? 'bg-jade-tint text-ink ring-1 ring-inset ring-jade' : banner.tone === 'bad' ? 'bg-status-critical-tint text-status-critical-text ring-1 ring-inset ring-status-critical-text/30' : 'bg-surface-sunken text-slate-strong ring-1 ring-inset ring-ring')}>
         <ShieldIcon size={18} aria-hidden className={banner.tone === 'good' ? 'text-jade-text' : ''} />

@@ -6,7 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button, cn, EmptyState, IconButton, Popover, NotificationsIcon } from '@kasuwa/ui';
 import { useFormat } from '@/lib/preferences';
-import { useMarkAllRead, useMarkRead, useNotifications, type AppNotification } from './use-notifications';
+import { useMarkAllRead, useMarkRead, useNotifications, useUnreadCount, type AppNotification } from './use-notifications';
 
 /** Resolves a notification's app-relative link under the current workspace. */
 export const withTenant = (link: string | null, tenant: string | undefined): string | null =>
@@ -19,11 +19,12 @@ export function NotificationBell({ enabled = true }: { enabled?: boolean }) {
   const router = useRouter();
   const { tenant } = useParams<{ tenant: string }>();
   const q = useNotifications(enabled);
+  const count = useUnreadCount(enabled);
   const markRead = useMarkRead();
   const markAll = useMarkAllRead();
   const [open, setOpen] = useState(false);
   const items = q.data?.data ?? [];
-  const unread = q.data?.unreadCount ?? 0;
+  const unread = count.data?.data.count ?? 0;
 
   const openItem = (n: AppNotification) => {
     if (!n.readAt) markRead.mutate([n.id]);
