@@ -19,6 +19,7 @@ import { Chart, type ChartKind } from './charts-lazy';
 import { KpiValue } from './kpi-value';
 import { moveBy, nextSlot, resizeBy, resolveCollisions, type Grid } from './grid-math';
 import { LoadError } from '@/shell/load-error';
+import { ReportSchedulesSheet } from './report-schedules-sheet';
 
 export type Widget = { id: string; dashboardId: string; type: string; title: string | null; grid: Grid; config: Record<string, unknown> };
 export type DashboardFilter = { id: string; label?: string; object: string; field: string; condition: Record<string, unknown> };
@@ -117,6 +118,7 @@ export function DashboardPage({ id, initialEditing = false }: { id: string; init
   const key = qk(getTenant(), 'dashboard', id);
   const dash = useQuery({ queryKey: key, queryFn: async () => (await api.get<ItemResponse<Dashboard>>(`/dashboards/${id}`)).data });
   const [editing, setEditing] = useState(initialEditing);
+  const [scheduling, setScheduling] = useState(false);
   const [live, setLive] = useState<Record<string, Grid>>({});
   const [filters, setFilters] = useState<DashboardFilter[] | null>(null);
   const [config, setConfig] = useState<string | null>(null);
@@ -179,6 +181,7 @@ export function DashboardPage({ id, initialEditing = false }: { id: string; init
   return (
     <div className="flex h-full flex-col bg-surface">
       <BreadcrumbSlot><Breadcrumb navLabel={t('breadcrumb')} items={[{ label: t('title'), href: `/${getTenant()}/dashboards` }, { label: d.title }]} /></BreadcrumbSlot>
+      <ReportSchedulesSheet dashboardId={d.id} dashboardTitle={d.title} open={scheduling} onOpenChange={setScheduling} />
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col overflow-auto">
           <PageHead
@@ -188,7 +191,12 @@ export function DashboardPage({ id, initialEditing = false }: { id: string; init
               <>
                 <Button variant="secondary" className="h-10" onClick={() => setEditing(false)}>{t('done')}</Button>
               </>
-            ) : <Button variant="secondary" className="h-10" onClick={() => setEditing(true)}>{t('edit')}</Button>}
+            ) : (
+              <>
+                <Button variant="secondary" className="h-10" onClick={() => setScheduling(true)}>{t('emailSchedule')}</Button>
+                <Button variant="secondary" className="h-10" onClick={() => setEditing(true)}>{t('edit')}</Button>
+              </>
+            )}
           />
           <FilterChips
             filters={activeFilters.map((f) => ({ id: f.id, field: f.label ?? f.field, condition: f.condition }))}

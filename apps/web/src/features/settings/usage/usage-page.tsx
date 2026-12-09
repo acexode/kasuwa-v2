@@ -12,7 +12,9 @@ import { Meter, relBtn, relPrimary } from '@/features/relay/relay-ui';
 import { SettingsPage } from '../chrome';
 import { InvoicesSection, PlanSection, TopUpDialog, useBilling } from './billing-sections';
 import { useData, type Member } from '../security/use-s1';
+import { useSettingsFlags } from '../nav/use-flags';
 import { AsideNote } from '../you-ui';
+import { GrantCreditsDialog, OverrideLimitDialog, RatesCard, SetRatesDialog } from './usage-admin';
 
 type Balance = { balance: number; currency: string; creditPriceMinor?: number; valueMinor: number; grants: Array<{ id: string; kind: string; amount: string; remaining: string; expires_at: string | null }> };
 type Summary = { byKind: Array<{ kind: string; quantity: string; credits: string; events: string }>; byMember: Array<{ member_id: string; credits: string; events: string }> };
@@ -52,6 +54,7 @@ const METERED = ['ai_tokens', 'ai_call', 'agent_run', 'api_request', 'email_sent
 export function UsagePage() {
   const t = useTranslations('usage');
   const tn = useTranslations('w20b');
+  const tw = useTranslations('w24a');
   const locale = useLocale();
   const fmt = useFormat();
   const qc = useQueryClient();
@@ -61,6 +64,11 @@ export function UsagePage() {
   const overview = useQuery({ queryKey: ['usage', 'overview'], queryFn: async () => (await api.get<ItemResponse<Overview>>('/usage/overview')).data });
   const members = useData<Member[]>('/members/admin');
   const billing = useBilling();
+  const flags = useSettingsFlags();
+  const admin = flags === null || flags.has('BILLING'); // W24-A: grant, rates and override are admin only; the API stays the real check
+  const [grantOpen, setGrantOpen] = useState(false);
+  const [ratesOpen, setRatesOpen] = useState(false);
+  const [overriding, setOverriding] = useState<Limit | null>(null);
   const forbidden = [balance.error, summary.error, limits.error].some((e) => e instanceof ApiError && e.isForbidden);
   const num = (v: string | number) => Number(v).toLocaleString(locale, { maximumFractionDigits: 2 });
 
@@ -128,11 +136,14 @@ export function UsagePage() {
                   <span className="font-medium">{t.has(`metrics.${l.metric}`) ? t(`metrics.${l.metric}`) : l.metric}</span>
                   <span className="text-slate">{l.kind} · {l.subjectType} · {l.windowUnit ?? '—'}</span>
                   <b className="ml-auto font-semibold tabular-nums">{num(l.maxValue)}</b>
+                  {admin ? <Button size="sm" variant="ghost" onClick={() => setOverriding(l)}>{tw('usage.override')}</Button> : null}
                   <Button size="sm" variant="ghost" onClick={() => removeLimit.mutate(l.id)}>{t('remove')}</Button>
                 </li>
               ))}
             </ul>
           </section>
+
+          <RatesCard className={card} admin={admin} onEdit={() => setRatesOpen(true)} />
         </div>
 
         <div className="flex min-w-0 flex-col gap-5">
@@ -142,7 +153,10 @@ export function UsagePage() {
                 <h2 className="m-0 text-[18px] font-semibold">{tn('usage.wallet')}</h2>
                 <span className="text-[13px] text-slate">{tn('usage.walletHelp')}</span>
               </div>
-              <button type="button" className={relBtn} onClick={() => setTopOpen(true)}><PlusIcon size={14} aria-hidden />{tn('usage.topUp')}</button>
+              <div className="flex flex-wrap justify-end gap-2">
+                {admin ? <button type="button" className={relBtn} onClick={() => setGrantOpen(true)}>{tw('usage.grant')}</button> : null}
+                <button type="button" className={relBtn} onClick={() => setTopOpen(true)}><PlusIcon size={14} aria-hidden />{tn('usage.topUp')}</button>
+              </div>
             </div>
             <div className="flex flex-col gap-1">
               <span className="text-[32px] leading-tight font-semibold tracking-[-0.02em] tabular-nums" data-testid="balance">{num(balance.data?.balance ?? 0)}</span>
@@ -173,6 +187,9 @@ export function UsagePage() {
 
       <AsideNote>{tn('usage.note')}</AsideNote>
 
+      <GrantCreditsDialog open={grantOpen} onOpenChange={setGrantOpen} />
+      <SetRatesDialog open={ratesOpen} onOpenChange={setRatesOpen} />
+      <OverrideLimitDialog limit={overriding} onClose={() => setOverriding(null)} />
       <TopUpDialog open={topOpen} onOpenChange={setTopOpen} creditPriceMinor={balance.data?.creditPriceMinor ?? 100} currency={balance.data?.currency ?? 'NGN'} />
 
       <Dialog open={limitOpen} onOpenChange={setLimitOpen} title={tn('usage.addLimit')}

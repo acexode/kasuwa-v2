@@ -11,6 +11,7 @@ import { notify } from '@/shell/notify';
 import { SettingsPage } from '../chrome';
 import { AsideNote, AttentionBar, LabelledSelect, YouInput, Labelled } from '../you-ui';
 import { useAction, useData, type Member, type Role } from './use-s1';
+import { ChangeKeyRoleDialog } from './change-key-role';
 
 type Key = { id: string; name: string; roleId: string; hint: string; expiresAt: string | null; revokedAt: string | null; lastUsedAt: string | null; createdAt?: string };
 
@@ -97,11 +98,13 @@ function NewKeySheet({ open, onOpenChange, roles, onCreated }: { open: boolean; 
 export function ApiKeysPage() {
   const t = useTranslations('access');
   const ty = useTranslations('you.keys');
+  const tw = useTranslations('w24a');
   const f = useFormat();
   const keys = useData<Key[]>('/api-keys');
   const roles = useData<Role[]>('/roles');
   const [open, setOpen] = useState(false);
   const [secret, setSecret] = useState<string | null>(null);
+  const [changing, setChanging] = useState<Key | null>(null);
   const revoke = useAction((id: string) => api.delete(`/api-keys/${id}`));
   const active = (keys.data ?? []).filter((k) => !k.revokedAt);
   const stale = staleAdminKey(active, roles.data ?? []);
@@ -146,7 +149,7 @@ export function ApiKeysPage() {
               <DropdownMenu
                 align="end"
                 trigger={<button type="button" aria-label={ty('actions')} title={ty('actions')} className="flex size-8 items-center justify-center rounded-nav text-slate-strong outline-none hover:bg-seg-track focus-visible:ring-2 focus-visible:ring-focus"><MoreIcon size={18} /></button>}
-                items={[{ label: t('keys.revoke'), danger: true, onSelect: () => revoke.mutate(k.id) }]}
+                items={[{ label: tw('keyRole.menu'), onSelect: () => setChanging(k) }, { label: t('keys.revoke'), danger: true, onSelect: () => revoke.mutate(k.id) }]}
               />
             </BodyRow>
           );
@@ -157,6 +160,7 @@ export function ApiKeysPage() {
       <AsideNote>
         {ty('note')} <code className={cn(monoCls, 'text-[12px]')}>Authorization: Bearer ksw_…</code>.
       </AsideNote>
+      <ChangeKeyRoleDialog target={changing} roles={roles.data ?? []} isAdmin={isFullAdmin} onClose={() => setChanging(null)} />
       <NewKeySheet open={open} onOpenChange={setOpen} roles={roles.data ?? []} onCreated={setSecret} />
     </SettingsPage>
   );
