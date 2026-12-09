@@ -19,7 +19,10 @@ const ROWS: Row[] = [
   ['workspace', 'workspace', 'workspace', 'accounts', 'WORKSPACE'],
   ['workspace', 'members', 'members', 'contacts', 'WORKSPACE_MEMBERS'],
   ['workspace', 'teams', 'teams', 'teams'],
+  ['workspace', 'programmes', 'programmes', 'group', 'WORKSPACE_MEMBERS'], // W24-A
   ['workspace', 'roles', 'roles', 'roles-badge', 'ROLES'],
+  ['workspace', 'permission-sets', 'permission-sets', 'shield', 'ROLES'], // W24-A
+  ['workspace', 'record-access', 'record-access', 'file-lock', 'ROLES'], // W24-A
   ['workspace', 'security', 'security', 'lock', 'SECURITY'],
   ['workspace', 'usage', 'usage', 'bar-chart'],
   ['workspace', 'sandboxes', 'sandboxes', 'sandbox'],
@@ -27,6 +30,7 @@ const ROWS: Row[] = [
   ['workspace', 'community', 'community', 'community'], // not in the design
 
   ['data', 'data-model', 'data-model', 'database', 'DATA_MODEL'],
+  ['data', 'currency', 'currency', 'currency'], // W24-A
   ['data', 'pipelines', 'pipelines', 'board'],
   ['data', 'blueprint', 'blueprint', 'workflows'],
   ['data', 'lead-assignment', 'lead-assignment', 'shuffle'],
