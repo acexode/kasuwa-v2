@@ -83,8 +83,8 @@ function PlanRow({ e, canConsume, onConsume, today }: { e: Entitlement; canConsu
           </div>
         </>
       )}
-      <div className="flex items-center gap-2 text-[12.5px] text-slate">
-        <span className="min-w-0 flex-1 truncate">{e.endsOn ? t('validUntil', { date: f.date(`${e.endsOn}T12:00:00Z`) }) : t('noEnd')}</span>
+      <div className="flex flex-wrap items-center gap-x-2 text-[12.5px] text-slate">
+        <span className="min-w-0 flex-1">{e.endsOn ? t('validUntil', { date: f.date(`${e.endsOn}T12:00:00Z`) }) : t('noEnd')}</span>
         {can && !open && <button type="button" className={linkBtn} onClick={() => setOpen(true)}>{t('consume')}</button>}
       </div>
       {open && (

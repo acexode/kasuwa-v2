@@ -27,7 +27,8 @@ export function previewFor(weekly: HoursPreview['weekly'], minutes: number, from
   return { from: from.toISOString(), minutes, due: cursor.toISOString(), open, weekly };
 }
 
-export function useHoursPreview(calendarId: string | null, minutes: number): FixtureQuery<HoursPreview> {
+/** `weeklyHint` only keeps the fixture consistent with the calendar on screen; the API reads the saved calendar and ignores it. */
+export function useHoursPreview(calendarId: string | null, minutes: number, weeklyHint?: HoursPreview['weekly']): FixtureQuery<HoursPreview> {
   if (!calendarId) return { data: undefined, isLoading: false, isError: false };
-  return ready(previewFor(WEEKLY_FIXTURE, minutes, new Date()));
+  return ready(previewFor(weeklyHint ?? WEEKLY_FIXTURE, minutes, new Date()));
 }

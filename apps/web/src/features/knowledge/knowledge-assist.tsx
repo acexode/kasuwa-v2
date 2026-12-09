@@ -18,11 +18,11 @@ function SearchPane({ onOpenArticle }: { onOpenArticle: (id: string) => void }) 
   const list = hits.data ?? [];
   return (
     <div className="flex flex-col gap-4 p-6">
+      <SearchBox className="w-full" value={q} onChange={setQ} placeholder={t('search.placeholder')} />
       <div className="flex flex-wrap items-center gap-3">
-        <SearchBox className="min-w-0 flex-1" value={q} onChange={setQ} placeholder={t('search.placeholder')} />
         <Seg<SearchScope> label={t('search.scope')} size={32} value={scope} onChange={setScope} options={[{ value: 'internal', label: t('search.internal') }, { value: 'public', label: t('search.public') }]} />
+        <p className="m-0 min-w-0 flex-1 text-[12.5px] text-slate">{scope === 'internal' ? t('search.internalHint') : t('search.publicHint')}</p>
       </div>
-      <p className="m-0 text-[12.5px] text-slate">{scope === 'internal' ? t('search.internalHint') : t('search.publicHint')}</p>
       {!q.trim() ? (
         <p className="m-0 rounded-[10px] bg-surface-sunken px-3 py-4 text-[13px] text-slate">{t('search.start')}</p>
       ) : hits.isLoading ? <Skeleton className="h-32" /> : hits.isError ? <Banner tone="danger" title={t('search.failed')}>{t('search.failedHint')}</Banner> : list.length === 0 ? (
