@@ -99,5 +99,6 @@
       "GAUGE": "Progress to a target",
       "RICH_TEXT": "Notes and context"
     }
-  }
+  },
+  "emailSchedule": "Email schedule…"
 }

@@ -21,6 +21,8 @@ import { dayDate, RING } from '@/features/quotes/design';
 import { Crumbs, RelayPage, relBtn, relPrimary, type PillTone } from '@/features/relay/relay-ui';
 import { dayTime, shortDay, DCard, DetailGrid, Fact, FactGroup, FactsCard, FeedItem, ghostIconBtn, HeadCard, linkBtn, monoLinkCls, NameDisc, NoteBlock, recordLinkCls, StageStrip, type Stage } from '@/features/relay/detail-ui';
 import { PaymentLinkCard } from './payment-link-card';
+import { PaymentLinksCard } from './payment-links-card';
+import { useAccess } from '@/features/actions/access';
 import { methodKind, type InvoiceDetailData } from './types';
 import { useSendReminder } from './use-reminder';
 
@@ -48,6 +50,7 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
   const search = useSearchParams();
   const { state } = useAuth();
   const reminder = useSendReminder();
+  const { has } = useAccess();
   const inv = useCommerceGet<Invoice>(`/records/invoice/${invoiceId}`);
   const detail = useQuery({ queryKey: qk(tenant, 'commerce', 'invoices', 'detail', invoiceId), queryFn: async () => (await api.get<{ data: InvoiceDetailData }>(`/invoices/${invoiceId}/detail`)).data });
   const lines = useRecords<Line>('invoiceLine', { filter: { invoiceId: { eq: invoiceId } }, sort: 'position:asc' });
@@ -305,6 +308,7 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
                 </div>
               )}
             </DCard>
+            {i.kind === 'INVOICE' && i.status !== 'DRAFT' && <PaymentLinksCard invoiceId={invoiceId} canCancel={has('PAYMENT_LINK_CREATE')} />}
           </>
         }
         right={
