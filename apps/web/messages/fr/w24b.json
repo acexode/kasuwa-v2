@@ -1,0 +1,225 @@
+{
+  "svc": {
+    "title": "Service client",
+    "description": "Comment les tickets arrivent à votre équipe et d’où partent les réponses.",
+    "loadFailed": "Impossible de charger les réglages du service",
+    "loadFailedHint": "Rechargez la page. Si cela continue, contactez un administrateur de l’espace.",
+    "saved": "Réglages du service enregistrés",
+    "readOnly": "Vous pouvez consulter ces réglages",
+    "readOnlyHint": "Seuls les administrateurs du service peuvent les modifier.",
+    "reply": {
+      "title": "Adresse de réponse",
+      "hint": "Les réponses par e-mail aux clients partent de cette boîte connectée.",
+      "label": "Envoyer les réponses depuis",
+      "none": "Non défini",
+      "noneHint": "Sans boîte e-mail, les agents ne peuvent répondre que sur le canal d’origine du ticket."
+    },
+    "inbound": {
+      "title": "Canaux qui créent des tickets",
+      "hint": "Un nouveau message sur un canal activé ouvre un ticket.",
+      "on": "Crée des tickets",
+      "off": "Désactivé",
+      "noneHint": "Aucun canal n’est activé : les tickets ne peuvent être créés qu’à la main."
+    },
+    "queue": {
+      "title": "File par défaut",
+      "hint": "Les tickets qui ne correspondent à aucune règle de routage arrivent ici.",
+      "label": "File",
+      "none": "Aucune file par défaut"
+    },
+    "aside": {
+      "how": "Comment arrive un ticket",
+      "step1": "Un client écrit sur un canal activé.",
+      "step2": "La première règle de routage qui correspond choisit la file.",
+      "step3": "Si aucune règle ne correspond, le ticket va dans {queue}.",
+      "noQueue": "aucune file (à définir)",
+      "note": "Les règles de routage et d’escalade sont dans Règles des tickets. Les objectifs SLA et les heures ouvrées sont sur la page d’administration du service."
+    }
+  },
+  "rules": {
+    "title": "Règles des tickets",
+    "description": "Choisissez la file où arrive un nouveau ticket et ce qui se passe quand un SLA est menacé.",
+    "readOnly": "Vous pouvez consulter ces règles",
+    "readOnlyHint": "Seuls les administrateurs du service peuvent les ajouter, les modifier ou les réordonner.",
+    "loadFailed": "Impossible de charger les règles des tickets",
+    "loadFailedHint": "Rechargez la page. Si cela continue, contactez un administrateur de l’espace.",
+    "unknownQueue": "une file supprimée",
+    "unknownMember": "un membre parti",
+    "tabs": {
+      "routing": "Règles de routage",
+      "escalation": "Règles d’escalade"
+    },
+    "col": {
+      "order": "Ordre",
+      "rule": "Règle",
+      "queue": "File",
+      "active": "Actif",
+      "fires": "Se déclenche"
+    },
+    "moveUp": "Monter {name}",
+    "moveDown": "Descendre {name}",
+    "toggle": "Activer ou désactiver {name}",
+    "more": "Plus d’actions pour {name}",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer « {name} » ?",
+    "routing": {
+      "new": "Nouvelle règle de routage",
+      "emptyTitle": "Aucune règle de routage",
+      "emptyHint": "Tant que vous n’en ajoutez pas, chaque nouveau ticket va dans la file par défaut.",
+      "note": "Les règles s’exécutent de haut en bas et la première qui correspond l’emporte. {off, plural, =0 {Toutes les règles sont actives.} one {# règle est désactivée.} other {# règles sont désactivées.}}",
+      "fallback": "Un ticket qui ne correspond à aucune règle va dans la file par défaut des réglages du service.",
+      "sheetHint": "Les tickets qui remplissent toutes les conditions vont dans la file choisie.",
+      "when": "Quand un ticket correspond à",
+      "sendTo": "L’envoyer à",
+      "sendToHint": "Les agents de cette file sont affectés selon le mode propre à la file."
+    },
+    "escalation": {
+      "new": "Nouvelle règle d’escalade",
+      "emptyTitle": "Aucune règle d’escalade",
+      "emptyHint": "Ajoutez une règle pour prévenir quelqu’un ou déplacer un ticket quand un SLA est menacé ou dépassé.",
+      "sheetHint": "S’exécute quand un ticket approche ou dépasse un objectif SLA.",
+      "fires": "Se déclenche sur",
+      "on": {
+        "warning": "Alerte SLA",
+        "breach": "SLA dépassé"
+      },
+      "milestone": "Pour l’objectif",
+      "milestones": {
+        "any": "Tout objectif",
+        "first_response": "Première réponse",
+        "next_response": "Réponse suivante",
+        "resolution": "Résolution"
+      },
+      "onlyFor": "Seulement pour les tickets où",
+      "then": "Alors",
+      "action": "Action",
+      "kinds": {
+        "queue": "Déplacer vers une file",
+        "member": "Affecter à une personne",
+        "assignee": "Prévenir l’agent assigné",
+        "members": "Prévenir des personnes",
+        "raise": "Augmenter la priorité"
+      },
+      "removeAction": "Retirer cette action",
+      "addAction": "Ajouter une action",
+      "pickQueue": "Choisir une file",
+      "pickMember": "Choisir une personne"
+    },
+    "sheet": {
+      "name": "Nom de la règle",
+      "cancel": "Annuler",
+      "save": "Enregistrer la règle",
+      "close": "Fermer",
+      "field": "Champ du ticket",
+      "removeCondition": "Retirer cette condition",
+      "addCondition": "Ajouter une condition",
+      "everyTicket": "Aucune condition : cette règle correspond à tous les tickets.",
+      "containsText": "L’objet contient",
+      "containsPlaceholder": "Mot ou expression dans l’objet",
+      "advancedKept": "Cette règle utilise un filtre avancé. Il est conservé tel quel ; ne modifiez que les autres champs."
+    },
+    "fields": {
+      "priority": "Priorité",
+      "channel": "Canal",
+      "ticketType": "Type de ticket",
+      "subject": "Objet"
+    },
+    "values": {
+      "priority": {
+        "low": "Basse",
+        "normal": "Normale",
+        "high": "Haute",
+        "urgent": "Urgente"
+      },
+      "channel": {
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "email": "E-mail",
+        "web": "Chat web",
+        "ussd": "USSD",
+        "voice": "Voix"
+      },
+      "ticketType": {
+        "question": "Question",
+        "incident": "Incident",
+        "problem": "Problème",
+        "task": "Tâche"
+      }
+    },
+    "summary": {
+      "every": "tous les tickets",
+      "advanced": "un filtre avancé",
+      "and": "et",
+      "is": "{field} : {values}",
+      "oneOf": "{field} : {values}",
+      "contains": "{field} contient « {values} »",
+      "fieldNames": {
+        "priority": "la priorité",
+        "channel": "le canal",
+        "ticketType": "le type",
+        "subject": "l’objet"
+      },
+      "routing": "Quand {when}, envoyer le ticket dans {queue}.",
+      "escalation": "Quand {event}{scope}, {actions}.",
+      "onlyIf": " et {when}",
+      "raise": "augmenter sa priorité",
+      "toQueue": "le déplacer vers {name}",
+      "toMember": "l’affecter à {name}",
+      "notifyAssignee": "prévenir l’agent assigné",
+      "notifyMembers": "prévenir {names}"
+    },
+    "events": {
+      "warning": {
+        "any": "un ticket approche d’un objectif SLA",
+        "first_response": "une première réponse approche de sa limite",
+        "next_response": "une réponse suivante approche de sa limite",
+        "resolution": "une résolution approche de sa limite"
+      },
+      "breach": {
+        "any": "un ticket dépasse un objectif SLA",
+        "first_response": "une première réponse est en retard",
+        "next_response": "une réponse suivante est en retard",
+        "resolution": "une résolution est en retard"
+      }
+    }
+  },
+  "sinbox": {
+    "title": "Boîtes partagées",
+    "description": "Des boîtes d’équipe comme ventes@ ou comptabilite@ que tous ceux qui y ont accès peuvent lire.",
+    "new": "Nouvelle boîte partagée",
+    "newHint": "Créez une boîte pour une adresse d’équipe et obtenez son adresse de transfert.",
+    "teamAddress": "Adresse d’équipe",
+    "teamAddressHint": "L’adresse à laquelle écrivent les clients, par exemple ventes@votreentreprise.ng.",
+    "name": "Nom",
+    "nameHint": "Facultatif. Affiché dans les listes. Par défaut, l’adresse.",
+    "forwardNote": "Une fois créée, transférez l’adresse d’équipe vers l’adresse Kasuwa indiquée dans la liste. Les messages apparaîtront ici.",
+    "cancel": "Annuler",
+    "create": "Créer la boîte",
+    "close": "Fermer",
+    "created": "Boîte partagée créée. Transférez votre adresse d’équipe vers {address}.",
+    "readOnly": "Vous pouvez lire les boîtes partagées",
+    "adminOnly": "Seuls les membres qui gèrent les comptes connectés peuvent en créer une.",
+    "loadFailed": "Impossible de charger les boîtes partagées",
+    "loadFailedHint": "Rechargez la page. Si cela continue, contactez un administrateur de l’espace.",
+    "emptyTitle": "Aucune boîte partagée",
+    "emptyHint": "Créez-en une pour ventes@, comptabilite@ ou support@ afin que toute l’équipe voie le même courrier.",
+    "col": {
+      "inbox": "Boîte",
+      "forward": "Transférer le courrier à",
+      "unread": "Non lus",
+      "last": "Dernier message"
+    },
+    "copy": "Copier l’adresse de transfert de {name}",
+    "copied": "Adresse copiée",
+    "copyFailed": "Impossible de copier l’adresse",
+    "never": "Pas encore de courrier",
+    "open": "Ouvrir",
+    "messages": "Messages",
+    "unread": "Non lu",
+    "noMessages": "Aucun message",
+    "noMessagesHint": "Transférez votre adresse d’équipe vers {address} et le nouveau courrier apparaîtra ici.",
+    "messagesFailed": "Impossible de charger les messages",
+    "messagesFailedHint": "Fermez ce panneau et réessayez."
+  }
+}

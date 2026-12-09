@@ -1,0 +1,225 @@
+{
+  "svc": {
+    "title": "Service desk",
+    "description": "How tickets dey reach your team and where replies dey come from.",
+    "loadFailed": "We no fit load the service settings",
+    "loadFailedHint": "Reload the page. If e still dey fail, ask workspace admin.",
+    "saved": "Service settings don save",
+    "readOnly": "You fit see these settings",
+    "readOnlyHint": "Na only service admins fit change dem.",
+    "reply": {
+      "title": "Reply address",
+      "hint": "Email replies to customers go comot from this connected mailbox.",
+      "label": "Send replies from",
+      "none": "Dem never set am",
+      "noneHint": "If no mailbox dey, agents fit only reply for the channel wey the ticket enter."
+    },
+    "inbound": {
+      "title": "Channels wey dey create tickets",
+      "hint": "New message for channel wey dey on go open ticket.",
+      "on": "E dey create tickets",
+      "off": "Off",
+      "noneHint": "No channel dey on, so na only by hand dem fit create tickets."
+    },
+    "queue": {
+      "title": "Default queue",
+      "hint": "Tickets wey no match any routing rule go land here.",
+      "label": "Queue",
+      "none": "No default queue"
+    },
+    "aside": {
+      "how": "How ticket dey arrive",
+      "step1": "Customer write for channel wey dey on.",
+      "step2": "The first routing rule wey match go pick the queue.",
+      "step3": "If no rule match, the ticket go {queue}.",
+      "noQueue": "no queue (set one)",
+      "note": "Routing and escalation rules dey under Ticket rules. SLA targets and business hours dey for the Service admin page."
+    }
+  },
+  "rules": {
+    "title": "Ticket rules",
+    "description": "Choose which queue new ticket go enter, and wetin go happen when SLA dey for risk.",
+    "readOnly": "You fit see these rules",
+    "readOnlyHint": "Na only service admins fit add, change or reorder dem.",
+    "loadFailed": "We no fit load the ticket rules",
+    "loadFailedHint": "Reload the page. If e still dey fail, ask workspace admin.",
+    "unknownQueue": "queue wey dem don remove",
+    "unknownMember": "member wey don leave",
+    "tabs": {
+      "routing": "Routing rules",
+      "escalation": "Escalation rules"
+    },
+    "col": {
+      "order": "Order",
+      "rule": "Rule",
+      "queue": "Queue",
+      "active": "On",
+      "fires": "E dey fire"
+    },
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "toggle": "Turn {name} on or off",
+    "more": "More for {name}",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Delete “{name}”?",
+    "routing": {
+      "new": "New routing rule",
+      "emptyTitle": "No routing rule yet",
+      "emptyHint": "Until you add one, every new ticket go enter the default queue.",
+      "note": "Rules dey run from top and the first one wey match win. {off, plural, =0 {All rules dey on.} one {# rule dey off.} other {# rules dey off.}}",
+      "fallback": "Ticket wey no match any rule go enter the default queue for Service desk settings.",
+      "sheetHint": "Tickets wey match all the conditions go enter the queue wey you pick.",
+      "when": "When ticket match",
+      "sendTo": "Send am go",
+      "sendToHint": "The queue’s own mode go decide which agent go get am."
+    },
+    "escalation": {
+      "new": "New escalation rule",
+      "emptyTitle": "No escalation rule yet",
+      "emptyHint": "Add rule to warn people or move ticket when SLA dey for risk or don pass.",
+      "sheetHint": "E dey run when ticket near or miss SLA target.",
+      "fires": "E dey fire on",
+      "on": {
+        "warning": "SLA warning",
+        "breach": "SLA breach"
+      },
+      "milestone": "For target",
+      "milestones": {
+        "any": "Any target",
+        "first_response": "First response",
+        "next_response": "Next response",
+        "resolution": "Resolution"
+      },
+      "onlyFor": "Only for tickets wey",
+      "then": "Then",
+      "action": "Action",
+      "kinds": {
+        "queue": "Move go queue",
+        "member": "Assign to person",
+        "assignee": "Tell the assignee",
+        "members": "Tell people",
+        "raise": "Raise the priority"
+      },
+      "removeAction": "Remove this action",
+      "addAction": "Add action",
+      "pickQueue": "Pick queue",
+      "pickMember": "Pick person"
+    },
+    "sheet": {
+      "name": "Rule name",
+      "cancel": "Cancel",
+      "save": "Save rule",
+      "close": "Close",
+      "field": "Ticket field",
+      "removeCondition": "Remove this condition",
+      "addCondition": "Add condition",
+      "everyTicket": "No condition: this rule match every ticket.",
+      "containsText": "Subject get",
+      "containsPlaceholder": "Word or phrase for the subject",
+      "advancedKept": "This rule dey use advanced filter. Dem go keep am as e be; change only the other fields."
+    },
+    "fields": {
+      "priority": "Priority",
+      "channel": "Channel",
+      "ticketType": "Ticket type",
+      "subject": "Subject"
+    },
+    "values": {
+      "priority": {
+        "low": "Low",
+        "normal": "Normal",
+        "high": "High",
+        "urgent": "Urgent"
+      },
+      "channel": {
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "email": "Email",
+        "web": "Web chat",
+        "ussd": "USSD",
+        "voice": "Voice"
+      },
+      "ticketType": {
+        "question": "Question",
+        "incident": "Incident",
+        "problem": "Problem",
+        "task": "Task"
+      }
+    },
+    "summary": {
+      "every": "every ticket",
+      "advanced": "advanced filter",
+      "and": "and",
+      "is": "{field} na {values}",
+      "oneOf": "{field} na {values}",
+      "contains": "{field} get “{values}”",
+      "fieldNames": {
+        "priority": "priority",
+        "channel": "channel",
+        "ticketType": "ticket type",
+        "subject": "subject"
+      },
+      "routing": "When {when}, send the ticket go {queue}.",
+      "escalation": "When {event}{scope}, {actions}.",
+      "onlyIf": " and {when}",
+      "raise": "raise im priority",
+      "toQueue": "move am go {name}",
+      "toMember": "assign am to {name}",
+      "notifyAssignee": "tell the assignee",
+      "notifyMembers": "tell {names}"
+    },
+    "events": {
+      "warning": {
+        "any": "ticket dey near to miss SLA target",
+        "first_response": "first response dey near im limit",
+        "next_response": "next response dey near im limit",
+        "resolution": "resolution dey near im limit"
+      },
+      "breach": {
+        "any": "ticket miss SLA target",
+        "first_response": "first response don late",
+        "next_response": "next response don late",
+        "resolution": "resolution don late"
+      }
+    }
+  },
+  "sinbox": {
+    "title": "Shared inboxes",
+    "description": "Team mailboxes like sales@ or accounts@ wey everybody wey get access fit read.",
+    "new": "New shared inbox",
+    "newHint": "Create mailbox for team address and collect forwarding address for am.",
+    "teamAddress": "Team address",
+    "teamAddressHint": "The address wey customers dey write to, like sales@yourcompany.ng.",
+    "name": "Name",
+    "nameHint": "You fit skip am. Dem go show am for lists. E go use the address if you skip.",
+    "forwardNote": "After you create am, forward the team address go the Kasuwa address wey show for the list. Messages go show here.",
+    "cancel": "Cancel",
+    "create": "Create inbox",
+    "close": "Close",
+    "created": "Shared inbox don create. Forward your team address go {address}.",
+    "readOnly": "You fit read shared inboxes",
+    "adminOnly": "Na only members wey dey manage connected accounts fit create one.",
+    "loadFailed": "We no fit load the shared inboxes",
+    "loadFailedHint": "Reload the page. If e still dey fail, ask workspace admin.",
+    "emptyTitle": "No shared inbox yet",
+    "emptyHint": "Create one for sales@, accounts@ or support@ so the whole team go see the same mail.",
+    "col": {
+      "inbox": "Inbox",
+      "forward": "Forward mail to",
+      "unread": "Unread",
+      "last": "Last message"
+    },
+    "copy": "Copy forwarding address of {name}",
+    "copied": "Address don copy",
+    "copyFailed": "We no fit copy the address",
+    "never": "No mail yet",
+    "open": "Open",
+    "messages": "Messages",
+    "unread": "Unread",
+    "noMessages": "No message yet",
+    "noMessagesHint": "Forward your team address go {address} and new mail go show here.",
+    "messagesFailed": "We no fit load the messages",
+    "messagesFailedHint": "Close this panel and try again."
+  }
+}
