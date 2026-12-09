@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Dialog, DropdownMenu, EmptyState, FileTextIcon, LinkIcon, NoteIcon, Sheet, Skeleton, Switch, TrashIcon, ViewedIcon, Tooltip } from '@kasuwa/ui';
+import { ClockIcon, Dialog, DropdownMenu, EmptyState, FileTextIcon, LinkIcon, NoteIcon, Sheet, Skeleton, Switch, TrashIcon, ViewedIcon, Tooltip } from '@kasuwa/ui';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
 import { useConfirm } from '@/shell/confirm';
@@ -81,7 +81,7 @@ export function DraftsButton({ onResume }: { onResume: (d: EmailDraft) => void }
     <>
       <Tooltip content={t('drafts')}>
         <button type="button" aria-label={t('drafts')} onClick={() => setOpen(true)} className={rpIconBtn}>
-          <NoteIcon size={16} strokeWidth={1.9} aria-hidden />
+          <ClockIcon size={16} strokeWidth={1.9} aria-hidden />
           {list.length > 0 && <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-jade px-1 text-[10px] font-semibold text-fg-on-primary tabular-nums">{list.length}</span>}
         </button>
       </Tooltip>

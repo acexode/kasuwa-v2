@@ -26,7 +26,7 @@ export function EventList({ events }: { events: EventView[] }) {
   const { cancel } = useCancelEvent();
   const [gone, setGone] = useState<Set<string>>(new Set());
   const drop = async (e: EventView) => {
-    if (!(await confirm({ title: tw('cancelEventConfirm', { title: e.title || t('untitled') }), danger: true, confirmLabel: tw('cancelEvent') }))) return;
+    if (!(await confirm({ title: tw('cancelEventConfirm', { title: e.title || t('untitled') }), danger: true, confirmLabel: tw('cancelEvent'), cancelLabel: tw('keep') }))) return;
     try { await cancel(e.id); setGone((s) => new Set(s).add(e.id)); notify.success(tw('eventCancelled')); } catch (err) { notify.error(err); }
   };
   const days = useMemo(() => {

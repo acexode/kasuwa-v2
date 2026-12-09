@@ -49,7 +49,7 @@ export function ContactLink({ conversationId, address }: { conversationId: strin
       )}
       {mode === 'link' && (
         <div className="flex flex-col gap-2">
-          <input autoFocus aria-label={t('search')} placeholder={t('search')} value={find} onChange={(e) => setFind(e.target.value)} className={field} />
+          <input autoFocus aria-label={t('search')} placeholder={t('search')} value={find} onChange={(e) => setFind(e.target.value)} className={field.replace('flex-1', 'w-full')} />
           {find.trim().length >= 2 && (
             hits.isLoading ? <Skeleton className="h-10" /> : (hits.data?.length ?? 0) === 0 ? <p className="m-0 text-[13px] text-slate">{t('noMatch')}</p> : (
               <ul className="m-0 flex list-none flex-col p-0" aria-label={t('results')}>
