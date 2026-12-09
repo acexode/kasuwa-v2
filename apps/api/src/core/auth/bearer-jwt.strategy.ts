@@ -5,6 +5,7 @@ import { DbService, row } from '../db/db.service';
 import { RedisService } from '../redis/redis.module';
 import { AuthPrincipal, AuthStrategy, AuthStrategyRegistry } from './auth-strategy';
 import { JwtKeysService } from './jwt-keys.service';
+import { QUERY_AUTH_PATH } from './query-auth-path';
 
 /** Built-in strategy: `Authorization: Bearer <ES256 access token>` tied to a live session. */
 @Injectable()
@@ -25,8 +26,8 @@ export class BearerJwtStrategy implements AuthStrategy, OnModuleInit {
   async authenticate(req: Request): Promise<AuthPrincipal | null> {
     const header = req.header('authorization');
     let token = header?.startsWith('Bearer ') ? header.slice(7).trim() : undefined;
-    // EventSource cannot send headers; only the SSE route accepts the token in the query string.
-    if (!token && /\/events\/stream$/.test(req.path) && typeof req.query.access_token === 'string') token = req.query.access_token;
+    // EventSource cannot send headers; only the SSE routes in QUERY_AUTH_PATH accept the token in the query string.
+    if (!token && QUERY_AUTH_PATH.test(req.path) && typeof req.query.access_token === 'string') token = req.query.access_token;
     if (!token) return null;
     const claims = await this.keys.verifyAccessToken(token);
     if (!claims) return null;
