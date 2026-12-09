@@ -1,3 +1,4 @@
+// W24-A phase 1 sample data, replaced by the API in phase 2.
 import type { FixtureVariant } from '@/features/settings/fixture-data';
 
 export const AGEING_BUCKETS = ['CURRENT', 'D1_30', 'D31_60', 'D61_90', 'D90_PLUS'] as const;

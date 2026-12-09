@@ -1,3 +1,4 @@
+// W24-A phase 1 sample data, replaced by the API in phase 2.
 import type { FixtureVariant } from '../fixture-data';
 
 /** Mirrors GET /access/paths: AccessService.listPaths. */

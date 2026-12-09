@@ -1,3 +1,4 @@
+// W24-A phase 1 sample data, replaced by the API in phase 2.
 import type { ObjPerm } from './roles-page';
 import type { RuleObject } from './rule-builder';
 import type { FixtureVariant } from '../fixture-data';

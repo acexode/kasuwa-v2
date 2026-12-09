@@ -31,9 +31,10 @@ export function LockedSignInsBlock({ canUnlock }: { canUnlock: boolean }) {
             <RowBox key={l.email}>
               <span className="flex size-8 flex-none items-center justify-center rounded-full bg-champagne-tint text-champagne-text"><LockIcon size={14} aria-hidden /></span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-[14px] font-semibold">{l.name ?? l.email}</span>
-                {l.name ? <span className="truncate text-[12px] text-slate">{l.email}</span> : null}
-                <span className="truncate text-[12px] text-champagne-text">{t('attempts', { count: l.failedAttempts })}{l.lastIp ? <> · <span className={monoCls}>{l.lastIp}</span></> : null} · {t('opensIn', { count: mins(l.lockedUntil) })}</span>
+                <span className="break-words text-[14px] font-semibold">{l.name ?? l.email}</span>
+                {l.name ? <span className="break-all text-[12px] text-slate">{l.email}</span> : null}
+                <span className="text-[12px] text-slate">{t('attempts', { count: l.failedAttempts })}{l.lastIp ? <> · <span className={monoCls}>{l.lastIp}</span></> : null}</span>
+                <span className="text-[12px] font-medium text-champagne-text">{t('opensIn', { count: mins(l.lockedUntil) })}</span>
               </span>
               <Button size="sm" aria-label={t('unlockFor', { who: l.name ?? l.email })} disabled={!canUnlock} loading={unlock.isPending && unlock.variables === l.email} onClick={() => run(l.email)}>{t('unlock')}</Button>
             </RowBox>

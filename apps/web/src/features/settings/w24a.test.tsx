@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setAccessToken } from '@/lib/api';
 import { server } from '@/test/msw';
 import { messages, renderApp } from '@/test/render';
+import audit from '../../../messages/en/audit.json';
+import settingsCompliance from '../../../messages/en/settingsCompliance.json';
 import access from '../../../messages/en/access.json';
 import billing from '../../../messages/en/billing.json';
 import dashboards from '../../../messages/en/dashboards.json';
@@ -25,6 +27,7 @@ import { CurrencyPage } from './currency/currency-page';
 import { setFixtureVariant } from './fixture-data';
 import { PermissionSetsPage } from './roles/permission-sets-page';
 import { RecordAccessPage } from './roles/record-access-page';
+import { AuditPage } from './audit/audit-page';
 import { ApiKeysPage } from './security/api-keys-page';
 import { ProgrammeMembersPage } from './security/programme-members-page';
 import { SecurityPage } from './security/security-page';
@@ -38,7 +41,7 @@ vi.mock('next/navigation', async () => {
   return { useRouter: () => m.router, useSearchParams: () => m.search, usePathname: () => '/acme/settings/roles', useParams: () => ({ tenant: 'acme' }) };
 });
 
-const msgs = { ...messages, access, billing, dashboards, invoiceDoc, settingsNav, usage, w20b, w24a, wsettings };
+const msgs = { ...messages, audit, settingsCompliance, access, billing, dashboards, invoiceDoc, settingsNav, usage, w20b, w24a, wsettings };
 const ok = (data: unknown) => HttpResponse.json({ data });
 
 beforeEach(() => {
@@ -280,3 +283,30 @@ describe('billing documents', () => {
     expect(container.textContent).toBe('');
   });
 });
+
+describe('audit export', () => {
+  const auditHandlers = () => server.use(
+    http.get('/api/v1/audit/settings', () => ok({ retentionDays: 365 })),
+    http.get('/api/v1/audit/verify', () => ok({ ok: true, checked: 4, startSeq: 1 })),
+    http.get('/api/v1/audit/events', () => HttpResponse.json({ data: [], pageInfo: { endCursor: null, hasNextPage: false } })),
+  );
+  it('downloads a CSV for the current filters', async () => {
+    auditHandlers();
+    const make = vi.fn(() => 'blob:csv');
+    const revoke = vi.fn();
+    Object.assign(URL, { createObjectURL: make, revokeObjectURL: revoke });
+    renderApp(<AuditPage />, { msgs });
+    await userEvent.click(await screen.findByRole('button', { name: 'Export CSV' }));
+    await waitFor(() => expect(make).toHaveBeenCalledTimes(1));
+    const blob = (make.mock.calls[0] as unknown as [Blob])[0];
+    expect(await blob.text()).toMatch(/^seq,created_at,category,type,actor_type/);
+  });
+  it('hides the button without the export flag', async () => {
+    auditHandlers();
+    flags.current = new Set(['AUDIT_LOGS']);
+    renderApp(<AuditPage />, { msgs });
+    expect(await screen.findByText('Log is intact.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Export CSV' })).toBeNull();
+  });
+});
+
