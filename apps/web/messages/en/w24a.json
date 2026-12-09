@@ -12,7 +12,7 @@
     "grantKind": "Type",
     "grantAmount": "Credits",
     "kinds": {
-      "compensation": "Goodwill or compensation",
+      "compensation": "Goodwill",
       "trial": "Trial",
       "topup": "Top-up",
       "plan": "Plan allowance"
@@ -253,6 +253,7 @@
     "cancelled": "Payment link cancelled"
   },
   "ageing": {
+    "clear": "Clear",
     "open": "Ageing report",
     "title": "Invoice ageing",
     "subtitle": "What customers owe, by how late it is, on {date}",

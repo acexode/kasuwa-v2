@@ -76,7 +76,7 @@ export function ProgrammeMembersPage() {
 
   return (
     <SettingsPage wide title={t('title')} description={t('subtitle')}
-      actions={editable && programme ? <button type="button" className={relPrimary} onClick={() => setSheet({ editing: null })}><PlusIcon size={16} aria-hidden />{t('add')}</button> : null}>
+      actions={editable && programme ? <button type="button" className={`${relPrimary} !h-10 !rounded-control !px-4`} onClick={() => setSheet({ editing: null })}><PlusIcon size={16} aria-hidden />{t('add')}</button> : null}>
       {!editable ? <Banner tone="info">{t('readOnly')}</Banner> : null}
       <div className="flex flex-wrap items-end gap-4">
         <Labelled label={t('programme')} className="w-72 max-sm:w-full">

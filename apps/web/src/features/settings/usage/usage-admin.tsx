@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Banner, Button, Dialog, NumberInput, Select, Skeleton, Textarea } from '@kasuwa/ui';
+import { Banner, Button, DatePicker, Dialog, NumberInput, Select, Skeleton, Textarea } from '@kasuwa/ui';
+import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
 import { relBtn } from '@/features/relay/relay-ui';
-import { Labelled, YouInput, selectCls } from '../you-ui';
+import { Labelled, selectCls } from '../you-ui';
 import { USAGE_METERS, type GrantInput } from './usage-admin.fixtures';
 import { useUsageAdmin, useUsageRates } from './use-usage-admin';
 
@@ -31,6 +32,7 @@ const Footer = ({ label, disabled, busy, onClick }: { label: string; disabled: b
 export function GrantCreditsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const t = useTranslations('w24a.usage');
   const { grant } = useUsageAdmin();
+  const f = useFormat();
   const [kind, setKind] = useState<GrantInput['kind']>('compensation');
   const [amount, setAmount] = useState<number | null>(null);
   const [expires, setExpires] = useState(inDays(90));
@@ -43,7 +45,7 @@ export function GrantCreditsDialog({ open, onOpenChange }: { open: boolean; onOp
       <div className="grid gap-4 md:grid-cols-2">
         <Labelled label={t('grantKind')}>{(id) => <Select id={id} className={selectCls} value={kind} onValueChange={(v) => setKind(v as GrantInput['kind'])} options={(['compensation', 'trial', 'topup', 'plan'] as const).map((k) => ({ value: k, label: t(`kinds.${k}`) }))} />}</Labelled>
         <Labelled label={t('grantAmount')}>{(id) => <NumberInput id={id} value={amount} onValueChange={setAmount} />}</Labelled>
-        <Labelled label={t('expires')} hint={t('expiresHint')} className="md:col-span-2">{(id) => <YouInput id={id} type="date" value={expires} min={isoDay(new Date())} onChange={(e) => setExpires(e.target.value)} />}</Labelled>
+        <Labelled label={t('expires')} hint={t('expiresHint')} className="md:col-span-2">{(id) => <DatePicker id={id} value={expires || null} onValueChange={(v) => setExpires(v ?? '')} locale={f.locale} weekStartsOn={f.weekStartsOn} />}</Labelled>
         <div className="md:col-span-2"><ReasonField value={reason} onChange={setReason} /></div>
       </div>
     </Dialog>
@@ -54,6 +56,7 @@ export function OverrideLimitDialog({ limit, onClose }: { limit: { id: string; m
   const t = useTranslations('w24a.usage');
   const tu = useTranslations('usage');
   const { override } = useUsageAdmin();
+  const f = useFormat();
   const [max, setMax] = useState<number | null>(null);
   const [expires, setExpires] = useState(inDays(7));
   const [reason, setReason] = useState('');
@@ -65,7 +68,7 @@ export function OverrideLimitDialog({ limit, onClose }: { limit: { id: string; m
       footer={<Footer label={t('overrideAction')} disabled={!valid} busy={override.isPending} onClick={() => limit && override.mutate({ limitId: limit.id, maxValue: max ?? 0, expiresAt: endOfDay(expires), reason: reason.trim() }, { onSuccess: () => { notify.success(t('overridden')); onClose(); } })} />}>
       <div className="grid gap-4 md:grid-cols-2">
         <Labelled label={t('overrideMax')} hint={limit ? t('currentLimit', { value: limit.maxValue.toLocaleString() }) : undefined}>{(id) => <NumberInput id={id} value={max} onValueChange={setMax} />}</Labelled>
-        <Labelled label={t('overrideUntil')}>{(id) => <YouInput id={id} type="date" value={expires} min={isoDay(new Date())} onChange={(e) => setExpires(e.target.value)} />}</Labelled>
+        <Labelled label={t('overrideUntil')}>{(id) => <DatePicker id={id} value={expires || null} onValueChange={(v) => setExpires(v ?? '')} locale={f.locale} weekStartsOn={f.weekStartsOn} />}</Labelled>
         <div className="md:col-span-2"><ReasonField value={reason} onChange={setReason} /></div>
       </div>
     </Dialog>

@@ -12,7 +12,7 @@
     "grantKind": "Type",
     "grantAmount": "Crédits",
     "kinds": {
-      "compensation": "Geste commercial ou compensation",
+      "compensation": "Geste commercial",
       "trial": "Essai",
       "topup": "Recharge",
       "plan": "Allocation du forfait"
@@ -253,6 +253,7 @@
     "cancelled": "Lien de paiement annulé"
   },
   "ageing": {
+    "clear": "Effacer",
     "open": "Balance âgée",
     "title": "Balance âgée des factures",
     "subtitle": "Ce que doivent les clients, selon le retard, au {date}",

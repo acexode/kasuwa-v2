@@ -4,10 +4,9 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Button, EmptyState, SkeletonRows } from '@kasuwa/ui';
+import { Banner, Button, DatePicker, EmptyState, SkeletonRows } from '@kasuwa/ui';
 import { useFormat } from '@/lib/preferences';
 import { BodyRow, Crumbs, HeadRow, RelayHeader, RelayPage, StatCards, Surface, monoCls, relBtn } from '@/features/relay/relay-ui';
-import { YouInput } from '@/features/settings/you-ui';
 import { AGEING_BUCKETS, type AgeingReport } from './ageing.fixtures';
 import { useAgeing } from './use-ageing';
 
@@ -40,7 +39,7 @@ export function AgeingReportPage() {
           <>
             <label className="flex items-center gap-2 text-[13px] text-slate-strong">
               {t('asOf')}
-              <YouInput type="date" className="!h-9 !w-40" value={asOf} max={isoDay(new Date(Date.now() + 366 * 86_400_000))} onChange={(e) => e.target.value && setAsOf(e.target.value)} />
+              <span className="w-44"><DatePicker value={asOf} onValueChange={(v) => v && setAsOf(v)} locale={f.locale} weekStartsOn={f.weekStartsOn} clearLabel={t('clear')} /></span>
             </label>
             <Link href={`/${tenant}/invoices`} className={`${relBtn} no-underline`}>{t('back')}</Link>
           </>
@@ -78,7 +77,7 @@ export function AgeingReportPage() {
             {Object.entries(r.totals).map(([c, tot]) => (
               <BodyRow key={`t-${c}`} cols={COLS} min={52} className="bg-surface-sunken font-semibold">
                 <span>{t('totalFor')}</span><span className={`${monoCls} text-slate-strong`}>{c}</span>
-                {AGEING_BUCKETS.map((k) => <span key={k} className="text-right tabular-nums">{money(tot[k], c)}</span>)}
+                {AGEING_BUCKETS.map((k) => <span key={k} className="text-right tabular-nums">{tot[k] === '0' ? '—' : money(tot[k], c)}</span>)}
                 <span className="text-right tabular-nums">{money(sumOf(c, AGEING_BUCKETS), c)}</span>
               </BodyRow>
             ))}

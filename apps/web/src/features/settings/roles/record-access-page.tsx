@@ -73,7 +73,7 @@ export function RecordAccessPage() {
 
   return (
     <SettingsPage wide title={t('title')} description={t('subtitle')}
-      actions={editable ? <button type="button" className={relPrimary} onClick={() => setAdding(true)}><PlusIcon size={16} aria-hidden />{t('newPath')}</button> : null}>
+      actions={editable ? <button type="button" className={`${relPrimary} !h-10 !rounded-control !px-4`} onClick={() => setAdding(true)}><PlusIcon size={16} aria-hidden />{t('newPath')}</button> : null}>
       {!editable ? <Banner tone="info">{t('readOnly')}</Banner> : null}
 
       <section className="flex flex-col gap-3" aria-label={t('privateTitle')}>

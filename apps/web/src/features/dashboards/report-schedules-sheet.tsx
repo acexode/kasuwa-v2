@@ -16,6 +16,7 @@ import { useReportScheduleActions, useReportSchedules } from './use-report-sched
 const ZONES = ['Africa/Lagos', 'Africa/Accra', 'Africa/Nairobi', 'UTC'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FORMATS = ['PDF', 'XLSX', 'CSV'] as const;
+const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 
 function useWords() {
   const t = useTranslations('w24a.sched');
@@ -56,7 +57,7 @@ function NewScheduleForm({ dashboardId, onDone }: { dashboardId: string; onDone:
       <div className="grid grid-cols-2 gap-4">
         {cad.freq === 'weekly' ? <Labelled label={t('onDay')}>{(id) => <Select id={id} className={selectCls} value={String(cad.weekday)} onValueChange={(v) => setCad({ ...cad, weekday: Number(v) })} options={[1, 2, 3, 4, 5, 6, 0].map((d) => ({ value: String(d), label: weekday(d) }))} />}</Labelled> : null}
         {cad.freq === 'monthly' ? <Labelled label={t('onDate')}>{(id) => <Select id={id} className={selectCls} value={String(cad.day)} onValueChange={(v) => setCad({ ...cad, day: Number(v) })} options={Array.from({ length: 28 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))} />}</Labelled> : null}
-        <Labelled label={t('at')}>{(id) => <YouInput id={id} type="time" value={timeLabel(cad)} onChange={(e) => setTime(e.target.value)} />}</Labelled>
+        <Labelled label={t('at')}>{(id) => <Select id={id} className={selectCls} value={timeLabel(cad)} onValueChange={setTime} options={TIMES.map((x) => ({ value: x, label: x }))} />}</Labelled>
         <Labelled label={t('zone')}>{(id) => <Select id={id} className={selectCls} value={tz} onValueChange={setTz} options={ZONES.map((z) => ({ value: z, label: z }))} />}</Labelled>
       </div>
       <div className="flex flex-col gap-2">

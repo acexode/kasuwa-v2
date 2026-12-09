@@ -121,7 +121,6 @@ function SetEditor({ set, objects, flagNames, editable, onDeleted, saver }: { se
 /** Permission sets: extra grants a member holds on top of their role. Sits beside Roles and follows its layout. */
 export function PermissionSetsPage() {
   const t = useTranslations('w24a.ps');
-  const tw = useTranslations('wsettings.roles');
   const q = usePermissionSets();
   const { create } = usePermissionSetActions();
   const flags = useSettingsFlags();
@@ -171,7 +170,6 @@ export function PermissionSetsPage() {
             ) : editable ? (
               <button type="button" onClick={() => setAdding(true)} className="inline-flex items-center gap-2 px-4 pt-2 text-left text-[14px] font-medium text-slate-strong hover:text-ink"><PlusIcon size={14} aria-hidden />{t('new')}</button>
             ) : null}
-            <p className="m-0 px-1 pt-2 text-[12px] leading-snug text-slate">{tw('subtitle')}</p>
           </nav>
           {current && q.data
             ? <SetEditor key={current.id} set={current} objects={q.data.objects} flagNames={q.data.flagNames} editable={editable} onDeleted={() => setSelected(null)} saver={setSaver} />

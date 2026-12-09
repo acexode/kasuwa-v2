@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button, LockIcon, Skeleton } from '@kasuwa/ui';
 import { notify } from '@/shell/notify';
-import { Pill, monoCls } from '@/features/relay/relay-ui';
+import { monoCls } from '@/features/relay/relay-ui';
 import { SettingsBlock } from '../chrome';
 import { YouInput } from '../you-ui';
 import { RowBox } from '../ws-ui';
@@ -32,9 +32,9 @@ export function LockedSignInsBlock({ canUnlock }: { canUnlock: boolean }) {
               <span className="flex size-8 flex-none items-center justify-center rounded-full bg-champagne-tint text-champagne-text"><LockIcon size={14} aria-hidden /></span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-[14px] font-semibold">{l.name ?? l.email}</span>
-                <span className="truncate text-[12px] text-slate">{l.name ? `${l.email} · ` : ''}{t('attempts', { count: l.failedAttempts })}{l.lastIp ? <> · <span className={monoCls}>{l.lastIp}</span></> : null}</span>
+                {l.name ? <span className="truncate text-[12px] text-slate">{l.email}</span> : null}
+                <span className="truncate text-[12px] text-champagne-text">{t('attempts', { count: l.failedAttempts })}{l.lastIp ? <> · <span className={monoCls}>{l.lastIp}</span></> : null} · {t('opensIn', { count: mins(l.lockedUntil) })}</span>
               </span>
-              <Pill tone="champagne" className="max-sm:hidden">{t('opensIn', { count: mins(l.lockedUntil) })}</Pill>
               <Button size="sm" aria-label={t('unlockFor', { who: l.name ?? l.email })} disabled={!canUnlock} loading={unlock.isPending && unlock.variables === l.email} onClick={() => run(l.email)}>{t('unlock')}</Button>
             </RowBox>
           ))}
