@@ -11,6 +11,7 @@ import { useFormat } from '@/lib/preferences';
 import { qk } from '@/lib/query-client';
 import { MarketingNav } from './marketing-nav';
 import { useMk, useMkAction, useRecords } from './hooks';
+import { JourneyPeopleCard } from './journey-people-card';
 import { JourneyTree, STEP_CHIP, type Slot, type StepLive } from './journey-tree';
 import { JOURNEY_TEMPLATES } from './journey-templates';
 import { TestSendButton } from './test-send-button';
@@ -263,7 +264,10 @@ export function JourneyBuilderPage({ id }: { id?: string }) {
           goalSelected={selected === 'goal'} onSelectGoal={() => setSelected(selected === 'goal' ? null : 'goal')}
           edgeLabel={L ? (s, slot, l) => { const total = (l?.yes ?? 0) + (l?.no ?? 0); const n = slot === 'yes' ? l?.yes ?? 0 : l?.no ?? 0; return `${t(`edge.${slot}`)} · ${total ? Math.round((n / total) * 100) : 0}%`; } : undefined}
         />
-        {panel}
+        <div className="flex min-w-0 flex-col gap-5">
+          {panel}
+          {id && mode === 'results' && <JourneyPeopleCard journeyId={id} />}
+        </div>
       </div>
     </RelayPage>
   );

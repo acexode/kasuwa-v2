@@ -1,0 +1,13 @@
+{
+  "history": {
+    "title": "Change history",
+    "count": "{count, plural, one {# change} other {# changes}}",
+    "empty": "Nobody has joined or left this segment yet. Changes appear here after the next refresh.",
+    "error": "Could not load the change history.",
+    "unknownPerson": "Deleted contact",
+    "join": "Joined",
+    "leave": "Left",
+    "reason": { "rules": "Matched the rules", "manual": "Added by hand", "opted_out": "Opted out" },
+    "note": "Every refresh records who joined or left, so you can see why a broadcast reached a different number of people."
+  }
+}

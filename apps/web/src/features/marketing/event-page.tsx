@@ -10,6 +10,8 @@ import { MarketingNav } from './marketing-nav';
 import { useMk, useMkAction } from './hooks';
 import { placeLabel, useEventTimes } from './events-page';
 import { compactMoney } from './mkt-b-ui';
+import { AttendanceCard, CancelRegistrationMenu, CloseOutEventButton } from './event-closeout';
+import { useEventCloseout } from './use-event-closeout';
 import { BodyRow, Crumbs, FilterChip, HeadRow, Pill, RelayPage, SearchBox, StatCards, Surface, relBtn, relPrimary, type PillTone } from '@/features/relay/relay-ui';
 
 type Reminder = { id: string; title: string; channel: 'whatsapp' | 'sms' | 'email'; audience: string; trigger: string; sendAt: string | null; sentCount: number; readCount: number; skippedCount?: number; status: string };
@@ -23,7 +25,7 @@ type Detail = {
 };
 type Attendee = { id: string; personId: string | null; name: string; jobTitle: string | null; company: string | null; channel: string | null; status: string; email: string; leadScore: number | null; deal: { name: string; stage: string; amount: { amountMinor?: string; currencyCode?: string } | null } | null };
 
-const COLS = 'minmax(0,1.4fr) minmax(0,1fr) 140px 132px 112px 120px';
+const COLS = 'minmax(0,1.4fr) minmax(0,1fr) 140px 168px 112px 120px';
 const STATUS_TONE: Record<string, PillTone> = { confirmed: 'jade', attended: 'jade', registered: 'neutral', no_show: 'champagne', declined: 'critical', cancelled: 'critical' };
 const EVENT_TONE: Record<string, PillTone> = { open: 'jade', planned: 'neutral', closed: 'champagne', completed: 'neutral', cancelled: 'critical' };
 const CHANNEL_ICON = { whatsapp: ConversationsIcon, sms: SmsIcon, email: EmailIcon } as const;
@@ -99,6 +101,8 @@ export function EventPage({ id }: { id: string }) {
   const costs = useMk<Costs>(`/marketing/events/${id}/costs`);
   const delCost = useMkAction((cid: string) => api.delete(`/marketing/events/${id}/costs/${cid}`));
   const att = useMk<Attendee[]>(`/marketing/events/${id}/attendees?${new URLSearchParams({ ...(search ? { search } : {}), ...(status ? { status } : {}), ...(deal ? { openDeal: deal } : {}) })}`);
+  const closeout = useEventCloseout(id);
+  const cancelledIds = closeout.data?.cancelledIds ?? [];
   const door = useMkAction((rid: string) => api.post(`/marketing/registrations/${rid}/check-in`), { success: t('checkedIn') });
   const delRem = useMkAction((rid: string) => api.delete(`/marketing/event-reminders/${rid}`));
   const d = detail.data;
@@ -109,7 +113,7 @@ export function EventPage({ id }: { id: string }) {
   const sub = [e.startsAt ? `${times.long(e.startsAt)} · ${times.range(e.startsAt, e.endsAt)}` : null, e.place ? (e.kind === 'online' ? placeLabel(e.place) : e.place) : null, e.host ? t('hostedBy', { host: e.host }) : null].filter(Boolean).join(' · ');
   const money = (a: Attendee['deal']) => (a?.amount?.amountMinor && a.amount.currencyCode ? compactMoney(a.amount.amountMinor, a.amount.currencyCode, f.locale) : '');
   const stage = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
-  const rows = att.data ?? [];
+  const rows = (att.data ?? []).map((r) => (cancelledIds.includes(r.id) ? { ...r, status: 'cancelled' } : r));
   const totalSrc = d.sources.reduce((n, s) => n + s.n, 0);
   const maxSrc = Math.max(1, ...d.sources.map((s) => s.n));
   const exportCsv = () => {
@@ -135,10 +139,11 @@ export function EventPage({ id }: { id: string }) {
       <div className="flex flex-wrap items-start gap-4">
         <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-1.5">
           <Crumbs items={[{ label: t('crumb.marketing'), href: `/${tenant}/marketing/events` }, { label: t('crumb.events'), href: `/${tenant}/marketing/events` }, e.name]} />
-          <div className="flex flex-wrap items-center gap-3"><h1 className="m-0 text-2xl leading-[1.25] font-semibold tracking-[-0.02em]">{e.name}</h1><Pill tone={EVENT_TONE[e.status] ?? 'neutral'}>{t(`eventStatus.${e.status}`)}</Pill></div>
+          <div className="flex flex-wrap items-center gap-3"><h1 className="m-0 text-2xl leading-[1.25] font-semibold tracking-[-0.02em]">{e.name}</h1><Pill tone={EVENT_TONE[closeout.data?.closedOut ? 'completed' : e.status] ?? 'neutral'}>{t(`eventStatus.${closeout.data?.closedOut ? 'completed' : e.status}`)}</Pill></div>
           <span className="text-md text-slate tabular-nums">{sub}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <CloseOutEventButton eventId={id} status={e.status} />
           <button type="button" aria-pressed={checkIn} className={cn(relBtn, checkIn && 'bg-jade-tint font-semibold text-jade-text')} onClick={() => setCheckIn(!checkIn)}><TasksIcon size={16} aria-hidden />{t('checkInMode')}</button>
           <Link href={`/${tenant}/marketing/broadcasts/new?event=${id}&status=${tot.confirmed > 0 ? 'confirmed' : 'registered'}`} className={`${relPrimary} no-underline`}><PaperPlaneIcon size={16} aria-hidden />{t('message')}</Link>
         </div>
@@ -170,7 +175,7 @@ export function EventPage({ id }: { id: string }) {
                   </span>
                   <span className="truncate text-[13px] text-slate-strong">{r.company ?? '—'}</span>
                   <ChannelLabel channel={r.channel} />
-                  <span className="flex items-center gap-1.5">{checkIn && (r.status === 'registered' || r.status === 'confirmed') ? <button type="button" className="inline-flex h-6 items-center gap-1 rounded-full border-0 bg-jade px-2 text-[12px] font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-focus" onClick={() => door.mutate(r.id)}><CheckIcon size={12} aria-hidden />{t('attendees.checkIn')}</button> : <Pill tone={STATUS_TONE[r.status] ?? 'neutral'}>{t(`status.${r.status}`)}</Pill>}</span>
+                  <span className="flex items-center gap-1.5">{checkIn && (r.status === 'registered' || r.status === 'confirmed') ? <button type="button" className="inline-flex h-6 items-center gap-1 rounded-full border-0 bg-jade px-2 text-[12px] font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-focus" onClick={() => door.mutate(r.id)}><CheckIcon size={12} aria-hidden />{t('attendees.checkIn')}</button> : <><Pill tone={STATUS_TONE[r.status] ?? 'neutral'}>{t(`status.${r.status}`)}</Pill>{(r.status === 'registered' || r.status === 'confirmed') && <CancelRegistrationMenu eventId={id} registrationId={r.id} name={r.name} />}</>}</span>
                   <span className="text-right tabular-nums">{r.leadScore ?? '—'}</span>
                   <span className="truncate text-[13px] text-slate-strong">{r.deal ? [money(r.deal), stage(r.deal.stage)].filter(Boolean).join(' · ') : '—'}</span>
                 </BodyRow>
@@ -179,6 +184,7 @@ export function EventPage({ id }: { id: string }) {
           </Surface>
         </section>
         <div className="flex min-w-0 flex-col gap-5">
+          <AttendanceCard eventId={id} />
           <section className="flex min-w-0 flex-col rounded-card bg-surface p-5 shadow-[0_0_0_1px_var(--k-ring)]">
             <div className="flex items-baseline justify-between gap-3 pb-3"><h2 className="m-0 text-lg font-semibold">{t('reminders.title')}</h2><button type="button" onClick={() => setEditRem(!editRem)} className="border-0 bg-transparent p-0 text-[13px] text-slate outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-focus">{editRem ? t('reminders.done') : t('reminders.edit')}</button></div>
             {d.reminders.length === 0 && <p className="m-0 border-t border-divider py-3 text-[13px] text-slate">{t('reminders.empty')}</p>}
