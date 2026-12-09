@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useMemo, useState, type ReactNode } from 'react';
 import {
   CheckIcon, ConversationsIcon, EmailIcon, KnowledgeBaseIcon, PauseIcon, ReplyIcon, DropdownMenu, Skeleton, SmsIcon, UssdIcon, WebchatIcon, CallIcon, LinkIcon, PlusIcon, ClockIcon, cn,
@@ -17,6 +17,8 @@ import { Crumbs, RelayPage, relBtn, relPrimary, type PillTone } from '@/features
 import { DCard, DetailGrid, Fact, FactGroup, FactsCard, FeedItem, HeadCard, linkBtn, recordLinkCls, StageStrip, type Stage } from '@/features/relay/detail-ui';
 import { countdown, TICKET_PRIORITIES, useServiceAction, useServiceQuery, type Ticket } from './hooks';
 import { Disc, Eyebrow, PriorityBars, priorityLevel } from './ui';
+import { EntitlementsCard } from './entitlements-card';
+import { AssignMenu, TicketMoreMenu } from './ticket-actions';
 
 type Message = { id: string; kind: 'public' | 'internal' | 'system'; direction: string; authorName: string | null; bodyText: string; delivery: string; createdAt: string };
 type Sla = { id: string; kind: string; status: string; dueAt: string; targetMinutes: number; pausedAt?: string | null };
@@ -81,6 +83,7 @@ function Person({ name }: { name: string }) {
 export function TicketWorkspace({ id }: { id: string }) {
   const t = useTranslations('service');
   const { tenant } = useParams<{ tenant: string }>();
+  const router = useRouter();
   const ticket = useServiceQuery<Ticket>(`/records/ticket/${id}`);
   const thread = useServiceQuery<Message[]>(`/tickets/${id}/thread`);
   const macros = useServiceQuery<Macro[]>('/macros?active=true');
@@ -162,7 +165,9 @@ export function TicketWorkspace({ id }: { id: string }) {
             <button type="button" disabled={closed} onClick={() => { setKind('public'); document.getElementById('ticket-composer')?.focus(); }} className={relPrimary}><ReplyIcon size={16} strokeWidth={2} aria-hidden />{t('workspace.reply')}<span className="font-mono text-[11px] font-medium opacity-70">R</span></button>
             {!closed && <button type="button" aria-expanded={mergeOpen} aria-label={`${t('workspace.merge')} · ⌘⇧M`} title={`${t('workspace.merge')} · ⌘⇧M`} onClick={() => setMergeOpen((v) => !v)} className={relBtn}><ReplyIcon size={16} strokeWidth={2} aria-hidden />{t('workspace.merge')}</button>}
             {!closed && <button type="button" aria-label={t('workspace.linkTicket')} title={t('workspace.linkTicket')} onClick={() => setAddingChild(true)} className={relBtn}><LinkIcon size={16} strokeWidth={2} aria-hidden />{t('workspace.linkTicket')}</button>}
+            {!closed && <AssignMenu ticketId={id} />}
             <AskAiButton record={{ object: 'ticket', id, label: tk.subject }} />
+            <TicketMoreMenu ticketId={id} messages={msgs} disabled={closed} onSplit={(newId) => router.push(`/${tenant}/service/${newId}`)} />
           </>
         }
       >
@@ -271,6 +276,7 @@ export function TicketWorkspace({ id }: { id: string }) {
                 </>
               ) : <p className="m-0 text-md text-slate-strong">{t('workspace.noRequester')}</p>}
             </DCard>
+            <EntitlementsCard companyId={tk.accountId} ticketId={id} />
             <DCard title={t('workspace.linkedArticlesTitle')} gap={1} action={<span className="text-[13px] text-slate tabular-nums">{linkedIds.length}</span>}>
               {linkedIds.length ? linkedIds.map((aid) => (
                 <FeedItem key={aid} icon={<KnowledgeBaseIcon size={14} strokeWidth={2} />} title={<Link href={`/${tenant}/knowledge?article=${aid}`} className="text-ink no-underline hover:underline">{articleNames.get(aid) ?? t('workspace.article')}</Link>} />

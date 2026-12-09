@@ -7,6 +7,8 @@ import { useAction, useList } from '@/features/email/hooks';
 import { Pill, relPrimary, relRowBtn } from '@/features/relay/relay-ui';
 import { api } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
+import { notify } from '@/shell/notify';
+import { useCalendarSync } from '@/features/calendar/use-calendar-tools';
 import { SettingsBlock, SettingsCard, SettingsPage } from '../settings/chrome';
 import { AsideCard, Labelled, LabelledSelect, ToggleRow, YouInput } from '../settings/you-ui';
 
@@ -93,6 +95,19 @@ function AccountCard({ a, channels, cal }: { a: Account; channels: Channel[]; ca
     const r = await api.get<{ data: { url: string } }>(`/connected-accounts/oauth/${provider}/start`, { query: { capabilities: 'mail,calendar' } });
     window.location.href = r.data.url;
   };
+  const tw = useTranslations('w24b.bk');
+  const calSync = useCalendarSync();
+  const [calSyncing, setCalSyncing] = useState(false);
+  const syncCalendar = async (id: string) => {
+    setCalSyncing(true);
+    try {
+      const r = await calSync.sync(id);
+      if (r.status === 'synced') notify.success(r.skippedPrivate ? tw('syncedSkipped', { count: r.upserted, skipped: r.skippedPrivate }) : tw('synced', { count: r.upserted }));
+      else if (r.status === 'throttled' || r.status === 'retry') notify.info(tw('syncThrottled'));
+      else if (r.status === 'disabled') notify.info(tw('syncDisabled'));
+      else notify.error(r.error ?? tw('syncFailed'));
+    } catch (e) { notify.error(e); } finally { setCalSyncing(false); }
+  };
   const failed = !!a.auth_failed_at;
   const p = providerKey(a.provider);
   const ch = channels[0];
@@ -127,6 +142,7 @@ function AccountCard({ a, channels, cal }: { a: Account; channels: Channel[]; ca
       )}
       {!failed && cal && (
         <SyncRow icon={<CalendarIcon size={16} />} title={ty('calendarSync')} hint={ty('calendarHint')}>
+          {cal.is_sync_enabled && <button type="button" disabled={calSyncing} className={relRowBtn} onClick={() => void syncCalendar(cal.id)}>{tw('syncNow')}</button>}
           <Switch checked={cal.is_sync_enabled} aria-label={ty('calendarSync')} onCheckedChange={(on) => calPatch.mutate({ id: cal.id, on })} />
         </SyncRow>
       )}

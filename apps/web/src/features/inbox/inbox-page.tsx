@@ -19,6 +19,7 @@ import { CallMode, WrapUp } from '@/features/telephony/call-mode';
 import type { ScreenPop } from '@/features/telephony/types';
 import { useScreenPops } from '@/features/telephony/screen-pop';
 import { Thread } from './thread';
+import { ContactLink, PullNextBar } from './inbox-tools';
 import { CHANNEL_ICON, Eyebrow, Kbd, clock, initials, useNow } from './parts';
 import type { StatusTab } from './api';
 import { minutesUntil, moveSelection, selectionAfterRemoval } from './keyboard';
@@ -107,6 +108,7 @@ function ContactPanel({ id }: { id: string }) {
           </div>
         </div>
       </div>
+      {!person && <ContactLink conversationId={id} address={p?.address ?? null} />}
       <section className={section}>
         <Eyebrow>{t('panel.keyFacts')}</Eyebrow>
         {facts.filter(([, v]) => v).map(([k, v]) => (
@@ -231,6 +233,7 @@ export function InboxPage() {
               </>
             )}
           </div>
+          <PullNextBar openCount={mine.data?.length ?? 0} onPulled={(cid) => { tabTouched.current = true; setTab('mine'); setSelected(cid); }} />
           <div className="flex flex-col gap-2.5 border-b border-divider py-3 pl-4 pr-3.5">
             <div role="tablist" className="flex gap-0.5 rounded-[9px] bg-seg-track p-0.5">
               {tabs.map((x) => (

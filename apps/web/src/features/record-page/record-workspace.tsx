@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { cn } from '@kasuwa/ui';
 import type { WidgetContext } from '@/features/layouts/widget-grid';
+import { EntitlementsCard } from '@/features/service/entitlements-card';
 import { ActivityPane } from './activity-pane';
 import { ContactAside } from './contact-aside';
 import { ContactDetails } from './contact-details';
@@ -30,6 +31,7 @@ export function RecordWorkspace({ ctx, recordLabel, stacked, layoutName }: { ctx
         <ActivityPane ctx={ctx} readOnly={deleted} recordLabel={recordLabel} stacked={stacked} />
       </div>
       <aside aria-label={t('contextLabel')} className={cn('min-w-0 pb-6 pt-1', stacked ? 'order-3 px-4' : cn('max-lg:order-3 max-md:px-4 md:pb-5 md:pt-5', rpCard))}>
+        {ctx.object === 'company' && !stacked && !deleted && <EntitlementsCard companyId={ctx.recordId} variant="aside" />}
         {contact ? <ContactAside personId={ctx.recordId} name={recordLabel} /> : <RelationSections object={ctx.object} recordId={ctx.recordId} />}
       </aside>
     </div>

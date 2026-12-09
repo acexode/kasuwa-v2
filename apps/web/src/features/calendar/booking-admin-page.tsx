@@ -4,7 +4,8 @@ import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { Button, cn, CloseIcon, CopyIcon, Dialog, DragHandleIcon, PlusIcon, Select, Skeleton, Switch } from '@kasuwa/ui';
+import { Button, CalendarIcon, cn, CloseIcon, CopyIcon, Dialog, DragHandleIcon, PlusIcon, Select, Skeleton, Switch } from '@kasuwa/ui';
+import { BookingsSheet } from './bookings-sheet';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { usePreferences } from '@/lib/preferences';
@@ -93,6 +94,8 @@ function Preview({ page, host }: { page: Page; host: string }) {
 
 function PageEditor({ page, onDeleted }: { page: Page; onDeleted: () => void }) {
   const t = useTranslations('settingsLayouts.booking');
+  const tb = useTranslations('w24b.bk');
+  const [bookingsOpen, setBookingsOpen] = useState(false);
   const confirm = useConfirm();
   const baseline = useMemo(() => ({
     title: page.title, description: page.description ?? '', duration: page.duration_minutes, gap: page.buffer_after_minutes, notice: page.min_notice_minutes, ahead: page.max_days_ahead, timeZone: page.time_zone,
@@ -133,7 +136,11 @@ function PageEditor({ page, onDeleted }: { page: Page; onDeleted: () => void }) 
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-4">
-      <h2 className="m-0 text-[24px] font-semibold tracking-[-0.02em]">{page.title}</h2>
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="m-0 min-w-0 flex-1 text-[24px] font-semibold tracking-[-0.02em]">{page.title}</h2>
+        <button type="button" className={outlineBtn} onClick={() => setBookingsOpen(true)}><CalendarIcon size={16} aria-hidden />{tb('open', { n: page.bookings_this_month })}</button>
+      </div>
+      <BookingsSheet page={bookingsOpen ? { id: page.id, title: page.title, time_zone: page.time_zone } : null} onClose={() => setBookingsOpen(false)} />
       <SettingsCard>
         <SettingsBlock title={t('when')} description={t('whenHelp', { tz: d.timeZone })}>
           <div className="flex flex-col">

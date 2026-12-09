@@ -11,6 +11,8 @@ import { useCanned } from '@/features/inbox/api';
 import { LinkedTo } from '@/features/activities/linked-chips';
 import { emailsToList } from '@/features/fields/codec';
 import { useList } from '@/features/email/hooks';
+import { DraftsButton, SnippetPicker } from '@/features/email/email-tools';
+import { htmlToText } from '@/features/email/html-text';
 import type { FieldMetadata, ItemResponse, RecordRow } from '@/lib/contracts';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
@@ -270,6 +272,12 @@ ${bodyText}` : bodyText)); box.current?.focus(); };
                 trigger={<button type="button" aria-label={t('templates')} title={t('templates')} className={rpIconBtn}><TemplatesIcon size={16} strokeWidth={1.9} aria-hidden /></button>}
                 items={canned.data?.length ? canned.data.slice(0, 12).map((c) => ({ label: c.shortcut ? `/${c.shortcut} · ${c.name}` : c.name, onSelect: () => insertCanned(c.body) })) : [{ type: 'label', label: t('noTemplates') }]}
               />
+              {mode === 'email' && (
+                <>
+                  <SnippetPicker onPick={insertCanned} />
+                  <DraftsButton onResume={(d) => { setSubject(d.payload.subject ?? ''); setText(htmlToText(d.payload.html ?? '')); box.current?.focus(); }} />
+                </>
+              )}
               <Tooltip content={t('paymentLink')}><button type="button" aria-label={t('paymentLink')} onClick={() => setPayOpen(true)} className={rpIconBtn}><CardIcon size={16} strokeWidth={1.9} aria-hidden /></button></Tooltip>
               {['whatsapp', 'sms', 'email'].includes(mode) && (
                 <Tooltip content={aiReady ? t('draftHint') : t('draftOff')}>

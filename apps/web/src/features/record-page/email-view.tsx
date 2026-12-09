@@ -6,6 +6,7 @@ import { Avatar, Skeleton, AttachIcon, EmailIcon } from '@kasuwa/ui';
 import { ActivityEmpty } from '@/features/activities/activity-empty';
 import { useAction, useList } from '@/features/email/hooks';
 import type { MessageView } from '@/features/email/email-widget';
+import { MessageTracking } from '@/features/email/email-tools';
 import { api } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { useParams, useRouter } from 'next/navigation';
@@ -77,7 +78,10 @@ export function EmailView({ object, recordId, readOnly }: { object: string; reco
               <ul className="flex flex-col gap-2 pb-3 pl-12">
                 {th.messages.map((m) => (
                   <li key={m.id} className="rounded-card bg-surface-sunken p-3 text-sm">
-                    <p className="text-xs text-slate">{m.from} · <time dateTime={m.sentAt}>{f.dateTime(m.sentAt)}</time></p>
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate">
+                      <span>{m.from} · <time dateTime={m.sentAt}>{f.dateTime(m.sentAt)}</time></span>
+                      {m.direction === 'outgoing' && <span className="ml-auto"><MessageTracking messageId={m.id} /></span>}
+                    </p>
                     {m.bodyText !== undefined ? <pre className="mt-1 whitespace-pre-wrap font-sans text-base text-ink">{m.bodyText}</pre> : <p className="mt-1 text-slate">{te(`visibility.${m.visibility}`)}</p>}
                   </li>
                 ))}

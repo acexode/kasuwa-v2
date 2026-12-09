@@ -9,6 +9,7 @@ import { BodyRow, Crumbs, FilterChip, HeadRow, Initials, InsightCard, Meter, Pil
 import { useServiceAction, useServiceQuery } from '@/features/service/hooks';
 import { notify } from '@/shell/notify';
 import { ArticleEditor, type Article } from './article-editor';
+import { KnowledgeAssistSheet } from './knowledge-assist';
 
 export { actionsFor } from './article-editor';
 
@@ -53,6 +54,7 @@ function Editing({ id, title, onClose, onOpen }: { id: string | null; title?: st
 
 export function KnowledgePage() {
   const t = useTranslations('knowledge');
+  const ta = useTranslations('w24b.ka');
   const locale = useLocale();
   const router = useRouter();
   const { tenant } = useParams<{ tenant: string }>();
@@ -67,6 +69,7 @@ export function KnowledgePage() {
     const id = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('article');
     return id ? { id } : null;
   });
+  const [assistOpen, setAssistOpen] = useState(false);
   const [addingCollection, setAddingCollection] = useState(false);
   const [collectionName, setCollectionName] = useState('');
   const overview = useServiceQuery<Overview>('/knowledge/overview', 'overview');
@@ -141,11 +144,13 @@ export function KnowledgePage() {
         subtitle={answered ? <>{subtitle} · {answered}</> : subtitle}
         actions={
           <>
+            <button type="button" className={relRowBtn} onClick={() => setAssistOpen(true)}><SparklesIcon size={16} strokeWidth={2} aria-hidden />{ta('open')}</button>
             <button type="button" className={relRowBtn} onClick={() => void preview()}><ViewedIcon size={16} strokeWidth={2} aria-hidden />{t('preview')}</button>
             <button type="button" className={relPrimary} onClick={() => setEditing({ id: null })}><PlusIcon size={16} strokeWidth={2} aria-hidden />{t('new')}<span className="font-mono text-[12px] font-normal opacity-[0.72]">C</span></button>
           </>
         }
       />
+      <KnowledgeAssistSheet open={assistOpen} onOpenChange={setAssistOpen} onOpenArticle={(id) => setEditing({ id })} />
       <div className="grid grid-cols-[240px_minmax(0,1fr)] items-start gap-5 max-lg:grid-cols-1">
         <section className="flex min-w-0 flex-col gap-1 rounded-card bg-surface p-5 shadow-[0_0_0_1px_var(--k-ring)]">
           <span className="text-[12px] font-semibold tracking-[0.06em] text-slate uppercase">{t('collections')}</span>
