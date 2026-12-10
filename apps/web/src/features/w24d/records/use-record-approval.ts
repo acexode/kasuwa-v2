@@ -7,7 +7,7 @@ export type ApprovalState = { id: string; status: 'PENDING' | 'APPROVED' | 'REJE
 /** The processes that can be started for an object: GET /approval-processes (active ones, filtered to `object`). */
 export type ApprovalProcessOption = { id: string; name: string; steps: number };
 /** GET /records/:object/:id/workflow-runs -> { data: (WorkflowRun & { workflowName })[] } (features/workflows/api.ts WorkflowRun). Needs the WORKFLOWS flag. */
-export type RecordRun = { id: string; workflowId: string; workflowName: string; status: 'RUNNING' | 'WAITING' | 'SUCCEEDED' | 'FAILED' | 'STOPPED'; triggerType: string; startedAt: string | null; finishedAt: string | null; error: string | null };
+export type RecordRun = { id: string; workflowId: string; workflowName: string; status: 'ENQUEUED' | 'RUNNING' | 'WAITING' | 'COMPLETED' | 'FAILED' | 'STOPPED'; triggerType: string; startedAt: string | null; finishedAt: string | null; error: string | null };
 
 const approvalKey = (object: string, id: string) => qk(getTenant(), 'records', object, id, 'approval');
 

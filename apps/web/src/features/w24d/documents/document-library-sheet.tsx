@@ -17,7 +17,7 @@ export function DocumentLibrarySheet({ object, recordId, open, onClose }: { obje
   const t = useTranslations('w24d.library');
   const locale = useLocale();
   const folders = useLibraryFolders();
-  const items = useLibraryItems();
+  const items = useLibraryItems({ object, id: recordId });
   const link = useLinkItem();
   const create = useCreateFolder();
   const [folder, setFolder] = useState<string | null>(null);

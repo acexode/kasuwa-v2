@@ -132,7 +132,7 @@ const approval = (o: { processes?: unknown[]; runs?: unknown[]; runsForbidden?: 
 describe('record approval card', () => {
   it('offers submit and lists workflow runs', async () => {
     as([]);
-    approval({ processes: [{ id: 'p1', object: 'opportunity', name: 'Discount sign-off', steps: [{}, {}] }], runs: [{ id: 'r1', workflowId: 'w1', workflowName: 'Welcome new account', status: 'SUCCEEDED', triggerType: 'RECORD_CREATED', startedAt: '2026-12-03T09:00:00Z', finishedAt: '2026-12-03T09:00:02Z' }] });
+    approval({ processes: [{ id: 'p1', object: 'opportunity', name: 'Discount sign-off', steps: [{}, {}] }], runs: [{ id: 'r1', workflowId: 'w1', workflowName: 'Welcome new account', status: 'COMPLETED', triggerType: 'RECORD_CREATED', startedAt: '2026-12-03T09:00:00Z', finishedAt: '2026-12-03T09:00:02Z' }] });
     renderApp(<RecordApprovalCard object="opportunity" recordId="r1" />);
     expect(await screen.findByRole('button', { name: en.approval.submit })).toBeEnabled();
     expect(await screen.findByText('Welcome new account')).toBeInTheDocument();

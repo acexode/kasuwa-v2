@@ -12,7 +12,7 @@ export function LocalizedObjectsCard({ locale, language }: { locale: string; lan
   const t = useTranslations('w24d.localizedObjects');
   const objects = useLocalizedObjects(locale);
   return (
-    <section aria-label={t('title')} className="flex flex-col gap-2">
+    <section aria-label={t('title', { language })} className="flex flex-col gap-2">
       <h3 className="m-0 text-lg font-semibold">{t('title', { language })}</h3>
       {objects.error ? <Banner tone="danger">{t('loadError')}</Banner> : null}
       <Surface>

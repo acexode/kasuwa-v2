@@ -42,7 +42,7 @@ function EnvelopeSheet({ envelope, object, recordId, canSend, onClose }: { envel
           {!signers.length ? <p className="m-0 text-[13px] text-slate">{t('noSigners')}</p> : null}
           {signers.map((s) => (
             <div key={s.id} className="flex items-center justify-between gap-3 border-b border-divider pb-2 last:border-b-0">
-              <span className="min-w-0"><span className="block truncate text-[14px] font-semibold">{s.name}</span><span className="block truncate text-[12px] text-slate">{s.email} · {t('role.' + s.role)}</span></span>
+              <span className="min-w-0"><span className="block truncate text-[14px] font-semibold">{s.name}</span><span className="block truncate text-[12px] text-slate">{s.email} · {t.has('role.' + s.role) ? t('role.' + s.role) : s.role}</span></span>
               <span className="flex flex-none flex-col items-end gap-0.5"><Pill tone={s.status === 'SIGNED' ? 'jade' : s.status === 'DECLINED' ? 'critical' : 'neutral'}>{t(`signer.${s.status}`)}</Pill>
                 <span className="text-[12px] text-slate">{s.viewCount ? t('viewedTimes', { n: s.viewCount, when: shortDay(s.lastViewedAt!, locale) }) : t('notOpened')}</span></span>
             </div>

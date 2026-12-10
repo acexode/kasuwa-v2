@@ -438,6 +438,8 @@
     "runs": "Workflow runs",
     "noRuns": "No workflow don run for this record.",
     "run": {
+      "ENQUEUED": "E dey queue",
+      "COMPLETED": "Don finish",
       "RUNNING": "E dey run",
       "WAITING": "E dey wait",
       "SUCCEEDED": "Don finish",

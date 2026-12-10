@@ -9,7 +9,7 @@ import { notify } from '@/shell/notify';
 import { useApprovalProcesses, useApprovalState, useRecordRuns, useSubmitApproval } from './use-record-approval';
 
 const eyebrow = 'text-[12px] font-semibold tracking-[0.06em] text-slate uppercase';
-const TONE: Record<string, PillTone> = { APPROVED: 'jade', PENDING: 'champagne', REJECTED: 'critical', RECALLED: 'neutral', SUCCEEDED: 'jade', RUNNING: 'champagne', WAITING: 'champagne', FAILED: 'critical', STOPPED: 'neutral' };
+const TONE: Record<string, PillTone> = { APPROVED: 'jade', PENDING: 'champagne', REJECTED: 'critical', RECALLED: 'neutral', COMPLETED: 'jade', ENQUEUED: 'champagne', RUNNING: 'champagne', WAITING: 'champagne', FAILED: 'critical', STOPPED: 'neutral' };
 
 /** On a record: where its approval stands, a way to submit it, and the workflows that have run on it. */
 export function RecordApprovalCard({ object, recordId, readOnly }: { object: string; recordId: string; readOnly?: boolean }) {
