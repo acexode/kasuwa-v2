@@ -141,7 +141,10 @@ export class RoutingService {
     if (!memberId) throw badRequest('No member in this context');
     return this.db.withTenantTx(ctx, async (tx) => {
       const p = await row<{ presence: Presence; skills: string[]; capacity: Record<string, number>; presence_at: string }>(tx, sql`select presence, skills, capacity, presence_at from agent_routing_profile where member_id = ${memberId}`);
-      return { memberId, presence: p?.presence ?? 'OFFLINE', skills: p?.skills ?? [], capacity: p?.capacity ?? {}, presenceAt: p ? toIso(p.presence_at) : null };
+      const open = await rows<{ channel: string; n: string }>(tx, sql`select channel, count(*) n from conversation where assignee_id = ${memberId} and status = 'OPEN' and deleted_at is null group by channel`);
+      const openByChannel = Object.fromEntries(open.map((o) => [o.channel, Number(o.n)]));
+      // `openConversations` and `openByChannel` let the inbox show load against the per-channel limits without a second call.
+      return { memberId, presence: p?.presence ?? 'OFFLINE', skills: p?.skills ?? [], capacity: p?.capacity ?? {}, presenceAt: p ? toIso(p.presence_at) : null, openConversations: Object.values(openByChannel).reduce((a, b) => a + b, 0), openByChannel };
     });
   }
 

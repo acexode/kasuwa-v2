@@ -21,6 +21,16 @@ export class QueuesService {
     if (!(await row(tx, sql`select 1 from ticket_queue where id = ${id} and deleted_at is null`))) throw notFound('Queue not found');
   }
 
+  /** Everyone a ticket can be handed to, with how many tickets they already hold (the Assign menu shows the load). */
+  async assignees(ctx: RequestContext) {
+    return this.db.withTenantTx(ctx, async (tx) =>
+      (await rows<{ member_id: string; name: string; open_tickets: number }>(tx, sql`
+        select tm.id as member_id, u.name,
+          (select count(*)::int from ticket t where t.assignee_id = tm.id and t.deleted_at is null and t.status in ('new', 'open', 'pending', 'on_hold')) as open_tickets
+        from tenant_member tm join "user" u on u.id = tm.user_id order by u.name`)).map((m) => ({ memberId: m.member_id, name: m.name, openTickets: m.open_tickets })),
+    );
+  }
+
   /**
    * Per-queue health for the tickets page. "At risk" means not yet breached and due within two hours (the window the SLA
    * pill turns amber); "waiting" is every open ticket in the queue.

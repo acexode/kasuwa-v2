@@ -178,6 +178,13 @@ export class MessagingController {
     return { data: await this.shared.create(ctx, parse(z.object({ teamAddress: z.string().email(), name: z.string().optional() }), body)) };
   }
 
+  /** Readable by every member (like the inbox messages); the forwarding address only goes to members who may create inboxes. */
+  @Get('shared-inboxes')
+  @TenantRoute()
+  async listShared(@Ctx() ctx: RequestContext) {
+    return { data: await this.shared.list(ctx, this.permissions.hasFlag(ctx, PermissionFlag.CONNECTED_ACCOUNTS)) };
+  }
+
   @Get('shared-inboxes/:channelId/messages')
   @TenantRoute()
   async inbox(@Ctx() ctx: RequestContext, @Param('channelId') channelId: string) {

@@ -97,6 +97,7 @@ export const ISOLATION_CASES: IsolationCase[] = [
   // ---- W4-3: service desk (deeper victim-data cases live in test/w43/isolation.test.ts)
   ...['/business-hours/calendars', '/business-hours/holiday-sets', '/sla-policies', '/escalation-rules', '/entitlements', '/macros', '/surveys', '/ticket-routing-rules', '/knowledge/categories',
     '/records/ticket', '/records/ticketQueue', '/records/knowledgeArticle', '/records/surveyResponse'].map((p): IsolationCase => ({ name: `W4-3 list ${p}`, method: 'get', path: () => p, list: true })),
+  ...['/shared-inboxes', '/service/assignees'].map((p): IsolationCase => ({ name: `W24-B list ${p}`, method: 'get', path: () => p, list: true })),
   { name: 'W4-3 thread of unknown ticket', method: 'get', path: () => '/tickets/00000000-0000-4000-8000-000000000001/thread' },
   { name: 'W4-3 reply to unknown ticket', method: 'post', path: () => '/tickets/00000000-0000-4000-8000-000000000001/reply', body: () => ({ body: 'x' }) },
   // W15: page read models and the reminder log never cross tenants.
