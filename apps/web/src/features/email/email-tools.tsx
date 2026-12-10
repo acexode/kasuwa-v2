@@ -117,7 +117,8 @@ export function DraftsButton({ onResume }: { onResume: (d: EmailDraft) => void }
 export function MessageTracking({ messageId }: { messageId: string }) {
   const t = useTranslations('w24b.mail');
   const q = useMessageTracking(messageId);
-  if (q.isLoading) return <Skeleton className="h-5 w-32" />;
+  // A span, not the Skeleton div: the chip sits inside a <p> in the email list.
+  if (q.isLoading) return <span aria-hidden className="k-skeleton inline-block h-5 w-32 rounded-chip bg-[linear-gradient(90deg,var(--k-skeleton-from)_25%,var(--k-skeleton-to)_50%,var(--k-skeleton-from)_75%)] bg-[length:200%_100%]" />;
   if (q.isError || !q.data) return <span className="text-[12px] text-slate">{t('trackingFailed')}</span>;
   const { opens, clicks, botEvents } = q.data;
   const quiet = 'inline-flex h-[22px] items-center gap-1 rounded-tag bg-divider px-2 text-[12px] font-medium text-slate-strong tabular-nums';
