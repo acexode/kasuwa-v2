@@ -132,6 +132,13 @@ export class PaymentsService {
     });
   }
 
+  /** The payment links raised for one invoice, newest first. */
+  async listLinks(ctx: RequestContext, invoiceId: string) {
+    return this.t(ctx, async (tx) => (await rows<{ id: string; url: string | null; reference: string | null; provider: string | null; amount: { amountMinor?: string; currencyCode?: string } | null; status: string; created_at: string; expires_at: string | null }>(
+      tx, sql`select id, url, reference, provider, amount, status, created_at, expires_at from payment_link where invoice_id = ${invoiceId} and deleted_at is null order by created_at desc`,
+    )).map((l) => ({ id: l.id, url: l.url ?? '', reference: l.reference ?? '', provider: l.provider ?? '', amount: { amountMinor: l.amount?.amountMinor ?? '0', currencyCode: l.amount?.currencyCode ?? '' }, status: l.status, createdAt: new Date(l.created_at).toISOString(), expiresAt: l.expires_at ? new Date(l.expires_at).toISOString() : null })));
+  }
+
   async cancelLink(ctx: RequestContext, id: string) {
     return this.t(ctx, async (tx) => {
       const r = await row<{ id: string }>(tx, sql`update payment_link set status = 'CANCELLED', updated_at = now() where id = ${id} and status = 'ACTIVE' and deleted_at is null returning id`);

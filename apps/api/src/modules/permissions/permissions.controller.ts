@@ -87,6 +87,10 @@ export class AccessController {
   @Put('objects/:id/private') @RequireFlags(F.ROLES) @HttpCode(204)
   async setPrivate(@Param('id', uuid()) id: string, @Body() b: { private: boolean }) { await this.access.setPrivate(currentCtx(), id, !!b.private); }
 
+  /** Every object with its privacy flag, for the record access screen. */
+  @Get('objects') @RequireFlags(F.ROLES)
+  async objects() { return data(await this.access.listObjects(currentCtx())); }
+
   @Get('paths') @RequireFlags(F.ROLES)
   async paths() { return data(await this.access.listPaths(currentCtx())); }
 

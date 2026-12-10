@@ -268,14 +268,14 @@ describe('audit through the real outbox', () => {
 
 describe('usage over HTTP', () => {
   it('reports balance, applies grants and limits, and gates on BILLING', async () => {
-    const g = await api(app, A.token, A.slug).post('/usage/grants', { kind: 'topup', amount: 500 });
+    const g = await api(app, A.token, A.slug).post('/usage/grants', { kind: 'topup', amount: 500, reason: 'Opening balance for tests' });
     expect(g.status).toBe(201);
     const bal = await api(app, A.token, A.slug).get('/usage/balance');
     expect(bal.body.data.balance).toBeGreaterThan(0);
     const lim = await request(app.getHttpServer()).put('/api/v1/usage/limits').set('Authorization', `Bearer ${A.token}`).set('X-Kasuwa-Tenant', A.slug).send({ kind: 'rate', metric: 'ai_call', maxValue: 1, windowUnit: 'minute' });
     expect(lim.status).toBe(200);
     const member = await addMember(app, A, { role: 'Member' });
-    const denied = await request(app.getHttpServer()).post('/api/v1/usage/grants').set('Authorization', `Bearer ${member.token}`).set('X-Kasuwa-Tenant', A.slug).send({ kind: 'topup', amount: 5 });
+    const denied = await request(app.getHttpServer()).post('/api/v1/usage/grants').set('Authorization', `Bearer ${member.token}`).set('X-Kasuwa-Tenant', A.slug).send({ kind: 'topup', amount: 5, reason: 'Opening balance for tests' });
     expect(denied.status).toBe(403);
     expect((await api(app, B.token, B.slug).get('/usage/balance')).body.data.balance).toBe(0);
   });

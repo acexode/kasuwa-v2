@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, P
 import type { RegistrationResponseJSON } from '@simplewebauthn/server';
 import { AuthenticatedRoute, Throttle, ThrottleGuard } from '../../core/auth/guards';
 import { PermissionFlag } from '@kasuwa/shared';
+import { AuditService } from '../audit/audit.service';
 import { ApiKeysService } from './api-keys.service';
 import { ApprovedDomainsService } from './approved-domains.service';
 import { badRequest } from './errors';
@@ -26,7 +27,7 @@ const data = <T>(d: T) => ({ data: d });
 
 @Controller('security')
 export class SecuritySettingsController {
-  constructor(private readonly settings: SettingsService, private readonly loginGuard: LoginGuardService) {}
+  constructor(private readonly settings: SettingsService, private readonly loginGuard: LoginGuardService, private readonly audit: AuditService) {}
 
   @Get('settings') @RequireFlags(F.SECURITY)
   async get() { return data(await this.settings.get(currentCtx())); }
@@ -34,8 +35,14 @@ export class SecuritySettingsController {
   @Patch('settings') @RequireFlags(F.SECURITY)
   async update(@Body() body: unknown, @Req() req: AuthedReq) { return data(await this.settings.update(currentCtx(), body, clientIp(req))); }
 
+  @Get('login-attempts') @RequireFlags(F.SECURITY)
+  async locked(@Query('locked') locked?: string) { return data(locked === 'true' ? await this.loginGuard.listLocked(currentCtx()) : []); }
+
   @Post('login-attempts/unlock') @RequireFlags(F.SECURITY) @HttpCode(204)
-  async unlock(@Body() b: { email: string }) { await this.loginGuard.unlock(b.email); }
+  async unlock(@Body() b: { email: string }) {
+    await this.loginGuard.unlock(b.email);
+    await this.audit.log(currentCtx(), 'auth.sign_in_unlocked', { object: 'user', payload: { email: String(b.email).trim().toLowerCase() } });
+  }
 }
 
 @Controller()

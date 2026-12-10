@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { DbService, row } from '../../core/db/db.service';
 import { getRequestContext } from '../../core/request-context/request-context';
+import { AuditService } from '../audit/audit.service';
 import { tenantRoute } from './route';
 import { UsageService } from './usage.service';
 
@@ -19,6 +20,9 @@ const LimitBody = z.object({
   enabled: z.boolean().default(true),
 });
 
+/** Why an admin changed credits, limits or rates. Kept in the audit log beside the change. */
+const Reason = z.string().trim().min(5).max(500);
+
 function requireBilling() {
   const ctx = getRequestContext();
   if (!ctx.permissionFlags.has(PermissionFlag.BILLING)) throw new ForbiddenException('BILLING permission required');
@@ -28,7 +32,7 @@ function requireBilling() {
 @tenantRoute()
 @Controller('usage')
 export class UsageController {
-  constructor(private readonly usage: UsageService, private readonly db: DbService) {}
+  constructor(private readonly usage: UsageService, private readonly db: DbService, private readonly audit: AuditService) {}
 
   /** Same rule as the instance admin console: the user flag, or an address listed in INSTANCE_ADMIN_EMAILS. */
   private async isInstanceAdmin(userId: string): Promise<boolean> {
@@ -56,12 +60,14 @@ export class UsageController {
   @Post('grants')
   async grant(@Body() body: unknown) {
     const ctx = requireBilling();
-    const b = z.object({ kind: z.enum(['trial', 'topup', 'compensation', 'plan']), amount: z.number().positive(), expiresAt: z.string().datetime().optional(), note: z.string().optional() }).parse(body);
+    const b = z.object({ kind: z.enum(['trial', 'topup', 'compensation', 'plan']), amount: z.number().positive(), expiresAt: z.string().datetime().optional(), reason: Reason }).parse(body);
     // Paid credits come through /billing/topups; handing them out free is for development and the instance operator.
     if ((b.kind === 'topup' || b.kind === 'plan') && process.env.NODE_ENV === 'production' && !(await this.isInstanceAdmin(ctx.userId))) {
       throw new ForbiddenException('Credit top-ups are paid for through billing');
     }
-    return { data: await this.usage.grant(ctx.tenantId, b.kind, b.amount, { expiresAt: b.expiresAt ? new Date(b.expiresAt) : null, note: b.note, createdBy: ctx.userId }) };
+    const g = await this.usage.grant(ctx.tenantId, b.kind, b.amount, { expiresAt: b.expiresAt ? new Date(b.expiresAt) : null, note: b.reason, createdBy: ctx.userId });
+    await this.audit.log(ctx, 'admin.credits_granted', { object: 'credit_grant', recordId: g.id, payload: { kind: b.kind, amount: b.amount, expiresAt: b.expiresAt ?? null, reason: b.reason } });
+    return { data: g };
   }
 
   @Get('limits')
@@ -85,8 +91,10 @@ export class UsageController {
   @Post('limits/:id/override')
   async override(@Param('id') id: string, @Body() body: unknown) {
     const ctx = requireBilling();
-    const b = z.object({ maxValue: z.number().nonnegative(), expiresAt: z.string().datetime(), subjectId: z.string().uuid().nullable().default(null) }).parse(body);
-    return { data: await this.usage.addOverride(ctx.tenantId, id, b.maxValue, new Date(b.expiresAt), b.subjectId, ctx.userId) };
+    const b = z.object({ maxValue: z.number().nonnegative(), expiresAt: z.string().datetime(), subjectId: z.string().uuid().nullable().default(null), reason: Reason }).parse(body);
+    const o = await this.usage.addOverride(ctx.tenantId, id, b.maxValue, new Date(b.expiresAt), b.subjectId, ctx.userId);
+    await this.audit.log(ctx, 'admin.limit_overridden', { object: 'usage_limit', recordId: id, payload: { maxValue: b.maxValue, expiresAt: b.expiresAt, subjectId: b.subjectId, reason: b.reason } });
+    return { data: o };
   }
 
   @Put('allowances/:memberId')
@@ -97,11 +105,18 @@ export class UsageController {
     return { data: { ok: true } };
   }
 
+  @Get('rates')
+  async getRates() {
+    return { data: await this.usage.rates(getRequestContext().tenantId) };
+  }
+
   @Put('rates')
   async rates(@Body() body: unknown) {
     const ctx = requireBilling();
-    const b = z.object({ rateTable: z.record(z.string(), z.number().nonnegative()), rolloverCap: z.number().nullable().optional(), currency: z.string().length(3).optional(), creditPriceMinor: z.number().positive().optional() }).parse(body);
+    const b = z.object({ rateTable: z.record(z.string(), z.number().nonnegative()), rolloverCap: z.number().nullable().optional(), currency: z.string().length(3).optional(), creditPriceMinor: z.number().positive().optional(), reason: Reason }).parse(body);
+    const before = await this.usage.rates(ctx.tenantId);
     await this.usage.setRateTable(ctx.tenantId, b.rateTable, b);
+    await this.audit.log(ctx, 'admin.credit_rates_changed', { object: 'usage_config', payload: { before, after: { rateTable: b.rateTable, rolloverCap: b.rolloverCap ?? null, currency: b.currency ?? 'NGN', creditPriceMinor: b.creditPriceMinor ?? 100 }, reason: b.reason } });
     return { data: { ok: true } };
   }
 }
