@@ -1,4 +1,6 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, HttpCode, Param, ParseUUIDPipe, Post, Put, Query, Req } from '@nestjs/common';
+import type { Request } from 'express';
+import { badRequest } from '../../core/http/problem';
 import { PermissionFlag } from '@kasuwa/shared';
 import { Ctx } from '../../core/auth/guards';
 import type { RequestContext } from '../../core/request-context/request-context';
@@ -66,6 +68,13 @@ export class PartnerPortalController {
   @Post('mdf') @PortalRequire({ kind: 'partner', perms: ['partner.mdf'] }) async createMdf(@Portal() p: PortalPrincipal, @Body() body: unknown) { return { data: await this.mdf.create(p, body) }; }
   @Get('mdf/:id') @PortalRequire({ kind: 'partner', perms: ['partner.mdf'] }) async getMdf(@Portal() p: PortalPrincipal, @Param('id', ParseUUIDPipe) id: string) { return { data: await this.mdf.get(p, id) }; }
   @Post('mdf/:id/submit') @HttpCode(200) @PortalRequire({ kind: 'partner', perms: ['partner.mdf'] }) async submitMdf(@Portal() p: PortalPrincipal, @Param('id', ParseUUIDPipe) id: string) { return { data: await this.mdf.submit(p, id) }; }
+  /** Raw body upload (octet-stream, max 10 MB) of a proof file; name and type travel in headers. */
+  @Post('mdf-files') @PortalRequire({ kind: 'partner', perms: ['partner.mdf'] })
+  async uploadEvidence(@Portal() p: PortalPrincipal, @Req() req: Request, @Headers('x-file-name') name?: string, @Headers('x-file-type') type?: string) {
+    if (!name) throw badRequest('X-File-Name header is required');
+    const data = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+    return { data: await this.mdf.uploadEvidence(p, { name: decodeURIComponent(name), mimeType: type ?? 'application/octet-stream', data }) };
+  }
   @Post('mdf/:id/claim') @HttpCode(200) @PortalRequire({ kind: 'partner', perms: ['partner.mdf'] }) async claim(@Portal() p: PortalPrincipal, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) { return { data: await this.mdf.claim(p, id, body) }; }
 
   @Get('assets') @PortalRequire({ kind: 'partner', perms: ['partner.assets'] }) async assets(@Portal() p: PortalPrincipal) { return { data: await this.portal.assets(p) }; }

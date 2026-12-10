@@ -16,6 +16,7 @@ import { useFormat } from '@/lib/preferences';
 import { AiSummaryCard } from './ai-summary-card';
 import { useLabFlag } from '@/features/settings/lab/use-lab-flag';
 import { ConsentHistoryCard } from './consent-history-card';
+import { ContactMarketingCard } from './contact-marketing-card';
 import { slaLeft } from './contact-feed';
 import { usePersonPayments } from './contact360-api';
 import { NextActionCard } from './next-action-card';
@@ -159,7 +160,8 @@ export function ContactAside({ personId, name }: ContactAsideProps) {
           <button type="button" aria-pressed={showEmpty} onClick={() => setShowEmpty((s) => !s)} className="w-fit border-t border-divider pt-3 text-[13px] font-medium text-jade-link hover:underline">{showEmpty ? t('hideEmpty') : t('showEmpty')}</button>
         )}
       </div>
-      <div className="border-t border-divider pt-3"><ConsentHistoryCard personId={personId} /></div>
+      <div className="border-t border-divider pt-3"><ConsentHistoryCard personId={personId} name={name} /></div>
+      <div className="border-t border-divider pt-3"><ContactMarketingCard personId={personId} /></div>
     </div>
   );
 }

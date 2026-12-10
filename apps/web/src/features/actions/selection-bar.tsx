@@ -6,7 +6,7 @@ import type { ActionDef } from './use-record-actions';
 
 export type SelectionBarProps = {
   count: number;
-  actions: ActionDef[];
+  actions: (Omit<ActionDef, 'id'> & { id: string })[];
   onClear: () => void;
   /** Offer "select all N matching" when the loaded page is a subset. */
   selectAllCount?: number;

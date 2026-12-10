@@ -1,0 +1,44 @@
+{
+  "capture": {
+    "title": "Capture de prospects",
+    "description": "L'adresse et le secret qu'un système externe utilise pour envoyer les prospects d'appels manqués dans Kasuwa.",
+    "adminOnly": "Seuls les administrateurs commerciaux peuvent voir ou modifier la capture.",
+    "error": "Impossible de charger les paramètres de capture.",
+    "aside": {
+      "title": "Comment ça marche",
+      "body": "Votre opérateur envoie chaque appel manqué à l'adresse. Kasuwa vérifie le secret, puis crée un prospect."
+    },
+    "missed": {
+      "title": "Prospects d'appels manqués",
+      "hint": "Transformer automatiquement les appels manqués en prospects."
+    },
+    "state": {
+      "on": "Activé",
+      "off": "Désactivé"
+    },
+    "source": "Source : {source}",
+    "notConfigured": "Aucun secret n'a encore été créé.",
+    "webhook": "Adresse du webhook",
+    "secret": "Secret",
+    "secretHint": "Envoyez le secret dans l'en-tête {header}.",
+    "rotate": "Renouveler le secret",
+    "create": "Créer un secret",
+    "rotateTitle": "Renouveler le secret ?",
+    "rotateBody": "L'ancien secret cesse de fonctionner immédiatement. Mettez à jour votre opérateur avec le nouveau.",
+    "createTitle": "Créer un secret ?",
+    "createBody": "Le secret ne sera affiché qu'une fois. Copiez-le tout de suite.",
+    "copyNow": "Copiez ce secret maintenant. Il n'est affiché qu'une fois.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyFailed": "Copie impossible"
+  },
+  "assign": {
+    "title": "Attribution",
+    "hint": "Lancez les règles d'attribution pour choisir le meilleur propriétaire de ce prospect.",
+    "run": "Attribuer selon les règles",
+    "someone": "Quelqu'un",
+    "unchanged": "Le propriétaire reste le même.",
+    "assignedBy": "Attribué à {name} par la règle « {rule} ».",
+    "assigned": "Attribué à {name}."
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "period": {
+    "menu": "Manage period",
+    "remind": "Remind owners ({count})",
+    "remindTitle": "Remind {count} owners?",
+    "remindBody": "Reps who have not submitted get a nudge. Nobody is reminded twice in a day.",
+    "remindConfirm": "Send reminders",
+    "reminded": "{count, plural, one {# owner reminded} other {# owners reminded}}",
+    "setLock": "Set lock time"
+  },
+  "lockTime": {
+    "title": "When {period} locks",
+    "hint": "After this moment reps can no longer change their forecast.",
+    "close": "Close",
+    "useDefault": "Use default rule",
+    "save": "Save",
+    "lockAt": "Lock at",
+    "current": "Now: {when} ({kind})",
+    "custom": "custom",
+    "default": "default",
+    "saved": "Lock time saved",
+    "reset": "Back to the default lock rule"
+  },
+  "distribute": {
+    "open": "Offer a lead to partners",
+    "title": "Offer a lead to partners",
+    "subtitle": "The partner rules choose who gets it.",
+    "close": "Close",
+    "offer": "Offer lead",
+    "offered": "Offered to {partner}",
+    "aPartner": "a partner",
+    "offeredBody": "The offer lapses on {when}.",
+    "unassigned": "No partner fits this lead",
+    "unassignedBody": "No active rule matched, or no partner has capacity.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "company": "Company",
+    "email": "Email",
+    "invalidEmail": "Enter a valid email address.",
+    "phone": "Phone",
+    "region": "Region",
+    "regionHint": "For example Lagos or Kano",
+    "industry": "Industry",
+    "message": "Message",
+    "note": "Give at least a company, an email or a phone number."
+  },
+  "claim": {
+    "open": "Claim funds",
+    "failed": "Could not submit the claim.",
+    "amount": "Amount to claim (up to {max})",
+    "tooHigh": "A claim cannot be above the approved amount.",
+    "notes": "Notes",
+    "proof": "Proof of execution",
+    "proofHint": "Attach receipts, photos or reports.",
+    "submit": "Submit claim",
+    "cancel": "Cancel"
+  },
+  "splits": {
+    "title": "Deal splits",
+    "total": "{pct}% allocated",
+    "empty": "This deal is not split. The owner gets all the credit.",
+    "member": "Team member",
+    "percent": "Share in percent",
+    "remove": "Remove",
+    "add": "Add a person",
+    "save": "Save splits",
+    "saved": "Splits saved",
+    "mustTotal": "Shares must add up to 100%."
+  },
+  "household": {
+    "title": "Household members",
+    "error": "Could not load the household.",
+    "empty": "No one is linked to this household yet.",
+    "unnamed": "Unnamed contact",
+    "noDetails": "No email or phone",
+    "primary": "Main contact"
+  },
+  "tags": {
+    "action": "Tags",
+    "title": "Tags for {count} records",
+    "close": "Close",
+    "cancel": "Cancel",
+    "apply": "Add tags",
+    "removeApply": "Remove tags",
+    "mode": "Tag action",
+    "add": "Add",
+    "remove": "Remove",
+    "empty": "There are no tags yet.",
+    "done": "{count, plural, one {# record updated} other {# records updated}}"
+  }
+}

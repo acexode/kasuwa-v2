@@ -1,4 +1,6 @@
-import { Module, OnApplicationShutdown, OnModuleInit, Logger, Injectable } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule, OnApplicationShutdown, OnModuleInit, Logger, Injectable } from '@nestjs/common';
+import { raw } from 'express';
+import { MAX_PORTAL_UPLOAD_BYTES } from '../portal/portal-customer.service';
 import { sql } from 'drizzle-orm';
 import { DbService, rows } from '../../core/db/db.service';
 import { WorkerRegistry } from '../../core/events/worker-registry';
@@ -57,4 +59,9 @@ export class PartnersScheduler implements OnModuleInit, OnApplicationShutdown {
   providers: [DealRegistrationService, MdfService, LeadDistributionService, PartnerPortalService, PartnerNotifier, PartnersScheduler],
   exports: [LeadDistributionService, DealRegistrationService],
 })
-export class PartnersModule {}
+export class PartnersModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    // Proof files arrive as raw bytes; the global JSON parser ignores this content type.
+    consumer.apply(raw({ type: 'application/octet-stream', limit: MAX_PORTAL_UPLOAD_BYTES })).forRoutes('portal/partner/mdf-files');
+  }
+}

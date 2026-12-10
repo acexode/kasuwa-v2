@@ -34,6 +34,7 @@ const ROWS: Row[] = [
   ['data', 'pipelines', 'pipelines', 'board'],
   ['data', 'blueprint', 'blueprint', 'workflows'],
   ['data', 'lead-assignment', 'lead-assignment', 'shuffle'],
+  ['data', 'lead-capture', 'lead-capture', 'trigger', 'SALES_ADMIN'], // W24-C
 
   ['channels', 'channels', 'channels', 'channels'],
   ['channels', 'sending-domains', 'sending-domains', 'email', 'WORKSPACE'],

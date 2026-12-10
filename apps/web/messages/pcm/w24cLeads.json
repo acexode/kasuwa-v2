@@ -1,0 +1,44 @@
+{
+  "capture": {
+    "title": "Lead capture",
+    "description": "The address and secret wey another system go use take send missed-call leads enter Kasuwa.",
+    "adminOnly": "Na only sales admin fit see or change lead capture.",
+    "error": "We no fit load the lead capture settings.",
+    "aside": {
+      "title": "How e dey work",
+      "body": "Your phone provider go post every missed call to the address. Kasuwa go check the secret, then create lead."
+    },
+    "missed": {
+      "title": "Missed-call leads",
+      "hint": "Make missed calls turn lead by themselves."
+    },
+    "state": {
+      "on": "On",
+      "off": "Off"
+    },
+    "source": "Source: {source}",
+    "notConfigured": "Nobody don create secret yet.",
+    "webhook": "Webhook address",
+    "secret": "Secret",
+    "secretHint": "Send the secret inside the {header} header.",
+    "rotate": "Change secret",
+    "create": "Create secret",
+    "rotateTitle": "Change the secret?",
+    "rotateBody": "The old secret go stop work immediately. Update your phone provider with the new one.",
+    "createTitle": "Create secret?",
+    "createBody": "You go see the secret one time only. Copy am sharp sharp.",
+    "copyNow": "Copy this secret now. Na one time dem dey show am.",
+    "copy": "Copy",
+    "copied": "E don copy",
+    "copyFailed": "We no fit copy"
+  },
+  "assign": {
+    "title": "Assignment",
+    "hint": "Run the assignment rules make dem pick the best owner for this lead.",
+    "run": "Assign by rules",
+    "someone": "Somebody",
+    "unchanged": "The owner no change.",
+    "assignedBy": "Dem assign am to {name} by rule \"{rule}\".",
+    "assigned": "Dem assign am to {name}."
+  }
+}

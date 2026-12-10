@@ -1,0 +1,44 @@
+{
+  "capture": {
+    "title": "Lead capture",
+    "description": "The address and secret an outside system uses to send missed-call leads into Kasuwa.",
+    "adminOnly": "Only sales admins can see or change lead capture.",
+    "error": "Could not load the lead capture settings.",
+    "aside": {
+      "title": "How it works",
+      "body": "Your phone provider posts each missed call to the address. Kasuwa checks the secret, then creates a lead."
+    },
+    "missed": {
+      "title": "Missed-call leads",
+      "hint": "Turn missed calls into leads automatically."
+    },
+    "state": {
+      "on": "On",
+      "off": "Off"
+    },
+    "source": "Source: {source}",
+    "notConfigured": "No secret has been created yet.",
+    "webhook": "Webhook address",
+    "secret": "Secret",
+    "secretHint": "Send the secret in the {header} header.",
+    "rotate": "Rotate secret",
+    "create": "Create secret",
+    "rotateTitle": "Rotate the secret?",
+    "rotateBody": "The old secret stops working at once. Update your phone provider with the new one.",
+    "createTitle": "Create a secret?",
+    "createBody": "You will see the secret once. Copy it straight away.",
+    "copyNow": "Copy this secret now. It is shown only once.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Could not copy"
+  },
+  "assign": {
+    "title": "Assignment",
+    "hint": "Run the assignment rules to pick the best owner for this lead.",
+    "run": "Assign by rules",
+    "someone": "Someone",
+    "unchanged": "The owner stays the same.",
+    "assignedBy": "Assigned to {name} by rule \"{rule}\".",
+    "assigned": "Assigned to {name}."
+  }
+}

@@ -14,6 +14,7 @@ import { MarketingNav } from '@/features/marketing/marketing-nav';
 import { useMk, useMkAction } from '@/features/marketing/hooks';
 import { eyebrow as eyebrowCls } from '@/features/relay/detail-ui';
 import { Crumbs, Pill, RelayPage, relBtn, relPrimary, relRowBtn } from '@/features/relay/relay-ui';
+import { SegmentHistoryCard } from './segment-history-card';
 import { buildRules, emptyBuilder, ENGAGEMENT_KINDS, NO_VALUE_OPS, OPS, parseRules, rowCount, rowDone, type BuilderState, type Group, type Op, type Row } from './rules';
 
 type ChannelKey = 'whatsapp' | 'sms' | 'email';
@@ -265,6 +266,8 @@ export function SegmentBuilderPage({ id }: { id?: string }) {
             ))}
             <span className="text-[12px] text-slate">{t('usedNote')}</span>
           </section>
+
+          {id && <SegmentHistoryCard segmentId={id} />}
         </div>
 
         <div className="flex flex-col gap-5">

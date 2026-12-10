@@ -11,6 +11,7 @@ import { AsideCard, Labelled, LabelledSelect, ToggleRow, YouInput } from '@/feat
 import { countryParts, COUNTRY_ZONE, CpCard, zoneLabel, minutesOf } from './cp-ui';
 import { useData, useDo } from './hooks';
 import { OptinPanel } from './optin-panel';
+import { ContactPointCard } from './contact-point-card';
 
 export type ComplianceSettings = {
   optInMode: boolean; defaultCountry: string; defaultTimezone: string; regime: string;
@@ -162,6 +163,7 @@ export function ConsentPage() {
           })}
         </div>
       </CpCard>
+      <ContactPointCard />
       <SaveBar dirty={dirty} saving={save.isPending} summary={summary} onSave={() => save.mutate(draft)} onDiscard={() => { setDraft(saved); setEditing(null); }} />
     </SettingsPage>
   );

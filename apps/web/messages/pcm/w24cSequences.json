@@ -1,0 +1,34 @@
+{
+  "tabs": { "label": "Sequence views", "steps": "Steps", "enrolments": "Enrolments", "stats": "Stats" },
+  "enrolments": {
+    "status": "Status",
+    "anyStatus": "Any status",
+    "person": "Person",
+    "statusCol": "Status",
+    "step": "Step",
+    "nextDue": "Next step",
+    "enrolled": "Wen e enrol",
+    "empty": "Nobody dey inside yet. Use Enrol people to add contacts to this sequence.",
+    "noneMatch": "No enrolment match this status.",
+    "error": "We no fit load the enrolments.",
+    "stepOf": "{n} for {total}",
+    "stop": "Stop",
+    "stopTitle": "Stop the sequence for {name}?",
+    "stopBody": "We no go send any more step and the open tasks go remain as dem be. You fit enrol the person again later.",
+    "noAccess": "You need permission to edit sequences before you fit stop enrolment.",
+    "state": { "active": "Dey run", "replied": "E reply", "completed": "E don finish", "stopped": "Dem stop am" },
+    "reason": { "manual": "Dem stop am by hand", "meeting": "Meeting don dey book", "deal_closed": "Deal don close", "reply": "E reply", "opted_out": "E opt out", "bounced": "Email bounce" }
+  },
+  "stats": {
+    "enrolled": "Enrolled",
+    "enrolledSub": "All time",
+    "active": "Still dey run",
+    "activeSub": "{pct}% of those wey enrol",
+    "replied": "Replied",
+    "repliedSub": "{pct}% of those wey enrol",
+    "outcomes": "Where people end",
+    "outcome": { "active": "Still inside the sequence", "replied": "E reply", "completed": "E reach the last step", "stopped": "Dem stop am before the end" },
+    "empty": "No number yet. Stats go show once the first person enrol.",
+    "error": "We no fit load the sequence stats."
+  }
+}

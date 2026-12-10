@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { Banner, Breadcrumb, Button, Dialog, DropdownMenu, EmptyState, NoResultsIcon, Select, Skeleton, DownloadIcon, PlusIcon, UploadIcon, CloseIcon, getIcon } from '@kasuwa/ui';
+import { Banner, Breadcrumb, Button, Dialog, DropdownMenu, EmptyState, NoResultsIcon, Select, Skeleton, DownloadIcon, HashIcon, PlusIcon, UploadIcon, CloseIcon, getIcon } from '@kasuwa/ui';
 
 import type { FieldMetadata, Filter, RecordRow } from '@/lib/contracts';
 import { useFormat, usePreferences } from '@/lib/preferences';
@@ -33,6 +33,8 @@ import { publishAiContext, registerFilterApplier } from '@/features/ai/context';
 import { AGGREGATE_LABELS, formatAggregate } from './aggregates';
 import { CalendarView } from './calendar-view';
 import { flattenPages, useAggregate, useColumnAggregates, useBulk, usePatchRecord, useRealtimeRecords, useRecordList, useViewMutations, useViews } from './data';
+import { BulkTagsDialog } from './bulk-tags-dialog';
+import { TAGGABLE } from './use-bulk-tags';
 import { ExportDialog } from './export-dialog';
 import { FilterBar } from './filter-builder';
 import { rangeFilter, visibleRange, type CalendarLayout } from './grouping';
@@ -116,6 +118,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
   const [state, setStateRaw] = useState<ViewState | null>(null);
   const [q, setQ] = useState('');
   const [selection, setSelection] = useState<ReadonlySet<string>>(new Set());
+  const [tagging, setTagging] = useState(false);
   const [allMatching, setAllMatching] = useState(false);
   const [anchor, setAnchor] = useState(() => new Date());
   const [exporting, setExporting] = useState(search.get('export') === '1');
@@ -126,6 +129,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
   const trash = search.get('deleted') === '1';
   const { can, has } = useAccess();
   const actionsT = useTranslations('actions');
+  const tagsT = useTranslations('w24cSales.tags');
   const narrow = useNarrow();
   const [page, setPage] = useState(1);
   // App preferences > "Rows per page" is the default; changing it in the footer changes that preference.
@@ -335,6 +339,8 @@ export function ObjectIndexPage({ object }: { object: string }) {
     onSetField: () => { setSetField(editableSet[0]?.apiName ?? null); setSetValue(null); setSetting(true); },
   });
 
+  const taggable = (TAGGABLE as readonly string[]).includes(object) && !trash && !allMatching && selection.size <= 200 && can(object, 'update');
+  const tagAction = taggable ? { id: 'tag', label: tagsT('action'), icon: HashIcon, run: () => setTagging(true) } : null;
   useActionCommands('selection', recordActions.actions, selectedCount, { object, ids: [...selection] });
   const singular = object === 'opportunity' && meta.data?.labelSingular === 'Opportunity' ? t('dealsSingular') : (meta.data?.labelSingular ?? object);
   const canCreate = can(object, 'create') && !trash;
@@ -470,7 +476,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
           </div>
 
           <SelectionBar
-            count={selectedCount} actions={recordActions.actions} onClear={clearSelection}
+            count={selectedCount} actions={tagAction ? [...recordActions.actions, tagAction] : recordActions.actions} onClear={clearSelection}
             selectAllCount={!trash && !allMatching && total > selection.size && records.data ? total : undefined} onSelectAll={() => setAllMatching(true)}
           />
           {creating && view.type !== 'KANBAN' && (
@@ -535,6 +541,7 @@ export function ObjectIndexPage({ object }: { object: string }) {
 
       {gate && !(view?.type === 'KANBAN' && !trash && gate.value) && gatePanel(false)}
       {recordActions.dialogs}
+      {taggable && <BulkTagsDialog open={tagging} onOpenChange={setTagging} object={object as (typeof TAGGABLE)[number]} ids={[...selection]} onDone={clearSelection} />}
       <ExportDialog open={exporting} onOpenChange={setExporting} object={object} viewId={view?.id} filter={selection.size ? undefined : queryFilter} sort={state?.sorts} columns={state ? cols.map((c) => c.field.apiName) : undefined} ids={selection.size && !allMatching ? [...selection] : undefined} />
       <Dialog
         open={setting}

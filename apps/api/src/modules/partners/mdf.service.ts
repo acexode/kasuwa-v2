@@ -7,6 +7,7 @@ import type { KasuwaEvent } from '../../core/events/events.types';
 import { OutboxService } from '../../core/events/outbox.service';
 import { conflict, forbidden, notFound, parse, unprocessable } from '../../core/http/problem';
 import { NIL_UUID, systemContext, type RequestContext } from '../../core/request-context/request-context';
+import { FilesService } from '../files/files.service';
 import { pgArray } from '../portal/pg';
 import { portalSystemContext, type PortalPrincipal } from '../portal/portal-auth';
 import { DealRegistrationService, moneySchema, type Money } from './deal-registrations.service';
@@ -42,7 +43,20 @@ const amount = (m: Money): bigint => BigInt(m.amountMinor);
 export class MdfService {
   private readonly log = new Logger(MdfService.name);
 
-  constructor(private readonly dbs: DbService, private readonly outbox: OutboxService, private readonly deals: DealRegistrationService, private readonly notifier: PartnerNotifier) {}
+  constructor(private readonly dbs: DbService, private readonly outbox: OutboxService, private readonly deals: DealRegistrationService, private readonly notifier: PartnerNotifier, private readonly files: FilesService) {}
+
+  /** Proof-of-execution upload for a partner user; the file is recorded against the uploader so `claim` can verify ownership. */
+  async uploadEvidence(p: PortalPrincipal, input: { name: string; mimeType: string; data: Buffer }) {
+    this.partnerOf(p);
+    if (!input.data.length) throw unprocessable('Empty file');
+    const ctx = portalSystemContext(p.tenantId, p.portalUserId);
+    const f = await this.files.upload(ctx, { name: input.name, mimeType: input.mimeType, data: input.data });
+    await this.dbs.withTenantTx(ctx, async (tx) => {
+      await tx.execute(sql`insert into portal_file (tenant_id, portal_user_id, file_id, name) values (${p.tenantId}, ${p.portalUserId}, ${f.id}, ${f.name})`);
+      await this.outbox.emit(tx, ctx, { type: 'mdf.evidence_uploaded', object: 'mdfRequest', recordId: f.id, payload: { partnerId: p.partnerId, name: f.name } });
+    });
+    return { fileId: f.id, name: f.name, size: f.size };
+  }
 
   private partnerOf(p: PortalPrincipal): string {
     if (p.portalKind !== 'partner' || !p.partnerId) throw forbidden('This portal user does not belong to a partner');

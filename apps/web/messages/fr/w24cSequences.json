@@ -1,0 +1,34 @@
+{
+  "tabs": { "label": "Vues de la séquence", "steps": "Étapes", "enrolments": "Inscriptions", "stats": "Statistiques" },
+  "enrolments": {
+    "status": "Statut",
+    "anyStatus": "Tous les statuts",
+    "person": "Personne",
+    "statusCol": "Statut",
+    "step": "Étape",
+    "nextDue": "Prochaine étape",
+    "enrolled": "Inscrit le",
+    "empty": "Personne n'est inscrit pour l'instant. Utilisez Inscrire des personnes pour ajouter des contacts à cette séquence.",
+    "noneMatch": "Aucune inscription ne correspond à ce statut.",
+    "error": "Impossible de charger les inscriptions.",
+    "stepOf": "{n} sur {total}",
+    "stop": "Arrêter",
+    "stopTitle": "Arrêter la séquence pour {name} ?",
+    "stopBody": "Aucune autre étape n'est envoyée et les tâches ouvertes restent telles quelles. Vous pourrez l'inscrire de nouveau plus tard.",
+    "noAccess": "Vous devez pouvoir modifier les séquences pour arrêter une inscription.",
+    "state": { "active": "Active", "replied": "A répondu", "completed": "Terminée", "stopped": "Arrêtée" },
+    "reason": { "manual": "Arrêtée à la main", "meeting": "Rendez-vous pris", "deal_closed": "Affaire clôturée", "reply": "A répondu", "opted_out": "Désinscrit", "bounced": "E-mail rejeté" }
+  },
+  "stats": {
+    "enrolled": "Inscrits",
+    "enrolledSub": "Depuis le début",
+    "active": "Toujours en cours",
+    "activeSub": "{pct} % des inscrits",
+    "replied": "Ont répondu",
+    "repliedSub": "{pct} % des inscrits",
+    "outcomes": "Où en sont les personnes",
+    "outcome": { "active": "Toujours dans la séquence", "replied": "A répondu", "completed": "Dernière étape atteinte", "stopped": "Arrêtée avant la fin" },
+    "empty": "Pas encore de chiffres. Les statistiques apparaissent dès la première inscription.",
+    "error": "Impossible de charger les statistiques de la séquence."
+  }
+}
