@@ -1,30 +1,50 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, getTenant } from '@/lib/api';
+import type { ItemResponse } from '@/lib/contracts';
+import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
-import { useFixtureQuery, useFixtureWriter } from '../fixture-data';
-import { currencyFixture, type CurrencyData } from './currency.fixtures';
 
-const KEY = ['currency'];
+/** GET /fx/settings. */
+export type FxSettings = { corporateCurrency: string; provider: string; lastSyncedAt: string | null };
+/** GET /fx/rates: `date` is a YYYY-MM-DD day. */
+export type FxRate = { date: string; base: string; quote: string; rate: number; source: string };
+export type CurrencyData = { settings: FxSettings; rates: FxRate[] };
 
-/** Phase 2: GET /fx/settings and GET /fx/rates. */
+export const CURRENCIES = ['NGN', 'USD', 'EUR', 'GBP', 'GHS', 'KES', 'ZAR', 'XOF'] as const;
+/** Currencies pulled against the corporate currency when "Sync now" runs. */
+const SYNC_BASES = ['USD', 'EUR', 'GBP'] as const;
+
+const KEY = () => qk(getTenant(), 'currency');
+
 export function useCurrency() {
-  return useFixtureQuery(KEY, currencyFixture);
+  return useQuery({
+    queryKey: KEY(),
+    queryFn: async (): Promise<CurrencyData> => {
+      const [settings, rates] = await Promise.all([api.get<ItemResponse<FxSettings>>('/fx/settings'), api.get<ItemResponse<FxRate[]>>('/fx/rates')]);
+      return { settings: settings.data, rates: rates.data };
+    },
+  });
 }
 
 export function useCurrencyActions() {
-  const write = useFixtureWriter<CurrencyData>(KEY);
-  /** Phase 2: PUT /fx/settings { corporateCurrency } (DATA_MODEL). */
+  const qc = useQueryClient();
+  const refresh = () => qc.invalidateQueries({ queryKey: KEY() });
   const setCorporate = useMutation({
-    mutationFn: async (corporateCurrency: string) => corporateCurrency,
-    onSuccess: (c) => write((d) => ({ ...d, settings: { ...d.settings, corporateCurrency: c } })),
+    mutationFn: async (corporateCurrency: string) => (await api.put<ItemResponse<FxSettings>>('/fx/settings', { corporateCurrency })).data,
+    onSuccess: refresh,
     onError: (e) => notify.error(e),
   });
-  /** Phase 2: POST /fx/sync { date, base, quotes } (DATA_MODEL); answers { upserted }. */
+  /** Pulls today's rate of each base currency into the corporate currency; the server stamps the sync time. */
   const sync = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (corporate: string) => {
       const date = new Date().toISOString().slice(0, 10);
-      return { date, upserted: 3 };
+      let upserted = 0;
+      for (const base of SYNC_BASES.filter((b) => b !== corporate)) {
+        upserted += (await api.post<ItemResponse<{ upserted: number }>>('/fx/sync', { date, base, quotes: [corporate] })).data.upserted;
+      }
+      return { date, upserted };
     },
-    onSuccess: ({ date }) => write((d) => ({ ...d, rates: [{ date, base: 'USD', quote: d.settings.corporateCurrency, rate: 1541.2, source: 'stub' }, ...d.rates] })),
+    onSuccess: refresh,
     onError: (e) => notify.error(e),
   });
   return { setCorporate, sync };

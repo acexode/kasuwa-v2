@@ -7,8 +7,7 @@ import { notify } from '@/shell/notify';
 import { useConfirm } from '@/shell/confirm';
 import { Pill, monoCls, relRowBtn, type PillTone } from '@/features/relay/relay-ui';
 import { DCard } from '@/features/relay/detail-ui';
-import type { PaymentLinkRow } from './payment-links.fixtures';
-import { useCancelPaymentLink, usePaymentLinks } from './use-payment-links';
+import { useCancelPaymentLink, usePaymentLinks, type PaymentLinkRow } from './use-payment-links';
 
 const TONE: Record<PaymentLinkRow['status'], PillTone> = { ACTIVE: 'jade', PAID: 'jade', CANCELLED: 'neutral', EXPIRED: 'neutral' };
 

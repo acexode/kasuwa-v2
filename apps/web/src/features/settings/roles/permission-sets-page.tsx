@@ -9,7 +9,7 @@ import { SaveBar, SettingsPage } from '../chrome';
 import { useSettingsFlags } from '../nav/use-flags';
 import { ACTIONS, ALL_OF, GROUPS, ScopeCell, type Action, type ObjPerm } from './roles-page';
 import type { RuleObject } from './rule-builder';
-import type { PermissionSet } from './permission-sets.fixtures';
+import type { PermissionSet } from './use-permission-sets';
 import { usePermissionSetActions, usePermissionSets } from './use-permission-sets';
 
 const ABILITIES = ['EXPORT_CSV', 'IMPORT_CSV', 'UPLOAD_FILE', 'DOWNLOAD_FILE', 'RECORDING_PLAYBACK', 'RECORDING_DOWNLOAD', 'FORECAST_ADJUST', 'PAYMENT_LINK_CREATE'] as const;

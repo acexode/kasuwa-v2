@@ -7,8 +7,7 @@ import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
 import { relBtn } from '@/features/relay/relay-ui';
 import { Labelled, selectCls } from '../you-ui';
-import { USAGE_METERS, type GrantInput } from './usage-admin.fixtures';
-import { useUsageAdmin, useUsageRates } from './use-usage-admin';
+import { USAGE_METERS, useUsageAdmin, useUsageRates, type GrantInput } from './use-usage-admin';
 
 const MIN_REASON = 5;
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
@@ -77,7 +76,6 @@ export function OverrideLimitDialog({ limit, onClose }: { limit: { id: string; m
 
 export function SetRatesDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const t = useTranslations('w24a.usage');
-  const tu = useTranslations('usage');
   const rates = useUsageRates();
   const { setRates } = useUsageAdmin();
   const [table, setTable] = useState<Record<string, number | null>>({});
@@ -88,7 +86,7 @@ export function SetRatesDialog({ open, onOpenChange }: { open: boolean; onOpenCh
   }, [open, rates.data]);
   const valid = price !== null && price > 0 && reason.trim().length >= MIN_REASON && USAGE_METERS.every((m) => (table[m] ?? 0) >= 0);
   const save = () => rates.data && setRates.mutate(
-    { ...rates.data, rateTable: Object.fromEntries(USAGE_METERS.map((m) => [m, table[m] ?? 0])), creditPriceMinor: price ?? rates.data.creditPriceMinor, reason: reason.trim() },
+    { ...rates.data, rateTable: { ...rates.data.rateTable, ...Object.fromEntries(USAGE_METERS.map((m) => [m, table[m] ?? 0])) }, creditPriceMinor: price ?? rates.data.creditPriceMinor, reason: reason.trim() },
     { onSuccess: () => { notify.success(t('ratesSaved')); onOpenChange(false); } },
   );
   return (
@@ -96,7 +94,7 @@ export function SetRatesDialog({ open, onOpenChange }: { open: boolean; onOpenCh
       footer={<Footer label={t('ratesAction')} disabled={!valid} busy={setRates.isPending} onClick={save} />}>
       <div className="grid gap-4 md:grid-cols-2">
         {USAGE_METERS.map((m) => (
-          <Labelled key={m} label={tu(`metrics.${m}`)} hint={t('perUnit')}>{(id) => <NumberInput id={id} value={table[m] ?? null} onValueChange={(v) => setTable({ ...table, [m]: v })} />}</Labelled>
+          <Labelled key={m} label={t(`meters.${m}`)} hint={t('perUnit')}>{(id) => <NumberInput id={id} value={table[m] ?? null} onValueChange={(v) => setTable({ ...table, [m]: v })} />}</Labelled>
         ))}
         <Labelled label={t('creditPrice', { currency: rates.data?.currency ?? 'NGN' })} hint={t('creditPriceHint')}>{(id) => <NumberInput id={id} value={price} onValueChange={setPrice} />}</Labelled>
         <div className="md:col-span-2"><ReasonField value={reason} onChange={setReason} /></div>
@@ -108,7 +106,6 @@ export function SetRatesDialog({ open, onOpenChange }: { open: boolean; onOpenCh
 /** Read-only table of credit rates, with the admin's "Change rates" button. */
 export function RatesCard({ admin, onEdit, className }: { admin: boolean; onEdit: () => void; className: string }) {
   const t = useTranslations('w24a.usage');
-  const tu = useTranslations('usage');
   const locale = useLocale();
   const q = useUsageRates();
   const entries = USAGE_METERS.filter((m) => q.data && q.data.rateTable[m] !== undefined);
@@ -125,7 +122,7 @@ export function RatesCard({ admin, onEdit, className }: { admin: boolean; onEdit
         <ul className="m-0 flex list-none flex-col p-0">
           {entries.map((m) => (
             <li key={m} className="flex items-center gap-3 border-t border-divider py-3 text-[14px] first:border-t-0">
-              <span className="font-medium">{tu(`metrics.${m}`)}</span>
+              <span className="font-medium">{t(`meters.${m}`)}</span>
               <b className="ml-auto font-semibold tabular-nums">{q.data!.rateTable[m]!.toLocaleString(locale, { maximumFractionDigits: 4 })}</b>
               <span className="w-20 text-[13px] text-slate">{t('credits')}</span>
             </li>

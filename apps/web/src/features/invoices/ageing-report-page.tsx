@@ -7,8 +7,7 @@ import { useState } from 'react';
 import { Banner, Button, DatePicker, EmptyState, SkeletonRows } from '@kasuwa/ui';
 import { useFormat } from '@/lib/preferences';
 import { BodyRow, Crumbs, HeadRow, RelayHeader, RelayPage, StatCards, Surface, monoCls, relBtn } from '@/features/relay/relay-ui';
-import { AGEING_BUCKETS, type AgeingReport } from './ageing.fixtures';
-import { useAgeing } from './use-ageing';
+import { AGEING_BUCKETS, useAgeing, type AgeingReport } from './use-ageing';
 
 const COLS = 'minmax(0,1.5fr) 56px repeat(5,minmax(96px,1fr)) minmax(112px,1fr)';
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);

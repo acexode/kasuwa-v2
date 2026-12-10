@@ -1,59 +1,75 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { getTenant } from '@/lib/api';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, getTenant } from '@/lib/api';
+import type { ItemResponse } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
-import { useFixtureQuery, useFixtureWriter } from '../fixture-data';
-import { lockedSignInsFixture, programmesFixture, type LockedSignIn, type ProgrammeData } from './security-admin.fixtures';
 
-const LOCKED = ['locked-sign-ins'];
-const PROGRAMMES = ['programmes'];
+/** GET /security/login-attempts?locked=true: workspace members who are locked out right now. */
+export type LockedSignIn = { email: string; name: string | null; failedAttempts: number; lockedUntil: string; lastIp: string | null };
 
-/** Phase 2: an additive GET /security/login-attempts?locked=true. */
-export function useLockedSignIns() {
-  return useFixtureQuery(LOCKED, lockedSignInsFixture);
+/** GET /programmes. */
+export type Programme = { id: string; name: string };
+/** GET /programmes/:id/members. */
+export type ProgrammeMember = { userId: string; skills: string[] };
+/** GET /members/admin, enough to put a name to each userId. */
+export type DirectoryPerson = { userId: string; name: string; email: string };
+export type ProgrammeData = { programmes: Programme[]; members: Record<string, ProgrammeMember[]>; directory: DirectoryPerson[] };
+
+const LOCKED = () => qk(getTenant(), 'locked-sign-ins');
+const PROGRAMMES = () => qk(getTenant(), 'programmes');
+
+export function useLockedSignIns(enabled = true) {
+  return useQuery({
+    queryKey: LOCKED(),
+    enabled,
+    refetchInterval: 30_000,
+    queryFn: async () => (await api.get<ItemResponse<LockedSignIn[]>>('/security/login-attempts', { query: { locked: 'true' } })).data,
+  });
 }
 
-/** Phase 2: POST /security/login-attempts/unlock { email } (SECURITY, 204). */
+/** SECURITY flag. The row leaves the list once the server has cleared the lockout. */
 export function useUnlockSignIn() {
-  const write = useFixtureWriter<LockedSignIn[]>(LOCKED);
+  const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (email: string) => email,
-    onSuccess: (email) => write((list) => list.filter((l) => l.email.toLowerCase() !== email.toLowerCase())),
+    mutationFn: async (email: string) => { await api.post('/security/login-attempts/unlock', { email }); return email; },
+    onSuccess: () => qc.invalidateQueries({ queryKey: LOCKED() }),
     onError: (e) => notify.error(e),
   });
 }
 
-/** Phase 2: PATCH /api-keys/:id/role { roleId } (API_KEYS_AND_WEBHOOKS, 204). The key list is the real one, so the cache is patched in place. */
+/** API_KEYS_AND_WEBHOOKS flag. The key list is the page's own query, so it is refreshed in place. */
 export function useChangeKeyRole() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (v: { id: string; roleId: string }) => v,
+    mutationFn: async (v: { id: string; roleId: string }) => { await api.patch(`/api-keys/${v.id}/role`, { roleId: v.roleId }); return v; },
     onSuccess: (v) => qc.setQueryData<{ id: string; roleId: string }[]>(qk(getTenant(), 's1', '/api-keys'), (list) => list?.map((k) => (k.id === v.id ? { ...k, roleId: v.roleId } : k))),
     onError: (e) => notify.error(e),
   });
 }
 
-/** Phase 2: GET /programmes (additive), GET /programmes/:id/members, GET /members/admin. */
 export function useProgrammes() {
-  return useFixtureQuery(PROGRAMMES, programmesFixture);
+  return useQuery({
+    queryKey: PROGRAMMES(),
+    queryFn: async (): Promise<ProgrammeData> => {
+      const [programmes, directory] = await Promise.all([api.get<ItemResponse<Programme[]>>('/programmes'), api.get<ItemResponse<DirectoryPerson[]>>('/members/admin')]);
+      const lists = await Promise.all(programmes.data.map(async (p) => [p.id, (await api.get<ItemResponse<ProgrammeMember[]>>(`/programmes/${p.id}/members`)).data] as const));
+      return { programmes: programmes.data, members: Object.fromEntries(lists), directory: directory.data.map((m) => ({ userId: m.userId, name: m.name, email: m.email })) };
+    },
+  });
 }
 
 export function useProgrammeActions() {
-  const write = useFixtureWriter<ProgrammeData>(PROGRAMMES);
-  /** Phase 2: PUT /programmes/:id/members/:userId { skills } (WORKSPACE_MEMBERS, 204). Adds or updates. */
+  const qc = useQueryClient();
+  const refresh = () => qc.invalidateQueries({ queryKey: PROGRAMMES() });
+  /** WORKSPACE_MEMBERS flag. Adds the person or updates their skills. */
   const setMember = useMutation({
-    mutationFn: async (v: { programmeId: string; userId: string; skills: string[] }) => v,
-    onSuccess: (v) => write((d) => {
-      const cur = d.members[v.programmeId] ?? [];
-      const next = cur.some((m) => m.userId === v.userId) ? cur.map((m) => (m.userId === v.userId ? { ...m, skills: v.skills } : m)) : [...cur, { userId: v.userId, skills: v.skills }];
-      return { ...d, members: { ...d.members, [v.programmeId]: next } };
-    }),
+    mutationFn: async (v: { programmeId: string; userId: string; skills: string[] }) => { await api.put(`/programmes/${v.programmeId}/members/${v.userId}`, { skills: v.skills }); return v; },
+    onSuccess: refresh,
     onError: (e) => notify.error(e),
   });
-  /** Phase 2: DELETE /programmes/:id/members/:userId. */
   const removeMember = useMutation({
-    mutationFn: async (v: { programmeId: string; userId: string }) => v,
-    onSuccess: (v) => write((d) => ({ ...d, members: { ...d.members, [v.programmeId]: (d.members[v.programmeId] ?? []).filter((m) => m.userId !== v.userId) } })),
+    mutationFn: async (v: { programmeId: string; userId: string }) => { await api.delete(`/programmes/${v.programmeId}/members/${v.userId}`); return v; },
+    onSuccess: refresh,
     onError: (e) => notify.error(e),
   });
   return { setMember, removeMember };

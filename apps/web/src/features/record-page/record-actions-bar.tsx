@@ -100,7 +100,7 @@ export function RecordActionsBar({ object, id, label, record, fields, deleted, o
       {enabled && object === 'person' && lbtn(t('actions.newDeal'), <OpportunitiesIcon size={16} strokeWidth={2} />, () => openSidePanel('record.create', { object: 'opportunity' }), 'deal')}
       {enabled && object === 'person' && lbtn(t('actions.newTicket'), <SmsIcon size={16} strokeWidth={2} />, () => openSidePanel('record.create', { object: 'ticket' }), 'ticket')}
       {enabled && object === 'person' && canLink && <SendPaymentLinkButton personId={id} name={label} email={email} />}
-      {enabled && object === 'purchaseOrder' && <PurchaseOrderStatusActions status={String(record.status ?? 'DRAFT')} />}
+      {enabled && object === 'purchaseOrder' && <PurchaseOrderStatusActions id={id} status={String(record.status ?? 'DRAFT')} />}
       {enabled && lbtn(t('actions.addTask'), <AddTaskIcon size={16} strokeWidth={2} />, () => focusComposer('task'), 'task')}
       <AskAiButton record={{ object, id, label }} />
       {enabled && <RecordHeaderActions object={object} id={id} label={label} extraItems={extra} />}

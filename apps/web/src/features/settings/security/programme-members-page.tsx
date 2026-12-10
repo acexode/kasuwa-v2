@@ -9,8 +9,7 @@ import { SettingsPage } from '../chrome';
 import { useSettingsFlags } from '../nav/use-flags';
 import { AsideNote, Labelled, YouInput, selectCls } from '../you-ui';
 import { TokenChip, moreBtnCls, MoreGlyph } from '../ws-ui';
-import type { DirectoryPerson, ProgrammeMember } from './security-admin.fixtures';
-import { useProgrammeActions, useProgrammes } from './use-security-admin';
+import { useProgrammeActions, useProgrammes, type DirectoryPerson, type ProgrammeMember } from './use-security-admin';
 
 const COLS = 'minmax(0,1.4fr) minmax(0,1.6fr) 40px';
 

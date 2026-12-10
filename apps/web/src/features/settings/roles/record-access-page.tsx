@@ -9,7 +9,7 @@ import { SettingsPage } from '../chrome';
 import { useSettingsFlags } from '../nav/use-flags';
 import { AsideNote, Labelled, YouInput, selectCls } from '../you-ui';
 import { moreBtnCls, MoreGlyph } from '../ws-ui';
-import type { AccessObject, AccessPath } from './record-access.fixtures';
+import type { AccessObject, AccessPath } from './use-record-access';
 import { useRecordAccess, useRecordAccessActions } from './use-record-access';
 
 const PRIVATE_COLS = 'minmax(0,1.2fr) minmax(0,2fr) 72px';

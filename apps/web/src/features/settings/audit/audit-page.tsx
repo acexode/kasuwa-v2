@@ -132,8 +132,8 @@ export function AuditPage() {
 
   const exporter = useAuditExport();
   const exportCsv = () => exporter.mutate(filterQuery(applied), {
-    onSuccess: ({ filename, csv }) => {
-      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    onSuccess: ({ filename, blob }) => {
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = filename;

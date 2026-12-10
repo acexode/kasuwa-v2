@@ -10,8 +10,7 @@ import { Pill, Seg, relRowBtn } from '@/features/relay/relay-ui';
 import { Labelled, YouInput, selectCls } from '@/features/settings/you-ui';
 import { TokenChip } from '@/features/settings/ws-ui';
 import { defaultCadence, parseCron, timeLabel, toCron, type Cadence } from './cadence';
-import type { ReportSchedule } from './report-schedules.fixtures';
-import { useReportScheduleActions, useReportSchedules } from './use-report-schedules';
+import { useReportScheduleActions, useReportSchedules, type ReportSchedule } from './use-report-schedules';
 
 const ZONES = ['Africa/Lagos', 'Africa/Accra', 'Africa/Nairobi', 'UTC'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

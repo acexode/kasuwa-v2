@@ -38,7 +38,16 @@
     "changeRates": "Modifier les tarifs",
     "ratesEmpty": "Aucun tarif n'est défini.",
     "credits": "crédits",
-    "adminOnly": "Seuls les administrateurs de facturation peuvent accorder des crédits, modifier les tarifs ou déroger aux limites."
+    "adminOnly": "Seuls les administrateurs de facturation peuvent accorder des crédits, modifier les tarifs ou déroger aux limites.",
+    "meters": {
+      "ai_tokens": "Jetons IA",
+      "ai_cache_tokens": "Jetons IA en cache",
+      "workflow_run": "Exécutions de workflow",
+      "code_execution": "Exécutions de code",
+      "email_sent": "E-mails envoyés",
+      "api_request": "Requêtes API",
+      "storage_mb": "Stockage (Mo)"
+    }
   },
   "ps": {
     "title": "Ensembles de permissions",

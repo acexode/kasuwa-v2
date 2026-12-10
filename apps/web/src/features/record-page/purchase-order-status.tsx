@@ -1,8 +1,9 @@
 'use client';
 
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { api } from '@/lib/api';
 import { notify } from '@/shell/notify';
 import { useConfirm } from '@/shell/confirm';
 import { useAccess } from '@/features/actions/access';
@@ -12,17 +13,22 @@ export type PoStatus = 'DRAFT' | 'SENT' | 'RECEIVED' | 'CANCELLED';
 /** Mirrors BillingService.setPurchaseOrderStatus: SENT from DRAFT, RECEIVED from SENT, CANCELLED from DRAFT or SENT. */
 export const PO_NEXT: Record<PoStatus, Exclude<PoStatus, 'DRAFT'>[]> = { DRAFT: ['SENT', 'CANCELLED'], SENT: ['RECEIVED', 'CANCELLED'], RECEIVED: [], CANCELLED: [] };
 
-/** Phase 2: POST /purchase-orders/:id/status { status } (purchaseOrder update access), which answers the updated order. */
-export function useSetPurchaseOrderStatus() {
-  return useMutation({ mutationFn: async (status: Exclude<PoStatus, 'DRAFT'>) => ({ status }), onError: (e) => notify.error(e) });
+/** POST /purchase-orders/:id/status { status } (purchaseOrder update access); the server checks the move and answers the updated order. */
+export function useSetPurchaseOrderStatus(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (status: Exclude<PoStatus, 'DRAFT'>) => { await api.post(`/purchase-orders/${id}/status`, { status }); return { status }; },
+    onSuccess: () => qc.invalidateQueries({ predicate: (q) => JSON.stringify(q.queryKey).includes(id) }),
+    onError: (e) => notify.error(e),
+  });
 }
 
 /** Header buttons that move a purchase order along: mark as sent, mark as received, or cancel it. */
-export function PurchaseOrderStatusActions({ status }: { status: string }) {
+export function PurchaseOrderStatusActions({ id, status }: { id: string; status: string }) {
   const t = useTranslations('w24a.po');
   const confirm = useConfirm();
   const { can } = useAccess();
-  const set = useSetPurchaseOrderStatus();
+  const set = useSetPurchaseOrderStatus(id);
   const [moved, setMoved] = useState<PoStatus | null>(null);
   const current = (moved ?? status) as PoStatus;
   const next = PO_NEXT[current] ?? [];

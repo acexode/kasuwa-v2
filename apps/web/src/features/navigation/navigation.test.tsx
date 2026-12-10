@@ -78,6 +78,7 @@ describe('NotificationBell', () => {
     server.use(
       http.post('/api/v1/auth/refresh', () => new HttpResponse(null, { status: 401 })),
       http.get('/api/v1/notifications', () => HttpResponse.json({ data: items, unreadCount: 1 })),
+      http.get('/api/v1/notifications/unread-count', () => HttpResponse.json({ data: { count: 1 } })),
       http.post('/api/v1/notifications/read', async ({ request }) => { read.push(await request.json()); return HttpResponse.json({ data: { updated: 1 } }); }),
     );
     renderS4(<NotificationBell />);
@@ -93,6 +94,7 @@ describe('NotificationBell', () => {
     server.use(
       http.post('/api/v1/auth/refresh', () => new HttpResponse(null, { status: 401 })),
       http.get('/api/v1/notifications', () => HttpResponse.json({ data: items, unreadCount: 1 })),
+      http.get('/api/v1/notifications/unread-count', () => HttpResponse.json({ data: { count: 1 } })),
       http.post('/api/v1/notifications/read-all', () => { all++; return HttpResponse.json({ data: { updated: 1 } }); }),
     );
     renderS4(<NotificationBell />);

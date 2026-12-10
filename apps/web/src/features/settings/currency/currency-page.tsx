@@ -9,8 +9,7 @@ import { SaveBar, SettingsBlock, SettingsCard, SettingsPage } from '../chrome';
 import { useSettingsFlags } from '../nav/use-flags';
 import { AsideNote, Labelled, selectCls } from '../you-ui';
 import { dateLabel } from '../ws-ui';
-import { CURRENCIES, lastSyncDate } from './currency.fixtures';
-import { useCurrency, useCurrencyActions } from './use-currency';
+import { CURRENCIES, useCurrency, useCurrencyActions } from './use-currency';
 
 const COLS = 'minmax(0,1fr) minmax(0,1fr) 140px 120px';
 
@@ -26,7 +25,8 @@ export function CurrencyPage() {
   const [corporate, setCorporateDraft] = useState('NGN');
   useEffect(() => { if (q.data) setCorporateDraft(q.data.settings.corporateCurrency); }, [q.data]);
 
-  const last = q.data ? lastSyncDate(q.data.rates) : null;
+  const last = q.data?.settings.lastSyncedAt?.slice(0, 10) ?? null;
+  const saved = q.data?.settings.corporateCurrency ?? 'NGN';
   const rates = q.data?.rates ?? [];
   const dirty = !!q.data && corporate !== q.data.settings.corporateCurrency;
   const options = [...new Set([...CURRENCIES, corporate])].map((c) => ({ value: c, label: c }));
@@ -52,7 +52,7 @@ export function CurrencyPage() {
                 <span className="text-[13px] text-slate">{t('provider', { name: q.data?.settings.provider ?? '' })}</span>
               </div>
               <Button className="ml-auto" disabled={!editable} loading={sync.isPending} leftIcon={<RetryIcon size={14} aria-hidden />}
-                onClick={() => sync.mutate(undefined, { onSuccess: ({ upserted }) => notify.success(t('synced', { count: upserted })) })}>{t('syncNow')}</Button>
+                onClick={() => sync.mutate(saved, { onSuccess: ({ upserted }) => notify.success(t('synced', { count: upserted })) })}>{t('syncNow')}</Button>
             </div>
           )}
         </SettingsBlock>
@@ -65,7 +65,7 @@ export function CurrencyPage() {
         </div>
         <Surface>
           {q.isPending ? <div className="p-4"><SkeletonRows count={4} /></div> : rates.length === 0 ? (
-            <EmptyState title={t('emptyTitle')} description={t('emptyHint')} action={editable ? <Button variant="primary" loading={sync.isPending} onClick={() => sync.mutate()}>{t('syncNow')}</Button> : undefined} />
+            <EmptyState title={t('emptyTitle')} description={t('emptyHint')} action={editable ? <Button variant="primary" loading={sync.isPending} onClick={() => sync.mutate(saved)}>{t('syncNow')}</Button> : undefined} />
           ) : (
             <div className="overflow-x-auto"><div className="min-w-[560px]">
               <HeadRow cols={COLS}><span>{t('colPair')}</span><span>{t('colRate')}</span><span>{t('colDate')}</span><span>{t('colSource')}</span></HeadRow>

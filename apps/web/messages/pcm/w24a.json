@@ -38,7 +38,16 @@
     "changeRates": "Change rates",
     "ratesEmpty": "Dem never set any rate.",
     "credits": "credits",
-    "adminOnly": "Na only billing admins fit give credits, change rates or override limits."
+    "adminOnly": "Na only billing admins fit give credits, change rates or override limits.",
+    "meters": {
+      "ai_tokens": "AI tokens",
+      "ai_cache_tokens": "AI cached tokens",
+      "workflow_run": "Workflow runs",
+      "code_execution": "Code runs",
+      "email_sent": "Emails wey dem send",
+      "api_request": "API requests",
+      "storage_mb": "Storage (MB)"
+    }
   },
   "ps": {
     "title": "Permission sets",
