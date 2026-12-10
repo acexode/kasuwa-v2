@@ -97,7 +97,7 @@ Brief: `docs/streams/W24-missing-screens.md`. The four streams built their scree
 
 ## 5. Is every UI integrated with the API?
 Nearly, but not entirely.
-- **BPO portal providers.** Item 8 of the W24 brief was never built. The per-programme BPO portal sections (`/portal/bpo/programmes/:id/*`: dashboard, reports, tickets, usage, scripts, recordings, QA) still show "This section is not available yet" when the API reports no provider. Earlier notes say 5 of 9 sections lack a provider. This needs backend providers, wired through `apps/api/src/modules/wiring/port-adapters.ts` and `port-bindings.ts`. **This is the likely next job; the user was about to be asked whether to start it.**
+- **BPO portal providers: done.** `BpoPortalAdapter` (`apps/api/src/modules/wiring/port-adapters.ts`, bound in `port-bindings.ts`) answers every `/portal/bpo/programmes/:id/*` section from Kasuwa's own data: dashboard, reports, tickets, usage, scripts, recordings, QA. `test/w7a/bpo-sections.int.test.ts` passes (20/20, rechecked 2026-12-10). Earlier notes saying 5 of 9 sections lack a provider, and item 8 of the W24 brief, are stale. The "not available yet" banner only shows when the port is unbound. Not checked: the screens in the browser.
 - **Ports with no provider.** `WFM_PORT` and `WEB_SEARCH_PORT` (WFM is parked).
 - **Older "not yet" controls**, which predate W24:
   - compliance opt-in requests and key rotation;
@@ -117,7 +117,7 @@ Nearly, but not entirely.
 - **Caveat.** "Every API feature has a screen" came from an automated route-matching audit that had false positives. Treat it as a strong estimate, not a proof.
 
 ## 6. Open follow-ups (none started)
-1. BPO portal providers (see section 5).
+1. (BPO portal providers: already done, see section 5.)
 2. `POST /email-snippets` with `shared:true` has no permission flag, so any member can create a workspace-wide snippet.
 3. `POST /metadata/objects/:id/formula/recompute` returns 500 when a stored formula has a type error; it should be a 4xx.
 4. `POST /portal/partner/mdf-files` has no rate limit and no file-type allow-list. It mirrors the customer upload route: 10 MB, any type.
@@ -154,4 +154,4 @@ Nearly, but not entirely.
 1. Read `CLAUDE.md`, `docs/ARCHITECTURE.md`, this file, and `docs/streams/W24-missing-screens.md`.
 2. `git checkout dev && git pull`. Check that Postgres and Redis are up: `docker ps`, and start the two containers if needed.
 3. Optionally run the full web and API suites once, one at a time, to confirm the merged state.
-4. Ask the user what is next. The natural next step is a stream for the BPO portal providers (section 5), then the follow-ups in section 6. Use the same pattern: brief in `docs/streams/`, at most 2 agents, review and screenshots before merge, clean up afterwards.
+4. Ask the user what is next. The natural next step is the follow-ups in section 6. Use the same pattern: brief in `docs/streams/`, at most 2 agents, review and screenshots before merge, clean up afterwards.
