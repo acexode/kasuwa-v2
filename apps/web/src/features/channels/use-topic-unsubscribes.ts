@@ -1,9 +1,14 @@
-import { useFixtureQuery } from '../w24c/fixture-data';
-import { topicUnsubscribesFixture, type TopicUnsubscribe } from './topic-unsubscribes.fixtures';
+import { useQuery } from '@tanstack/react-query';
+import { api, getTenant } from '@/lib/api';
+import { qk } from '@/lib/query-client';
 
-export type { TopicUnsubscribe };
+/** GET /campaigns/topic-unsubscribes rows, exactly as the service returns them (snake_case). */
+export type TopicUnsubscribe = { email: string; topic_id: string; topic_name: string; created_at: string };
 
-/** Phase 2: GET /campaigns/topic-unsubscribes -> { data: { email, topic_id, topic_name, created_at }[] } (newest first, at most 500). */
+/** GET /campaigns/topic-unsubscribes (newest first, at most 500). */
 export function useTopicUnsubscribes() {
-  return useFixtureQuery(['topic-unsubscribes'], topicUnsubscribesFixture);
+  return useQuery({
+    queryKey: qk(getTenant(), 'campaigns', 'topic-unsubscribes'),
+    queryFn: async () => (await api.get<{ data: TopicUnsubscribe[] }>('/campaigns/topic-unsubscribes')).data,
+  });
 }

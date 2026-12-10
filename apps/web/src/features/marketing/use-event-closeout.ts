@@ -1,33 +1,37 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, getTenant } from '@/lib/api';
+import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
-import { useFixtureQuery, useFixtureWriter } from '../w24c/fixture-data';
-import { eventCloseoutFixture, type EventCloseoutState } from './event-closeout.fixtures';
 
-export type { EventAttendance } from './event-closeout.fixtures';
+/** GET /marketing/events/:id/stats */
+export type EventAttendance = { registered: number; attended: number; noShow: number; cancelled: number; capacity: number | null; attendanceRate: number };
 
-const key = (eventId: string) => ['event-closeout', eventId];
+const key = (eventId: string) => qk(getTenant(), 'marketing', 'events', eventId, 'closeout');
 
-/** Phase 2: GET /marketing/events/:id/stats -> { data: { registered, attended, noShow, cancelled, capacity, attendanceRate } }. */
+/** GET /marketing/events/:id/stats (read on `marketingEvent`). */
 export function useEventCloseout(eventId: string) {
-  return useFixtureQuery(key(eventId), eventCloseoutFixture);
+  return useQuery({
+    queryKey: key(eventId),
+    queryFn: async (): Promise<{ stats: EventAttendance }> => ({ stats: (await api.get<{ data: EventAttendance }>(`/marketing/events/${eventId}/stats`)).data }),
+  });
 }
 
-/** Phase 2: POST /marketing/registrations/:id/cancel (only registered or confirmed; 409 otherwise). */
-export function useCancelRegistration(eventId: string) {
-  const write = useFixtureWriter<EventCloseoutState>(key(eventId));
+/** POST /marketing/registrations/:id/cancel (update on `eventRegistration`; only registered or confirmed, 409 otherwise). */
+export function useCancelRegistration() {
+  const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (registrationId: string) => registrationId,
-    onSuccess: (id) => write((s) => ({ ...s, cancelledIds: [...s.cancelledIds, id], stats: { ...s.stats, cancelled: s.stats.cancelled + 1, registered: Math.max(0, s.stats.registered - 1) } })),
+    mutationFn: async (registrationId: string) => { await api.post(`/marketing/registrations/${registrationId}/cancel`); return registrationId; },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: qk(getTenant(), 'marketing') }),
     onError: (e) => notify.error(e),
   });
 }
 
-/** Phase 2: POST /marketing/events/:id/close-out -> { data: { noShows } }. Everyone still "registered" becomes a no-show and the event completes. */
-export function useCloseOutEvent(eventId: string, stillRegistered: number) {
-  const write = useFixtureWriter<EventCloseoutState>(key(eventId));
+/** POST /marketing/events/:id/close-out -> { data: { noShows } } (update on `marketingEvent`). Everyone still "registered" becomes a no-show and the event completes. */
+export function useCloseOutEvent(eventId: string) {
+  const qc = useQueryClient();
   return useMutation({
-    mutationFn: async () => ({ noShows: stillRegistered }),
-    onSuccess: (r) => write((s) => ({ ...s, closedOut: true, stats: { ...s.stats, noShow: s.stats.noShow + r.noShows } })),
+    mutationFn: async () => (await api.post<{ data: { noShows: number } }>(`/marketing/events/${eventId}/close-out`)).data,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: qk(getTenant(), 'marketing') }),
     onError: (e) => notify.error(e),
   });
 }

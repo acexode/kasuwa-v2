@@ -1,26 +1,24 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, getTenant } from '@/lib/api';
+import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
-import { useFixtureQuery, useFixtureWriter } from '../w24c/fixture-data';
-import { leadCaptureFixture, type LeadCaptureConfig } from './lead-capture.fixtures';
 
-export type { LeadCaptureConfig };
+/** GET /leads/capture-config (SALES_ADMIN). The secret itself is never returned again, only its last four characters. */
+export type LeadCaptureConfig = { configured: false } | { configured: true; secretHint: string; source: string };
 
-const KEY = ['lead-capture'];
+const KEY = () => qk(getTenant(), 'leads', 'capture-config');
 
-/** Phase 2: GET /leads/capture-config -> { data: { configured, secretHint?, source? } } (SALES_ADMIN, otherwise 403). */
+/** GET /leads/capture-config (SALES_ADMIN, otherwise 403). */
 export function useLeadCapture(enabled = true) {
-  return useFixtureQuery(KEY, leadCaptureFixture, enabled);
+  return useQuery({ queryKey: KEY(), enabled, queryFn: async () => (await api.get<{ data: LeadCaptureConfig }>('/leads/capture-config')).data });
 }
 
-/** Phase 2: POST /leads/capture-config/rotate-secret -> { data: { secret } } (SALES_ADMIN). The secret is shown once; the old one stops working at once. */
+/** POST /leads/capture-config/rotate-secret -> { data: { secret } } (SALES_ADMIN). The secret is shown once; the old one stops working at once. */
 export function useRotateCaptureSecret() {
-  const write = useFixtureWriter<LeadCaptureConfig>(KEY);
+  const qc = useQueryClient();
   return useMutation({
-    mutationFn: async () => {
-      const bytes = crypto.getRandomValues(new Uint8Array(24));
-      return { secret: Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('') };
-    },
-    onSuccess: (r) => write(() => ({ configured: true, secretHint: `…${r.secret.slice(-4)}`, source: 'Missed call' })),
+    mutationFn: async () => (await api.post<{ data: { secret: string } }>('/leads/capture-config/rotate-secret')).data,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: KEY() }),
     onError: (e) => notify.error(e),
   });
 }

@@ -29,7 +29,7 @@ export function MdfClaimForm({ id, approved, onDone }: { id: string; approved: M
       <Field label={t('proof')} hint={t('proofHint')}>{(fid) => <input id={fid} type="file" multiple onChange={(e) => setFiles([...(e.target.files ?? [])].slice(0, 20))} />}</Field>
       <div className="flex gap-2">
         <Button variant="primary" disabled={!valid} loading={claim.isPending}
-          onClick={() => claim.mutate({ claimAmount: { amountMinor: String(Math.round(value * 100)), currencyCode: approved.currencyCode }, claimNotes: notes.trim() || undefined, evidenceFileIds: files.map((f) => f.name) }, { onSuccess: onDone })}>{t('submit')}</Button>
+          onClick={() => claim.mutate({ claimAmount: { amountMinor: String(Math.round(value * 100)), currencyCode: approved.currencyCode }, claimNotes: notes.trim() || undefined, evidence: files }, { onSuccess: onDone })}>{t('submit')}</Button>
         <Button variant="secondary" onClick={onDone}>{t('cancel')}</Button>
       </div>
     </Card>

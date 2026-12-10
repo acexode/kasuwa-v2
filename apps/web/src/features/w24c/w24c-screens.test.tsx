@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { messages, renderApp } from '@/test/render';
 import { server } from '@/test/msw';
 import compliance from '../../../messages/en/compliance.json';
@@ -9,9 +9,10 @@ import w24cConsent from '../../../messages/en/w24cConsent.json';
 import w24cLeads from '../../../messages/en/w24cLeads.json';
 import w24cMarketing from '../../../messages/en/w24cMarketing.json';
 import w24cSales from '../../../messages/en/w24cSales.json';
+import mktA from '../../../messages/en/mktA.json';
 import w24cSegments from '../../../messages/en/w24cSegments.json';
 import w24cSequences from '../../../messages/en/w24cSequences.json';
-import { setFixtureVariant } from './fixture-data';
+import { serve } from './test-routes';
 import { SegmentHistoryCard } from '../segments/segment-history-card';
 import { SequenceEnrolments, SequenceStatsTab } from '../sequences/sequence-enrolments';
 import { TopicUnsubscribesCard } from '../channels/topic-unsubscribes-card';
@@ -36,7 +37,7 @@ vi.mock('next/navigation', async () => {
 
 vi.mock('../portal/portal-context', async (orig) => ({ ...(await orig<typeof import('../portal/portal-context')>()), usePortal: () => ({ tenant: 'acme', portal: 'p' }) }));
 
-const msgs = { ...messages, compliance, w24cConsent, w24cLeads, w24cMarketing, w24cSales, w24cSegments, w24cSequences } as Record<string, unknown>;
+const msgs = { ...messages, mktA, compliance, w24cConsent, w24cLeads, w24cMarketing, w24cSales, w24cSegments, w24cSequences } as Record<string, unknown>;
 const show = (ui: React.ReactElement) => renderApp(ui, { msgs });
 
 /** Everything allowed, or `update` refused on every object and the flags removed. */
@@ -49,8 +50,7 @@ function access(allowed: boolean) {
   );
 }
 
-beforeEach(() => { setFixtureVariant('populated'); access(true); });
-afterEach(() => setFixtureVariant('populated'));
+beforeEach(() => { serve('populated'); access(true); });
 
 describe('segment history', () => {
   it('lists the changes', async () => {
@@ -59,7 +59,7 @@ describe('segment history', () => {
     expect((await screen.findAllByText(w24cSegments.history.join)).length).toBeGreaterThan(0);
   });
   it('shows the empty state', async () => {
-    setFixtureVariant('empty');
+    serve('empty');
     show(<SegmentHistoryCard segmentId="s1" />);
     expect(await screen.findByText(w24cSegments.history.empty)).toBeInTheDocument();
   });
@@ -77,7 +77,7 @@ describe('sequence enrolments and stats', () => {
     await waitFor(() => expect(screen.queryAllByRole('button', { name: w24cSequences.enrolments.stop })).toHaveLength(0));
   });
   it('shows the empty state', async () => {
-    setFixtureVariant('empty');
+    serve('empty');
     show(<SequenceEnrolments sequenceId="q1" stepCount={4} />);
     expect(await screen.findByText(w24cSequences.enrolments.empty)).toBeInTheDocument();
   });
@@ -85,7 +85,7 @@ describe('sequence enrolments and stats', () => {
     const { unmount } = show(<SequenceStatsTab sequenceId="q1" />);
     expect(await screen.findByText(w24cSequences.stats.outcomes)).toBeInTheDocument();
     unmount();
-    setFixtureVariant('empty');
+    serve('empty');
     show(<SequenceStatsTab sequenceId="q1" />);
     expect(await screen.findByText(w24cSequences.stats.empty)).toBeInTheDocument();
   });
@@ -97,7 +97,7 @@ describe('marketing controls', () => {
     expect(await screen.findByText(/Topic opt-outs/)).toBeInTheDocument();
     expect(screen.queryByText(w24cMarketing.topicUnsubscribes.empty)).not.toBeInTheDocument();
     unmount();
-    setFixtureVariant('empty');
+    serve('empty');
     show(<TopicUnsubscribesCard />);
     expect(await screen.findByText(w24cMarketing.topicUnsubscribes.empty)).toBeInTheDocument();
   });
@@ -119,7 +119,7 @@ describe('marketing controls', () => {
     expect(await screen.findByRole('button', { name: w24cMarketing.closeOut.button })).toBeInTheDocument();
     expect(await screen.findByText(w24cMarketing.attendance.title)).toBeInTheDocument();
     unmount();
-    setFixtureVariant('empty');
+    serve('empty');
     show(<AttendanceCard eventId="e1" />);
     expect(await screen.findByText(w24cMarketing.attendance.empty)).toBeInTheDocument();
   });
@@ -127,7 +127,7 @@ describe('marketing controls', () => {
     const { unmount } = show(<JourneyPeopleCard journeyId="j1" />);
     expect((await screen.findAllByRole('button', { name: w24cMarketing.journeyPeople.exit })).length).toBeGreaterThan(0);
     unmount();
-    setFixtureVariant('empty');
+    serve('empty');
     show(<JourneyPeopleCard journeyId="j1" />);
     expect(await screen.findByText(w24cMarketing.journeyPeople.empty)).toBeInTheDocument();
   });
@@ -141,7 +141,7 @@ describe('marketing controls', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: w24cMarketing.contactCard.recompute })).toBeDisabled());
   });
   it('contact marketing card: empty state', async () => {
-    setFixtureVariant('empty');
+    serve('empty');
     show(<ContactMarketingCard personId="p1" />);
     expect(await screen.findByText(w24cMarketing.contactCard.noScore)).toBeInTheDocument();
   });
@@ -153,7 +153,7 @@ describe('consent', () => {
     expect(await screen.findByText(w24cConsent.manage.title)).toBeInTheDocument();
     expect((await screen.findAllByText(w24cConsent.channels.channel.EMAIL)).length).toBeGreaterThan(0);
     unmount();
-    setFixtureVariant('empty');
+    serve('empty');
     show(<LeadConsentCard leadId="l1" name="Lead" />);
     expect(await screen.findByText(w24cConsent.lead.empty)).toBeInTheDocument();
   });
@@ -171,7 +171,7 @@ describe('consent', () => {
 
 describe('leads', () => {
   it('assign by rules reports the owner and the rule', async () => {
-    show(<LeadAssignCard leadId="l1" ownerId="m1" />);
+    show(<LeadAssignCard leadId="l1" />);
     const btn = await screen.findByRole('button', { name: w24cLeads.assign.run });
     await waitFor(() => expect(btn).toBeEnabled());
     await userEvent.click(btn);
@@ -179,7 +179,7 @@ describe('leads', () => {
   });
   it('assign is hidden without update permission', async () => {
     access(false);
-    show(<LeadAssignCard leadId="l1" ownerId="m1" />);
+    show(<LeadAssignCard leadId="l1" />);
     await screen.findByText(w24cLeads.assign.title);
     await waitFor(() => expect(screen.queryByRole('button', { name: w24cLeads.assign.run })).not.toBeInTheDocument());
   });
@@ -190,7 +190,7 @@ describe('sales', () => {
     const { unmount } = show(<DealSplitsCard opportunityId="o1" />);
     expect(await screen.findByText('100% allocated')).toBeInTheDocument();
     unmount();
-    setFixtureVariant('empty');
+    serve('empty');
     show(<DealSplitsCard opportunityId="o1" />);
     expect(await screen.findByText(w24cSales.splits.empty)).toBeInTheDocument();
   });
@@ -212,7 +212,7 @@ describe('sales', () => {
     expect(await screen.findByText('Ngozi Okonkwo')).toBeInTheDocument();
     expect(screen.getByText(w24cSales.household.primary)).toBeInTheDocument();
     unmount();
-    setFixtureVariant('empty');
+    serve('empty');
     show(<HouseholdMembersCard householdId="h1" />);
     expect(await screen.findByText(w24cSales.household.empty)).toBeInTheDocument();
   });
@@ -223,7 +223,7 @@ describe('sales', () => {
     await userEvent.click(await screen.findByLabelText('VIP'));
     expect(apply).toBeEnabled();
     unmount();
-    setFixtureVariant('empty');
+    serve('empty');
     show(<BulkTagsDialog open onOpenChange={() => {}} object="lead" ids={['a']} onDone={() => {}} />);
     expect(await screen.findByText(w24cSales.tags.empty)).toBeInTheDocument();
   });
@@ -241,6 +241,7 @@ describe('partners', () => {
     expect(await screen.findByText('Offered to Zenith Trade Partners')).toBeInTheDocument();
   });
   it('distribute: reports when no partner fits', async () => {
+    server.use(http.post('/api/v1/partners/leads/distribute', () => HttpResponse.json({ data: { id: 'o2', ruleId: null, partnerId: null, leadId: null, lead: {}, status: 'UNASSIGNED', attempt: 1, offeredAt: new Date().toISOString(), dueAt: null, rejectReason: null } })));
     show(<DistributeLeadSheet open onOpenChange={() => {}} partners={[]} />);
     await userEvent.type(await screen.findByLabelText(w24cSales.distribute.company), 'Dangote Foods');
     await userEvent.click(screen.getByRole('button', { name: w24cSales.distribute.offer }));

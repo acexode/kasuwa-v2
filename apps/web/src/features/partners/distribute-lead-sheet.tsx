@@ -15,7 +15,7 @@ export function DistributeLeadSheet({ open, onOpenChange, partners }: { open: bo
   const f = useFormat();
   const [v, setV] = useState(BLANK);
   const [result, setResult] = useState<PartnerLeadOffer | null>(null);
-  const send = useDistributeLead(partners);
+  const send = useDistributeLead();
   const set = (patch: Partial<typeof BLANK>) => { setV({ ...v, ...patch }); setResult(null); };
   const emailOk = !v.email.trim() || EMAIL_RE.test(v.email.trim());
   const valid = emailOk && !!(v.email.trim() || v.phone.trim() || v.companyName.trim());

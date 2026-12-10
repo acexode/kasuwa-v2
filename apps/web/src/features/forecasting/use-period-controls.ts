@@ -1,15 +1,29 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { api, getTenant } from '@/lib/api';
+import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
-import { sampleLock, sampleRemind, type PeriodLock, type RemindResult } from './period-controls.fixtures';
 
-export type { PeriodLock, RemindResult };
+/** POST /forecast/periods/:periodId/remind -> { data: { reminded } }: how many reps who had not submitted were nudged (nobody twice in a day). */
+export type RemindResult = { reminded: number };
+/** PUT /forecast/periods/:periodId/lock { lockAt } -> the period's lock, in the shape GET .../lock returns. */
+export type PeriodLock = { lockAt: string; custom: boolean; locked: boolean; reopenedUntil: string | null; reopenedBy: string | null; reopenReason: string | null };
 
-/** Phase 2: POST /forecast/periods/:periodId/remind (FORECAST_ADJUST or REVENUE_ADMIN; 400 once the period is locked). Refetch the forecast so "reminded today" shows. */
-export function useRemindOwners(_periodId: string, notSubmitted: number) {
-  return useMutation({ mutationFn: async (): Promise<RemindResult> => sampleRemind(notSubmitted), onError: (e) => notify.error(e) });
+/** POST /forecast/periods/:periodId/remind (FORECAST_ADJUST or REVENUE_ADMIN; 400 once the period is locked). The forecast is read again afterwards. */
+export function useRemindOwners(periodId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => (await api.post<{ data: RemindResult }>(`/forecast/periods/${periodId}/remind`)).data,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: qk(getTenant(), 'forecast') }),
+    onError: (e) => notify.error(e),
+  });
 }
 
-/** Phase 2: PUT /forecast/periods/:periodId/lock { lockAt: ISO with offset | null }; null goes back to the default rule. Refetch the forecast. */
-export function useSetLockTime(_periodId: string, defaultLockAt: string) {
-  return useMutation({ mutationFn: async (lockAt: string | null): Promise<PeriodLock> => sampleLock(lockAt, defaultLockAt), onError: (e) => notify.error(e) });
+/** PUT /forecast/periods/:periodId/lock { lockAt: ISO with offset | null }; null goes back to the default rule. The forecast is read again afterwards. */
+export function useSetLockTime(periodId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (lockAt: string | null) => (await api.put<{ data: PeriodLock }>(`/forecast/periods/${periodId}/lock`, { lockAt })).data,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: qk(getTenant(), 'forecast') }),
+    onError: (e) => notify.error(e),
+  });
 }

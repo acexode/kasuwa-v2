@@ -16,7 +16,7 @@ function LockTimeDialog({ periodId, periodName, lockAt, custom, onClose }: Pick<
   const t = useTranslations('w24cSales.lockTime');
   const f = useFormat();
   const [value, setValue] = useState<string | null>(lockAt);
-  const save = useSetLockTime(periodId, lockAt);
+  const save = useSetLockTime(periodId);
   const apply = (next: string | null) => save.mutate(next, { onSuccess: () => { notify.success(t(next ? 'saved' : 'reset')); onClose(); } });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={t('title', { period: periodName })} description={t('hint')} closeLabel={t('close')}
@@ -32,7 +32,7 @@ function LockTimeDialog({ periodId, periodName, lockAt, custom, onClose }: Pick<
 export function PeriodControls(p: Props) {
   const t = useTranslations('w24cSales.period');
   const confirm = useConfirm();
-  const remind = useRemindOwners(p.periodId, p.notSubmitted);
+  const remind = useRemindOwners(p.periodId);
   const [lockOpen, setLockOpen] = useState(false);
   const onRemind = async () => {
     const ok = await confirm({ title: t('remindTitle', { count: p.notSubmitted }), description: t('remindBody'), confirmLabel: t('remindConfirm') });

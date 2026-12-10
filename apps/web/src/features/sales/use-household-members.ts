@@ -1,9 +1,15 @@
-import { useFixtureQuery } from '@/features/w24c/fixture-data';
-import { sampleHousehold, type HouseholdMember, type HouseholdMembers } from './household-members.fixtures';
+import { useQuery } from '@tanstack/react-query';
+import { api, getTenant } from '@/lib/api';
+import { qk } from '@/lib/query-client';
 
-export type { HouseholdMember, HouseholdMembers };
+/** `emails` and `phones` are the person's stored multi-value fields. */
+export type HouseholdMember = { id: string; name: { firstName?: string; lastName?: string } | string; emails: { primaryEmail?: string } | unknown; phones: { primaryPhoneNumber?: string } | unknown };
+export type HouseholdMembers = { household: { id: string; name: string; primaryContactId: string | null }; members: HouseholdMember[] };
 
-/** Phase 2: GET /sales/households/:id/members (read on `household`). */
+/** GET /sales/households/:id/members (read on `household`). */
 export function useHouseholdMembers(householdId: string) {
-  return useFixtureQuery<HouseholdMembers>(['household', householdId], (v) => sampleHousehold(v, householdId));
+  return useQuery({
+    queryKey: qk(getTenant(), 'sales', 'households', householdId, 'members'),
+    queryFn: async () => (await api.get<{ data: HouseholdMembers }>(`/sales/households/${householdId}/members`)).data,
+  });
 }

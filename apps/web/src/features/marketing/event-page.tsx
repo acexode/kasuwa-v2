@@ -11,7 +11,6 @@ import { useMk, useMkAction } from './hooks';
 import { placeLabel, useEventTimes } from './events-page';
 import { compactMoney } from './mkt-b-ui';
 import { AttendanceCard, CancelRegistrationMenu, CloseOutEventButton } from './event-closeout';
-import { useEventCloseout } from './use-event-closeout';
 import { BodyRow, Crumbs, FilterChip, HeadRow, Pill, RelayPage, SearchBox, StatCards, Surface, relBtn, relPrimary, type PillTone } from '@/features/relay/relay-ui';
 
 type Reminder = { id: string; title: string; channel: 'whatsapp' | 'sms' | 'email'; audience: string; trigger: string; sendAt: string | null; sentCount: number; readCount: number; skippedCount?: number; status: string };
@@ -101,8 +100,6 @@ export function EventPage({ id }: { id: string }) {
   const costs = useMk<Costs>(`/marketing/events/${id}/costs`);
   const delCost = useMkAction((cid: string) => api.delete(`/marketing/events/${id}/costs/${cid}`));
   const att = useMk<Attendee[]>(`/marketing/events/${id}/attendees?${new URLSearchParams({ ...(search ? { search } : {}), ...(status ? { status } : {}), ...(deal ? { openDeal: deal } : {}) })}`);
-  const closeout = useEventCloseout(id);
-  const cancelledIds = closeout.data?.cancelledIds ?? [];
   const door = useMkAction((rid: string) => api.post(`/marketing/registrations/${rid}/check-in`), { success: t('checkedIn') });
   const delRem = useMkAction((rid: string) => api.delete(`/marketing/event-reminders/${rid}`));
   const d = detail.data;
@@ -113,7 +110,7 @@ export function EventPage({ id }: { id: string }) {
   const sub = [e.startsAt ? `${times.long(e.startsAt)} · ${times.range(e.startsAt, e.endsAt)}` : null, e.place ? (e.kind === 'online' ? placeLabel(e.place) : e.place) : null, e.host ? t('hostedBy', { host: e.host }) : null].filter(Boolean).join(' · ');
   const money = (a: Attendee['deal']) => (a?.amount?.amountMinor && a.amount.currencyCode ? compactMoney(a.amount.amountMinor, a.amount.currencyCode, f.locale) : '');
   const stage = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
-  const rows = (att.data ?? []).map((r) => (cancelledIds.includes(r.id) ? { ...r, status: 'cancelled' } : r));
+  const rows = att.data ?? [];
   const totalSrc = d.sources.reduce((n, s) => n + s.n, 0);
   const maxSrc = Math.max(1, ...d.sources.map((s) => s.n));
   const exportCsv = () => {
@@ -139,7 +136,7 @@ export function EventPage({ id }: { id: string }) {
       <div className="flex flex-wrap items-start gap-4">
         <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-1.5">
           <Crumbs items={[{ label: t('crumb.marketing'), href: `/${tenant}/marketing/events` }, { label: t('crumb.events'), href: `/${tenant}/marketing/events` }, e.name]} />
-          <div className="flex flex-wrap items-center gap-3"><h1 className="m-0 text-2xl leading-[1.25] font-semibold tracking-[-0.02em]">{e.name}</h1><Pill tone={EVENT_TONE[closeout.data?.closedOut ? 'completed' : e.status] ?? 'neutral'}>{t(`eventStatus.${closeout.data?.closedOut ? 'completed' : e.status}`)}</Pill></div>
+          <div className="flex flex-wrap items-center gap-3"><h1 className="m-0 text-2xl leading-[1.25] font-semibold tracking-[-0.02em]">{e.name}</h1><Pill tone={EVENT_TONE[e.status] ?? 'neutral'}>{t(`eventStatus.${e.status}`)}</Pill></div>
           <span className="text-md text-slate tabular-nums">{sub}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">

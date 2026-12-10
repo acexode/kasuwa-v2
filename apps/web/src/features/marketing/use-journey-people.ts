@@ -1,23 +1,46 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, getTenant } from '@/lib/api';
+import { personCards } from '@/lib/person-cards';
+import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
-import { useFixtureQuery, useFixtureWriter } from '../w24c/fixture-data';
-import { journeyPeopleFixture, type JourneyPerson } from './journey-people.fixtures';
+import { STEP_CHIP } from './journey-tree';
+import type { JourneyStep } from '@kasuwa/shared';
 
-export type { JourneyPerson };
+/** GET /marketing/journeys/:id/enrolments rows plus the person's name and the kind of the step they are on (`stepLabel` is a `chip.*` key of the journey builder). */
+export type JourneyPerson = {
+  id: string; personId: string; status: 'active' | 'completed' | 'goal_reached' | 'exited'; currentStep: string | null; nextRunAt: string | null;
+  exitReason: string | null; enteredAt: string; finishedAt: string | null; version: number; personName: string; stepLabel: string | null;
+};
 
-const key = (journeyId: string) => ['journey-people', journeyId];
+type Row = Omit<JourneyPerson, 'personName' | 'stepLabel'>;
 
-/** Phase 2: GET /marketing/journeys/:id/enrolments?status=&version= -> { data: row[] } (newest first, at most 100); name and step label are joined client-side. */
+const key = (journeyId: string) => qk(getTenant(), 'marketing', 'journeys', journeyId, 'people');
+
+/** GET /marketing/journeys/:id/enrolments (read on `journey`, newest first, at most 100); names from /records/person/query, steps from the journey record. */
 export function useJourneyPeople(journeyId: string) {
-  return useFixtureQuery(key(journeyId), journeyPeopleFixture);
+  return useQuery({
+    queryKey: key(journeyId),
+    queryFn: async (): Promise<JourneyPerson[]> => {
+      const [rows, journey] = await Promise.all([
+        api.get<{ data: Row[] }>(`/marketing/journeys/${journeyId}/enrolments`),
+        api.get<{ data: { definition?: { steps?: JourneyStep[] } } }>(`/records/journey/${journeyId}`),
+      ]);
+      const cards = await personCards(rows.data.map((r) => r.personId));
+      const steps = new Map((journey.data.definition?.steps ?? []).map((s) => [s.id, s]));
+      return rows.data.map((r) => {
+        const step = r.currentStep ? steps.get(r.currentStep) : undefined;
+        return { ...r, personName: cards.get(r.personId)?.name ?? '', stepLabel: step ? STEP_CHIP[step.type] : null };
+      });
+    },
+  });
 }
 
-/** Phase 2: POST /marketing/journeys/enrolments/:enrolmentId/exit (MARKETING_SEND). The person leaves the journey; nothing already sent is recalled. */
+/** POST /marketing/journeys/enrolments/:enrolmentId/exit (MARKETING_SEND). The person leaves the journey; nothing already sent is recalled. */
 export function useExitJourney(journeyId: string) {
-  const write = useFixtureWriter<JourneyPerson[]>(key(journeyId));
+  const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (enrolmentId: string) => enrolmentId,
-    onSuccess: (id) => write((list) => list.map((e) => (e.id === id ? { ...e, status: 'exited', exitReason: 'manual', nextRunAt: null, currentStep: null, stepLabel: null, finishedAt: new Date().toISOString() } : e))),
+    mutationFn: async (enrolmentId: string) => { await api.post(`/marketing/journeys/enrolments/${enrolmentId}/exit`); return enrolmentId; },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: key(journeyId) }),
     onError: (e) => notify.error(e),
   });
 }

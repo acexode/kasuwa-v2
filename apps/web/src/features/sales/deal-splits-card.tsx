@@ -7,17 +7,15 @@ import { useAccess } from '@/features/actions/access';
 import { useMembers } from '@/features/activities/api';
 import { Pill } from '@/features/relay/relay-ui';
 import { notify } from '@/shell/notify';
-import { totalOf, type SplitInput } from './deal-splits.fixtures';
-import { useDealSplits, useSaveSplits } from './use-deal-splits';
+import { totalOf, useDealSplits, useSaveSplits, type SplitInput } from './use-deal-splits';
 
 /** Who shares the credit for a deal. The shares must add up to 100% before they can be saved. */
 export function DealSplitsCard({ opportunityId }: { opportunityId: string }) {
   const t = useTranslations('w24cSales.splits');
   const { can } = useAccess();
   const members = useMembers();
-  const seed = (members.data ?? []).slice(0, 2).map((m) => m.id);
-  const q = useDealSplits(opportunityId, seed);
-  const save = useSaveSplits(opportunityId, seed);
+  const q = useDealSplits(opportunityId);
+  const save = useSaveSplits(opportunityId);
   const [rows, setRows] = useState<SplitInput[]>([]);
   const [dirty, setDirty] = useState(false);
   useEffect(() => { if (q.data && !dirty) setRows(q.data.splits.map(({ memberId, percent, splitType }) => ({ memberId, percent, splitType }))); }, [q.data, dirty]);

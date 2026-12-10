@@ -13,6 +13,7 @@ const TONE: Record<string, PillTone> = { active: 'champagne', completed: 'neutra
 /** Results view of a journey: who is in it right now, with a way to take one person out. */
 export function JourneyPeopleCard({ journeyId }: { journeyId: string }) {
   const t = useTranslations('w24cMarketing.journeyPeople');
+  const chip = useTranslations('mktA.journey');
   const confirm = useConfirm();
   const access = useAccess();
   const q = useJourneyPeople(journeyId);
@@ -37,7 +38,7 @@ export function JourneyPeopleCard({ journeyId }: { journeyId: string }) {
               <Initials name={e.personName} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-[14px] font-medium">{e.personName}</span>
-                <span className="truncate text-[12px] text-slate">{e.status === 'active' ? (e.stepLabel ? t('atStep', { step: e.stepLabel }) : t('waiting')) : t(`reason.${e.exitReason ?? e.status}`)}</span>
+                <span className="truncate text-[12px] text-slate">{e.status === 'active' ? (e.stepLabel ? t('atStep', { step: chip(`chip.${e.stepLabel}`) }) : t('waiting')) : t(`reason.${e.exitReason ?? e.status}`)}</span>
               </span>
               {e.status === 'active'
                 ? <button type="button" className={relRowBtn} disabled={!canExit || exit.isPending} title={canExit ? undefined : t('noAccess')} onClick={() => void onExit(e)}>{t('exit')}</button>

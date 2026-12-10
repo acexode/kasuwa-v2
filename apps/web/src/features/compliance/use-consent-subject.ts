@@ -1,35 +1,64 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, getTenant } from '@/lib/api';
+import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
-import { useFixtureQuery, useFixtureWriter } from '../w24c/fixture-data';
-import { consentSubjectFixture, type ConsentSubject, type ConsentSubjectData } from './consent-subject.fixtures';
 
-export type { ConsentSubject, ConsentSubjectData, ConsentStanding, ConsentLedgerRow, ProcessingBasis } from './consent-subject.fixtures';
+export type ConsentSubject = { kind: 'person' | 'lead'; id: string } | { kind: 'point'; address: string };
 
-const keyOf = (s: ConsentSubject) => ['consent-subject', s.kind, s.kind === 'point' ? s.address : s.id];
+/** Rows of GET /consent/people/:id, /consent/leads/:id and /consent/contact-points?address= (standing = the latest row per purpose and channel). */
+export type ConsentStanding = { purpose: string; channel: string; status: string; lawfulBasis: string; since: string; expiresAt: string | null; subjectType?: string };
+export type ConsentLedgerRow = { id: string; purpose: string; channel: string; status: string; source: string | null; textVersion: string | null; ipAddress: string | null; createdAt: string; subjectType?: string };
+export type ProcessingBasis = { id: string; purpose: string; lawfulBasis: string; noticeVersion: string | null; source: string | null; recordedAt: string };
+export type ConsentSubjectData = { standing: ConsentStanding[]; ledger: ConsentLedgerRow[]; processing: ProcessingBasis[] };
+
+const keyOf = (s: ConsentSubject) => qk(getTenant(), 'consent', s.kind, s.kind === 'point' ? s.address : s.id);
+
+const base = (s: ConsentSubject) => (s.kind === 'person' ? `/consent/people/${s.id}` : s.kind === 'lead' ? `/consent/leads/${s.id}` : '/consent/contact-points');
 
 /**
- * Phase 2, by subject:
- *  person -> GET /consent/people/:personId; grant/withdraw POST /consent/people/:id/grant|withdraw; processing POST /consent/people/:id/processing
- *  lead   -> GET /consent/leads/:leadId; POST /consent/leads/:id/grant|withdraw|processing (update on `lead`)
- *  point  -> GET /consent/contact-points?address=; POST /consent/contact-points/grant|withdraw { address, purpose, channel, source } (create on `consentRecord`)
+ * By subject:
+ *  person -> GET /consent/people/:personId (read on `person` and `consentRecord`)
+ *  lead   -> GET /consent/leads/:leadId (read on `lead` and `consentRecord`)
+ *  point  -> GET /consent/contact-points?address= (read on `consentRecord`)
  */
 export function useConsentSubject(subject: ConsentSubject, enabled = true) {
-  return useFixtureQuery(keyOf(subject), (v) => consentSubjectFixture(v, subject), enabled);
+  return useQuery({
+    queryKey: keyOf(subject),
+    enabled,
+    queryFn: async (): Promise<ConsentSubjectData> => {
+      const r = (await api.get<{ data: Partial<ConsentSubjectData> }>(base(subject), subject.kind === 'point' ? { query: { address: subject.address } } : undefined)).data;
+      return { standing: r.standing ?? [], ledger: r.ledger ?? [], processing: r.processing ?? [] };
+    },
+  });
 }
 
+/**
+ * Grant, withdraw and processing basis:
+ *  person -> POST /consent/people/:id/grant|withdraw|processing
+ *  lead   -> POST /consent/leads/:id/grant|withdraw|processing (update on `lead`)
+ *  point  -> POST /consent/contact-points/grant|withdraw { address, ... } (create on `consentRecord`)
+ */
 export function useConsentActions(subject: ConsentSubject) {
-  const write = useFixtureWriter<ConsentSubjectData>(keyOf(subject));
-  const record = (status: 'GRANTED' | 'WITHDRAWN') => (d: ConsentSubjectData, v: { channel: string; purpose: string }): ConsentSubjectData => {
-    const now = new Date().toISOString();
-    const row = { id: `new-${d.ledger.length + 1}`, purpose: v.purpose, channel: v.channel, status, source: 'agent', textVersion: null, ipAddress: null, createdAt: now };
-    const standing = d.standing.filter((s) => !(s.purpose === v.purpose && s.channel === v.channel));
-    return { ...d, ledger: [row, ...d.ledger], standing: [{ purpose: v.purpose, channel: v.channel, status, lawfulBasis: 'CONSENT', since: now, expiresAt: null }, ...standing] };
-  };
-  const grant = useMutation({ mutationFn: async (v: { channel: string; purpose: string }) => v, onSuccess: (v) => write((d) => record('GRANTED')(d, v)), onError: (e) => notify.error(e) });
-  const withdraw = useMutation({ mutationFn: async (v: { channel: string; purpose: string }) => v, onSuccess: (v) => write((d) => record('WITHDRAWN')(d, v)), onError: (e) => notify.error(e) });
+  const qc = useQueryClient();
+  const done = () => void qc.invalidateQueries({ queryKey: keyOf(subject) });
+  const path = (verb: 'grant' | 'withdraw') => (subject.kind === 'point' ? `/consent/contact-points/${verb}` : `${base(subject)}/${verb}`);
+  const extra = subject.kind === 'point' ? { address: subject.address } : {};
+  const grant = useMutation({
+    mutationFn: async (v: { channel: string; purpose: string }) => api.post(path('grant'), { ...v, ...extra, source: 'agent' }),
+    onSuccess: done,
+    onError: (e) => notify.error(e),
+  });
+  const withdraw = useMutation({
+    mutationFn: async (v: { channel: string; purpose: string }) => api.post(path('withdraw'), { ...v, ...extra, source: 'agent' }),
+    onSuccess: done,
+    onError: (e) => notify.error(e),
+  });
   const processing = useMutation({
-    mutationFn: async (v: { lawfulBasis: string; purpose: string; noticeVersion?: string }) => v,
-    onSuccess: (v) => write((d) => ({ ...d, processing: [{ id: `pb-${d.processing.length + 1}`, purpose: v.purpose, lawfulBasis: v.lawfulBasis, noticeVersion: v.noticeVersion ?? null, source: 'agent', recordedAt: new Date().toISOString() }, ...d.processing] })),
+    mutationFn: async (v: { lawfulBasis: string; purpose: string; noticeVersion?: string }) => {
+      if (subject.kind === 'point') throw new Error('A processing basis belongs to a contact or a lead');
+      return api.post(`${base(subject)}/processing`, { ...v, source: 'agent' });
+    },
+    onSuccess: done,
     onError: (e) => notify.error(e),
   });
   return { grant, withdraw, processing };

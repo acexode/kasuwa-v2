@@ -8,7 +8,7 @@ import { useMembers } from '@/features/activities/api';
 import { useAssignLead, type LeadAssignResult } from './use-lead-assign';
 
 /** Re-run the assignment rules on a lead and say who they chose and why. */
-export function LeadAssignCard({ leadId, ownerId }: { leadId: string; ownerId: string | null }) {
+export function LeadAssignCard({ leadId }: { leadId: string }) {
   const t = useTranslations('w24cLeads.assign');
   const { can } = useAccess();
   const members = useMembers();
@@ -23,7 +23,7 @@ export function LeadAssignCard({ leadId, ownerId }: { leadId: string; ownerId: s
       {line && <p role="status" className="m-0 text-[13px] font-medium">{line}</p>}
       {can('lead', 'update') && (
         <Button size="sm" variant="secondary" className="w-fit" disabled={assign.isPending || members.isPending}
-          onClick={() => assign.mutate({ candidateOwnerIds: (members.data ?? []).map((m) => m.id), currentOwnerId: result?.ownerId ?? ownerId }, { onSuccess: setResult })}>{t('run')}</Button>
+          onClick={() => assign.mutate(undefined, { onSuccess: setResult })}>{t('run')}</Button>
       )}
     </section>
   );

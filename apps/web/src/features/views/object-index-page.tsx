@@ -34,7 +34,7 @@ import { AGGREGATE_LABELS, formatAggregate } from './aggregates';
 import { CalendarView } from './calendar-view';
 import { flattenPages, useAggregate, useColumnAggregates, useBulk, usePatchRecord, useRealtimeRecords, useRecordList, useViewMutations, useViews } from './data';
 import { BulkTagsDialog } from './bulk-tags-dialog';
-import { TAGGABLE } from './bulk-tags.fixtures';
+import { TAGGABLE } from './use-bulk-tags';
 import { ExportDialog } from './export-dialog';
 import { FilterBar } from './filter-builder';
 import { rangeFilter, visibleRange, type CalendarLayout } from './grouping';

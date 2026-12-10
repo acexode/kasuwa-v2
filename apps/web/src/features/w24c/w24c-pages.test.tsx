@@ -6,7 +6,7 @@ import { messages, renderApp } from '@/test/render';
 import { server } from '@/test/msw';
 import w24cLeads from '../../../messages/en/w24cLeads.json';
 import w24cSales from '../../../messages/en/w24cSales.json';
-import { setFixtureVariant } from './fixture-data';
+import { serve } from './test-routes';
 import { LeadCapturePage } from '../sales/lead-capture-page';
 import { PeriodControls } from '../forecasting/period-controls';
 import { RelationSections } from '../record-page/record-fields';
@@ -22,7 +22,7 @@ const msgs = { ...messages, w24cLeads, w24cSales } as Record<string, unknown>;
 const show = (ui: React.ReactElement) => renderApp(ui, { msgs });
 
 beforeEach(() => {
-  setFixtureVariant('populated');
+  serve('populated');
   flags = new Set(['SALES_ADMIN']);
   server.use(
     http.post('/api/v1/auth/refresh', () => new HttpResponse(null, { status: 401 })),
@@ -39,7 +39,7 @@ describe('lead capture settings', () => {
     expect(screen.getByRole('button', { name: w24cLeads.capture.rotate })).toBeInTheDocument();
   });
   it('offers to create a secret when none exists', async () => {
-    setFixtureVariant('empty');
+    serve('empty');
     show(<LeadCapturePage />);
     expect(await screen.findByText(w24cLeads.capture.notConfigured)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: w24cLeads.capture.create })).toBeInTheDocument();

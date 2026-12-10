@@ -17,8 +17,8 @@ export function CloseOutEventButton({ eventId, status }: { eventId: string; stat
   const q = useEventCloseout(eventId);
   const stats = q.data?.stats;
   const waiting = stats ? Math.max(0, stats.registered - stats.attended - stats.noShow) : 0;
-  const close = useCloseOutEvent(eventId, waiting);
-  const done = status === 'completed' || status === 'cancelled' || !!q.data?.closedOut;
+  const close = useCloseOutEvent(eventId);
+  const done = status === 'completed' || status === 'cancelled';
   if (done) return null;
   const allowed = access.has('MARKETING_MANAGE');
   const onClick = async () => {
@@ -29,11 +29,11 @@ export function CloseOutEventButton({ eventId, status }: { eventId: string; stat
 }
 
 /** The "..." on an attendee row: cancel a registration that has not been checked in. */
-export function CancelRegistrationMenu({ eventId, registrationId, name }: { eventId: string; registrationId: string; name: string }) {
+export function CancelRegistrationMenu({ registrationId, name }: { eventId?: string; registrationId: string; name: string }) {
   const t = useTranslations('w24cMarketing.closeOut');
   const confirm = useConfirm();
   const access = useAccess();
-  const cancel = useCancelRegistration(eventId);
+  const cancel = useCancelRegistration();
   if (!access.has('MARKETING_MANAGE')) return null;
   const onCancel = async () => {
     if (await confirm({ title: t('cancelTitle', { name }), description: t('cancelBody'), confirmLabel: t('cancelConfirm'), cancelLabel: t('keep'), danger: true })) cancel.mutate(registrationId);
