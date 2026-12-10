@@ -84,6 +84,10 @@ export class AccessService {
     await this.resync(ctx, objectId);
   }
 
+  async listObjects(ctx: RequestContext) {
+    return this.db.withTenantTx(ctx, (tx) => rows(tx, sql`select id, api_name as "apiName", label_plural as "labelPlural", is_private as "isPrivate", is_custom as "isCustom" from object_metadata where is_active order by label_plural`));
+  }
+
   // --- access paths --------------------------------------------------------------
   async listPaths(ctx: RequestContext) {
     return this.db.withTenantTx(ctx, (tx) => rows(tx, sql`select id, object_id as "objectId", label, chain from access_path order by created_at`));

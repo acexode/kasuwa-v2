@@ -12,6 +12,7 @@ import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
 import { useConfirm } from '@/shell/confirm';
 import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
+import { ReportSchedulesSheet } from './report-schedules-sheet';
 
 type Row = { id: string; title: string };
 
@@ -25,6 +26,7 @@ export function DashboardsListPage() {
   const list = useQuery({ queryKey: key, queryFn: async () => (await api.get<ListResponse<Row>>('/dashboards')).data });
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
+  const [scheduling, setScheduling] = useState<Row | null>(null);
   const create = useMutation({
     mutationFn: async () => (await api.post<ItemResponse<Row>>('/dashboards', { title: name.trim() })).data,
     onSuccess: (d) => router.push(`/${tenant}/dashboards/${d.id}`),
@@ -47,6 +49,7 @@ export function DashboardsListPage() {
                 <Link href={`/${tenant}/dashboards/${d.id}`} className="font-medium hover:underline">{d.title}</Link>
                 <DropdownMenu align="end" trigger={<Button size="sm" variant="ghost" aria-label={t('menuFor', { name: d.title })}>…</Button>} items={[
                   { label: t('duplicate'), onSelect: () => dup.mutate(d.id) },
+                  { label: t('emailSchedule'), onSelect: () => setScheduling(d) },
                   { label: t('delete'), danger: true, onSelect: async () => { if (await confirm({ title: t('deleteTitle', { name: d.title }), confirmLabel: t('delete'), danger: true })) del.mutate(d.id); } },
                 ]} />
               </Card>
@@ -54,6 +57,7 @@ export function DashboardsListPage() {
           ))}
         </ul>
       )}
+      {scheduling ? <ReportSchedulesSheet dashboardId={scheduling.id} dashboardTitle={scheduling.title} open onOpenChange={(o) => !o && setScheduling(null)} /> : null}
       <Dialog open={creating} onOpenChange={setCreating} title={t('newDashboard')} footer={<Button variant="primary" disabled={!name.trim() || create.isPending} onClick={() => create.mutate()}>{t('create')}</Button>}>
         <Input autoFocus aria-label={t('name')} placeholder={t('name')} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && name.trim() && create.mutate()} />
       </Dialog>

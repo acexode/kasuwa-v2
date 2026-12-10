@@ -65,7 +65,11 @@
     "dnd": "Ne pas déranger",
     "retention": "Conservation et blocages juridiques",
     "encryption": "Chiffrement",
-    "registers": "Registres"
+    "registers": "Registres",
+    "permission-sets": "Ensembles de permissions",
+    "record-access": "Accès aux enregistrements",
+    "currency": "Devise",
+    "programmes": "Membres des programmes"
   },
   "groupDesc": {
     "you": "Rien que pour vous",
@@ -132,7 +136,11 @@
     "dnd": "Registre NCC et refus",
     "retention": "Durée de conservation, blocages juridiques",
     "encryption": "Protéger les champs sensibles",
-    "registers": "Transferts de données et sous-traitants"
+    "registers": "Transferts de données et sous-traitants",
+    "permission-sets": "Un accès en plus d'un rôle",
+    "record-access": "Objets privés et chemins d'accès",
+    "currency": "Devise de référence et taux de change",
+    "programmes": "Qui travaille sur chaque programme client"
   },
   "back": "Retour à l’app",
   "search": "Rechercher dans les paramètres",

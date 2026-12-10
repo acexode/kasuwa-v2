@@ -99,5 +99,6 @@
       "GAUGE": "Avancement vers un objectif",
       "RICH_TEXT": "Notes et contexte"
     }
-  }
+  },
+  "emailSchedule": "Envoi par e-mail…"
 }

@@ -65,7 +65,11 @@
     "dnd": "Do not disturb",
     "retention": "Retention and legal holds",
     "encryption": "Encryption",
-    "registers": "Registers"
+    "registers": "Registers",
+    "permission-sets": "Permission sets",
+    "record-access": "Record access",
+    "currency": "Currency",
+    "programmes": "Programme members"
   },
   "groupDesc": {
     "you": "Just for you",
@@ -132,7 +136,11 @@
     "dnd": "NCC registry and opt-outs",
     "retention": "How long data is kept, legal holds",
     "encryption": "Protect sensitive fields",
-    "registers": "Data transfers and sub-processors"
+    "registers": "Data transfers and sub-processors",
+    "permission-sets": "Extra access on top of a role",
+    "record-access": "Private objects and access paths",
+    "currency": "Corporate currency and exchange rates",
+    "programmes": "Who works on each client programme"
   },
   "back": "Back to app",
   "search": "Search settings",

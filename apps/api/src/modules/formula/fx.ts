@@ -51,9 +51,9 @@ export function buildFxConverter(rates: FxRateRow[], corporate: string | null): 
 
 @Injectable()
 export class FxService {
-  async getSettings(tx: Tx): Promise<{ corporateCurrency: string; provider: string }> {
-    const r = await row<{ corporate_currency: string; provider: string }>(tx, sql`select corporate_currency, provider from fx_setting limit 1`);
-    return { corporateCurrency: r?.corporate_currency ?? 'NGN', provider: r?.provider ?? 'manual' };
+  async getSettings(tx: Tx): Promise<{ corporateCurrency: string; provider: string; lastSyncedAt: string | null }> {
+    const r = await row<{ corporate_currency: string; provider: string; last_synced_at: string | null }>(tx, sql`select corporate_currency, provider, last_synced_at from fx_setting limit 1`);
+    return { corporateCurrency: r?.corporate_currency ?? 'NGN', provider: r?.provider ?? 'manual', lastSyncedAt: r?.last_synced_at ? new Date(r.last_synced_at).toISOString() : null };
   }
 
   async setCorporateCurrency(tx: Tx, tenantId: string, currency: string): Promise<void> {
@@ -94,7 +94,10 @@ export class FxService {
 
   async syncFromProvider(tx: Tx, tenantId: string, provider: FxRateProvider, date: string, base: string, quotes: string[]): Promise<number> {
     const fetched = await provider.fetchRates(date, base, quotes);
-    return this.upsertRates(tx, tenantId, fetched.map((f) => ({ date, base, quote: f.quote, rate: f.rate, source: provider.name })));
+    const n = await this.upsertRates(tx, tenantId, fetched.map((f) => ({ date, base, quote: f.quote, rate: f.rate, source: provider.name })));
+    await tx.execute(sql`insert into fx_setting (tenant_id, provider, last_synced_at) values (${tenantId}, ${provider.name}, now())
+      on conflict (tenant_id) do update set provider = excluded.provider, last_synced_at = excluded.last_synced_at, updated_at = now()`);
+    return n;
   }
 
   /** Loads the tenant's rates into a synchronous converter for the TypeScript evaluator. */

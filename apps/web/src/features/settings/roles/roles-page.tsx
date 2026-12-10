@@ -14,17 +14,17 @@ import { FieldPermissionsEditor, type FieldPerm } from './field-permissions';
 import { RuleBuilder, type RuleObject } from './rule-builder';
 
 type ObjectMeta = RuleObject;
-type ObjPerm = { objectId: string; canRead: boolean | null; canCreate: boolean | null; canUpdate: boolean | null; canSoftDelete: boolean | null; canDestroy: boolean | null };
+export type ObjPerm = { objectId: string; canRead: boolean | null; canCreate: boolean | null; canUpdate: boolean | null; canSoftDelete: boolean | null; canDestroy: boolean | null };
 type RoleDetail = Role & { objectPermissions: ObjPerm[]; fieldPermissions?: FieldPerm[] };
 type Node = { id: string; label: string; memberCount: number; children: Node[] };
-type Action = 'canRead' | 'canCreate' | 'canUpdate' | 'canSoftDelete' | 'canDestroy';
-const ACTIONS: { key: Action; label: string }[] = [
+export type Action = 'canRead' | 'canCreate' | 'canUpdate' | 'canSoftDelete' | 'canDestroy';
+export const ACTIONS: { key: Action; label: string }[] = [
   { key: 'canRead', label: 'see' }, { key: 'canCreate', label: 'create' }, { key: 'canUpdate', label: 'edit' }, { key: 'canSoftDelete', label: 'delete' }, { key: 'canDestroy', label: 'erase' },
 ];
 
 /** Which objects sit under which heading. Every other object sits behind "more objects". */
-const ALL_OF = { canRead: 'canReadAll', canCreate: 'canCreateAll', canUpdate: 'canUpdateAll', canSoftDelete: 'canSoftDeleteAll', canDestroy: 'canDestroyAll' } as const;
-const GROUPS: { id: 'sales' | 'service' | 'money'; objects: string[] }[] = [
+export const ALL_OF = { canRead: 'canReadAll', canCreate: 'canCreateAll', canUpdate: 'canUpdateAll', canSoftDelete: 'canSoftDeleteAll', canDestroy: 'canDestroyAll' } as const;
+export const GROUPS: { id: 'sales' | 'service' | 'money'; objects: string[] }[] = [
   { id: 'sales', objects: ['lead', 'person', 'company', 'opportunity', 'quote'] },
   { id: 'service', objects: ['conversation', 'call', 'ticket'] },
   { id: 'money', objects: ['invoice', 'payment'] },
@@ -35,7 +35,7 @@ const ABILITIES = ['EXPORT_CSV', 'IMPORT_CSV', 'UPLOAD_FILE', 'DOWNLOAD_FILE', '
 export type Saver = { dirty: boolean; pending: boolean; run: () => void; discard: () => void; summary: string };
 
 /** One cell: a pill saying how far the role reaches, with a menu to change it. A denied action is a dash. */
-function ScopeCell({ v, fallback, disabled, label, onChange }: { v: boolean | null; fallback: boolean; disabled: boolean; label: string; onChange: (v: boolean | null) => void }) {
+export function ScopeCell({ v, fallback, disabled, label, onChange }: { v: boolean | null; fallback: boolean; disabled: boolean; label: string; onChange: (v: boolean | null) => void }) {
   const t = useTranslations('w20b');
   // An unset cell follows the role-wide switch ("can read all" and so on), so it shows what the role really does.
   const effective = v ?? fallback;

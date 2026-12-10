@@ -37,8 +37,19 @@ export type SetGrants = {
 export class PermissionSetsService {
   constructor(private readonly db: DbService) {}
 
+  /** Each set with the object grants it carries and how many members hold it (additive over the plain row). */
   async list(ctx: RequestContext) {
-    return this.db.withTenantTx(ctx, async (tx) => (await rows<SetRow>(tx, sql`select * from permission_set order by label`)).map(present));
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const sets = await rows<SetRow>(tx, sql`select * from permission_set order by label`);
+      const grants = await rows<{ permission_set_id: string; object_id: string; can_read: boolean | null; can_create: boolean | null; can_update: boolean | null; can_soft_delete: boolean | null; can_destroy: boolean | null }>(
+        tx, sql`select permission_set_id, object_id, can_read, can_create, can_update, can_soft_delete, can_destroy from permission_set_object`);
+      const counts = await rows<{ permission_set_id: string; n: string }>(tx, sql`select permission_set_id, count(*)::text as n from permission_set_assignment group by permission_set_id`);
+      return sets.map((s) => ({
+        ...present(s),
+        objectPermissions: grants.filter((g) => g.permission_set_id === s.id).map((g) => ({ objectId: g.object_id, canRead: g.can_read, canCreate: g.can_create, canUpdate: g.can_update, canSoftDelete: g.can_soft_delete, canDestroy: g.can_destroy })),
+        memberCount: Number(counts.find((c) => c.permission_set_id === s.id)?.n ?? 0),
+      }));
+    });
   }
 
   async create(ctx: RequestContext, input: unknown) {

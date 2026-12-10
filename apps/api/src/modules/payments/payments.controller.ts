@@ -112,6 +112,12 @@ export class PaymentsController {
     return { data: await this.recon.record(ctx, b) };
   }
 
+  @Get('payment-links')
+  async listLinks(@Ctx() ctx: RequestContext, @Query('invoiceId', ParseUUIDPipe) invoiceId: string) {
+    await this.perms.assertObject(ctx, 'invoice', 'read');
+    return { data: await this.payments.listLinks(ctx, invoiceId) };
+  }
+
   @Post('payment-links')
   async createLink(@Ctx() ctx: RequestContext, @Body() body: unknown) {
     this.perms.assertFlag(ctx, PermissionFlag.PAYMENT_LINK_CREATE);

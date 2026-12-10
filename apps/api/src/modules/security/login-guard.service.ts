@@ -1,6 +1,7 @@
 import { HttpException, Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { DbService, row, rows } from '../../core/db/db.service';
+import type { RequestContext } from '../../core/request-context/request-context';
 import { badRequest } from './errors';
 import { isLocked, LockoutState, progressiveDelayMs, recordFailure } from './lib/lockout';
 import { isIpAllowed } from './lib/ip-allowlist';
@@ -54,6 +55,17 @@ export class LoginGuardService {
 
   async recentAttempts(email: string, limit = 50) {
     return this.db.withGlobalTx((tx) => rows(tx, sql`select ip, user_agent, success, reason, created_at from login_attempt where email_key = ${email.trim().toLowerCase()} order by created_at desc limit ${limit}`));
+  }
+
+  /** Members of this workspace who are locked out right now (the lockout table itself is global, so it is narrowed to this tenant's members). */
+  async listLocked(ctx: RequestContext, now: Date = new Date()): Promise<{ email: string; name: string | null; failedAttempts: number; lockedUntil: string; lastIp: string | null }[]> {
+    const people = await this.db.withTenantTx(ctx, (tx) => rows<{ email: string; name: string }>(tx, sql`select lower(u.email) as email, u.name from tenant_member m join "user" u on u.id = m.user_id where m.status <> 'invited'`));
+    if (!people.length) return [];
+    const emails = people.map((p) => p.email);
+    const locks = await this.db.withGlobalTx((tx) => rows<{ email_key: string; failures: number; locked_until: string; ip: string | null }>(tx,
+      sql`select l.email_key, l.failures, l.locked_until, (select a.ip from login_attempt a where a.email_key = l.email_key and not a.success order by a.created_at desc limit 1) as ip
+          from login_lockout l where l.email_key in (${sql.join(emails.map((e) => sql`${e}`), sql`, `)}) and l.locked_until > ${now.toISOString()}::timestamptz order by l.locked_until`));
+    return locks.map((l) => ({ email: l.email_key, name: people.find((p) => p.email === l.email_key)?.name || null, failedAttempts: l.failures, lockedUntil: new Date(l.locked_until).toISOString(), lastIp: l.ip }));
   }
 
   /** Admin unlock. */
