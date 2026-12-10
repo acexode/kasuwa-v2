@@ -121,7 +121,7 @@ describe('permission sets', () => {
 describe('record access', () => {
   const access = (paths: unknown[], isPrivate: string[] = ['o-quote']) => server.use(
     http.get('/api/v1/access/paths', () => ok(paths)),
-    http.get('/api/v1/access/objects', () => ok(OBJECTS.map((o) => ({ ...o, isPrivate: isPrivate.includes(o.id) })))),
+    http.get('/api/v1/access/objects', () => ok([...OBJECTS, { id: 'o-badge', apiName: 'badge', labelPlural: 'Badges' }, { id: 'o-proj', apiName: 'project', labelPlural: 'Projects', isCustom: true }].map((o) => ({ isCustom: false, ...o, isPrivate: isPrivate.includes(o.id) })))),
   );
   it('lists private objects and access paths, and makes an object private', async () => {
     access([{ id: 'ap-1', objectId: 'o-quote', label: 'Quotes follow the deal', chain: [{ fromField: 'opportunityId', toObject: 'opportunity' }] }]);
@@ -129,7 +129,10 @@ describe('record access', () => {
     server.use(http.put('/api/v1/access/objects/o-lead/private', async ({ request }) => { sent = await request.json(); return new HttpResponse(null, { status: 204 }); }));
     renderApp(<RecordAccessPage />, { msgs });
     expect(await screen.findByText('Quotes follow the deal')).toBeTruthy();
-    expect(screen.getByText('1 of 4 objects are private.')).toBeTruthy();
+    expect(screen.getByText('1 of 5 objects are private.')).toBeTruthy();
+    expect(screen.queryByText('Badges')).toBeNull();
+    expect(screen.getByText('Projects')).toBeTruthy();
+    expect(screen.getAllByRole('switch')[0]!.getAttribute('aria-label')).toBe('Make Quotes private');
     await userEvent.click(screen.getByRole('switch', { name: 'Make Leads private' }));
     await waitFor(() => expect(sent).toEqual({ private: true }));
   });

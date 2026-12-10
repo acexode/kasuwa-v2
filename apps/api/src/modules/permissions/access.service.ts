@@ -85,7 +85,7 @@ export class AccessService {
   }
 
   async listObjects(ctx: RequestContext) {
-    return this.db.withTenantTx(ctx, (tx) => rows(tx, sql`select id, api_name as "apiName", label_plural as "labelPlural", is_private as "isPrivate" from object_metadata where is_active order by label_plural`));
+    return this.db.withTenantTx(ctx, (tx) => rows(tx, sql`select id, api_name as "apiName", label_plural as "labelPlural", is_private as "isPrivate", is_custom as "isCustom" from object_metadata where is_active order by label_plural`));
   }
 
   // --- access paths --------------------------------------------------------------
