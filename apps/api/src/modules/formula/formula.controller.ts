@@ -1,10 +1,10 @@
 import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
-import { PermissionFlag } from '@kasuwa/shared';
+import { ExprError, PermissionFlag } from '@kasuwa/shared';
 import { Ctx, TenantRoute } from '../../core/auth/guards';
 import { DbService } from '../../core/db/db.service';
-import { parse } from '../../core/http/problem';
+import { parse, unprocessable } from '../../core/http/problem';
 import { PermissionService } from '../../core/permissions/permission.service';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { DefsService } from '../metadata-advanced/defs.service';
@@ -61,7 +61,13 @@ export class FormulaController {
     return {
       data: await this.dbs.withTenantTx(ctx, async (tx) => {
         const { defs, object } = await this.defs.objectById(tx, objectId);
-        return { updated: await this.formulas.recomputeStored(tx, defs, object) };
+        // A stored formula that no longer compiles is the admin's to fix, not a server fault.
+        try {
+          return { updated: await this.formulas.recomputeStored(tx, defs, object) };
+        } catch (e) {
+          if (e instanceof ExprError) throw unprocessable(`A stored formula cannot be computed: ${e.message}`);
+          throw e;
+        }
       }),
     };
   }
