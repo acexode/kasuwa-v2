@@ -890,7 +890,13 @@
       "suppressed": "Address suppressed",
       "channel_not_configured": "Channel not connected",
       "frequency_cap": "Held back by the frequency cap",
-      "no_email": "No email address"
+      "no_email": "No email address",
+      "blocked_no_consent": "No marketing consent",
+      "blocked_no_recipient": "No phone number or address",
+      "blocked_outside_window": "Outside the messaging window",
+      "blocked_template_not_approved": "Template not approved",
+      "blocked_no_channel": "Channel not connected",
+      "blocked_invalid": "Message was invalid"
     },
     "optOuts": "Opt-outs · {n}",
     "optOutBody": "Honoured immediately. They were removed from journeys and won’t get marketing on any channel until they opt back in.",

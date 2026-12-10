@@ -890,7 +890,13 @@
       "suppressed": "Address suppressed",
       "channel_not_configured": "Channel no connect",
       "frequency_cap": "Frequency cap hold dem back",
-      "no_email": "No email address"
+      "no_email": "No email address",
+      "blocked_no_consent": "No marketing consent",
+      "blocked_no_recipient": "No phone number or address",
+      "blocked_outside_window": "Outside di messaging window",
+      "blocked_template_not_approved": "Template never pass approval",
+      "blocked_no_channel": "Channel no connect",
+      "blocked_invalid": "Message no correct"
     },
     "optOuts": "Opt-outs · {n}",
     "optOutBody": "Dem honour am sharp sharp. Dem remove dem from journeys and dem no go get marketing for any channel until dem opt back in.",
