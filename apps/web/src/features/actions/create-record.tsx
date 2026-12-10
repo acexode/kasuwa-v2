@@ -10,6 +10,7 @@ import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
 import { useOpenRecord } from './open-created';
 import { titleValue } from './action-model';
+import { DuplicateWarning } from '@/features/w24d/records/duplicate-warning';
 
 /** Create a record, refresh the lists and open the new record where "Records open in" says. */
 export function useCreateRecord(object: string, opts: { open?: boolean } = {}) {
@@ -81,7 +82,9 @@ export function InlineNewRow({ object, singular, titleField, column, onClose, on
     }
   };
 
+  const draft = titleField && text.trim() ? { [titleField.apiName]: titleValue(titleField.type, text) } : {};
   return (
+    <>
     <div className="flex items-center gap-2 border-b border-border bg-surface-active/40 px-3 py-1.5" role="group" aria-label={t('newRow', { object: singular })} data-testid="inline-new-row">
       <Input
         ref={ref}
@@ -100,5 +103,7 @@ export function InlineNewRow({ object, singular, titleField, column, onClose, on
       <Button size="sm" variant="primary" disabled={create.isPending} onClick={() => void submit()}>{t('save')}</Button>
       <Button size="sm" variant="ghost" onClick={onClose}>{t('cancel')}</Button>
     </div>
+    <DuplicateWarning object={object} record={draft} compact />
+    </>
   );
 }

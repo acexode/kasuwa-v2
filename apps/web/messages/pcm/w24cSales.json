@@ -1,0 +1,91 @@
+{
+  "period": {
+    "menu": "Manage period",
+    "remind": "Remind owners ({count})",
+    "remindTitle": "Remind {count} owners?",
+    "remindBody": "Reps wey never submit go get reminder. Dem no dey remind person two times for one day.",
+    "remindConfirm": "Send reminders",
+    "reminded": "{count, plural, one {# owner don get reminder} other {# owners don get reminder}}",
+    "setLock": "Set lock time"
+  },
+  "lockTime": {
+    "title": "When {period} go lock",
+    "hint": "After this time reps no fit change their forecast again.",
+    "close": "Close",
+    "useDefault": "Use default rule",
+    "save": "Save",
+    "lockAt": "Lock at",
+    "current": "Now: {when} ({kind})",
+    "custom": "custom",
+    "default": "default",
+    "saved": "Lock time don save",
+    "reset": "E don go back to default lock rule"
+  },
+  "distribute": {
+    "open": "Offer lead to partners",
+    "title": "Offer lead to partners",
+    "subtitle": "The partner rules go choose who go get am.",
+    "close": "Close",
+    "offer": "Offer lead",
+    "offered": "Dem offer am to {partner}",
+    "aPartner": "one partner",
+    "offeredBody": "The offer go expire on {when}.",
+    "unassigned": "No partner fit this lead",
+    "unassignedBody": "No active rule match, or no partner get space.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "company": "Company",
+    "email": "Email",
+    "invalidEmail": "Put correct email address.",
+    "phone": "Phone",
+    "region": "Region",
+    "regionHint": "Like Lagos or Kano",
+    "industry": "Industry",
+    "message": "Message",
+    "note": "Put at least company, email or phone number."
+  },
+  "claim": {
+    "open": "Claim funds",
+    "failed": "We no fit submit the claim.",
+    "amount": "Amount to claim (up to {max})",
+    "tooHigh": "Claim no fit pass the approved amount.",
+    "notes": "Notes",
+    "proof": "Proof say you do am",
+    "proofHint": "Attach receipts, photos or reports.",
+    "submit": "Submit claim",
+    "cancel": "Cancel"
+  },
+  "splits": {
+    "title": "Deal splits",
+    "total": "{pct}% don share",
+    "empty": "Dem no split this deal. The owner get all the credit.",
+    "member": "Team member",
+    "percent": "Share in percent",
+    "remove": "Remove",
+    "add": "Add person",
+    "save": "Save splits",
+    "saved": "Splits don save",
+    "mustTotal": "The shares must add reach 100%."
+  },
+  "household": {
+    "title": "Household members",
+    "error": "We no fit load the household.",
+    "empty": "Nobody dey this household yet.",
+    "unnamed": "Contact wey no get name",
+    "noDetails": "No email or phone",
+    "primary": "Main contact"
+  },
+  "tags": {
+    "action": "Tags",
+    "title": "Tags for {count} records",
+    "close": "Close",
+    "cancel": "Cancel",
+    "apply": "Add tags",
+    "removeApply": "Remove tags",
+    "mode": "Tag action",
+    "add": "Add",
+    "remove": "Remove",
+    "empty": "No tag dey yet.",
+    "done": "{count, plural, one {# record don update} other {# records don update}}"
+  }
+}

@@ -225,13 +225,14 @@ describe('MDF', () => {
     const ok = await A.post(`/partners/mdf/${id}/decision`, { decision: 'approve', approvedAmount: { amountMinor: '80000000', currencyCode: 'NGN' } });
     expect(ok.body.data.status).toBe('APPROVED');
 
-    const up = await request(app.getHttpServer()).post('/api/v1/portal/files').set('Authorization', `Bearer ${ua}`).set('Content-Type', 'application/octet-stream').set('X-File-Name', 'proof.txt').set('X-File-Type', 'text/plain').send(Buffer.from('proof'));
-    // proof files are a customer-portal feature (tickets.create); give the partner team one directly
-    const fileId = up.status === 201 ? (up.body.data.fileId as string) : uuidv7();
-    if (up.status !== 201) {
-      const pu = await dbs.withTenantTx(systemContext(admin.tenantId), (tx) => row<{ id: string }>(tx, sql`select id from portal_user where partner_id = ${partnerA} limit 1`));
-      await dbs.withTenantTx(systemContext(admin.tenantId), (tx) => tx.execute(sql`insert into portal_file (tenant_id, portal_user_id, file_id, name) values (${admin.tenantId}, ${pu!.id}, ${fileId}, 'proof.txt')`));
-    }
+    const upload = (tok: string, body: Buffer) => request(app.getHttpServer()).post('/api/v1/portal/partner/mdf-files').set('Authorization', `Bearer ${tok}`).set('Content-Type', 'application/octet-stream').set('X-File-Name', 'proof.txt').set('X-File-Type', 'text/plain').send(body);
+    expect((await upload(ua, Buffer.alloc(0))).status).toBe(422);
+    expect((await request(app.getHttpServer()).post('/api/v1/portal/partner/mdf-files').set('Content-Type', 'application/octet-stream').send(Buffer.from('x'))).status).toBe(401);
+    const up = await upload(ua, Buffer.from('proof'));
+    expect(up.status).toBe(201);
+    const fileId = up.body.data.fileId as string;
+    const evt = await dbs.withTenantTx(systemContext(admin.tenantId), (tx) => row<{ n: string }>(tx, sql`select count(*)::text as n from outbox_event where type = 'mdf.evidence_uploaded' and record_id = ${fileId}`));
+    expect(Number(evt!.n)).toBe(1);
     expect((await ppost(app, ub, `/portal/partner/mdf/${id}/claim`, { claimAmount: { amountMinor: '1', currencyCode: 'NGN' }, evidenceFileIds: [fileId] })).status).toBe(404);
     expect((await ppost(app, ua, `/portal/partner/mdf/${id}/claim`, { claimAmount: { amountMinor: '90000000', currencyCode: 'NGN' }, evidenceFileIds: [fileId] })).status).toBe(422);
     expect((await ppost(app, ua, `/portal/partner/mdf/${id}/claim`, { claimAmount: { amountMinor: '70000000', currencyCode: 'NGN' }, evidenceFileIds: [uuidv7()] })).status).toBe(422);

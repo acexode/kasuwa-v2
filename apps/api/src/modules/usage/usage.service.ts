@@ -205,6 +205,12 @@ export class UsageService {
     return { ...DEFAULT_RATE_TABLE, ...(r?.rate_table ?? {}) };
   }
 
+  /** The saved rate table (over the defaults), the credit price and the rollover cap, as the admin screen edits them. */
+  async rates(tenantId: string): Promise<{ rateTable: Record<string, number>; currency: string; creditPriceMinor: number; rolloverCap: number | null }> {
+    const r = await this.tx<{ currency: string; credit_price_minor: string; rollover_cap: string | null } | undefined>(tenantId, (tx) => row(tx, sql`select currency, credit_price_minor, rollover_cap from usage_config`));
+    return { rateTable: await this.rateTable(tenantId), currency: r?.currency ?? 'NGN', creditPriceMinor: Number(r?.credit_price_minor ?? 100), rolloverCap: r?.rollover_cap == null ? null : Number(r.rollover_cap) };
+  }
+
   async setRateTable(tenantId: string, rateTable: Record<string, number>, opts: { rolloverCap?: number | null; currency?: string; creditPriceMinor?: number } = {}) {
     await this.tx(tenantId, (tx) =>
       tx.execute(

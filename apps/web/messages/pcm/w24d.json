@@ -1,0 +1,450 @@
+{
+  "nav": {
+    "dataWarehouse": "Data warehouse"
+  },
+  "optionUsage": {
+    "title": "Where dem dey use these options",
+    "total": "{n} records",
+    "loadError": "We no fit load how dem dey use the options.",
+    "unused": "No record dey use these options yet.",
+    "hint": "If you rename option, e go still keep im records. If you remove one, we go ask where those records go go.",
+    "cols": {
+      "option": "Option",
+      "value": "Value wey dem store",
+      "records": "Records",
+      "share": "Share"
+    }
+  },
+  "autoNumber": {
+    "open": "New auto-number field",
+    "title": "New auto-number field",
+    "lead": "E dey number each new record one by one, like JOB-00001.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "create": "Create field",
+    "created": "{label} don ready",
+    "failed": "We no fit create the field",
+    "label": "Field name",
+    "labelPlaceholder": "Job number",
+    "apiName": "API name",
+    "apiNameHint": "Letters and numbers, start with small letter.",
+    "apiNameInvalid": "Use letters and numbers only, start with small letter.",
+    "apiNameTaken": "Field with this API name don dey already.",
+    "prefix": "Prefix",
+    "digits": "Digits",
+    "startsAt": "Start from",
+    "preview": "First records:",
+    "readOnlyNote": "Pesin no fit change this field. Dem dey give the number when dem create record and dem no dey use am again.",
+    "existing": "Auto-number fields for this object"
+  },
+  "picklists": {
+    "loadError": "We no fit load record types.",
+    "empty": "No record type yet. Create one for down, then choose which picklist options e go show.",
+    "noPicklists": "This object no get picklist field to limit.",
+    "types": "Record types",
+    "restricted": "{n} dem limit",
+    "allOptions": "All options",
+    "heading": "Options wey {type} go see",
+    "lead": "Remove tick for option make e hide for this type of record. If all options get tick, nothing dey limited.",
+    "save": "Save picklists",
+    "saved": "Picklists don save",
+    "failed": "We no fit save the picklists",
+    "discard": "Throw away changes",
+    "readOnly": "Only people wey dey manage the data model fit change these."
+  },
+  "localizedObjects": {
+    "title": "Object names for {language}",
+    "loadError": "We no fit load the translated names.",
+    "empty": "No object to show.",
+    "cols": {
+      "object": "Object",
+      "original": "Original",
+      "translated": "For {language}"
+    }
+  },
+  "recompute": {
+    "eyebrow": "Formulas",
+    "title": "Calculate stored values again",
+    "lead": "Formula and rollup values dey update as records dey change. Run am after big import or when you change formula, so every record go calculate again.",
+    "fields": "{n, plural, one {1 field go calculate again: {names}} other {# fields go calculate again: {names}}}",
+    "none": "This object no get formula or rollup field yet.",
+    "progress": "Calculate progress",
+    "running": "E dey calculate... {pct}%",
+    "done": "{n} records don calculate again.",
+    "failed": "The calculation no finish. Try again small time.",
+    "run": "Calculate now",
+    "lastRun": "Last time {when}",
+    "neverRun": "Dem never run am",
+    "adminOnly": "Only people wey dey manage the data model fit run this."
+  },
+  "ngLocations": {
+    "state": "State",
+    "lga": "LGA"
+  },
+  "duplicates": {
+    "on": {
+      "name": "name",
+      "emails": "email",
+      "phones": "phone",
+      "domain": "domain",
+      "website": "website"
+    },
+    "compact": "E fit be double ({pct}% match):",
+    "more": "and {n} more",
+    "title": "This one resemble record wey you don get",
+    "titleMany": "These ones resemble records wey you don get",
+    "matched": "{pct}% match for {on}",
+    "hint": "You fit still save am. Open the match first make you no create double."
+  },
+  "docPreview": {
+    "open": "Preview",
+    "title": "Preview: {name}",
+    "lead": "The template with this record values inside.",
+    "close": "Close",
+    "view": "View",
+    "tabPreview": "Preview",
+    "tabFields": "Fields ({n})",
+    "loadError": "We no fit load the preview.",
+    "missing": "{n, plural, one {1 merge field no get value for this record} other {# merge fields no get value for this record}}",
+    "emptyTemplate": "This template empty",
+    "emptyTemplateHint": "Add blocks to the template make you see dem here.",
+    "page": "Document preview",
+    "fieldsFor": "Merge fields wey this template dey use, from {object} records.",
+    "fieldsAny": "Merge fields wey this template dey use.",
+    "noFields": "This template no get merge field.",
+    "validate": "Check template",
+    "valid": "Template correct: {fields} merge fields inside {blocks} blocks.",
+    "invalid": "The template get errors."
+  },
+  "library": {
+    "open": "Library",
+    "title": "Document library",
+    "lead": "Link old files to this record, or put new ones inside folders.",
+    "close": "Close",
+    "search": "Search files",
+    "folders": "Folders",
+    "all": "All files",
+    "newFolder": "New folder",
+    "folderName": "Folder name",
+    "createFolder": "Create",
+    "loadError": "We no fit load the library.",
+    "noMatch": "No file match",
+    "empty": "Library empty",
+    "emptyHint": "Documents wey dem generate and upload dey enter here.",
+    "kind": {
+      "UPLOAD": "Uploaded",
+      "GENERATED": "Generated",
+      "SIGNED": "Signed"
+    },
+    "link": "Link to record",
+    "unlink": "Linked",
+    "linked": "{name} don link to this record",
+    "unlinked": "{name} don comot",
+    "failed": "E no work. Try again."
+  },
+  "esign": {
+    "title": "Signature requests",
+    "manage": "Manage",
+    "close": "Close",
+    "cancel": "Cancel",
+    "failed": "E no work. Try again.",
+    "loadError": "We no fit load this request.",
+    "status": {
+      "DRAFT": "Draft",
+      "SENT": "Sent",
+      "IN_PROGRESS": "E dey go",
+      "COMPLETED": "Don finish",
+      "DECLINED": "Dem refuse",
+      "VOIDED": "Dem cancel",
+      "EXPIRED": "E don expire"
+    },
+    "signedOf": "{done} for {total} don sign",
+    "notSent": "Dem never send, dem create am {when}",
+    "readOnly": "You fit see this request but you no fit send, remind or cancel am.",
+    "send": "Send for signature",
+    "remind": "Send reminder",
+    "void": "Cancel",
+    "sentToast": "Dem don send am for signature",
+    "remindedToast": "Reminder don go",
+    "voidedToast": "Request don cancel",
+    "signers": "People wey go sign",
+    "role": {
+      "signer": "Signer",
+      "witness": "Witness",
+      "approver": "Approver",
+      "cc": "Copy"
+    },
+    "signer": {
+      "PENDING": "E dey wait",
+      "SENT": "Dem don invite",
+      "VIEWED": "Dem don open",
+      "SIGNED": "Don sign",
+      "DECLINED": "Dem refuse"
+    },
+    "viewedTimes": "{n, plural, one {Dem open am one time} other {Dem open am # times}}, last time {when}",
+    "notOpened": "Nobody don open am",
+    "tracking": "Tracking",
+    "trackingLine": "Dem open am {views} times, {time} altogether.",
+    "noViews": "Nobody don open am yet.",
+    "downloads": "Files",
+    "file": {
+      "original": "Original",
+      "signed": "Signed copy",
+      "certificate": "Certificate"
+    },
+    "audit": "Wetin happen",
+    "noAudit": "Nothing don happen yet.",
+    "event": {
+      "created": "Dem create the request",
+      "sent": "Dem send am for signature",
+      "viewed": "Signer open am",
+      "otp_sent": "Dem send code give signer",
+      "otp_verified": "Signer confirm their code",
+      "signed": "Dem sign am",
+      "declined": "Dem refuse",
+      "voided": "Dem cancel am",
+      "reminded": "Reminder don go",
+      "completed": "All signatures don complete"
+    },
+    "voidTitle": "Cancel this request?",
+    "voidLead": "Signers no fit sign again. You no fit undo am.",
+    "voidReason": "Reason (no must)",
+    "voidConfirm": "Cancel request",
+    "sentOn": "Dem send am {when}",
+    "noSigners": "We never get signer details for this request yet."
+  },
+  "warehouse": {
+    "title": "Data warehouse",
+    "description": "Copy CRM data go your own warehouse for schedule, and move records from one owner to another well well.",
+    "tabs": "Data warehouse sections",
+    "tabSyncs": "Warehouse syncs",
+    "tabTransfers": "Owner transfers",
+    "adminOnly": "Only revenue admins fit manage this.",
+    "adminOnlyHint": "You fit read this page but you no fit change am.",
+    "new": "New sync",
+    "neverRan": "{name} never run yet.",
+    "neverRanHint": "Use Run now to check the connection.",
+    "loadError": "We no fit load warehouse syncs.",
+    "empty": "No warehouse sync yet",
+    "emptyHint": "Connect BigQuery, Snowflake or Postgres make you get copy of your CRM data for reports.",
+    "cols": {
+      "sync": "Sync",
+      "objects": "Objects",
+      "every": "E dey run",
+      "last": "Last run"
+    },
+    "drivers": {
+      "bigquery": "BigQuery",
+      "snowflake": "Snowflake",
+      "postgres": "Postgres"
+    },
+    "intervals": {
+      "60": "Every hour",
+      "360": "Every 6 hours",
+      "1440": "Every day",
+      "10080": "Every week"
+    },
+    "active": "E dey work",
+    "paused": "E don pause",
+    "never": "Never run",
+    "runNow": "Run now",
+    "runStarted": "{name} dey run",
+    "failed": "E no work. Try again.",
+    "actions": "Sync actions",
+    "pause": "Pause",
+    "resume": "Continue",
+    "delete": "Delete",
+    "deleteTitle": "Delete {name}?",
+    "deleteBody": "Dem go remove the schedule and the run history. Data wey don dey your warehouse go still dey.",
+    "runs": {
+      "title": "Run history: {name}",
+      "lead": "The latest runs, newest first.",
+      "started": "Start",
+      "result": "Result",
+      "rows": "Rows wey dem copy",
+      "took": "E take",
+      "detail": "Detail",
+      "empty": "This sync never run yet.",
+      "status": {
+        "SUCCESS": "E work",
+        "PARTIAL": "E work small",
+        "FAILED": "E fail"
+      }
+    },
+    "sheet": {
+      "title": "New warehouse sync",
+      "lead": "Kasuwa go test the connection before e save.",
+      "close": "Close",
+      "cancel": "Cancel",
+      "create": "Connect and save",
+      "created": "{name} don connect",
+      "failed": "We no fit connect. Check the details.",
+      "name": "Name",
+      "namePlaceholder": "Finance reporting",
+      "driver": "Warehouse",
+      "drivers": {
+        "bigquery": "BigQuery",
+        "snowflake": "Snowflake",
+        "postgres": "Postgres"
+      },
+      "config": {
+        "connectionString": "Connection string",
+        "projectId": "Project ID",
+        "dataset": "Dataset",
+        "credentialsJson": "Service account key (JSON)",
+        "account": "Account",
+        "user": "User",
+        "password": "Password",
+        "warehouse": "Warehouse",
+        "database": "Database"
+      },
+      "secretHint": "Dem dey store am for lock. Dem no go show am again.",
+      "schema": "Target schema",
+      "schemaHint": "Dem go create tables here and replace dem every run.",
+      "objects": "Objects to copy",
+      "every": "E dey run",
+      "intervals": {
+        "60": "Every hour",
+        "360": "Every 6 hours",
+        "1440": "Every day",
+        "10080": "Every week"
+      }
+    }
+  },
+  "transfers": {
+    "title": "Move records go another owner",
+    "lead": "For when person comot or territory change. Preview first make you see how many records dey affected.",
+    "object": "Records",
+    "from": "From owner",
+    "to": "To owner",
+    "unassigned": "No owner",
+    "objects": {
+      "lead": "Leads",
+      "company": "Accounts",
+      "person": "Contacts",
+      "opportunity": "Deals",
+      "ticket": "Tickets"
+    },
+    "previewResult": "{n} {object} go move.",
+    "doneResult": "{n} for {total} don move.",
+    "preview": "Preview",
+    "move": "Move records",
+    "previewFirst": "You must preview before you move.",
+    "adminOnly": "Only revenue admins fit move records.",
+    "history": "Transfer history",
+    "cols": {
+      "when": "When",
+      "object": "Records",
+      "owners": "Owners",
+      "found": "Wey we find",
+      "moved": "Wey move",
+      "mode": "Type"
+    },
+    "modePreview": "Preview",
+    "modeMoved": "Don move",
+    "empty": "No transfer yet.",
+    "loadError": "We no fit load the history.",
+    "confirmTitle": "Move these records?",
+    "confirmBody": "All {object} wey {from} get go move go {to}.",
+    "moved": "{n} records don move",
+    "failed": "We no fit move the records"
+  },
+  "gamification": {
+    "metrics": {
+      "won_amount": "Revenue wey you win",
+      "won_count": "Deals wey you win",
+      "pipeline_created": "Pipeline wey you create",
+      "deals_created": "Deals wey you create",
+      "tasks_completed": "Tasks wey you finish"
+    },
+    "newTarget": "Set target",
+    "targetLead": "Targets dey show as progress for the leaderboard.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save target",
+    "targetSaved": "Target don save",
+    "failed": "E no work. Try again.",
+    "who": "Who",
+    "wholeTeam": "Whole team",
+    "metric": "Wetin dem go measure",
+    "amount": "Target",
+    "amountMoney": "For naira",
+    "starts": "Start",
+    "ends": "End",
+    "endsBefore": "End date dey before start.",
+    "targetsTitle": "Targets",
+    "loadError": "We no fit load this.",
+    "noTargets": "No target set yet.",
+    "removeTarget": "Remove target",
+    "targetRemoved": "Target don comot",
+    "adminOnly": "Only revenue admins fit set targets and start contests.",
+    "contestsTitle": "Contests",
+    "noContests": "No contest yet.",
+    "endsOn": "e go end {date}",
+    "status": {
+      "DRAFT": "Draft",
+      "ACTIVE": "E dey run",
+      "FINISHED": "Don finish"
+    },
+    "start": "Start",
+    "started": "{name} don start",
+    "noStandings": "No standings yet.",
+    "standings": "Standings: {name}"
+  },
+  "fieldMap": {
+    "home": "Home",
+    "title": "Field map",
+    "subtitle": "Where your team don go, and where your accounts dey",
+    "show": "Show",
+    "checkIns": "Check-ins",
+    "objects": {
+      "checkIn": "Check-ins",
+      "company": "Accounts"
+    },
+    "loadError": "We no fit load map points",
+    "lowBandwidth": "Map dey off for low-bandwidth mode. The stops dey listed beside am.",
+    "mapLabel": "Map of field stops",
+    "empty": "Nothing to show for map yet",
+    "emptyHint": "Check-ins wey get location go show here.",
+    "stops": "{count, plural, one {1 stop} other {# stops}}",
+    "unlocated": "{count, plural, one {1 record no get location} other {# records no get location}}",
+    "open": "See check-ins for map"
+  },
+  "timeline": {
+    "eventType": "Event type",
+    "anyEvent": "All events"
+  },
+  "approval": {
+    "title": "Approval",
+    "status": {
+      "PENDING": "E dey wait",
+      "APPROVED": "Dem approve",
+      "REJECTED": "Dem reject",
+      "RECALLED": "Dem recall"
+    },
+    "explain": {
+      "PENDING": "E dey wait for approvers. Changes wey you make now fit restart the request.",
+      "APPROVED": "Dem don approve this record.",
+      "REJECTED": "Approver reject this record. Fix am and submit again.",
+      "RECALLED": "Dem recall the request."
+    },
+    "noProcess": "No approval process dey for this kind record.",
+    "process": "Approval process",
+    "processLabel": "{name} ({n, plural, one {1 step} other {# steps}})",
+    "submit": "Submit for approval",
+    "submitted": "Dem don submit am for approval",
+    "failed": "We no fit submit",
+    "loadError": "We no fit load the approval state.",
+    "runs": "Workflow runs",
+    "noRuns": "No workflow don run for this record.",
+    "run": {
+      "ENQUEUED": "E dey queue",
+      "COMPLETED": "Don finish",
+      "RUNNING": "E dey run",
+      "WAITING": "E dey wait",
+      "SUCCEEDED": "Don finish",
+      "FAILED": "E fail",
+      "STOPPED": "Dem stop am"
+    }
+  }
+}

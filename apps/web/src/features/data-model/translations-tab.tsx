@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 import { Banner, Button, Card, Field, Input, Select, Skeleton, toast } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
+import { LocalizedObjectsCard } from '@/features/w24d/data-model/localized-objects-card';
 import { errText, useInvalidate, type AdminObject } from './admin-model';
 
 export const TRANSLATION_LOCALES = ['fr', 'pcm', 'ha', 'yo', 'ig'] as const;
@@ -70,6 +71,7 @@ export function TranslationsTab({ object }: { object: AdminObject }) {
   let lastGroup: string | null = null;
 
   return (
+    <div className="flex flex-col gap-5">
     <Card className="flex flex-col gap-3">
       <p className="text-fg-muted">{t('hint')}</p>
       <Field label={t('locale')} className="w-56">
@@ -99,5 +101,7 @@ export function TranslationsTab({ object }: { object: AdminObject }) {
       </div>
       <div><Button variant="primary" disabled={(!put.length && !remove.length) || save.isPending} onClick={() => save.mutate()}>{t('save')}</Button></div>
     </Card>
+    <LocalizedObjectsCard locale={locale} language={t(`locales.${locale}`)} />
+    </div>
   );
 }

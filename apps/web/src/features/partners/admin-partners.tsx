@@ -11,6 +11,7 @@ import { btnPrimary32, CardHead, MoreMenu } from '@/features/channels/ch-ui';
 import { SettingsPage } from '@/features/settings/chrome';
 import { ButtonTabs } from '@/features/settings/integrations/intg-ui';
 import { Labelled, LabelledSelect, YouInput } from '@/features/settings/you-ui';
+import { DistributeLeadSheet } from './distribute-lead-sheet';
 import { useAdminAction, useAdminList } from '../portal/admin-hooks';
 
 type Money = { amountMinor: string; currencyCode: string };
@@ -155,6 +156,8 @@ function Distribution({ partners }: { partners: Map<string, Partner> }) {
   const rules = useAdminList<Rule[]>('partners', '/partners/lead-rules');
   const offers = useAdminList<Offer[]>('partners', '/partners/leads');
   const [sheet, setSheet] = useState(false);
+  const [distributing, setDistributing] = useState(false);
+  const td = useTranslations('w24cSales.distribute');
   const remove = useAdminAction('partners', (id: string) => api.delete(`/partners/lead-rules/${id}`));
   const toggle = useAdminAction('partners', (r: Rule) => api.put(`/partners/lead-rules/${r.id}`, { name: r.name, position: r.position, isActive: !r.isActive, criteria: r.criteria ?? null, method: r.method, partnerIds: r.partnerIds, minTier: r.minTier, acceptHours: r.acceptHours, maxAttempts: r.maxAttempts }));
   const list = rules.data ?? [];
@@ -182,6 +185,7 @@ function Distribution({ partners }: { partners: Map<string, Partner> }) {
       </Surface>
       <Surface className="flex flex-col gap-3 p-5">
         <span className="text-[12px] font-semibold tracking-[0.06em] text-slate uppercase">{ti('leads.recent')}</span>
+        <button type="button" className={relRowBtn} onClick={() => setDistributing(true)}>{td('open')}</button>
         {!offers.data?.length ? <span className="text-[13px] text-slate">{t('noOffers')}</span> : offers.data.slice(0, 6).map((o) => (
           <span key={o.id} className="flex flex-col gap-0.5 text-[13px]">
             <span><b className="font-semibold">{o.lead.companyName ?? t('unnamed')}</b> → {o.partnerId ? (partners.get(o.partnerId)?.name ?? ti('unknownPartner')) : ti('leads.noPartner')}</span>
@@ -190,6 +194,7 @@ function Distribution({ partners }: { partners: Map<string, Partner> }) {
         ))}
       </Surface>
       <RuleSheet open={sheet} onOpenChange={setSheet} />
+      <DistributeLeadSheet open={distributing} onOpenChange={setDistributing} partners={[...partners.values()].map((x) => ({ id: x.id, name: x.name }))} />
     </div>
   );
 }

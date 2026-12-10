@@ -1,0 +1,445 @@
+{
+  "svc": {
+    "title": "Service desk",
+    "description": "How tickets reach your team and where replies come from.",
+    "loadFailed": "Could not load the service settings",
+    "loadFailedHint": "Reload the page. If it keeps failing, ask a workspace admin.",
+    "saved": "Service settings saved",
+    "readOnly": "You can view these settings",
+    "readOnlyHint": "Only service admins can change them.",
+    "reply": {
+      "title": "Reply address",
+      "hint": "Email replies to customers go out from this connected mailbox.",
+      "label": "Send replies from",
+      "none": "Not set",
+      "noneHint": "Without a mailbox, agents can only reply on the channel the ticket came in on."
+    },
+    "inbound": {
+      "title": "Channels that create tickets",
+      "hint": "A new message on a switched-on channel opens a ticket.",
+      "on": "Creates tickets",
+      "off": "Off",
+      "noneHint": "No channel is on, so tickets can only be created by hand."
+    },
+    "queue": {
+      "title": "Default queue",
+      "hint": "Tickets that match no routing rule go here.",
+      "label": "Queue",
+      "none": "No default queue"
+    },
+    "aside": {
+      "how": "How a ticket arrives",
+      "step1": "A customer writes on a channel that is switched on.",
+      "step2": "The first matching routing rule picks the queue.",
+      "step3": "If no rule matches, the ticket goes to {queue}.",
+      "noQueue": "no queue (set one)",
+      "note": "Routing and escalation rules are under Ticket rules. SLA targets and business hours are on the Service admin page."
+    }
+  },
+  "rules": {
+    "title": "Ticket rules",
+    "description": "Choose the queue a new ticket lands in, and what happens when an SLA is at risk.",
+    "readOnly": "You can view these rules",
+    "readOnlyHint": "Only service admins can add, change or reorder them.",
+    "loadFailed": "Could not load the ticket rules",
+    "loadFailedHint": "Reload the page. If it keeps failing, ask a workspace admin.",
+    "unknownQueue": "a queue that was removed",
+    "unknownMember": "a member who left",
+    "tabs": {
+      "routing": "Routing rules",
+      "escalation": "Escalation rules"
+    },
+    "col": {
+      "order": "Order",
+      "rule": "Rule",
+      "queue": "Queue",
+      "active": "On",
+      "fires": "Fires"
+    },
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "toggle": "Turn {name} on or off",
+    "more": "More for {name}",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Delete “{name}”?",
+    "routing": {
+      "new": "New routing rule",
+      "emptyTitle": "No routing rules yet",
+      "emptyHint": "Until you add one, every new ticket goes to the default queue.",
+      "note": "Rules run from the top and the first match wins. {off, plural, =0 {All rules are on.} one {# rule is switched off.} other {# rules are switched off.}}",
+      "fallback": "A ticket that matches no rule goes to the default queue in Service desk settings.",
+      "sheetHint": "Tickets that match every condition go to the queue you pick.",
+      "when": "When a ticket matches",
+      "sendTo": "Send it to",
+      "sendToHint": "Agents in this queue are assigned by the queue’s own mode."
+    },
+    "escalation": {
+      "new": "New escalation rule",
+      "emptyTitle": "No escalation rules yet",
+      "emptyHint": "Add a rule to warn people or move a ticket when its SLA is at risk or missed.",
+      "sheetHint": "Runs when a ticket nears or misses an SLA target.",
+      "fires": "Fires on",
+      "on": {
+        "warning": "SLA warning",
+        "breach": "SLA breach"
+      },
+      "milestone": "For target",
+      "milestones": {
+        "any": "Any target",
+        "first_response": "First response",
+        "next_response": "Next response",
+        "resolution": "Resolution"
+      },
+      "onlyFor": "Only for tickets where",
+      "then": "Then",
+      "action": "Action",
+      "kinds": {
+        "queue": "Move to a queue",
+        "member": "Assign to a person",
+        "assignee": "Notify the assignee",
+        "members": "Notify people",
+        "raise": "Raise the priority"
+      },
+      "removeAction": "Remove this action",
+      "addAction": "Add an action",
+      "pickQueue": "Pick a queue",
+      "pickMember": "Pick a person"
+    },
+    "sheet": {
+      "name": "Rule name",
+      "cancel": "Cancel",
+      "save": "Save rule",
+      "close": "Close",
+      "field": "Ticket field",
+      "removeCondition": "Remove this condition",
+      "addCondition": "Add a condition",
+      "everyTicket": "No conditions: this rule matches every ticket.",
+      "containsText": "Subject contains",
+      "containsPlaceholder": "Word or phrase in the subject",
+      "advancedKept": "This rule uses an advanced filter. It is kept as it is; change the other fields only."
+    },
+    "fields": {
+      "priority": "Priority",
+      "channel": "Channel",
+      "ticketType": "Ticket type",
+      "subject": "Subject"
+    },
+    "values": {
+      "priority": {
+        "low": "Low",
+        "normal": "Normal",
+        "high": "High",
+        "urgent": "Urgent"
+      },
+      "channel": {
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "email": "Email",
+        "web": "Web chat",
+        "ussd": "USSD",
+        "voice": "Voice"
+      },
+      "ticketType": {
+        "question": "Question",
+        "incident": "Incident",
+        "problem": "Problem",
+        "task": "Task"
+      }
+    },
+    "summary": {
+      "every": "every ticket",
+      "advanced": "an advanced filter",
+      "and": "and",
+      "is": "{field} is {values}",
+      "oneOf": "{field} is {values}",
+      "contains": "{field} contains “{values}”",
+      "fieldNames": {
+        "priority": "priority",
+        "channel": "channel",
+        "ticketType": "ticket type",
+        "subject": "subject"
+      },
+      "routing": "When {when}, send the ticket to {queue}.",
+      "escalation": "When {event}{scope}, {actions}.",
+      "onlyIf": " and {when}",
+      "raise": "raise its priority",
+      "toQueue": "move it to {name}",
+      "toMember": "assign it to {name}",
+      "notifyAssignee": "notify the assignee",
+      "notifyMembers": "notify {names}"
+    },
+    "events": {
+      "warning": {
+        "any": "a ticket is close to missing an SLA target",
+        "first_response": "a first response is close to its limit",
+        "next_response": "a next response is close to its limit",
+        "resolution": "a resolution is close to its limit"
+      },
+      "breach": {
+        "any": "a ticket misses an SLA target",
+        "first_response": "a first response is late",
+        "next_response": "a next response is late",
+        "resolution": "a resolution is late"
+      }
+    }
+  },
+  "sinbox": {
+    "title": "Shared inboxes",
+    "description": "Team mailboxes such as sales@ or accounts@ that everyone with access can read.",
+    "new": "New shared inbox",
+    "newHint": "Create a mailbox for a team address and get a forwarding address for it.",
+    "teamAddress": "Team address",
+    "teamAddressHint": "The address customers write to, for example sales@yourcompany.ng.",
+    "name": "Name",
+    "nameHint": "Optional. Shown in lists. Defaults to the address.",
+    "forwardNote": "After you create it, forward the team address to the Kasuwa address shown on the list. Messages then appear here.",
+    "cancel": "Cancel",
+    "create": "Create inbox",
+    "close": "Close",
+    "created": "Shared inbox created. Forward your team address to {address}.",
+    "readOnly": "You can read shared inboxes",
+    "adminOnly": "Only members who manage connected accounts can create one.",
+    "loadFailed": "Could not load the shared inboxes",
+    "loadFailedHint": "Reload the page. If it keeps failing, ask a workspace admin.",
+    "emptyTitle": "No shared inboxes yet",
+    "emptyHint": "Create one for sales@, accounts@ or support@ so the whole team sees the same mail.",
+    "col": {
+      "inbox": "Inbox",
+      "forward": "Forward mail to",
+      "unread": "Unread",
+      "last": "Last message"
+    },
+    "copy": "Copy the forwarding address of {name}",
+    "copied": "Address copied",
+    "copyFailed": "Could not copy the address",
+    "never": "No mail yet",
+    "open": "Open",
+    "messages": "Messages",
+    "unread": "Unread",
+    "noMessages": "No messages yet",
+    "noMessagesHint": "Forward your team address to {address} and new mail will show here.",
+    "messagesFailed": "Could not load the messages",
+    "messagesFailedHint": "Close this panel and try again."
+  },
+  "ent": {
+    "title": "Support plans",
+    "add": "Add plan",
+    "addHint": "A plan says how many cases or hours this account can use, and for how long.",
+    "plan": "Plan name",
+    "planPlaceholder": "For example Gold support plan",
+    "kind": "Plan type",
+    "kinds": {
+      "cases": "Cases",
+      "hours": "Hours",
+      "unlimited": "Unlimited"
+    },
+    "unit": {
+      "cases": "cases",
+      "hours": "hours"
+    },
+    "total": "Total {unit}",
+    "starts": "Starts on",
+    "ends": "Ends on",
+    "sla": "SLA policy",
+    "slaHint": "Tickets from this account use this policy while the plan is active.",
+    "noSla": "No special policy",
+    "cancel": "Cancel",
+    "save": "Save plan",
+    "close": "Close",
+    "added": "Plan added",
+    "state": {
+      "active": "Active",
+      "expired": "Expired",
+      "usedUp": "Used up",
+      "off": "Off"
+    },
+    "unlimited": "Unlimited use",
+    "usedOf": "{used} of {total} {unit} used",
+    "validUntil": "Valid until {date}",
+    "noEnd": "No end date",
+    "consume": "Use on this ticket",
+    "amount": "Amount of {unit}",
+    "use": "Use",
+    "consumed": "Booked {amount} {unit} against the plan",
+    "empty": "This account has no support plan.",
+    "noAccount": "This ticket is not linked to an account, so there is no plan to use.",
+    "loadFailed": "Could not load the support plans",
+    "loadFailedHint": "Reload the page and try again."
+  },
+  "tkt": {
+    "assign": "Assign",
+    "auto": "Auto-assign from the queue",
+    "queues": "Queues",
+    "people": "People",
+    "open": "{count} open",
+    "loading": "Loading…",
+    "assigned": "Ticket assigned",
+    "movedTo": "Moved to {name}",
+    "assignedTo": "Assigned to {name}",
+    "more": "More ticket actions",
+    "split": "Split ticket…",
+    "survey": "Send survey",
+    "noSurveys": "No surveys to send",
+    "surveySent": "“{name}” sent to the requester",
+    "splitTitle": "Split this ticket",
+    "splitHint": "Choose the messages that belong to a different problem. They move to a new ticket for the same requester.",
+    "splitMessages": "Messages on this ticket",
+    "splitEmpty": "There are no messages to split off.",
+    "splitAll": "Leave at least one message on this ticket.",
+    "splitSubject": "Subject of the new ticket",
+    "splitSubjectHint": "Optional. Defaults to “Split from #number”.",
+    "splitAction": "{count, plural, =0 {Split off} one {Split off # message} other {Split off # messages}}",
+    "splitDone": "Created ticket TK-{number}",
+    "unknownAuthor": "Unknown",
+    "note": "Note",
+    "reply": "Reply",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "mail": {
+    "snippets": "Snippets",
+    "noSnippets": "No snippets yet",
+    "newSnippet": "New snippet…",
+    "newSnippetHint": "A snippet is a short piece of text you can drop into any email.",
+    "shortcut": "Shortcut",
+    "shortcutHint": "Letters only, for example thanks. You will find it by this name.",
+    "snippetBody": "Text",
+    "shareSnippet": "Share with the whole workspace",
+    "saveSnippet": "Save snippet",
+    "snippetSaved": "Snippet saved",
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete",
+    "drafts": "Drafts",
+    "draftsHint": "Mail you started and have not sent, and mail waiting to go out.",
+    "noDrafts": "No drafts",
+    "noDraftsHint": "Mail you start and do not send is kept here.",
+    "noSubject": "(no subject)",
+    "noRecipient": "No recipient yet",
+    "toLine": "To {to}",
+    "draft": "Draft",
+    "scheduledFor": "Sends {when}",
+    "resume": "Continue writing",
+    "edit": "Edit",
+    "deleteDraft": "Delete draft",
+    "deleteDraftConfirm": "Delete this draft?",
+    "tracking": "Email tracking",
+    "trackingFailed": "Tracking unavailable",
+    "opens": "{count, plural, one {Opened # time} other {Opened # times}}",
+    "clicks": "{count, plural, one {# click} other {# clicks}}",
+    "bots": "+{count} automatic",
+    "botHint": "Opens and clicks by mail scanners and link checkers are not counted above."
+  },
+  "inb": {
+    "title": "Not in your contacts",
+    "hint": "{address} is not linked to a contact yet. Create one from this conversation, or link an existing contact.",
+    "create": "Create contact",
+    "link": "Link to contact",
+    "createAction": "Create and link",
+    "cancel": "Cancel",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "created": "Contact created and linked",
+    "search": "Search contacts by name, email or company",
+    "results": "Matching contacts",
+    "noMatch": "No contact matches. Try another name or create a new one.",
+    "linked": "Linked to {name}",
+    "status": "Your routing status",
+    "statusFailed": "Could not load your routing status",
+    "presence": {
+      "ONLINE": "Online",
+      "AWAY": "Away",
+      "OFFLINE": "Offline"
+    },
+    "load": "{open} open of {limit} allowed",
+    "openOnly": "{open} open",
+    "pull": "Pull next",
+    "goOnline": "Set your presence to online to pull conversations.",
+    "pulled": "Picked up {name}",
+    "nothing": "Nothing is waiting for you right now."
+  },
+  "ka": {
+    "open": "Search and ask",
+    "title": "Search and ask",
+    "subtitle": "For agents. Finds internal articles too.",
+    "close": "Close",
+    "tabs": {
+      "search": "Search",
+      "ask": "Ask"
+    },
+    "search": {
+      "placeholder": "Search every article",
+      "scope": "Who can see the results",
+      "internal": "All articles",
+      "public": "Public only",
+      "internalHint": "Includes articles that are only for your team.",
+      "publicHint": "Only what customers see on the help centre.",
+      "start": "Type a word or a customer’s question to find the article that answers it.",
+      "none": "No article matches “{q}”.",
+      "results": "Matching articles",
+      "internalOnly": "Team only",
+      "failed": "Search failed",
+      "failedHint": "Try again in a moment."
+    },
+    "ask": {
+      "label": "Ask a question",
+      "placeholder": "For example: how long does a failed card payment take to come back?",
+      "includeInternal": "Use team-only articles too",
+      "action": "Ask",
+      "answer": "Answer",
+      "confidence": {
+        "high": "Confident",
+        "low": "Not sure",
+        "none": "No answer"
+      },
+      "handoff": "No article answers this. Ask a colleague, or write the article from the gap list.",
+      "sources": "Based on"
+    }
+  },
+  "bk": {
+    "open": "{n, plural, =0 {Bookings} one {Bookings · # this month} other {Bookings · # this month}}",
+    "title": "Bookings",
+    "close": "Close",
+    "views": {
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "cancelled": "Cancelled"
+    },
+    "cancelled": "Cancelled",
+    "failed": "Could not load the bookings",
+    "failedHint": "Close this panel and try again.",
+    "empty": {
+      "none": "No bookings yet",
+      "upcoming": "No upcoming bookings",
+      "past": "No past bookings",
+      "cancelled": "No cancelled bookings"
+    },
+    "emptyHint": "Share the booking link and people who book a slot will show up here.",
+    "cancelEvent": "Cancel event",
+    "cancelEventConfirm": "Cancel “{title}”? Guests are told it was cancelled.",
+    "eventCancelled": "Event cancelled",
+    "keep": "Keep it",
+    "syncNow": "Sync now",
+    "synced": "Calendar synced: {count} events updated",
+    "syncedSkipped": "Calendar synced: {count} events updated, {skipped} private skipped",
+    "syncThrottled": "The provider asked us to wait. Try again in a few minutes.",
+    "syncDisabled": "Calendar sync is off for this account.",
+    "syncFailed": "Calendar sync failed"
+  },
+  "hp": {
+    "title": "Next 14 days",
+    "openNow": "Open now",
+    "closedNow": "Closed now",
+    "today": "Today",
+    "closed": "Closed",
+    "holiday": "Closed for {name}",
+    "neverOpen": "This calendar has no opening hours, so SLA clocks would never run. Add opening hours above.",
+    "sla": "An SLA of",
+    "minutes": "business minutes",
+    "due": "falls due",
+    "hint": "Closed hours and holidays do not count towards SLA time.",
+    "failed": "Could not load the preview",
+    "failedHint": "Try again in a moment."
+  }
+}

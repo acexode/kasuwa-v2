@@ -1,0 +1,34 @@
+{
+  "tabs": { "label": "Sequence views", "steps": "Steps", "enrolments": "Enrolments", "stats": "Stats" },
+  "enrolments": {
+    "status": "Status",
+    "anyStatus": "Any status",
+    "person": "Person",
+    "statusCol": "Status",
+    "step": "Step",
+    "nextDue": "Next step",
+    "enrolled": "Enrolled",
+    "empty": "Nobody is enrolled yet. Use Enrol people to add contacts to this sequence.",
+    "noneMatch": "No enrolments match this status.",
+    "error": "Could not load the enrolments.",
+    "stepOf": "{n} of {total}",
+    "stop": "Stop",
+    "stopTitle": "Stop the sequence for {name}?",
+    "stopBody": "No further steps are sent and open tasks stay as they are. You can enrol them again later.",
+    "noAccess": "You need permission to edit sequences to stop an enrolment.",
+    "state": { "active": "Active", "replied": "Replied", "completed": "Completed", "stopped": "Stopped" },
+    "reason": { "manual": "Stopped by hand", "meeting": "Meeting booked", "deal_closed": "Deal closed", "reply": "Replied", "opted_out": "Opted out", "bounced": "Email bounced" }
+  },
+  "stats": {
+    "enrolled": "Enrolled",
+    "enrolledSub": "All time",
+    "active": "Still running",
+    "activeSub": "{pct}% of those enrolled",
+    "replied": "Replied",
+    "repliedSub": "{pct}% of those enrolled",
+    "outcomes": "Where people ended up",
+    "outcome": { "active": "Still in the sequence", "replied": "Replied", "completed": "Reached the last step", "stopped": "Stopped before the end" },
+    "empty": "No numbers yet. Stats appear once the first person is enrolled.",
+    "error": "Could not load the sequence stats."
+  }
+}

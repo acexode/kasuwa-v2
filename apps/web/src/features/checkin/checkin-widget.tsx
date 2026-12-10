@@ -10,6 +10,8 @@ import { qk } from '@/lib/query-client';
 import { uploadFile } from '@/features/activities/upload';
 import type { WidgetProps } from '@/features/layouts/types';
 import { notify } from '@/shell/notify';
+import Link from 'next/link';
+import { linkBtn } from '@/features/relay/detail-ui';
 
 type CheckIn = { id: string; targetObject: string; targetId: string | null; checkedInAt: string; checkedOutAt: string | null; status: 'OPEN' | 'CLOSED'; distanceFromRecordM: number | null };
 type Fix = { lat: number; lng: number; accuracy?: number };
@@ -28,6 +30,7 @@ export function currentFix(): Promise<Fix> {
 
 /** Record-page widget (custom widget name `checkin`): check in and out of an account or contact visit. */
 export function CheckinWidget({ object, recordId, editing }: WidgetProps) {
+  const w = useTranslations('w24d.fieldMap');
   const t = useTranslations('checkin');
   const qc = useQueryClient();
   const tenant = getTenant();
@@ -107,6 +110,7 @@ export function CheckinWidget({ object, recordId, editing }: WidgetProps) {
           ))}
         </ul>
       )}
+      <div><Link href={`/${getTenant()}/map`} className={linkBtn}>{w('open')}</Link></div>
     </section>
   );
 }

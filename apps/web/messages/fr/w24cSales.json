@@ -1,0 +1,91 @@
+{
+  "period": {
+    "menu": "Gérer la période",
+    "remind": "Relancer les responsables ({count})",
+    "remindTitle": "Relancer {count} responsables ?",
+    "remindBody": "Les commerciaux qui n'ont pas soumis reçoivent un rappel. Personne n'est relancé deux fois par jour.",
+    "remindConfirm": "Envoyer les rappels",
+    "reminded": "{count, plural, one {# responsable relancé} other {# responsables relancés}}",
+    "setLock": "Définir le verrouillage"
+  },
+  "lockTime": {
+    "title": "Verrouillage de {period}",
+    "hint": "Passé ce moment, les commerciaux ne peuvent plus modifier leurs prévisions.",
+    "close": "Fermer",
+    "useDefault": "Utiliser la règle par défaut",
+    "save": "Enregistrer",
+    "lockAt": "Verrouiller le",
+    "current": "Actuellement : {when} ({kind})",
+    "custom": "personnalisé",
+    "default": "par défaut",
+    "saved": "Heure de verrouillage enregistrée",
+    "reset": "Retour à la règle par défaut"
+  },
+  "distribute": {
+    "open": "Proposer un prospect aux partenaires",
+    "title": "Proposer un prospect aux partenaires",
+    "subtitle": "Les règles de partenariat choisissent le destinataire.",
+    "close": "Fermer",
+    "offer": "Proposer",
+    "offered": "Proposé à {partner}",
+    "aPartner": "un partenaire",
+    "offeredBody": "L'offre expire le {when}.",
+    "unassigned": "Aucun partenaire ne convient",
+    "unassignedBody": "Aucune règle active ne correspond, ou aucun partenaire n'a de capacité.",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "company": "Société",
+    "email": "E-mail",
+    "invalidEmail": "Saisissez une adresse e-mail valide.",
+    "phone": "Téléphone",
+    "region": "Région",
+    "regionHint": "Par exemple Lagos ou Kano",
+    "industry": "Secteur",
+    "message": "Message",
+    "note": "Indiquez au moins une société, un e-mail ou un téléphone."
+  },
+  "claim": {
+    "open": "Réclamer les fonds",
+    "failed": "Impossible d'envoyer la demande.",
+    "amount": "Montant à réclamer (jusqu'à {max})",
+    "tooHigh": "Une demande ne peut pas dépasser le montant approuvé.",
+    "notes": "Notes",
+    "proof": "Preuve d'exécution",
+    "proofHint": "Joignez reçus, photos ou rapports.",
+    "submit": "Envoyer la demande",
+    "cancel": "Annuler"
+  },
+  "splits": {
+    "title": "Répartition de la vente",
+    "total": "{pct} % réparti",
+    "empty": "Cette vente n'est pas répartie. Le propriétaire reçoit tout le crédit.",
+    "member": "Membre de l'équipe",
+    "percent": "Part en pourcentage",
+    "remove": "Retirer",
+    "add": "Ajouter une personne",
+    "save": "Enregistrer la répartition",
+    "saved": "Répartition enregistrée",
+    "mustTotal": "Les parts doivent totaliser 100 %."
+  },
+  "household": {
+    "title": "Membres du foyer",
+    "error": "Impossible de charger le foyer.",
+    "empty": "Personne n'est encore lié à ce foyer.",
+    "unnamed": "Contact sans nom",
+    "noDetails": "Pas d'e-mail ni de téléphone",
+    "primary": "Contact principal"
+  },
+  "tags": {
+    "action": "Étiquettes",
+    "title": "Étiquettes pour {count} fiches",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "apply": "Ajouter les étiquettes",
+    "removeApply": "Retirer les étiquettes",
+    "mode": "Action d'étiquette",
+    "add": "Ajouter",
+    "remove": "Retirer",
+    "empty": "Il n'y a pas encore d'étiquettes.",
+    "done": "{count, plural, one {# fiche mise à jour} other {# fiches mises à jour}}"
+  }
+}

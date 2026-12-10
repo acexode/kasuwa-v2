@@ -19,6 +19,17 @@ export function useNotifications(enabled = true) {
   });
 }
 
+/** GET /notifications/unread-count. */
+export type UnreadCount = { data: { count: number } };
+export function useUnreadCount(enabled = true) {
+  return useQuery({
+    queryKey: key('unread'),
+    enabled,
+    refetchInterval: 30_000,
+    queryFn: async () => api.get<UnreadCount>('/notifications/unread-count'),
+  });
+}
+
 function useInvalidating<T>(fn: (v: T) => Promise<unknown>) {
   const qc = useQueryClient();
   return useMutation({ mutationFn: fn, onSuccess: () => qc.invalidateQueries({ queryKey: key() }) });

@@ -1,0 +1,445 @@
+{
+  "svc": {
+    "title": "Service client",
+    "description": "Comment les tickets arrivent à votre équipe et d’où partent les réponses.",
+    "loadFailed": "Impossible de charger les réglages du service",
+    "loadFailedHint": "Rechargez la page. Si cela continue, contactez un administrateur de l’espace.",
+    "saved": "Réglages du service enregistrés",
+    "readOnly": "Vous pouvez consulter ces réglages",
+    "readOnlyHint": "Seuls les administrateurs du service peuvent les modifier.",
+    "reply": {
+      "title": "Adresse de réponse",
+      "hint": "Les réponses par e-mail aux clients partent de cette boîte connectée.",
+      "label": "Envoyer les réponses depuis",
+      "none": "Non défini",
+      "noneHint": "Sans boîte e-mail, les agents ne peuvent répondre que sur le canal d’origine du ticket."
+    },
+    "inbound": {
+      "title": "Canaux qui créent des tickets",
+      "hint": "Un nouveau message sur un canal activé ouvre un ticket.",
+      "on": "Crée des tickets",
+      "off": "Désactivé",
+      "noneHint": "Aucun canal n’est activé : les tickets ne peuvent être créés qu’à la main."
+    },
+    "queue": {
+      "title": "File par défaut",
+      "hint": "Les tickets qui ne correspondent à aucune règle de routage arrivent ici.",
+      "label": "File",
+      "none": "Aucune file par défaut"
+    },
+    "aside": {
+      "how": "Comment arrive un ticket",
+      "step1": "Un client écrit sur un canal activé.",
+      "step2": "La première règle de routage qui correspond choisit la file.",
+      "step3": "Si aucune règle ne correspond, le ticket va dans {queue}.",
+      "noQueue": "aucune file (à définir)",
+      "note": "Les règles de routage et d’escalade sont dans Règles des tickets. Les objectifs SLA et les heures ouvrées sont sur la page d’administration du service."
+    }
+  },
+  "rules": {
+    "title": "Règles des tickets",
+    "description": "Choisissez la file où arrive un nouveau ticket et ce qui se passe quand un SLA est menacé.",
+    "readOnly": "Vous pouvez consulter ces règles",
+    "readOnlyHint": "Seuls les administrateurs du service peuvent les ajouter, les modifier ou les réordonner.",
+    "loadFailed": "Impossible de charger les règles des tickets",
+    "loadFailedHint": "Rechargez la page. Si cela continue, contactez un administrateur de l’espace.",
+    "unknownQueue": "une file supprimée",
+    "unknownMember": "un membre parti",
+    "tabs": {
+      "routing": "Règles de routage",
+      "escalation": "Règles d’escalade"
+    },
+    "col": {
+      "order": "Ordre",
+      "rule": "Règle",
+      "queue": "File",
+      "active": "Actif",
+      "fires": "Se déclenche"
+    },
+    "moveUp": "Monter {name}",
+    "moveDown": "Descendre {name}",
+    "toggle": "Activer ou désactiver {name}",
+    "more": "Plus d’actions pour {name}",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer « {name} » ?",
+    "routing": {
+      "new": "Nouvelle règle de routage",
+      "emptyTitle": "Aucune règle de routage",
+      "emptyHint": "Tant que vous n’en ajoutez pas, chaque nouveau ticket va dans la file par défaut.",
+      "note": "Les règles s’exécutent de haut en bas et la première qui correspond l’emporte. {off, plural, =0 {Toutes les règles sont actives.} one {# règle est désactivée.} other {# règles sont désactivées.}}",
+      "fallback": "Un ticket qui ne correspond à aucune règle va dans la file par défaut des réglages du service.",
+      "sheetHint": "Les tickets qui remplissent toutes les conditions vont dans la file choisie.",
+      "when": "Quand un ticket correspond à",
+      "sendTo": "L’envoyer à",
+      "sendToHint": "Les agents de cette file sont affectés selon le mode propre à la file."
+    },
+    "escalation": {
+      "new": "Nouvelle règle d’escalade",
+      "emptyTitle": "Aucune règle d’escalade",
+      "emptyHint": "Ajoutez une règle pour prévenir quelqu’un ou déplacer un ticket quand un SLA est menacé ou dépassé.",
+      "sheetHint": "S’exécute quand un ticket approche ou dépasse un objectif SLA.",
+      "fires": "Se déclenche sur",
+      "on": {
+        "warning": "Alerte SLA",
+        "breach": "SLA dépassé"
+      },
+      "milestone": "Pour l’objectif",
+      "milestones": {
+        "any": "Tout objectif",
+        "first_response": "Première réponse",
+        "next_response": "Réponse suivante",
+        "resolution": "Résolution"
+      },
+      "onlyFor": "Seulement pour les tickets où",
+      "then": "Alors",
+      "action": "Action",
+      "kinds": {
+        "queue": "Déplacer vers une file",
+        "member": "Affecter à une personne",
+        "assignee": "Prévenir l’agent assigné",
+        "members": "Prévenir des personnes",
+        "raise": "Augmenter la priorité"
+      },
+      "removeAction": "Retirer cette action",
+      "addAction": "Ajouter une action",
+      "pickQueue": "Choisir une file",
+      "pickMember": "Choisir une personne"
+    },
+    "sheet": {
+      "name": "Nom de la règle",
+      "cancel": "Annuler",
+      "save": "Enregistrer la règle",
+      "close": "Fermer",
+      "field": "Champ du ticket",
+      "removeCondition": "Retirer cette condition",
+      "addCondition": "Ajouter une condition",
+      "everyTicket": "Aucune condition : cette règle correspond à tous les tickets.",
+      "containsText": "L’objet contient",
+      "containsPlaceholder": "Mot ou expression dans l’objet",
+      "advancedKept": "Cette règle utilise un filtre avancé. Il est conservé tel quel ; ne modifiez que les autres champs."
+    },
+    "fields": {
+      "priority": "Priorité",
+      "channel": "Canal",
+      "ticketType": "Type de ticket",
+      "subject": "Objet"
+    },
+    "values": {
+      "priority": {
+        "low": "Basse",
+        "normal": "Normale",
+        "high": "Haute",
+        "urgent": "Urgente"
+      },
+      "channel": {
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "email": "E-mail",
+        "web": "Chat web",
+        "ussd": "USSD",
+        "voice": "Voix"
+      },
+      "ticketType": {
+        "question": "Question",
+        "incident": "Incident",
+        "problem": "Problème",
+        "task": "Tâche"
+      }
+    },
+    "summary": {
+      "every": "tous les tickets",
+      "advanced": "un filtre avancé",
+      "and": "et",
+      "is": "{field} : {values}",
+      "oneOf": "{field} : {values}",
+      "contains": "{field} contient « {values} »",
+      "fieldNames": {
+        "priority": "la priorité",
+        "channel": "le canal",
+        "ticketType": "le type",
+        "subject": "l’objet"
+      },
+      "routing": "Quand {when}, envoyer le ticket dans {queue}.",
+      "escalation": "Quand {event}{scope}, {actions}.",
+      "onlyIf": " et {when}",
+      "raise": "augmenter sa priorité",
+      "toQueue": "le déplacer vers {name}",
+      "toMember": "l’affecter à {name}",
+      "notifyAssignee": "prévenir l’agent assigné",
+      "notifyMembers": "prévenir {names}"
+    },
+    "events": {
+      "warning": {
+        "any": "un ticket approche d’un objectif SLA",
+        "first_response": "une première réponse approche de sa limite",
+        "next_response": "une réponse suivante approche de sa limite",
+        "resolution": "une résolution approche de sa limite"
+      },
+      "breach": {
+        "any": "un ticket dépasse un objectif SLA",
+        "first_response": "une première réponse est en retard",
+        "next_response": "une réponse suivante est en retard",
+        "resolution": "une résolution est en retard"
+      }
+    }
+  },
+  "sinbox": {
+    "title": "Boîtes partagées",
+    "description": "Des boîtes d’équipe comme ventes@ ou comptabilite@ que tous ceux qui y ont accès peuvent lire.",
+    "new": "Nouvelle boîte partagée",
+    "newHint": "Créez une boîte pour une adresse d’équipe et obtenez son adresse de transfert.",
+    "teamAddress": "Adresse d’équipe",
+    "teamAddressHint": "L’adresse à laquelle écrivent les clients, par exemple ventes@votreentreprise.ng.",
+    "name": "Nom",
+    "nameHint": "Facultatif. Affiché dans les listes. Par défaut, l’adresse.",
+    "forwardNote": "Une fois créée, transférez l’adresse d’équipe vers l’adresse Kasuwa indiquée dans la liste. Les messages apparaîtront ici.",
+    "cancel": "Annuler",
+    "create": "Créer la boîte",
+    "close": "Fermer",
+    "created": "Boîte partagée créée. Transférez votre adresse d’équipe vers {address}.",
+    "readOnly": "Vous pouvez lire les boîtes partagées",
+    "adminOnly": "Seuls les membres qui gèrent les comptes connectés peuvent en créer une.",
+    "loadFailed": "Impossible de charger les boîtes partagées",
+    "loadFailedHint": "Rechargez la page. Si cela continue, contactez un administrateur de l’espace.",
+    "emptyTitle": "Aucune boîte partagée",
+    "emptyHint": "Créez-en une pour ventes@, comptabilite@ ou support@ afin que toute l’équipe voie le même courrier.",
+    "col": {
+      "inbox": "Boîte",
+      "forward": "Transférer le courrier à",
+      "unread": "Non lus",
+      "last": "Dernier message"
+    },
+    "copy": "Copier l’adresse de transfert de {name}",
+    "copied": "Adresse copiée",
+    "copyFailed": "Impossible de copier l’adresse",
+    "never": "Pas encore de courrier",
+    "open": "Ouvrir",
+    "messages": "Messages",
+    "unread": "Non lu",
+    "noMessages": "Aucun message",
+    "noMessagesHint": "Transférez votre adresse d’équipe vers {address} et le nouveau courrier apparaîtra ici.",
+    "messagesFailed": "Impossible de charger les messages",
+    "messagesFailedHint": "Fermez ce panneau et réessayez."
+  },
+  "ent": {
+    "title": "Forfaits de support",
+    "add": "Ajouter un forfait",
+    "addHint": "Un forfait indique combien de demandes ou d’heures ce compte peut utiliser, et pendant combien de temps.",
+    "plan": "Nom du forfait",
+    "planPlaceholder": "Par exemple Forfait support Or",
+    "kind": "Type de forfait",
+    "kinds": {
+      "cases": "Demandes",
+      "hours": "Heures",
+      "unlimited": "Illimité"
+    },
+    "unit": {
+      "cases": "demandes",
+      "hours": "heures"
+    },
+    "total": "Total de {unit}",
+    "starts": "Début",
+    "ends": "Fin",
+    "sla": "Politique SLA",
+    "slaHint": "Les tickets de ce compte utilisent cette politique tant que le forfait est actif.",
+    "noSla": "Aucune politique spéciale",
+    "cancel": "Annuler",
+    "save": "Enregistrer le forfait",
+    "close": "Fermer",
+    "added": "Forfait ajouté",
+    "state": {
+      "active": "Actif",
+      "expired": "Expiré",
+      "usedUp": "Épuisé",
+      "off": "Désactivé"
+    },
+    "unlimited": "Utilisation illimitée",
+    "usedOf": "{used} sur {total} {unit} utilisées",
+    "validUntil": "Valable jusqu’au {date}",
+    "noEnd": "Sans date de fin",
+    "consume": "Utiliser sur ce ticket",
+    "amount": "Quantité de {unit}",
+    "use": "Utiliser",
+    "consumed": "{amount} {unit} imputées sur le forfait",
+    "empty": "Ce compte n’a aucun forfait de support.",
+    "noAccount": "Ce ticket n’est lié à aucun compte, il n’y a donc pas de forfait à utiliser.",
+    "loadFailed": "Impossible de charger les forfaits de support",
+    "loadFailedHint": "Rechargez la page et réessayez."
+  },
+  "tkt": {
+    "assign": "Assigner",
+    "auto": "Assigner automatiquement depuis la file",
+    "queues": "Files",
+    "people": "Personnes",
+    "open": "{count} ouverts",
+    "loading": "Chargement…",
+    "assigned": "Ticket assigné",
+    "movedTo": "Déplacé vers {name}",
+    "assignedTo": "Assigné à {name}",
+    "more": "Autres actions sur le ticket",
+    "split": "Scinder le ticket…",
+    "survey": "Envoyer une enquête",
+    "noSurveys": "Aucune enquête à envoyer",
+    "surveySent": "« {name} » envoyée au demandeur",
+    "splitTitle": "Scinder ce ticket",
+    "splitHint": "Choisissez les messages qui concernent un autre problème. Ils passent dans un nouveau ticket du même demandeur.",
+    "splitMessages": "Messages de ce ticket",
+    "splitEmpty": "Il n’y a aucun message à séparer.",
+    "splitAll": "Laissez au moins un message sur ce ticket.",
+    "splitSubject": "Objet du nouveau ticket",
+    "splitSubjectHint": "Facultatif. Par défaut : « Scindé depuis #numéro ».",
+    "splitAction": "{count, plural, =0 {Scinder} one {Scinder # message} other {Scinder # messages}}",
+    "splitDone": "Ticket TK-{number} créé",
+    "unknownAuthor": "Inconnu",
+    "note": "Note",
+    "reply": "Réponse",
+    "cancel": "Annuler",
+    "close": "Fermer"
+  },
+  "mail": {
+    "snippets": "Extraits",
+    "noSnippets": "Aucun extrait",
+    "newSnippet": "Nouvel extrait…",
+    "newSnippetHint": "Un extrait est un court texte que vous pouvez insérer dans n’importe quel e-mail.",
+    "shortcut": "Raccourci",
+    "shortcutHint": "Des lettres seulement, par exemple merci. Vous le retrouverez par ce nom.",
+    "snippetBody": "Texte",
+    "shareSnippet": "Partager avec tout l’espace",
+    "saveSnippet": "Enregistrer l’extrait",
+    "snippetSaved": "Extrait enregistré",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "delete": "Supprimer",
+    "drafts": "Brouillons",
+    "draftsHint": "Les e-mails commencés mais non envoyés, et ceux qui attendent leur envoi.",
+    "noDrafts": "Aucun brouillon",
+    "noDraftsHint": "Les e-mails commencés et non envoyés sont conservés ici.",
+    "noSubject": "(sans objet)",
+    "noRecipient": "Pas encore de destinataire",
+    "toLine": "À {to}",
+    "draft": "Brouillon",
+    "scheduledFor": "Envoi {when}",
+    "resume": "Continuer la rédaction",
+    "edit": "Modifier",
+    "deleteDraft": "Supprimer le brouillon",
+    "deleteDraftConfirm": "Supprimer ce brouillon ?",
+    "tracking": "Suivi de l’e-mail",
+    "trackingFailed": "Suivi indisponible",
+    "opens": "{count, plural, one {Ouvert # fois} other {Ouvert # fois}}",
+    "clicks": "{count, plural, one {# clic} other {# clics}}",
+    "bots": "+{count} automatiques",
+    "botHint": "Les ouvertures et clics des scanners de courrier et des vérificateurs de liens ne sont pas comptés ci-dessus."
+  },
+  "inb": {
+    "title": "Absent de vos contacts",
+    "hint": "{address} n’est pas encore lié à un contact. Créez-en un depuis cette conversation ou liez un contact existant.",
+    "create": "Créer un contact",
+    "link": "Lier à un contact",
+    "createAction": "Créer et lier",
+    "cancel": "Annuler",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "created": "Contact créé et lié",
+    "search": "Rechercher un contact par nom, e-mail ou entreprise",
+    "results": "Contacts correspondants",
+    "noMatch": "Aucun contact ne correspond. Essayez un autre nom ou créez-en un.",
+    "linked": "Lié à {name}",
+    "status": "Votre statut de routage",
+    "statusFailed": "Impossible de charger votre statut de routage",
+    "presence": {
+      "ONLINE": "En ligne",
+      "AWAY": "Absent",
+      "OFFLINE": "Hors ligne"
+    },
+    "load": "{open} ouvertes sur {limit} autorisées",
+    "openOnly": "{open} ouvertes",
+    "pull": "Prendre la suivante",
+    "goOnline": "Passez en ligne pour prendre des conversations.",
+    "pulled": "{name} prise en charge",
+    "nothing": "Rien ne vous attend pour le moment."
+  },
+  "ka": {
+    "open": "Chercher et demander",
+    "title": "Chercher et demander",
+    "subtitle": "Pour les agents. Trouve aussi les articles internes.",
+    "close": "Fermer",
+    "tabs": {
+      "search": "Recherche",
+      "ask": "Demander"
+    },
+    "search": {
+      "placeholder": "Rechercher dans tous les articles",
+      "scope": "Qui peut voir les résultats",
+      "internal": "Tous les articles",
+      "public": "Public seulement",
+      "internalHint": "Inclut les articles réservés à votre équipe.",
+      "publicHint": "Seulement ce que les clients voient dans le centre d’aide.",
+      "start": "Tapez un mot ou la question d’un client pour trouver l’article qui y répond.",
+      "none": "Aucun article ne correspond à « {q} ».",
+      "results": "Articles correspondants",
+      "internalOnly": "Équipe seulement",
+      "failed": "La recherche a échoué",
+      "failedHint": "Réessayez dans un instant."
+    },
+    "ask": {
+      "label": "Poser une question",
+      "placeholder": "Par exemple : combien de temps pour le retour d’un paiement par carte échoué ?",
+      "includeInternal": "Utiliser aussi les articles réservés à l’équipe",
+      "action": "Demander",
+      "answer": "Réponse",
+      "confidence": {
+        "high": "Fiable",
+        "low": "Incertaine",
+        "none": "Pas de réponse"
+      },
+      "handoff": "Aucun article ne répond à cela. Demandez à un collègue ou rédigez l’article depuis la liste des manques.",
+      "sources": "D’après"
+    }
+  },
+  "bk": {
+    "open": "{n, plural, =0 {Réservations} one {Réservations · # ce mois-ci} other {Réservations · # ce mois-ci}}",
+    "title": "Réservations",
+    "close": "Fermer",
+    "views": {
+      "upcoming": "À venir",
+      "past": "Passées",
+      "cancelled": "Annulées"
+    },
+    "cancelled": "Annulée",
+    "failed": "Impossible de charger les réservations",
+    "failedHint": "Fermez ce panneau et réessayez.",
+    "empty": {
+      "none": "Aucune réservation",
+      "upcoming": "Aucune réservation à venir",
+      "past": "Aucune réservation passée",
+      "cancelled": "Aucune réservation annulée"
+    },
+    "emptyHint": "Partagez le lien de réservation : les personnes qui réservent un créneau apparaîtront ici.",
+    "cancelEvent": "Annuler l’événement",
+    "cancelEventConfirm": "Annuler « {title} » ? Les invités sont prévenus de l’annulation.",
+    "eventCancelled": "Événement annulé",
+    "keep": "Le garder",
+    "syncNow": "Synchroniser",
+    "synced": "Agenda synchronisé : {count} événements mis à jour",
+    "syncedSkipped": "Agenda synchronisé : {count} événements mis à jour, {skipped} privés ignorés",
+    "syncThrottled": "Le fournisseur nous demande d’attendre. Réessayez dans quelques minutes.",
+    "syncDisabled": "La synchronisation de l’agenda est désactivée pour ce compte.",
+    "syncFailed": "Échec de la synchronisation de l’agenda"
+  },
+  "hp": {
+    "title": "14 prochains jours",
+    "openNow": "Ouvert",
+    "closedNow": "Fermé",
+    "today": "Aujourd’hui",
+    "closed": "Fermé",
+    "holiday": "Fermé : {name}",
+    "neverOpen": "Ce calendrier n’a aucun horaire d’ouverture, les délais de SLA ne s’écouleraient jamais. Ajoutez des horaires ci-dessus.",
+    "sla": "Un SLA de",
+    "minutes": "minutes ouvrées",
+    "due": "arrive à échéance",
+    "hint": "Les heures de fermeture et les jours fériés ne comptent pas dans le temps de SLA.",
+    "failed": "Impossible de charger l’aperçu",
+    "failedHint": "Réessayez dans un instant."
+  }
+}

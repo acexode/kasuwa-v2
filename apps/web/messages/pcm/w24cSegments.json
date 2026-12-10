@@ -1,0 +1,13 @@
+{
+  "history": {
+    "title": "How the segment don change",
+    "count": "{count, plural, one {# change} other {# changes}}",
+    "empty": "Nobody don join or comot from this segment yet. The changes go show here after the next refresh.",
+    "error": "We no fit load the change history.",
+    "unknownPerson": "Contact wey dem delete",
+    "join": "Join",
+    "leave": "Comot",
+    "reason": { "rules": "E match the rules", "manual": "Dem add am by hand", "opted_out": "E opt out" },
+    "note": "Every refresh dey record who join or comot, so you go sabi why broadcast reach different number of people."
+  }
+}

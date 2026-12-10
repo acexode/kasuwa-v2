@@ -12,7 +12,8 @@ import { useMk, useMkAction, useRecords } from '@/features/marketing/hooks';
 import { TestSendButton } from '@/features/marketing/test-send-button';
 import { timeZones } from '@/features/settings/general/general-page';
 import { KIND_ICON, SwitchRow, fieldBox, fieldLabel, tzShort } from '@/features/marketing/mkt-b-ui';
-import { Crumbs, Pill, RelayPage, relBtn, relPrimary, type PillTone } from '@/features/relay/relay-ui';
+import { Crumbs, Pill, RelayPage, RelayTabs, relBtn, relPrimary, type PillTone } from '@/features/relay/relay-ui';
+import { SequenceEnrolments, SequenceStatsTab } from './sequence-enrolments';
 
 type Settings = {
   throttlePerMinute?: number; dailyLimitPerMailbox?: number; stopOnReply?: boolean; stopOnMeeting?: boolean; stopOnDealClosed?: boolean;
@@ -120,12 +121,14 @@ export function SequencePage({ id }: { id: string }) {
   const t = useTranslations('mktB.seqPage');
   const k = useTranslations('mktB.seq.kind');
   const s = useTranslations('mktB.seq');
+  const tw = useTranslations('w24cSequences.tabs');
   const f = useFormat();
   const tenant = getTenant();
   const q = useMk<Detail>(`/marketing/sequences/${id}/detail`);
   const [name, setName] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ index: number; step: Step } | null>(null);
   const [enrolling, setEnrolling] = useState(false);
+  const [tab, setTab] = useState<'steps' | 'enrolments' | 'stats'>('steps');
   const d = q.data;
   const seq = d?.sequence;
   const settings: Settings = seq?.settings ?? {};
@@ -167,7 +170,11 @@ export function SequencePage({ id }: { id: string }) {
         </div>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_380px] items-start gap-5 max-lg:grid-cols-1">
-        <div className="flex min-w-0 flex-col">
+        <div className="flex min-w-0 flex-col gap-4">
+          <RelayTabs label={tw('label')} value={tab} onChange={(k) => setTab(k as 'steps' | 'enrolments' | 'stats')} tabs={[{ key: 'steps', label: tw('steps'), count: seq.steps.length }, { key: 'enrolments', label: tw('enrolments'), count: d.totals.enrolled }, { key: 'stats', label: tw('stats') }]} />
+          {tab === 'enrolments' && <SequenceEnrolments sequenceId={id} stepCount={seq.steps.length} />}
+          {tab === 'stats' && <SequenceStatsTab sequenceId={id} />}
+          {tab === 'steps' && <div className="flex min-w-0 flex-col">
           {seq.steps.map((st, i) => {
             const x = d.steps[i]!;
             const Icon = KIND_ICON[st.kind]!;
@@ -207,6 +214,7 @@ export function SequencePage({ id }: { id: string }) {
             );
           })}
           <div className="pl-20"><button type="button" className={relBtn} onClick={() => { const index = seq.steps.length; setEditing({ index, step: { kind: 'email', delayDays: index ? 2 : 0 } as Step }); }}><PlusIcon size={16} aria-hidden />{t('addStep')}</button></div>
+          </div>}
         </div>
         <div className="flex flex-col gap-5">
           <section className="flex min-w-0 flex-col gap-3 rounded-card bg-surface p-5 shadow-[0_0_0_1px_var(--k-ring)]">

@@ -175,6 +175,10 @@ export class ServiceController {
   @TenantRoute()
   async queueHealth(@Ctx() ctx: RequestContext) { return { data: await this.queues.health(ctx) }; }
 
+  @Get('service/assignees')
+  @TenantRoute()
+  async assignees(@Ctx() ctx: RequestContext) { return { data: await this.queues.assignees(ctx) }; }
+
   @Get('ticket-queues/:id/members')
   @TenantRoute()
   async members(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) { return { data: await this.queues.listMembers(ctx, id) }; }

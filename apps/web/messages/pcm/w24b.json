@@ -1,0 +1,445 @@
+{
+  "svc": {
+    "title": "Service desk",
+    "description": "How tickets dey reach your team and where replies dey come from.",
+    "loadFailed": "We no fit load the service settings",
+    "loadFailedHint": "Reload the page. If e still dey fail, ask workspace admin.",
+    "saved": "Service settings don save",
+    "readOnly": "You fit see these settings",
+    "readOnlyHint": "Na only service admins fit change dem.",
+    "reply": {
+      "title": "Reply address",
+      "hint": "Email replies to customers go comot from this connected mailbox.",
+      "label": "Send replies from",
+      "none": "Dem never set am",
+      "noneHint": "If no mailbox dey, agents fit only reply for the channel wey the ticket enter."
+    },
+    "inbound": {
+      "title": "Channels wey dey create tickets",
+      "hint": "New message for channel wey dey on go open ticket.",
+      "on": "E dey create tickets",
+      "off": "Off",
+      "noneHint": "No channel dey on, so na only by hand dem fit create tickets."
+    },
+    "queue": {
+      "title": "Default queue",
+      "hint": "Tickets wey no match any routing rule go land here.",
+      "label": "Queue",
+      "none": "No default queue"
+    },
+    "aside": {
+      "how": "How ticket dey arrive",
+      "step1": "Customer write for channel wey dey on.",
+      "step2": "The first routing rule wey match go pick the queue.",
+      "step3": "If no rule match, the ticket go {queue}.",
+      "noQueue": "no queue (set one)",
+      "note": "Routing and escalation rules dey under Ticket rules. SLA targets and business hours dey for the Service admin page."
+    }
+  },
+  "rules": {
+    "title": "Ticket rules",
+    "description": "Choose which queue new ticket go enter, and wetin go happen when SLA dey for risk.",
+    "readOnly": "You fit see these rules",
+    "readOnlyHint": "Na only service admins fit add, change or reorder dem.",
+    "loadFailed": "We no fit load the ticket rules",
+    "loadFailedHint": "Reload the page. If e still dey fail, ask workspace admin.",
+    "unknownQueue": "queue wey dem don remove",
+    "unknownMember": "member wey don leave",
+    "tabs": {
+      "routing": "Routing rules",
+      "escalation": "Escalation rules"
+    },
+    "col": {
+      "order": "Order",
+      "rule": "Rule",
+      "queue": "Queue",
+      "active": "On",
+      "fires": "E dey fire"
+    },
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "toggle": "Turn {name} on or off",
+    "more": "More for {name}",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Delete “{name}”?",
+    "routing": {
+      "new": "New routing rule",
+      "emptyTitle": "No routing rule yet",
+      "emptyHint": "Until you add one, every new ticket go enter the default queue.",
+      "note": "Rules dey run from top and the first one wey match win. {off, plural, =0 {All rules dey on.} one {# rule dey off.} other {# rules dey off.}}",
+      "fallback": "Ticket wey no match any rule go enter the default queue for Service desk settings.",
+      "sheetHint": "Tickets wey match all the conditions go enter the queue wey you pick.",
+      "when": "When ticket match",
+      "sendTo": "Send am go",
+      "sendToHint": "The queue’s own mode go decide which agent go get am."
+    },
+    "escalation": {
+      "new": "New escalation rule",
+      "emptyTitle": "No escalation rule yet",
+      "emptyHint": "Add rule to warn people or move ticket when SLA dey for risk or don pass.",
+      "sheetHint": "E dey run when ticket near or miss SLA target.",
+      "fires": "E dey fire on",
+      "on": {
+        "warning": "SLA warning",
+        "breach": "SLA breach"
+      },
+      "milestone": "For target",
+      "milestones": {
+        "any": "Any target",
+        "first_response": "First response",
+        "next_response": "Next response",
+        "resolution": "Resolution"
+      },
+      "onlyFor": "Only for tickets wey",
+      "then": "Then",
+      "action": "Action",
+      "kinds": {
+        "queue": "Move go queue",
+        "member": "Assign to person",
+        "assignee": "Tell the assignee",
+        "members": "Tell people",
+        "raise": "Raise the priority"
+      },
+      "removeAction": "Remove this action",
+      "addAction": "Add action",
+      "pickQueue": "Pick queue",
+      "pickMember": "Pick person"
+    },
+    "sheet": {
+      "name": "Rule name",
+      "cancel": "Cancel",
+      "save": "Save rule",
+      "close": "Close",
+      "field": "Ticket field",
+      "removeCondition": "Remove this condition",
+      "addCondition": "Add condition",
+      "everyTicket": "No condition: this rule match every ticket.",
+      "containsText": "Subject get",
+      "containsPlaceholder": "Word or phrase for the subject",
+      "advancedKept": "This rule dey use advanced filter. Dem go keep am as e be; change only the other fields."
+    },
+    "fields": {
+      "priority": "Priority",
+      "channel": "Channel",
+      "ticketType": "Ticket type",
+      "subject": "Subject"
+    },
+    "values": {
+      "priority": {
+        "low": "Low",
+        "normal": "Normal",
+        "high": "High",
+        "urgent": "Urgent"
+      },
+      "channel": {
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "email": "Email",
+        "web": "Web chat",
+        "ussd": "USSD",
+        "voice": "Voice"
+      },
+      "ticketType": {
+        "question": "Question",
+        "incident": "Incident",
+        "problem": "Problem",
+        "task": "Task"
+      }
+    },
+    "summary": {
+      "every": "every ticket",
+      "advanced": "advanced filter",
+      "and": "and",
+      "is": "{field} na {values}",
+      "oneOf": "{field} na {values}",
+      "contains": "{field} get “{values}”",
+      "fieldNames": {
+        "priority": "priority",
+        "channel": "channel",
+        "ticketType": "ticket type",
+        "subject": "subject"
+      },
+      "routing": "When {when}, send the ticket go {queue}.",
+      "escalation": "When {event}{scope}, {actions}.",
+      "onlyIf": " and {when}",
+      "raise": "raise im priority",
+      "toQueue": "move am go {name}",
+      "toMember": "assign am to {name}",
+      "notifyAssignee": "tell the assignee",
+      "notifyMembers": "tell {names}"
+    },
+    "events": {
+      "warning": {
+        "any": "ticket dey near to miss SLA target",
+        "first_response": "first response dey near im limit",
+        "next_response": "next response dey near im limit",
+        "resolution": "resolution dey near im limit"
+      },
+      "breach": {
+        "any": "ticket miss SLA target",
+        "first_response": "first response don late",
+        "next_response": "next response don late",
+        "resolution": "resolution don late"
+      }
+    }
+  },
+  "sinbox": {
+    "title": "Shared inboxes",
+    "description": "Team mailboxes like sales@ or accounts@ wey everybody wey get access fit read.",
+    "new": "New shared inbox",
+    "newHint": "Create mailbox for team address and collect forwarding address for am.",
+    "teamAddress": "Team address",
+    "teamAddressHint": "The address wey customers dey write to, like sales@yourcompany.ng.",
+    "name": "Name",
+    "nameHint": "You fit skip am. Dem go show am for lists. E go use the address if you skip.",
+    "forwardNote": "After you create am, forward the team address go the Kasuwa address wey show for the list. Messages go show here.",
+    "cancel": "Cancel",
+    "create": "Create inbox",
+    "close": "Close",
+    "created": "Shared inbox don create. Forward your team address go {address}.",
+    "readOnly": "You fit read shared inboxes",
+    "adminOnly": "Na only members wey dey manage connected accounts fit create one.",
+    "loadFailed": "We no fit load the shared inboxes",
+    "loadFailedHint": "Reload the page. If e still dey fail, ask workspace admin.",
+    "emptyTitle": "No shared inbox yet",
+    "emptyHint": "Create one for sales@, accounts@ or support@ so the whole team go see the same mail.",
+    "col": {
+      "inbox": "Inbox",
+      "forward": "Forward mail to",
+      "unread": "Unread",
+      "last": "Last message"
+    },
+    "copy": "Copy forwarding address of {name}",
+    "copied": "Address don copy",
+    "copyFailed": "We no fit copy the address",
+    "never": "No mail yet",
+    "open": "Open",
+    "messages": "Messages",
+    "unread": "Unread",
+    "noMessages": "No message yet",
+    "noMessagesHint": "Forward your team address go {address} and new mail go show here.",
+    "messagesFailed": "We no fit load the messages",
+    "messagesFailedHint": "Close this panel and try again."
+  },
+  "ent": {
+    "title": "Support plans",
+    "add": "Add plan",
+    "addHint": "Plan dey show how many cases or hours this account fit use, and for how long.",
+    "plan": "Plan name",
+    "planPlaceholder": "Like Gold support plan",
+    "kind": "Plan type",
+    "kinds": {
+      "cases": "Cases",
+      "hours": "Hours",
+      "unlimited": "Unlimited"
+    },
+    "unit": {
+      "cases": "cases",
+      "hours": "hours"
+    },
+    "total": "Total {unit}",
+    "starts": "E start on",
+    "ends": "E end on",
+    "sla": "SLA policy",
+    "slaHint": "Tickets from this account go use this policy as long as the plan dey active.",
+    "noSla": "No special policy",
+    "cancel": "Cancel",
+    "save": "Save plan",
+    "close": "Close",
+    "added": "Plan don add",
+    "state": {
+      "active": "Active",
+      "expired": "E don expire",
+      "usedUp": "E don finish",
+      "off": "Off"
+    },
+    "unlimited": "Unlimited use",
+    "usedOf": "{used} of {total} {unit} don use",
+    "validUntil": "E valid till {date}",
+    "noEnd": "No end date",
+    "consume": "Use am for this ticket",
+    "amount": "Amount of {unit}",
+    "use": "Use",
+    "consumed": "We don book {amount} {unit} against the plan",
+    "empty": "This account no get support plan.",
+    "noAccount": "This ticket no link to any account, so no plan dey to use.",
+    "loadFailed": "We no fit load the support plans",
+    "loadFailedHint": "Reload the page and try again."
+  },
+  "tkt": {
+    "assign": "Assign",
+    "auto": "Auto-assign from the queue",
+    "queues": "Queues",
+    "people": "People",
+    "open": "{count} open",
+    "loading": "E dey load…",
+    "assigned": "Ticket don assign",
+    "movedTo": "We don move am go {name}",
+    "assignedTo": "We don assign am to {name}",
+    "more": "More ticket actions",
+    "split": "Split ticket…",
+    "survey": "Send survey",
+    "noSurveys": "No survey to send",
+    "surveySent": "“{name}” don go to the requester",
+    "splitTitle": "Split this ticket",
+    "splitHint": "Choose the messages wey belong to different wahala. Dem go move go new ticket for the same requester.",
+    "splitMessages": "Messages for this ticket",
+    "splitEmpty": "No message dey to split comot.",
+    "splitAll": "Leave at least one message for this ticket.",
+    "splitSubject": "Subject of the new ticket",
+    "splitSubjectHint": "You fit skip am. E go use “Split from #number”.",
+    "splitAction": "{count, plural, =0 {Split comot} one {Split comot # message} other {Split comot # messages}}",
+    "splitDone": "We don create ticket TK-{number}",
+    "unknownAuthor": "Person wey we no know",
+    "note": "Note",
+    "reply": "Reply",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "mail": {
+    "snippets": "Snippets",
+    "noSnippets": "No snippet yet",
+    "newSnippet": "New snippet…",
+    "newSnippetHint": "Snippet na short text wey you fit drop inside any email.",
+    "shortcut": "Shortcut",
+    "shortcutHint": "Letters only, like thanks. You go find am with this name.",
+    "snippetBody": "Text",
+    "shareSnippet": "Share am with the whole workspace",
+    "saveSnippet": "Save snippet",
+    "snippetSaved": "Snippet don save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete",
+    "drafts": "Drafts",
+    "draftsHint": "Mail wey you start but never send, and mail wey dey wait to go out.",
+    "noDrafts": "No draft",
+    "noDraftsHint": "Mail wey you start but no send go dey here.",
+    "noSubject": "(no subject)",
+    "noRecipient": "No recipient yet",
+    "toLine": "To {to}",
+    "draft": "Draft",
+    "scheduledFor": "E go send {when}",
+    "resume": "Continue to write",
+    "edit": "Edit",
+    "deleteDraft": "Delete draft",
+    "deleteDraftConfirm": "Delete this draft?",
+    "tracking": "Email tracking",
+    "trackingFailed": "Tracking no dey available",
+    "opens": "{count, plural, one {Dem open am # time} other {Dem open am # times}}",
+    "clicks": "{count, plural, one {# click} other {# clicks}}",
+    "bots": "+{count} automatic",
+    "botHint": "Opens and clicks from mail scanners and link checkers no dey count for above."
+  },
+  "inb": {
+    "title": "E no dey your contacts",
+    "hint": "{address} never link to any contact. Create one from this conversation, or link contact wey dey already.",
+    "create": "Create contact",
+    "link": "Link to contact",
+    "createAction": "Create and link",
+    "cancel": "Cancel",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "created": "Contact don create and link",
+    "search": "Search contacts by name, email or company",
+    "results": "Contacts wey match",
+    "noMatch": "No contact match. Try another name or create new one.",
+    "linked": "E don link to {name}",
+    "status": "Your routing status",
+    "statusFailed": "We no fit load your routing status",
+    "presence": {
+      "ONLINE": "Online",
+      "AWAY": "Away",
+      "OFFLINE": "Offline"
+    },
+    "load": "{open} open of {limit} wey dem allow",
+    "openOnly": "{open} open",
+    "pull": "Pull next",
+    "goOnline": "Set your presence to online before you fit pull conversations.",
+    "pulled": "You don pick {name}",
+    "nothing": "Nothing dey wait for you now."
+  },
+  "ka": {
+    "open": "Search and ask",
+    "title": "Search and ask",
+    "subtitle": "For agents. E dey find internal articles too.",
+    "close": "Close",
+    "tabs": {
+      "search": "Search",
+      "ask": "Ask"
+    },
+    "search": {
+      "placeholder": "Search every article",
+      "scope": "Who fit see the results",
+      "internal": "All articles",
+      "public": "Public only",
+      "internalHint": "E include articles wey na only your team dey see.",
+      "publicHint": "Only wetin customers dey see for help centre.",
+      "start": "Type word or customer question to find the article wey answer am.",
+      "none": "No article match “{q}”.",
+      "results": "Articles wey match",
+      "internalOnly": "Team only",
+      "failed": "Search fail",
+      "failedHint": "Try again small time."
+    },
+    "ask": {
+      "label": "Ask question",
+      "placeholder": "Like: how long failed card payment dey take to return?",
+      "includeInternal": "Use team-only articles too",
+      "action": "Ask",
+      "answer": "Answer",
+      "confidence": {
+        "high": "E sure",
+        "low": "E no sure",
+        "none": "No answer"
+      },
+      "handoff": "No article answer this one. Ask colleague, or write the article from the gap list.",
+      "sources": "Based on"
+    }
+  },
+  "bk": {
+    "open": "{n, plural, =0 {Bookings} one {Bookings · # this month} other {Bookings · # this month}}",
+    "title": "Bookings",
+    "close": "Close",
+    "views": {
+      "upcoming": "Wey dey come",
+      "past": "Wey don pass",
+      "cancelled": "Wey dem cancel"
+    },
+    "cancelled": "Dem cancel am",
+    "failed": "We no fit load the bookings",
+    "failedHint": "Close this panel and try again.",
+    "empty": {
+      "none": "No booking yet",
+      "upcoming": "No booking wey dey come",
+      "past": "No booking wey don pass",
+      "cancelled": "No booking wey dem cancel"
+    },
+    "emptyHint": "Share the booking link and people wey book slot go show here.",
+    "cancelEvent": "Cancel event",
+    "cancelEventConfirm": "Cancel “{title}”? We go tell the guests say dem cancel am.",
+    "eventCancelled": "Event don cancel",
+    "keep": "Keep am",
+    "syncNow": "Sync now",
+    "synced": "Calendar don sync: {count} events update",
+    "syncedSkipped": "Calendar don sync: {count} events update, {skipped} private one skip",
+    "syncThrottled": "The provider talk say make we wait. Try again after few minutes.",
+    "syncDisabled": "Calendar sync dey off for this account.",
+    "syncFailed": "Calendar sync fail"
+  },
+  "hp": {
+    "title": "Next 14 days",
+    "openNow": "Dem don open",
+    "closedNow": "Dem don close",
+    "today": "Today",
+    "closed": "Closed",
+    "holiday": "Closed for {name}",
+    "neverOpen": "This calendar no get opening hours, so SLA clock no go ever run. Add opening hours above.",
+    "sla": "SLA of",
+    "minutes": "business minutes",
+    "due": "go due",
+    "hint": "Closed hours and holidays no dey count for SLA time.",
+    "failed": "We no fit load the preview",
+    "failedHint": "Try again small time."
+  }
+}

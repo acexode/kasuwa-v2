@@ -11,6 +11,7 @@ import type { FieldMetadata } from '@/lib/contracts';
 import { useObjectMeta } from '@/features/objects/use-object';
 import { ActivityEmpty } from './activity-empty';
 import { useTimeline, type TimelineEntry } from './api';
+import { TimelineTypeFilter } from '@/features/w24d/records/timeline-type-filter';
 import { CommentsThread } from './comments-widget';
 import { RelChip } from './linked-chips';
 import { LoadError } from '@/shell/load-error';
@@ -167,12 +168,13 @@ export function TimelineWidget({ object, recordId, editing }: WidgetProps) {
   const target = { object, id: recordId };
   const timeline = useTimeline(target);
   const [filter, setFilter] = useState<TimelineFilter>('all');
+  const [eventType, setEventType] = useState('');
   // Recordings are looked up only when the timeline holds a call; a viewer without call access simply sees no player.
   const calls = useCallBriefs(object, recordId, !!timeline.data?.some(isCallEntry));
   const callById = new Map((calls.data ?? []).map((c) => [c.id, c]));
   if (editing) return <p className="text-sm text-fg-muted">{t('title')}</p>;
   const filters: TimelineFilter[] = ['all', 'conversations', 'calls', 'notes', 'changes', 'comments'];
-  const entries = (timeline.data ?? []).filter((e) => filter === 'all' || entryCategory(e.name) === filter);
+  const entries = (timeline.data ?? []).filter((e) => (filter === 'all' || entryCategory(e.name) === filter) && (!eventType || e.name === eventType));
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2 text-[13px]" role="group" aria-label={t('filters')}>
@@ -188,6 +190,7 @@ export function TimelineWidget({ object, recordId, editing }: WidgetProps) {
             </button>
           );
         })}
+        <TimelineTypeFilter value={eventType} onChange={setEventType} />
         <span className="ml-auto text-slate">{tw('newestFirst')}</span>
       </div>
       {filter === 'comments' ? <CommentsThread target={target} /> : timeline.error ? <LoadError error={timeline.error} onRetry={() => void timeline.refetch()} /> : !timeline.data ? <Skeleton className="h-24 w-full" /> : entries.length === 0 ? <ActivityEmpty icon={CallHistoryIcon} title={t('empty')} /> : (

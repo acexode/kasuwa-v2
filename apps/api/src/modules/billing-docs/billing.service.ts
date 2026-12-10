@@ -272,7 +272,10 @@ export class BillingService {
     return this.t(ctx, async (tx) => {
       const r = await rows<{ id: string; company_id: string | null; due_date: string | null; balance_due: { amountMinor?: string } | null; currency: string }>(
         tx, sql`select id, company_id, due_date::text, balance_due, currency from invoice where kind = 'INVOICE' and status in ('ISSUED','PARTIALLY_PAID') and deleted_at is null`);
-      return { asOf, ...buildAgeing(r.map((x) => ({ invoiceId: x.id, companyId: x.company_id, dueDate: x.due_date, balanceMinor: minorOf(x.balance_due), currency: x.currency })), asOf) };
+      const built = buildAgeing(r.map((x) => ({ invoiceId: x.id, companyId: x.company_id, dueDate: x.due_date, balanceMinor: minorOf(x.balance_due), currency: x.currency })), asOf);
+      const ids = [...new Set(built.rows.flatMap((x) => (x.companyId ? [x.companyId] : [])))];
+      const names = ids.length ? await rows<{ id: string; name: string }>(tx, sql`select id, name from company where id in (${sql.join(ids.map((i) => sql`${i}`), sql`, `)})`) : [];
+      return { asOf, ...built, companyNames: Object.fromEntries(names.map((n) => [n.id, n.name])) };
     });
   }
 

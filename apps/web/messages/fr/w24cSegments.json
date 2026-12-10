@@ -1,0 +1,13 @@
+{
+  "history": {
+    "title": "Historique des changements",
+    "count": "{count, plural, one {# changement} other {# changements}}",
+    "empty": "Personne n'a encore rejoint ou quitté ce segment. Les changements apparaissent ici après la prochaine actualisation.",
+    "error": "Impossible de charger l'historique des changements.",
+    "unknownPerson": "Contact supprimé",
+    "join": "Entré",
+    "leave": "Sorti",
+    "reason": { "rules": "Correspond aux règles", "manual": "Ajouté à la main", "opted_out": "Désinscrit" },
+    "note": "Chaque actualisation enregistre qui est entré ou sorti, pour comprendre pourquoi une diffusion a touché un nombre différent de personnes."
+  }
+}

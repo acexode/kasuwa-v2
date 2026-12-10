@@ -3,12 +3,15 @@
 import { useTranslations } from 'next-intl';
 import { cn } from '@kasuwa/ui';
 import type { WidgetContext } from '@/features/layouts/widget-grid';
+import { EntitlementsCard } from '@/features/service/entitlements-card';
 import { ActivityPane } from './activity-pane';
 import { ContactAside } from './contact-aside';
 import { ContactDetails } from './contact-details';
 import { Facts } from './facts';
 import { RelationSections } from './record-fields';
+import { RecordSideTools } from './record-side-tools';
 import { rpCard } from './rp-ui';
+import { RecordApprovalCard } from '@/features/w24d/records/record-approval-card';
 
 /** Default record layout: facts (300px) | activity | context (290px). Below `lg` the columns stack, activity first. `stacked` is the side-panel form. */
 export function RecordWorkspace({ ctx, recordLabel, stacked, layoutName }: { ctx: WidgetContext; recordLabel: string; stacked?: boolean; layoutName?: string | null }) {
@@ -30,7 +33,8 @@ export function RecordWorkspace({ ctx, recordLabel, stacked, layoutName }: { ctx
         <ActivityPane ctx={ctx} readOnly={deleted} recordLabel={recordLabel} stacked={stacked} />
       </div>
       <aside aria-label={t('contextLabel')} className={cn('min-w-0 pb-6 pt-1', stacked ? 'order-3 px-4' : cn('max-lg:order-3 max-md:px-4 md:pb-5 md:pt-5', rpCard))}>
-        {contact ? <ContactAside personId={ctx.recordId} name={recordLabel} /> : <RelationSections object={ctx.object} recordId={ctx.recordId} />}
+        {ctx.object === 'company' && !stacked && !deleted && <EntitlementsCard companyId={ctx.recordId} variant="aside" />}
+        {contact ? <ContactAside personId={ctx.recordId} name={recordLabel} /> : <><RecordApprovalCard object={ctx.object} recordId={ctx.recordId} readOnly={deleted} /><RecordSideTools object={ctx.object} recordId={ctx.recordId} record={ctx.record} name={recordLabel} /><RelationSections object={ctx.object} recordId={ctx.recordId} hide={ctx.object === 'opportunity' ? ['opportunitySplit'] : undefined} /></>}
       </aside>
     </div>
   );

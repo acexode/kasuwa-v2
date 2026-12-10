@@ -4,7 +4,7 @@ import { INBOUND_DOMAIN } from '../mail-common/tokens';
 import { sql } from 'drizzle-orm';
 import { SMTPServer } from 'smtp-server';
 import MailComposer from 'nodemailer/lib/mail-composer';
-import { DbService, row } from '../../core/db/db.service';
+import { DbService, row, rows } from '../../core/db/db.service';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { normalizeEmail } from '../mail-common/addresses';
 import { withTenantOwnerTx } from '../mail-common/owner-tx';
@@ -57,6 +57,24 @@ export class SharedInboxService {
       await tx.execute(sql`insert into inbound_route (address, tenant_id, channel_id) values (${inbound}, ${ctx.tenantId}, ${ch!.id})`);
       return { channelId: ch!.id, accountId: acct!.id, inboundAddress: inbound };
     });
+  }
+
+  /** Every shared inbox of the workspace with its unread count and latest message. The forwarding address is config, so callers pass `withAddress` only for admins. */
+  async list(ctx: RequestContext, withAddress: boolean): Promise<{ channelId: string; accountId: string; name: string; teamAddress: string; inboundAddress: string | null; unread: number; lastMessageAt: string | null }[]> {
+    const r = await this.db.withTenantTx(ctx, (tx) =>
+      rows<{ channel_id: string; account_id: string; display_name: string | null; handle: string; inbound_address: string | null; unread: number; last_message_at: Date | string | null }>(
+        tx,
+        sql`select c.id as channel_id, c.connected_account_id as account_id, a.display_name, c.handle, c.inbound_address,
+              (select count(*)::int from message_channel_association x where x.channel_id = c.id and x.is_read = false and x.is_archived = false) as unread,
+              (select max(m.sent_at) from message_channel_association x join message m on m.id = x.message_id where x.channel_id = c.id) as last_message_at
+            from message_channel c join connected_account a on a.id = c.connected_account_id
+            where c.tenant_id = ${ctx.tenantId} and c.type = 'shared_inbox' order by c.created_at`,
+      ),
+    );
+    return r.map((x) => ({
+      channelId: x.channel_id, accountId: x.account_id, name: x.display_name || x.handle, teamAddress: x.handle, inboundAddress: withAddress ? x.inbound_address : null,
+      unread: x.unread, lastMessageAt: x.last_message_at ? new Date(x.last_message_at).toISOString() : null,
+    }));
   }
 
   async routeFor(address: string): Promise<{ tenant_id: string; channel_id: string } | undefined> {

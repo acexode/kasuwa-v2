@@ -23,6 +23,7 @@ import { RecordHeader } from './record-header';
 import { labelOf } from '@/features/fields/titles';
 import { RecordTabs, useRecordLayout } from './record-tabs';
 import { LoadError } from '@/shell/load-error';
+import { DuplicateWarning } from '@/features/w24d/records/duplicate-warning';
 
 export type RecordPreviewProps = { object: string; id: string; tenant?: string };
 
@@ -117,6 +118,7 @@ export function QuickCreatePanel({ object, defaults }: QuickCreateProps) {
       {fields.map((f) => (
         <FormField key={f.id} field={f} value={values[f.apiName]} onChange={(v) => setValues((s) => ({ ...s, [f.apiName]: v }))} />
       ))}
+      <DuplicateWarning object={object} record={values} />
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={closeSidePanel}>{t('cancel')}</Button>
         <Button type="submit" disabled={create.isPending}>{t('create')}</Button>

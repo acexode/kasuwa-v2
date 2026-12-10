@@ -1,8 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Button, EmptyState, Skeleton, Tag, MeetIcon } from '@kasuwa/ui';
+import { notify } from '@/shell/notify';
+import { useConfirm } from '@/shell/confirm';
+import { useCancelEvent } from './use-calendar-tools';
 import { useFormat } from '@/lib/preferences';
 import { useList } from '@/features/email/hooks';
 import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
@@ -18,12 +21,20 @@ const dayKey = (iso: string) => iso.slice(0, 10);
 export function EventList({ events }: { events: EventView[] }) {
   const t = useTranslations('calendar');
   const f = useFormat();
+  const tw = useTranslations('w24b.bk');
+  const confirm = useConfirm();
+  const { cancel } = useCancelEvent();
+  const [gone, setGone] = useState<Set<string>>(new Set());
+  const drop = async (e: EventView) => {
+    if (!(await confirm({ title: tw('cancelEventConfirm', { title: e.title || t('untitled') }), danger: true, confirmLabel: tw('cancelEvent'), cancelLabel: tw('keep') }))) return;
+    try { await cancel(e.id); setGone((s) => new Set(s).add(e.id)); notify.success(tw('eventCancelled')); } catch (err) { notify.error(err); }
+  };
   const days = useMemo(() => {
     const m = new Map<string, EventView[]>();
-    for (const e of events) m.set(dayKey(e.starts_at), [...(m.get(dayKey(e.starts_at)) ?? []), e]);
+    for (const e of events) if (!gone.has(e.id)) m.set(dayKey(e.starts_at), [...(m.get(dayKey(e.starts_at)) ?? []), e]);
     return [...m.entries()].sort(([a], [b]) => a.localeCompare(b));
-  }, [events]);
-  if (!events.length) return <EmptyState title={t('empty')} />;
+  }, [events, gone]);
+  if (!days.length) return <EmptyState title={t('empty')} />;
   return (
     <div className="flex flex-col gap-4">
       {days.map(([day, list]) => (
@@ -35,7 +46,8 @@ export function EventList({ events }: { events: EventView[] }) {
                 <span className="w-28 text-sm text-fg-muted">{e.is_all_day ? t('allDay') : `${f.dateTime(e.starts_at).split(',').pop()?.trim()}`}</span>
                 <span className="font-medium">{e.title || t('untitled')}</span>
                 {e.conference_url && <a className="inline-flex items-center gap-1 text-sm text-primary" href={e.conference_url} target="_blank" rel="noreferrer"><MeetIcon size={12} />{t('join')}</a>}
-                <span className="ml-auto flex gap-1">{e.participants.slice(0, 3).map((p) => <Tag key={p.email} color={p.response === 'accepted' ? 'green' : p.response === 'declined' ? 'red' : 'gray'}>{p.displayName ?? p.email}</Tag>)}</span>
+                <span className="ml-auto flex items-center gap-1">{e.participants.slice(0, 3).map((p) => <Tag key={p.email} color={p.response === 'accepted' ? 'green' : p.response === 'declined' ? 'red' : 'gray'}>{p.displayName ?? p.email}</Tag>)}
+                  <Button size="sm" variant="ghost" onClick={() => void drop(e)}>{tw('cancelEvent')}</Button></span>
               </li>
             ))}
           </ul>

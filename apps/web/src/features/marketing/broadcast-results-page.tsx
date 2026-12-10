@@ -11,6 +11,7 @@ import { MarketingNav } from './marketing-nav';
 import { useMk, useMkAction } from './hooks';
 import { eyebrow } from '@/features/relay/detail-ui';
 import { Crumbs, Initials, RelayPage, RelayTabs, relBtn } from '@/features/relay/relay-ui';
+import { BroadcastLiveCard } from './broadcast-live-card';
 
 type Results = {
   id: string; name: string; channel: 'whatsapp' | 'sms' | 'email'; status: string; scheduledAt: string | null; completedAt: string | null; templateName: string | null; segmentName: string | null;
@@ -113,6 +114,7 @@ export function BroadcastResultsPage({ id }: { id: string }) {
           </section>
         )}
         <div className="flex flex-col gap-4">
+          <BroadcastLiveCard id={id} status={r.status} name={r.name} />
           {!email && <section className={side}>
             <span className={eyebrow + ' !font-semibold'}>{t('cost.title')}</span>
             <div className="flex justify-between gap-3 text-[14px]"><span>{t('cost.charged')}</span><span className="flex flex-col items-end"><b className="font-semibold tabular-nums">{r.cost.chargedMinor === null ? '—' : f.money({ amountMinor: r.cost.chargedMinor, currencyCode: r.cost.currencyCode })}</b><span className="text-[12px] text-slate tabular-nums">{r.cost.unitMinor !== null && t('cost.each', { n: n(fu.delivered), unit: f.money({ amountMinor: String(Math.round(r.cost.unitMinor)), currencyCode: r.cost.currencyCode }) })}</span></span></div>

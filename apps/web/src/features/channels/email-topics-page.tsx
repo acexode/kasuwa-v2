@@ -15,6 +15,7 @@ import { Labelled, ToggleRow, YouInput } from '@/features/settings/you-ui';
 import { BodyRow, HeadRow, Surface, relPrimary } from '@/features/relay/relay-ui';
 import { EmailPageTabs } from '@/features/settings-accounts/sending-domains-page';
 import { btnGhost32, btnSecondary32, CardHead, fmt, MoreMenu, TypeChip, shortDate } from './ch-ui';
+import { TopicUnsubscribesCard } from './topic-unsubscribes-card';
 
 export type Topic = { id: string; name: string; description: string | null; alwaysSent: boolean; subscribed: number; optedOut: number };
 export type Suppression = { email: string; reason: string; created_at: string };
@@ -153,6 +154,7 @@ export function EmailTopicsPage() {
           </div>
         )}
       </Surface>
+      <TopicUnsubscribesCard />
       <TopicSheet key={sheet.topic?.id ?? 'new'} open={sheet.open} topic={sheet.topic} onOpenChange={(o) => setSheet({ ...sheet, open: o })} />
       <AddressSheet open={addr} onOpenChange={setAddr} />
     </SettingsPage>

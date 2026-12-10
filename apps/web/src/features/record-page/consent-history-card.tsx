@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { CheckIcon, CloseIcon, cn } from '@kasuwa/ui';
+import { ConsentManageSheet } from '@/features/compliance/consent-manage';
 import { useConsentOfPerson, type LedgerEntry } from './contact360-api';
 
 const SHOWN = 4;
@@ -13,11 +14,13 @@ export function consentKind(status: string): 'in' | 'out' | 'expired' | 'other' 
 }
 
 /** Per-channel opt-ins and opt-outs over time, newest first, from the consent ledger. Stays out of the page when the viewer may not read consent. */
-export function ConsentHistoryCard({ personId }: { personId: string }) {
+export function ConsentHistoryCard({ personId, name = '' }: { personId: string; name?: string }) {
   const t = useTranslations('contact360.consent');
+  const tm = useTranslations('w24cConsent.manage');
   const locale = useLocale();
   const consent = useConsentOfPerson(personId);
   const [all, setAll] = useState(false);
+  const [managing, setManaging] = useState(false);
   if (consent.isPending || consent.isError) return null;
   const ledger = consent.data.ledger;
   const shown = all ? ledger : ledger.slice(0, SHOWN);
@@ -30,7 +33,10 @@ export function ConsentHistoryCard({ personId }: { personId: string }) {
   };
   return (
     <section aria-label={t('title')} className="flex flex-col gap-2" data-testid="consent-history">
-      <h3 className="m-0 text-[14px] font-semibold">{t('title')}</h3>
+      <div className="flex items-center gap-2">
+        <h3 className="m-0 flex-1 text-[14px] font-semibold">{t('title')}</h3>
+        <button type="button" onClick={() => setManaging(true)} className="w-fit border-0 bg-transparent p-0 text-[13px] font-medium text-jade-link outline-none hover:underline focus-visible:ring-2 focus-visible:ring-focus">{tm('open')}</button>
+      </div>
       {ledger.length === 0 && <p className="m-0 text-[13px] text-slate">{t('empty')}</p>}
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {shown.map((e) => {
@@ -51,6 +57,7 @@ export function ConsentHistoryCard({ personId }: { personId: string }) {
       {ledger.length > SHOWN && (
         <button type="button" onClick={() => setAll((v) => !v)} className="w-fit text-[13px] font-medium text-jade-link hover:underline">{all ? t('less') : t('more', { count: ledger.length })}</button>
       )}
+      {managing && <ConsentManageSheet subject={{ kind: 'person', id: personId }} name={name} open onOpenChange={(o) => !o && setManaging(false)} />}
     </section>
   );
 }

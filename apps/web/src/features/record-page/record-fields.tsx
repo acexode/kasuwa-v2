@@ -157,9 +157,9 @@ function RelationSection({ inbound, recordId }: { inbound: Inbound; recordId: st
 }
 
 /** Related records grouped by the object that links to this record, each with "add" and "detach". */
-export function RelationSections({ object, recordId }: { object: string; recordId: string }) {
+export function RelationSections({ object, recordId, hide }: { object: string; recordId: string; /** Related objects another card already shows. */ hide?: string[] }) {
   const all = useAllObjects();
-  const inbound = inboundRelations(all.data ?? [], object);
+  const inbound = inboundRelations(all.data ?? [], object).filter((i) => !hide?.includes(i.object.apiName));
   if (!inbound.length) return null;
   return (
     <div className="flex flex-col" data-testid="relation-sections">

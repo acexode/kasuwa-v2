@@ -25,6 +25,7 @@ const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 /** Invoices: what is owed and by whom first (tiles and ageing), then every invoice with its latest activity and the next sensible action. */
 export function InvoicesPage() {
   const t = useTranslations('invoiceDoc');
+  const tw = useTranslations('w24a.ageing');
   const f = useFormat();
   const tenant = getTenant();
   const reminder = useSendReminder();
@@ -113,6 +114,7 @@ export function InvoicesPage() {
         subtitle={s ? t('subtitle', { amount: money(s.outstanding.amountMinor), count: s.outstanding.count, late: s.overdue.count }) : ' '}
         actions={
           <>
+            <Link href={`/${tenant}/invoices/ageing`} className={`${relBtn} no-underline`}>{tw('open')}</Link>
             <button type="button" className={relBtn} onClick={exportCsv}><DownloadIcon size={16} strokeWidth={2} aria-hidden />{t('export')}</button>
             <button type="button" className={relPrimary} onClick={() => setCreating(true)}><PlusIcon size={16} strokeWidth={2} aria-hidden />{t('new')}</button>
           </>

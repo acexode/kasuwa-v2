@@ -13,6 +13,8 @@ import { auditPhrase } from '../home/settings-home';
 import { AsideCard, Labelled, ToggleRow, YouInput, selectCls } from '../you-ui';
 import { AddChip, RowBox, TokenChip, dateLabel, moreBtnCls, MoreGlyph } from '../ws-ui';
 import { useAction, useData, type Member, type Role } from './use-s1';
+import { LockedSignInsBlock } from './locked-sign-ins';
+import { useSettingsFlags } from '../nav/use-flags';
 
 type Policy = { minLength: number; requireUpper: boolean; requireLower: boolean; requireDigit: boolean; requireSymbol: boolean; historyCount: number; expiryDays: number | null };
 export type Settings = {
@@ -166,6 +168,7 @@ export function SecurityPage() {
   const ts = useTranslations('wsettings');
   const locale = useLocale();
   const q = useData<Settings>('/security/settings');
+  const flags = useSettingsFlags();
   const members = useData<(Member & { twoFactor?: boolean })[]>('/members/admin');
   const audit = useQuery({
     queryKey: qk(getTenant(), 'w20b', 'security-audit'),
@@ -299,6 +302,8 @@ export function SecurityPage() {
           )}
           <p className="m-0 text-[12px] text-slate">{t('security.networksHint')}</p>
         </SettingsBlock>
+
+        <LockedSignInsBlock canUnlock={flags === null || flags.has('SECURITY')} />
       </SettingsCard>
 
       <SaveBar dirty={dirty} saving={save.isPending} onSave={() => save.mutate()} onDiscard={() => setS(saved)} summary={summary} />
