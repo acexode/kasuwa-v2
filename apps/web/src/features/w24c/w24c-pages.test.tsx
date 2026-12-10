@@ -9,6 +9,7 @@ import w24cSales from '../../../messages/en/w24cSales.json';
 import { setFixtureVariant } from './fixture-data';
 import { LeadCapturePage } from '../sales/lead-capture-page';
 import { PeriodControls } from '../forecasting/period-controls';
+import { RelationSections } from '../record-page/record-fields';
 
 vi.mock('next/navigation', async () => {
   const m = await import('@/test/navigation-mock');
@@ -67,5 +68,24 @@ describe('forecast period controls', () => {
     show(<PeriodControls {...props} notSubmitted={0} />);
     await userEvent.click(screen.getByRole('button', { name: w24cSales.period.menu }));
     expect(await screen.findByRole('menuitem', { name: 'Remind owners (0)' })).toHaveAttribute('aria-disabled', 'true');
+  });
+});
+
+describe('record page related sections', () => {
+  const obj = (apiName: string, labelPlural: string) => ({ id: apiName, apiName, labelSingular: labelPlural, labelPlural, icon: null, isActive: true, fields: [{ id: `${apiName}-f`, apiName: 'opportunityId', label: 'Deal', type: 'RELATION', isActive: true, relation: { targetObject: 'opportunity' } }] });
+  beforeEach(() => {
+    server.use(
+      http.get('/api/v1/metadata/objects', () => HttpResponse.json({ data: [obj('opportunitySplit', 'Deal splits'), obj('quote', 'Quotes')] })),
+      http.get('/api/v1/records/:object', () => HttpResponse.json({ data: [], pageInfo: { endCursor: null, hasNextPage: false }, totalCount: 0 })),
+    );
+  });
+  it('hides a related section another card already shows', async () => {
+    show(<RelationSections object="opportunity" recordId="o1" hide={['opportunitySplit']} />);
+    expect(await screen.findByRole('region', { name: 'Quotes' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Deal splits' })).not.toBeInTheDocument();
+  });
+  it('shows every related section when nothing is hidden', async () => {
+    show(<RelationSections object="opportunity" recordId="o1" />);
+    expect(await screen.findByRole('region', { name: 'Deal splits' })).toBeInTheDocument();
   });
 });
