@@ -43,7 +43,7 @@ export function WarehouseSyncSheet({ open, onClose }: { open: boolean; onClose: 
         {CONFIG[driver].map((f) => (
           <Labelled key={f.key} label={t(`config.${f.key}`)} hint={f.secret ? t('secretHint') : undefined}>
             {(id) => f.long
-              ? <Textarea id={id} rows={4} className="font-mono !rounded-nav !bg-surface !px-3 !text-[14px]" value={config[f.key] ?? ''} onChange={(e) => setConfig({ ...config, [f.key]: e.target.value })} />
+              ? <Textarea id={id} rows={4} className="font-mono" value={config[f.key] ?? ''} onChange={(e) => setConfig({ ...config, [f.key]: e.target.value })} />
               : <YouInput id={id} className="font-mono" type={f.secret ? 'password' : 'text'} autoComplete="off" value={config[f.key] ?? ''} onChange={(e) => setConfig({ ...config, [f.key]: e.target.value })} />}
           </Labelled>
         ))}

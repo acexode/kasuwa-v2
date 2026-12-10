@@ -62,7 +62,7 @@ export function DocumentsWidget({ object, recordId, editing }: WidgetProps) {
           <Field label={t('format')}>{(id) => <Select id={id} value={format} onValueChange={(v) => setFormat(v as 'pdf' | 'docx')} options={[{ value: 'pdf', label: 'PDF' }, { value: 'docx', label: 'DOCX' }]} />}</Field>
           <Button variant="primary" leftIcon={<FileTextIcon size={14} />} loading={generate.isPending} onClick={() => generate.mutate()}>{t('generate')}</Button>
           <Button variant="secondary" onClick={() => setPreview(true)}>{w('docPreview.open')}</Button>
-          <Button variant="ghost" onClick={() => setLibrary(true)}>{w('library.open')}</Button>
+          <Button variant="secondary" onClick={() => setLibrary(true)}>{w('library.open')}</Button>
         </div>
       ) : (
         <Banner tone="info" title={t('noTemplates')} />

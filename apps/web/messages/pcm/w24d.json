@@ -79,7 +79,7 @@
   },
   "ngLocations": {
     "state": "State",
-    "lga": "Local government area"
+    "lga": "LGA"
   },
   "duplicates": {
     "on": {

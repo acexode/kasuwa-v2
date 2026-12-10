@@ -8,7 +8,7 @@ import { BodyRow, HeadRow, Meter, Surface } from '@/features/relay/relay-ui';
 import { useOptionUsage } from './use-option-usage';
 
 const asColor = (c?: string): TagColor => ((TAG_COLORS as string[]).includes(c ?? '') ? (c as TagColor) : 'gray');
-const COLS = 'minmax(0,1fr) 180px 120px 200px';
+const COLS = 'minmax(0,1fr) 72px 128px';
 
 /** "Where is this used" for a picklist: how many records carry each option, so an admin knows what a rename or removal touches. */
 export function OptionUsageCard({ fieldId, options }: { fieldId: string; options: AdminOption[] }) {
@@ -27,16 +27,15 @@ export function OptionUsageCard({ fieldId, options }: { fieldId: string; options
       {usage.error ? <Banner tone="danger">{t('loadError')}</Banner> : null}
       <Surface>
         <div role="table" aria-label={t('title')}>
-          <HeadRow cols={COLS}><span>{t('cols.option')}</span><span>{t('cols.value')}</span><span className="text-right">{t('cols.records')}</span><span>{t('cols.share')}</span></HeadRow>
+          <HeadRow cols={COLS}><span>{t('cols.option')}</span><span className="text-right">{t('cols.records')}</span><span>{t('cols.share')}</span></HeadRow>
           {usage.isLoading ? <div className="p-4"><Skeleton className="h-24 w-full" /></div> : null}
           {usage.data ? ordered.map((o) => {
             const n = usage.data[o.value] ?? 0;
             return (
               <BodyRow key={o.value} cols={COLS} min={48}>
-                <span className="min-w-0"><Tag color={asColor(o.color)}>{o.label}</Tag></span>
-                <span className="truncate font-mono text-[12px] text-slate-strong">{o.value}</span>
+                <span className="flex min-w-0 items-center gap-2"><Tag color={asColor(o.color)}>{o.label}</Tag><span className="truncate font-mono text-[12px] text-slate">{o.value}</span></span>
                 <span className="text-right tabular-nums text-slate-strong">{n === 0 ? <span className="text-text-disabled">—</span> : fmt(n, locale)}</span>
-                <span className="flex items-center gap-2"><Meter pct={total ? (n / total) * 100 : 0} tone="bg-jade" /><span className="w-10 text-right text-[13px] tabular-nums text-slate">{total ? Math.round((n / total) * 100) : 0}%</span></span>
+                <span className="flex items-center gap-2"><Meter pct={total ? (n / total) * 100 : 0} tone="bg-jade" /><span className="w-9 text-right text-[13px] tabular-nums text-slate">{total ? Math.round((n / total) * 100) : 0}%</span></span>
               </BodyRow>
             );
           }) : null}

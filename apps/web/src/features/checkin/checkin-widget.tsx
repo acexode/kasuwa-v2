@@ -110,7 +110,7 @@ export function CheckinWidget({ object, recordId, editing }: WidgetProps) {
           ))}
         </ul>
       )}
-      <Link href={`/${getTenant()}/map`} className={linkBtn}>{w('open')}</Link>
+      <div><Link href={`/${getTenant()}/map`} className={linkBtn}>{w('open')}</Link></div>
     </section>
   );
 }

@@ -32,7 +32,7 @@ function EnvelopeSheet({ envelope, object, recordId, canSend, onClose }: { envel
         <>
           {envelope.status === 'DRAFT' ? <Button variant="primary" loading={act.isPending} onClick={() => act.mutate({ id: envelope.id, kind: 'send' }, done(t('sentToast')))}>{t('send')}</Button> : null}
           {live ? <Button variant="secondary" loading={act.isPending} onClick={() => act.mutate({ id: envelope.id, kind: 'remind' }, done(t('remindedToast')))}>{t('remind')}</Button> : null}
-          {envelope.status === 'DRAFT' || live ? <Button variant="ghost" className="text-danger" onClick={() => setVoiding(true)}>{t('void')}</Button> : null}
+          {envelope.status === 'DRAFT' || live ? <Button variant="danger" onClick={() => setVoiding(true)}>{t('void')}</Button> : null}
         </>
       ) : undefined}>
       <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5">
