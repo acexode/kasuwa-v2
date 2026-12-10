@@ -13,13 +13,14 @@ import objects from '../../messages/en/objects.json';
 import preferences from '../../messages/en/preferences.json';
 import shell from '../../messages/en/shell.json';
 import w20b from '../../messages/en/w20b.json';
+import w24d from '../../messages/en/w24d.json';
 import you from '../../messages/en/you.json';
 import { AuthProvider } from '@/lib/auth';
 import { PreferencesProvider } from '@/lib/preferences';
 import { ThemeProvider } from '@/lib/theme';
 import { ConfirmProvider } from '@/shell/confirm';
 
-export const messages = { access, auth, common, fields, home, nav, objects, preferences, shell, w20b, you };
+export const messages = { access, auth, common, fields, home, nav, objects, preferences, shell, w20b, w24d, you };
 
 /** Render with the same providers the app uses (en catalog, fresh QueryClient). */
 export function renderApp(ui: ReactElement, { locale = 'en', msgs = messages }: { locale?: string; msgs?: Record<string, unknown> } = {}) {

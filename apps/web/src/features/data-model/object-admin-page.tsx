@@ -22,6 +22,7 @@ import { useAdminObjects } from './objects-admin-page';
 import { RelationshipsTab } from './relationships-tab';
 import { ObjectSettingsTab } from './settings-tab';
 import { TranslationsTab } from './translations-tab';
+import { RecordTypePicklists } from '@/features/w24d/data-model/record-type-picklists';
 
 type Rule = { id: string; name: string; expression: string; errorMessage: string; errorField: string | null; isActive: boolean };
 
@@ -121,16 +122,15 @@ function SearchTab({ object }: { object: AdminObject }) {
   );
 }
 
-function RecordTypesTab({ object }: { object: AdminObject }) {
+function RecordTypesTab({ object, canEdit }: { object: AdminObject; canEdit: boolean }) {
   const t = useTranslations('dataModel');
   const key = qk(getTenant(), 'metadata', 'record-types', object.id);
   const qc = useQueryClient();
-  const types = useQuery({ queryKey: key, queryFn: async () => (await api.get<{ data: { id: string; apiName: string; label: string }[] }>(`/metadata/objects/${object.id}/record-types`)).data });
   const [n, setN] = useState({ apiName: '', label: '' });
   const create = useMutation({ mutationFn: () => api.post(`/metadata/objects/${object.id}/record-types`, n), onSuccess: () => { setN({ apiName: '', label: '' }); void qc.invalidateQueries({ queryKey: key }); } });
   return (
     <div className="flex flex-col gap-4">
-      <Card className="divide-y divide-border p-0">{(types.data ?? []).map((x) => <div key={x.id} className="px-4 py-2">{x.label} <span className="text-fg-muted">({x.apiName})</span></div>)}</Card>
+      <RecordTypePicklists object={object} canEdit={canEdit} />
       <Card className="flex flex-col gap-3">
         <h3 className="font-medium">{t('newType')}</h3>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -221,7 +221,7 @@ export function ObjectAdminPage({ objectId }: { objectId: string }) {
         {tab === 'search' ? <SearchTab object={object} /> : null}
         {tab === 'indexes' ? <IndexesTab object={object} /> : null}
         {tab === 'translations' ? <TranslationsTab object={object} /> : null}
-        {tab === 'types' ? <RecordTypesTab object={object} /> : null}
+        {tab === 'types' ? <RecordTypesTab object={object} canEdit={canEdit} /> : null}
         {tab === 'settings' ? <ObjectSettingsTab object={object} /> : null}
       </div>
       <NewFieldSheet object={object} allObjects={all} open={drawer} onClose={() => setDrawer(false)} onRollup={() => setRollup(true)} />

@@ -10,6 +10,7 @@ import {
 } from './codec';
 import { RefMultiPicker, RefPicker } from './pickers';
 import { refTarget } from './targets';
+import { NgLocationPicker } from '@/features/w24d/data-model/ng-location-picker';
 
 export type FieldInputProps = {
   field: FieldMetadata;
@@ -38,6 +39,8 @@ function Group({ children, onCommit, onCancel, className }: { children: ReactNod
       ref={ref}
       className={className}
       onBlur={(e) => {
+        // A picker's list is rendered outside the group; focus moving into it is not leaving.
+        if ((e.relatedTarget as HTMLElement | null)?.closest?.('[data-radix-popper-content-wrapper]')) return;
         if (!ref.current?.contains(e.relatedTarget as Node | null)) finish();
       }}
       onKeyDown={(e) => {
@@ -176,7 +179,9 @@ function AddressEditor({ field, value, onCommit, onCancel, autoFocus = true }: F
   const [parts, setParts] = useState<Record<string, string>>(() => Object.fromEntries(ADDRESS_PARTS.map((k) => [k, str(v[k])])));
   return (
     <Group onCommit={() => onCommit(toAddress(parts, value))} onCancel={onCancel} className="grid w-full grid-cols-2 gap-1">
-      {ADDRESS_PARTS.map((k, i) => (
+      {ADDRESS_PARTS.map((k, i) => (k === 'state' ? null : k === 'lga' ? (
+        <NgLocationPicker key={k} label={field.label} state={parts.state ?? ''} lga={parts.lga ?? ''} onChange={(n) => setParts((s) => ({ ...s, ...n }))} />
+      ) : (
         <Input
           key={k}
           autoFocus={autoFocus && i === 0}
@@ -186,7 +191,7 @@ function AddressEditor({ field, value, onCommit, onCancel, autoFocus = true }: F
           value={parts[k] ?? ''}
           onChange={(e) => setParts((s) => ({ ...s, [k]: e.target.value }))}
         />
-      ))}
+      )))}
     </Group>
   );
 }

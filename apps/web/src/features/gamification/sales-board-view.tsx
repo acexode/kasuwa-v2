@@ -5,6 +5,7 @@ import { EmptyState } from '@kasuwa/ui';
 import { Disc } from '@/features/callcentre/cc-ui';
 import { BodyRow, HeadRow, Surface } from '@/features/relay/relay-ui';
 import { useGet } from '@/features/telephony/hooks';
+import { ContestsCard, TargetsAdminCard } from '@/features/w24d/sales/gamification-admin';
 import { BadgeChips, Podium, RankChange, RecentBadgesCard, SideSection, TargetsCard, useMetricFormat, type BadgeChip, type RecentBadge, type TargetProgress } from './board-parts';
 
 export type SalesRow = { rank: number; rankChange: number | null; memberId: string; name: string; team: string | null; wonAmount: number; wonCount: number; pipeline: number; quotaPct: number | null; badges: BadgeChip[] };
@@ -36,7 +37,13 @@ export function SalesView({ board }: { board: SalesBoard }) {
   const { short, full } = useMetricFormat();
   const me = useGet<Me>('/gamification/me');
   const rows = board.rows;
-  if (rows.length === 0) return <Surface className="p-6"><EmptyState title={s('empty')} description={s('emptyHint')} /></Surface>;
+  if (rows.length === 0) return (
+    <div className="flex flex-col gap-4">
+      <Surface className="p-6"><EmptyState title={s('empty')} description={s('emptyHint')} /></Surface>
+      <TargetsAdminCard />
+      <ContestsCard />
+    </div>
+  );
   const quota = (v: number | null) => (v === null ? '—' : `${v}%`);
   return (
     <>
@@ -74,6 +81,8 @@ export function SalesView({ board }: { board: SalesBoard }) {
             ))}
           </SideSection>
           <TargetsCard targets={me.data?.progress ?? []} />
+          <TargetsAdminCard />
+          <ContestsCard />
           <RecentBadgesCard badges={board.recentBadges} />
         </div>
       </div>
