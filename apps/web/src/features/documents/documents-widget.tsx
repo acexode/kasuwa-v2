@@ -8,6 +8,7 @@ import { Banner, Button, Dialog, EmptyState, Field, Input, Select, Skeleton, Tag
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import type { WidgetProps } from '@/features/layouts/types';
+import { useMyProfile } from '@/features/settings/profile/use-profile';
 import { notify } from '@/shell/notify';
 import { DocumentLibrarySheet } from '@/features/w24d/documents/document-library-sheet';
 import { DocumentPreviewDialog } from '@/features/w24d/documents/document-preview-dialog';
@@ -24,6 +25,7 @@ export function DocumentsWidget({ object, recordId, editing }: WidgetProps) {
   const [format, setFormat] = useState<'pdf' | 'docx'>('pdf');
   const [templateId, setTemplateId] = useState<string | null>(null);
   const w = useTranslations('w24d');
+  const canSend = useMyProfile().data?.permissionFlags.includes('ESIGN_SEND') ?? false;
   const [preview, setPreview] = useState(false);
   const [library, setLibrary] = useState(false);
   const [signFor, setSignFor] = useState<Item | null>(null);
@@ -81,7 +83,7 @@ export function DocumentsWidget({ object, recordId, editing }: WidgetProps) {
       ) : (
         <EmptyState title={t('empty')} />
       )}
-      <EnvelopeList object={object} recordId={recordId} canSend />
+      <EnvelopeList object={object} recordId={recordId} canSend={canSend} />
       {preview && templates.data?.length ? <DocumentPreviewDialog open templateId={templateId ?? templates.data[0]!.id} templateName={templates.data.find((x) => x.id === (templateId ?? templates.data![0]!.id))?.name ?? ''} object={object} recordId={recordId} onClose={() => setPreview(false)} /> : null}
       <DocumentLibrarySheet object={object} recordId={recordId} open={library} onClose={() => setLibrary(false)} />
       <Dialog

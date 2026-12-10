@@ -42,7 +42,8 @@ export function RecordApprovalCard({ object, recordId, readOnly }: { object: str
             onClick={() => submit.mutate({ processId: chosen! }, { onSuccess: () => notify.success(t('submitted')), onError: (e) => notify.error(e, t('failed')) })}>{t('submit')}</Button>
         </div>
       ) : null}
-      <div className="flex flex-col gap-1.5 pt-1">
+      {/* Workflow runs need the WORKFLOWS flag; without it the API answers 403 and the section is left out. */}
+      {runs.error ? null : <div className="flex flex-col gap-1.5 pt-1">
         <span className={eyebrow}>{t('runs')}</span>
         {runs.isLoading ? <Skeleton className="h-12 w-full" /> : null}
         {runs.data && !runs.data.length ? <p className="m-0 text-[13px] text-slate">{t('noRuns')}</p> : null}
@@ -52,7 +53,7 @@ export function RecordApprovalCard({ object, recordId, readOnly }: { object: str
             <Pill tone={TONE[r.status] ?? 'neutral'}>{t(`run.${r.status}`)}</Pill>
           </div>
         ))}
-      </div>
+      </div>}
     </section>
   );
 }

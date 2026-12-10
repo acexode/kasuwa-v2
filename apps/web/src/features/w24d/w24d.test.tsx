@@ -14,7 +14,6 @@ import { DuplicateWarning } from './records/duplicate-warning';
 import { RecordApprovalCard } from './records/record-approval-card';
 import { EnvelopeList } from './esign/envelope-list';
 import { TargetsAdminCard } from './sales/gamification-admin';
-import { setSampleMode } from './sample';
 
 vi.mock('next/navigation', async () => {
   const m = await import('@/test/navigation-mock');
@@ -30,9 +29,15 @@ const as = (flags: string[]) => server.use(
   http.get('/api/v1/me/profile', () => json({ id: 'u1', name: 'Ada', permissionFlags: flags, preferences: {} })),
 );
 
-beforeEach(() => { setAccessToken(null); setSampleMode('populated'); });
-afterEach(() => setSampleMode('populated'));
+beforeEach(() => setAccessToken(null));
+afterEach(() => server.resetHandlers());
 
+const SYNC = { id: 's1', name: 'Finance reporting', driver: 'postgres', targetSchema: 'kasuwa', objects: ['opportunity'], intervalMinutes: 1440, isActive: true, lastRunAt: null };
+const syncs = (rows: unknown[]) => server.use(http.get('/api/v1/warehouse-syncs', () => json(rows)), http.get('/api/v1/warehouse-syncs/:id/runs', () => json([])));
+const dupes = (matches: unknown[]) => server.use(
+  http.post('/api/v1/records/person/duplicates/check', () => json({ hasDuplicates: matches.length > 0, matches })),
+  http.get('/api/v1/records/person/:id', () => json({ id: 'abcd1234-0000', name: { firstName: 'Adebayo', lastName: 'Ogunleye' } })),
+);
 const keys = (o: unknown, p = ''): string[] => (o && typeof o === 'object' ? Object.entries(o).flatMap(([k, v]) => keys(v, `${p}${k}.`)) : [p]);
 
 describe('w24d catalogs', () => {
@@ -45,6 +50,7 @@ describe('w24d catalogs', () => {
 describe('data warehouse page', () => {
   it('lists syncs and offers New sync to a revenue admin', async () => {
     as(['REVENUE_ADMIN']);
+    syncs([SYNC]);
     renderApp(<DataWarehousePage />, { msgs });
     expect(await screen.findByText('Finance reporting')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: /new sync/i })).toBeInTheDocument();
@@ -52,14 +58,14 @@ describe('data warehouse page', () => {
 
   it('shows the empty state', async () => {
     as(['REVENUE_ADMIN']);
-    setSampleMode('empty');
+    syncs([]);
     renderApp(<DataWarehousePage />, { msgs });
     expect(await screen.findByText(en.warehouse.empty)).toBeInTheDocument();
   });
 
   it('shows the error state', async () => {
     as(['REVENUE_ADMIN']);
-    setSampleMode('error');
+    server.use(http.get('/api/v1/warehouse-syncs', () => HttpResponse.json({ error: { code: 'x', message: 'x' } }, { status: 500 })));
     renderApp(<DataWarehousePage />, { msgs });
     expect(await screen.findByText(en.warehouse.loadError)).toBeInTheDocument();
   });
@@ -78,12 +84,14 @@ describe('data warehouse page', () => {
 describe('duplicate warning', () => {
   it('warns when the draft matches an existing record', async () => {
     as([]);
+    dupes([{ id: 'abcd1234-0000', score: 0.9, matchedOn: ['name'] }]);
     renderApp(<DuplicateWarning object="person" record={{ name: { firstName: 'Adebayo', lastName: 'Ogunleye' } }} />);
-    expect(await screen.findByText('Adebayo Ogunleye')).toBeInTheDocument();
+    expect(await screen.findByTestId('duplicate-warning')).toBeInTheDocument();
   });
 
   it('stays quiet when nothing matches', async () => {
     as([]);
+    dupes([]);
     renderApp(<DuplicateWarning object="person" record={{ name: { firstName: 'Zzz', lastName: 'Zzz' } }} />);
     await waitFor(() => expect(screen.queryByTestId('duplicate-warning')).not.toBeInTheDocument());
   });
@@ -115,9 +123,16 @@ describe('envelope list', () => {
   });
 });
 
+const approval = (o: { processes?: unknown[]; runs?: unknown[]; runsForbidden?: boolean } = {}) => server.use(
+  http.get('/api/v1/records/opportunity/:id/approval', () => json(null)),
+  http.get('/api/v1/approval-processes', () => json(o.processes ?? [])),
+  http.get('/api/v1/records/opportunity/:id/workflow-runs', () => (o.runsForbidden ? HttpResponse.json({ error: { code: 'forbidden', message: 'no' } }, { status: 403 }) : json(o.runs ?? []))),
+);
+
 describe('record approval card', () => {
   it('offers submit and lists workflow runs', async () => {
     as([]);
+    approval({ processes: [{ id: 'p1', object: 'opportunity', name: 'Discount sign-off', steps: [{}, {}] }], runs: [{ id: 'r1', workflowId: 'w1', workflowName: 'Welcome new account', status: 'SUCCEEDED', triggerType: 'RECORD_CREATED', startedAt: '2026-12-03T09:00:00Z', finishedAt: '2026-12-03T09:00:02Z' }] });
     renderApp(<RecordApprovalCard object="opportunity" recordId="r1" />);
     expect(await screen.findByRole('button', { name: en.approval.submit })).toBeEnabled();
     expect(await screen.findByText('Welcome new account')).toBeInTheDocument();
@@ -125,28 +140,41 @@ describe('record approval card', () => {
 
   it('shows the empty states', async () => {
     as([]);
-    setSampleMode('empty');
+    approval();
     renderApp(<RecordApprovalCard object="opportunity" recordId="r1" />);
     expect(await screen.findByText(en.approval.noProcess)).toBeInTheDocument();
     expect(await screen.findByText(en.approval.noRuns)).toBeInTheDocument();
   });
 
+  it('leaves the runs out without the workflows flag', async () => {
+    as([]);
+    approval({ runsForbidden: true });
+    renderApp(<RecordApprovalCard object="opportunity" recordId="r1" />);
+    await screen.findByText(en.approval.noProcess);
+    await waitFor(() => expect(screen.queryByText(en.approval.noRuns)).not.toBeInTheDocument());
+  });
+
   it('disables submit on a deleted record', async () => {
     as([]);
+    approval({ processes: [{ id: 'p1', object: 'opportunity', name: 'Discount sign-off', steps: [{}] }] });
     renderApp(<RecordApprovalCard object="opportunity" recordId="r1" readOnly />);
     expect(await screen.findByRole('button', { name: en.approval.submit })).toBeDisabled();
   });
 });
 
 describe('gamification targets', () => {
+  const lists = () => server.use(http.get('/api/v1/gamification/targets', () => json([])), http.get('/api/v1/members/directory', () => json([])));
+
   it('hides the admin action without REVENUE_ADMIN', async () => {
     as(['WORKSPACE']);
+    lists();
     renderApp(<TargetsAdminCard />);
     await waitFor(() => expect(screen.queryByRole('button', { name: en.gamification.newTarget })).not.toBeInTheDocument());
   });
 
   it('shows the new target action to a revenue admin', async () => {
     as(['REVENUE_ADMIN']);
+    lists();
     renderApp(<TargetsAdminCard />);
     expect(await screen.findByRole('button', { name: new RegExp(en.gamification.newTarget, 'i') })).toBeInTheDocument();
   });

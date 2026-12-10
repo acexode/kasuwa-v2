@@ -1,7 +1,9 @@
-import { useSampleQuery } from '../sample';
-import { SAMPLE_TIMELINE_TYPES } from './timeline-types.fixtures';
+import { useQuery } from '@tanstack/react-query';
+import { api, getTenant } from '@/lib/api';
+import { qk } from '@/lib/query-client';
 
-/** Mirrors GET /timeline/types -> { data: { name, label, icon }[] } (every event name the timeline can hold, custom ones included). */
+/** GET /timeline/types -> { data: { name, label, icon }[] } (every event name the timeline can hold, custom ones included). */
 export type TimelineType = { name: string; label: string; icon: string | null };
 
-export const useTimelineTypes = () => useSampleQuery<TimelineType[]>(['timeline-types'], () => ({ populated: SAMPLE_TIMELINE_TYPES, empty: [] }));
+export const useTimelineTypes = () =>
+  useQuery({ queryKey: qk(getTenant(), 'timeline', 'types'), staleTime: 5 * 60_000, queryFn: async () => (await api.get<{ data: TimelineType[] }>('/timeline/types')).data });

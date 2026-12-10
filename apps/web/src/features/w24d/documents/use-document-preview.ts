@@ -1,9 +1,10 @@
-import { useSampleMutation, useSampleQuery } from '../sample';
-import { SAMPLE_PREVIEW, SAMPLE_TEMPLATE_FIELDS } from './document-preview.fixtures';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { api, getTenant } from '@/lib/api';
+import { qk } from '@/lib/query-client';
 
-/** Mirrors GET /documents/templates/:id/fields -> { data: { fields: string[], targetObject: string | null } }. */
+/** GET /documents/templates/:id/fields -> { data: { fields: string[], targetObject: string | null } }. */
 export type TemplateFields = { fields: string[]; targetObject: string | null };
-/** Mirrors POST /documents/preview { templateId, object, recordId } -> { data: RenderedDocument } (apps/api documents/template.ts). */
+/** POST /documents/preview { templateId, object, recordId } -> { data: RenderedDocument } (apps/api documents/template.ts). */
 export type RenderedBlock =
   | { type: 'heading'; level: number; text: string }
   | { type: 'paragraph'; text: string; align: 'left' | 'center' | 'right'; bold: boolean }
@@ -11,18 +12,25 @@ export type RenderedBlock =
   | { type: 'pagebreak' }
   | { type: 'signature'; role: string; label: string };
 export type RenderedDocument = { blocks: RenderedBlock[]; missing: string[] };
-/** Mirrors POST /documents/templates/validate { blocks } -> { data: { fields: string[], blocks: number } }. */
+/** POST /documents/templates/validate { blocks } -> { data: { fields: string[], blocks: number } }. */
 export type TemplateCheck = { fields: string[]; blocks: number };
 
 export const useTemplateFields = (templateId: string) =>
-  useSampleQuery<TemplateFields>(['template-fields', templateId], () => ({ populated: SAMPLE_TEMPLATE_FIELDS, empty: { fields: [], targetObject: null } }));
+  useQuery({ queryKey: qk(getTenant(), 'documents', 'template-fields', templateId), queryFn: async () => (await api.get<{ data: TemplateFields }>(`/documents/templates/${templateId}/fields`)).data });
 
 export const useDocumentPreview = (templateId: string, object: string, recordId: string) =>
-  useSampleQuery<RenderedDocument>(['document-preview', templateId, object, recordId], () => ({ populated: SAMPLE_PREVIEW, empty: { blocks: [], missing: [] } }));
+  useQuery({
+    queryKey: qk(getTenant(), 'documents', 'preview', templateId, object, recordId),
+    retry: false,
+    queryFn: async () => (await api.post<{ data: RenderedDocument }>('/documents/preview', { templateId, object, recordId })).data,
+  });
 
+/** Reads the template's stored blocks (GET /records/documentTemplate/:id), then POST /documents/templates/validate. */
 export function useValidateTemplate(templateId: string) {
-  return useSampleMutation<TemplateCheck, void, TemplateCheck>(['template-check', templateId], () => {
-    const result = { fields: SAMPLE_TEMPLATE_FIELDS.fields, blocks: SAMPLE_PREVIEW.blocks.length };
-    return { next: result, result };
+  return useMutation({
+    mutationFn: async (): Promise<TemplateCheck> => {
+      const tpl = (await api.get<{ data: { body?: unknown } }>(`/records/documentTemplate/${templateId}`)).data;
+      return (await api.post<{ data: TemplateCheck }>('/documents/templates/validate', tpl.body ?? { blocks: [] })).data;
+    },
   });
 }

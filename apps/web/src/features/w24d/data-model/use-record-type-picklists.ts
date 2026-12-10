@@ -1,27 +1,29 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AdminObject } from '@/features/data-model/admin-model';
-import { useSampleMutation, useSampleQuery } from '../sample';
-import { sampleRecordTypes } from './record-type-picklists.fixtures';
+import { api, getTenant } from '@/lib/api';
+import { qk } from '@/lib/query-client';
 
 /**
- * Mirrors GET /metadata/objects/:objectId/record-types -> { data: RecordType[] } (picklistValues: field apiName -> allowed values;
+ * GET /metadata/objects/:objectId/record-types -> { data: RecordType[] } (picklistValues: field apiName -> allowed values;
  * a missing key means every option is allowed) and PATCH /metadata/objects/:objectId/record-types/:id { picklistValues }.
- * GET .../record-types/:id/picklists answers the resolved options, which the screen derives from the object's own fields.
+ * The picklist fields and their options come from the object's own metadata, so no second call is needed.
  */
 export type RecordTypeRow = { id: string; apiName: string; label: string; isActive: boolean; picklistValues: Record<string, string[]> };
 
 export const selectFieldsOf = (object: AdminObject) => object.fields.filter((f) => f.isActive && (f.type === 'SELECT' || f.type === 'MULTI_SELECT') && (f.options ?? []).length > 0);
 
+const typesKey = (objectId: string) => qk(getTenant(), 'metadata', 'record-types', objectId);
+
 export function useRecordTypes(object: AdminObject) {
-  const first = selectFieldsOf(object)[0];
-  return useSampleQuery<RecordTypeRow[]>(['record-types', object.id], () => ({
-    populated: sampleRecordTypes(first?.apiName ?? null, (first?.options ?? []).slice(0, 3).map((o) => o.value)),
-    empty: [],
-  }));
+  return useQuery({ queryKey: typesKey(object.id), queryFn: async () => (await api.get<{ data: RecordTypeRow[] }>(`/metadata/objects/${object.id}/record-types`)).data });
 }
 
 export function useSavePicklists(objectId: string) {
-  return useSampleMutation<RecordTypeRow[], { id: string; picklistValues: Record<string, string[]> }>(['record-types', objectId], (current, input) => ({
-    next: (current ?? []).map((t) => (t.id === input.id ? { ...t, picklistValues: input.picklistValues } : t)),
-    result: undefined,
-  }));
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { id: string; picklistValues: Record<string, string[]> }) => {
+      await api.patch(`/metadata/objects/${objectId}/record-types/${input.id}`, { picklistValues: input.picklistValues });
+    },
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: typesKey(objectId) }); },
+  });
 }

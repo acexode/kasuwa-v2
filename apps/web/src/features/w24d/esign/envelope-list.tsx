@@ -6,16 +6,16 @@ import { Banner, Button, Dialog, DownloadIcon, Field, Sheet, Skeleton, Tag, Text
 import { dayTime, FeedItem, shortDay } from '@/features/relay/detail-ui';
 import { Pill } from '@/features/relay/relay-ui';
 import { notify } from '@/shell/notify';
-import { useEnvelopeAction, useEnvelopeAudit, useEnvelopeDownloads, useEnvelopeOverrides, useEnvelopeSigners, useEnvelopes, type EnvelopeRow, type EnvelopeStatus } from './use-envelopes';
+import { useEnvelopeAction, useEnvelopeAudit, useEnvelopeDetail, useEnvelopeDownloads, useEnvelopes, type EnvelopeRow, type EnvelopeStatus } from './use-envelopes';
 
 const COLOR: Record<EnvelopeStatus, 'gray' | 'blue' | 'orange' | 'green' | 'red'> = { DRAFT: 'gray', SENT: 'blue', IN_PROGRESS: 'orange', COMPLETED: 'green', DECLINED: 'red', VOIDED: 'gray', EXPIRED: 'gray' };
 const eyebrow = 'text-[12px] font-medium tracking-[0.06em] text-slate uppercase';
 const mins = (s: number) => (s >= 60 ? `${Math.round(s / 60)} min` : `${s} s`);
 
-function EnvelopeSheet({ envelope, object, recordId, canSend, onClose }: { envelope: EnvelopeRow & { status: EnvelopeStatus }; object: string; recordId: string; canSend: boolean; onClose: () => void }) {
+function EnvelopeSheet({ envelope, object, recordId, canSend, onClose }: { envelope: EnvelopeRow; object: string; recordId: string; canSend: boolean; onClose: () => void }) {
   const t = useTranslations('w24d.esign');
   const locale = useLocale();
-  const signers = useEnvelopeSigners(envelope.id).data ?? [];
+  const signers = useEnvelopeDetail(envelope.id).data?.signers ?? [];
   const audit = useEnvelopeAudit(envelope.id);
   const downloads = useEnvelopeDownloads(envelope.id);
   const act = useEnvelopeAction(object, recordId);
@@ -68,7 +68,7 @@ function EnvelopeSheet({ envelope, object, recordId, canSend, onClose }: { envel
           {audit.data && !audit.data.length ? <p className="m-0 text-[13px] text-slate">{t('noAudit')}</p> : null}
           {(audit.data ?? []).map((e, i) => {
             const who = signers.find((s) => s.id === e.signerId)?.name;
-            return <FeedItem key={`${e.hash}-${i}`} icon={<span className="size-2 rounded-full bg-jade" />} title={t(`event.${e.type}`)} sub={<>{dayTime(e.at, locale)}{who ? ` · ${who}` : ''}{e.ip ? ` · ${e.ip}` : ''}</>} />;
+            return <FeedItem key={`${e.hash}-${i}`} icon={<span className="size-2 rounded-full bg-jade" />} title={t.has(`event.${e.type}`) ? t(`event.${e.type}`) : e.type} sub={<>{dayTime(e.at, locale)}{who ? ` · ${who}` : ''}{e.ip ? ` · ${e.ip}` : ''}</>} />;
           })}
         </section>
       </div>
@@ -85,8 +85,7 @@ export function EnvelopeList({ object, recordId, canSend }: { object: string; re
   const t = useTranslations('w24d.esign');
   const locale = useLocale();
   const envelopes = useEnvelopes(object, recordId);
-  const overrides = useEnvelopeOverrides(object, recordId).data ?? {};
-  const rows = (envelopes.data ?? []).map((e) => ({ ...e, status: overrides[e.id] ?? e.status }));
+  const rows = envelopes.data ?? [];
   const [open, setOpen] = useState<string | null>(null);
   const current = rows.find((e) => e.id === open);
   if (envelopes.isLoading) return <Skeleton className="h-16 w-full" />;
