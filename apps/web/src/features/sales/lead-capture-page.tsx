@@ -52,7 +52,7 @@ export function LeadCapturePage() {
             <SettingsBlock title={t('missed.title')} description={t('missed.hint')}>
               <div className="flex items-center gap-3">
                 <Pill tone={q.data.configured ? 'jade' : 'neutral'}>{q.data.configured ? t('state.on') : t('state.off')}</Pill>
-                <span className="text-[13px] text-slate">{q.data.configured ? t('source', { source: q.data.source }) : t('notConfigured')}</span>
+                <span className="text-[13px] text-slate">{q.data.configured ? t('source', { source: q.data.source.replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase()) }) : t('notConfigured')}</span>
               </div>
               <div className="flex flex-col gap-1.5"><span className="text-[13px] font-medium">{t('webhook')}</span><span className={monoBox}>{url}</span></div>
               <div className="flex flex-col gap-1.5">

@@ -9,14 +9,14 @@ export type MdfClaimBody = { claimAmount: Money; claimNotes?: string; evidence: 
 export type MdfClaimResult = { id: string; status: 'CLAIM_SUBMITTED'; claimAmount: Money };
 
 async function upload(f: File, token: string): Promise<string> {
-  const res = await fetch('/api/v1/portal/files', { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/octet-stream', 'x-file-name': encodeURIComponent(f.name), 'x-file-type': f.type || 'application/octet-stream' }, body: f });
+  const res = await fetch('/api/v1/portal/partner/mdf-files', { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/octet-stream', 'x-file-name': encodeURIComponent(f.name), 'x-file-type': f.type || 'application/octet-stream' }, body: f });
   const json = (await res.json().catch(() => ({}))) as { data?: { fileId: string }; detail?: string };
   if (!res.ok || !json.data) throw new PortalApiError(res.status, 'Upload failed', json.detail ?? 'Upload failed');
   return json.data.fileId;
 }
 
 /**
- * Uploads each proof to POST /portal/files (octet-stream, x-file-name, x-file-type -> { data: { fileId } }),
+ * Uploads each proof to POST /portal/partner/mdf-files (octet-stream, x-file-name, x-file-type -> { data: { fileId } }),
  * then POST /portal/partner/mdf/:id/claim { claimAmount, claimNotes?, evidenceFileIds }.
  */
 export function useClaimMdf(id: string) {

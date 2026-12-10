@@ -8,12 +8,14 @@ import { Initials, Pill, Seg, SideCard, relRowBtn, type PillTone } from '@/featu
 import { useConfirm } from '@/shell/confirm';
 import { useExitJourney, useJourneyPeople, type JourneyPerson } from './use-journey-people';
 
+/** Step-kind labels come from the journey builder's catalog. */
+const CHIP_NS = 'mktA.journey';
 const TONE: Record<string, PillTone> = { active: 'champagne', completed: 'neutral', goal_reached: 'jade', exited: 'neutral' };
 
 /** Results view of a journey: who is in it right now, with a way to take one person out. */
 export function JourneyPeopleCard({ journeyId }: { journeyId: string }) {
   const t = useTranslations('w24cMarketing.journeyPeople');
-  const chip = useTranslations('mktA.journey');
+  const chip = useTranslations(CHIP_NS);
   const confirm = useConfirm();
   const access = useAccess();
   const q = useJourneyPeople(journeyId);
@@ -38,7 +40,7 @@ export function JourneyPeopleCard({ journeyId }: { journeyId: string }) {
               <Initials name={e.personName} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-[14px] font-medium">{e.personName}</span>
-                <span className="truncate text-[12px] text-slate">{e.status === 'active' ? (e.stepLabel ? t('atStep', { step: chip(`chip.${e.stepLabel}`) }) : t('waiting')) : t(`reason.${e.exitReason ?? e.status}`)}</span>
+                <span className="truncate text-[12px] text-slate">{e.status === 'active' ? (e.stepLabel ? t('atStep', { step: chip(`chip.${e.stepLabel}`) }) : t('waiting')) : t(t.has(`reason.${e.exitReason ?? e.status}`) ? `reason.${e.exitReason ?? e.status}` : 'reason.exited')}</span>
               </span>
               {e.status === 'active'
                 ? <button type="button" className={relRowBtn} disabled={!canExit || exit.isPending} title={canExit ? undefined : t('noAccess')} onClick={() => void onExit(e)}>{t('exit')}</button>

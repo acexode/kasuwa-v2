@@ -61,7 +61,7 @@
     "noAccess": "Il faut l'autorisation d'envoyer du marketing pour sortir quelqu'un d'un parcours.",
     "note": "Les plus récents d'abord. Jusqu'à 100 personnes sont listées.",
     "state": { "active": "En cours", "completed": "Terminé", "goal_reached": "Objectif atteint", "exited": "Sorti" },
-    "reason": { "goal": "Objectif atteint", "manual": "Sorti à la main", "completed": "Toutes les étapes terminées", "goal_reached": "Objectif atteint", "exited": "A quitté le parcours", "opted_out": "Désinscrit" }
+    "reason": { "goal": "Objectif atteint", "manual": "Sorti à la main", "completed": "Toutes les étapes terminées", "goal_reached": "Objectif atteint", "exited": "A quitté le parcours", "opted_out": "Désinscrit", "no_consent": "Pas d'autorisation de message", "consent_withdrawn": "Consentement retiré", "consent_expired": "Consentement expiré", "dnd": "Sur la liste de ne pas déranger", "suppressed": "Sur la liste de suppression", "no_phone": "Pas de numéro de téléphone", "no_email": "Pas d'adresse e-mail" }
   },
   "contactCard": {
     "title": "Marketing",

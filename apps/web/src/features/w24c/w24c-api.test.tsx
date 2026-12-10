@@ -36,7 +36,7 @@ beforeEach(() => {
 describe('W24-C screens talk to the real routes', () => {
   it('MDF claim uploads each proof, then claims with the returned file ids', async () => {
     const uploads: string[] = [];
-    server.use(http.post('/api/v1/portal/files', ({ request }) => { uploads.push(decodeURIComponent(request.headers.get('x-file-name') ?? '')); return HttpResponse.json({ data: { fileId: '11111111-1111-4111-8111-111111111111' } }); }));
+    server.use(http.post('/api/v1/portal/partner/mdf-files', ({ request }) => { uploads.push(decodeURIComponent(request.headers.get('x-file-name') ?? '')); return HttpResponse.json({ data: { fileId: '11111111-1111-4111-8111-111111111111' } }); }));
     send.mockResolvedValue({ data: { id: 'm1', status: 'CLAIM_SUBMITTED', claimAmount: { amountMinor: '100000', currencyCode: 'NGN' } } });
     const done = vi.fn();
     const { container } = show(<MdfClaimForm id="m1" approved={{ amountMinor: '50000000', currencyCode: 'NGN' }} onDone={done} />);

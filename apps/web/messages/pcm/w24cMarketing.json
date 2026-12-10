@@ -61,7 +61,7 @@
     "noAccess": "You need permission to send marketing before you fit comot person from journey.",
     "note": "Newest first. Up to 100 people dey the list.",
     "state": { "active": "Inside now", "completed": "Complete", "goal_reached": "Goal reach", "exited": "Don comot" },
-    "reason": { "goal": "E reach the goal", "manual": "Dem comot am by hand", "completed": "E finish every step", "goal_reached": "E reach the goal", "exited": "E comot from the journey", "opted_out": "E opt out" }
+    "reason": { "goal": "E reach the goal", "manual": "Dem comot am by hand", "completed": "E finish every step", "goal_reached": "E reach the goal", "exited": "E comot from the journey", "opted_out": "E opt out", "no_consent": "E no gree make we message am", "consent_withdrawn": "E take back im consent", "consent_expired": "Im consent don expire", "dnd": "E dey the do-not-disturb list", "suppressed": "E dey the suppression list", "no_phone": "No phone number", "no_email": "No email address" }
   },
   "contactCard": {
     "title": "Marketing",

@@ -61,7 +61,7 @@
     "noAccess": "You need permission to send marketing to exit someone from a journey.",
     "note": "Newest first. Up to 100 people are listed.",
     "state": { "active": "In now", "completed": "Completed", "goal_reached": "Goal reached", "exited": "Exited" },
-    "reason": { "goal": "Reached the goal", "manual": "Taken out by hand", "completed": "Finished every step", "goal_reached": "Reached the goal", "exited": "Left the journey", "opted_out": "Opted out" }
+    "reason": { "goal": "Reached the goal", "manual": "Taken out by hand", "completed": "Finished every step", "goal_reached": "Reached the goal", "exited": "Left the journey", "opted_out": "Opted out", "no_consent": "No permission to message", "consent_withdrawn": "Withdrew consent", "consent_expired": "Consent expired", "dnd": "On the do-not-disturb list", "suppressed": "On the suppression list", "no_phone": "No phone number", "no_email": "No email address" }
   },
   "contactCard": {
     "title": "Marketing",
