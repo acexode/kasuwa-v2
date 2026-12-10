@@ -16,7 +16,7 @@ export type DirectoryPerson = { userId: string; name: string; email: string };
 export type ProgrammeData = { programmes: Programme[]; members: Record<string, ProgrammeMember[]>; directory: DirectoryPerson[] };
 
 const LOCKED = () => qk(getTenant(), 'locked-sign-ins');
-const PROGRAMMES = () => qk(getTenant(), 'programmes');
+const PROGRAMMES = () => qk(getTenant(), 'programme-members');
 
 export function useLockedSignIns(enabled = true) {
   return useQuery({
