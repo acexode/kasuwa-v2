@@ -90,22 +90,26 @@ describe('duplicate warning', () => {
 });
 
 describe('envelope list', () => {
-  it('shows signature requests with their status', async () => {
+  const row = { id: 'e1', name: 'Distribution agreement', status: 'SENT', subject: null, message: null, target: null, sourceFileId: 'f1', signedFileId: null, certificateFileId: null, documentHash: null, signedHash: null, signingOrder: 'SEQUENTIAL', requireOtp: true, isProposal: false, sentAt: '2026-12-03T09:15:00Z', completedAt: null, expiresAt: null, createdAt: '2026-12-03T09:10:00Z' };
+
+  it('shows the real envelope rows with their status and a Manage action', async () => {
     as([]);
+    server.use(http.get('/api/v1/esign/envelopes', () => json([row])));
     renderApp(<EnvelopeList object="opportunity" recordId="r1" canSend />);
-    expect(await screen.findByTestId('envelope-list')).toBeInTheDocument();
+    expect(await screen.findByText('Distribution agreement')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: en.esign.manage })).toBeInTheDocument();
   });
 
   it('renders nothing when there are no requests', async () => {
     as([]);
-    setSampleMode('empty');
+    server.use(http.get('/api/v1/esign/envelopes', () => json([])));
     renderApp(<EnvelopeList object="opportunity" recordId="r1" canSend />);
     await waitFor(() => expect(screen.queryByTestId('envelope-list')).not.toBeInTheDocument());
   });
 
   it('says so when it cannot load', async () => {
     as([]);
-    setSampleMode('error');
+    server.use(http.get('/api/v1/esign/envelopes', () => HttpResponse.json({ error: { code: 'x', message: 'x' } }, { status: 500 })));
     renderApp(<EnvelopeList object="opportunity" recordId="r1" canSend={false} />);
     expect(await screen.findByText(en.esign.loadError)).toBeInTheDocument();
   });

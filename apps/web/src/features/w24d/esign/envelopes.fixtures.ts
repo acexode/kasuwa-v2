@@ -1,5 +1,5 @@
 // W24-D phase 1 sample data, replaced by the API in phase 2.
-import type { EnvelopeAuditEvent, EnvelopeDetail, EnvelopeDownloads } from './use-envelopes';
+import type { EnvelopeAuditEvent, EnvelopeDetail, EnvelopeDownloads, EnvelopeSigner } from './use-envelopes';
 
 const base = { subject: null, message: null, target: null, sourceFileId: 'file-1', signedFileId: null, certificateFileId: null, documentHash: 'b7d1', signedHash: null, signingOrder: 'SEQUENTIAL', requireOtp: true, isProposal: false, completedAt: null, expiresAt: '2026-12-31T23:59:00Z' };
 
@@ -36,3 +36,6 @@ export const SAMPLE_DOWNLOADS: Record<string, EnvelopeDownloads> = {
   'env-1': { original: 'https://files.example.invalid/original.pdf', signed: null, certificate: null },
   'env-3': { original: 'https://files.example.invalid/nda.pdf', signed: 'https://files.example.invalid/nda-signed.pdf', certificate: 'https://files.example.invalid/nda-certificate.pdf' },
 };
+
+/** Signers per envelope id (the list route does not return them). */
+export const SAMPLE_SIGNERS: Record<string, EnvelopeSigner[]> = Object.fromEntries(SAMPLE_ENVELOPES.map((e) => [e.id, e.signers]));

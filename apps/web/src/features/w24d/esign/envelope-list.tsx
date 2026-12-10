@@ -6,22 +6,23 @@ import { Banner, Button, Dialog, DownloadIcon, Field, Sheet, Skeleton, Tag, Text
 import { dayTime, FeedItem, shortDay } from '@/features/relay/detail-ui';
 import { Pill } from '@/features/relay/relay-ui';
 import { notify } from '@/shell/notify';
-import { useEnvelopeAction, useEnvelopeAudit, useEnvelopeDownloads, useEnvelopes, type EnvelopeDetail, type EnvelopeStatus } from './use-envelopes';
+import { useEnvelopeAction, useEnvelopeAudit, useEnvelopeDownloads, useEnvelopeOverrides, useEnvelopeSigners, useEnvelopes, type EnvelopeRow, type EnvelopeStatus } from './use-envelopes';
 
 const COLOR: Record<EnvelopeStatus, 'gray' | 'blue' | 'orange' | 'green' | 'red'> = { DRAFT: 'gray', SENT: 'blue', IN_PROGRESS: 'orange', COMPLETED: 'green', DECLINED: 'red', VOIDED: 'gray', EXPIRED: 'gray' };
 const eyebrow = 'text-[12px] font-medium tracking-[0.06em] text-slate uppercase';
 const mins = (s: number) => (s >= 60 ? `${Math.round(s / 60)} min` : `${s} s`);
 
-function EnvelopeSheet({ envelope, object, recordId, canSend, onClose }: { envelope: EnvelopeDetail; object: string; recordId: string; canSend: boolean; onClose: () => void }) {
+function EnvelopeSheet({ envelope, object, recordId, canSend, onClose }: { envelope: EnvelopeRow & { status: EnvelopeStatus }; object: string; recordId: string; canSend: boolean; onClose: () => void }) {
   const t = useTranslations('w24d.esign');
   const locale = useLocale();
+  const signers = useEnvelopeSigners(envelope.id).data ?? [];
   const audit = useEnvelopeAudit(envelope.id);
   const downloads = useEnvelopeDownloads(envelope.id);
   const act = useEnvelopeAction(object, recordId);
   const [voiding, setVoiding] = useState(false);
   const [reason, setReason] = useState('');
-  const views = envelope.signers.reduce((n, s) => n + s.viewCount, 0);
-  const seconds = envelope.signers.reduce((n, s) => n + s.viewSeconds, 0);
+  const views = signers.reduce((n, s) => n + s.viewCount, 0);
+  const seconds = signers.reduce((n, s) => n + s.viewSeconds, 0);
   const live = envelope.status === 'SENT' || envelope.status === 'IN_PROGRESS';
   const done = (msg: string) => ({ onSuccess: () => notify.success(msg), onError: (e: unknown) => notify.error(e, t('failed')) });
 
@@ -38,7 +39,8 @@ function EnvelopeSheet({ envelope, object, recordId, canSend, onClose }: { envel
         {!canSend ? <Banner tone="info">{t('readOnly')}</Banner> : null}
         <section className="flex flex-col gap-2" aria-label={t('signers')}>
           <span className={eyebrow}>{t('signers')}</span>
-          {envelope.signers.map((s) => (
+          {!signers.length ? <p className="m-0 text-[13px] text-slate">{t('noSigners')}</p> : null}
+          {signers.map((s) => (
             <div key={s.id} className="flex items-center justify-between gap-3 border-b border-divider pb-2 last:border-b-0">
               <span className="min-w-0"><span className="block truncate text-[14px] font-semibold">{s.name}</span><span className="block truncate text-[12px] text-slate">{s.email} · {t('role.' + s.role)}</span></span>
               <span className="flex flex-none flex-col items-end gap-0.5"><Pill tone={s.status === 'SIGNED' ? 'jade' : s.status === 'DECLINED' ? 'critical' : 'neutral'}>{t(`signer.${s.status}`)}</Pill>
@@ -65,7 +67,7 @@ function EnvelopeSheet({ envelope, object, recordId, canSend, onClose }: { envel
           {audit.isLoading ? <Skeleton className="h-24 w-full" /> : null}
           {audit.data && !audit.data.length ? <p className="m-0 text-[13px] text-slate">{t('noAudit')}</p> : null}
           {(audit.data ?? []).map((e, i) => {
-            const who = envelope.signers.find((s) => s.id === e.signerId)?.name;
+            const who = signers.find((s) => s.id === e.signerId)?.name;
             return <FeedItem key={`${e.hash}-${i}`} icon={<span className="size-2 rounded-full bg-jade" />} title={t(`event.${e.type}`)} sub={<>{dayTime(e.at, locale)}{who ? ` · ${who}` : ''}{e.ip ? ` · ${e.ip}` : ''}</>} />;
           })}
         </section>
@@ -83,21 +85,22 @@ export function EnvelopeList({ object, recordId, canSend }: { object: string; re
   const t = useTranslations('w24d.esign');
   const locale = useLocale();
   const envelopes = useEnvelopes(object, recordId);
+  const overrides = useEnvelopeOverrides(object, recordId).data ?? {};
+  const rows = (envelopes.data ?? []).map((e) => ({ ...e, status: overrides[e.id] ?? e.status }));
   const [open, setOpen] = useState<string | null>(null);
-  const current = envelopes.data?.find((e) => e.id === open);
+  const current = rows.find((e) => e.id === open);
   if (envelopes.isLoading) return <Skeleton className="h-16 w-full" />;
   if (envelopes.error) return <Banner tone="danger">{t('loadError')}</Banner>;
-  if (!envelopes.data?.length) return null;
+  if (!rows.length) return null;
   return (
     <div className="flex flex-col gap-1 border-t border-border pt-2" data-testid="envelope-list">
       <strong className="text-sm">{t('title')}</strong>
-      {envelopes.data.map((e) => {
-        const signed = e.signers.filter((s) => s.status === 'SIGNED').length;
+      {rows.map((e) => {
         return (
           <div key={e.id} className="flex flex-wrap items-center gap-2 text-sm">
             <span className="min-w-0 flex-1 truncate">{e.name}</span>
             <Tag color={COLOR[e.status]}>{t(`status.${e.status}`)}</Tag>
-            <span className="text-fg-muted">{e.sentAt ? t('signedOf', { done: signed, total: e.signers.length }) : t('notSent', { when: shortDay(e.createdAt, locale) })}</span>
+            <span className="text-fg-muted">{e.sentAt ? t('sentOn', { when: shortDay(e.sentAt, locale) }) : t('notSent', { when: shortDay(e.createdAt, locale) })}</span>
             <Button size="sm" variant="ghost" onClick={() => setOpen(e.id)}>{t('manage')}</Button>
           </div>
         );
