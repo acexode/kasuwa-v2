@@ -3,7 +3,7 @@ import { registerSettingsPage } from '@/features/settings/nav/registry';
 
 // Settings -> Integrations: scheduled warehouse copies and bulk owner transfers (W24-D).
 registerSettingsPage({
-  group: 'integrations', id: 'data-warehouse', labelKey: 'w24d.nav.dataWarehouse', icon: 'database', flag: 'REVENUE_ADMIN',
+  group: 'integrations', id: 'data-warehouse', labelKey: 'w24d.nav.dataWarehouse', icon: 'chart-stacked-bar', flag: 'REVENUE_ADMIN',
   href: (t) => `/${t}/settings/data-warehouse`, order: 55,
 });
 
