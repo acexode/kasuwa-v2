@@ -1,7 +1,9 @@
 'use client';
 
-import { ready, type FixtureQuery } from '@/lib/fixture-hook';
-import { ASSIGN_TARGETS_FIXTURE, SURVEYS_FIXTURE } from './ticket-actions.fixtures';
+import { api } from '@/lib/api';
+import type { QueryShape } from '@/lib/use-can';
+import { useQuietAction } from '@/lib/use-quiet-action';
+import { useServiceQuery } from './hooks';
 
 /** Who a ticket can be handed to: ticket queues (`/records/ticketQueue`) and members (`/ticket-queues/:id/members`, with their open load). */
 export type AssignTargets = { queues: { id: string; name: string }[]; members: { memberId: string; name: string; openTickets: number }[] };
@@ -15,8 +17,8 @@ export type SplitInput = { messageIds: string[]; subject?: string };
 export type SplitResult = { id: string; number: number; subject: string };
 
 export type TicketActionsApi = {
-  targets: FixtureQuery<AssignTargets>;
-  surveys: FixtureQuery<SurveyOption[]>;
+  targets: QueryShape<AssignTargets>;
+  surveys: QueryShape<SurveyOption[]>;
   assign: (input: AssignInput) => Promise<void>;
   split: (input: SplitInput) => Promise<SplitResult>;
   /** `POST /tickets/:id/survey/:surveyId/send`. */
@@ -24,12 +26,21 @@ export type TicketActionsApi = {
 };
 
 export function useTicketActions(ticketId: string): TicketActionsApi {
-  void ticketId; // the real hook builds the /tickets/:id/... URLs from it
+  const queues = useServiceQuery<{ id: string; name: string }[]>('/records/ticketQueue?limit=100');
+  const assignees = useServiceQuery<AssignTargets['members']>('/service/assignees');
+  const surveys = useServiceQuery<SurveyOption[]>('/surveys');
+  const assign = useQuietAction((i: AssignInput) => api.post(`/tickets/${ticketId}/assign`, i), 'service');
+  const split = useQuietAction((i: SplitInput) => api.post<{ data: SplitResult }>(`/tickets/${ticketId}/split`, i).then((r) => r.data), 'service');
+  const send = useQuietAction((surveyId: string) => api.post(`/tickets/${ticketId}/survey/${surveyId}/send`), 'service');
   return {
-    targets: ready(ASSIGN_TARGETS_FIXTURE),
-    surveys: ready(SURVEYS_FIXTURE),
-    assign: async () => undefined,
-    split: async (input) => ({ id: 'new-ticket', number: 4821, subject: input.subject ?? 'Split ticket' }),
-    sendSurvey: async () => undefined,
+    targets: {
+      data: queues.data && assignees.data ? { queues: queues.data, members: assignees.data } : undefined,
+      isLoading: queues.isLoading || assignees.isLoading,
+      isError: queues.isError || assignees.isError,
+    },
+    surveys,
+    assign: async (i) => { await assign.mutateAsync(i); },
+    split: (i) => split.mutateAsync(i),
+    sendSurvey: async (id) => { await send.mutateAsync(id); },
   };
 }

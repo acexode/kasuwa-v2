@@ -1,8 +1,10 @@
 'use client';
 
 import { PermissionFlag } from '@kasuwa/shared';
-import { fixtureId, ready, useCan, useFixtureRows, type FixtureQuery } from '@/lib/fixture-hook';
-import { ENTITLEMENTS_FIXTURE, SLA_POLICY_OPTIONS } from './entitlements.fixtures';
+import { api } from '@/lib/api';
+import { useCan, type QueryShape } from '@/lib/use-can';
+import { useQuietAction } from '@/lib/use-quiet-action';
+import { useServiceQuery } from './hooks';
 
 /** `GET /entitlements?companyId=` item (admin.service.ts `entView`). `remaining` is null for unlimited plans. */
 export type Entitlement = {
@@ -13,7 +15,7 @@ export type Entitlement = {
 export type EntitlementInput = { companyId: string; planName: string; kind: Entitlement['kind']; total?: number | null; startsOn?: string | null; endsOn?: string | null; slaPolicyId?: string | null };
 
 export type EntitlementsApi = {
-  entitlements: FixtureQuery<Entitlement[]>;
+  entitlements: QueryShape<Entitlement[]>;
   slaPolicies: { id: string; name: string }[];
   /** Adding a plan is `SERVICE_ADMIN`; consuming is open to any agent who can open the ticket. */
   canAdd: boolean;
@@ -32,25 +34,16 @@ export function entitlementState(e: Entitlement, today = new Date().toISOString(
 
 export function useEntitlements(companyId: string | null): EntitlementsApi {
   const canAdd = useCan(PermissionFlag.SERVICE_ADMIN);
-  const [rows, setRows] = useFixtureRows(ENTITLEMENTS_FIXTURE);
+  const entitlements = useServiceQuery<Entitlement[]>(companyId ? `/entitlements?companyId=${companyId}` : null);
+  const policies = useServiceQuery<{ id: string; name: string }[]>('/sla-policies');
+  const add = useQuietAction((input: EntitlementInput) => api.post<{ data: Entitlement }>('/entitlements', input).then((r) => r.data), 'service');
+  const consume = useQuietAction((v: { id: string; amount: number }) => api.post<{ data: Entitlement }>(`/entitlements/${v.id}/consume`, { amount: v.amount }).then((r) => r.data), 'service');
   return {
-    entitlements: companyId ? ready(rows) : { data: undefined, isLoading: false, isError: false },
-    slaPolicies: SLA_POLICY_OPTIONS,
+    entitlements: { data: entitlements.data, isLoading: entitlements.isLoading && !!companyId, isError: entitlements.isError },
+    slaPolicies: (policies.data ?? []).map((p) => ({ id: p.id, name: p.name })),
     canAdd,
-    add: async (input) => {
-      const total = input.kind === 'unlimited' ? null : input.total ?? 0;
-      const row: Entitlement = { id: fixtureId('ent'), companyId: input.companyId, planName: input.planName, kind: input.kind, total, used: 0, remaining: total, startsOn: input.startsOn ?? null, endsOn: input.endsOn ?? null, slaPolicyId: input.slaPolicyId ?? null, isActive: true };
-      setRows((r) => [...r, row]);
-      return row;
-    },
-    consume: async (id, amount) => {
-      const e = rows.find((x) => x.id === id);
-      if (!e) throw new Error('Entitlement not found');
-      if (e.kind === 'unlimited') return e;
-      if (e.total !== null && e.used + amount > e.total) throw new Error(`Only ${Math.max(0, e.total - e.used)} ${e.kind} remaining on "${e.planName}"`);
-      const next: Entitlement = { ...e, used: e.used + amount, remaining: e.total === null ? null : Math.max(0, e.total - e.used - amount) };
-      setRows((r) => r.map((x) => (x.id === id ? next : x)));
-      return next;
-    },
+    add: (input) => add.mutateAsync(input),
+    // The API answers 409 when the plan has run out: the rejection reaches the caller untouched.
+    consume: (id, amount) => consume.mutateAsync({ id, amount }),
   };
 }

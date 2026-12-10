@@ -12,12 +12,12 @@ const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 const dateKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /** The next 14 days of a calendar as customers' clocks will see them, plus a "when would an N-minute SLA fall due" check. */
-export function HoursPreviewCard({ calendarId, holidays, weekly }: { calendarId: string; holidays: Map<string, string>; weekly?: Record<string, [string, string][]> }) {
+export function HoursPreviewCard({ calendarId, holidays }: { calendarId: string; holidays: Map<string, string> }) {
   const t = useTranslations('w24b.hp');
   const f = useFormat();
   const locale = useLocale();
   const [minutes, setMinutes] = useState(240);
-  const q = useHoursPreview(calendarId, minutes, weekly);
+  const q = useHoursPreview(calendarId, minutes);
   if (q.isLoading) return <Skeleton className="h-64" />;
   if (q.isError || !q.data) return <Banner tone="danger" title={t('failed')}>{t('failedHint')}</Banner>;
   const p = q.data;

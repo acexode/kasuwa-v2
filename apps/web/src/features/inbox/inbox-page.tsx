@@ -233,7 +233,7 @@ export function InboxPage() {
               </>
             )}
           </div>
-          <PullNextBar openCount={mine.data?.length ?? 0} onPulled={(cid) => { tabTouched.current = true; setTab('mine'); setSelected(cid); }} />
+          <PullNextBar onPulled={(cid) => { tabTouched.current = true; setTab('mine'); setSelected(cid); }} />
           <div className="flex flex-col gap-2.5 border-b border-divider py-3 pl-4 pr-3.5">
             <div role="tablist" className="flex gap-0.5 rounded-[9px] bg-seg-track p-0.5">
               {tabs.map((x) => (

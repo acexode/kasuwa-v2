@@ -14,7 +14,7 @@ import { useSharedInboxes, useSharedInboxMessages, type SharedInbox } from './us
 const COLS = 'minmax(0,1.2fr) minmax(0,1.4fr) 96px 128px 96px';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function CreateSheet({ open, onOpenChange, onCreate }: { open: boolean; onOpenChange: (o: boolean) => void; onCreate: (i: { teamAddress: string; name?: string }) => Promise<SharedInbox> }) {
+function CreateSheet({ open, onOpenChange, onCreate }: { open: boolean; onOpenChange: (o: boolean) => void; onCreate: (i: { teamAddress: string; name?: string }) => Promise<{ inboundAddress: string }> }) {
   const t = useTranslations('w24b.sinbox');
   const [address, setAddress] = useState('');
   const [name, setName] = useState('');
@@ -109,8 +109,8 @@ export function SharedInboxesPage() {
                       <span className="flex min-w-0 flex-col"><span className="truncate font-semibold">{i.name}</span><span className="truncate text-[12.5px] text-slate">{i.teamAddress}</span></span>
                     </span>
                     <span className="flex min-w-0 items-center gap-1">
-                      <span className="truncate font-mono text-[12.5px] text-slate-strong">{i.inboundAddress}</span>
-                      <button type="button" aria-label={t('copy', { name: i.name })} title={t('copy', { name: i.name })} onClick={() => void copy(i.inboundAddress)} className="inline-flex size-7 flex-none items-center justify-center rounded-nav text-slate outline-none hover:bg-seg-track focus-visible:ring-2 focus-visible:ring-focus"><CopyIcon size={14} aria-hidden /></button>
+                      <span className="truncate font-mono text-[12.5px] text-slate-strong">{i.inboundAddress ?? '-'}</span>
+                      {i.inboundAddress && <button type="button" aria-label={t('copy', { name: i.name })} title={t('copy', { name: i.name })} onClick={() => void copy(i.inboundAddress!)} className="inline-flex size-7 flex-none items-center justify-center rounded-nav text-slate outline-none hover:bg-seg-track focus-visible:ring-2 focus-visible:ring-focus"><CopyIcon size={14} aria-hidden /></button>}
                     </span>
                     <span className="tabular-nums">{i.unread > 0 ? <span className="inline-flex h-6 items-center rounded-full bg-jade-tint px-2 text-[12px] font-semibold text-jade-text">{i.unread}</span> : <span className="text-slate">0</span>}</span>
                     <span className="text-[13px] tabular-nums text-slate-strong">{i.lastMessageAt ? f.relative(i.lastMessageAt) : t('never')}</span>

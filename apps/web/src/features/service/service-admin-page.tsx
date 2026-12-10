@@ -303,7 +303,7 @@ function HoursTab() {
           <p className="m-0 text-[12.5px] text-slate">{t('hours.summary', { hours: Math.round(hours * 10) / 10, zone: cal.timeZone })}</p>
         </section>
       )}
-      {cal && <HoursPreviewCard calendarId={cal.id} holidays={map} weekly={cal.weekly} />}
+      {cal && <HoursPreviewCard calendarId={cal.id} holidays={map} />}
       <section className="flex flex-col gap-3">
         <h3 className="m-0 text-[16px] font-semibold tracking-[-0.01em]">{t('hours.holidaysTitle')}</h3>
         <div className="grid grid-cols-2 gap-6">

@@ -1,8 +1,10 @@
 'use client';
 
 import { PermissionFlag, type Filter } from '@kasuwa/shared';
-import { fixtureId, ready, useCan, useFixtureRows, type FixtureQuery } from '@/lib/fixture-hook';
-import { ESCALATION_RULES_FIXTURE, ROUTING_MEMBERS_FIXTURE, ROUTING_QUEUES_FIXTURE, ROUTING_RULES_FIXTURE } from './ticket-rules.fixtures';
+import { api } from '@/lib/api';
+import { useCan, type QueryShape } from '@/lib/use-can';
+import { useQuietAction } from '@/lib/use-quiet-action';
+import { useServiceQuery } from './hooks';
 import { reorder } from './rules-summary';
 
 /** `GET /ticket-routing-rules` item (queues.service.ts `ruleView`). Rules run in `position` order; the first match wins. */
@@ -20,8 +22,8 @@ export type EscalationRule = { id: string; name: string; onEvent: 'warning' | 'b
 export type EscalationRuleInput = Omit<EscalationRule, 'id' | 'isActive'> & { isActive?: boolean };
 
 export type TicketRulesApi = {
-  routing: FixtureQuery<RoutingRule[]>;
-  escalation: FixtureQuery<EscalationRule[]>;
+  routing: QueryShape<RoutingRule[]>;
+  escalation: QueryShape<EscalationRule[]>;
   queues: { id: string; name: string }[];
   members: { memberId: string; name: string }[];
   canEdit: boolean;
@@ -34,24 +36,31 @@ export type TicketRulesApi = {
   removeEscalation: (id: string) => Promise<void>;
 };
 
-/** Phase 1: fixtures. Phase 2 maps these onto POST/PATCH/DELETE of the two rule routes (order is a PATCH of `position`). */
+/** `/ticket-routing-rules` and `/escalation-rules`: edits need SERVICE_ADMIN. Order is a PATCH of `position`. */
 export function useTicketRules(): TicketRulesApi {
   const canEdit = useCan(PermissionFlag.SERVICE_ADMIN);
-  const [routing, setRouting] = useFixtureRows(ROUTING_RULES_FIXTURE);
-  const [escalation, setEscalation] = useFixtureRows(ESCALATION_RULES_FIXTURE);
-  const renumber = (rows: RoutingRule[]) => rows.map((r, i) => ({ ...r, position: i }));
+  const routing = useServiceQuery<RoutingRule[]>('/ticket-routing-rules');
+  const escalation = useServiceQuery<EscalationRule[]>('/escalation-rules');
+  const queues = useServiceQuery<{ id: string; name: string }[]>('/records/ticketQueue?limit=100');
+  const members = useServiceQuery<{ id: string; name: string }[]>('/members/directory?limit=100');
+  const run = useQuietAction(async (fn: () => Promise<unknown>) => { await fn(); }, 'service');
+  const act = (fn: () => Promise<unknown>) => run.mutateAsync(fn);
+  const rows = routing.data ?? [];
   return {
-    routing: ready(routing),
-    escalation: ready(escalation),
-    queues: ROUTING_QUEUES_FIXTURE,
-    members: ROUTING_MEMBERS_FIXTURE,
+    routing,
+    escalation,
+    queues: queues.data ?? [],
+    members: (members.data ?? []).map((m) => ({ memberId: m.id, name: m.name })),
     canEdit,
-    saveRouting: async (id, input) => setRouting((rows) => (id ? rows.map((r) => (r.id === id ? { ...r, ...input } : r)) : renumber([...rows, { id: fixtureId('rr'), position: rows.length, isActive: true, ...input }]))),
-    setRoutingActive: async (id, on) => setRouting((rows) => rows.map((r) => (r.id === id ? { ...r, isActive: on } : r))),
-    moveRouting: async (id, dir) => setRouting((rows) => { const order = reorder(rows.map((r) => r.id), id, dir); return renumber(order.map((x) => rows.find((r) => r.id === x)!)); }),
-    removeRouting: async (id) => setRouting((rows) => renumber(rows.filter((r) => r.id !== id))),
-    saveEscalation: async (id, input) => setEscalation((rows) => (id ? rows.map((r) => (r.id === id ? { ...r, ...input } : r)) : [...rows, { id: fixtureId('er'), isActive: true, ...input }])),
-    setEscalationActive: async (id, on) => setEscalation((rows) => rows.map((r) => (r.id === id ? { ...r, isActive: on } : r))),
-    removeEscalation: async (id) => setEscalation((rows) => rows.filter((r) => r.id !== id)),
+    saveRouting: (id, input) => act(() => (id ? api.patch(`/ticket-routing-rules/${id}`, input) : api.post('/ticket-routing-rules', { ...input, position: input.position ?? rows.length }))),
+    setRoutingActive: (id, on) => act(() => api.patch(`/ticket-routing-rules/${id}`, { isActive: on })),
+    moveRouting: (id, dir) => act(async () => {
+      const order = reorder(rows.map((r) => r.id), id, dir);
+      await Promise.all(order.map((x, i) => (rows.find((r) => r.id === x)!.position === i ? null : api.patch(`/ticket-routing-rules/${x}`, { position: i }))));
+    }),
+    removeRouting: (id) => act(() => api.delete(`/ticket-routing-rules/${id}`)),
+    saveEscalation: (id, input) => act(() => (id ? api.patch(`/escalation-rules/${id}`, input) : api.post('/escalation-rules', input))),
+    setEscalationActive: (id, on) => act(() => api.patch(`/escalation-rules/${id}`, { isActive: on })),
+    removeEscalation: (id) => act(() => api.delete(`/escalation-rules/${id}`)),
   };
 }

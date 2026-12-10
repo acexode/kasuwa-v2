@@ -72,13 +72,15 @@ export function ContactLink({ conversationId, address }: { conversationId: strin
 }
 
 /** Strip under the programme line: the agent's own routing status and "Pull next" for pull queues. */
-export function PullNextBar({ openCount, onPulled }: { openCount: number; onPulled: (conversationId: string) => void }) {
+export function PullNextBar({ onPulled }: { onPulled: (conversationId: string) => void }) {
   const t = useTranslations('w24b.inb');
   const api = useRouting();
   const [busy, setBusy] = useState(false);
   const me = api.me.data;
   if (api.me.isLoading) return <Skeleton className="m-3 h-8" />;
   if (api.me.isError || !me) return <div className="border-b border-divider px-4 py-2 text-[12.5px] text-slate">{t('statusFailed')}</div>;
+  // Load is what the API says the agent holds now, against the per-channel limits that apply to those channels.
+  const openCount = me.openConversations;
   const limit = Object.values(me.capacity).reduce((a, b) => a + b, 0);
   const online = me.presence === 'ONLINE';
   const pull = async () => {
