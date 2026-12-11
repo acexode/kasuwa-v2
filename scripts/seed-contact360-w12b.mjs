@@ -63,16 +63,29 @@ try {
     ['demo-w12b-call-1', 'OUTBOUND', 445, "now() - interval '1 day 2 hours'"],
     ['demo-w12b-call-2', 'INBOUND', 192, "now() - interval '6 days'"],
   ];
+  const LINE = '+2348000000000'; // the workspace's own number
   for (const [ext, dir, secs, at] of calls) {
-    if ((await db.query(`select 1 from call_record where external_call_id = $1`, [ext])).rowCount) continue;
-    const c = (await db.query(
-      `insert into call_record (tenant_id, direction, status, from_number, to_number, started_at, ended_at, duration_seconds, talk_seconds, recording_ref, external_call_id, provider, person_id, company_id)
-       values ($1, $2, 'COMPLETED', '+2348000000000', $3, ${at}, ${at} + make_interval(secs => $4), $4, $4, $5, $5, 'dialler', $6, $7) returning id`,
-      [t, dir, phone, secs, ext, pid, company.id])).rows[0].id;
-    await db.query(
-      `insert into timeline_activity (tenant_id, name, properties, happened_at, target_object, target_id, linked_object, linked_id, linked_cached_name)
-       values ($1, 'call.ended', $2::jsonb, ${at}, 'person', $3, 'call', $4, $5)`,
-      [t, JSON.stringify({ callId: c, direction: dir, status: 'COMPLETED', durationSeconds: secs, actor: { type: 'user', id: 'demo' } }), pid, c, phone]);
+    // Outbound: our line calls the contact. Inbound: the contact calls our line.
+    const [from, to] = dir === 'INBOUND' ? [phone, LINE] : [LINE, phone];
+    let c = (await db.query(`select id from call_record where external_call_id = $1`, [ext])).rows[0]?.id;
+    if (c) {
+      // Repair rows from earlier runs, which had our own number as the caller on both directions.
+      await db.query(`update call_record set from_number = $2, to_number = $3 where id = $1`, [c, from, to]);
+    } else {
+      c = (await db.query(
+        `insert into call_record (tenant_id, direction, status, from_number, to_number, started_at, ended_at, duration_seconds, talk_seconds, recording_ref, external_call_id, provider, person_id, company_id)
+         values ($1, $2, 'COMPLETED', $3, $4, ${at}, ${at} + make_interval(secs => $5), $5, $5, $6, $6, 'dialler', $7, $8) returning id`,
+        [t, dir, from, to, secs, ext, pid, company.id])).rows[0].id;
+    }
+    // The real call flow writes one timeline entry per linked record, so the account sees its calls too.
+    const props = JSON.stringify({ callId: c, direction: dir, status: 'COMPLETED', durationSeconds: secs, actor: { type: 'user', id: 'demo' } });
+    for (const [object, id] of [['person', pid], ['company', company.id]]) {
+      if ((await db.query(`select 1 from timeline_activity where target_object = $1 and target_id = $2 and linked_object = 'call' and linked_id = $3`, [object, id, c])).rowCount) continue;
+      await db.query(
+        `insert into timeline_activity (tenant_id, name, properties, happened_at, target_object, target_id, linked_object, linked_id, linked_cached_name)
+         values ($1, 'call.ended', $2::jsonb, (select started_at from call_record where id = $5), $3, $4, 'call', $5, $6)`,
+        [t, props, object, id, c, phone]);
+    }
   }
   await db.query(`commit`);
 } catch (e) {
