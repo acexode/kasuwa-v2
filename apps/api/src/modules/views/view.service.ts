@@ -91,6 +91,15 @@ export class ViewService {
     });
   }
 
+  /** Every view the caller may see across all objects (command menu). Seeds nothing. */
+  async listAll(ctx: RequestContext): Promise<ViewRow[]> {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const all = await rows<Omit<ViewRow, 'fields'>>(tx, sql`select ${VIEW_COLS} from "view" order by object_id, position, created_at`);
+      const teams = await this.teamIds(tx, ctx);
+      return this.withFields(tx, all.filter((v) => canSeeView(v, ctx, teams)));
+    });
+  }
+
   /** Idempotent: an advisory lock serialises concurrent first loads for the same object. */
   private async ensureDefaults(tx: Tx, ctx: RequestContext, objectId: string): Promise<void> {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'views:' + objectId}))`);
