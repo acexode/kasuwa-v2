@@ -49,10 +49,18 @@ describe('Owner on accounts and record access', () => {
     expect((await M.get(`/records/company/${ids['Member owns']}`)).status).toBe(200);
   });
 
-  it('private accounts: the Admin role is not exempt; it sees only what it owns until it gets an "any" rule', async () => {
-    expect(await names(A)).toEqual(['Admin owns']);
+  it('private accounts: the creator keeps access to what they made, owner or not', async () => {
+    const r = await M.post('/records/company', { name: 'Made by member' });
+    expect(r.status).toBe(201);
+    ids['Made by member'] = r.body.data.id;
+    expect(await names(M)).toContain('Made by member');
+  });
+
+  it('private accounts: the Admin role is not exempt; it needs an "any" rule to see what others made or own', async () => {
+    // The admin created three accounts, so it still sees those; it neither owns nor created the member's.
+    expect(await names(A)).not.toContain('Made by member');
     expect((await A.put('/access/rules', { roleId: adminRoleId, objectId: companyObjectId, predicate: { any: true } })).status).toBe(204);
-    expect(await names(A)).toEqual(expect.arrayContaining(['No owner', 'Member owns', 'Admin owns']));
+    expect(await names(A)).toContain('Made by member');
   });
 
   it('changing the owner moves access with it', async () => {
@@ -60,14 +68,6 @@ describe('Owner on accounts and record access', () => {
     expect(await names(M)).not.toContain('Member owns');
     expect((await A.patch(`/records/company/${ids['No owner']}`, { ownerId: memberId })).status).toBe(200);
     expect(await names(M)).toContain('No owner');
-  });
-
-  // KNOWN BUG: the private-mode rule reads created_by->>'memberId', but records created through the API store the
-  // creator as { id, name, source }, so the "creator keeps access" grant never matches. Remove `.fails` once fixed.
-  it.fails('a member who creates an ownerless account in a private object can still see it', async () => {
-    const r = await M.post('/records/company', { name: 'Made by member' });
-    expect(r.status).toBe(201);
-    expect(await names(M)).toContain('Made by member');
   });
 
   it('turning private off restores open access', async () => {
