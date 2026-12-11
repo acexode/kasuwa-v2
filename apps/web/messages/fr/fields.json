@@ -29,6 +29,8 @@
   "addRelated": "Ajouter {object}",
   "detach": "Détacher {object}",
   "noRelated": "Rien de lié pour l'instant",
+  "draftInvoice": "Facture brouillon",
+  "untitledRecord": "{object} sans titre",
   "more": "+{count} de plus",
   "error": {
     "number": "Saisissez un nombre valide",

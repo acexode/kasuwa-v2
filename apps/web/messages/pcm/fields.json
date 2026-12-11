@@ -29,6 +29,8 @@
   "addRelated": "Add {object}",
   "detach": "Comot {object}",
   "noRelated": "Nothing connect yet",
+  "draftInvoice": "Draft invoice",
+  "untitledRecord": "{object} wey no get name",
   "more": "+{count} more",
   "error": {
     "number": "Put correct number",
