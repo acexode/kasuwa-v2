@@ -7,6 +7,7 @@ import { DbService, row } from '../src/core/db/db.service';
 import { systemContext } from '../src/core/request-context/request-context';
 import { STORAGE_DRIVER, type StorageDriver } from '../src/modules/files/storage';
 import { TransactionalMail } from '../src/modules/messaging/transactional/transactional';
+import { ModuleSchedules } from '../src/modules/wiring/schedules';
 import { WorkspaceLifecycleService } from '../src/modules/wiring/workspace-lifecycle.service';
 
 let app: NestExpressApplication;
@@ -78,7 +79,7 @@ describe('deleting a workspace', () => {
     expect(mine('reminder')).toHaveLength(1);
 
     await shiftPurge(t.tenantId, '-1 minute');
-    await life.run();
+    await app.get(ModuleSchedules).run('workspace-lifecycle'); // the entry point the worker calls every 5 minutes
     expect(await status(t.tenantId)).toBeUndefined();
     expect(await storage.exists(`${t.tenantId}/w49.txt`)).toBe(false);
     expect(mine('purged')).toEqual([t.email]);
