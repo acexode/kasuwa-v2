@@ -4,6 +4,7 @@
   "workspaces": "Workspaces",
   "switchWorkspace": "Switch workspace",
   "createWorkspace": "Create workspace",
+  "workspaceGone": { "title": "{name} is no longer available", "body": "This workspace was deleted or switched off, so it cannot be opened. Choose another workspace or create a new one.", "switch": "Open {name}" },
   "language": "Language",
   "signOut": "Sign out",
   "userMenu": "User menu",

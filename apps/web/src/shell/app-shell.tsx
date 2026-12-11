@@ -5,10 +5,10 @@ import { Coffee, Keyboard, Moon, Rows3, UserCheck, Timer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, type ReactNode } from 'react';
-import { cn, Skeleton, ExitIcon, MyWorkIcon, TransferIcon, WebchatIcon } from '@kasuwa/ui';
+import { Button, Card, cn, Skeleton, ExitIcon, MyWorkIcon, TransferIcon, WebchatIcon } from '@kasuwa/ui';
 import { api, setTenant } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import type { ListResponse, ObjectMetadata } from '@/lib/contracts';
+import { isLiveMembership, type ListResponse, type ObjectMetadata } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
 import { useTheme } from '@/lib/theme';
 import { useLocale } from 'next-intl';
@@ -119,15 +119,16 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
   useEffect(() => { loadFolded(); }, []);
 
   const authed = state.status === 'authenticated';
-  const member = authed && state.me.memberships.some((m) => m.slug === tenant);
+  const membership = authed ? state.me.memberships.find((m) => m.slug === tenant) : undefined;
+  // A workspace that was deleted or suspended stays in the membership list but cannot be opened.
+  const gone = !!membership && !isLiveMembership(membership);
+  const member = !!membership && !gone;
+  const nextLive = authed ? state.me.memberships.find(isLiveMembership) : undefined;
 
   useEffect(() => {
     if (state.status === 'anonymous') router.replace(`/sign-in?next=${encodeURIComponent(window.location.pathname)}`);
-    if (state.status === 'authenticated' && !member) {
-      const first = state.me.memberships[0];
-      router.replace(first ? `/${first.slug}` : '/create-workspace');
-    }
-  }, [state, member, router]);
+    if (state.status === 'authenticated' && !membership) router.replace(nextLive ? `/${nextLive.slug}` : '/create-workspace');
+  }, [state, membership, nextLive, router]);
 
   useObjectNav(tenant, member);
   useLabFlagsSync(member);
@@ -137,6 +138,21 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
   useCommandScope('global');
   useShortcut('mod+k', toggleCommandMenu, { description: t('shortcuts.openCommandMenu'), allowInInput: true });
   useShortcut('?', () => setHelpOpen(true), { description: t('shortcuts.showHelp') });
+
+  if (gone) {
+    return (
+      <main className="flex min-h-dvh items-center justify-center bg-canvas p-6">
+        <Card className="flex max-w-[420px] flex-col gap-3 !p-6">
+          <h1 className="m-0 text-xl font-semibold text-ink">{t('workspaceGone.title', { name: membership.name })}</h1>
+          <p className="m-0 text-base text-slate">{t('workspaceGone.body')}</p>
+          <div className="mt-2 flex gap-2">
+            {nextLive && <Button variant="primary" onClick={() => router.replace(`/${nextLive.slug}`)}>{t('workspaceGone.switch', { name: nextLive.name })}</Button>}
+            <Button variant={nextLive ? 'secondary' : 'primary'} onClick={() => router.replace('/create-workspace')}>{t('createWorkspace')}</Button>
+          </div>
+        </Card>
+      </main>
+    );
+  }
 
   if (!member) {
     return (

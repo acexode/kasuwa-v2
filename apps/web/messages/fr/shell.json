@@ -4,6 +4,7 @@
   "workspaces": "Espaces de travail",
   "switchWorkspace": "Changer d'espace de travail",
   "createWorkspace": "Créer un espace de travail",
+  "workspaceGone": { "title": "{name} n’est plus disponible", "body": "Cet espace de travail a été supprimé ou désactivé, il ne peut donc pas être ouvert. Choisissez un autre espace ou créez-en un nouveau.", "switch": "Ouvrir {name}" },
   "language": "Langue",
   "signOut": "Se déconnecter",
   "userMenu": "Menu de l'utilisateur",

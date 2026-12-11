@@ -118,7 +118,7 @@
     "removeSite": "Remove {site}",
     "danger": "Delete workspace",
     "dangerHelp": "You no fit undo this one.",
-    "deleteBody": "E go remove access for all {count} members and delete every record. Export first. Only the owner fit do am.",
+    "deleteBody": "E go switch off the workspace for all {count} members sharp-sharp. Export first. Only the owner fit do am.",
     "ownerOnly": "Only the workspace owner fit delete am.",
     "delete": "Delete workspace",
     "preview": "Sign-in page preview",

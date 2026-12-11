@@ -4,6 +4,7 @@
   "workspaces": "Workspaces",
   "switchWorkspace": "Change workspace",
   "createWorkspace": "Open new workspace",
+  "workspaceGone": { "title": "{name} no dey available again", "body": "Dem don delete or switch off this workspace, so you no fit open am. Pick another workspace or create new one.", "switch": "Open {name}" },
   "language": "Language",
   "signOut": "Comot",
   "userMenu": "Your menu",

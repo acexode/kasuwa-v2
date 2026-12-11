@@ -1,5 +1,6 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { sql } from 'drizzle-orm';
+import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addMember, api, signup, startApp, type TestTenant } from './helpers/app';
 import { DbService } from '../src/core/db/db.service';
@@ -68,6 +69,18 @@ describe('delete workspace', () => {
     expect((await owner.post('/workspace/delete', { confirm: 'wrong' })).status).toBe(400);
     expect((await owner.post('/workspace/delete', { confirm: t.slug })).status).toBe(204);
     expect((await owner.get('/workspace')).status).toBeGreaterThanOrEqual(400);
+  });
+});
+
+describe('after a workspace is deleted', () => {
+  it('still lists it for the owner, marked deleted, so the web app can skip it', async () => {
+    const t = await signup(app, 'W5D Gone');
+    const owner = api(app, t.token, t.slug);
+    expect((await owner.post('/workspace/delete', { confirm: t.slug })).status).toBe(204);
+    const me = await request(app.getHttpServer()).get('/api/v1/auth/me').set('Authorization', `Bearer ${t.token}`);
+    expect(me.status).toBe(200);
+    const m = (me.body.data.memberships as { tenant: { slug: string; status: string } }[]).find((x) => x.tenant.slug === t.slug);
+    expect(m?.tenant.status).toBe('deleted');
   });
 });
 

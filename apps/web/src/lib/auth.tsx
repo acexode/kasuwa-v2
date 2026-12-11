@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, refreshAccessToken, setAccessToken, setOnAuthFailure, setTenant } from './api';
-import { flattenMe, type ApiMeResponse, type ItemResponse, type LoginChallenge, type MeResponse, type TenantMembership, type TokenResponse } from './contracts';
+import { flattenMe, isLiveMembership, type ApiMeResponse, type ItemResponse, type LoginChallenge, type MeResponse, type TenantMembership, type TokenResponse } from './contracts';
 
 type AuthState =
   | { status: 'loading'; me: null }
@@ -125,5 +125,9 @@ export function useAuth(): AuthContextValue {
 }
 
 /** Where to send a user after sign-in. */
-export const homeFor = (me: MeResponse, next?: string | null) =>
-  next && next.startsWith('/') && !next.startsWith('//') ? next : me.memberships[0] ? `/${me.memberships[0].slug}` : '/create-workspace';
+export const homeFor = (me: MeResponse, next?: string | null) => {
+  if (next && next.startsWith('/') && !next.startsWith('//')) return next;
+  // A deleted or suspended workspace cannot be opened, so it is never the landing place.
+  const first = me.memberships.find(isLiveMembership);
+  return first ? `/${first.slug}` : '/create-workspace';
+};

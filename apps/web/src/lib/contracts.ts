@@ -73,7 +73,7 @@ export type TenantSummary = {
 /** Raw membership as the API nests it. */
 export type ApiMembership = { memberId: string; status: string; tenant: TenantSummary };
 /** Flattened for the UI: `slug`/`name` are lifted from `tenant`. */
-export type TenantMembership = { tenantId: string; memberId: string; slug: string; name: string; status?: string; role?: string | null; defaultLocale?: string; defaultCurrency?: string; defaultTimeZone?: string };
+export type TenantMembership = { tenantId: string; memberId: string; slug: string; name: string; status?: string; /** The workspace's own status; anything but 'active' (deleted, suspended) cannot be opened. */ tenantStatus?: string; role?: string | null; defaultLocale?: string; defaultCurrency?: string; defaultTimeZone?: string };
 export type MeResponse = { user: AuthUser; memberships: TenantMembership[] };
 export type ApiMeResponse = { user: AuthUser; memberships: ApiMembership[] };
 export type TokenResponse = { accessToken: string };
@@ -82,5 +82,8 @@ export type LoginChallenge = { challenge: { type: string; token: string; methods
 
 export const flattenMe = (r: ApiMeResponse): MeResponse => ({
   user: r.user,
-  memberships: r.memberships.map((m) => ({ tenantId: m.tenant.id, memberId: m.memberId, slug: m.tenant.slug, name: m.tenant.name, status: m.status, defaultLocale: m.tenant.defaultLocale, defaultCurrency: m.tenant.defaultCurrency, defaultTimeZone: m.tenant.defaultTimeZone })),
+  memberships: r.memberships.map((m) => ({ tenantId: m.tenant.id, memberId: m.memberId, slug: m.tenant.slug, name: m.tenant.name, status: m.status, tenantStatus: m.tenant.status, defaultLocale: m.tenant.defaultLocale, defaultCurrency: m.tenant.defaultCurrency, defaultTimeZone: m.tenant.defaultTimeZone })),
 });
+
+/** A workspace a member can open: its status is unknown (older responses) or active. */
+export const isLiveMembership = (m: TenantMembership): boolean => !m.tenantStatus || m.tenantStatus === 'active';
