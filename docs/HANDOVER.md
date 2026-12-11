@@ -98,7 +98,7 @@ Brief: `docs/streams/W24-missing-screens.md`. The four streams built their scree
 ## 5. Is every UI integrated with the API?
 Nearly, but not entirely.
 - **BPO portal providers: done.** `BpoPortalAdapter` (`apps/api/src/modules/wiring/port-adapters.ts`, bound in `port-bindings.ts`) answers every `/portal/bpo/programmes/:id/*` section from Kasuwa's own data: dashboard, reports, tickets, usage, scripts, recordings, QA. `test/w7a/bpo-sections.int.test.ts` passes (20/20, rechecked 2026-12-10). Earlier notes saying 5 of 9 sections lack a provider, and item 8 of the W24 brief, are stale. The "not available yet" banner only shows when the port is unbound. Not checked: the screens in the browser.
-- **Ports with no provider.** `WFM_PORT` and `WEB_SEARCH_PORT` (WFM is parked).
+- **Ports with no provider.** `WFM_PORT` (parked). `WEB_SEARCH_PORT` is bound from env in `ai.module.ts`.
 - **Older "not yet" controls**, which predate W24:
   - compliance opt-in requests and key rotation;
   - one Layouts setting;
@@ -118,10 +118,10 @@ Nearly, but not entirely.
 
 ## 6. Open follow-ups (none started)
 1. (BPO portal providers: already done, see section 5.)
-2. `POST /email-snippets` with `shared:true` has no permission flag, so any member can create a workspace-wide snippet.
-3. `POST /metadata/objects/:id/formula/recompute` returns 500 when a stored formula has a type error; it should be a 4xx.
-4. `POST /portal/partner/mdf-files` has no rate limit and no file-type allow-list. It mirrors the customer upload route: 10 MB, any type.
-5. The broadcast results page shows a raw key, `mktA.results.reason.blocked_no_channel`; the en/fr/pcm translations are missing.
+2. ~~Shared email snippets had no permission flag~~ Done 2026-12-11: `shared: true` on snippets and templates needs the `WORKSPACE` flag (403 otherwise).
+3. ~~Formula recompute returned 500 on a type error~~ Done 2026-12-11: it answers 422.
+4. ~~MDF proof upload had no limits~~ Done 2026-12-11: photos, PDF, CSV and office files only (extension must match), 10 MB cap, 30 uploads per user per hour. The customer upload route (`POST /portal/files`) still takes any type the file service allows and has no per-user limit.
+5. ~~Broadcast results showed a raw `blocked_no_channel` key~~ Done 2026-12-11: six `blocked_*` reasons translated in en, fr and pcm. The fr and pcm wording has not been reviewed by a native speaker.
 6. Inbound mail to a shared inbox auto-creates a contact for the inbox's own address.
 7. Person consent grant and withdraw have no explicit object-permission check.
 8. Formula recompute stores no last-run time, and the progress bar is an estimate because the route is synchronous.
