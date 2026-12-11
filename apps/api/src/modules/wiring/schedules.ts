@@ -13,6 +13,7 @@ import { KeyRotationService } from '../compliance/key-rotation.service';
 import { OptinService } from '../compliance/optin.service';
 import { UsageService } from '../usage/usage.service';
 import { DailySummaryService } from './daily-summary.service';
+import { WorkspaceLifecycleService } from './workspace-lifecycle.service';
 import { QUEUE_JOB_DEFAULTS } from '../../core/queue-defaults';
 
 export const SCHEDULE_QUEUE = 'w3-schedules';
@@ -35,6 +36,8 @@ export const SCHEDULES = {
   'optin-expire': { pattern: '20 4 * * *' },
   /** W23-A: opt-in daily summary emails, due at each member's own hour (hourly tick). */
   'daily-summary': { pattern: '2 * * * *' },
+  /** Deleted workspaces: notice to members, 7-day reminder, then the permanent purge. */
+  'workspace-lifecycle': { every: 5 * 60_000 },
 } as const;
 export type ScheduleName = keyof typeof SCHEDULES;
 
@@ -56,6 +59,7 @@ export class ModuleSchedules implements OnModuleInit, OnApplicationShutdown {
     private readonly optins: OptinService,
     private readonly rotation: KeyRotationService,
     private readonly summaries: DailySummaryService,
+    private readonly lifecycle: WorkspaceLifecycleService,
   ) {}
 
   onModuleInit(): void {
@@ -94,6 +98,7 @@ export class ModuleSchedules implements OnModuleInit, OnApplicationShutdown {
     if (name === 'booking-reminders') return this.bookings.sendDueReminders();
     if (name === 'optin-expire') return this.optins.expireStale();
     if (name === 'key-rotation-resume') return this.rotation.resumeInterrupted();
+    if (name === 'workspace-lifecycle') return this.lifecycle.run();
     let total = 0;
     for (const tenantId of await this.tenants()) {
       try {

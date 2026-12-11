@@ -193,9 +193,9 @@ export class AuthService {
     const user = await row<UserRow & { locale_chosen?: boolean; email_verified_at: Date | null; avatar_url?: string | null; preferences?: Record<string, unknown> }>(this.dbs.db, sql`select * from "user" where id = ${userId}`);
     if (!user) throw new ProblemException(404, 'Not Found', 'User not found');
     const memberships = await this.dbs.withUserTx(userId, (tx) =>
-      rows<{ member_id: string; status: string; tenant_id: string; slug: string; name: string; region: string; default_locale: string; default_currency: string; default_time_zone: string; tstatus: string }>(
+      rows<{ member_id: string; status: string; tenant_id: string; slug: string; name: string; region: string; default_locale: string; default_currency: string; default_time_zone: string; tstatus: string; purge_after: Date | null }>(
         tx,
-        sql`select m.id as member_id, m.status, t.id as tenant_id, t.slug, t.name, t.region, t.default_locale, t.default_currency, t.default_time_zone, t.status as tstatus
+        sql`select m.id as member_id, m.status, t.id as tenant_id, t.slug, t.name, t.region, t.default_locale, t.default_currency, t.default_time_zone, t.status as tstatus, t.purge_after
             from tenant_member m join tenant t on t.id = m.tenant_id where m.user_id = ${userId} order by t.name`,
       ),
     );
@@ -204,7 +204,7 @@ export class AuthService {
       memberships: memberships.map((m) => ({
         memberId: m.member_id,
         status: m.status,
-        tenant: { id: m.tenant_id, slug: m.slug, name: m.name, region: m.region, defaultLocale: m.default_locale, defaultCurrency: m.default_currency, defaultTimeZone: m.default_time_zone, status: m.tstatus },
+        tenant: { id: m.tenant_id, slug: m.slug, name: m.name, region: m.region, defaultLocale: m.default_locale, defaultCurrency: m.default_currency, defaultTimeZone: m.default_time_zone, status: m.tstatus, purgeAfter: m.tstatus === 'deleted' ? m.purge_after : null },
       })),
     };
   }

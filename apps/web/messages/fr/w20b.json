@@ -118,7 +118,7 @@
     "removeSite": "Retirer {site}",
     "danger": "Supprimer l’espace",
     "dangerHelp": "Cette action est irréversible.",
-    "deleteBody": "Désactive l’espace de travail pour les {count} membres immédiatement. Exportez d’abord. Seul le propriétaire peut le faire.",
+    "deleteBody": "Désactive l’espace pour les {count} membres immédiatement. Le propriétaire peut le restaurer pendant 30 jours, puis tout est supprimé définitivement. Exportez d’abord.",
     "ownerOnly": "Seul le propriétaire de l’espace peut le supprimer.",
     "delete": "Supprimer l’espace",
     "preview": "Aperçu de la page de connexion",

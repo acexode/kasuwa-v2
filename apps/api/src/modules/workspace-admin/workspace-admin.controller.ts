@@ -57,6 +57,18 @@ export class InstanceAdminGuard implements CanActivate {
 }
 
 /** Instance-wide operator console. Gated by a per-user instance-admin grant, never by a tenant permission flag. */
+/** Restore works for a signed-in user without a tenant header: a deleted workspace is closed to the normal tenant guard. */
+@Controller('tenants')
+export class WorkspaceRestoreController {
+  constructor(private readonly svc: WorkspaceAdminService) {}
+
+  @Post(':slug/restore') @UseGuards(JwtAuthGuard) @HttpCode(204)
+  async restore(@Param('slug') slug: string, @Req() req: KasuwaRequest) {
+    if (!req.principal?.userId) throw unauthorized('Sign in required');
+    await this.svc.restoreWorkspace(req.principal.userId, slug);
+  }
+}
+
 @Controller('admin')
 export class InstanceAdminController {
   constructor(private readonly svc: WorkspaceAdminService) {}

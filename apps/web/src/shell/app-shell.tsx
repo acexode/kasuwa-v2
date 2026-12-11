@@ -4,9 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import { Coffee, Keyboard, Moon, Rows3, UserCheck, Timer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Button, Card, cn, Skeleton, ExitIcon, MyWorkIcon, TransferIcon, WebchatIcon } from '@kasuwa/ui';
-import { api, setTenant } from '@/lib/api';
+import { api, ApiError, setTenant } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { isLiveMembership, type ListResponse, type ObjectMetadata } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
@@ -109,7 +109,9 @@ function useShellCommands(tenant: string) {
 export function AppShell({ tenant, children }: { tenant: string; children: ReactNode }) {
   const t = useTranslations('shell');
   const router = useRouter();
-  const { state } = useAuth();
+  const { state, refreshMe } = useAuth();
+  const [restoring, setRestoring] = useState(false);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
   const pathname = usePathname();
   registerShellNav();
   // Set during render so child queries (which fire in effects) always carry the right header.
@@ -139,15 +141,32 @@ export function AppShell({ tenant, children }: { tenant: string; children: React
   useShortcut('mod+k', toggleCommandMenu, { description: t('shortcuts.openCommandMenu'), allowInInput: true });
   useShortcut('?', () => setHelpOpen(true), { description: t('shortcuts.showHelp') });
 
+  const restore = async () => {
+    setRestoring(true);
+    setRestoreError(null);
+    try {
+      await api.post(`/tenants/${tenant}/restore`);
+      await refreshMe();
+      router.replace(`/${tenant}`);
+    } catch (e) {
+      // Only the owner can restore; the API answers 404 to everyone else.
+      setRestoreError(e instanceof ApiError && e.status === 404 ? t('workspaceGone.ownerOnly') : t('workspaceGone.restoreFailed'));
+    } finally { setRestoring(false); }
+  };
+
   if (gone) {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-canvas p-6">
         <Card className="flex max-w-[420px] flex-col gap-3 !p-6">
           <h1 className="m-0 text-xl font-semibold text-ink">{t('workspaceGone.title', { name: membership.name })}</h1>
-          <p className="m-0 text-base text-slate">{t('workspaceGone.body')}</p>
-          <div className="mt-2 flex gap-2">
-            {nextLive && <Button variant="primary" onClick={() => router.replace(`/${nextLive.slug}`)}>{t('workspaceGone.switch', { name: nextLive.name })}</Button>}
-            <Button variant={nextLive ? 'secondary' : 'primary'} onClick={() => router.replace('/create-workspace')}>{t('createWorkspace')}</Button>
+          <p className="m-0 text-base text-slate">
+            {membership.purgeAfter ? t('workspaceGone.bodyRestorable', { date: new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(new Date(membership.purgeAfter)) }) : t('workspaceGone.body')}
+          </p>
+          {restoreError && <p role="alert" className="m-0 text-base text-status-critical-text">{restoreError}</p>}
+          <div className="mt-2 flex flex-wrap gap-2">
+            {membership.purgeAfter && <Button variant="primary" loading={restoring} onClick={() => void restore()}>{t('workspaceGone.restore')}</Button>}
+            {nextLive && <Button variant={membership.purgeAfter ? 'secondary' : 'primary'} onClick={() => router.replace(`/${nextLive.slug}`)}>{t('workspaceGone.switch', { name: nextLive.name })}</Button>}
+            <Button variant={nextLive || membership.purgeAfter ? 'secondary' : 'primary'} onClick={() => router.replace('/create-workspace')}>{t('createWorkspace')}</Button>
           </div>
         </Card>
       </main>

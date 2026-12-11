@@ -118,7 +118,7 @@
     "removeSite": "Remove {site}",
     "danger": "Delete workspace",
     "dangerHelp": "This can’t be undone.",
-    "deleteBody": "Switches the workspace off for all {count} members straight away. Export first. Only the owner can do this.",
+    "deleteBody": "Switches the workspace off for all {count} members straight away. The owner can restore it for 30 days, then everything is permanently removed. Export first.",
     "ownerOnly": "Only the workspace owner can delete it.",
     "delete": "Delete workspace",
     "preview": "Sign-in page preview",

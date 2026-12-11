@@ -4,7 +4,7 @@
   "workspaces": "Workspaces",
   "switchWorkspace": "Switch workspace",
   "createWorkspace": "Create workspace",
-  "workspaceGone": { "title": "{name} is no longer available", "body": "This workspace was deleted or switched off, so it cannot be opened. Choose another workspace or create a new one.", "switch": "Open {name}" },
+  "workspaceGone": { "bodyRestorable": "This workspace was deleted. Its data is kept until {date}, so the owner can still restore it.", "restore": "Restore workspace", "ownerOnly": "Only the workspace owner can restore it.", "restoreFailed": "Could not restore the workspace. Try again.", "title": "{name} is no longer available", "body": "This workspace was deleted or switched off, so it cannot be opened. Choose another workspace or create a new one.", "switch": "Open {name}" },
   "language": "Language",
   "signOut": "Sign out",
   "userMenu": "User menu",
