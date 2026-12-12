@@ -376,7 +376,8 @@ describe('Lead assignment page', () => {
     const dialog = await screen.findByRole('dialog');
     await userEvent.type(within(dialog).getByLabelText('Rule name'), 'Events');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add condition' }));
-    await userEvent.selectOptions(within(dialog).getByLabelText('Field'), 'source');
+    await userEvent.click(within(dialog).getByRole('combobox', { name: 'Field' }));
+    await userEvent.click(await screen.findByRole('option', { name: /source/i }));
     await userEvent.type(within(dialog).getByLabelText('Value'), 'EVENT');
     await userEvent.type(within(dialog).getByRole('combobox', { name: 'Members' }), 'Adaobi{Enter}');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add rule' }));
