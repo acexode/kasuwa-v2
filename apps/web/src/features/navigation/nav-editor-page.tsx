@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BUSINESS_KINDS, isBusinessKind, RAIL_LIMIT, type BusinessKind } from '@kasuwa/shared';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
-import { Button, cn, Dialog, DragHandleIcon, DropdownMenu, getIcon, HomeIcon, LockIcon, GridIcon, MoreIcon, PlusIcon, Skeleton, Switch } from '@kasuwa/ui';
+import { Button, cn, Dialog, DragHandleIcon, DropdownMenu, getIcon, HomeIcon, LockIcon, GridIcon, MoreIcon, PlusIcon, Select, Skeleton, Switch } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { LoadError } from '@/shell/load-error';
@@ -271,16 +271,15 @@ export function NavEditorPage() {
           </span>
           <label className="flex items-center gap-2 text-[13px] text-slate">
             <span>{t('layoutFor')}</span>
-            <select
+            <Select
               aria-label={t('layoutFor')}
-              className="h-9 rounded-[8px] border border-divider bg-surface px-2 text-[13px] text-ink"
-              value=""
+              value={undefined}
+              placeholder={t('layoutPick')}
               disabled={saving}
-              onChange={(e) => { const v = e.target.value; if (isBusinessKind(v)) void seed(v); }}
-            >
-              <option value="">{t('layoutPick')}</option>
-              {BUSINESS_KINDS.map((k) => <option key={k} value={k}>{t(`kinds.${k}`)}</option>)}
-            </select>
+              onValueChange={(v) => { if (isBusinessKind(v)) void seed(v); }}
+              options={BUSINESS_KINDS.map((k) => ({ value: k, label: t(`kinds.${k}`) }))}
+              className="w-48"
+            />
           </label>
           <button type="button" className={ghostBtn} onClick={() => openDialog('link')}><PlusIcon size={16} aria-hidden />{t('addLink')}</button>
           <button type="button" className={ghostBtn} onClick={() => openDialog('folder')}><PlusIcon size={16} aria-hidden />{t('addFolder')}</button>
@@ -292,7 +291,7 @@ export function NavEditorPage() {
           <span className="text-[12px] text-slate">{t('fixed')}</span>
           <LockIcon size={14} className="text-slate" aria-hidden />
         </div>
-        {tree.length ? renderRows(tree, ROOT, 0) : (
+        {tree.length ? renderRows(tree.filter((n) => n.target.rail !== 'home'), ROOT, 0) : ( // the seeded Home is the fixed Home row above
           <div className="flex flex-col items-start gap-3 border-t border-divider px-3 py-4">
             <p className="m-0 text-[13px] text-slate">{t('empty')}</p>
             <button type="button" className={ghostBtn} disabled={saving} onClick={() => void seed()}>{t('seed')}</button>
