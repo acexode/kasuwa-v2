@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { RAIL_LIMIT } from '@kasuwa/shared';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Button, cn, Dialog, DragHandleIcon, DropdownMenu, getIcon, HomeIcon, LockIcon, GridIcon, MoreIcon, PlusIcon, Skeleton, Switch } from '@kasuwa/ui';
@@ -224,7 +225,7 @@ export function NavEditorPage() {
     });
 
   const visibleTop = ordered(tree, ROOT).filter((n) => !hiddenEveryone.includes(n.id) && !hiddenNow.includes(n.id));
-  const railItems = visibleTop.filter((n) => n.type !== 'FOLDER' && n.type !== 'SECTION').slice(0, 9);
+  const railItems = visibleTop.filter((n) => n.type !== 'FOLDER' && n.type !== 'SECTION').slice(0, RAIL_LIMIT);
 
   return (
     <SettingsPage

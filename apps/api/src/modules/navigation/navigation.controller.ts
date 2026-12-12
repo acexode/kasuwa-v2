@@ -1,3 +1,4 @@
+import { isBusinessKind } from '@kasuwa/shared';
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, Query } from '@nestjs/common';
 import { getRequestContext } from '../../core/request-context/request-context';
 import { TenantRoute } from '../common/foundation';
@@ -28,8 +29,8 @@ export class NavigationController {
 
   @Post('seed')
   @HttpCode(200)
-  async seed() {
-    return { data: { created: await this.nav.seedDefaults(getRequestContext()) } };
+  async seed(@Body() body?: { kind?: string }) {
+    return { data: { created: await this.nav.seedDefaults(getRequestContext(), body && isBusinessKind(body.kind) ? body.kind : undefined) } };
   }
 
   @Post('items')

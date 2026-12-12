@@ -236,7 +236,7 @@ export function CreateWorkspaceForm() {
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
-  // The kind and size only shape the preview today; the API takes just a name and a slug.
+  // The kind sets the starting sidebar order; the size only shapes the preview today.
   const [kind, setKind] = useState<(typeof KINDS)[number]>('b2b');
   const [country, setCountry] = useState('NG');
   const [size, setSize] = useState<(typeof SIZES)[number]>('m');
@@ -246,7 +246,7 @@ export function CreateWorkspaceForm() {
     if (state.status === 'anonymous') router.replace('/sign-in?next=/create-workspace');
   }, [state, router]);
   const { busy, submit, fieldErrors, general } = useSubmit(async () => {
-    const m = await createWorkspace({ name, slug });
+    const m = await createWorkspace({ name, slug, businessKind: kind });
     router.replace(`/${m.slug}`);
   });
   const tc = useTranslations('auth.create');

@@ -1,8 +1,9 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { PermissionFlag } from '@kasuwa/shared';
+import { isBusinessKind, PermissionFlag, type BusinessKind } from '@kasuwa/shared';
 import { sql } from 'drizzle-orm';
 import { DbService, row, rows, type Tx } from '../../core/db/db.service';
 import type { RequestContext } from '../../core/request-context/request-context';
+import { seedMenuForKind } from '../../core/tenancy/nav-seed';
 import { requireFlag } from '../common/foundation';
 import { buildNavTree, wouldCycle } from './build-tree';
 import { NavItemInputSchema, type NavItem, type NavItemInput, type NavNode } from './navigation.types';
@@ -147,22 +148,15 @@ export class NavigationService {
     });
   }
 
-  /** Seeds one OBJECT item per active object (alphabetical) if the tenant menu is empty. */
-  async seedDefaults(ctx: RequestContext): Promise<number> {
+  /**
+   * Seeds the workspace menu when it is empty: the sidebar destinations in the business type's order, then the other objects.
+   * The type is the one chosen when the workspace was created (b2b if none was).
+   */
+  async seedDefaults(ctx: RequestContext, kind?: BusinessKind): Promise<number> {
     return this.dbs.withTenantTx(ctx, async (tx) => {
-      const has = await row(tx, sql`select 1 from navigation_menu_item where member_id is null limit 1`);
-      if (has) return 0;
-      const objs = await rows<{ api_name: string; label_plural: string; icon: string | null }>(tx, sql`
-        select api_name, label_plural, icon from object_metadata
-        where is_active and api_name not in ('note','task','attachment','timeline_activity') order by label_plural`);
-      for (const [i, o] of objs.entries()) {
-        await tx.execute(sql`insert into navigation_menu_item (tenant_id, type, label, icon, target, position)
-          values (${ctx.tenantId}, 'OBJECT', ${o.label_plural}, ${o.icon}, ${JSON.stringify({ objectApiName: o.api_name })}::jsonb, ${i + 1})`);
-      }
-      await tx.execute(sql`insert into navigation_menu_item (tenant_id, type, label, icon, target, position)
-        values (${ctx.tenantId}, 'LINK', 'My tasks', 'check-square', '{"url":"/tasks"}'::jsonb, ${objs.length + 1})`);
-      return objs.length + 1;
+      const t = await row<{ settings: { businessKind?: unknown } }>(tx, sql`select settings from tenant where id = ${ctx.tenantId}`);
+      const stored = t?.settings?.businessKind;
+      return seedMenuForKind(tx, ctx.tenantId, kind ?? (isBusinessKind(stored) ? stored : 'b2b'));
     });
   }
 }
-

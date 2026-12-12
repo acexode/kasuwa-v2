@@ -28,7 +28,8 @@ export function useNavSync(enabled: boolean) {
   useEffect(() => {
     const data = q.data;
     if (!data) return;
-    const hasTenantMenu = data.tenant.length > 0;
+    // Only items an admin added take over the menu: seeded sidebar destinations are built in.
+    const hasTenantMenu = data.tenant.some((n) => typeof n.target.rail !== 'string');
     const { sections, items } = projectNav(data.tenant, data.personal);
     sections.forEach(registerNavSection);
     setNavSource(NAV_SOURCE, items);

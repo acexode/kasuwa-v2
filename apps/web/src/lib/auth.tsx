@@ -23,7 +23,7 @@ type AuthContextValue = {
   signUp: (input: SignUpInput) => Promise<MeResponse>;
   signOut: () => Promise<void>;
   /** Create an additional workspace for the signed-in user (assumed `POST /tenants`). */
-  createWorkspace: (input: { name: string; slug: string }) => Promise<TenantMembership>;
+  createWorkspace: (input: { name: string; slug: string; businessKind?: string }) => Promise<TenantMembership>;
   refreshMe: () => Promise<MeResponse | null>;
 };
 
