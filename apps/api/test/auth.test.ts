@@ -67,7 +67,7 @@ describe('auth', () => {
     expect(weak.body.errors[0].field).toBe('password');
     const bad = await http().post('/api/v1/auth/login').send({ email: t.email, password: 'wrong-password' });
     expect(bad.status).toBe(401);
-    const unknown = await http().post('/api/v1/auth/login').send({ email: 'nobody@x.dev', password: 'whatever12' });
+    const unknown = await http().post('/api/v1/auth/login').send({ email: `nobody-${rand()}@x.dev`, password: 'whatever12' }); // fresh each run: failures are counted per address and lock it after 10
     expect(unknown.status).toBe(401);
     expect(unknown.body.detail).toBe(bad.body.detail);
   });
