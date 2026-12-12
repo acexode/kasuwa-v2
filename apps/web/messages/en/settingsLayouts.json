@@ -19,6 +19,8 @@
     "layoutFor": "Start from a business layout",
     "layoutPick": "Business layout…",
     "applyConfirm": "Replace the whole workspace menu with this layout? Your current ordering and hidden items are lost.",
+    "applyTitle": "Replace the workspace menu?",
+    "applyLabel": "Replace menu",
     "kinds": {"bpo": "Contact centre / BPO", "b2b": "B2B sales", "service": "Customer service", "small": "Small business"},
     "fixed": "Fixed",
     "empty": "The workspace menu is empty. Add a link or a folder.",

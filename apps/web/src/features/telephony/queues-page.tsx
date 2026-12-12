@@ -16,6 +16,7 @@ import { ghostIconBtn } from '@/features/relay/detail-ui';
 import { BodyRow, HeadRow, Pill, RelayHeader, RelayPage, RelayTabs, Seg, Surface, relBtn, relChip, relPrimary } from '@/features/relay/relay-ui';
 import { uploadFile } from '@/features/activities/upload';
 import { mss, prettyNumber } from './calls-page';
+import { useConfirm } from '@/shell/confirm';
 
 /** Length in whole seconds of an audio file, read in the browser; null when the browser cannot decode it. */
 function audioSeconds(file: Blob): Promise<number | null> {
@@ -147,6 +148,7 @@ function Stepper({ value, unit, onChange, min = 0, max = 99, step = 1, label }: 
 /** Call centre · Queues: the caller journey on the left, the selected step on the right; the queue list and hours behind tabs. */
 export function QueuesPage() {
   const t = useTranslations('callCentre.queues');
+  const confirm = useConfirm();
   const tenant = getTenant();
   const qc = useQueryClient();
   const initial = useSearchParams().get('tab');
@@ -209,7 +211,7 @@ export function QueuesPage() {
         tabs={[{ key: 'journey', label: t('tabs.journey') }, { key: 'queues', label: t('tabs.queues'), count: counts.queues }, { key: 'hours', label: t('tabs.hours') }, { key: 'hold', label: t('tabs.hold') }]}
       />
       {tab === 'journey' && (ready ? <Journey cfg={cfg} queues={queues} edits={edits} sel={sel} setSel={setSel} change={change} setEdits={setEdits} t={t} /> : <Skeleton className="h-96" />)}
-      {tab === 'queues' && <QueueList queues={queues} loading={overview.isLoading} onEdit={setSheet} onDelete={(q) => { if (window.confirm(t('confirmDelete', { name: q.name }))) removeQueue.mutate(q.id); }} t={t} />}
+      {tab === 'queues' && <QueueList queues={queues} loading={overview.isLoading} onEdit={setSheet} onDelete={async (q) => { if (await confirm({ title: t('confirmDelete', { name: q.name }), danger: true, confirmLabel: t('delete') })) removeQueue.mutate(q.id); }} t={t} />}
       {tab === 'hours' && cfg && <HoursCard cfg={cfg} change={change} t={t} />}
       {tab === 'hold' && cfg && <HoldCard cfg={cfg} change={change} t={t} />}
       <QueueSheet target={sheet} onClose={() => setSheet(null)} onSaved={refresh} t={t} />

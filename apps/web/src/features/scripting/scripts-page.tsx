@@ -13,6 +13,7 @@ import { CallCentreNav } from '@/features/relay/call-centre-nav';
 import { ghostIconBtn } from '@/features/relay/detail-ui';
 import { BodyRow, FilterChip, HeadRow, Initials, Pill, RelayHeader, RelayPage, SearchBox, Surface, relBtn, relPrimary } from '@/features/relay/relay-ui';
 import { ApprovalTag, type ClientApproval } from './client-approval';
+import { useConfirm } from '@/shell/confirm';
 
 export type ScriptSummary = {
   id: string; name: string; queue: string | null; campaign: string | null; direction: 'INBOUND' | 'OUTBOUND' | 'BOTH' | null; clientApproval?: ClientApproval;
@@ -42,6 +43,7 @@ const emptyGraph = (greeting: string, closing: string) => ({
 export function ScriptsPage() {
   const t = useTranslations('callCentre.scripts');
   const tAgo = useTranslations('callCentre.ago');
+  const confirm = useConfirm();
   const router = useRouter();
   const tenant = getTenant();
   const qc = useQueryClient();
@@ -167,7 +169,7 @@ export function ScriptsPage() {
                     items={[
                       { label: t('open'), onSelect: () => router.push(`/${tenant}/scripts/${s.id}`) },
                       { label: t('export'), onSelect: () => void exportScript(s) },
-                      { label: t('delete'), danger: true, onSelect: () => { if (window.confirm(t('confirmDelete', { name: s.name }))) remove.mutate(s.id); } },
+                      { label: t('delete'), danger: true, onSelect: async () => { if (await confirm({ title: t('confirmDelete', { name: s.name }), danger: true, confirmLabel: t('delete') })) remove.mutate(s.id); } },
                     ]}
                   />
                 </BodyRow>

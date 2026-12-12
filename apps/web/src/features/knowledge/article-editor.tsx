@@ -18,6 +18,7 @@ import { ghostIconBtn, FeedItem } from '@/features/relay/detail-ui';
 import { BodyEditor, type AssistMode } from './body-editor';
 import { MarkdownView } from './markdown';
 import { PublishingPanel, type Check, type Language, type Member } from './publishing-panel';
+import { useConfirm } from '@/shell/confirm';
 
 export type Article = {
   id: string; title: string; summary: string | null; body: string; status: string; visibility: string; locale: string; version: number; reviewNote: string | null; viewCount: number; helpfulYes: number; helpfulNo: number;
@@ -64,6 +65,7 @@ type SaveState = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved'; at: Da
 export function ArticleEditor({ article, initialTitle, onClose, onOpenArticle }: { article: Article | null; initialTitle?: string; onClose: () => void; onOpenArticle?: (id: string) => void }) {
   const t = useTranslations('knowledge');
   const te = useTranslations('knowledge.editor');
+  const confirm = useConfirm();
   const f = useFormat();
   const { tenant } = useParams<{ tenant: string }>();
   const { state: auth } = useAuth();
@@ -259,7 +261,7 @@ export function ArticleEditor({ article, initialTitle, onClose, onOpenArticle }:
   const menu = [
     ...(actions.includes('archive') && article ? [{ label: te('menu.archive'), onSelect: () => act.mutate('archive') }] : []),
     { label: te('menu.history'), disabled: !versions.data?.length, children: (versions.data ?? []).map((v, i) => ({ label: `v${v.version}${v.note ? ` · ${v.note}` : ''}`, disabled: i === 0 || locked, onSelect: () => restoreVersion.mutate(v.version) })) },
-    ...(status === 'draft' && id ? [{ label: te('menu.deleteDraft'), danger: true, onSelect: () => { if (window.confirm(te('menu.discard'))) remove.mutate(undefined); } }] : []),
+    ...(status === 'draft' && id ? [{ label: te('menu.deleteDraft'), danger: true, onSelect: async () => { if (await confirm({ title: te('menu.discard'), danger: true, confirmLabel: te('menu.deleteDraft') })) remove.mutate(undefined); } }] : []),
   ];
 
   const count = title.length;

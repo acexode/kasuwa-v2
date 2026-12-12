@@ -33,7 +33,8 @@ Violations are sent back to you to rewrite.
 - Migrations are plain SQL files in `db/migrations/`, named `YYYYMMDDHHMMSS_<stream>_<what>.sql`. Never edit a migration that is already on `dev`.
 - Tests: vitest. Every feature gets unit tests. API features also get integration tests against Postgres. Run with `--maxWorkers=2`. This machine is shared, so cap parallelism.
 - UI: components from `packages/ui`, design tokens only (no hard-coded colours), all strings through i18n.
-- **Never use a raw HTML form control** (`<select>`, `<input type="checkbox">`/`radio`, `<button>` styled as a control, `<textarea>`, date inputs) where `packages/ui` has a component for it: use `Select`, `Switch`, `Button`, etc. If the component you need is missing, add it to `packages/ui` rather than falling back to the browser default. (Existing raw `<select>`s in `assignment-admin-page.tsx` and `segment-builder-page.tsx` are known leftovers to convert.)
+- **Never use a raw HTML form control** (`<select>`, `<input type="checkbox">`/`radio`, `<button>` styled as a control, `<textarea>`, date inputs) where `packages/ui` has a component for it: use `Select`, `Switch`, `Button`, etc. If the component you need is missing, add it to `packages/ui` rather than falling back to the browser default. 
+- **Never use the browser's `window.confirm` / `alert` / `prompt`.** Ask with the in-app dialogs: `useConfirm()` and `usePrompt()` from `apps/web/src/shell/confirm.tsx` (both are `await`-able).
 - Keep comments short; explain *why*, not *what*.
 
 ## 4. Infrastructure on this machine

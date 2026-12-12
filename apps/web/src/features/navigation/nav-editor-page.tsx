@@ -30,6 +30,8 @@ const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((
 export function NavEditorPage() {
   const t = useTranslations('settingsLayouts.nav');
   const confirm = useConfirm();
+  // The layout picker is an action, not a stored value: remount it after each pick so it shows its placeholder again.
+  const [layoutKey, setLayoutKey] = useState(0);
   const qc = useQueryClient();
   const admin = useQuery({
     queryKey: qk(getTenant(), 'navigation', 'admin'),
@@ -127,7 +129,7 @@ export function NavEditorPage() {
 
   /** Creates one menu entry per object so there is something to show, hide and reorder. */
   const seed = async (kind?: BusinessKind) => {
-    if (kind && !window.confirm(t('applyConfirm'))) return;
+    if (kind && !(await confirm({ title: t('applyTitle'), description: t('applyConfirm'), confirmLabel: t('applyLabel'), danger: true }))) return;
     setSaving(true);
     try {
       await api.post('/navigation/seed', kind ? { kind, replace: true } : undefined);
@@ -226,7 +228,7 @@ export function NavEditorPage() {
     });
 
   const visibleTop = ordered(tree, ROOT).filter((n) => !hiddenEveryone.includes(n.id) && !hiddenNow.includes(n.id));
-  const railItems = visibleTop.filter((n) => n.type !== 'FOLDER' && n.type !== 'SECTION').slice(0, RAIL_LIMIT);
+  const railItems = visibleTop.filter((n) => n.type !== 'FOLDER' && n.type !== 'SECTION' && n.target.rail !== 'home').slice(0, RAIL_LIMIT);
 
   return (
     <SettingsPage
@@ -272,11 +274,12 @@ export function NavEditorPage() {
           <label className="flex items-center gap-2 text-[13px] text-slate">
             <span>{t('layoutFor')}</span>
             <Select
+              key={layoutKey}
               aria-label={t('layoutFor')}
               value={undefined}
               placeholder={t('layoutPick')}
               disabled={saving}
-              onValueChange={(v) => { if (isBusinessKind(v)) void seed(v); }}
+              onValueChange={(v) => { if (isBusinessKind(v)) void seed(v).finally(() => setLayoutKey((k) => k + 1)); }}
               options={BUSINESS_KINDS.map((k) => ({ value: k, label: t(`kinds.${k}`) }))}
               className="w-48"
             />

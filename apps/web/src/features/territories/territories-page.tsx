@@ -9,6 +9,7 @@ import type { ItemResponse, ListResponse } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
 import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
+import { usePrompt } from '@/shell/confirm';
 
 type Model = { id: string; name: string; status: 'PLANNING' | 'ACTIVE' | 'ARCHIVED' };
 type Territory = { id: string; name: string; parentId: string | null; modelId: string; criteria: Record<string, unknown> | null };
@@ -43,6 +44,7 @@ const ruleText = (c: Record<string, unknown> | null): string => {
 
 export function TerritoriesPage() {
   const t = useTranslations('territories');
+  const prompt = usePrompt();
   const qc = useQueryClient();
   const [modelId, setModelId] = useState<string>('');
   const [addOpen, setAddOpen] = useState(false);
@@ -85,7 +87,7 @@ export function TerritoriesPage() {
     <div className="p-4">
       <BreadcrumbSlot><Breadcrumb navLabel={t('breadcrumb')} items={[{ label: t('title') }]} /></BreadcrumbSlot>
       <PageActions>
-        <Button size="sm" variant="secondary" onClick={() => { const n = window.prompt(t('newModelPrompt')); if (n?.trim()) createModel.mutate(n.trim()); }}>{t('newModel')}</Button>
+        <Button size="sm" variant="secondary" onClick={async () => { const n = await prompt({ title: t('newModel'), label: t('newModelPrompt'), confirmLabel: t('newModel') }); if (n) createModel.mutate(n); }}>{t('newModel')}</Button>
         {selected && <Button size="sm" variant="primary" onClick={() => setAddOpen(true)}>{t('addTerritory')}</Button>}
       </PageActions>
       {models.isPending ? <Skeleton className="h-24 w-full" /> : !selected ? (
