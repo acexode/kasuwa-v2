@@ -23,7 +23,7 @@ Violations are sent back to you to rewrite.
 
 ## 2. Out of scope / scope facts
 - Kasuwa is **not a financial app**: no NIN/BVN fields or KYC.
-- The **dialler** (`../Dialler`) and **WFM** are already built. Do not rebuild them. Integration points only, and only if your brief says so.
+- The **dialler** (`../relay` (older stale checkout at `../Dialler`)) and **WFM** are already built. Do not rebuild them. Integration points only, and only if your brief says so.
 - **Read `docs/PLATFORM-ARCHITECTURE.md`** before any architecture or integration discussion. It describes the three systems (Kasuwa = main CRM, WFM, Relay = telephony), who owns what, what WFM actually exposes, and the open decisions.
 
 ## 3. Engineering conventions

@@ -18,14 +18,14 @@ There are three repositories that are meant to be **one project**:
 |---|---|---|---|---|
 | 1 | **Kasuwa** | The CRM. The **main system**. | `C:\dev\ideas\Kasuwa-CRM` | In development |
 | 2 | **WFM** | Workforce management (forecasting, scheduling, adherence, agent portal, vendors, desktop activity). | `C:\dev\freelance\WFM` | Built separately, **in production** |
-| 3 | **Relay** | The telephony system (the dialler). | `C:\dev\ideas\Dialler` (see note) | Built separately, **in production** |
+| 3 | **Relay** | The telephony system (the dialler), now also an omnichannel inbox. | `C:\dev\ideas\relay` (GitHub `acexode/dialler`) | Built separately, **in production** |
 
 - WFM and Relay were built **before** the decision to build Kasuwa.
 - All three are supposed to be parts of one project, with **Kasuwa as the main system**.
 - WFM and Relay are to be **connected to Kasuwa later**. We integrate; we do not rebuild them (also in `CLAUDE.md` section 2).
 - WFM is described as "a child of Kasuwa" in the sense of product hierarchy, even though it was built first.
 
-> Note on Relay's repo: the owner has not yet pointed me at the Relay code. `../Dialler` is the path the existing docs use; confirm it is Relay before reading it. **Relay has not been read yet** (section 5).
+> **Repo path [Owner, 2026-12-12]:** Relay is `C:\dev\ideas\relay`. `C:\dev\ideas\Dialler` is an **older checkout of the same GitHub repo** (last commit 30 Oct 2026, 268 commits; `relay` is at 11 Dec, 686 commits). `CLAUDE.md` and the feature spec still say `../Dialler`; treat that as stale.
 
 ### Existing contract in the feature spec  [Code: `kasuwa-feature-spec.md` lines 10, 101, 105]
 
@@ -124,9 +124,82 @@ Not agreed. This is my reading of the code, to be confirmed with the owner.
 
 ---
 
-## 5. Relay  [Owner statement only]
+## 5. What Relay is  [Code: read 2026-12-12, `relay` main at `177e435`]
 
-The telephony system. Built separately, in production, to be connected later. **I have not read it.** Next step: the owner points me at the repo, I read it and add a section like section 2 plus a mapping table.
+Called "Relay / Dialler" in its own docs. A high-scale dialler platform with an optional real-time translation layer, which has since grown into a **modular omnichannel inbox**. Its own handoff says the first pilot (OGTL CC, with BeFree and Afrinvest) went live around 11 Nov 2026, and a 7 Dec TODO list exists. A 23 Nov note said voice was "feature-complete but not yet proven on real calls"; I did not verify how that stands today.
+
+### Stack and services
+
+| Part | Tech | Role |
+|---|---|---|
+| `services/control-engine` | Elixir/OTP | Call control plane: one supervised session per call, ACD, outbound pacing, IVR |
+| Edge/media | Kamailio, FreeSWITCH, RTPEngine | SIP edge, media. Tenant is resolved from the dialled number (DID) and carried as `X-Tenant-ID` |
+| `services/translation-gateway` | Go | Real-time audio translation/transcription (optional per tenant) |
+| `services/api` | NestJS | REST + WebSocket BFF. Auth, permissions, campaigns, agents, skills, teams, leads, dispositions, scripts, QA, KB, IVR, numbers/trunks, reports, inbox |
+| `services/messaging` | | Web chat service (opt-in) |
+| `apps/web` | Next.js | Agent console (browser softphone), supervisor/admin UI, inbox |
+| Data | Postgres 16 (+pgvector), Redis, **Redpanda (Kafka API)**, **ClickHouse** | Rows in Postgres, live agent/call state in Redis, events in Redpanda, analytics in ClickHouse |
+
+Local ports: Postgres 15432, Redis 16379, Redpanda 19092, ClickHouse 18123. Run with Docker Compose (telephony and messaging behind profiles). 206 SQL migrations (golang-migrate).
+
+### Data model (tables worth knowing)
+
+- **Tenancy/identity:** `tenants` (**id is TEXT**, e.g. a slug), `users` (global, email unique across all tenants), `user_tenants` (role `agent|supervisor|admin` per tenant), `idp_tenant_mappings` (Azure OIDC tenant -> Relay tenant, default role, email domains), `refresh_tokens`, `tenant_modules` (`voice, inbox, bots, ussd`, toggled by platform admin only), `roles` + `role_permissions` (custom roles).
+- **People:** `agents` (per tenant; status `offline|available|dialing|on_call|wrap_up`; linked to a user), `skills` + `agent_skills` (**with a level**), `teams` + `team_members`, `agent_campaigns`, `agent_break_log` + `break_reasons`.
+- **Dialling:** `campaigns` (parallel or predictive, pacing limits, optional translation), `campaign_skills`, `lead_sets`, `leads` (phone, name, attributes, status, disposition), `dispositions`, `dnc_numbers`, `inbound_callbacks`.
+- **Calls:** `call_*` tables (customers, notes, transfers, CSAT, monitor sessions), `call_recordings`, `call_transcript_lines`, `voicemails`, `scripts` (+ versions, runs), QA reviews, IVR menus (nested up to 4 levels), `tenant_dids`, trunks and carriers.
+- **Inbox (omnichannel):** `contacts` + `contact_identities`, `conversations`, `messages`, `channel_accounts` (WhatsApp via Twilio, SMS, email), `inbox_queues` + `inbox_queue_skills`, SLA policies, canned responses, WhatsApp templates, rate cards.
+- **Knowledge:** `kb_documents`, `kb_chunks` (AI assist reads these mid-call).
+
+### Identity and permissions
+
+- Own login with a **15-minute access token** carrying `tenant_permissions`, role overrides and a permission-catalogue version (`perm_v`). Every page and action is gated by a permission code that tenant admins assign to roles. Nothing branches on a role name.
+- Azure OIDC sign-in exists (`idp_tenant_mappings`). No machine-to-machine or API-key credential for outside systems was found (grep of the API source found none).
+
+### Events  [Code: `schemas/`]
+
+Redpanda topics with Protobuf schemas and one shared `EventMeta` wrapper (`event_id`, `tenant_id`, `occurred_at`, `source`, `schema_version`); consumers dedupe on `(tenant_id, event_id)`:
+`calls.lifecycle`, `calls.quality`, **`agents.state`** (`AgentStateChanged`: agent, previous/new status, campaign, current call), `campaigns.pacing`, `assist.suggestions`, `translation.events`, `translation.transcripts`, `conversations.lifecycle`, `messages.events`, plus recording events.
+
+### HTTP surface
+
+`/api/v1`-style controllers for admin, agents, auth, calls, campaigns, leads, dispositions, scripts, qa, kb, reports (agent performance, real-time, inbound/outbound, time clock), inbox, modules, tenants and platform. `internal/*` routes are for FreeSWITCH and the dialler engine only.
+
+---
+
+## 5b. Relay vs Kasuwa vs WFM  [Proposed]
+
+| Concept | Relay | Kasuwa | WFM |
+|---|---|---|---|
+| Tenant id | `tenants.id` TEXT | `tenant.id` UUID | `tenants.id` UUID |
+| Login | own `users` (global email) + `user_tenants`; Azure OIDC | own `user` + `tenant_member` | own `users` per tenant |
+| Roles | `agent/supervisor/admin` + custom roles with permission codes | role + permission flags | fixed 7 roles |
+| Agent | `agents` row (status, campaign) | member with agent role | `Agent` entity |
+| Agent states | offline, available, dialing, on_call, wrap_up (+ break log) | agent states in telephony module | AVAILABLE, ON_CALL, ON_CHAT, ON_BREAK, IN_MEETING, TRAINING, OFFLINE |
+| Skills | `skills` + `agent_skills` with **level** | free text | `Skill` + `AgentSkill` |
+| Teams | `teams` + members (+ team scope) | `team` | `Team` |
+| Campaign | **dialling campaign** (parallel/predictive) | marketing/outbound campaign | **staffing/forecast unit** under a client |
+| Client/programme | none found (campaigns are the grouping) | `programme` | `Client` |
+| Queue | `inbox_queues`, call queues in the engine | `routing_queue` | `Queue` (forecast) |
+| Contacts/leads | `contacts` (inbox), `leads` (per campaign, phone-keyed) | `person`, `lead` | none |
+| Dispositions, scripts, QA, KB | has all | has all | none |
+| Inbox/channels | WhatsApp (Twilio), SMS, email, web chat; bots and USSD planned | WhatsApp/SMS/email/inbox | none |
+| Event bus | Redpanda/Protobuf | Redis/BullMQ | Kafka/JSON |
+| Tenant isolation | `tenant_id` on rows, tenant resolved at the SIP edge | Postgres RLS | app-level `tenant_id` |
+
+---
+
+## 5c. Findings from reading Relay  [Code]
+
+1. **Relay overlaps Kasuwa far more than the spec assumed.** The spec treats the dialler as "call legs, pacing and media". Relay also contains contacts, leads, dispositions, scripts, QA, a knowledge base, an omnichannel inbox (WhatsApp, SMS, email), its own roles and permissions, agents, skills, teams and reports. Kasuwa has its own version of most of these. The data-ownership split in section 1 therefore needs revisiting per entity (Q1, Q9).
+2. **Three tenant models, three user stores.** Relay tenant ids are text slugs, WFM's and Kasuwa's are UUIDs. Relay users are global by email; the others are per tenant. There is no shared directory today.
+3. **Relay is the live source of agent state and calls.** It already publishes `agents.state` and `calls.lifecycle` with a clean, versioned, deduplicated envelope. That is the natural feed for Kasuwa (call records, screen pop, wallboards) and for WFM (adherence).
+4. **No outside-facing machine credential in Relay's API** (nothing found for API keys or service tokens). A system like Kasuwa would either use the event bus, or Relay needs a service credential added.
+5. **Relay's agent states differ from WFM's.** Relay has `dialing` and `wrap_up` and a break log with reasons; WFM has chat, meeting and training states. A mapping is needed for adherence.
+6. **Skills with levels in Relay, plain tags in Kasuwa, a managed list in WFM.** Three shapes for one idea.
+7. **The module system** (`voice, inbox, bots, ussd`, platform admin toggles) is a useful pattern for Kasuwa's per-tenant features.
+
+---
 
 ---
 
@@ -140,6 +213,11 @@ The telephony system. Built separately, in production, to be connected later. **
 - **Q6. Direction of agent-state flow.** Relay -> WFM directly, Relay -> Kasuwa -> WFM, or both?
 - **Q7. Where the user sees what.** Is WFM embedded in the Kasuwa shell (iframe, micro-frontend, native screens) or linked out?
 - **Q8. Mapping key.** Use email, or add an explicit external-ID mapping table on both sides?
+- **Q9. Overlap with Relay.** Relay ships an inbox, contacts/leads, dispositions, scripts, QA and a KB. Per entity: does Kasuwa or Relay own it? Does Kasuwa's inbox replace Relay's, sit on top of it, or stay separate for different clients?
+- **Q10. Which agent id is canonical?** Relay `agents.id`, WFM `Agent.id` and Kasuwa member id all exist. Which one do events carry, and where is the mapping kept?
+- **Q11. Relay credentials for Kasuwa.** Relay has no API key or service token. Add one, use the event bus only, or use Azure OIDC/SSO as the shared identity?
+- **Q12. Agent-state vocabulary.** One shared state list, or a documented mapping between Relay's, WFM's and Kasuwa's?
+- **Q13. Stale paths.** Update `CLAUDE.md` and the spec from `../Dialler` to `../relay`, and decide whether `C:\dev\ideas\Dialler` can be removed.
 
 ---
 
