@@ -328,6 +328,16 @@ describe('security admin', () => {
     renderApp(<ProgrammeMembersPage />, { msgs });
     expect(await screen.findByText('Nobody on this programme yet')).toBeTruthy();
   });
+  it('adds a client programme by name', async () => {
+    programmes({ p1: [{ userId: 'u1', skills: [] }] });
+    let body: Record<string, unknown> | null = null;
+    server.use(http.post('/api/v1/programmes', async ({ request }) => { body = await json(request); return ok({ id: 'p2', name: 'Acme Telecom', slug: 'acme-telecom' }); }));
+    renderApp(<ProgrammeMembersPage />, { msgs });
+    await userEvent.click(await screen.findByRole('button', { name: 'Add a client' }));
+    await userEvent.type(await screen.findByLabelText('Client name'), 'Acme Telecom');
+    await userEvent.click(screen.getAllByRole('button', { name: 'Add a client' }).at(-1)!);
+    await waitFor(() => expect(body).toEqual({ name: 'Acme Telecom' }));
+  });
   it('is read-only without the Members permission', async () => {
     programmes({ p1: [{ userId: 'u1', skills: [] }] });
     flags.current = new Set();

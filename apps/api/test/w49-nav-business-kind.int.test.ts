@@ -63,3 +63,26 @@ describe('the business type chosen at workspace creation', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('setup progress', () => {
+  it('lists the contact-centre steps in order, with only the workspace done at the start', async () => {
+    const w = await workspaceOf('bpo');
+    const { kind, steps } = (await w.get('/setup/progress')).body.data as { kind: string; steps: { id: string; done: boolean }[] };
+    expect(kind).toBe('bpo');
+    expect(steps.map((s) => s.id)).toEqual(['workspace', 'clients', 'people', 'channels', 'queues', 'skills', 'teams', 'wrapUp', 'scripts', 'leads']);
+    expect(steps.filter((s) => s.done).map((s) => s.id)).toEqual(['workspace']);
+  });
+
+  it('has no steps for other business types', async () => {
+    const w = await workspaceOf('b2b');
+    expect((await w.get('/setup/progress')).body.data).toEqual({ kind: 'b2b', steps: [] });
+  });
+
+  it('ticks a step once the work exists', async () => {
+    const w = await workspaceOf('bpo');
+    expect((await w.post('/programmes', { name: 'Acme Telecom' })).status).toBeLessThan(300);
+    const steps = (await w.get('/setup/progress')).body.data.steps as { id: string; done: boolean }[];
+    expect(steps.find((s) => s.id === 'clients')?.done).toBe(true);
+    expect(steps.find((s) => s.id === 'queues')?.done).toBe(false);
+  });
+});

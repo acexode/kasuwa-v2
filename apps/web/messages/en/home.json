@@ -113,6 +113,63 @@
     "linkAction": "Send payment link",
     "customerAction": "Add customer"
   },
+  "bpoSetup": {
+    "title": "Set up your contact centre",
+    "intro": "Work top to bottom: each step builds on the one before it.",
+    "progress": "{done} of {total} done",
+    "hide": "Hide for now",
+    "review": "Review",
+    "steps": {
+      "workspace": {
+        "title": "Create your workspace"
+      },
+      "clients": {
+        "title": "Add your clients",
+        "body": "Each client you serve is a programme. Agents and data stay inside the programmes they belong to.",
+        "action": "Add a client"
+      },
+      "people": {
+        "title": "Invite your people",
+        "body": "Add team leads, supervisors and agents, and choose which clients each one works on.",
+        "action": "Invite people"
+      },
+      "channels": {
+        "title": "Connect your channels",
+        "body": "Voice, WhatsApp, email and chat. Queues route work from these.",
+        "action": "Connect a channel"
+      },
+      "queues": {
+        "title": "Build your queues",
+        "body": "One queue per client and channel mix. An agent can sit in several queues.",
+        "action": "Create a queue"
+      },
+      "skills": {
+        "title": "Give agents skills",
+        "body": "Languages, products and clients. Queues use skills to pick who gets each contact.",
+        "action": "Set skills"
+      },
+      "teams": {
+        "title": "Organise teams",
+        "body": "Group agents under a team lead for each client.",
+        "action": "Create a team"
+      },
+      "wrapUp": {
+        "title": "Set wrap-up codes",
+        "body": "The outcomes agents choose when a call ends. Reports are built on them.",
+        "action": "Add wrap-up codes"
+      },
+      "scripts": {
+        "title": "Write call scripts",
+        "body": "Guide agents through each call for a client.",
+        "action": "Write a script"
+      },
+      "leads": {
+        "title": "Bring in leads",
+        "body": "Import the contacts your agents will work, then start a campaign.",
+        "action": "Import leads"
+      }
+    }
+  },
   "firstRun": {
     "headline": "Let’s get {workspace} ready",
     "intro": "Four steps, about 25 minutes in all. Do them in any order, skip any, and come back from Today whenever you like.",

@@ -113,6 +113,63 @@
     "linkAction": "Envoyer un lien de paiement",
     "customerAction": "Ajouter un client"
   },
+  "bpoSetup": {
+    "title": "Configurez votre centre de contact",
+    "intro": "Avancez de haut en bas : chaque étape s’appuie sur la précédente.",
+    "progress": "{done} sur {total} terminées",
+    "hide": "Masquer pour l’instant",
+    "review": "Revoir",
+    "steps": {
+      "workspace": {
+        "title": "Créer votre espace"
+      },
+      "clients": {
+        "title": "Ajouter vos clients",
+        "body": "Chaque client que vous servez est un programme. Agents et données restent dans leurs programmes.",
+        "action": "Ajouter un client"
+      },
+      "people": {
+        "title": "Inviter votre équipe",
+        "body": "Ajoutez chefs d’équipe, superviseurs et agents, et choisissez les clients de chacun.",
+        "action": "Inviter"
+      },
+      "channels": {
+        "title": "Connecter vos canaux",
+        "body": "Voix, WhatsApp, e-mail et chat. Les files y puisent leur travail.",
+        "action": "Connecter un canal"
+      },
+      "queues": {
+        "title": "Créer vos files",
+        "body": "Une file par client et combinaison de canaux. Un agent peut être dans plusieurs files.",
+        "action": "Créer une file"
+      },
+      "skills": {
+        "title": "Donner des compétences aux agents",
+        "body": "Langues, produits et clients. Les files s’en servent pour choisir l’agent.",
+        "action": "Définir les compétences"
+      },
+      "teams": {
+        "title": "Organiser les équipes",
+        "body": "Regroupez les agents sous un chef d’équipe pour chaque client.",
+        "action": "Créer une équipe"
+      },
+      "wrapUp": {
+        "title": "Définir les codes de clôture",
+        "body": "Les résultats que l’agent choisit à la fin d’un appel. Les rapports s’appuient dessus.",
+        "action": "Ajouter des codes"
+      },
+      "scripts": {
+        "title": "Rédiger des scripts d’appel",
+        "body": "Guidez les agents pendant chaque appel d’un client.",
+        "action": "Rédiger un script"
+      },
+      "leads": {
+        "title": "Importer des prospects",
+        "body": "Importez les contacts que vos agents traiteront, puis lancez une campagne.",
+        "action": "Importer"
+      }
+    }
+  },
   "firstRun": {
     "headline": "Préparons {workspace}",
     "intro": "Quatre étapes, environ 25 minutes en tout. Dans l’ordre que vous voulez, ignorez-en, et revenez depuis Aujourd’hui quand vous voulez.",
