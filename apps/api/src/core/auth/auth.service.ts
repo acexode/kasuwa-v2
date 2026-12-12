@@ -5,7 +5,7 @@ import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { uuidv7 } from '@kasuwa/shared';
 import { APP_CONFIG, AppConfig } from '../config/config';
-import { DbService, row, rows, toDate } from '../db/db.service';
+import { DbService, row, rows, toDate, type Tx } from '../db/db.service';
 import { badRequest, conflict, ProblemException, unauthorized } from '../http/problem';
 import { CreateTenantSchema, ProvisioningService, type ProvisionedTenant } from '../tenancy/provisioning.service';
 import { AuthStrategyRegistry } from './auth-strategy';
@@ -18,7 +18,11 @@ export const SignupSchema = z.object({
   email: Email,
   password: Password,
   name: z.string().trim().min(1).max(200),
-  tenant: CreateTenantSchema,
+  /** Sign-up creates the account only; the first workspace is created on the next screen. Still accepted for API callers. */
+  tenant: CreateTenantSchema.optional(),
+  /** International format, e.g. +2348012345678. Spaces and dashes are tolerated and removed. */
+  phone: z.string().trim().transform((v) => v.replace(/[\s-]/g, '')).pipe(z.string().regex(/^\+[1-9]\d{7,14}$/, 'Use international format, e.g. +2348012345678')).optional(),
+  acceptTerms: z.literal(true, { message: 'You must accept the terms of service and privacy policy' }),
   locale: z.string().min(2).max(10).optional(),
   timeZone: z.string().max(64).optional(),
 });
@@ -83,21 +87,32 @@ export class AuthService {
     }
   }
 
-  async signup(raw: unknown, meta: ClientMeta): Promise<{ tokens: SessionTokens; tenant: ProvisionedTenant; userId: string }> {
+  async signup(raw: unknown, meta: ClientMeta): Promise<{ tokens: SessionTokens; tenant: ProvisionedTenant | null; userId: string }> {
     const parsed = SignupSchema.safeParse(raw);
     if (!parsed.success) throw badRequest('Invalid signup', parsed.error.issues.map((i) => ({ field: i.path.join('.'), message: i.message })));
     const input = parsed.data;
     const userId = uuidv7();
-    const tenantId = uuidv7();
+    const tenantId = input.tenant ? uuidv7() : undefined;
     const passwordHash = await hash(input.password);
+    const locale = input.locale ?? input.tenant?.defaultLocale ?? 'en';
+    const timeZone = input.timeZone ?? input.tenant?.defaultTimeZone ?? 'Africa/Lagos';
 
-    const tenant = await this.dbs.withTenantTx(this.provisioning.provisioningContext(tenantId, userId), async (tx) => {
+    const createUser = async (tx: Tx) => {
       const exists = await row(tx, sql`select 1 from "user" where lower(email) = ${input.email}`);
       if (exists) throw conflict('An account with this email already exists', [{ field: 'email', message: 'Already registered' }]);
-      await tx.execute(sql`insert into "user" (id, email, password_hash, name, locale, locale_chosen, time_zone)
-        values (${userId}, ${input.email}, ${passwordHash}, ${input.name}, ${input.locale ?? input.tenant.defaultLocale ?? 'en'}, ${input.locale !== undefined}, ${input.timeZone ?? input.tenant.defaultTimeZone ?? 'Africa/Lagos'})`);
-      return this.provisioning.createTenant(tx, tenantId, userId, input.tenant);
-    });
+      await tx.execute(sql`insert into "user" (id, email, password_hash, name, phone, terms_accepted_at, locale, locale_chosen, time_zone)
+        values (${userId}, ${input.email}, ${passwordHash}, ${input.name}, ${input.phone ?? null}, now(), ${locale}, ${input.locale !== undefined}, ${timeZone})`);
+    };
+    let tenant: ProvisionedTenant | null = null;
+    if (input.tenant && tenantId) {
+      const tenantInput = input.tenant;
+      tenant = await this.dbs.withTenantTx(this.provisioning.provisioningContext(tenantId, userId), async (tx) => {
+        await createUser(tx);
+        return this.provisioning.createTenant(tx, tenantId, userId, tenantInput);
+      });
+    } else {
+      await this.dbs.withGlobalTx(createUser);
+    }
     const tokens = await this.createSession(userId, meta, { tenantId });
     await this.runPostAuthHooks({ type: 'signup', userId, email: input.email, tenantId, sessionId: tokens.sessionId, meta });
     return { tokens, tenant, userId };

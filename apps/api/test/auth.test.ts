@@ -29,12 +29,40 @@ describe('auth', () => {
     expect(tenant.body.data.me.programmeIds).toBe('*');
   });
 
+  it('signs up without a workspace, keeps the phone and when the terms were accepted', async () => {
+    const email = `p-${rand()}@x.dev`;
+    const res = await http().post('/api/v1/auth/signup').send({ email, password: PASSWORD, name: 'No Workspace', phone: '+234 801-234-5678', acceptTerms: true });
+    expect(res.status).toBe(201);
+    expect(res.body.tenant).toBeNull();
+    const me = await http().get('/api/v1/auth/me').set('Authorization', `Bearer ${res.body.accessToken}`);
+    expect(me.status).toBe(200);
+    expect(me.body.data.memberships).toEqual([]);
+    const row = await app.get(DbService).withGlobalTx(async (tx) => (await tx.execute(sql`select phone, terms_accepted_at from "user" where lower(email) = ${email}`)).rows[0] as { phone: string; terms_accepted_at: unknown });
+    expect(row.phone).toBe('+2348012345678');
+    expect(row.terms_accepted_at).toBeTruthy();
+    // The first workspace is created afterwards, from the signed-in account.
+    const ws = await http().post('/api/v1/tenants').set('Authorization', `Bearer ${res.body.accessToken}`).send({ name: `Later ${rand(3)}` });
+    expect(ws.status).toBe(201);
+  });
+
+  it('refuses sign-up without accepting the terms, or with a malformed phone', async () => {
+    const base = { password: PASSWORD, name: 'x' };
+    const noTerms = await http().post('/api/v1/auth/signup').send({ ...base, email: `t-${rand()}@x.dev` });
+    expect(noTerms.status).toBe(400);
+    expect(noTerms.body.errors[0].field).toBe('acceptTerms');
+    const falseTerms = await http().post('/api/v1/auth/signup').send({ ...base, email: `t-${rand()}@x.dev`, acceptTerms: false });
+    expect(falseTerms.status).toBe(400);
+    const badPhone = await http().post('/api/v1/auth/signup').send({ ...base, email: `t-${rand()}@x.dev`, acceptTerms: true, phone: '08012345678' });
+    expect(badPhone.status).toBe(400);
+    expect(badPhone.body.errors[0].field).toBe('phone');
+  });
+
   it('rejects duplicate email, weak password and bad login', async () => {
     const t = await signup(app);
-    const dup = await http().post('/api/v1/auth/signup').send({ email: t.email.toUpperCase(), password: PASSWORD, name: 'x', tenant: { name: 'Other Org' } });
+    const dup = await http().post('/api/v1/auth/signup').send({ email: t.email.toUpperCase(), password: PASSWORD, name: 'x', acceptTerms: true, tenant: { name: 'Other Org' } });
     expect(dup.status).toBe(409);
     expect(dup.type).toBe('application/problem+json');
-    const weak = await http().post('/api/v1/auth/signup').send({ email: `w-${rand()}@x.dev`, password: 'short', name: 'x', tenant: { name: 'Weak Org' } });
+    const weak = await http().post('/api/v1/auth/signup').send({ email: `w-${rand()}@x.dev`, password: 'short', name: 'x', acceptTerms: true, tenant: { name: 'Weak Org' } });
     expect(weak.status).toBe(400);
     expect(weak.body.errors[0].field).toBe('password');
     const bad = await http().post('/api/v1/auth/login').send({ email: t.email, password: 'wrong-password' });

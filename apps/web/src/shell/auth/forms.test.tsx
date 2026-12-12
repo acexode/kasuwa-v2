@@ -61,6 +61,8 @@ describe('sign-in flow (against the HTTP contract, mocked)', () => {
     await userEvent.type(screen.getByLabelText('Full name'), 'Ada');
     await userEvent.type(screen.getByLabelText('Email'), 'ada@acme.test');
     await userEvent.type(screen.getByLabelText('Password'), 'secret123');
+    await userEvent.type(screen.getByLabelText('Phone number'), '+2348012345678');
+    await userEvent.click(screen.getByRole('checkbox'));
     await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
     expect(await screen.findByText('Email already registered')).toBeInTheDocument();
   });
@@ -97,19 +99,34 @@ describe('sign-in flow (against the HTTP contract, mocked)', () => {
     expect(await screen.findByText('Continue with Okta')).toBeInTheDocument();
   });
 
-  it('sends the workspace name nested as the API expects on sign-up', async () => {
+  it('signs up with a phone and the terms, no workspace, and lands on create-workspace', async () => {
     let body: unknown;
     server.use(
-      http.post('/api/v1/auth/signup', async ({ request }) => { body = await request.json(); return HttpResponse.json({ accessToken: 'jwt' }); }),
-      http.get('/api/v1/auth/me', () => HttpResponse.json(me)),
+      http.post('/api/v1/auth/signup', async ({ request }) => { body = await request.json(); return HttpResponse.json({ accessToken: 'jwt', tenant: null }); }),
+      http.get('/api/v1/auth/me', () => HttpResponse.json({ data: { user: me.data.user, memberships: [] } })),
     );
+    renderApp(<SignUpForm />);
+    expect(screen.queryByLabelText('Workspace name')).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Full name'), 'Ada');
+    await userEvent.type(screen.getByLabelText('Email'), 'ada@acme.test');
+    await userEvent.type(screen.getByLabelText('Password'), 'secret123');
+    await userEvent.type(screen.getByLabelText('Phone number'), '+234 801 234 5678');
+    await userEvent.click(screen.getByRole('checkbox'));
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/create-workspace'));
+    expect(body).toEqual({ name: 'Ada', email: 'ada@acme.test', password: 'secret123', phone: '+2348012345678', acceptTerms: true });
+  });
+
+  it('will not submit until the terms are accepted', async () => {
+    let called = false;
+    server.use(http.post('/api/v1/auth/signup', () => { called = true; return HttpResponse.json({ accessToken: 'jwt' }); }));
     renderApp(<SignUpForm />);
     await userEvent.type(screen.getByLabelText('Full name'), 'Ada');
     await userEvent.type(screen.getByLabelText('Email'), 'ada@acme.test');
     await userEvent.type(screen.getByLabelText('Password'), 'secret123');
-    await userEvent.type(screen.getByLabelText('Workspace name'), 'Acme');
+    await userEvent.type(screen.getByLabelText('Phone number'), '+2348012345678');
     await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
-    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/acme'));
-    expect(body).toEqual({ name: 'Ada', email: 'ada@acme.test', password: 'secret123', tenant: { name: 'Acme' } });
+    expect(await screen.findByText('Please agree to the terms and privacy policy to continue.')).toBeInTheDocument();
+    expect(called).toBe(false);
   });
 });

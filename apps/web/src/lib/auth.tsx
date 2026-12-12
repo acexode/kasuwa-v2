@@ -12,7 +12,7 @@ type AuthState =
 
 export type SignInResult = { status: 'ok'; me: MeResponse } | { status: 'challenge'; token: string; methods?: { code: boolean; sms: boolean } };
 
-export type SignUpInput = { name: string; email: string; password: string; workspaceName?: string };
+export type SignUpInput = { name: string; email: string; password: string; phone: string; acceptTerms: true };
 
 type AuthContextValue = {
   state: AuthState;
@@ -97,8 +97,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setState({ status: 'authenticated', me });
         return me;
       },
-      signUp: async ({ name, email, password, workspaceName }) =>
-        afterToken(await api.post<TokenResponse>('/auth/signup', { name, email, password, tenant: { name: workspaceName?.trim() || name } })),
+      signUp: async ({ name, email, password, phone, acceptTerms }) =>
+        afterToken(await api.post<TokenResponse>('/auth/signup', { name, email, password, phone, acceptTerms })),
       signOut: async () => {
         try { await api.post('/auth/logout'); } catch { /* cookie may already be gone */ }
         setAccessToken(null);

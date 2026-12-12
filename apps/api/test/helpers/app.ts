@@ -31,7 +31,7 @@ export type TestTenant = {
 
 export async function signup(app: NestExpressApplication, name = `Org ${rand(3)}`): Promise<TestTenant> {
   const email = `u-${rand()}@test.kasuwa.dev`;
-  const res = await request(app.getHttpServer()).post('/api/v1/auth/signup').send({ email, password: PASSWORD, name: 'Test User', tenant: { name } });
+  const res = await request(app.getHttpServer()).post('/api/v1/auth/signup').send({ email, password: PASSWORD, name: 'Test User', acceptTerms: true, tenant: { name } });
   if (res.status !== 201) throw new Error(`signup failed: ${res.status} ${JSON.stringify(res.body)}`);
   const token = res.body.accessToken as string;
   const me = await request(app.getHttpServer()).get('/api/v1/auth/me').set('Authorization', `Bearer ${token}`);

@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { Button, COUNTRIES, Select } from '@kasuwa/ui';
+import { Button, Checkbox, COUNTRIES, Select } from '@kasuwa/ui';
 import { ApiError } from '@/lib/api';
 import { homeFor, useAuth } from '@/lib/auth';
 import { AuthField, AuthHeading, AuthInput, authLink, authPrimary, useAuthAside } from './auth-split';
@@ -133,11 +133,15 @@ export function SignUpForm() {
   const { signUp } = useAuth();
   const router = useRouter();
   const next = useSearchParams().get('next');
-  const [v, setV] = useState({ name: '', email: '', password: '', workspaceName: '' });
+  const [v, setV] = useState({ name: '', email: '', password: '', phone: '' });
+  const [agreed, setAgreed] = useState(false);
+  const [termsError, setTermsError] = useState(false);
   useRedirectIfAuthed();
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((s) => ({ ...s, [k]: e.target.value }));
   const { busy, submit, fieldErrors, general } = useSubmit(async () => {
-    const me = await signUp({ ...v, workspaceName: v.workspaceName || undefined });
+    if (!agreed) { setTermsError(true); return; }
+    // No workspace yet: a new account lands on the create-workspace form.
+    const me = await signUp({ ...v, phone: v.phone.replace(/[\s-]/g, ''), acceptTerms: true });
     router.replace(homeFor(me, next));
   });
   return (
@@ -157,9 +161,21 @@ export function SignUpForm() {
         <AuthField label={t('password')} hint={t('passwordHint')} error={fieldErrors.password}>
           {(id) => <AuthInput id={id} type="password" autoComplete="new-password" required minLength={8} value={v.password} onChange={set('password')} aria-invalid={!!fieldErrors.password} />}
         </AuthField>
-        <AuthField label={t('workspaceName')} error={fieldErrors.workspaceName}>
-          {(id) => <AuthInput id={id} value={v.workspaceName} onChange={set('workspaceName')} />}
+        <AuthField label={t('phone')} hint={t('phoneHint')} error={fieldErrors.phone}>
+          {(id) => <AuthInput id={id} type="tel" inputMode="tel" autoComplete="tel" required placeholder="+2348012345678" value={v.phone} onChange={set('phone')} aria-invalid={!!fieldErrors.phone} />}
         </AuthField>
+        <div className="flex flex-col gap-1.5">
+          <Checkbox
+            checked={agreed}
+            onCheckedChange={(c) => { setAgreed(c === true); if (c === true) setTermsError(false); }}
+            aria-invalid={termsError || !!fieldErrors.acceptTerms}
+            label={<span className="text-[13px] leading-normal">{t.rich('agreeTerms', {
+              terms: (c) => <a href={process.env.NEXT_PUBLIC_TERMS_URL ?? '#'} target="_blank" rel="noreferrer" className={authLink}>{c}</a>,
+              privacy: (c) => <a href={process.env.NEXT_PUBLIC_PRIVACY_URL ?? '#'} target="_blank" rel="noreferrer" className={authLink}>{c}</a>,
+            })}</span>}
+          />
+          {(termsError || fieldErrors.acceptTerms) && <span role="alert" className="text-[13px] leading-normal text-status-critical-text">{t('agreeRequired')}</span>}
+        </div>
         <Button type="submit" variant="primary" loading={busy} className={authPrimary}>{t('createAccount')}</Button>
       </form>
     </FormShell>

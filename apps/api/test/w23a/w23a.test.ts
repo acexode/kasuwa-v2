@@ -126,7 +126,7 @@ describe('SMS sign-in method', () => {
     const fake = app.get<Map<string, FakeDriver>>(FAKE_DRIVERS).get('SMS')!;
     fake.reset();
     const email = `sms-${rand()}@test.kasuwa.dev`;
-    const reg = await request(app.getHttpServer()).post('/api/v1/auth/signup').send({ email, password: PASSWORD, name: 'Sms Person', tenant: { name: 'W23A Sms' } });
+    const reg = await request(app.getHttpServer()).post('/api/v1/auth/signup').send({ email, password: PASSWORD, name: 'Sms Person', acceptTerms: true, tenant: { name: 'W23A Sms' } });
     const tk = reg.body.accessToken as string;
     const me = await request(app.getHttpServer()).get('/api/v1/auth/me').set('Authorization', `Bearer ${tk}`);
     const userId = me.body.data.user.id as string;
@@ -171,7 +171,7 @@ describe('SMS sign-in method', () => {
 describe('locale chosen marker', () => {
   it('is false until the person picks a language, and then stays true', async () => {
     const email = `loc-${rand()}@test.kasuwa.dev`;
-    const reg = await request(app.getHttpServer()).post('/api/v1/auth/signup').send({ email, password: PASSWORD, name: 'Loc Person', tenant: { name: 'W23A Loc', defaultLocale: 'fr' } });
+    const reg = await request(app.getHttpServer()).post('/api/v1/auth/signup').send({ email, password: PASSWORD, name: 'Loc Person', acceptTerms: true, tenant: { name: 'W23A Loc', defaultLocale: 'fr' } });
     const tk = reg.body.accessToken as string;
     const get = async () => (await request(app.getHttpServer()).get('/api/v1/auth/me').set('Authorization', `Bearer ${tk}`)).body.data.user as { locale: string; localeChosen: boolean };
     expect(await get()).toMatchObject({ locale: 'fr', localeChosen: false });
