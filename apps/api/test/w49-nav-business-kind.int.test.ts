@@ -49,6 +49,15 @@ describe('the business type chosen at workspace creation', () => {
     expect(await chosen.rail()).toEqual(RAIL_PRESETS.service.slice(0, RAIL_LIMIT));
   });
 
+  it('lets an admin swap an old menu for another type\'s layout', async () => {
+    const w = await workspaceOf('b2b');
+    expect(await w.rail()).toEqual(RAIL_PRESETS.b2b.slice(0, RAIL_LIMIT));
+    await w.post('/navigation/seed', { kind: 'bpo' }); // without replace nothing changes
+    expect(await w.rail()).toEqual(RAIL_PRESETS.b2b.slice(0, RAIL_LIMIT));
+    expect((await w.post('/navigation/seed', { kind: 'bpo', replace: true })).body.data.created).toBeGreaterThan(1);
+    expect(await w.rail()).toEqual(RAIL_PRESETS.bpo.slice(0, RAIL_LIMIT));
+  });
+
   it('rejects an unknown type', async () => {
     const res = await request(app.getHttpServer()).post('/api/v1/auth/signup').send({ email: `k-${rand()}@test.kasuwa.dev`, password: PASSWORD, name: 'x', acceptTerms: true, tenant: { name: 'Bad Kind', businessKind: 'nope' } });
     expect(res.status).toBe(400);

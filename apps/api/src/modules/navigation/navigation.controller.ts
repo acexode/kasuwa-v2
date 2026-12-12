@@ -29,8 +29,9 @@ export class NavigationController {
 
   @Post('seed')
   @HttpCode(200)
-  async seed(@Body() body?: { kind?: string }) {
-    return { data: { created: await this.nav.seedDefaults(getRequestContext(), body && isBusinessKind(body.kind) ? body.kind : undefined) } };
+  async seed(@Body() body?: { kind?: string; replace?: boolean }) {
+    const kind = body && isBusinessKind(body.kind) ? body.kind : undefined;
+    return { data: { created: await this.nav.seedDefaults(getRequestContext(), kind, body?.replace === true && kind !== undefined) } };
   }
 
   @Post('items')

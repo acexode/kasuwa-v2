@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { RAIL_LIMIT } from '@kasuwa/shared';
+import { BUSINESS_KINDS, isBusinessKind, RAIL_LIMIT, type BusinessKind } from '@kasuwa/shared';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Button, cn, Dialog, DragHandleIcon, DropdownMenu, getIcon, HomeIcon, LockIcon, GridIcon, MoreIcon, PlusIcon, Skeleton, Switch } from '@kasuwa/ui';
@@ -126,10 +126,11 @@ export function NavEditorPage() {
   };
 
   /** Creates one menu entry per object so there is something to show, hide and reorder. */
-  const seed = async () => {
+  const seed = async (kind?: BusinessKind) => {
+    if (kind && !window.confirm(t('applyConfirm'))) return;
     setSaving(true);
     try {
-      await api.post('/navigation/seed');
+      await api.post('/navigation/seed', kind ? { kind, replace: true } : undefined);
       await Promise.all([qc.invalidateQueries({ queryKey: navKey() }), qc.invalidateQueries({ queryKey: qk(getTenant(), 'navigation', 'admin') })]);
     } catch (e) {
       notify.error(e);
@@ -263,11 +264,24 @@ export function NavEditorPage() {
       }
     >
       <SettingsCard className="px-6 pb-2 pt-5">
-        <div className="flex items-center gap-3 pb-3">
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div className="flex flex-wrap items-center gap-3 pb-3">
+          <span className="flex min-w-[14rem] flex-1 flex-col gap-0.5">
             <span className="text-[16px] font-semibold">{t('sidebarFor', { name: audienceName })}</span>
             <span className="text-[13px] text-slate">{t('people', { n: people })} · {t('hint')}</span>
           </span>
+          <label className="flex items-center gap-2 text-[13px] text-slate">
+            <span>{t('layoutFor')}</span>
+            <select
+              aria-label={t('layoutFor')}
+              className="h-9 rounded-[8px] border border-divider bg-surface px-2 text-[13px] text-ink"
+              value=""
+              disabled={saving}
+              onChange={(e) => { const v = e.target.value; if (isBusinessKind(v)) void seed(v); }}
+            >
+              <option value="">{t('layoutPick')}</option>
+              {BUSINESS_KINDS.map((k) => <option key={k} value={k}>{t(`kinds.${k}`)}</option>)}
+            </select>
+          </label>
           <button type="button" className={ghostBtn} onClick={() => openDialog('link')}><PlusIcon size={16} aria-hidden />{t('addLink')}</button>
           <button type="button" className={ghostBtn} onClick={() => openDialog('folder')}><PlusIcon size={16} aria-hidden />{t('addFolder')}</button>
         </div>

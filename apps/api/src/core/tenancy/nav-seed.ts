@@ -5,9 +5,11 @@ import { row, rows, type Tx } from '../db/db.service';
 /**
  * Seeds a workspace's menu for its business type: the sidebar destinations in that type's order first, then every other
  * active object (alphabetical) so nothing is missing from "More", then the personal-tasks link. Does nothing if the workspace
- * already has a menu. Returns the number of items created.
+ * already has a menu (unless replacing). Returns the number of items created.
  */
-export async function seedMenuForKind(tx: Tx, tenantId: string, kind: BusinessKind): Promise<number> {
+export async function seedMenuForKind(tx: Tx, tenantId: string, kind: BusinessKind, replace = false): Promise<number> {
+  // replace: an admin chose a different layout, so the current workspace menu (and its hidden marks) is swapped out.
+  if (replace) await tx.execute(sql`delete from navigation_menu_item where tenant_id = ${tenantId} and member_id is null`);
   if (await row(tx, sql`select 1 from navigation_menu_item where tenant_id = ${tenantId} and member_id is null limit 1`)) return 0;
   const keys = RAIL_PRESETS[kind];
   let pos = 0;

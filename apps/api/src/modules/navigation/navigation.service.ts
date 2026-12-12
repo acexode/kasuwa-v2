@@ -152,11 +152,14 @@ export class NavigationService {
    * Seeds the workspace menu when it is empty: the sidebar destinations in the business type's order, then the other objects.
    * The type is the one chosen when the workspace was created (b2b if none was).
    */
-  async seedDefaults(ctx: RequestContext, kind?: BusinessKind): Promise<number> {
+  async seedDefaults(ctx: RequestContext, kind?: BusinessKind, replace = false): Promise<number> {
     return this.dbs.withTenantTx(ctx, async (tx) => {
       const t = await row<{ settings: { businessKind?: unknown } }>(tx, sql`select settings from tenant where id = ${ctx.tenantId}`);
       const stored = t?.settings?.businessKind;
-      return seedMenuForKind(tx, ctx.tenantId, kind ?? (isBusinessKind(stored) ? stored : 'b2b'));
+      const use = kind ?? (isBusinessKind(stored) ? stored : 'b2b');
+      // Replacing is a deliberate re-pick of the business type, so remember it.
+      if (replace && kind) await tx.execute(sql`update tenant set settings = settings || ${JSON.stringify({ businessKind: kind })}::jsonb where id = ${ctx.tenantId}`);
+      return seedMenuForKind(tx, ctx.tenantId, use, replace);
     });
   }
 }
