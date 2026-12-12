@@ -31,12 +31,11 @@ const DAYS = [7, 14, 30, 60, 90, 180, 365];
 const control = '!h-8 !w-auto !min-w-0 !gap-1 !rounded-[8px] !border-0 !bg-surface !px-2.5 !text-[14px] !font-medium !shadow-[inset_0_0_0_1px_var(--k-ring-control)]';
 const chipBox = 'inline-flex h-8 items-center gap-1 rounded-[8px] bg-surface px-2.5 text-[14px] font-medium text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)]';
 
-/** Native select dressed as the design's plain connecting text ("is at least"). */
+/** The Select dressed as the design's plain connecting text ("is at least"). */
 function Word({ value, onChange, options, label }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; label: string }) {
   return (
-    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="cursor-pointer appearance-none rounded-[6px] bg-transparent px-1 text-[14px] text-slate-strong outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-focus">
-      {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-    </select>
+    <Select aria-label={label} value={value} searchable={false} onValueChange={onChange} options={options}
+      className="!h-auto !w-auto !min-w-0 !gap-1 !rounded-[6px] !border-0 !bg-transparent !px-1 !text-[14px] !font-normal !text-slate-strong !shadow-none hover:!text-ink" />
   );
 }
 
