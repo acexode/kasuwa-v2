@@ -256,3 +256,30 @@ Redpanda topics with Protobuf schemas and one shared `EventMeta` wrapper (`event
 - Before designing or building anything that touches people, queues, schedules, sites, skills, calls or agent state, **check this file and the owning system first**, and say which system owns the data.
 - Do not edit WFM or Relay from Kasuwa sessions unless the owner asks. Read them to learn the contracts.
 - Keep this file current. Add what we decide under the question it answers.
+
+---
+
+## 8. Parked for later: is WFM's architecture overkill?  [Discussion 2026-12-15, to revisit]
+
+**Status:** not decided. Parked by the owner to revisit. Based on reading the repo only; I have not seen production load, team size or hosting cost.
+
+**New fact from the owner [Owner]:** WFM is in production but **hosts only a small amount of data**. That lowers the cost and risk of restructuring it (migrations, merging databases), so a rewrite or consolidation is more realistic than I first assumed. Re-weigh the "do not rewrite" advice below in that light.
+
+**What suggests overkill [Code]:**
+- 11 Node services, 11 databases, plus Kong and Kafka. Most are small CRUD apps (admin, vendor, notification, agent-portal, workforce, scheduling, auth) sharing one tenant model, one login and shared packages.
+- Its own docs show the cost: a `dev:lite` mode because everything does not fit on a 16 GB machine; every service needs the same `JWT_SECRET` and its own migrations, Dockerfile and CI job; mismatched shared keys silently blank agent names on the live board.
+- Related data is split: a team's campaign lives in the forecasting DB, so workforce stores a bare id and checks it over HTTP on every write (a join turned into a network call).
+- Two git remotes that drift (`origin` and `ogt`), 11 images, production deploy gated per service.
+
+**What is justified [Code]:** realtime (constant agent-status stream), analytics and desktop-activity (high-volume ingestion), forecasting (compute-heavy batches). These could stay separate.
+
+**Candidate direction (not agreed):** merge auth, admin, workforce, scheduling, agent-portal, vendor and notification into one modular application; keep realtime, analytics and forecasting separate. Because the data is small, this could be done as a planned consolidation rather than only opportunistically.
+
+**Integration implication [Proposed]:** do not make Kasuwa call many WFM services. Add **one connector API inside WFM** (single stable surface, per-tenant switch, invisible to standalone customers, additive only, per section 1b). Kasuwa keeps one port and one adapter. Merging WFM services later then does not break Kasuwa. The same connector idea applies to Relay.
+
+**Questions to settle when we revisit:**
+1. Consolidate WFM now (small data) or leave it and only add the connector?
+2. Which services merge, and does the production deploy process (`ogt/main`) need to change first?
+3. Who else works on WFM, and is the many-service split there for a team-ownership reason?
+4. Build the connector before or after any consolidation?
+
