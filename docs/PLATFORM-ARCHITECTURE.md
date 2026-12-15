@@ -24,8 +24,36 @@ There are three repositories that are meant to be **one project**:
 - All three are supposed to be parts of one project, with **Kasuwa as the main system**.
 - WFM and Relay are to be **connected to Kasuwa later**. We integrate; we do not rebuild them (also in `CLAUDE.md` section 2).
 - WFM is described as "a child of Kasuwa" in the sense of product hierarchy, even though it was built first.
+- **Standalone first [Owner, 2026-12-15, "very important"]:** WFM and Relay are children of the CRM **and also standalone products**. A client may want **Relay alone** (or WFM alone). We cannot force Kasuwa, or the other product, on them. Inside a Kasuwa customer, Relay and WFM are **integrations / add-ons** to the CRM. See section 1b, which governs everything below.
 
 > **Repo path [Owner, 2026-12-12]:** Relay is `C:\dev\ideas\relay`. `C:\dev\ideas\Dialler` is an **older checkout of the same GitHub repo** (last commit 30 Oct 2026, 268 commits; `relay` is at 11 Dec, 686 commits). `CLAUDE.md` and the feature spec still say `../Dialler`; treat that as stale.
+
+## 1b. Standalone products, optional integrations  [Owner, 2026-12-15]
+
+**The rule:** every system must work fully on its own. Connecting them is optional and per customer.
+
+Deployment modes a customer can be in:
+
+| Mode | What they buy | Who owns people data |
+|---|---|---|
+| Relay alone | Relay | Relay (as today: its own users, agents, skills, teams) |
+| WFM alone | WFM | WFM (as today: its own auth, agents, sites, skills, teams) |
+| Kasuwa alone | Kasuwa | Kasuwa |
+| Kasuwa + Relay | Kasuwa with the Relay add-on | **Kasuwa** owns identity and structure; Relay keeps telephony runtime |
+| Kasuwa + WFM | Kasuwa with the WFM add-on | **Kasuwa** owns identity and structure; WFM keeps schedules |
+| All three | Everything | Kasuwa owns identity and structure; WFM owns schedules; Relay owns telephony runtime |
+| Relay + WFM, no Kasuwa | Possible | Each keeps its own people; a direct Relay-to-WFM link may be needed (not designed) |
+
+**Consequences for design (these are requirements, not suggestions):**
+1. **No hard dependency in either direction.** Relay and WFM must keep working with no Kasuwa present. Nothing we build for the integration may make them require Kasuwa at runtime, at login or in their schema.
+2. **Kasuwa must work with neither connected.** Relay and WFM are optional add-ons switched on **per tenant** (the pattern already used by Relay's `tenant_modules`, and by Kasuwa's ports that report `configured: false`). With them off, Kasuwa shows no Relay or WFM screens, and no empty states that depend on them.
+3. **"Kasuwa owns people" applies only when the add-on is connected.** When connected, the connected tenant's people screens in Relay or WFM become read-only or hidden for the fields Kasuwa owns. When not connected, they behave exactly as today. Connecting is reversible: disconnecting returns ownership to the standalone product without data loss.
+4. **Integrate through ports and adapters on our side.** Kasuwa talks to Relay and WFM only through narrow interfaces (the `WfmPort` pattern already in Kasuwa), with an adapter per product and a "not configured" fallback. Changes needed inside Relay or WFM are **additive and opt-in** (a connector switch, an extra credential, extra events). They must not change behaviour for standalone customers.
+5. **Standalone identity stays.** Relay keeps its own login and Azure OIDC; WFM keeps its own auth-service. When connected, a shared login (SSO) is layered on top; it does not replace the standalone login for customers who do not buy Kasuwa.
+6. **Standalone product value must not shrink.** Overlap (Relay's inbox, leads, scripts, QA, KB; WFM's people screens) stays fully functional standalone, even if Kasuwa's version wins inside a connected tenant.
+7. **Naming:** in product and sales language, Relay and WFM are "add-ons/integrations to Kasuwa" and also "standalone products". Avoid wording that makes either look like a mere module of the CRM.
+
+> Owner's message said "relay and zoho". I read "zoho" as **WFM**. **Confirm.**
 
 ### Existing contract in the feature spec  [Code: `kasuwa-feature-spec.md` lines 10, 101, 105]
 
@@ -205,7 +233,7 @@ Redpanda topics with Protobuf schemas and one shared `EventMeta` wrapper (`event
 
 ## 6. Open questions to settle  [Proposed]
 
-- **Q1. Who is the master of people structure** (agents, teams, sites, skills, schedules)? Options: (a) WFM stays master and Kasuwa mirrors it read-only; (b) Kasuwa becomes master and pushes to WFM; (c) split by field.
+- **Q1. DECIDED (2026-12-15): who owns people data.** When Kasuwa is connected, **Kasuwa owns who a person is** (person record, login, roles, client/programme and team membership, skills). **WFM owns schedule-related facts** (schedules, shifts, time off, swaps, contracted hours, site, BPO vendor). **Relay owns the telephony runtime** (SIP credentials, live call state, ACD ring order and the skill levels used for ringing, projected from Kasuwa). Kasuwa keeps one mapping table linking each member to their Relay agent and WFM agent. Changes flow outward as events; live state flows back. First connection for an existing customer is a one-time import matched by email. **Condition:** all of this applies only to tenants where the add-on is connected; standalone, each product owns its own people (section 1b).
 - **Q2. One identity provider.** Move WFM onto Kasuwa's login (SSO/OIDC), or Kasuwa trusts WFM's auth-service, or a separate IdP for both?
 - **Q3. Tenant mapping.** Is one Kasuwa workspace exactly one WFM tenant? Where is the mapping stored?
 - **Q4. Client/programme and campaign.** Is WFM `Client` the same thing as Kasuwa `programme`? What do we call WFM's `Campaign` to avoid clashing with marketing campaigns?
@@ -224,6 +252,7 @@ Redpanda topics with Protobuf schemas and one shared `EventMeta` wrapper (`event
 ## 7. Rules for working on this  [Owner / Proposed]
 
 - Kasuwa is the main system. WFM and Relay are connected to it, not rebuilt inside it.
+- **WFM and Relay are also standalone products. Never design anything that forces Kasuwa on a Relay-only or WFM-only customer, or forces them on a Kasuwa customer (section 1b).** Every integration feature is optional per tenant, has a "not connected" state, and is additive in the other product.
 - Before designing or building anything that touches people, queues, schedules, sites, skills, calls or agent state, **check this file and the owning system first**, and say which system owns the data.
 - Do not edit WFM or Relay from Kasuwa sessions unless the owner asks. Read them to learn the contracts.
 - Keep this file current. Add what we decide under the question it answers.
