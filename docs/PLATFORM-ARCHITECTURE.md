@@ -261,7 +261,7 @@ Redpanda topics with Protobuf schemas and one shared `EventMeta` wrapper (`event
 
 ## 8. Parked for later: is WFM's architecture overkill?  [Discussion 2026-12-15, to revisit]
 
-**Status update [Owner, 2026-12-15]:** the owner's direction is **"better to move now than later"**: consolidate WFM now, while its production data is small. The merge list, order and deploy plan are **not yet written**; the next step is a read-only consolidation plan. (Original status below: parked.)
+**Status update [Owner, 2026-12-15]:** the owner's direction is **"better to move now than later"**: consolidate WFM now, while its production data is small. The merge list, order and deploy plan are **not yet written**; the next step is a read-only consolidation plan. The plan is now written: **`docs/WFM-CONSOLIDATION-PLAN.md`** (research by a subagent; each claim marked verified or assumed; owner has not reviewed it yet). (Original status below: parked.)
 
 **Status:** not decided. Parked by the owner to revisit. Based on reading the repo only; I have not seen production load, team size or hosting cost.
 
