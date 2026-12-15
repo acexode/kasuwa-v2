@@ -53,7 +53,7 @@ Deployment modes a customer can be in:
 6. **Standalone product value must not shrink.** Overlap (Relay's inbox, leads, scripts, QA, KB; WFM's people screens) stays fully functional standalone, even if Kasuwa's version wins inside a connected tenant.
 7. **Naming:** in product and sales language, Relay and WFM are "add-ons/integrations to Kasuwa" and also "standalone products". Avoid wording that makes either look like a mere module of the CRM.
 
-> Owner's message said "relay and zoho". I read "zoho" as **WFM**. **Confirm.**
+> Owner's message (2026-12-15) said "the relay and zoho are integrations or addons to the crm". **Zoho is not WFM** (WFM is the owner's own tool, `C:\dev\freelance\WFM`). What Zoho refers to here is **not yet clarified**; do not assume. The standalone rule above applies to WFM and Relay regardless.
 
 ### Existing contract in the feature spec  [Code: `kasuwa-feature-spec.md` lines 10, 101, 105]
 
