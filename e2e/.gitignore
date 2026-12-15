@@ -1,0 +1,6 @@
+node_modules
+results
+report
+auth-state.json
+results-session.json
+sweep.log
