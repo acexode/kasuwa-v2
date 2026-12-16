@@ -7,7 +7,7 @@ import { demoObjects, MemoryGateway } from '../common/memory-gateway';
 import type { FieldMeta } from '../common/records-gateway';
 import { CsvParser, csvLine, parseCsv } from './csv';
 import { coerceField, minorToMajor, parseDate, valueToCell } from './field-values';
-import { autoMap, buildRecord, dedupKey, runImport, validateMapping, type ImportCounters, type RowError } from './import-engine';
+import { autoMap, buildRecord, dedupKey, failureText, runImport, validateMapping, type ImportCounters, type RowError } from './import-engine';
 import { createGridWriter, listSheets, readRows, type SourceRow } from './spreadsheet';
 
 const field = (type: FieldMeta['type'], extra: Partial<FieldMeta> = {}): FieldMeta => ({ id: 'x', apiName: 'x', label: 'X', type, ...extra });
@@ -128,6 +128,16 @@ describe('runImport', () => {
     const c = await runImport(base(s, data.slice(0, 4), 'update'));
     expect(c).toMatchObject({ created: 1, updated: 2 });
     expect(s.gw.tables.get('person')!.find((r) => r.id === existing!.id)!.city).toBe('Kano');
+  });
+  it('skips lines that are entirely empty instead of creating empty records', async () => {
+    const s = setup();
+    const c = await runImport(base(s, [data[0]!, ['Ada Obi', 'ada@x.com', 'Lagos'], ['', '', ''], ['  ', null, ''], ['Bola Ade', 'bola@x.com', 'Abuja']], 'create'));
+    expect(c).toMatchObject({ processed: 4, created: 2, skipped: 2, errors: 0 });
+  });
+  it('explains a refused record with its field errors, not the exception name', () => {
+    expect(failureText({ message: 'Problem Exception', detail: 'Validation failed', errors: [{ field: 'name.firstName', message: 'is too long' }] })).toBe('name.firstName: is too long');
+    expect(failureText({ message: 'Problem Exception', detail: 'Not allowed' })).toBe('Not allowed');
+    expect(failureText(new Error('boom'))).toBe('boom');
   });
   it('creates everything in create mode', async () => {
     const s = setup();
