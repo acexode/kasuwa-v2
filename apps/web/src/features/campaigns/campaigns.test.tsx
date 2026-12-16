@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
@@ -93,5 +93,39 @@ describe('CampaignComposerPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Divider' }));
     expect(canvas.querySelectorAll('[role="group"]').length).toBe(before + 1);
     expect(screen.getByRole('complementary', { name: 'Block settings' })).toHaveTextContent('Divider');
+  });
+
+  it('adds new blocks above the closing footer and never follows a link clicked on the canvas', async () => {
+    server.use(...common);
+    renderApp(<CampaignComposerPage />, { msgs });
+    await userEvent.click(screen.getByRole('tab', { name: 'Design' }));
+    const canvas = await screen.findByRole('region', { name: 'Email canvas' });
+    await userEvent.click(screen.getByRole('button', { name: 'Button' }));
+    const groups = [...canvas.querySelectorAll('[role="group"]')].map((g) => g.getAttribute('aria-label'));
+    expect(groups.at(-1)).toBe('Footer');
+    expect(groups.at(-2)).toBe('Button');
+    const link = canvas.querySelector('a[href="https://"]') as HTMLAnchorElement;
+    const ev = new MouseEvent('click', { bubbles: true, cancelable: true });
+    fireEvent(link, ev);
+    expect(ev.defaultPrevented).toBe(true);
+  });
+
+  it('opens a non-opener follow-up with its audience fixed, and saves without touching it', async () => {
+    let patched: Record<string, unknown> = {};
+    const saved = { id: 'r1', name: 'Spring (resend)', subject: 'Did you miss it?', body_html: '<p>Hi</p>', design: null, preheader: null, plain_text: null, utm: null, from_email: 'hello@acme.ng', from_name: null, reply_to: null,
+      topic_id: null, list_id: null, segment_id: null, event_audience: null, status: 'draft', parent_campaign_id: 'p1', resend_kind: 'non_openers' };
+    server.use(...common, http.get('/api/v1/campaigns/r1', () => HttpResponse.json({ data: saved })),
+      http.patch('/api/v1/campaigns/r1', async ({ request }) => { patched = (await request.json()) as typeof patched; return HttpResponse.json({ data: { id: 'r1' } }); }));
+    renderApp(<CampaignComposerPage id="r1" />, { msgs });
+    await userEvent.click(await screen.findByRole('tab', { name: 'Audience' }));
+    expect(await screen.findByText(/This is a follow-up/)).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Segment' })).toBeNull();
+    const save = screen.getByRole('button', { name: 'Save draft' });
+    await waitFor(() => expect(save).toBeEnabled());
+    await userEvent.click(save);
+    await waitFor(() => expect(patched.subject).toBe('Did you miss it?'));
+    expect(patched).not.toHaveProperty('listId');
+    expect(patched).not.toHaveProperty('segmentId');
+    expect(patched).not.toHaveProperty('eventAudience');
   });
 });

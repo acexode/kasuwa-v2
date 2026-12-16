@@ -27,7 +27,7 @@ type EventStatus = 'registered' | 'confirmed' | 'checked_in' | 'no_show';
 type Saved = {
   id: string; name: string; subject: string; body_html: string; design: Design | null; preheader: string | null; plain_text: string | null; utm: UtmSettings | null;
   from_email: string; from_name: string | null; reply_to: string | null; topic_id: string | null; list_id: string | null; segment_id: string | null;
-  event_audience: { eventId: string; status: EventStatus } | null; status: string;
+  event_audience: { eventId: string; status: EventStatus } | null; status: string; parent_campaign_id?: string | null; resend_kind?: 'non_openers' | null;
 };
 type AbVariable = 'subject' | 'preheader' | 'from_name';
 
@@ -120,7 +120,9 @@ export function CampaignComposerPage({ id }: { id?: string }) {
   const segmentOptions = (segments.data ?? []).filter((s) => s.objectType === 'person' || !s.objectType).map((s) => ({ id: s.id, name: s.name }));
   const contentBody = design ? { design } : { bodyHtml: html };
   const hasBody = design ? !isEmptyDesign(design) : html.trim().length > 0;
-  const audienceReady = source === 'list' ? !!listId : source === 'segment' ? !!segmentId : source === 'event' ? !!eventId : !!viewId;
+  // A resend draft's audience is fixed by the campaign it follows up: whoever got that one and never opened it.
+  const isResend = !!saved.data?.parent_campaign_id;
+  const audienceReady = isResend || (source === 'list' ? !!listId : source === 'segment' ? !!segmentId : source === 'event' ? !!eventId : !!viewId);
   const setupReady = !!name.trim() && !!subject.trim() && !!fromEmail.trim();
   const ready = setupReady && audienceReady && hasBody;
   const abReady = !abOn || (abValues.length >= 2 && abValues.every((v) => v.trim()) && abPercent >= 1);
@@ -130,9 +132,11 @@ export function CampaignComposerPage({ id }: { id?: string }) {
   const payload = (listIdOverride?: string) => ({
     name: name.trim(), subject: subject.trim(), preheader: preheader.trim() || null, fromEmail: fromEmail.trim(), ...(fromName.trim() ? { fromName: fromName.trim() } : {}),
     topicId: topicId || undefined, utm, plainText: ownText ? plainText : null,
-    listId: source === 'segment' || source === 'event' ? null : (listIdOverride ?? listId) || null,
-    segmentId: source === 'segment' ? segmentId : null,
-    eventAudience: source === 'event' ? { eventId, status: eventStatus } : null,
+    ...(isResend ? {} : {
+      listId: source === 'segment' || source === 'event' ? null : (listIdOverride ?? listId) || null,
+      segmentId: source === 'segment' ? segmentId : null,
+      eventAudience: source === 'event' ? { eventId, status: eventStatus } : null,
+    }),
     ...contentBody,
   });
 
@@ -151,7 +155,8 @@ export function CampaignComposerPage({ id }: { id?: string }) {
     if (cid) { await api.patch(`/campaigns/${cid}`, body); void qc.invalidateQueries({ queryKey: qk(tenant, 'campaign', cid) }); return cid; }
     const r = (await api.post<{ data: { id: string } }>('/campaigns', body)).data;
     setCid(r.id);
-    router.replace(`/${tenant}/campaigns/${r.id}`);
+    // Swap the address without navigating, so the page keeps its tab and unsaved edits.
+    window.history.replaceState(window.history.state, '', `/${tenant}/campaigns/${r.id}`);
     return r.id;
   };
 
@@ -168,7 +173,8 @@ export function CampaignComposerPage({ id }: { id?: string }) {
   });
 
   const onSend = () => run('send', async () => {
-    const ok = await confirm({ title: t('review.confirmTitle'), description: when === 'now' || abOn ? t('review.confirmNow') : t('review.confirmLater'), confirmLabel: t('review.confirmAction') });
+    const later = when === 'at' && !abOn;
+    const ok = await confirm({ title: t('review.confirmTitle'), description: when === 'now' || abOn ? t('review.confirmNow') : t('review.confirmLater'), confirmLabel: later ? t('review.schedule') : t('review.confirmAction') });
     if (!ok) return;
     const campaignId = await save();
     if (abOn) {
@@ -183,7 +189,7 @@ export function CampaignComposerPage({ id }: { id?: string }) {
     } else {
       await api.post(`/campaigns/${campaignId}/schedule`, when === 'at' && at ? { at } : {});
     }
-    notify.success(t('review.sending'));
+    notify.success(t(later ? 'review.scheduled' : 'review.sending'));
     router.push(`/${tenant}/campaigns`);
   });
 
@@ -277,6 +283,7 @@ export function CampaignComposerPage({ id }: { id?: string }) {
           {
             value: 'audience', label: t('tabs.audience'), content: (
               <Card className="flex flex-col gap-3">
+                {isResend ? <Banner tone="info">{t('audience.resend')}</Banner> : <>
                 <SegmentedControl aria-label={t('audience.source')} value={source} onValueChange={(v) => setSource(v as Source)} options={[{ value: 'list', label: t('audience.list') }, { value: 'segment', label: t('audience.segment') }, { value: 'event', label: t('audience.event') }, { value: 'view', label: t('audience.view') }]} />
                 {source === 'list' ? <Field label={t('audience.list')}>{(i) => <Select id={i} value={listId} placeholder={t('audience.pickList')} onValueChange={setListId} options={(lists.data ?? []).map((l) => ({ value: l.id, label: `${l.name} (${l.members})` }))} />}</Field> : null}
                 {source === 'segment' ? <Field label={t('audience.segment')} hint={t('audience.segmentHint')}>{(i) => <Select id={i} value={segmentId} placeholder={t('audience.pickSegment')} onValueChange={setSegmentId} options={(segments.data ?? []).map((s) => ({ value: s.id, label: `${s.name} (${s.memberCount ?? 0})` }))} />}</Field> : null}
@@ -288,6 +295,7 @@ export function CampaignComposerPage({ id }: { id?: string }) {
                 ) : null}
                 {source === 'view' ? <Field label={t('audience.view')} hint={t('audience.viewHint')}>{(i) => <Select id={i} value={viewId} placeholder={t('audience.pickView')} onValueChange={setViewId} options={(views.data ?? []).map((v) => ({ value: v.id, label: v.name }))} />}</Field> : null}
                 <p className="text-sm text-fg-muted">{source === 'list' || source === 'view' ? t('audience.listNote') : t('audience.rulesNote')}</p>
+                </>}
                 <div><Button variant="primary" onClick={() => setTab('design')}>{t('next')}</Button></div>
               </Card>
             ),
@@ -342,7 +350,7 @@ export function CampaignComposerPage({ id }: { id?: string }) {
                   <dl className="grid gap-1 text-sm sm:grid-cols-[10rem_1fr]">
                     <dt className="text-fg-muted">{t('setup.subject')}</dt><dd>{subject || '—'}</dd>
                     <dt className="text-fg-muted">{t('setup.fromEmail')}</dt><dd>{fromName ? `${fromName} <${fromEmail}>` : fromEmail || '—'}</dd>
-                    <dt className="text-fg-muted">{t('tabs.audience')}</dt><dd>{audienceSummary ? `${t(`audience.${source}`)}: ${audienceSummary}` : '—'}</dd>
+                    <dt className="text-fg-muted">{t('tabs.audience')}</dt><dd>{isResend ? t('audience.resendShort') : audienceSummary ? `${t(`audience.${source}`)}: ${audienceSummary}` : '—'}</dd>
                   </dl>
                   {!ready ? <Banner tone="warning">{t('review.incomplete')}</Banner> : null}
                   {note ? <Banner tone="success">{note}</Banner> : null}

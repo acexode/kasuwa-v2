@@ -29,6 +29,8 @@
     "campaignHint": "Leave empty to use the campaign name."
   },
   "audience": {
+    "resend": "This is a follow-up. It goes to everyone who got the first campaign and has not opened or clicked it, except people who have since unsubscribed or already had this follow-up. The list is worked out when you send.",
+    "resendShort": "Non-openers of the first campaign",
     "source": "Send to",
     "list": "Mailing list",
     "segment": "Segment",
@@ -229,6 +231,7 @@
     "confirmNow": "It starts sending right away. You can cancel while it is sending, but emails already sent cannot be recalled.",
     "confirmLater": "It will be sent at the time you picked. You can cancel before then.",
     "confirmAction": "Send",
-    "sending": "Campaign is on its way"
+    "sending": "Campaign is on its way",
+    "scheduled": "Campaign scheduled"
   }
 }
