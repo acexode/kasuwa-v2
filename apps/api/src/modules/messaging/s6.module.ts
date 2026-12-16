@@ -8,6 +8,8 @@ import { CalendarController } from '../calendar/calendar.controller';
 import { CalendarDriverFactory, CalendarService } from '../calendar/calendar.service';
 import { CampaignsController } from '../campaigns/campaigns.controller';
 import { CAMPAIGN_SECRET, CampaignsService } from '../campaigns/campaigns.service';
+import { EmailDesignController } from '../campaigns/email-design.controller';
+import { EmailDesignService } from '../campaigns/email-design.service';
 import { UnsubscribeService } from '../campaigns/unsubscribe.service';
 import { SECRET_BOX } from '../mail-common/secret-box';
 import { BlocklistService } from './blocklist.service';
@@ -38,7 +40,7 @@ import { TransactionalMail } from './transactional/transactional';
  */
 @Global()
 @Module({
-  controllers: [ConnectedAccountsController, MessagingController, CalendarController, CampaignsController, PublicController],
+  controllers: [ConnectedAccountsController, MessagingController, CalendarController, CampaignsController, EmailDesignController, PublicController],
   providers: [
     { provide: SECRET_BOX, useExisting: EncryptionService },
     { provide: OAUTH_SERVICE, useFactory: () => new OAuthService(oauthConfigFromEnv()) },
@@ -54,7 +56,7 @@ import { TransactionalMail } from './transactional/transactional';
     },
     AccountsService, DriverFactory, ParticipantService, ImportService, SyncService, MessagesService, BlocklistService, ChannelsService, ComposerService, TrackingService,
     TemplatesService, SharedInboxService, SendingDomainsService, SendingPolicyService, PushService, TransactionalMail, CalendarDriverFactory, CalendarService, BookingService,
-    CampaignsService, UnsubscribeService, S6Workers,
+    CampaignsService, EmailDesignService, UnsubscribeService, S6Workers,
   ],
   exports: [MAILER, SendingPolicyService, TransactionalMail, ComposerService, CampaignsService, MessagesService, CalendarService, BookingService, ImportService],
 })

@@ -7,10 +7,16 @@ import type { RequestContext } from '../../core/request-context/request-context'
 import { MailErrorFilter } from '../mail-common/error-filter';
 import { CampaignsService } from './campaigns.service';
 
-const campaign = z.object({
-  name: z.string().min(1), subject: z.string().min(1), bodyHtml: z.string().min(1), fromEmail: z.string().email().optional(), fromName: z.string().optional(), replyTo: z.string().email().optional(),
-  listId: z.string().uuid().optional(), topicId: z.string().uuid().optional(), throttlePerMinute: z.number().int().min(1).max(100000).optional(),
+const eventAudience = z.object({ eventId: z.string().uuid(), status: z.enum(['registered', 'confirmed', 'checked_in', 'no_show']) });
+const campaignBase = z.object({
+  name: z.string().min(1), subject: z.string().min(1), bodyHtml: z.string().optional(), design: z.unknown().optional(), fromEmail: z.string().email().optional(), fromName: z.string().optional(), replyTo: z.string().email().optional(),
+  listId: z.string().uuid().nullable().optional(), segmentId: z.string().uuid().nullable().optional(), eventAudience: eventAudience.nullable().optional(),
+  topicId: z.string().uuid().optional(), throttlePerMinute: z.number().int().min(1).max(100000).optional(),
+  preheader: z.string().max(200).nullable().optional(), plainText: z.string().max(200_000).nullable().optional(), utm: z.unknown().optional(),
 });
+const hasContent = (v: { bodyHtml?: string; design?: unknown }) => !!v.bodyHtml?.trim() || (v.design !== undefined && v.design !== null);
+const campaign = campaignBase.refine(hasContent, { message: 'Write the email', path: ['bodyHtml'] });
+const previewInput = z.object({ subject: z.string().max(998).optional(), bodyHtml: z.string().optional(), design: z.unknown().optional(), preheader: z.string().max(200).nullable().optional(), plainText: z.string().max(200_000).nullable().optional(), utm: z.unknown().optional(), name: z.string().optional(), personId: z.string().uuid().nullable().optional(), showAllBlocks: z.boolean().optional() });
 
 @ApiTags('campaigns')
 @Controller('campaigns')
@@ -122,7 +128,7 @@ export class CampaignsController {
   @Patch(':id')
   @TenantRoute()
   async update(@Ctx() ctx: RequestContext, @Param('id') id: string, @Body() body: unknown) {
-    await this.svc.update(ctx, id, parse(campaign.partial(), body));
+    await this.svc.update(ctx, id, parse(campaignBase.partial(), body));
     return { data: { id } };
   }
 
@@ -131,6 +137,26 @@ export class CampaignsController {
   async schedule(@Ctx() ctx: RequestContext, @Param('id') id: string, @Body() body: unknown) {
     const at = parse(z.object({ at: z.string().datetime().optional() }), body ?? {}).at;
     return { data: await this.svc.schedule(ctx, id, at ? new Date(at) : undefined) };
+  }
+
+  @Post('preview')
+  @TenantRoute()
+  async preview(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    return { data: await this.svc.preview(ctx, parse(previewInput, body)) };
+  }
+
+  @Post('test-send')
+  @TenantRoute()
+  async testSend(@Ctx() ctx: RequestContext, @Body() body: unknown) {
+    const b = parse(previewInput.extend({ subject: z.string().min(1), fromEmail: z.string().email().optional(), fromName: z.string().optional() }), body);
+    return { data: await this.svc.testSend(ctx, b as Parameters<CampaignsService['testSend']>[1]) };
+  }
+
+  @Post(':id/resend-non-openers')
+  @TenantRoute()
+  async resend(@Ctx() ctx: RequestContext, @Param('id') id: string, @Body() body: unknown) {
+    const b = parse(z.object({ subject: z.string().max(300).optional(), name: z.string().max(120).optional() }), body ?? {});
+    return { data: await this.svc.resendToNonOpeners(ctx, id, b) };
   }
 
   @Post(':id/cancel')

@@ -3,7 +3,7 @@ import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common'
 import { PUBLIC_BASE_URL } from '../mail-common/tokens';
 import { sql } from 'drizzle-orm';
 import { DbService, row, rows, type Tx } from '../../core/db/db.service';
-import { badRequest } from '../../core/http/problem';
+import { badRequest, conflict, notFound } from '../../core/http/problem';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { normalizeEmail, isValidEmail } from '../mail-common/addresses';
 import { emitMailEvent } from '../mail-common/events';
@@ -13,14 +13,24 @@ import { renderMergeFields } from '../messaging/merge-fields';
 import { TrackingService } from '../messaging/tracking.service';
 import { UsageService } from '../usage/usage.service';
 import { SendingPolicyService } from '../messaging/sending-policy.service';
+import { applyDynamicBlocks, Design, hasDynamicBlocks, htmlToText, renderDesign, rulesIn, sanitizeEmailHtml, tagUtm, UtmSettings, withPreheader } from '@kasuwa/shared';
 import { signUnsubscribe } from './unsubscribe-token';
 
 export const CAMPAIGN_SECRET = Symbol('CAMPAIGN_SECRET');
 
 export type CampaignInput = {
-  name: string; subject: string; bodyHtml: string; fromEmail?: string; fromName?: string; replyTo?: string;
-  listId?: string; topicId?: string; throttlePerMinute?: number;
+  name: string; subject: string; bodyHtml?: string; fromEmail?: string; fromName?: string; replyTo?: string;
+  listId?: string | null; topicId?: string; throttlePerMinute?: number;
+  /** Audience is exactly one of: a list, a segment, or an event's attendees. Setting one clears the others. */
+  segmentId?: string | null; eventAudience?: EventAudience | null;
+  preheader?: string | null; plainText?: string | null;
+  /** Designer document. When present `bodyHtml` is ignored and rendered from it on the server. */
+  design?: unknown; utm?: unknown;
 };
+
+export type EventAudience = { eventId: string; status: 'registered' | 'confirmed' | 'checked_in' | 'no_show' };
+/** Who a segment or event campaign goes to, resolved by the marketing module (consent, suppression, frequency cap live there). */
+export type AudienceResolver = (tx: Tx, tenantId: string, a: { segmentId: string | null; eventAudience: EventAudience | null }) => Promise<{ email: string; personId: string | null }[]>;
 
 export type CampaignStats = {
   recipients: number; queued: number; sent: number; delivered: number; opened: number; clicked: number;
@@ -30,6 +40,8 @@ export type CampaignStats = {
 type CampaignRow = {
   id: string; tenant_id: string; name: string; subject: string; body_html: string; from_email: string; from_name: string | null; reply_to: string | null;
   list_id: string | null; topic_id: string | null; status: 'draft' | 'scheduled' | 'sending' | 'sent' | 'cancelled'; scheduled_at: string | null; throttle_per_minute: number;
+  segment_id: string | null; event_audience: EventAudience | null; preheader: string | null; plain_text: string | null; design: unknown; utm: unknown;
+  parent_campaign_id: string | null; resend_kind: 'non_openers' | null;
 };
 
 @Injectable()
@@ -44,6 +56,33 @@ export class CampaignsService {
     @Optional() private readonly usage?: UsageService,
     @Optional() private readonly policy?: SendingPolicyService,
   ) {}
+
+  private audienceResolver: AudienceResolver | null = null;
+
+  /** The marketing module registers how segments and event audiences are resolved (this module cannot import it). */
+  registerAudienceResolver(fn: AudienceResolver): void {
+    this.audienceResolver = fn;
+  }
+
+  /**
+   * The HTML that is stored and sent. A designer document is validated and rendered here, so what goes out is always built by our
+   * renderer; raw HTML (code view, import) is stripped of scripts, forms and event handlers.
+   */
+  static buildContent(i: { design?: unknown; bodyHtml?: string }): { design: Design | null; html: string } {
+    if (i.design !== undefined && i.design !== null) {
+      const d = Design.safeParse(i.design);
+      if (!d.success) throw badRequest('The email design is not valid', d.error.issues.map((x) => ({ field: `design.${x.path.join('.')}`, message: x.message })));
+      return { design: d.data, html: renderDesign(d.data) };
+    }
+    return { design: null, html: sanitizeEmailHtml(i.bodyHtml ?? '') };
+  }
+
+  private static utmOf(v: unknown): UtmSettings | null {
+    if (v === undefined || v === null) return null;
+    const r = UtmSettings.safeParse(v);
+    if (!r.success) throw badRequest('The UTM settings are not valid', r.error.issues.map((x) => ({ field: `utm.${x.path.join('.')}`, message: x.message })));
+    return r.data;
+  }
 
   // Lists ------------------------------------------------------------------
   createList(ctx: RequestContext, name: string): Promise<{ id: string; name: string }> {
@@ -133,28 +172,45 @@ export class CampaignsService {
 
   // Campaigns --------------------------------------------------------------
   /** A campaign without its own sender uses the workspace default sender and reply-to (Settings > Email > Sending settings). */
-  create(ctx: RequestContext, i: CampaignInput): Promise<{ id: string }> {
+  async create(ctx: RequestContext, i: CampaignInput): Promise<{ id: string }> {
+    const content = CampaignsService.buildContent(i);
+    const utm = CampaignsService.utmOf(i.utm);
     return this.db.withTenantTx(ctx, async (tx) => {
       const ws = this.policy ? await this.policy.getIn(tx, ctx.tenantId) : null;
       const fromEmail = i.fromEmail ?? ws?.defaultFromEmail;
       if (!fromEmail) throw badRequest('Add a sender address, or set a default sender in Settings > Email > Sending settings.', [{ field: 'fromEmail', message: 'required' }]);
       const fromName = i.fromName ?? (i.fromEmail ? null : ws?.defaultFromName ?? null);
-      return (await row<{ id: string }>(tx, sql`insert into message_campaign (tenant_id, name, subject, body_html, from_email, from_name, reply_to, list_id, topic_id, throttle_per_minute)
-        values (${ctx.tenantId}, ${i.name}, ${i.subject}, ${i.bodyHtml}, ${normalizeEmail(fromEmail)}, ${fromName}, ${i.replyTo ?? ws?.replyTo ?? null}, ${i.listId ?? null}, ${i.topicId ?? null}, ${i.throttlePerMinute ?? 600}) returning id`))!;
+      if ([i.listId, i.segmentId, i.eventAudience].filter(Boolean).length > 1) throw badRequest('Pick one audience: a list, a segment or an event', [{ field: 'audience', message: 'one_audience' }]);
+      return (await row<{ id: string }>(tx, sql`insert into message_campaign (tenant_id, name, subject, body_html, from_email, from_name, reply_to, list_id, topic_id, throttle_per_minute, segment_id, event_audience, preheader, plain_text, design, utm, created_by)
+        values (${ctx.tenantId}, ${i.name}, ${i.subject}, ${content.html}, ${normalizeEmail(fromEmail)}, ${fromName}, ${i.replyTo ?? ws?.replyTo ?? null}, ${i.listId ?? null}, ${i.topicId ?? null}, ${i.throttlePerMinute ?? 600},
+          ${i.segmentId ?? null}, ${i.eventAudience ? JSON.stringify(i.eventAudience) : null}::jsonb, ${i.preheader?.trim() || null}, ${i.plainText?.trim() || null}, ${content.design ? JSON.stringify(content.design) : null}::jsonb, ${utm ? JSON.stringify(utm) : null}::jsonb, ${ctx.memberId ?? null}) returning id`))!;
     });
   }
 
+  /** Edits a draft. Fields left out are kept; `null` clears preheader, plain text and the audience kinds. A new audience replaces the old one. */
   async update(ctx: RequestContext, id: string, i: Partial<CampaignInput>): Promise<void> {
+    const has = (k: keyof CampaignInput) => i[k] !== undefined;
+    const content = has('design') || has('bodyHtml') ? CampaignsService.buildContent(i) : null;
+    const utm = CampaignsService.utmOf(i.utm);
+    const audienceTouched = has('listId') || has('segmentId') || has('eventAudience');
+    if ([i.listId, i.segmentId, i.eventAudience].filter(Boolean).length > 1) throw badRequest('Pick one audience: a list, a segment or an event', [{ field: 'audience', message: 'one_audience' }]);
     await this.db.withTenantTx(ctx, (tx) =>
-      tx.execute(sql`update message_campaign set name = coalesce(${i.name ?? null}, name), subject = coalesce(${i.subject ?? null}, subject), body_html = coalesce(${i.bodyHtml ?? null}, body_html),
+      tx.execute(sql`update message_campaign set name = coalesce(${i.name ?? null}, name), subject = coalesce(${i.subject ?? null}, subject), body_html = coalesce(${content?.html ?? null}, body_html),
+        design = case when ${!!content} then ${content?.design ? JSON.stringify(content.design) : null}::jsonb else design end,
         from_email = coalesce(${i.fromEmail ? normalizeEmail(i.fromEmail) : null}, from_email), from_name = coalesce(${i.fromName ?? null}, from_name), reply_to = coalesce(${i.replyTo ?? null}, reply_to),
-        list_id = coalesce(${i.listId ?? null}, list_id), topic_id = coalesce(${i.topicId ?? null}, topic_id), throttle_per_minute = coalesce(${i.throttlePerMinute ?? null}, throttle_per_minute), updated_at = now()
+        list_id = case when ${audienceTouched} then ${i.listId ?? null}::uuid else list_id end,
+        segment_id = case when ${audienceTouched} then ${i.segmentId ?? null}::uuid else segment_id end,
+        event_audience = case when ${audienceTouched} then ${i.eventAudience ? JSON.stringify(i.eventAudience) : null}::jsonb else event_audience end,
+        preheader = case when ${has('preheader')} then ${i.preheader?.trim() || null} else preheader end,
+        plain_text = case when ${has('plainText')} then ${i.plainText?.trim() || null} else plain_text end,
+        utm = case when ${has('utm')} then ${utm ? JSON.stringify(utm) : null}::jsonb else utm end,
+        topic_id = coalesce(${i.topicId ?? null}, topic_id), throttle_per_minute = coalesce(${i.throttlePerMinute ?? null}, throttle_per_minute), updated_at = now()
         where id = ${id} and tenant_id = ${ctx.tenantId} and status = 'draft'`),
     );
   }
 
   list(ctx: RequestContext) {
-    return this.db.withTenantTx(ctx, (tx) => rows(tx, sql`select id, name, subject, status, scheduled_at, sent_at, list_id, topic_id, created_at from message_campaign where tenant_id = ${ctx.tenantId} and broadcast_id is null and event_reminder_id is null order by created_at desc`));
+    return this.db.withTenantTx(ctx, (tx) => rows(tx, sql`select id, name, subject, status, scheduled_at, sent_at, list_id, topic_id, segment_id, event_audience, preheader, parent_campaign_id, created_at from message_campaign where tenant_id = ${ctx.tenantId} and broadcast_id is null and event_reminder_id is null order by created_at desc`));
   }
 
   get(ctx: RequestContext, id: string) {
@@ -175,10 +231,10 @@ export class CampaignsService {
       const c = await row<CampaignRow>(tx, sql`select * from message_campaign where id = ${id} and tenant_id = ${ctx.tenantId} for update`);
       if (!c) throw new Error('Campaign not found');
       if (c.status !== 'draft') throw new Error(`Campaign is ${c.status}, only drafts can be scheduled`);
-      if (!c.list_id) throw new Error('Campaign has no audience list');
+      if (!c.list_id && !c.segment_id && !c.event_audience && !c.parent_campaign_id) throw new Error('Campaign has no audience: pick a list, a segment or an event');
       if (await this.senderBlocked(tx, c.from_email)) throw badRequest('The sender address is on a domain that is not verified yet. Verify it in Settings > Sending domains.', [{ field: 'fromEmail', message: 'sender_domain_not_verified' }]);
       const mat = await this.materialize(tx, c);
-      if (mat.recipients === 0) throw new Error('The audience list has no members');
+      if (mat.recipients === 0) throw new Error(c.list_id ? 'The audience list has no members' : 'Nobody in this audience can be emailed (no address, no consent, suppressed or at the frequency cap)');
       await afterMaterialise?.(tx, id); // W4-4: A/B tests assign variants and hold the remainder before anything can be sent
       const now = !at || at.getTime() <= Date.now();
       await tx.execute(sql`update message_campaign set status = ${now ? 'sending' : 'scheduled'}, scheduled_at = ${(at ?? new Date()).toISOString()}, updated_at = now() where id = ${id}`);
@@ -193,16 +249,36 @@ export class CampaignsService {
     });
   }
 
-  /** Creates one delivery per list member; suppressed and topic-unsubscribed addresses are recorded as such, never sent. */
+  /**
+   * Creates one delivery per recipient. List members come straight from the list; segment and event audiences go through the
+   * marketing module's resolver (consent, suppression, duplicates, frequency cap); a resend takes the parent's non-openers.
+   * Suppressed and topic-unsubscribed addresses are recorded as such, never sent.
+   */
   private async materialize(tx: Tx, c: CampaignRow): Promise<{ recipients: number; suppressed: number }> {
-    await tx.execute(
-      sql`insert into campaign_delivery (tenant_id, campaign_id, email, person_id, merge_data, status)
-          select m.tenant_id, ${c.id}, m.email, m.person_id, m.merge_data,
-            case when exists (select 1 from email_suppression s where s.tenant_id = m.tenant_id and s.email = m.email)
-                   or (${c.topic_id}::uuid is not null and exists (select 1 from topic_unsubscribe u where u.topic_id = ${c.topic_id} and u.email = m.email))
-                 then 'suppressed' else 'queued' end
-          from campaign_list_member m where m.list_id = ${c.list_id} on conflict (campaign_id, email) do nothing`,
-    );
+    const suppressedIf = (email: ReturnType<typeof sql>) => sql`case when exists (select 1 from email_suppression s where s.tenant_id = ${c.tenant_id} and s.email = ${email})
+      or (${c.topic_id}::uuid is not null and exists (select 1 from topic_unsubscribe u where u.topic_id = ${c.topic_id} and u.email = ${email})) then 'suppressed' else 'queued' end`;
+    if (c.parent_campaign_id && c.resend_kind === 'non_openers') {
+      await tx.execute(sql`insert into campaign_delivery (tenant_id, campaign_id, email, person_id, merge_data, status)
+        select d.tenant_id, ${c.id}, d.email, d.person_id, d.merge_data, ${suppressedIf(sql`d.email`)} from campaign_delivery d
+        where d.campaign_id = ${c.parent_campaign_id} and d.status in ('sent', 'delivered') and d.opened_at is null and d.clicked_at is null and d.unsubscribed_at is null
+          and not exists (select 1 from campaign_delivery d2 join message_campaign c2 on c2.id = d2.campaign_id where c2.parent_campaign_id = ${c.parent_campaign_id} and c2.id <> ${c.id} and c2.status <> 'cancelled' and d2.email = d.email)
+        on conflict (campaign_id, email) do nothing`);
+    } else if (c.segment_id || c.event_audience) {
+      if (!this.audienceResolver) throw badRequest('Segment and event audiences are not available in this deployment', [{ field: 'audience', message: 'no_resolver' }]);
+      const people = await this.audienceResolver(tx, c.tenant_id, { segmentId: c.segment_id, eventAudience: c.event_audience });
+      for (let i = 0; i < people.length; i += 500) {
+        await tx.execute(sql`insert into campaign_delivery (tenant_id, campaign_id, email, person_id, status)
+          select ${c.tenant_id}, ${c.id}, x.email, x."personId", ${suppressedIf(sql`x.email`)}
+          from jsonb_to_recordset(${JSON.stringify(people.slice(i, i + 500))}::jsonb) as x(email text, "personId" uuid)
+          on conflict (campaign_id, email) do nothing`);
+      }
+    } else {
+      await tx.execute(
+        sql`insert into campaign_delivery (tenant_id, campaign_id, email, person_id, merge_data, status)
+            select m.tenant_id, ${c.id}, m.email, m.person_id, m.merge_data, ${suppressedIf(sql`m.email`)}
+            from campaign_list_member m where m.list_id = ${c.list_id} on conflict (campaign_id, email) do nothing`,
+      );
+    }
     const r = await row<{ total: number; suppressed: number }>(tx, sql`select count(*)::int total, count(*) filter (where status = 'suppressed')::int suppressed from campaign_delivery where campaign_id = ${c.id}`);
     return { recipients: r!.total, suppressed: r!.suppressed };
   }
@@ -290,8 +366,9 @@ export class CampaignsService {
     let c = c0;
     try {
       if (d.variant_id) {
-        const v = await this.db.withTenantTx(ctx, (tx) => row<{ subject: string; body_html: string }>(tx, sql`select subject, body_html from campaign_variant where id = ${d.variant_id}`));
-        if (v) c = { ...c0, subject: v.subject, body_html: v.body_html };
+        const v = await this.db.withTenantTx(ctx, (tx) => row<{ subject: string; body_html: string; preheader: string | null; from_name: string | null }>(tx, sql`select subject, body_html, preheader, from_name from campaign_variant where id = ${d.variant_id}`));
+        // A variant that leaves preheader or sender name empty keeps the campaign's own.
+        if (v) c = { ...c0, subject: v.subject, body_html: v.body_html, preheader: v.preheader ?? c0.preheader, from_name: v.from_name ?? c0.from_name };
       }
       if (await this.db.withTenantTx(ctx, (tx) => this.senderBlocked(tx, c.from_email))) throw new Error('sender_domain_not_verified');
       // A suppression added after scheduling still wins.
@@ -307,19 +384,22 @@ export class CampaignsService {
       const token = signUnsubscribe(this.secret, { t: ctx.tenantId, e: d.email, d: d.id, topic: c.topic_id });
       const unsubUrl = this.unsubscribeUrl(token); // API URL: List-Unsubscribe header and one-click POST
       const pageUrl = `${process.env.WEB_URL ?? 'http://localhost:3100'}/unsubscribe/${token}`; // human preference page
-      let html = renderMergeFields(c.body_html, { ...mergeCtx, unsubscribeUrl: pageUrl }, { html: true });
-      if (!html.includes(pageUrl)) html += `<p style="font-size:12px;color:#666"><a href="${pageUrl}">Unsubscribe</a></p>`;
+      const rendered = await this.renderFor(ctx, c, d, mergeCtx, pageUrl);
       const ws = this.policy ? await this.policy.forTenant(ctx.tenantId) : null;
-      const out = await this.db.withTenantTx(ctx, (tx) => this.tracking.instrument(tx, { tenantId: ctx.tenantId, deliveryId: d.id }, html, { opens: ws?.trackOpens ?? true, clicks: ws?.trackClicks ?? true }));
+      const out = await this.db.withTenantTx(ctx, (tx) => this.tracking.instrument(tx, { tenantId: ctx.tenantId, deliveryId: d.id }, rendered.html, { opens: ws?.trackOpens ?? true, clicks: ws?.trackClicks ?? true }));
       const res = await this.mailer.send({
         from: c.from_name ? { email: c.from_email, name: c.from_name } : c.from_email, to: d.email, replyTo: c.reply_to ?? ws?.replyTo ?? undefined,
-        subject: renderMergeFields(c.subject, mergeCtx), html: out.html, messageId: `<${d.id}@campaigns.kasuwa>`,
+        subject: renderMergeFields(c.subject, mergeCtx), html: out.html, text: rendered.text, messageId: `<${d.id}@campaigns.kasuwa>`,
         headers: { 'List-Unsubscribe': `<${unsubUrl}>, <mailto:unsubscribe@${c.from_email.split('@')[1]}?subject=unsubscribe>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click', 'X-Kasuwa-Delivery': d.id, Precedence: 'bulk' },
       });
       await this.db.withTenantTx(ctx, async (tx) => {
         await tx.execute(sql`update campaign_delivery set status = 'sent', sent_at = now(), provider_message_id = ${res.messageId}, error = null where id = ${d.id}`);
         await tx.execute(sql`insert into delivery_ref (provider_message_id, tenant_id, delivery_id) values (${res.messageId}, ${ctx.tenantId}, ${d.id}) on conflict do nothing`);
       });
+      // Segment and event campaigns count towards the workspace's weekly contact cap and monthly email budget, like a broadcast.
+      if ((c.segment_id || c.event_audience) && d.person_id) {
+        await this.db.withTenantTx(ctx, (tx) => tx.execute(sql`insert into marketing_send_log (tenant_id, person_id, channel, source, source_id) values (${ctx.tenantId}, ${d.person_id}, 'email', 'broadcast', ${c.id})`));
+      }
       await this.usage?.record({ tenantId: ctx.tenantId, kind: 'email_sent', quantity: 1, meta: { campaignId: c.id } }).catch(() => undefined);
       return true;
     } catch (e) {
@@ -328,16 +408,87 @@ export class CampaignsService {
     }
   }
 
-  private async mergeContext(ctx: RequestContext, d: { email: string; person_id: string | null; merge_data: Record<string, unknown> }): Promise<Record<string, unknown>> {
+  /**
+   * One recipient's email: dynamic blocks decided, merge fields filled, preheader added, UTM tags put on web links, plus the plain-text
+   * alternative. Click tracking is applied afterwards by the caller, so reports see the tagged URL. Shared with preview and test send.
+   */
+  async renderFor(ctx: RequestContext, c: Pick<CampaignRow, 'subject' | 'body_html' | 'name' | 'preheader' | 'plain_text' | 'utm'>, d: { person_id: string | null }, mergeCtx: Record<string, unknown>, unsubscribePageUrl: string, opts: { showAllBlocks?: boolean } = {}): Promise<{ html: string; text: string }> {
+    let body = c.body_html;
+    if (hasDynamicBlocks(body)) {
+      const wantsSegments = rulesIn(body).some((r) => r.kind === 'segment');
+      const segmentIds = new Set<string>();
+      if (wantsSegments && d.person_id) {
+        const m = await this.db.withTenantTx(ctx, (tx) => rows<{ segment_id: string }>(tx, sql`select segment_id from segment_member where record_id = ${d.person_id} and tenant_id = ${ctx.tenantId}`));
+        for (const r of m) segmentIds.add(r.segment_id);
+      }
+      body = opts.showAllBlocks ? body.replace(/<!--\/?kasuwa:if[^>]*-->/g, '') : applyDynamicBlocks(body, { data: mergeCtx, segmentIds });
+    }
+    let html = renderMergeFields(body, { ...mergeCtx, unsubscribeUrl: unsubscribePageUrl }, { html: true });
+    if (c.preheader?.trim()) html = withPreheader(html, renderMergeFields(c.preheader, mergeCtx));
+    if (!html.includes(unsubscribePageUrl)) html += `<p style="font-size:12px;color:#666"><a href="${unsubscribePageUrl}">Unsubscribe</a></p>`;
+    const utm = c.utm ? UtmSettings.safeParse(c.utm) : null;
+    if (utm?.success) html = tagUtm(html, utm.data, c.name);
+    let text = c.plain_text?.trim() ? renderMergeFields(c.plain_text, { ...mergeCtx, unsubscribeUrl: unsubscribePageUrl }) : htmlToText(html);
+    if (!text.includes(unsubscribePageUrl)) text += `\n\nUnsubscribe: ${unsubscribePageUrl}`;
+    return { html, text };
+  }
+
+  async mergeContext(ctx: RequestContext, d: { email: string; person_id: string | null; merge_data: Record<string, unknown> }): Promise<Record<string, unknown>> {
     const base: Record<string, unknown> = { email: d.email, ...d.merge_data };
     if (!d.person_id) return base;
     const p = await this.db.withTenantTx(ctx, (tx) =>
-      row<{ name: unknown; job_title: string | null; city: string | null; company: string | null }>(
+      row<{ name: unknown; job_title: string | null; city: string | null; company: string | null; custom: Record<string, unknown> | null }>(
         tx,
-        sql`select p.name, p.job_title, p.city, c.name as company from person p left join company c on c.id = p.company_id where p.id = ${d.person_id}`,
+        sql`select p.name, p.job_title, p.city, p.custom, c.name as company from person p left join company c on c.id = p.company_id where p.id = ${d.person_id}`,
       ),
     );
-    return p ? { ...base, person: { name: p.name, jobTitle: p.job_title, city: p.city }, company: { name: p.company } } : base;
+    // Custom fields sit beside the standard ones (`{{person.tier}}`); the standard ones win on a clash.
+    return p ? { ...base, person: { ...(p.custom ?? {}), name: p.name, jobTitle: p.job_title, city: p.city }, company: { name: p.company } } : base;
+  }
+
+  /**
+   * Starts a follow-up draft for people who got a sent campaign and never opened or clicked it. The new campaign is an ordinary draft
+   * (its own subject, schedule, tracking and A/B test). Needs open tracking: without it everyone looks like a non-opener.
+   */
+  async resendToNonOpeners(ctx: RequestContext, parentId: string, over: { subject?: string; name?: string } = {}): Promise<{ id: string; recipients: number }> {
+    return this.db.withTenantTx(ctx, async (tx) => {
+      const p = await row<CampaignRow>(tx, sql`select * from message_campaign where id = ${parentId} and tenant_id = ${ctx.tenantId}`);
+      if (!p) throw notFound('Campaign not found');
+      if (p.status !== 'sent') throw conflict('Only a campaign that has finished sending can be resent');
+      const ws = this.policy ? await this.policy.getIn(tx, ctx.tenantId) : null;
+      if (ws && !ws.trackOpens) throw conflict('Open tracking is switched off in Settings > Email > Sending settings, so non-openers cannot be told apart');
+      const n = (await row<{ n: number }>(tx, sql`select count(*)::int n from campaign_delivery d where d.campaign_id = ${parentId} and d.status in ('sent', 'delivered') and d.opened_at is null and d.clicked_at is null and d.unsubscribed_at is null
+        and not exists (select 1 from campaign_delivery d2 join message_campaign c2 on c2.id = d2.campaign_id where c2.parent_campaign_id = ${parentId} and c2.status <> 'cancelled' and d2.email = d.email)`))!.n;
+      if (n === 0) throw conflict('Everyone who received this campaign has opened it, or has already been sent a resend');
+      const made = await row<{ id: string }>(tx, sql`insert into message_campaign (tenant_id, name, subject, body_html, from_email, from_name, reply_to, topic_id, throttle_per_minute, preheader, plain_text, design, utm, parent_campaign_id, resend_kind, created_by)
+        values (${ctx.tenantId}, ${over.name?.trim() || `${p.name} (resend)`}, ${over.subject?.trim() || p.subject}, ${p.body_html}, ${p.from_email}, ${p.from_name}, ${p.reply_to}, ${p.topic_id}, ${p.throttle_per_minute}, ${p.preheader}, ${p.plain_text},
+          ${p.design ? JSON.stringify(p.design) : null}::jsonb, ${p.utm ? JSON.stringify(p.utm) : null}::jsonb, ${parentId}, 'non_openers', ${ctx.memberId ?? null}) returning id`);
+      return { id: made!.id, recipients: n };
+    });
+  }
+
+  /** What one recipient would see, for the designer's preview. With no contact given, a sample one (all dynamic blocks shown unless asked otherwise). */
+  async preview(ctx: RequestContext, i: { subject?: string; bodyHtml?: string; design?: unknown; preheader?: string | null; plainText?: string | null; utm?: unknown; name?: string; personId?: string | null; showAllBlocks?: boolean }): Promise<{ subject: string; html: string; text: string; contact: string | null }> {
+    const content = CampaignsService.buildContent(i);
+    const person = i.personId ? await this.mergeContext(ctx, { email: 'preview@example.com', person_id: i.personId, merge_data: {} }) : null;
+    const mergeCtx = person ?? { email: 'ngozi@example.com', person: { name: { firstName: 'Ngozi', lastName: 'Okonkwo' }, jobTitle: 'Owner', city: 'Lagos' }, company: { name: 'Okonkwo Stores' } };
+    const utm = CampaignsService.utmOf(i.utm);
+    const page = `${process.env.WEB_URL ?? 'http://localhost:3100'}/unsubscribe/preview`;
+    const out = await this.renderFor(ctx, { subject: i.subject ?? '', body_html: content.html, name: i.name ?? '', preheader: i.preheader ?? null, plain_text: i.plainText ?? null, utm: utm ?? null }, { person_id: i.personId ?? null }, mergeCtx, page, { showAllBlocks: i.showAllBlocks ?? !i.personId });
+    return { subject: renderMergeFields(i.subject ?? '', mergeCtx), ...out, contact: i.personId ?? null };
+  }
+
+  /** Sends the draft to the signed-in member's own address only, with a sample contact's merge fields. Not tracked, not counted. */
+  async testSend(ctx: RequestContext, i: { subject: string; bodyHtml?: string; design?: unknown; preheader?: string | null; plainText?: string | null; fromEmail?: string; fromName?: string; personId?: string | null }): Promise<{ to: string }> {
+    const user = await this.db.withGlobalTx((tx) => row<{ email: string | null }>(tx, sql`select email from "user" where id = ${ctx.userId}`));
+    if (!user?.email) throw badRequest('Your account has no email address', [{ field: 'email', message: 'no_email' }]);
+    const ws = this.policy ? await this.policy.forTenant(ctx.tenantId) : null;
+    const from = i.fromEmail ?? ws?.defaultFromEmail;
+    if (!from) throw badRequest('Add a sender address, or set a default sender in Settings > Email > Sending settings.', [{ field: 'fromEmail', message: 'required' }]);
+    if (await this.db.withTenantTx(ctx, (tx) => this.senderBlocked(tx, normalizeEmail(from)))) throw badRequest('The sender address is on a domain that is not verified yet. Verify it in Settings > Sending domains.', [{ field: 'fromEmail', message: 'sender_domain_not_verified' }]);
+    const p = await this.preview(ctx, { ...i, showAllBlocks: true });
+    await this.mailer.send({ from: i.fromName ? { email: normalizeEmail(from), name: i.fromName } : normalizeEmail(from), to: user.email, subject: `[Test] ${p.subject}`, html: p.html, text: p.text, headers: { 'X-Kasuwa-Test': '1' } });
+    return { to: user.email };
   }
 
   // Feedback (bounce / complaint / delivered) -------------------------------
