@@ -126,3 +126,12 @@ describe('checkSpam', () => {
     expect(r.checks.map((c) => c.id)).toEqual(expect.arrayContaining(['link_mismatch', 'gmail_clip']));
   });
 });
+
+describe('renderBlockFragment', () => {
+  it('renders one block as its own table', async () => {
+    const { renderBlockFragment, DesignSettings } = await import('./index');
+    const html = renderBlockFragment({ ...newBlock('button'), label: 'Go' }, DesignSettings.parse({}));
+    expect(html.startsWith('<table')).toBe(true);
+    expect(html).toContain('Go');
+  });
+});

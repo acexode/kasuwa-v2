@@ -175,6 +175,11 @@ function renderBlock(b: Block, c: Ctx): string {
   return wrapDynamic(`<tr><td style="padding:0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${cells}</tr></table></td></tr>`, b.rule);
 }
 
+/** One block as a standalone table (what the designer canvas shows for each block; dynamic-content markers included but invisible). */
+export function renderBlockFragment(block: Block, settings: DesignSettings): string {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${renderBlock(block, { s: settings, inColumn: null })}</table>`;
+}
+
 /** Hidden first line mail apps show next to the subject. Padding characters stop the body text leaking into the preview. */
 export function preheaderHtml(preheader: string): string {
   const text = escapeHtml(preheader.trim());
