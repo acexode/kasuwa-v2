@@ -268,6 +268,10 @@ function PortalEditor({ portal }: { portal: Portal }) {
   );
 }
 
+// Same rule as the API: 3-40 chars of a-z, 0-9 and dashes, not starting or ending with a dash.
+const SLUG_OK = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
+const cleanSlug = (v: string) => v.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').slice(0, 40);
+
 /** Settings > Portals: the branded sites customers and partners sign in to, one editor per portal. */
 export function PortalsAdminPage() {
   const t = useTranslations('settingsLayouts.portals');
@@ -301,14 +305,14 @@ export function PortalsAdminPage() {
         footer={
           <>
             <Button variant="secondary" onClick={() => setOpen(false)}>{t('cancel')}</Button>
-            <Button variant="primary" loading={create.isPending} disabled={!form.name || form.slug.length < 3} onClick={() => create.mutate(undefined)}>{tk('create')}</Button>
+            <Button variant="primary" loading={create.isPending} disabled={!form.name || !SLUG_OK.test(form.slug)} onClick={() => create.mutate(undefined)}>{tk('create')}</Button>
           </>
         }
       >
         <div className="flex flex-col gap-3">
           <LabelledSelect label={tk('kind')} value={form.kind} options={KINDS.map((k) => ({ value: k, label: tk(`kinds.${k}`) }))} onValueChange={(v) => setForm({ ...form, kind: v })} />
           <Labelled label={tk('name')}>{(id) => <YouInput id={id} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}</Labelled>
-          <Labelled label={tk('slug')} hint={tk('slugHint')}>{(id) => <YouInput id={id} value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value.toLowerCase() })} />}</Labelled>
+          <Labelled label={tk('slug')} hint={tk('slugHint')}>{(id) => <YouInput id={id} value={form.slug} onChange={(e) => setForm({ ...form, slug: cleanSlug(e.target.value) })} />}</Labelled>
         </div>
       </Dialog>
     </SettingsPage>
