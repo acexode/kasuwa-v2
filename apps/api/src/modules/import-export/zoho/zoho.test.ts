@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { systemContext } from '../../../core/request-context/request-context';
 import { demoObjects, MemoryGateway } from '../../common/memory-gateway';
 import type { CreateManyResult, ObjectMeta, RecordsGateway } from '../../common/records-gateway';
-import { runImport, type ColumnMapping } from '../import-engine';
+import { autoMap, runImport, type ColumnMapping } from '../import-engine';
 import { preflightWarnings } from './preflight';
 import { extractEmails } from './suppression-extract';
 import { applyZohoPreset, listPresets, ZOHO_PRESETS } from './zoho-presets';
@@ -111,8 +111,7 @@ describe('bulk import path', () => {
 });
 
 describe('auto-mapping synonyms', () => {
-  it('maps Company to the account relation when the object has one, and leaves Created on alone (system field)', async () => {
-    const { autoMap } = await import('../import-engine');
+  it('maps Company to the account relation when the object has one, and leaves Created on alone (system field)', () => {
     expect(autoMap(['Company', 'Created on', 'Email'], personObj).map((m) => m.target)).toEqual(['companyId', null, 'emails.primaryEmail']);
     expect(autoMap(['Company'], { ...personObj, fields: personObj.fields.filter((f) => f.apiName !== 'companyId') }).map((m) => m.target)).toEqual([null]);
   });
