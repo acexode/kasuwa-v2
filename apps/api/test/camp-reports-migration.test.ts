@@ -129,7 +129,7 @@ describe('campaign reports', () => {
       const mk = async (name: string, body: string) => (await row<{ id: string }>(t, sql`insert into message_campaign (tenant_id, name, subject, body_html, from_email, status, sent_at) values (${a.tenantId}, ${name}, ${'Subj ' + name}, ${body}, 'x@example.com', 'sent', ${sentAt}) returning id`))!.id;
       c1 = await mk('First', '<p><a href="https://ex.com/a">A</a> <a href="https://ex.com/b">B</a> <a href="https://app/unsubscribe/x">u</a></p>');
       c2 = await mk('Second', '<p><a href="https://ex.com/a">A</a></p>');
-      const del = async (campaign: string, email: string, status: string, extra = sql``) =>
+      const del = async (campaign: string, email: string, status: string) =>
         (await row<{ id: string }>(t, sql`insert into campaign_delivery (tenant_id, campaign_id, email, status, sent_at) values (${a.tenantId}, ${campaign}, ${email}, ${status}, ${sentAt}) returning id`))!.id;
       const link = (code: string, d: string) => t.execute(sql`insert into short_link (code, tenant_id, target_url, delivery_id) values (${code}, ${a.tenantId}, 'https://ex.com/a', ${d})`);
       const ev = (d: string, kind: string, at: string, o: { ua?: string; bot?: boolean; code?: string; country?: string; city?: string; mpp?: boolean; reason?: string; detail?: object } = {}) =>

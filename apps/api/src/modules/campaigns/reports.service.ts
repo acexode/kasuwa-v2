@@ -216,7 +216,7 @@ export class CampaignReportsService {
     if (!q.personId && !q.email) throw badRequest('Give personId or email');
     return this.db.withTenantTx(ctx, async (tx) => {
       let email = q.email ? normalizeEmail(q.email) : null;
-      let personId = q.personId ?? null;
+      const personId = q.personId ?? null;
       if (personId && !email) email = (await row<{ e: string | null }>(tx, sql`select lower(emails->>'primaryEmail') e from person where id = ${personId} and tenant_id = ${ctx.tenantId}`))?.e ?? null;
       if (!email) return { email: null, personId, summary: null, suppression: null, campaigns: [] };
       const deliveries = await rows<{ id: string; campaign_id: string; name: string; subject: string; status: string; sent_at: string | null; opened_at: string | null; clicked_at: string | null; unsubscribed_at: string | null }>(
