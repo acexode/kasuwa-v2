@@ -23,9 +23,9 @@ const AREAS = ['contacts', 'deals', 'invoices', 'tickets', 'messages'] as const;
 export const isFullAdmin = (r: Pick<Role, 'canReadAll' | 'canCreateAll' | 'canUpdateAll' | 'canSoftDeleteAll' | 'canDestroyAll' | 'canUpdateSettings'> | undefined): boolean =>
   !!r && r.canReadAll && r.canCreateAll && r.canUpdateAll && r.canSoftDeleteAll && r.canDestroyAll && r.canUpdateSettings;
 
-/** Keys that are full admin and idle for three months (or never used). Pure, exported for tests. */
+/** Keys that are full admin and idle for three months. A never-used key counts from the day it was made, so a new key is not flagged. Pure, exported for tests. */
 export function staleAdminKey(keys: Key[], roles: Role[], now = Date.now()): Key | undefined {
-  return keys.find((k) => !k.revokedAt && isFullAdmin(roles.find((r) => r.id === k.roleId)) && (!k.lastUsedAt || now - Date.parse(k.lastUsedAt) > 90 * DAY));
+  return keys.find((k) => !k.revokedAt && isFullAdmin(roles.find((r) => r.id === k.roleId)) && now - Date.parse(k.lastUsedAt ?? k.createdAt ?? '') > 90 * DAY);
 }
 
 function NewKeySheet({ open, onOpenChange, roles, onCreated }: { open: boolean; onOpenChange: (o: boolean) => void; roles: Role[]; onCreated: (token: string) => void }) {

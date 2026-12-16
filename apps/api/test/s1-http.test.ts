@@ -171,3 +171,14 @@ describe('role names are unique per workspace', () => {
     expect((await admin.raw('patch', `/roles/${other.body.data.id}`).send({ label: name })).status).toBe(409);
   });
 });
+
+describe('team names are unique per workspace', () => {
+  it('rejects a second team with the same name, ignoring case and spacing', async () => {
+    const name = `Field sales ${rand(3)}`;
+    expect((await admin.post('/teams', { name })).status).toBe(201);
+    expect((await admin.post('/teams', { name: `  ${name.toUpperCase()} ` })).status).toBe(409);
+    const other = await admin.post('/teams', { name: `Other team ${rand(3)}` });
+    expect(other.status).toBe(201);
+    expect((await admin.raw('patch', `/teams/${other.body.data.id}`).send({ name })).status).toBe(409);
+  });
+});

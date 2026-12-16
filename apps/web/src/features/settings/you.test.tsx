@@ -192,6 +192,8 @@ describe('api keys page', () => {
     const now = Date.parse('2026-11-29T00:00:00Z');
     expect(staleAdminKey([key({ lastUsedAt: '2026-08-01T00:00:00Z' })] as never, [role()] as never, now)?.id).toBe('k1');
     expect(staleAdminKey([key({ lastUsedAt: '2026-11-20T00:00:00Z' })] as never, [role()] as never, now)).toBeUndefined();
+    expect(staleAdminKey([key({ createdAt: '2026-11-28T00:00:00Z' })] as never, [role()] as never, now)).toBeUndefined(); // brand new, never used
+    expect(staleAdminKey([key({ createdAt: '2026-05-01T00:00:00Z' })] as never, [role()] as never, now)?.id).toBe('k1'); // never used for 7 months
     expect(staleAdminKey([key({ revokedAt: '2026-11-01T00:00:00Z' })] as never, [role()] as never, now)).toBeUndefined();
   });
 

@@ -149,10 +149,16 @@ export class MembersService {
     );
   }
 
+  private async assertTeamNameFree(tx: Tx, name: string, exceptId: string | null): Promise<void> {
+    const dup = await row<{ id: string }>(tx, sql`select id from team where lower(btrim(name)) = lower(btrim(${name})) and (${exceptId}::uuid is null or id <> ${exceptId}::uuid) limit 1`);
+    if (dup) throw conflict('A team with this name already exists');
+  }
+
   async createTeam(ctx: RequestContext, input: { name: string; programmeId?: string | null }) {
     const name = input.name.trim();
     if (!name) throw badRequest('Name is required', [{ field: 'name', message: 'Required' }]);
     return this.db.withTenantTx(ctx, async (tx) => {
+      await this.assertTeamNameFree(tx, name, null);
       const r = await row<{ id: string }>(tx, sql`insert into team (tenant_id, name, programme_id) values (${ctx.tenantId}, ${name}, ${input.programmeId ?? null}) returning id`);
       return { id: r!.id, name, programmeId: input.programmeId ?? null };
     });
@@ -160,6 +166,7 @@ export class MembersService {
 
   async updateTeam(ctx: RequestContext, id: string, input: { name?: string; programmeId?: string | null }): Promise<void> {
     await this.db.withTenantTx(ctx, async (tx) => {
+      if (input.name?.trim()) await this.assertTeamNameFree(tx, input.name.trim(), id);
       const r = await row(tx, sql`update team set name = coalesce(${input.name?.trim() ?? null}, name), programme_id = case when ${input.programmeId !== undefined} then ${input.programmeId ?? null}::uuid else programme_id end, updated_at = now() where id = ${id} returning id`);
       if (!r) throw notFound('Team');
     });
