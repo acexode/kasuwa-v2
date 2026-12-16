@@ -54,7 +54,11 @@ let counter = 0;
 export const newBlockId = (): string => `b${Date.now().toString(36)}${(counter++).toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
 /** A fresh block of a type with sensible defaults (the palette's "drop" payload). */
-export function newBlock(type: BlockType): Block {
+export function newBlock<T extends BlockType>(type: T): Extract<Block, { type: T }> {
+  return makeBlock(type) as Extract<Block, { type: T }>;
+}
+
+function makeBlock(type: BlockType): Block {
   const id = newBlockId();
   switch (type) {
     case 'text': return { id, type, html: '<p>Write your message here. Use {{person.name.firstName|there}} to greet people by name.</p>' };
