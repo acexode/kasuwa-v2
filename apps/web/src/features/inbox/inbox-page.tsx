@@ -37,7 +37,8 @@ const riskOf = (c: Conversation): Risk => {
 function Row({ c, selected, checked, now, onSelect, onCheck }: { c: Conversation; selected: boolean; checked: boolean; now: number; onSelect: () => void; onCheck: (v: boolean) => void }) {
   const t = useTranslations('inbox');
   const Chan = CHANNEL_ICON[c.channel] ?? CHANNEL_ICON.WEBCHAT!;
-  const name = c.personName ?? c.contactAddress ?? c.subject;
+  // A web chat's subject is the visitor's own name, so it reads better than their address; other channels' subjects are message titles.
+  const name = c.personName ?? (c.channel === 'WEBCHAT' ? c.subject : null) ?? c.contactAddress ?? c.subject;
   const waiting = c.lastMessageAt ? clock(now - new Date(c.lastMessageAt).getTime()) : '';
   const risk = riskOf(c);
   const unread = c.unreadCount > 0;
