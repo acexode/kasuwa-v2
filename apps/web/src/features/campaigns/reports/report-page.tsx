@@ -104,7 +104,7 @@ export function ReportBody({ o }: { o: Overview }) {
 
 export function CampaignReportPage() {
   const t = useTranslations('campaignReports');
-  const { id } = useParams<{ tenant: string; id: string }>();
+  const { tenant, id } = useParams<{ tenant: string; id: string }>();
   const q = useOverview(id);
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-4 p-6">
@@ -117,7 +117,7 @@ export function CampaignReportPage() {
             <h1 className="text-xl font-semibold">{q.data.metrics.name}</h1>
             <Tag color={q.data.metrics.status === 'sent' ? 'green' : 'gray'}>{q.data.metrics.status}</Tag>
             <span className="text-sm text-fg-muted">{q.data.metrics.subject}</span>
-            <Link className="ml-auto text-sm underline" href="..">{t('allReports')}</Link>
+            <Link className="ml-auto text-sm underline" href={`/${tenant}/campaign-reports`}>{t('allReports')}</Link>
           </div>
           <ReportBody o={q.data} />
         </>

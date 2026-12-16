@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { Banner, Button, Card, Field, Input, Skeleton } from '@kasuwa/ui';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
@@ -43,7 +43,7 @@ const METRICS: { key: keyof import('./reports-api').Rates; label: string; best?:
 
 export function ComparePage() {
   const t = useTranslations('campaignReports');
-  const ids = (typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('ids') ?? '').split(',').filter(Boolean);
+  const ids = (useSearchParams().get('ids') ?? '').split(',').filter(Boolean);
   const q = useComparison(ids);
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-4 p-6">
@@ -55,7 +55,7 @@ export function ComparePage() {
       {q.data && (
         <Card className="overflow-auto">
           <table className="w-full text-sm">
-            <thead><tr><th className="p-2 text-left" /> {q.data.campaigns.map((c) => <th key={c.campaignId} className="p-2 text-right"><Link className="underline" href={`../campaign-reports/${c.campaignId}`}>{c.name}</Link></th>)}</tr></thead>
+            <thead><tr><th className="p-2 text-left" />{q.data.campaigns.map((c) => <th key={c.campaignId} className="p-2 text-right"><Link className="underline" href={`../campaign-reports/${c.campaignId}`}>{c.name}</Link></th>)}</tr></thead>
             <tbody>
               <tr className="border-t border-border"><th className="p-2 text-left font-medium">{t('sent')}</th>{q.data.campaigns.map((c) => <td key={c.campaignId} className="p-2 text-right tabular-nums">{c.sent}</td>)}</tr>
               {METRICS.map((mt) => (

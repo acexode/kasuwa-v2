@@ -41,7 +41,7 @@
   "matchOn": "Match with",
   "matchOnHint": "Field wey dey show which record na which, like email.",
   "matchOnPlaceholder": "Pick field",
-  "validate": "Check the first rows",
+  "validate": "Check the whole file",
   "validationSummary": "We check {checked} rows: {valid} dey fine, {invalid} get wahala.",
   "rowError": "Row {row}:",
   "startImport": "Start import",

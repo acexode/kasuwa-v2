@@ -49,7 +49,7 @@ describe('campaign report body', () => {
 
 describe('compare and contact history', () => {
   it('marks the best campaign per rate', async () => {
-    window.history.pushState({}, '', '/x?ids=c1,c2');
+    (await import('@/test/navigation-mock')).search.set('ids', 'c1,c2');
     server.use(noRefresh, http.get('/api/v1/campaign-reports/compare', () => HttpResponse.json({ data: { campaigns: [metric('c1', 'Alpha'), metric('c2', 'Beta', { clickPct: 30 })], best: { clickPct: 'c2' }, notes: ['n'] } })));
     renderApp(<ComparePage />, { msgs });
     await waitFor(() => expect(screen.getByText('Alpha')).toBeInTheDocument());

@@ -63,7 +63,13 @@ export function MigrationPage() {
         <h2 className="text-md font-semibold">{t('step1')}</h2>
         <Field label={t('kind')}>{(id) => <Select id={id} value={kind} onValueChange={setKind} options={KINDS.map((k) => ({ value: k, label: t(`kinds.${k}`) }))} />}</Field>
         {kind === 'mailing_list' && <Field label={t('listName')} hint={t('listNameHint')}>{(id) => <Input id={id} value={listName} onChange={(e) => setListName(e.target.value)} />}</Field>}
-        <Field label={t('file')}>{(id) => <input id={id} type="file" accept=".csv,.tsv,.txt,.xlsx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />}</Field>
+        <Field label={t('file')}>{(id) => (
+          <label htmlFor={id} className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-card border-2 border-dashed border-ring-control px-4 py-3 text-[14px] hover:bg-surface-hover">
+            <span className="truncate">{file ? file.name : t('chooseFile')}</span>
+            <span className="text-[13px] text-slate">{t('fileTypes')}</span>
+            <input id={id} type="file" accept=".csv,.tsv,.txt,.xlsx" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          </label>
+        )}</Field>
         <div><Button variant="primary" disabled={busy || !file || (kind === 'mailing_list' && !listName.trim())} onClick={() => void run()}>{busy ? t('uploading') : t('upload')}</Button></div>
         {result && (
           <Banner tone="success" title={t('result', { file: result.fileName })}>
