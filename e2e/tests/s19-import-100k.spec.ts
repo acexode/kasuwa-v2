@@ -7,7 +7,7 @@ import path from 'node:path';
 // One test per file type; screenshots and a video of each run land in e2e/evidence/import-<type>/.
 const FILE = process.env.IMPORT_FILE ?? 'contacts-100k.csv';
 const KIND = FILE.endsWith('xlsx') ? 'xlsx' : 'csv';
-const OUT = path.resolve(`evidence/import-${KIND}`);
+const OUT = path.resolve(process.env.IMPORT_OUT ?? `evidence/import-${KIND}`);
 test.setTimeout(70 * 60_000);
 
 let ctx: BrowserContext; let page: Page; let slug: string;
@@ -59,7 +59,7 @@ test(`import 100k contacts from ${FILE}`, async ({ browser }) => {
     const end = Date.now() + 60 * 60_000;
     while (Date.now() < end) {
       const done = await page.getByRole('button', { name: /view records/i }).count();
-      const txt = (await page.locator('[aria-live=polite]').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+      const txt = (await page.locator('[aria-live=polite]').first().innerText({ timeout: 1500 }).catch(() => '')).replace(/\s+/g, ' ');
       if (txt && txt !== last && k++ % 3 === 0) await shot('progress');
       if (txt !== last) { last = txt; console.log(`[${Math.round((Date.now() - t0) / 1000)}s] ${txt}`); }
       if (done) break;
