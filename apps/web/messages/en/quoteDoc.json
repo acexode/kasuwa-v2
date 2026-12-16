@@ -253,6 +253,7 @@
     "sendHint": "Save a draft to keep editing, or create it and send it to the customer now. A quote that needs discount approval stays a draft.",
     "saveDraft": "Save as draft",
     "createSend": "Create and send",
+    "sendNeedsProducts": "Add at least one product before sending.",
     "sent": "Quote sent"
   }
 }

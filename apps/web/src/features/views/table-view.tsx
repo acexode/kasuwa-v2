@@ -125,6 +125,7 @@ export function TableView({ fields, state, setState, rows, loading, onEndReached
   const columns = useMemo<GridColumn<Item>[]>(() => {
     const dataCols = cols.map<GridColumn<Item>>(({ field, vf }, idx) => ({
       id: field.id,
+      label: field.label,
       width: vf.width ?? (idx === 0 ? 300 : 180),
       resizable: true,
       ...(idx === 0 ? { divider: true, cellClassName: 'pl-4', headerClassName: 'pl-[68px]' } : {}),

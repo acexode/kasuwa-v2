@@ -103,7 +103,7 @@ export function NewQuotePanel({ open, onOpenChange }: { open: boolean; onOpenCha
           {last ? (
             <>
               <button type="button" className={relBtn} disabled={create.isPending} onClick={() => create.mutate(false)}>{t('wizard.saveDraft')}</button>
-              <button type="button" className={relPrimary} disabled={create.isPending} onClick={() => create.mutate(true)}>{t('wizard.createSend')}</button>
+              <button type="button" className={relPrimary} disabled={create.isPending || (editsLines(state) && lines.length === 0)} title={editsLines(state) && lines.length === 0 ? t('wizard.sendNeedsProducts') : undefined} onClick={() => create.mutate(true)}>{t('wizard.createSend')}</button>
             </>
           ) : (
             <button type="button" className={relPrimary} disabled={!canLeave(step, state)} onClick={() => setStep(STEPS[index + 1]!)}>{t('wizard.next')}</button>
