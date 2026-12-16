@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Banner, Field, Input, cn, SkeletonRows } from '@kasuwa/ui';
+import { Banner, Field, Input, cn, SkeletonRows, Textarea } from '@kasuwa/ui';
 import { fieldErrors, post, useAct, useGet } from './hooks';
 import type { DispositionNode } from './types';
 
@@ -85,7 +85,7 @@ export function DispositionForm({ callId, onSaved }: { callId: string; onSaved?:
       ))}
       <section className="flex flex-col gap-1.5">
         <span className={eyebrow}>{t('summary')}</span>
-        <textarea aria-label={t('notes')} rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} className="rounded-[8px] bg-transparent px-2.5 py-2 text-[13.5px] leading-[1.5] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus:shadow-[inset_0_0_0_1.5px_var(--k-jade)]" />
+        <Textarea aria-label={t('notes')} rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} className="px-2.5 py-2 text-[13.5px] leading-[1.5]" />
         {errors.notes && <p role="alert" className="m-0 text-[12px] text-status-critical-text">{errors.notes}</p>}
       </section>
       {node?.callback && (

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { KbdChip,
   AssignIcon, AttachIcon, ChatbotsIcon, CheckIcon, ChevronDownIcon, ClockIcon, EmojiIcon, FileIcon, ImageIcon, LockIcon, ReadIcon,
   ResolveIcon, WarningIcon, SearchIcon, SentIcon, Skeleton, TemplatesIcon, UssdIcon, cn,
+  Textarea
 } from '@kasuwa/ui';
 import { useAuth } from '@/lib/auth';
 import { usePreferences } from '@/lib/preferences';
@@ -227,14 +228,14 @@ export function Composer({ conv, viewers, closed }: { conv: Conversation; viewer
         {textOff ? (
           <div className="min-h-12 px-3 py-2.5 text-[14px] leading-[1.55] text-slate">{t('freeTextOff')} (<Kbd>⌘⇧T</Kbd>).</div>
         ) : (
-          <textarea
+          <Textarea
             aria-label={t('composer')}
             placeholder={internal ? t('notePlaceholder') : t('placeholder', { channel: channelName })}
             value={draft}
             rows={2}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && draft.trim()) send.mutate(draft.trim()); }}
-            className="min-h-12 resize-none bg-transparent px-3 py-2.5 text-[14px] leading-[1.55] text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate"
+            className="min-h-12 resize-none px-3 py-2.5 text-[14px] leading-[1.55]"
           />
         )}
         <div className="flex items-center gap-0.5 px-2 pb-2 pt-1">

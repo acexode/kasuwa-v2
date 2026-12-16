@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
-import { DownloadIcon, EmptyState, Skeleton } from '@kasuwa/ui';
+import { DownloadIcon, EmptyState, Skeleton, Textarea } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
@@ -102,7 +102,7 @@ export function DeveloperPage() {
           <input ref={file} type="file" accept="application/json,.json" aria-label={ti('choose')} className="hidden" onChange={(e) => void read(e.target.files?.[0])} />
         </div>
         {manifest ? (
-          <Labelled label={t('manifest')}>{(id) => <textarea id={id} rows={8} value={manifest} onChange={(e) => setManifest(e.target.value)} className="w-full rounded-nav bg-surface p-3 font-mono text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:ring-2 focus-visible:ring-focus" />}</Labelled>
+          <Labelled label={t('manifest')}>{(id) => <Textarea id={id} rows={8} value={manifest} onChange={(e) => setManifest(e.target.value)} className="w-full p-3 font-mono text-[13px]" />}</Labelled>
         ) : null}
         {manifest ? <div><button type="button" className={relRowBtn} disabled={publish.isPending} onClick={() => publish.mutate(manifest)}>{t('publish')}</button></div> : null}
         <div className="flex flex-col gap-1.5">

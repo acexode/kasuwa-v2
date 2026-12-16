@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { PlusIcon, Select, Sheet } from '@kasuwa/ui';
+import { DatePicker, PlusIcon, Select, Sheet } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { relBtn, relPrimary } from '@/features/relay/relay-ui';
@@ -78,7 +78,7 @@ export function NewInvoicePanel({ open, onOpenChange }: { open: boolean; onOpenC
             <span className={labelCls}>{t('panel.contact')}</span>
             <Select aria-label={t('panel.contact')} value={contactId} placeholder={t('panel.pickContact')} onValueChange={setContactId} options={contacts.map((p) => ({ value: p.id, label: [p.name?.firstName, p.name?.lastName].filter(Boolean).join(' ') }))} />
           </div>
-          <label className="flex w-[180px] flex-col gap-1"><span className={labelCls}>{t('panel.due')}</span><span className={fieldBox}><input type="date" value={shownDue} onChange={(e) => setDueDate(e.target.value)} className={inputCls} /></span></label>
+          <label className="flex w-[180px] flex-col gap-1"><span className={labelCls}>{t('panel.due')}</span><DatePicker value={shownDue || null} onValueChange={(d) => setDueDate(d ?? '')} locale={f.locale} weekStartsOn={f.weekStartsOn} placeholder={t('panel.due')} /></label>
         </div>
         <div className="flex gap-3">
           <TermsField value={chosen} onChange={(v) => { setTerms(v); setDueDate(''); }} label={t('panel.terms')} />

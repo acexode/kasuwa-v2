@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
-import { Banner, PlusIcon, Select, Sheet, Skeleton } from '@kasuwa/ui';
+import { Banner, DatePicker, PlusIcon, Select, Sheet, Skeleton } from '@kasuwa/ui';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
 import { btnSecondary32 } from '@/features/channels/ch-ui';
@@ -16,6 +16,7 @@ const meterTone = (pct: number) => (pct >= 100 ? 'bg-status-critical' : pct >= 8
 
 function AddSheet({ companyId, open, onOpenChange, onAdd, slaPolicies }: { companyId: string; open: boolean; onOpenChange: (o: boolean) => void; onAdd: (i: EntitlementInput) => Promise<Entitlement>; slaPolicies: { id: string; name: string }[] }) {
   const t = useTranslations('w24b.ent');
+  const f = useFormat();
   const [plan, setPlan] = useState('');
   const [kind, setKind] = useState<Entitlement['kind']>('cases');
   const [total, setTotal] = useState('');
@@ -44,8 +45,8 @@ function AddSheet({ companyId, open, onOpenChange, onAdd, slaPolicies }: { compa
           {needsTotal && <Labelled label={t('total', { unit: t(`unit.${kind as 'cases' | 'hours'}`) })}>{(id) => <YouInput id={id} inputMode="numeric" value={total} onChange={(e) => setTotal(e.target.value.replace(/[^\d.]/g, ''))} />}</Labelled>}
         </div>
         <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
-          <Labelled label={t('starts')}>{(id) => <YouInput id={id} type="date" value={starts} onChange={(e) => setStarts(e.target.value)} />}</Labelled>
-          <Labelled label={t('ends')}>{(id) => <YouInput id={id} type="date" value={ends} onChange={(e) => setEnds(e.target.value)} aria-invalid={!!starts && !!ends && starts > ends} />}</Labelled>
+          <Labelled label={t('starts')}>{(id) => <DatePicker id={id} value={starts || null} onValueChange={(d) => setStarts(d ?? '')} locale={f.locale} weekStartsOn={f.weekStartsOn} placeholder={t('starts')} />}</Labelled>
+          <Labelled label={t('ends')}>{(id) => <DatePicker id={id} value={ends || null} onValueChange={(d) => setEnds(d ?? '')} locale={f.locale} weekStartsOn={f.weekStartsOn} placeholder={t('ends')} />}</Labelled>
         </div>
         <Labelled label={t('sla')} hint={t('slaHint')}>{(id) => <Select id={id} className={selectCls} value={sla} options={[{ value: 'none', label: t('noSla') }, ...slaPolicies.map((p) => ({ value: p.id, label: p.name }))]} onValueChange={setSla} />}</Labelled>
       </div>

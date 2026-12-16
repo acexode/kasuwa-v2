@@ -4,7 +4,7 @@ import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
-import { Banner, Button, ChevronRightIcon, CloseIcon, Dialog, DropdownMenu, LineItemsIcon, MoreIcon, MultiSelect, PlusIcon, Select, Skeleton, Switch, WarningIcon, cn } from '@kasuwa/ui';
+import { Banner, Button, ChevronRightIcon, CloseIcon, Dialog, DropdownMenu, LineItemsIcon, MoreIcon, MultiSelect, PlusIcon, Select, Skeleton, Switch, WarningIcon, cn, Textarea } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import type { FieldMetadata, ListResponse } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
@@ -113,7 +113,7 @@ function RuleDialog({ rule, fields, onClose, onSaved }: { rule: AssignmentRule |
           <span className="text-[13px] font-medium">{t('when')}</span>
           {advanced ? (
             <Labelled label={t('criteria')} hint={t('criteriaHint')} error={parsed.ok ? undefined : t('criteriaInvalid')}>
-              {(id) => <textarea id={id} rows={3} value={json} placeholder='{"source":{"eq":"WEB"}}' onChange={(e) => setJson(e.target.value)} className={cn(fieldCls, '!h-auto py-2 font-mono')} />}
+              {(id) => <Textarea id={id} rows={3} value={json} placeholder='{"source":{"eq":"WEB"}}' onChange={(e) => setJson(e.target.value)} className="font-mono" />}
             </Labelled>
           ) : (
             <>

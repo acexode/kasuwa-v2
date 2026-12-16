@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Banner, Button, EmptyState, FileTextIcon, Skeleton, WarningIcon } from '@kasuwa/ui';
+import { Banner, Button, EmptyState, FileTextIcon, Skeleton, WarningIcon, Textarea } from '@kasuwa/ui';
 import { RecordChip } from '@/features/fields/chips';
 import { PageHead, TabStrip } from '@/features/sales/page-head';
 import { notify } from '@/shell/notify';
@@ -40,13 +40,13 @@ function Row({ item, open, onOpen, onDecide, busy }: { item: ApprovalItem; open:
         {open && (
           <div className="mt-1 flex flex-col gap-2">
             <label className="sr-only" htmlFor={`c-${item.id}`}>{t('comment')}</label>
-            <textarea
+            <Textarea
               id={`c-${item.id}`} ref={ref} rows={1} value={comment} placeholder={t('inbox.commentPlaceholder')} onChange={(e) => setComment(e.target.value)}
               onKeyDown={(e) => {
                 if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); act('approve'); }
                 if ((e.metaKey || e.ctrlKey) && e.key === 'Backspace') { e.preventDefault(); act('reject'); }
               }}
-              className="min-h-10 w-full resize-none rounded-control bg-surface px-3 py-2.5 text-[14px] text-ink shadow-[inset_0_0_0_1.5px_var(--k-jade)] outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-slate"
+              className="min-h-10 w-full resize-none px-3 py-2.5 text-[14px]"
             />
             <div className="flex items-center gap-2">
               <span className="text-[12.5px] text-slate">{item.submitterName ? t('inbox.commentGoes', { name: item.submitterName }) : t('commentRequired')}</span>

@@ -2,9 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { Button, Card, Field, Input, Select, Skeleton, Tabs, Tag, Textarea, cn } from '@kasuwa/ui';
+import { Button, Card, DatePicker, Field, Input, Select, Skeleton, Tabs, Tag, Textarea, cn } from '@kasuwa/ui';
 import { api } from '@/lib/api';
-import { usePreferences } from '@/lib/preferences';
+import { useFormat, usePreferences } from '@/lib/preferences';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { TICKET_STATUSES, useServiceAction, useServiceQuery } from './hooks';
 import { HoursPreviewCard } from './hours-preview';
@@ -238,6 +238,7 @@ function MonthGrid({ year, month, holidays }: { year: number; month: number; hol
 
 function HoursTab() {
   const t = useTranslations('service.admin');
+  const f = useFormat();
   const calendars = useServiceQuery<Calendar[]>('/business-hours/calendars');
   const sets = useServiceQuery<HolidaySet[]>('/business-hours/holiday-sets');
   const [sel, setSel] = useState<string | null>(null);
@@ -319,7 +320,7 @@ function HoursTab() {
         <p className="m-0 text-[12.5px] text-slate">{t('movableHint')}</p>
         <div className="flex flex-wrap gap-2">
           <Input aria-label={t('holidayName')} placeholder={t('holidayName')} value={name} onChange={(e) => setName(e.target.value)} />
-          <Input aria-label={t('holidayDate')} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <label className="w-44"><span className="sr-only">{t('holidayDate')}</span><DatePicker value={date || null} onValueChange={(d) => setDate(d ?? '')} locale={f.locale} weekStartsOn={f.weekStartsOn} placeholder={t('holidayDate')} /></label>
           <Button disabled={!name.trim() || !date || !setId} onClick={() => add.mutate(undefined)}>{t('addHoliday')}</Button>
           <Button variant="ghost" disabled={!setId || importNg.isPending} onClick={() => importNg.mutate(year + 1)}>{t('hours.importNg', { year: year + 1 })}</Button>
         </div>

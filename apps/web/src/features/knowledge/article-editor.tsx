@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CheckIcon, ChevronRightIcon, ClockIcon, Dialog, DropdownMenu, MoreIcon, SmsIcon, SparklesIcon, ViewedIcon } from '@kasuwa/ui';
+import { CheckIcon, ChevronRightIcon, ClockIcon, Dialog, DropdownMenu, MoreIcon, SmsIcon, SparklesIcon, ViewedIcon, Textarea } from '@kasuwa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
@@ -319,10 +319,10 @@ export function ArticleEditor({ article, initialTitle, onClose, onOpenArticle }:
               </div>
             )}
             <div className="flex flex-col gap-2">
-              <textarea rows={1} aria-label={te('titleLabel')} placeholder={te('titlePlaceholder')} value={title} disabled={locked} onChange={(e) => { setTitle(oneLine(e.target.value)); touch(); }} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
-                className="m-0 box-border w-full border-0 bg-transparent p-0 text-[32px] leading-[1.15] font-semibold tracking-[-0.025em] text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-text-disabled field-sizing-content resize-none" />
-              <textarea rows={1} aria-label={t('summary')} placeholder={te('summaryPlaceholder')} value={summary} disabled={locked} onChange={(e) => { setSummary(oneLine(e.target.value)); touch(); }} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
-                className="m-0 box-border w-full border-0 bg-transparent p-0 text-[16px] leading-normal text-slate-strong outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-text-disabled field-sizing-content resize-none" />
+              <Textarea rows={1} aria-label={te('titleLabel')} placeholder={te('titlePlaceholder')} value={title} disabled={locked} onChange={(e) => { setTitle(oneLine(e.target.value)); touch(); }} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
+                className="m-0 box-border w-full p-0 text-[32px] leading-[1.15] font-semibold tracking-[-0.025em] field-sizing-content resize-none" />
+              <Textarea rows={1} aria-label={t('summary')} placeholder={te('summaryPlaceholder')} value={summary} disabled={locked} onChange={(e) => { setSummary(oneLine(e.target.value)); touch(); }} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
+                className="m-0 box-border w-full p-0 text-[16px] leading-normal text-slate-strong field-sizing-content resize-none" />
               <span className={`text-[12px] tabular-nums ${count > TITLE_MAX ? 'text-status-critical-text' : 'text-slate'}`}>{te('titleHint', { count })}</span>
             </div>
             <div className="h-px bg-divider" />

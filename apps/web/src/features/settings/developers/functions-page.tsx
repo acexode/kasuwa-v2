@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { EmptyState, PlayIcon, PlusIcon, SearchIcon, Skeleton } from '@kasuwa/ui';
+import { EmptyState, PlayIcon, PlusIcon, SearchIcon, Skeleton, Textarea } from '@kasuwa/ui';
 import { notify } from '@/shell/notify';
 import { relRowBtn, Surface } from '@/features/relay/relay-ui';
 import { btnPrimary32, TypeChip } from '@/features/channels/ch-ui';
@@ -140,7 +140,7 @@ export function FunctionsPage() {
                     <span className="flex-1 text-lg font-semibold">{ti('testTitle')}</span>
                     <button type="button" className={relRowBtn} onClick={() => void runTest()}><PlayIcon size={14} />{t('functions.test')}</button>
                   </div>
-                  <Labelled label={t('functions.testInput')}>{(id) => <textarea id={id} rows={3} value={testInput} onChange={(e) => setTestInput(e.target.value)} className="w-full rounded-nav bg-surface p-3 font-mono text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:ring-2 focus-visible:ring-focus" />}</Labelled>
+                  <Labelled label={t('functions.testInput')}>{(id) => <Textarea id={id} rows={3} value={testInput} onChange={(e) => setTestInput(e.target.value)} className="w-full p-3 font-mono text-[13px]" />}</Labelled>
                   {testOut && (
                     <div data-testid="fn-test-out" className="rounded-[10px] bg-surface-sunken p-3 font-mono text-[12px] leading-[1.7]">
                       <span className={testOut.ok ? 'text-jade-deep' : 'text-status-critical-text'}>{testOut.ok ? '✓' : '✕'} {testOut.ms} ms</span>

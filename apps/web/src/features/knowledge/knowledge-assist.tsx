@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Checkbox, KnowledgeBaseIcon, Sheet, Skeleton, SparklesIcon } from '@kasuwa/ui';
+import { Banner, Checkbox, KnowledgeBaseIcon, Sheet, Skeleton, SparklesIcon, Textarea } from '@kasuwa/ui';
 import { notify } from '@/shell/notify';
 import { Pill, Seg, SearchBox, relPrimary, type PillTone } from '@/features/relay/relay-ui';
 import { eyebrow } from '@/features/relay/detail-ui';
@@ -64,8 +64,8 @@ function AskPane({ onOpenArticle }: { onOpenArticle: (id: string) => void }) {
     <div className="flex flex-col gap-4 p-6">
       <label className="flex flex-col gap-1.5 text-[13px] font-medium">
         {t('ask.label')}
-        <textarea rows={3} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={t('ask.placeholder')} onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && question.trim() && !busy) { e.preventDefault(); void ask(); } }}
-          className="w-full resize-y rounded-nav bg-surface px-3 py-2.5 text-[14px] font-normal leading-[1.55] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none placeholder:text-slate focus-visible:ring-2 focus-visible:ring-focus" />
+        <Textarea rows={3} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={t('ask.placeholder')} onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && question.trim() && !busy) { e.preventDefault(); void ask(); } }}
+          className="w-full resize-y px-3 py-2.5 text-[14px] font-normal leading-[1.55]" />
       </label>
       <div className="flex items-center gap-3">
         <span className="flex-1 text-[13px] text-slate-strong"><Checkbox checked={internal} onCheckedChange={(v) => setInternal(v === true)} label={t('ask.includeInternal')} /></span>
