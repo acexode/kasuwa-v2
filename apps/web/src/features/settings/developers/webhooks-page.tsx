@@ -41,9 +41,9 @@ function Edit({ hook, open, onOpenChange, onSecret }: { hook: Partial<Webhook> |
   const close = (o: boolean) => { if (!o) setDraft(null); onOpenChange(o); };
   return (
     <Sheet open={open} onOpenChange={close} title={cur.id ? t('webhooks.edit') : t('webhooks.new')} subtitle={ti('sheetHint')} closeLabel={ti('close')} className="!max-w-[480px]"
-      footer={<><button type="button" className={relRowBtn} onClick={() => close(false)}>{ti('cancel')}</button><button type="button" className={`${btnPrimary32} !h-9`} disabled={!cur.url || save.isPending} onClick={() => save.mutate({ ...cur, url: cur.url!, eventPatterns: cur.eventPatterns ?? [] }, { onSuccess: (w) => { close(false); if (w.secret) onSecret(w.secret); } })}>{t('save')}</button></>}>
+      footer={<><button type="button" className={relRowBtn} onClick={() => close(false)}>{ti('cancel')}</button><button type="button" className={`${btnPrimary32} !h-9`} disabled={!WEB_URL_OK(cur.url) || save.isPending} onClick={() => save.mutate({ ...cur, url: cur.url!, eventPatterns: cur.eventPatterns ?? [] }, { onSuccess: (w) => { close(false); if (w.secret) onSecret(w.secret); } })}>{t('save')}</button></>}>
       <div className="flex flex-col gap-5 p-6">
-        <Labelled label={t('webhooks.url')}>{(id) => <YouInput id={id} className="font-mono" value={cur.url ?? ''} onChange={(e) => setDraft({ ...cur, url: e.target.value })} />}</Labelled>
+        <Labelled label={t('webhooks.url')} error={cur.url && !WEB_URL_OK(cur.url) ? t('webhooks.urlInvalid') : undefined}>{(id) => <YouInput id={id} className="font-mono" value={cur.url ?? ''} onChange={(e) => setDraft({ ...cur, url: e.target.value })} />}</Labelled>
         <Labelled label={t('webhooks.patterns')} hint={t('webhooks.patternsHint')}>{(id) => <YouInput id={id} className="font-mono" value={(cur.eventPatterns ?? []).join(', ')} onChange={(e) => setDraft({ ...cur, eventPatterns: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} />}</Labelled>
         <div className="flex items-center gap-4"><span className="flex-1 text-[14px] font-medium">{t('webhooks.active')}</span><Switch aria-label={t('webhooks.active')} checked={cur.isActive ?? true} onCheckedChange={(v) => setDraft({ ...cur, isActive: v === true })} /></div>
       </div>
@@ -111,6 +111,8 @@ function Deliveries({ hook }: { hook: Webhook }) {
 }
 
 /** Settings → Webhooks: endpoints, their seven-day success and the deliveries of the one selected. */
+const WEB_URL_OK = (v?: string) => { try { const u = new URL((v ?? '').trim()); return u.protocol === 'https:' || u.protocol === 'http:'; } catch { return false; } };
+
 export function WebhooksPage() {
   const t = useTranslations('developers');
   const ti = useTranslations('intg.webhooks');

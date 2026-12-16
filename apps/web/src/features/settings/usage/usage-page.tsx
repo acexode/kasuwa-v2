@@ -193,7 +193,7 @@ export function UsagePage() {
       <TopUpDialog open={topOpen} onOpenChange={setTopOpen} creditPriceMinor={balance.data?.creditPriceMinor ?? 100} currency={balance.data?.currency ?? 'NGN'} />
 
       <Dialog open={limitOpen} onOpenChange={setLimitOpen} title={tn('usage.addLimit')}
-        footer={<button type="button" className={relPrimary} disabled={!metric || addLimit.isPending} onClick={() => addLimit.mutate()}>{t('addLimit')}</button>}>
+        footer={<button type="button" className={relPrimary} disabled={!metric || max == null || max < 0 || addLimit.isPending} onClick={() => addLimit.mutate()}>{t('addLimit')}</button>}>
         <div className="grid gap-3 md:grid-cols-2">
           <Field label={t('limitKind')}>{(id) => <Select id={id} value={kind} onValueChange={(v) => { const k = v as Limit['kind']; setKind(k); setMetric((m) => (k === 'stock' ? 'seats' : m === 'seats' ? 'ai_tokens' : m)); }} options={[{ value: 'rate', label: 'rate' }, { value: 'quota', label: 'quota' }, { value: 'stock', label: 'stock' }]} />}</Field>
           {/* Only metrics the app actually checks are offered, so a limit can never be set on something nothing counts. */}

@@ -5,6 +5,7 @@
     "diagram": "Diagramme",
     "newObjectHint": "Un objet personnalisé reçoit les champs standard, plus un nom. Ajoutez le reste depuis sa page.",
     "apiNameHint": "En camelCase, par exemple fleetVehicle. Il ne pourra pas être modifié plus tard.",
+    "apiNameInvalid": "Commencez par une minuscule, puis des lettres et chiffres uniquement, par exemple fleetVehicle.",
     "search": "Trouver un objet ou un champ",
     "view": "Regroupement",
     "byArea": "Par domaine",

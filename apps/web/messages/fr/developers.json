@@ -14,7 +14,7 @@
     "new": "Nouveau webhook",
     "edit": "Modifier le webhook",
     "empty": "Aucun webhook pour le moment",
-    "url": "URL du point de terminaison",
+    "url": "URL du point de terminaison", "urlInvalid": "Saisissez une adresse web complète commençant par https:// (ou http://).",
     "patterns": "Événements",
     "patternsHint": "Séparés par des virgules, jokers autorisés : record.*",
     "active": "Actif",
