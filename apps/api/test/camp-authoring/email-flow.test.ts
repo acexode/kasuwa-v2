@@ -241,6 +241,9 @@ describe('templates, saved blocks and helpers', () => {
     const real = await svc.preview(t.ctx, { subject: 's', bodyHtml: body, personId: vip.id });
     expect(real.html).toContain('Lagos only');
     expect(real.html).toContain('Hi Vee');
+    // `{{firstName}}` works for people as it does for list members.
+    expect((await svc.preview(t.ctx, { subject: 'Hi {{firstName|there}} {{lastName}}', bodyHtml: '<p>x</p>', personId: vip.id })).subject).toMatch(/^Hi Vee /);
+    expect((await svc.preview(t.ctx, { subject: 'Hi {{firstName|there}}', bodyHtml: '<p>x</p>' })).subject).toBe('Hi Ngozi');
     const abuja = await person({ first: 'Pat', city: 'Abuja' });
     expect((await svc.preview(t.ctx, { subject: 's', bodyHtml: body, personId: abuja.id })).html).not.toContain('Lagos only');
     mailer.sent.length = 0;

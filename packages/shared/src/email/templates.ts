@@ -17,15 +17,15 @@ export function starterTemplates(): StarterTemplate[] {
   return [
     {
       id: 'blank', name: 'Blank', description: 'Start from nothing, with just a footer.', category: 'plain', subject: '', preheader: '',
-      design: doc([text('<p>Hello {{person.name.firstName|there}},</p><p></p>'), spacer(24), footer()]),
+      design: doc([text('<p>Hello {{firstName|there}},</p><p></p>'), spacer(24), footer()]),
     },
     {
       id: 'plain-letter', name: 'Plain letter', description: 'Looks like a personal email. Often lands better than designed mail.', category: 'plain', subject: 'A quick note', preheader: '',
-      design: doc([text('<p>Hello {{person.name.firstName|there}},</p><p>Write a few short paragraphs here.</p><p>Kind regards,<br>Your name</p>'), footer()]),
+      design: doc([text('<p>Hello {{firstName|there}},</p><p>Write a few short paragraphs here.</p><p>Kind regards,<br>Your name</p>'), footer()]),
     },
     {
       id: 'newsletter', name: 'Monthly newsletter', description: 'Header image, a lead story and two short items.', category: 'newsletter', subject: 'Your monthly update', preheader: 'What happened this month and what is coming next',
-      design: doc([image('Header'), text('<h1>This month at a glance</h1><p>Hello {{person.name.firstName|there}}, here is what we have been up to.</p>'), button('Read the full story'), divider(),
+      design: doc([image('Header'), text('<h1>This month at a glance</h1><p>Hello {{firstName|there}}, here is what we have been up to.</p>'), button('Read the full story'), divider(),
         { id: id(), type: 'columns', columns: [[text('<h3>Update one</h3><p>Two lines on the first item.</p>')], [text('<h3>Update two</h3><p>Two lines on the second item.</p>')]] }, divider(), social(), footer()]),
     },
     {

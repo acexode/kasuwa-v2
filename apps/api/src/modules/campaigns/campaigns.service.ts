@@ -443,7 +443,10 @@ export class CampaignsService {
       ),
     );
     // Custom fields sit beside the standard ones (`{{person.tier}}`); the standard ones win on a clash.
-    return p ? { ...base, person: { ...(p.custom ?? {}), name: p.name, jobTitle: p.job_title, city: p.city }, company: { name: p.company } } : base;
+    if (!p) return base;
+    // `{{firstName}}` and `{{lastName}}` work for people as they do for list members; a list's own merge data wins.
+    const nm = (p.name ?? {}) as { firstName?: string; lastName?: string };
+    return { firstName: nm.firstName, lastName: nm.lastName, ...base, person: { ...(p.custom ?? {}), name: p.name, jobTitle: p.job_title, city: p.city }, company: { name: p.company } };
   }
 
   /**
@@ -471,7 +474,7 @@ export class CampaignsService {
   async preview(ctx: RequestContext, i: { subject?: string; bodyHtml?: string; design?: unknown; preheader?: string | null; plainText?: string | null; utm?: unknown; name?: string; personId?: string | null; showAllBlocks?: boolean }): Promise<{ subject: string; html: string; text: string; contact: string | null }> {
     const content = CampaignsService.buildContent(i);
     const person = i.personId ? await this.mergeContext(ctx, { email: 'preview@example.com', person_id: i.personId, merge_data: {} }) : null;
-    const mergeCtx = person ?? { email: 'ngozi@example.com', person: { name: { firstName: 'Ngozi', lastName: 'Okonkwo' }, jobTitle: 'Owner', city: 'Lagos' }, company: { name: 'Okonkwo Stores' } };
+    const mergeCtx = person ?? { email: 'ngozi@example.com', firstName: 'Ngozi', lastName: 'Okonkwo', person: { name: { firstName: 'Ngozi', lastName: 'Okonkwo' }, jobTitle: 'Owner', city: 'Lagos' }, company: { name: 'Okonkwo Stores' } };
     const utm = CampaignsService.utmOf(i.utm);
     const page = `${process.env.WEB_URL ?? 'http://localhost:3100'}/unsubscribe/preview`;
     const out = await this.renderFor(ctx, { subject: i.subject ?? '', body_html: content.html, name: i.name ?? '', preheader: i.preheader ?? null, plain_text: i.plainText ?? null, utm: utm ?? null }, { person_id: i.personId ?? null }, mergeCtx, page, { showAllBlocks: i.showAllBlocks ?? !i.personId });

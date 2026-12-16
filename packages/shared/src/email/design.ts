@@ -61,7 +61,7 @@ export function newBlock<T extends BlockType>(type: T): Extract<Block, { type: T
 function makeBlock(type: BlockType): Block {
   const id = newBlockId();
   switch (type) {
-    case 'text': return { id, type, html: '<p>Write your message here. Use {{person.name.firstName|there}} to greet people by name.</p>' };
+    case 'text': return { id, type, html: '<p>Write your message here. Use {{firstName|there}} to greet people by name.</p>' };
     case 'image': return { id, type, src: '', alt: '' };
     case 'button': return { id, type, label: 'Click here', href: 'https://', background: '#0B6E4F', color: '#FFFFFF', align: 'center' };
     case 'divider': return { id, type, color: '#D9DEE3' };
