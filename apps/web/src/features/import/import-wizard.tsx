@@ -34,10 +34,12 @@ export function targetOptions(fields: ImportPreview['fields']): { value: string;
   return out;
 }
 
+type Preflight = { ok: boolean; warnings: { code: string; severity: 'high' | 'medium' | 'info'; message: string }[] };
 type Template = { id: string; name: string; mapping: { header: string; target: string | null }[]; options: Record<string, unknown> };
 
 export function ImportWizard({ object }: { object: string }) {
   const t = useTranslations('import');
+  const tm = useTranslations('migration');
   const router = useRouter();
   const { tenant } = useParams<{ tenant: string }>();
   const meta = useObjectMeta(object);
@@ -52,6 +54,10 @@ export function ImportWizard({ object }: { object: string }) {
   const [validation, setValidation] = useState<Validation | null>(null);
   const [busy, setBusy] = useState(false);
   const [tplName, setTplName] = useState('');
+  const [presetNote, setPresetNote] = useState<{ matched: number; unmatched: number } | null>(null);
+  const [preflight, setPreflight] = useState<Preflight | null>(null);
+  const [riskOk, setRiskOk] = useState(false);
+  const [presetId, setPresetId] = useState<string | undefined>();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -59,6 +65,12 @@ export function ImportWizard({ object }: { object: string }) {
     queryKey: ['import-templates', meta.data?.id],
     enabled: !!meta.data?.id && step === 'map',
     queryFn: async () => (await api.get<ListResponse<Template>>('/import-templates', { query: { objectId: meta.data!.id } })).data,
+  });
+
+  const presets = useQuery({
+    queryKey: ['import-presets', object],
+    enabled: step === 'map',
+    queryFn: async () => (await api.get<ListResponse<{ id: string; label: string }>>('/import-presets', { query: { object } })).data,
   });
 
   const guard = async (fn: () => Promise<void>) => {
@@ -89,8 +101,18 @@ export function ImportWizard({ object }: { object: string }) {
     return (await api.put<ItemResponse<ImportJob>>(`/imports/${job!.id}/config`, { sheet, headerRow, mapping, options })).data;
   };
 
+  const applyPreset = (id: string) => guard(async () => {
+    setPresetId(id);
+    const r = (await api.post<ItemResponse<{ mapping: ColumnMapping[]; matched: unknown[]; unmatchedHeaders: string[] }>>(`/imports/${job!.id}/apply-preset`, { presetId: id })).data;
+    setMapping(r.mapping);
+    setPresetNote({ matched: r.matched.length, unmatched: r.unmatchedHeaders.length });
+  });
+
   const startRun = () => guard(async () => {
     await configure();
+    const pf = (await api.get<ItemResponse<Preflight>>(`/imports/${job!.id}/preflight`, { query: { presetId } })).data;
+    setPreflight(pf);
+    if (!pf.ok && !riskOk) return; // high-severity warning: the person must tick the box and press Import again
     await api.post(`/imports/${job!.id}/start`);
     setStep('run');
     const poll = () => {
@@ -214,6 +236,12 @@ export function ImportWizard({ object }: { object: string }) {
                     );
                   })}
                 </div>
+                {(presets.data?.length ?? 0) > 0 && (
+                  <div className="flex flex-col gap-2">
+                    <Select aria-label={tm('preset')} placeholder={tm('presetPlaceholder')} className="!w-72" onValueChange={(id) => void applyPreset(id)} options={presets.data!.map((x) => ({ value: x.id, label: x.label }))} />
+                    {presetNote && <Banner tone="warning" title={tm('presetApplied', { matched: presetNote.matched, unmatched: presetNote.unmatched })}>{tm('presetUnverified')}</Banner>}
+                  </div>
+                )}
                 <div className="flex flex-wrap items-center gap-2">
                   {(templates.data?.length ?? 0) > 0 && (
                     <Select aria-label={t('applyTemplate')} placeholder={t('applyTemplate')} className="!w-56" onValueChange={(id) => { const tp = templates.data!.find((x) => x.id === id); if (tp) setMapping(applyTemplate(preview.header, tp.mapping)); }} options={templates.data!.map((x) => ({ value: x.id, label: x.name }))} />
@@ -263,6 +291,14 @@ export function ImportWizard({ object }: { object: string }) {
                 </section>
               </aside>
             </div>
+            {preflight && preflight.warnings.filter((w) => w.severity !== 'info').length > 0 && (
+              <Banner tone={preflight.ok ? 'warning' : 'danger'} title={tm('preflightTitle')} action={<a className="underline" href={`/${tenant}/migration`}>{tm('preflightLink')}</a>}>
+                <ul className="m-0 list-disc pl-5">{preflight.warnings.filter((w) => w.severity !== 'info').map((w) => <li key={w.code}>{w.message}</li>)}</ul>
+                {!preflight.ok && (
+                  <label className="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={riskOk} onChange={(e) => setRiskOk(e.target.checked)} />{tm('preflightConfirm')}</label>
+                )}
+              </Banner>
+            )}
             <div className="flex items-center gap-3">
               <button type="button" onClick={() => setStep('sheet')} className="text-sm text-slate-strong hover:underline">← {t('chooseDifferent')}</button>
               <span className="flex-1" />

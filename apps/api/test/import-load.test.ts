@@ -4,6 +4,9 @@ import { join } from 'node:path';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
+import { sql } from 'drizzle-orm';
+import { DbService, row } from '../src/core/db/db.service';
+import { systemContext } from '../src/core/request-context/request-context';
 import { JobsService } from '../src/modules/common/jobs.service';
 import { api, signup, startApp, type TestTenant } from './helpers/app';
 
@@ -40,13 +43,14 @@ describe.skipIf(!process.env.LOAD_TEST)('import load', () => {
     expect((await A.post(`/imports/${id}/start`)).status).toBe(202);
     let last = 0;
     for (;;) {
-      const j = (await A.get(`/imports/${id}`)).body.data;
-      if (j.processedRows - last >= 10000) { last = j.processedRows; console.log(`[load] ${j.processedRows} rows at ${((Date.now() - t0) / 1000).toFixed(0)}s, heap ${(process.memoryUsage().heapUsed / 1e6).toFixed(0)}MB`); }
+      // Poll the table, not the API: the run outlasts the 15-minute access token.
+      const j = (await app.get(DbService).withTenantTx(systemContext(a.tenantId), (tx) => row<Record<string, number | string>>(tx, sql`select status, total_rows as "totalRows", processed_rows as "processedRows", created_rows as "createdRows", error_rows as "errorRows" from import_job where id = ${id}`)))!;
+      if (Number(j.processedRows) - last >= 10000) { last = Number(j.processedRows); console.log(`[load] ${j.processedRows} rows at ${((Date.now() - t0) / 1000).toFixed(0)}s, heap ${(process.memoryUsage().heapUsed / 1e6).toFixed(0)}MB`); }
       if (j.status === 'DONE' || j.status === 'FAILED') {
         const secs = (Date.now() - t0) / 1000;
         console.log(`[load] ${j.status}: ${JSON.stringify(j)} in ${secs.toFixed(1)}s = ${(ROWS / secs).toFixed(0)} rows/s, rss ${(process.memoryUsage().rss / 1e6).toFixed(0)}MB`);
         expect(j.status).toBe('DONE');
-        expect(j.createdRows + j.errorRows).toBe(ROWS);
+        expect(Number(j.createdRows) + Number(j.errorRows)).toBe(ROWS);
         break;
       }
       await new Promise((r) => setTimeout(r, 1000));
