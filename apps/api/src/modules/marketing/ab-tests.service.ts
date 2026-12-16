@@ -7,8 +7,13 @@ import { systemContext, type RequestContext } from '../../core/request-context/r
 import { CampaignsService } from '../campaigns/campaigns.service';
 import { verdict as abVerdict, type Verdict } from './ab-stats';
 
+/** What an email A/B test varies. The sender tells variants apart only by that one thing; the rest is copied from the campaign. */
+export const EMAIL_AB_VARIABLES = ['subject', 'preheader', 'from_name', 'content'] as const;
+
 export const AbTestInput = z.object({
-  variants: z.array(z.object({ label: z.string().min(1).max(40), subject: z.string().min(1), bodyHtml: z.string().min(1), percent: z.number().int().min(1).max(100) })).min(2).max(5),
+  variable: z.enum(EMAIL_AB_VARIABLES).default('subject'),
+  /** Anything a variant leaves out is the campaign's own value, so a subject test only has to write the subjects. */
+  variants: z.array(z.object({ label: z.string().min(1).max(40), subject: z.string().min(1).optional(), bodyHtml: z.string().min(1).optional(), preheader: z.string().max(200).optional(), fromName: z.string().max(120).optional(), percent: z.number().int().min(1).max(100) })).min(2).max(5),
   /** Share of the audience that takes part in the test; the rest waits for the winner. */
   testPercent: z.number().int().min(1).max(100).default(20),
   winnerMetric: z.enum(['open', 'click']).default('open'),
@@ -32,7 +37,7 @@ export function assignVariants(testN: number, percents: number[]): number[] {
 }
 
 type Variant = { id: string; label: string; percent: number };
-type TestRow = { campaign_id: string; tenant_id: string; test_percent: number; winner_metric: 'open' | 'click'; winner_after_hours: number; confidence_threshold: number; deadline_hours: number; status: string; winner_variant_id: string | null; started_at: string | null };
+type TestRow = { variable: string; campaign_id: string; tenant_id: string; test_percent: number; winner_metric: 'open' | 'click'; winner_after_hours: number; confidence_threshold: number; deadline_hours: number; status: string; winner_variant_id: string | null; started_at: string | null };
 
 @Injectable()
 export class AbTestService {
@@ -41,13 +46,16 @@ export class AbTestService {
   async configure(ctx: RequestContext, campaignId: string, body: unknown) {
     const b = parse(AbTestInput, body);
     return this.db.withTenantTx(ctx, async (tx) => {
-      const c = await row<{ status: string }>(tx, sql`select status from message_campaign where id = ${campaignId} and tenant_id = ${ctx.tenantId} for update`);
+      const c = await row<{ status: string; subject: string; body_html: string }>(tx, sql`select status, subject, body_html from message_campaign where id = ${campaignId} and tenant_id = ${ctx.tenantId} for update`);
       if (!c) throw notFound('Campaign not found');
       if (c.status !== 'draft') throw conflict('Only draft campaigns can be set up for an A/B test');
+      const need = { subject: 'subject', preheader: 'preheader', from_name: 'fromName', content: 'bodyHtml' }[b.variable] as 'subject' | 'preheader' | 'fromName' | 'bodyHtml';
+      const missing = b.variants.findIndex((v) => !v[need]?.trim());
+      if (missing !== -1) throw badRequest(`Each version needs its own ${b.variable.replace('_', ' ')}`, [{ field: `variants.${missing}.${need}`, message: 'required' }]);
       await tx.execute(sql`delete from campaign_variant where campaign_id = ${campaignId}`);
-      for (const v of b.variants) await tx.execute(sql`insert into campaign_variant (tenant_id, campaign_id, label, subject, body_html, percent) values (${ctx.tenantId}, ${campaignId}, ${v.label}, ${v.subject}, ${v.bodyHtml}, ${v.percent})`);
-      await tx.execute(sql`insert into campaign_ab_test (campaign_id, tenant_id, test_percent, winner_metric, winner_after_hours, confidence_threshold, deadline_hours, status) values (${campaignId}, ${ctx.tenantId}, ${b.testPercent}, ${b.winnerMetric}, ${b.winnerAfterHours}, ${b.confidenceThreshold}, ${b.deadlineHours}, 'draft')
-        on conflict (campaign_id) do update set test_percent = excluded.test_percent, winner_metric = excluded.winner_metric, winner_after_hours = excluded.winner_after_hours, confidence_threshold = excluded.confidence_threshold, deadline_hours = excluded.deadline_hours, status = 'draft', winner_variant_id = null, started_at = null, decided_at = null`);
+      for (const v of b.variants) await tx.execute(sql`insert into campaign_variant (tenant_id, campaign_id, label, subject, body_html, percent, preheader, from_name) values (${ctx.tenantId}, ${campaignId}, ${v.label}, ${b.variable === 'subject' ? v.subject! : c.subject}, ${b.variable === 'content' ? v.bodyHtml! : c.body_html}, ${v.percent}, ${b.variable === 'preheader' ? v.preheader! : null}, ${b.variable === 'from_name' ? v.fromName! : null})`);
+      await tx.execute(sql`insert into campaign_ab_test (campaign_id, tenant_id, test_percent, winner_metric, winner_after_hours, confidence_threshold, deadline_hours, status, variable) values (${campaignId}, ${ctx.tenantId}, ${b.testPercent}, ${b.winnerMetric}, ${b.winnerAfterHours}, ${b.confidenceThreshold}, ${b.deadlineHours}, 'draft', ${b.variable})
+        on conflict (campaign_id) do update set variable = excluded.variable, test_percent = excluded.test_percent, winner_metric = excluded.winner_metric, winner_after_hours = excluded.winner_after_hours, confidence_threshold = excluded.confidence_threshold, deadline_hours = excluded.deadline_hours, status = 'draft', winner_variant_id = null, started_at = null, decided_at = null`);
       return this.readTx(tx, ctx.tenantId, campaignId);
     });
   }
@@ -55,8 +63,8 @@ export class AbTestService {
   private async readTx(tx: Tx, tenantId: string, campaignId: string) {
     const t = await row<TestRow>(tx, sql`select * from campaign_ab_test where campaign_id = ${campaignId} and tenant_id = ${tenantId}`);
     if (!t) return null;
-    const variants = await rows<{ id: string; label: string; subject: string; percent: number; sent: number; opened: number; clicked: number }>(tx, sql`
-      select v.id, v.label, v.subject, v.percent,
+    const variants = await rows<{ id: string; label: string; subject: string; preheader: string | null; fromName: string | null; percent: number; sent: number; opened: number; clicked: number }>(tx, sql`
+      select v.id, v.label, v.subject, v.preheader, v.from_name as "fromName", v.percent,
         (select count(*)::int from campaign_delivery d where d.variant_id = v.id and d.status in ('sent', 'delivered', 'bounced', 'complained')) as sent,
         (select count(*)::int from campaign_delivery d where d.variant_id = v.id and d.opened_at is not null) as opened,
         (select count(*)::int from campaign_delivery d where d.variant_id = v.id and d.clicked_at is not null) as clicked
@@ -64,7 +72,7 @@ export class AbTestService {
     const verdict = AbTestService.verdictOf(variants, t.winner_metric, t.confidence_threshold);
     // While testing, the page says whether it is still gathering evidence or has run out of time without a clear result.
     const deadlineAt = t.started_at ? new Date(new Date(t.started_at).getTime() + (t.winner_after_hours + t.deadline_hours) * 3_600_000).toISOString() : null;
-    return { campaignId, testPercent: t.test_percent, winnerMetric: t.winner_metric, winnerAfterHours: t.winner_after_hours, confidenceThreshold: t.confidence_threshold, deadlineHours: t.deadline_hours, status: t.status, winnerVariantId: t.winner_variant_id, startedAt: t.started_at, deadlineAt, verdict, variants };
+    return { campaignId, variable: t.variable, testPercent: t.test_percent, winnerMetric: t.winner_metric, winnerAfterHours: t.winner_after_hours, confidenceThreshold: t.confidence_threshold, deadlineHours: t.deadline_hours, status: t.status, winnerVariantId: t.winner_variant_id, startedAt: t.started_at, deadlineAt, verdict, variants };
   }
 
   async get(ctx: RequestContext, campaignId: string) {

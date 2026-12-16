@@ -1,4 +1,4 @@
-import { Inject, Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional, type OnModuleInit } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { DbService, row, rows, type Tx } from '../../core/db/db.service';
@@ -93,7 +93,7 @@ export const TestSendInput = z.object({
 }).refine((v) => !!v.text?.trim() || !!v.template, { message: 'Nothing to send', path: ['text'] });
 
 @Injectable()
-export class BroadcastsService {
+export class BroadcastsService implements OnModuleInit {
   private readonly gate = new SendGateService();
 
   constructor(
@@ -103,6 +103,14 @@ export class BroadcastsService {
     @Optional() private readonly campaigns?: CampaignsService,
     @Optional() private readonly audit?: AuditService,
   ) {}
+
+  /** Email campaigns that target a segment or an event get the same consent, suppression and frequency-cap rules as a broadcast. */
+  onModuleInit(): void {
+    this.campaigns?.registerAudienceResolver(async (tx, tenantId, a) => {
+      const { audience } = await this.audience(tx, tenantId, { segment_id: a.segmentId, event_audience: a.eventAudience, channel: 'email' } as BroadcastRow);
+      return audience.map((x) => ({ email: x.phone, personId: x.personId }));
+    });
+  }
 
   private get consent(): ConsentPort { return this.consentPort ?? denyConsentFallback; }
   private get channels(): ChannelSendPort { return this.channelPort ?? unavailableChannelFallback; }

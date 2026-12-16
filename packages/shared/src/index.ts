@@ -11,3 +11,4 @@ export * from './app-manifest';
 export * from './expression';
 export * from './marketing';
 export * from './navigation-presets';
+export * from './email';
