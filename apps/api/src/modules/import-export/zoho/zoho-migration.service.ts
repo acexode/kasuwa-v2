@@ -5,6 +5,9 @@ import { DbService, row, rows } from '../../../core/db/db.service';
 import type { RequestContext } from '../../../core/request-context/request-context';
 import { RECORDS_GATEWAY, type RecordsGateway } from '../../common/records-gateway';
 import { fileKind, readRows } from '../spreadsheet';
+import { badRequest } from '../../../core/http/problem';
+import { buildRecord, RelationResolver } from '../import-engine';
+import type { CoerceOptions } from '../field-values';
 import { applyZohoPreset } from './zoho-presets';
 import { preflightWarnings } from './preflight';
 
@@ -28,6 +31,40 @@ export class ZohoMigrationService {
       if (r.rowNumber > j.headerRow) break;
     }
     return [];
+  }
+
+  /**
+   * Dry run over EVERY row (the plain validate only reads the first 500). Writes nothing. Relation cells are resolved
+   * by name per chunk, so a contact whose account is missing is reported here rather than at import time.
+   */
+  async validateAll(ctx: RequestContext, importId: string) {
+    const j = await this.job(ctx, importId);
+    if (!j.mapping.some((m) => m.target)) throw badRequest('Map at least one column first');
+    const obj = await this.gateway.getObject(ctx, j.objectId);
+    const opts = await this.db.withTenantTx(ctx, (tx) => row<{ options: CoerceOptions }>(tx, sql`select options from import_job where id = ${importId}`));
+    const relations = new RelationResolver(this.gateway, ctx);
+    const coerce: CoerceOptions = { ...(opts?.options ?? {}), resolveRelation: relations.resolve };
+    const errors: { rowNumber: number; errors: string[] }[] = [];
+    let checked = 0;
+    let invalid = 0;
+    let chunk: { rowNumber: number; cells: unknown[] }[] = [];
+    const flush = async () => {
+      await relations.prefetch(chunk.map((r) => r.cells), j.mapping, obj);
+      for (const r of chunk) {
+        if (r.cells.every((c) => c === null || c === undefined || String(c).trim() === '')) continue;
+        checked++;
+        const { errors: errs } = buildRecord(r.cells, j.mapping, obj, coerce);
+        if (errs.length) { invalid++; if (errors.length < 50) errors.push({ rowNumber: r.rowNumber, errors: errs }); }
+      }
+      chunk = [];
+    };
+    for await (const r of readRows(j.sourcePath, fileKind(j.fileName), { sheet: j.sheet ?? undefined })) {
+      if (r.rowNumber <= j.headerRow) continue;
+      chunk.push(r);
+      if (chunk.length >= 500) await flush();
+    }
+    await flush();
+    return { checked, valid: checked - invalid, invalid, errors, wholeFile: true };
   }
 
   async applyPreset(ctx: RequestContext, importId: string, presetId: string) {

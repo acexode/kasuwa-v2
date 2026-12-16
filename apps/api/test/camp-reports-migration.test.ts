@@ -51,6 +51,19 @@ describe('Zoho migration', () => {
     expect(pf.warnings.map((w: { code: string }) => w.code)).toEqual(['NO_SUPPRESSION_DATA', 'OPT_OUT_COLUMN_UNMAPPED', 'UNVERIFIED_PRESET']);
   });
 
+  it('validates every row, not just the first 500', async () => {
+    const lines = ['First Name,Last Name,Email'];
+    for (let i = 0; i < 700; i++) lines.push(`F${i},L${i},${i === 650 ? 'not-an-email' : `v${i}@example.com`}`);
+    const up = await upload(a, file('big.csv', lines.join('\n')), { object: 'person' }, '/api/v1/imports');
+    const id = up.body.data.id;
+    const pre = (await A.get(`/imports/${id}/preview`)).body.data;
+    await A.raw('put' as never, `/imports/${id}/config`).send({ headerRow: 1, mapping: pre.suggestedMapping, options: { dedup: 'create' } });
+    expect((await A.post(`/imports/${id}/validate`)).body.data).toMatchObject({ checked: 500, invalid: 0 }); // the old check misses row 651
+    const all = (await A.post(`/imports/${id}/validate-all`)).body.data;
+    expect(all).toMatchObject({ checked: 700, invalid: 1, wholeFile: true });
+    expect(all.errors[0].rowNumber).toBe(652);
+  });
+
   it('lists presets', async () => {
     const r = (await A.get('/import-presets?object=ticket')).body.data;
     expect(r.map((p: { id: string }) => p.id)).toEqual(['zoho-desk-tickets']);

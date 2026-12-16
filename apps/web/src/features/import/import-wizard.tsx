@@ -63,6 +63,7 @@ export function ImportWizard({ object }: { object: string }) {
   const [tplName, setTplName] = useState('');
   const [presetNote, setPresetNote] = useState<{ matched: number; unmatched: number } | null>(null);
   const [preflight, setPreflight] = useState<Preflight | null>(null);
+  const [queuedPolls, setQueuedPolls] = useState(0);
   const [riskOk, setRiskOk] = useState(false);
   const [presetId, setPresetId] = useState<string | undefined>();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -130,6 +131,7 @@ export function ImportWizard({ object }: { object: string }) {
           const j = (await api.get<ItemResponse<ImportJob>>(`/imports/${job!.id}`)).data;
           failures = 0;
           setJob((o) => ({ ...o, ...j }));
+          setQueuedPolls((n) => (j.status === 'QUEUED' ? n + 1 : 0));
           if (j.status === 'DONE' || j.status === 'FAILED') setStep('results');
           else poll();
         } catch (e) {
@@ -301,7 +303,7 @@ export function ImportWizard({ object }: { object: string }) {
                       )}
                     </div>
                   )}
-                  <Button variant="secondary" size="sm" disabled={busy || !mappedCount} className="mt-1 self-start" onClick={() => void guard(async () => { await configure(); setValidation((await api.post<ItemResponse<Validation>>(`/imports/${job!.id}/validate`)).data); })}>{t('validate')}</Button>
+                  <Button variant="secondary" size="sm" disabled={busy || !mappedCount} className="mt-1 self-start" onClick={() => void guard(async () => { await configure(); setValidation((await api.post<ItemResponse<Validation>>(`/imports/${job!.id}/validate-all`)).data); })}>{t('validate')}</Button>
                 </section>
               </aside>
             </div>
@@ -326,6 +328,7 @@ export function ImportWizard({ object }: { object: string }) {
           <section className="flex max-w-[720px] flex-col gap-3" aria-live="polite">
             <ProgressBar label={t('importing')} value={job.status === 'DONE' ? 100 : pct} />
             <p className="m-0">{t('progress', { done: job.processedRows, total: total ?? '…' })}</p>
+            {job.status === 'QUEUED' && queuedPolls >= 10 && <Banner tone="warning" title={tm('waitingForWorker')}>{tm('waitingForWorkerHint')}</Banner>}
           </section>
         )}
 

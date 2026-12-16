@@ -35,5 +35,7 @@
   "preflightLink": "Import suppression data",
   "preflightConfirm": "I understand and want to import contacts without suppression data",
   "step2": "2. Contacts, accounts and the rest",
-  "step2Hint": "Use Import on the Accounts, Contacts, Deals or Tickets list. Accounts go first so contacts can find them."
+  "step2Hint": "Use Import on the Accounts, Contacts, Deals or Tickets list. Accounts go first so contacts can find them.",
+  "waitingForWorker": "Waiting for a worker to pick this import up",
+  "waitingForWorkerHint": "The import is queued but nothing has started it. Background imports need the worker process to be running (or WORKER_INLINE=true on the API). Ask whoever runs the server to start it; the import will continue by itself."
 }

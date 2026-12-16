@@ -26,6 +26,11 @@ export class ZohoMigrationController {
     return { data: await this.migration.applyPreset(ctx, id, parse(z.object({ presetId: z.string() }), body).presetId) };
   }
 
+  @Post('imports/:id/validate-all')
+  async validateAll(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) {
+    return { data: await this.migration.validateAll(ctx, id) };
+  }
+
   @Get('imports/:id/preflight')
   async preflight(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Query('presetId') presetId?: string) {
     return { data: await this.migration.preflight(ctx, id, presetId) };
