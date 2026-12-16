@@ -109,3 +109,11 @@ describe('bulk import path', () => {
     expect((b.gw.tables.get('person')![0]!.name as { firstName: string }).firstName).toBe('A2');
   });
 });
+
+describe('auto-mapping synonyms', () => {
+  it('maps Company to the account relation when the object has one, and leaves Created on alone (system field)', async () => {
+    const { autoMap } = await import('../import-engine');
+    expect(autoMap(['Company', 'Created on', 'Email'], personObj).map((m) => m.target)).toEqual(['companyId', null, 'emails.primaryEmail']);
+    expect(autoMap(['Company'], { ...personObj, fields: personObj.fields.filter((f) => f.apiName !== 'companyId') }).map((m) => m.target)).toEqual([null]);
+  });
+});

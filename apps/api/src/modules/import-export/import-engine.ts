@@ -24,6 +24,9 @@ const SUBFIELD_ALIASES: Record<string, string> = {
   country: 'address.country', street: 'address.street1',
 };
 
+/** Whole-field synonyms (the field's own label differs). Only applied when the object has that importable field. */
+const FIELD_ALIASES: Record<string, string> = { company: 'companyId', 'company name': 'companyId', 'account name': 'companyId', organisation: 'companyId', organization: 'companyId' };
+
 const norm = (s: string) => s.toLowerCase().replace(/[_\-\s]+/g, ' ').trim();
 
 /** Suggests a mapping from header names to fields (by api name, label, or common aliases). */
@@ -39,6 +42,7 @@ export function autoMap(headers: string[], obj: ObjectMeta): ColumnMapping[] {
     let target: string | null = null;
     const f = byName.get(n);
     if (f) target = f.apiName;
+    else if (FIELD_ALIASES[n] && obj.fields.some((x) => x.apiName === FIELD_ALIASES[n] && isImportable(x))) target = FIELD_ALIASES[n]!;
     else if (SUBFIELD_ALIASES[n]) {
       const t = SUBFIELD_ALIASES[n]!;
       const root = t.split('.')[0]!;
