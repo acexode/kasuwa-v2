@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { systemContext } from '../../../core/request-context/request-context';
 import { demoObjects, MemoryGateway } from '../../common/memory-gateway';
-import type { CreateManyResult, ObjectMeta } from '../../common/records-gateway';
+import type { CreateManyResult, ObjectMeta, RecordsGateway } from '../../common/records-gateway';
 import { runImport, type ColumnMapping } from '../import-engine';
 import { preflightWarnings } from './preflight';
 import { extractEmails } from './suppression-extract';
@@ -79,7 +79,8 @@ describe('bulk import path', () => {
     const calls = { many: 0, single: 0 };
     const orig = gw.create.bind(gw);
     gw.create = async (...a) => (calls.single++, orig(...a));
-    gw.createMany = async (c, o, rows): Promise<CreateManyResult[]> => {
+    const gateway: RecordsGateway = gw;
+    gateway.createMany = async (c, o, rows): Promise<CreateManyResult[]> => {
       calls.many++;
       const out: CreateManyResult[] = [];
       for (const r of rows) out.push(String((r.emails as { primaryEmail: string }).primaryEmail).startsWith('boom') ? { ok: false, error: 'boom' } : { ok: true, record: await orig(c, o, r) });

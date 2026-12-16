@@ -26,14 +26,11 @@ create table suppression_import (
 create index suppression_import_tenant_idx on suppression_import (tenant_id, created_at desc);
 select kasuwa_enable_tenant_rls('suppression_import');
 
--- Reporting columns, filled when the open/click is recorded. The IP address itself is never stored: only the coarse
+-- Reporting columns, filled when the open/click is recorded (device and client are parsed from user_agent at report time). The IP address itself is never stored: only the coarse
 -- location derived from it (country, and city only when the deployment's geo source provides one).
 alter table email_event add column country text;
 alter table email_event add column region text;
 alter table email_event add column city text;
-alter table email_event add column device_type text;
-alter table email_event add column os text;
-alter table email_event add column email_client text;
 alter table email_event add column is_apple_mpp boolean not null default false;
 -- Bounce category / unsubscribe reason text, when the source supplied one.
 alter table email_event add column reason text;
