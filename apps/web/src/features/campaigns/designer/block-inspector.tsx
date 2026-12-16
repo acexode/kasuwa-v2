@@ -84,7 +84,7 @@ export function BlockInspector({ design, onChange, block, segments }: Props) {
       {block.type === 'text' || block.type === 'image' || block.type === 'button' || block.type === 'social' ? (
         <Field label={t('align')}>{() => <SegmentedControl aria-label={t('align')} value={('align' in block && block.align) || (block.type === 'text' ? 'left' : 'center')} onValueChange={(v) => patch({ align: v })} options={ALIGN.map((a) => ({ value: a, label: t(`aligns.${a}`) }))} />}</Field>
       ) : null}
-      <RuleEditor key={block.id} rule={block.rule} segments={segments} onChange={(rule) => patch({ rule })} />
+      <RuleEditor key={`${block.id}:rule`} rule={block.rule} segments={segments} onChange={(rule) => patch({ rule })} />
     </div>
   );
 }

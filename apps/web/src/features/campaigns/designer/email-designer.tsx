@@ -5,7 +5,7 @@ import { useCallback, useMemo, useRef, useState, type DragEvent } from 'react';
 import { renderBlockFragment, newBlock, type Block, type BlockType, type Design } from '@kasuwa/shared';
 import { ArrowDownIcon, ArrowUpIcon, Button, CloseIcon, cn, CopyIcon, DragHandleIcon, IconButton, StarIcon, Tag, TrashIcon } from '@kasuwa/ui';
 import { BlockInspector, type SegmentOption } from './block-inspector';
-import { duplicateBlock, findBlock, insertBlock, moveBlock, nudgeBlock, removeBlock, withNewIds, type Loc } from './model';
+import { appendIndex, duplicateBlock, findBlock, insertBlock, moveBlock, nudgeBlock, removeBlock, withNewIds, type Loc } from './model';
 
 export type SavedBlock = { id: string; name: string; block: Block };
 
@@ -53,12 +53,12 @@ export function EmailDesigner({ design, onChange, savedBlocks, segments, onSaveB
 
   const add = (type: BlockType) => {
     const b = newBlock(type);
-    apply(insertBlock(design, b, { parent: null, col: 0 }, design.blocks.length));
+    apply(insertBlock(design, b, { parent: null, col: 0 }, appendIndex(design)));
     setSelected(b.id);
   };
   const addSaved = (b: Block) => {
     const copy = withNewIds(b);
-    apply(insertBlock(design, copy, { parent: null, col: 0 }, design.blocks.length));
+    apply(insertBlock(design, copy, { parent: null, col: 0 }, appendIndex(design)));
     setSelected(copy.id);
   };
 
@@ -232,7 +232,8 @@ function BlockCard({ block, design, selected, first, last, onSelect, onDragStart
       {block.rule ? <Tag className="absolute left-1 top-1 z-10">{t('conditional')}</Tag> : null}
       {block.type === 'columns' ? renderColumns?.() : (
         // The markup comes from our own renderer, which sanitises text and HTML blocks.
-        <div dangerouslySetInnerHTML={{ __html: html || `<div style="padding:16px;color:#6B7280;font:14px Arial">${t(`blocks.${block.type}`)}</div>` }} />
+        // A link in the canvas selects the block; it must never take the editor to the link's address.
+        <div onClickCapture={(e) => { if ((e.target as HTMLElement).closest('a')) e.preventDefault(); }} dangerouslySetInnerHTML={{ __html: html || `<div style="padding:16px;color:#6B7280;font:14px Arial">${t(`blocks.${block.type}`)}</div>` }} />
       )}
     </div>
   );

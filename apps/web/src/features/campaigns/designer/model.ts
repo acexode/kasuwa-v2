@@ -90,3 +90,9 @@ export function nudgeBlock(d: Design, id: string, dir: -1 | 1): Design {
 export const isEmptyDesign = (d: Design): boolean => d.blocks.length === 0;
 
 export const hexOk = (v: string): boolean => /^#[0-9a-fA-F]{6}$/.test(v);
+
+/** Where a block added by click goes: the end, but above a closing footer so the unsubscribe line stays last. */
+export function appendIndex(d: Design): number {
+  const last = d.blocks[d.blocks.length - 1];
+  return last?.type === 'footer' ? d.blocks.length - 1 : d.blocks.length;
+}

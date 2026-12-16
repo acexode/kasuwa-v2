@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptyDesign, newBlock, type Design } from '@kasuwa/shared';
-import { duplicateBlock, findBlock, insertBlock, moveBlock, nudgeBlock, removeBlock, updateBlock } from './model';
+import { appendIndex, duplicateBlock, findBlock, insertBlock, moveBlock, nudgeBlock, removeBlock, updateBlock } from './model';
 
 const mk = (): { d: Design; ids: string[]; cols: string } => {
   const a = newBlock('text');
@@ -44,5 +44,15 @@ describe('designer model', () => {
     expect(r.design.blocks).toHaveLength(4);
     expect(r.design.blocks[1]!.id).toBe(r.newId);
     expect(r.newId).not.toBe(ids[0]);
+  });
+});
+
+describe('appendIndex', () => {
+  it('stays above a closing footer', () => {
+    const d = emptyDesign();
+    d.blocks = [newBlock('text'), newBlock('footer')];
+    expect(appendIndex(d)).toBe(1);
+    d.blocks = [newBlock('text')];
+    expect(appendIndex(d)).toBe(1);
   });
 });

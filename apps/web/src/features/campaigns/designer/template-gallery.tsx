@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { Design } from '@kasuwa/shared';
@@ -81,6 +81,7 @@ export function TemplateGallery({ open, onOpenChange, onPick }: { open: boolean;
 /** Names the current email and saves it as a workspace template. */
 export function SaveTemplateDialog({ open, onOpenChange, defaultName, payload }: { open: boolean; onOpenChange: (o: boolean) => void; defaultName: string; payload: () => Record<string, unknown> }) {
   const t = useTranslations('emailComposer.gallery');
+  const qc = useQueryClient();
   const [name, setName] = useState(defaultName);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -89,6 +90,7 @@ export function SaveTemplateDialog({ open, onOpenChange, defaultName, payload }:
     setError(null);
     try {
       await api.post('/email-design/templates', { ...payload(), name: name.trim() });
+      void qc.invalidateQueries({ queryKey: key() });
       notify.success(t('saved'));
       onOpenChange(false);
     } catch (e) {
