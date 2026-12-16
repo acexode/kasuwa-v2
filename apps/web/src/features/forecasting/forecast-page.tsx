@@ -1,5 +1,6 @@
 'use client';
 
+import { PageTitle } from '@/shell/page-chrome';
 import { userDateTimeFormat, userNumberFormat } from '@/lib/locale-defaults';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -113,6 +114,7 @@ export function ForecastPage() {
   return (
     <RelayPage>
       <Crumbs items={[t('crumb'), t('title')]} />
+      {empty && <PageTitle>{t('title')}</PageTitle>}
       {empty ? (
         <EmptyState title={t('noCalendar')} description={t('noCalendarHint')} action={<Button variant="primary" onClick={() => setSetup(true)}>{t('setupCalendar')}</Button>} />
       ) : periods.isPending || !period ? (

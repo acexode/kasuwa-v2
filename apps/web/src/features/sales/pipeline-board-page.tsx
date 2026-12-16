@@ -9,7 +9,7 @@ import { api, getTenant } from '@/lib/api';
 import type { ListResponse, Money, RecordRow } from '@/lib/contracts';
 import { formatMoney } from '@/lib/format';
 import { qk } from '@/lib/query-client';
-import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { BreadcrumbSlot, PageTitle } from '@/shell/page-chrome';
 import { notify } from '@/shell/notify';
 import { openSidePanel } from '@/shell/registry/side-panels';
 import { useTitle } from '@/features/fields/titles';
@@ -153,6 +153,7 @@ export function PipelineBoardPage() {
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
       <BreadcrumbSlot><Breadcrumb items={[{ label: tShell('rail.opportunities') }, { label: pipelineName }]} navLabel={tViews('breadcrumb')} /></BreadcrumbSlot>
+      <PageTitle>{pipelineName}</PageTitle>
       <div className="flex flex-col px-6 pt-[22px] max-sm:px-4">
         <div className="flex flex-wrap items-center gap-4 pb-3">
           <div className="flex flex-1 flex-col gap-2">

@@ -292,7 +292,7 @@ export function DataGrid<T>({
                   <div
                     role="separator"
                     aria-orientation="vertical"
-                    aria-label={`Resize ${c.id}`}
+                    aria-label={`Resize ${typeof c.header === 'string' ? c.header : c.id}`}
                     tabIndex={-1}
                     onPointerDown={startResize(c, i)}
                     onKeyDown={resizeByKey(c, i)}

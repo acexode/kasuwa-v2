@@ -1,5 +1,6 @@
 'use client';
 
+import { PageTitle } from '@/shell/page-chrome';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -185,6 +186,7 @@ export function SegmentBuilderPage({ id }: { id?: string }) {
   return (
     <RelayPage>
       <MarketingNav current="segments" />
+      <PageTitle>{title}</PageTitle>
       <div className="flex flex-wrap items-start gap-4">
         <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-1.5">
           <Crumbs items={[{ label: t('crumb.marketing'), href: `/${tenant}/marketing/segments` }, { label: t('crumb.segments'), href: `/${tenant}/marketing/segments` }, title]} />

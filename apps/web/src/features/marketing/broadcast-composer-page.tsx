@@ -1,5 +1,6 @@
 'use client';
 
+import { PageTitle } from '@/shell/page-chrome';
 import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -243,6 +244,7 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
   return (
     <RelayPage>
       <MarketingNav current="broadcasts" />
+      <PageTitle>{title}</PageTitle>
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-1.5">
           <Crumbs items={[{ label: t('crumb.marketing'), href: `/${tenant}/marketing/broadcasts` }, { label: t('crumb.broadcasts'), href: `/${tenant}/marketing/broadcasts` }, title]} />

@@ -8,7 +8,7 @@ import { api, getTenant } from '@/lib/api';
 import type { ItemResponse, ListResponse } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
-import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
+import { BreadcrumbSlot, PageActions, PageTitle } from '@/shell/page-chrome';
 import { usePrompt } from '@/shell/confirm';
 
 type Model = { id: string; name: string; status: 'PLANNING' | 'ACTIVE' | 'ARCHIVED' };
@@ -86,6 +86,7 @@ export function TerritoriesPage() {
   return (
     <div className="p-4">
       <BreadcrumbSlot><Breadcrumb navLabel={t('breadcrumb')} items={[{ label: t('title') }]} /></BreadcrumbSlot>
+      <PageTitle>{t('title')}</PageTitle>
       <PageActions>
         <Button size="sm" variant="secondary" onClick={async () => { const n = await prompt({ title: t('newModel'), label: t('newModelPrompt'), confirmLabel: t('newModel') }); if (n) createModel.mutate(n); }}>{t('newModel')}</Button>
         {selected && <Button size="sm" variant="primary" onClick={() => setAddOpen(true)}>{t('addTerritory')}</Button>}

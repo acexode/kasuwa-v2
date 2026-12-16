@@ -37,3 +37,8 @@ export function PageActions({ children }: { children: ReactNode }) {
   const el = useContext(Ctx)?.actions;
   return el ? createPortal(children, el) : null;
 }
+
+/** Visually hidden page heading for screens whose visible title lives in the breadcrumb. */
+export function PageTitle({ children }: { children: ReactNode }) {
+  return <h1 className="sr-only">{children}</h1>;
+}
