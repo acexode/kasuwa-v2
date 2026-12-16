@@ -110,7 +110,8 @@ export function ImportWizard({ object }: { object: string }) {
   const mappedCount = mapping.filter((m) => m.target).length;
   const NONE = '__none__';
   const stepIdx = STEPS.indexOf(step);
-  const pct = job?.totalRows ? Math.round((job.processedRows / job.totalRows) * 100) : 0;
+  const total = job?.totalRows ?? preview?.totalRows ?? null;
+  const pct = total ? Math.min(100, Math.round(((job?.processedRows ?? 0) / total) * 100)) : 0;
   const unmatched = preview ? preview.header.length - mappedCount : 0;
   const sample = (i: number) => (preview?.rows.slice(0, 2) ?? []).map((r) => String(r.cells[i] ?? '')).filter(Boolean).join(' · ');
   const labelOf = (target: string | null) => targets.find((x) => x.value === target)?.label ?? target ?? '';
@@ -146,7 +147,7 @@ export function ImportWizard({ object }: { object: string }) {
           <h1 className="mb-1.5 mt-2 text-[length:var(--k-type-display,32px)] font-semibold leading-[1.15] tracking-[-0.025em] max-sm:text-2xl">{t(`title.${step}`)}</h1>
           {step === 'map' && job && preview ? (
             <p className="m-0 text-[15px] text-slate-strong">
-              <span className="font-mono text-sm">{job.fileName}</span> · {t('rowsAndColumns', { rows: job.totalRows ?? preview.rows.length, columns: preview.header.length })} {t('matchedSummary', { matched: mappedCount, need: unmatched })}
+              <span className="font-mono text-sm">{job.fileName}</span> · {t('rowsAndColumns', { rows: preview.totalRows ?? job.totalRows ?? preview.rows.length, columns: preview.header.length })} {t('matchedSummary', { matched: mappedCount, need: unmatched })}
             </p>
           ) : (
             <p className="m-0 text-[15px] text-slate-strong">{t(`lead.${step}`)}</p>
@@ -246,7 +247,7 @@ export function ImportWizard({ object }: { object: string }) {
                 </section>
                 <section className="flex flex-col gap-1.5 rounded-control bg-field px-4 py-3.5">
                   <span className="text-[11px] font-semibold tracking-[0.08em] text-slate">{t('willHappen')}</span>
-                  <div className="flex justify-between py-1 text-sm"><span className="text-slate-strong">{t('rowsInFile')}</span><span className="font-semibold tabular-nums">{job?.totalRows ?? preview.rows.length}</span></div>
+                  <div className="flex justify-between py-1 text-sm"><span className="text-slate-strong">{t('rowsInFile')}</span><span className="font-semibold tabular-nums">{preview.totalRows ?? job?.totalRows ?? preview.rows.length}</span></div>
                   <div className="flex justify-between py-1 text-sm"><span className="text-slate-strong">{t('columnsMapped')}</span><span className="font-semibold tabular-nums">{mappedCount}</span></div>
                   {validation && (
                     <div role="status" className="flex flex-col gap-1">
@@ -267,7 +268,7 @@ export function ImportWizard({ object }: { object: string }) {
               <button type="button" onClick={() => setStep('sheet')} className="text-sm text-slate-strong hover:underline">← {t('chooseDifferent')}</button>
               <span className="flex-1" />
               {unmatched > 0 && <span className="text-[13px] text-champagne-text">{t('needDecision', { count: unmatched })}</span>}
-              <Button variant="primary" disabled={busy || !mappedCount || (dedup !== 'create' && !matchOn)} onClick={startRun} className="!h-[42px] !rounded-control !px-[18px] !text-[14.5px]">{t('importRows', { count: job?.totalRows ?? preview.rows.length })}</Button>
+              <Button variant="primary" disabled={busy || !mappedCount || (dedup !== 'create' && !matchOn)} onClick={startRun} className="!h-[42px] !rounded-control !px-[18px] !text-[14.5px]">{t('importRows', { count: preview.totalRows ?? job?.totalRows ?? preview.rows.length })}</Button>
             </div>
           </>
         )}
@@ -275,7 +276,7 @@ export function ImportWizard({ object }: { object: string }) {
         {step === 'run' && job && (
           <section className="flex max-w-[720px] flex-col gap-3" aria-live="polite">
             <ProgressBar label={t('importing')} value={job.status === 'DONE' ? 100 : pct} />
-            <p className="m-0">{t('progress', { done: job.processedRows, total: job.totalRows ?? '…' })}</p>
+            <p className="m-0">{t('progress', { done: job.processedRows, total: total ?? '…' })}</p>
           </section>
         )}
 

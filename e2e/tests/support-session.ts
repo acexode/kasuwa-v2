@@ -5,9 +5,9 @@ import { watch } from './support';
 export const session = () =>
   JSON.parse(readFileSync('results-session.json', 'utf8')) as { slug: string; email: string; password: string };
 
-export async function openSession(browser: Browser) {
+export async function openSession(browser: Browser, opts: { videoDir?: string } = {}) {
   const s = session();
-  const ctx: BrowserContext = await browser.newContext();
+  const ctx: BrowserContext = await browser.newContext(opts.videoDir ? { recordVideo: { dir: opts.videoDir, size: { width: 1280, height: 720 } }, viewport: { width: 1280, height: 720 } } : {});
   const page: Page = await ctx.newPage();
   const problems = watch(page);
   // Dev-mode hydration can lag; if the first submit is swallowed, try once more.

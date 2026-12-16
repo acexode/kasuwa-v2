@@ -8,7 +8,7 @@ export type ImportJob = {
   updatedRows: number; skippedRows: number; errorRows: number; rejectedPath: string | null; error: string | null;
 };
 export type ImportPreview = {
-  sheets: string[]; sheet: string | null; headerRow: number; header: string[];
+  sheets: string[]; sheet: string | null; headerRow: number; header: string[]; totalRows?: number;
   rows: { rowNumber: number; cells: unknown[] }[];
   suggestedMapping: ColumnMapping[];
   fields: { apiName: string; label: string; type: string; isNullable: boolean }[];

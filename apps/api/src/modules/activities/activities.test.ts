@@ -118,10 +118,10 @@ describe('notes, tasks, comments (integration)', () => {
   });
 
   it('tasks: a task with no assignee is mine; an explicit null stays unassigned', async () => {
-    const mine = await tasks.create(t.ctx(2), { title: 'Call back', status: 'TODO', targets: [] });
+    const mine = await tasks.create(t.ctx(2), { title: 'Call back', status: 'TODO', targets: [], reminders: [], reminderOffsetsMinutes: [] });
     expect(mine.assigneeId).toBe(t.ctx(2).memberId);
     expect((await tasks.myTasks(t.ctx(2))).map((x) => x.id)).toContain(mine.id);
-    const nobody = await tasks.create(t.ctx(2), { title: 'Unowned', status: 'TODO', assigneeId: null, targets: [] });
+    const nobody = await tasks.create(t.ctx(2), { title: 'Unowned', status: 'TODO', assigneeId: null, targets: [], reminders: [], reminderOffsetsMinutes: [] });
     expect(nobody.assigneeId).toBeNull();
     expect((await tasks.myTasks(t.ctx(2))).map((x) => x.id)).not.toContain(nobody.id);
     await tasks.remove(t.ctx(2), mine.id);

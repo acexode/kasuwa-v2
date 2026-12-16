@@ -8,3 +8,5 @@ sweep.log
 # generated audit output
 audit*.log
 ui-audit*.json
+fixtures/
+evidence/
