@@ -17,6 +17,7 @@ import { useMk, useMkAction, useRecords, type IntegrationStatus } from './hooks'
 import { Crumbs, Pill, RelayPage, Seg, relBtn, relPrimary } from '@/features/relay/relay-ui';
 import { eyebrow } from '@/features/relay/detail-ui';
 import { TestSendButton } from './test-send-button';
+import { emailCampaignUrl } from '@/features/campaigns/urls';
 
 type Channel = 'whatsapp' | 'sms' | 'email';
 type EventAud = { eventId: string; status: 'registered' | 'confirmed' | 'checked_in' | 'no_show' };
@@ -275,7 +276,7 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
           {step === 'channel' && (
             <section className={card}>
               {cardHead('channel')}
-              <Seg size={32} className="w-full [&>button]:flex-1 [&>button]:justify-center" label={t('step.channelTitle')} value={channel} onChange={(c) => { setChannel(c); setTpl({ params: [] }); }} options={[{ value: 'whatsapp', label: 'WhatsApp' }, { value: 'sms', label: 'SMS' }, { value: 'email', label: 'Email' }]} />
+              <Seg size={32} className="w-full [&>button]:flex-1 [&>button]:justify-center" label={t('step.channelTitle')} value={channel} onChange={(c) => { if (c === 'email' && !id) { router.push(emailCampaignUrl(tenant ?? '', { segment: segmentId, event: eventAud?.eventId, status: eventAud?.status })); return; } setChannel(c); setTpl({ params: [] }); }} options={[{ value: 'whatsapp', label: 'WhatsApp' }, { value: 'sms', label: 'SMS' }, { value: 'email', label: 'Email' }]} />
               <p className="m-0 text-[13px] text-slate">{t(channel === 'whatsapp' ? 'channelNoteWa' : channel === 'email' ? 'channelNoteEmail' : 'channelNoteSms')}</p>
               {channel !== 'email' && status.data && !status.data.channelsConfigured && <p className="m-0 flex items-center gap-2 text-[13px] text-champagne-text"><WarningIcon size={14} aria-hidden />{t('channelsOff')}</p>}
               {next()}
