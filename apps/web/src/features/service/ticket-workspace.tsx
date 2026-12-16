@@ -252,7 +252,7 @@ export function TicketWorkspace({ id }: { id: string }) {
                     <button type="button" aria-pressed={kind === 'public'} onClick={() => setKind('public')} className={cn('h-7 rounded-[7px] px-2.5 text-[13px]', kind === 'public' ? 'bg-divider font-semibold text-ink' : 'font-medium text-slate-strong')}>{t('workspace.publicReply')}</button>
                     <button type="button" aria-pressed={kind === 'internal'} onClick={() => setKind('internal')} className={cn('h-7 rounded-[7px] px-2.5 text-[13px]', kind === 'internal' ? 'bg-divider font-semibold text-ink' : 'font-medium text-slate-strong')}>{t('workspace.internalNote')}</button>
                   </div>
-                  <Textarea id="ticket-composer" aria-label={t('workspace.compose')} rows={3} value={body} onChange={(e) => setBody(e.target.value)} className="min-h-12 resize-none px-3 py-2.5 text-[14px] leading-[1.55]" placeholder={t('workspace.placeholder')} />
+                  <Textarea id="ticket-composer" aria-label={t('workspace.compose')} rows={3} value={body} onChange={(e) => setBody(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && body.trim() && !reply.isPending) { e.preventDefault(); reply.mutate(undefined); } }} className="min-h-12 resize-none px-3 py-2.5 text-[14px] leading-[1.55]" placeholder={t('workspace.placeholder')} />
                   <div className="flex items-center gap-1 px-2 pt-1 pb-2">
                     <span className="ml-1 text-[12px] text-slate"><span className={kbd}>/</span> {t('workspace.canned')}</span>
                     <span className="flex-1" />

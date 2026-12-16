@@ -106,8 +106,8 @@ test('7.7 create-workspace rejects a bad web address', async ({ page }) => {
   await page.getByRole('button', { name: 'Create workspace' }).click();
   await page.waitForTimeout(2000);
   const url = page.url();
-  const created = /\/bad-?slug/i.test(url) && !/create-workspace/.test(url);
-  expect(created, `an address with spaces/symbols must not be accepted verbatim (url: ${url})`).toBe(false);
+  // Either refused, or cleaned up to a safe address (bad-slug); never created with spaces or symbols.
+  expect(new URL(url).pathname, `address must be url-safe (url: ${url})`).toMatch(/^\/(create-workspace|[a-z0-9-]+)\/?$/);
 });
 
 test('7.8 signing out ends the session: Back does not show private data', async ({ page }) => {
@@ -119,8 +119,8 @@ test('7.8 signing out ends the session: Back does not show private data', async 
   await page.waitForURL((u) => !u.pathname.includes('sign-in'), { timeout: 20_000 });
   await page.goto(`/${s.slug}/objects/person`);
   await page.waitForLoadState('networkidle').catch(() => {});
-  await page.getByRole('button', { name: /EA|account|profile|user menu/i }).first().click().catch(() => {});
-  const out = page.getByRole('menuitem', { name: /sign out|log out/i });
+  await page.mouse.click(1408, 27); // avatar button, top right
+  const out = page.getByRole('menuitem', { name: 'Sign out' });
   await expect(out, 'a sign-out item exists in the user menu').toBeVisible({ timeout: 5000 });
   await out.click();
   await page.waitForURL(/sign-in/, { timeout: 15_000 });
