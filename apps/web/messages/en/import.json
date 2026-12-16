@@ -41,7 +41,7 @@
   "matchOn": "Match on",
   "matchOnHint": "A field that identifies a record, such as email.",
   "matchOnPlaceholder": "Choose a field",
-  "validate": "Check the first rows",
+  "validate": "Check the whole file",
   "validationSummary": "Checked {checked} rows: {valid} look fine, {invalid} have problems.",
   "rowError": "Row {row}:",
   "startImport": "Start import",

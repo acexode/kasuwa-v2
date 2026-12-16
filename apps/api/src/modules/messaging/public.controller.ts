@@ -1,3 +1,4 @@
+import { enrichEvent } from '../campaigns/event-enrichment';
 import { timingSafeEqual } from 'node:crypto';
 import { Body, Controller, Get, Headers, HttpCode, Param, Post, Query, Req, Res, UseFilters } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
@@ -45,13 +46,13 @@ export class PublicController {
   // Tracking ------------------------------------------------------------------------
   @Get('t/o/:file')
   async pixel(@Param('file') file: string, @Req() req: Request, @Res() res: Response) {
-    await this.tracking.record('open', file.replace(/\.gif$/, ''), req.header('user-agent') ?? null).catch(() => undefined);
+    await this.tracking.record('open', file.replace(/\.gif$/, ''), req.header('user-agent') ?? null, enrichEvent(req.headers, req.header('user-agent') ?? null)).catch(() => undefined);
     res.set({ 'content-type': 'image/gif', 'cache-control': 'no-store, max-age=0', 'content-length': String(TRANSPARENT_GIF.length) }).send(TRANSPARENT_GIF);
   }
 
   @Get('t/c/:code')
   async click(@Param('code') code: string, @Req() req: Request, @Res() res: Response) {
-    const r = await this.tracking.record('click', code, req.header('user-agent') ?? null);
+    const r = await this.tracking.record('click', code, req.header('user-agent') ?? null, enrichEvent(req.headers, req.header('user-agent') ?? null));
     if (!r.target || !/^https?:\/\//i.test(r.target)) throw notFound('Link not found');
     res.redirect(302, r.target);
   }

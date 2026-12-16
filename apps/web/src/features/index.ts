@@ -19,6 +19,7 @@ import './settings/nav/pages';
 import './views/register';
 import './calendar/register';
 import './campaigns/register';
+import './campaigns/reports/register';
 import './email/register';
 import './settings-accounts/register';
 import './forecasting/register';
