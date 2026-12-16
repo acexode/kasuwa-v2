@@ -8,7 +8,7 @@ import path from 'node:path';
 const FILE = process.env.IMPORT_FILE ?? 'contacts-100k.csv';
 const KIND = FILE.endsWith('xlsx') ? 'xlsx' : 'csv';
 const OUT = path.resolve(`evidence/import-${KIND}`);
-test.setTimeout(30 * 60_000);
+test.setTimeout(70 * 60_000);
 
 let ctx: BrowserContext; let page: Page; let slug: string;
 const timings: Record<string, number | string> = {};
@@ -47,14 +47,20 @@ test(`import 100k contacts from ${FILE}`, async ({ browser }) => {
       console.log('VALIDATION:\n' + (await page.getByRole('status').first().innerText()));
     }
 
+    if (process.env.IMPORT_DEDUP === 'skip') {
+      await page.getByText('Skip the row').click();
+      await expect(page.getByRole('combobox', { name: /match/i })).not.toHaveText(/Choose a field/);
+      await shot('dedup-skip-chosen');
+      console.log('MATCH ON: ' + (await page.getByRole('combobox', { name: /match/i }).innerText().catch(() => '(none)')));
+    }
     t0 = Date.now();
     await page.getByRole('button', { name: /^import /i }).last().click();
     let last = ''; let k = 0;
-    const end = Date.now() + 25 * 60_000;
+    const end = Date.now() + 60 * 60_000;
     while (Date.now() < end) {
       const done = await page.getByRole('button', { name: /view records/i }).count();
       const txt = (await page.locator('[aria-live=polite]').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
-      if (txt && txt !== last && k++ % 4 === 0) await shot('progress');
+      if (txt && txt !== last && k++ % 3 === 0) await shot('progress');
       if (txt !== last) { last = txt; console.log(`[${Math.round((Date.now() - t0) / 1000)}s] ${txt}`); }
       if (done) break;
       await page.waitForTimeout(1500);

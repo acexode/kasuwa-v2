@@ -34,6 +34,12 @@ export function targetOptions(fields: ImportPreview['fields']): { value: string;
   return out;
 }
 
+/** Picks the field to recognise an existing record by when none is chosen yet: email, then phone, then the first mapped column. */
+export function defaultMatchTarget(mapping: ColumnMapping[]): string {
+  const mapped = mapping.map((m) => m.target).filter((x): x is string => !!x);
+  return mapped.find((x) => x.startsWith('emails.')) ?? mapped.find((x) => x.startsWith('phones.')) ?? mapped[0] ?? '';
+}
+
 type Template = { id: string; name: string; mapping: { header: string; target: string | null }[]; options: Record<string, unknown> };
 
 export function ImportWizard({ object }: { object: string }) {
@@ -235,7 +241,7 @@ export function ImportWizard({ object }: { object: string }) {
                   <span className="text-[11px] font-semibold tracking-[0.08em] text-slate">{t('duplicatesHeading')}</span>
                   {(['update', 'skip', 'create'] as const).map((d) => (
                     <label key={d} className="flex cursor-pointer gap-2.5 border-b border-divider py-3">
-                      <input type="radio" name="dedup" className="sr-only" checked={dedup === d} onChange={() => setDedup(d)} />
+                      <input type="radio" name="dedup" className="sr-only" checked={dedup === d} onChange={() => { setDedup(d); if (d !== 'create' && !matchOn) setMatchOn(defaultMatchTarget(mapping)); }} />
                       <span aria-hidden className={cn('mt-0.5 size-4 flex-none rounded-full bg-surface', dedup === d ? 'shadow-[inset_0_0_0_5px_var(--k-jade)]' : 'shadow-[inset_0_0_0_1.5px_var(--k-text-disabled)]')} />
                       <span className="flex flex-col gap-0.5">
                         <span className="text-sm font-semibold">{t(`dedup.${d}`)}{d === 'update' && <span className="ml-2 text-xs font-medium text-slate">{t('recommended')}</span>}</span>
