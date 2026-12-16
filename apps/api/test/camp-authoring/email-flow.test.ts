@@ -5,6 +5,7 @@ import { row, rows } from '../../src/core/db/db.service';
 import { CampaignsService } from '../../src/modules/campaigns/campaigns.service';
 import { EmailDesignService } from '../../src/modules/campaigns/email-design.service';
 import { BroadcastsService } from '../../src/modules/marketing/broadcasts.service';
+import { AB_VARIABLES, AbExperimentInput } from '../../src/modules/marketing/ab-experiments.service';
 import { AbTestService } from '../../src/modules/marketing/ab-tests.service';
 import { LogMailer } from '../../src/modules/messaging/mailer/mailer';
 import type { ConsentPort } from '../../src/modules/marketing/ports';
@@ -247,5 +248,14 @@ describe('templates, saved blocks and helpers', () => {
     expect(r.to).toMatch(/^camp-auth-.*@example\.com$/);
     expect(mailer.sent).toHaveLength(1);
     expect(mailer.sent[0]!.subject).toBe('[Test] Hello');
+  });
+});
+
+describe('A/B variable list', () => {
+  it('offers the email variables, and keeps them out of WhatsApp and SMS tests', () => {
+    expect(AB_VARIABLES).toEqual(expect.arrayContaining(['body', 'send_time', 'subject', 'preheader', 'from_name', 'content']));
+    const base = { name: 'T', channel: 'sms', segmentId: '8f1c2a52-0c6a-4a35-9a6a-1c3f6a2f9b11', variants: [{ name: 'A', body: 'a' }, { name: 'B', body: 'b' }] };
+    expect(AbExperimentInput.safeParse({ ...base, variable: 'body' }).success).toBe(true);
+    expect(AbExperimentInput.safeParse({ ...base, variable: 'subject' }).success).toBe(false);
   });
 });

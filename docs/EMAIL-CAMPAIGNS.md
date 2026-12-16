@@ -24,12 +24,12 @@ differed.
 
 * A campaign targets exactly one audience: a **list** (`list_id`), a **segment** (`segment_id`) or an
   **event's attendees** (`event_audience`, the same shape the broadcast composer used).
-* Segment and event audiences are resolved at send time by `BroadcastsService.emailAudience`, so they get
+* Segment and event audiences are resolved at send time by `BroadcastsService`'s audience query, so they get
   the same consent, suppression, duplicate and frequency-cap rules the broadcast composer had. The
   marketing module registers this resolver with `CampaignsService` (`registerAudienceResolver`). Campaigns
   live in the messaging module, which marketing depends on, so the dependency stays one-way.
-* One editor everywhere: the new drag-and-drop designer (`packages/shared/src/email`), with a code view
-  and a rich-text-free HTML import. Its design JSON is stored in `message_campaign.design`; the
+* One editor everywhere: the drag-and-drop designer (renderer and model in `packages/shared/src/email`), with a
+  read-only HTML view, an "edit as HTML" code mode and HTML import. Text blocks use the same TipTap editor as the rest of the app. Its design JSON is stored in `message_campaign.design`; the
   rendered email-safe HTML is `body_html`, which is what the pipeline sends.
 * SMS and WhatsApp stay broadcasts (`broadcast` tables, `/marketing/broadcasts`). Choosing "Email" in the
   broadcast composer, or opening `/marketing/broadcasts/new?channel=email`, redirects to
@@ -39,10 +39,12 @@ differed.
 
 ## URLs
 
-* `/campaigns` list, `/campaigns/new`, `/campaigns/[id]` (edit a draft).
-* Redirects: `/marketing/broadcasts/new?channel=email[&segment=…][&event=…]` → `/campaigns/new?…`.
-  `/marketing/broadcasts/<id>` of an *email draft* → `/campaigns/new`-style editing is not possible for a
-  `broadcast` row, so those drafts keep the legacy composer. Sent ones keep their results page.
+* `/campaigns` list, `/campaigns/new`, `/campaigns/[id]` (edit a draft; sent or sending campaigns show a notice).
+* `/marketing/broadcasts/new?channel=email[&segment=…][&event=…&status=…]` redirects (server side) to
+  `/campaigns/new` with the audience carried over. Picking "Email" in the broadcast composer does the same.
+* Email broadcasts that already exist keep their own pages (`/marketing/broadcasts/<id>` and its results) and an
+  email *draft* broadcast still opens in the old composer, because a `broadcast` row cannot be edited as a
+  `message_campaign`. Nothing in the UI creates new ones.
 
 ## Data (migration `20270115010000_camp_authoring_email_flow.sql`)
 

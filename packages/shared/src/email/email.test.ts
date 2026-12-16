@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyDynamicBlocks, checkSpam, Design, emptyDesign, hasUnsubscribeLink, htmlToText, newBlock, renderDesign, rulesIn, sanitizeEmailHtml, sanitizeText, starterTemplates, tagUtm, withPreheader, wrapDynamic, type DynamicRule } from './index';
+import { applyDynamicBlocks, checkSpam, Design, DesignSettings, renderBlockFragment, emptyDesign, hasUnsubscribeLink, htmlToText, newBlock, renderDesign, rulesIn, sanitizeEmailHtml, sanitizeText, starterTemplates, tagUtm, withPreheader, wrapDynamic, type DynamicRule } from './index';
 
 const SEG = '8f1c2a52-0c6a-4a35-9a6a-1c3f6a2f9b11';
 const ctx = (data: Record<string, unknown> = {}, segs: string[] = []) => ({ data, segmentIds: new Set(segs) });
@@ -128,8 +128,7 @@ describe('checkSpam', () => {
 });
 
 describe('renderBlockFragment', () => {
-  it('renders one block as its own table', async () => {
-    const { renderBlockFragment, DesignSettings } = await import('./index');
+  it('renders one block as its own table', () => {
     const html = renderBlockFragment({ ...newBlock('button'), label: 'Go' }, DesignSettings.parse({}));
     expect(html.startsWith('<table')).toBe(true);
     expect(html).toContain('Go');
