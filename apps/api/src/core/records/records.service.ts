@@ -1,3 +1,4 @@
+import { memoInBulk } from './bulk-memo';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { sql, SQL } from 'drizzle-orm';
 import { z } from 'zod';
@@ -284,7 +285,7 @@ export class RecordsService {
 
   private async defaultProgramme(ctx: RequestContext, tx: Tx): Promise<string | null> {
     if (ctx.programmeIds !== '*' && ctx.programmeIds.length === 1) return ctx.programmeIds[0]!;
-    const p = await row<{ id: string }>(tx, sql`select id from programme where is_default limit 1`);
+    const p = await memoInBulk('defaultProgramme', () => row<{ id: string }>(tx, sql`select id from programme where is_default limit 1`));
     if (p) return p.id;
     if (ctx.programmeIds !== '*' && ctx.programmeIds.length > 1) return null;
     return null;

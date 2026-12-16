@@ -1,6 +1,6 @@
 import { getPath, type Filter } from '@kasuwa/shared';
 import type { RequestContext } from '../../core/request-context/request-context';
-import { iterateRecords, type FieldMeta, type ObjectMeta, type RecordRow, type RecordsGateway } from '../common/records-gateway';
+import { iterateRecords, type CreateManyResult, type FieldMeta, type ObjectMeta, type RecordRow, type RecordsGateway } from '../common/records-gateway';
 import { coerceField, isImportable, type CoerceOptions } from './field-values';
 import type { SourceRow } from './spreadsheet';
 
@@ -114,6 +114,51 @@ function lookupFilter(keys: { values: unknown[] }[], matchOn: string[]): Filter 
   return { or: keys.map((k) => ({ and: matchOn.map((p, i) => ({ [p]: { eq: k.values[i] } })) })) } as Filter;
 }
 
+
+/**
+ * Resolves relation cells that hold a name (Zoho exports "Account Name", not an id) to record ids. Names found in a
+ * batch are looked up in one query per target object and cached for the rest of the run.
+ */
+export class RelationResolver {
+  private readonly cache = new Map<string, Map<string, string | null>>(); // target object -> lower(name) -> id
+  private readonly labelField = new Map<string, string | null>();
+
+  constructor(private readonly gateway: RecordsGateway, private readonly ctx: RequestContext) {}
+
+  async prefetch(rowsCells: unknown[][], mapping: ColumnMapping[], obj: ObjectMeta): Promise<void> {
+    const fields = new Map(obj.fields.map((f) => [f.apiName, f]));
+    for (const m of mapping) {
+      const f = m.target ? fields.get(m.target.split('.')[0]!) : undefined;
+      const target = f?.type === 'RELATION' ? f.relation?.targetObject : undefined;
+      if (!target) continue;
+      if (!this.labelField.has(target)) this.labelField.set(target, (await this.gateway.getObject(this.ctx, target)).labelIdentifierField ?? null);
+      const lf = this.labelField.get(target);
+      if (!lf) continue;
+      const known = this.cache.get(target) ?? new Map<string, string | null>();
+      this.cache.set(target, known);
+      const names = new Set<string>();
+      for (const cells of rowsCells) {
+        const v = String(cells[m.column] ?? '').trim();
+        if (v && !/^[0-9a-f]{8}-/i.test(v) && !known.has(v.toLowerCase())) names.add(v);
+      }
+      if (!names.size) continue;
+      for (const n of names) known.set(n.toLowerCase(), null);
+      const filter = { or: [...names].map((n) => ({ [lf]: { eq: n } })) } as Filter;
+      for await (const page of iterateRecords(this.gateway, this.ctx, target, { filter })) {
+        for (const r of page) {
+          const label = getPath(r, lf);
+          if (typeof label === 'string' && known.get(label.trim().toLowerCase()) === null) known.set(label.trim().toLowerCase(), r.id);
+        }
+      }
+    }
+  }
+
+  resolve = (field: FieldMeta, raw: string): string | null | undefined => {
+    const target = field.relation?.targetObject;
+    return target ? this.cache.get(target)?.get(raw.trim().toLowerCase()) : undefined;
+  };
+}
+
 export type ImportRun = {
   rows: AsyncIterable<SourceRow>;
   headerRow: number;
@@ -141,13 +186,16 @@ export async function runImport(run: ImportRun): Promise<ImportCounters> {
 
   type Parsed = { row: SourceRow; data: Record<string, unknown>; key: string | null };
   let batch: SourceRow[] = [];
+  const relations = new RelationResolver(gateway, ctx);
+  const coerceOpts: CoerceOptions = { ...options, resolveRelation: options.resolveRelation ?? relations.resolve };
 
   const flush = async () => {
     if (!batch.length) return;
     const rejects: RowError[] = [];
     const parsed: Parsed[] = [];
+    await relations.prefetch(batch.map((r) => r.cells), mapping, object);
     for (const row of batch) {
-      const { data, errors } = buildRecord(row.cells, mapping, object, options);
+      const { data, errors } = buildRecord(row.cells, mapping, object, coerceOpts);
       if (errors.length) rejects.push({ rowNumber: row.rowNumber, cells: row.cells, message: errors.join('; ') });
       else if (Object.keys(data).length === 0) counters.skipped++; // blank line
       else parsed.push({ row, data, key: matchOn.length ? dedupKey(data, matchOn) : null });
@@ -166,8 +214,19 @@ export async function runImport(run: ImportRun): Promise<ImportCounters> {
         }
       }
     }
+    // Creates are collected and written in one bulk call (one transaction per batch); updates run as they come.
+    // A key created earlier in this same batch has no id yet, so a later duplicate of it waits for the creates.
+    const toCreate: Parsed[] = [];
+    const pendingKeys = new Set<string>();
+    const lateUpdates: Parsed[] = [];
+    const reject = (p: Parsed, e: unknown) => rejects.push({ rowNumber: p.row.rowNumber, cells: p.row.cells, message: e instanceof Error ? e.message : String(e) });
     for (const p of parsed) {
       try {
+        if (p.key && pendingKeys.has(p.key)) {
+          if (options.dedup === 'update') lateUpdates.push(p);
+          else counters.skipped++;
+          continue;
+        }
         const knownId = p.key ? (seen.get(p.key) ?? existing.get(p.key)?.id) : undefined;
         if (knownId && options.dedup === 'skip') counters.skipped++;
         else if (knownId && options.dedup === 'update') {
@@ -175,12 +234,41 @@ export async function runImport(run: ImportRun): Promise<ImportCounters> {
           counters.updated++;
           if (p.key) seen.set(p.key, knownId);
         } else {
-          const created = await gateway.create(ctx, object.apiName, p.data);
-          counters.created++;
-          if (p.key) seen.set(p.key, created.id);
+          toCreate.push(p);
+          if (p.key) pendingKeys.add(p.key);
         }
       } catch (e) {
-        rejects.push({ rowNumber: p.row.rowNumber, cells: p.row.cells, message: e instanceof Error ? e.message : String(e) });
+        reject(p, e);
+      }
+    }
+    if (toCreate.length) {
+      const results = await (gateway.createMany
+        ? gateway.createMany(ctx, object.apiName, toCreate.map((p) => p.data))
+        : (async () => {
+            const out: CreateManyResult[] = [];
+            for (const p of toCreate) {
+              try { out.push({ ok: true, record: await gateway.create(ctx, object.apiName, p.data) }); } catch (e) { out.push({ ok: false, error: e instanceof Error ? e.message : String(e) }); }
+            }
+            return out;
+          })());
+      toCreate.forEach((p, i) => {
+        const r = results[i]!;
+        if (r.ok) {
+          counters.created++;
+          if (p.key) seen.set(p.key, r.record.id);
+        } else reject(p, new Error(r.error));
+      });
+    }
+    for (const p of lateUpdates) {
+      try {
+        const id = p.key ? seen.get(p.key) : undefined;
+        if (!id) counters.skipped++; // the first row with this key was rejected, so there is nothing to update
+        else {
+          await gateway.update(ctx, object.apiName, id, p.data);
+          counters.updated++;
+        }
+      } catch (e) {
+        reject(p, e);
       }
     }
     counters.errors += rejects.length;

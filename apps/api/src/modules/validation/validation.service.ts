@@ -1,3 +1,4 @@
+import { memoInBulk } from '../../core/records/bulk-memo';
 import { Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { row, rows, type Tx } from '../../core/db/db.service';
@@ -60,7 +61,7 @@ export class ValidationService {
   }
 
   async list(tx: Tx, objectId: string): Promise<ValidationRule[]> {
-    const r = await rows<RuleRow>(tx, sql`select * from validation_rule where object_id = ${objectId} order by name`);
+    const r = await memoInBulk(`rules:${objectId}`, () => rows<RuleRow>(tx, sql`select * from validation_rule where object_id = ${objectId} order by name`));
     return r.map(toRule);
   }
 

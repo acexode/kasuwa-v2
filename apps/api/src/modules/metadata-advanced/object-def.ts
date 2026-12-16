@@ -1,3 +1,4 @@
+import { memoInBulk } from '../../core/records/bulk-memo';
 import { sql } from 'drizzle-orm';
 import type { FieldType } from '@kasuwa/shared';
 import { rows, type Tx } from '../../core/db/db.service';
@@ -46,7 +47,11 @@ type FieldRow = {
 };
 
 /** Reads all (active and inactive) objects and fields of the current tenant. */
-export async function loadObjectDefs(tx: Tx): Promise<ObjectDefs> {
+export function loadObjectDefs(tx: Tx): Promise<ObjectDefs> {
+  return memoInBulk('objectDefs', () => readObjectDefs(tx));
+}
+
+async function readObjectDefs(tx: Tx): Promise<ObjectDefs> {
   const objs = await rows<ObjRow>(
     tx,
     sql`select id, api_name, table_name, storage, label_identifier_field, duplicate_criteria, programme_scoped from object_metadata where is_active`,
