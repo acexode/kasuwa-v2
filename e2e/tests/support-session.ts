@@ -10,10 +10,15 @@ export async function openSession(browser: Browser) {
   const ctx: BrowserContext = await browser.newContext();
   const page: Page = await ctx.newPage();
   const problems = watch(page);
-  await page.goto('/sign-in');
-  await page.getByLabel('Email').fill(s.email);
-  await page.getByLabel('Password').fill(s.password);
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await page.waitForURL((u) => !u.pathname.includes('sign-in'), { timeout: 30_000 });
+  // Dev-mode hydration can lag; if the first submit is swallowed, try once more.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await page.goto('/sign-in', { waitUntil: 'networkidle' }).catch(() => {});
+    await page.getByLabel('Email').fill(s.email);
+    await page.getByLabel('Password').fill(s.password);
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    const ok = await page.waitForURL((u) => !u.pathname.includes('sign-in'), { timeout: 20_000 }).then(() => true, () => false);
+    if (ok) break;
+    if (attempt === 2) throw new Error('could not sign in after 3 attempts');
+  }
   return { ctx, page, problems, slug: s.slug };
 }

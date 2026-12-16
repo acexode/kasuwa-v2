@@ -214,7 +214,7 @@ function NewScriptDialog({ open, onClose, onCreated }: { open: boolean; onClose:
     >
       <div className="flex flex-col gap-3">
         <Field label={t('name')}>{(id) => <Input id={id} value={name} onChange={(e) => setName(e.target.value)} autoFocus />}</Field>
-        <Field label={t('runsOn')}>{(id) => <Select id={id} value={queue || '__none'} onValueChange={(v) => setQueue(v === '__none' ? '' : v)} options={[{ value: '__none', label: t('noQueue') }, ...(queues.data ?? []).map((x) => ({ value: x.name, label: x.name }))]} />}</Field>
+        <Field label={t('runsOn')}>{(id) => <Select id={id} value={queue || '__none'} onValueChange={(v) => setQueue(v === '__none' ? '' : v)} options={[{ value: '__none', label: (queues.data ?? []).length ? t('anyQueue') : t('noQueue') }, ...(queues.data ?? []).map((x) => ({ value: x.name, label: x.name }))]} />}</Field>
         <Field label={t('direction')}>{(id) => <Select id={id} value={direction} onValueChange={setDirection} options={(['INBOUND', 'OUTBOUND', 'BOTH'] as const).map((v) => ({ value: v, label: t(`dir.${v}`) }))} />}</Field>
       </div>
     </Dialog>

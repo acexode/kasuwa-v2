@@ -164,6 +164,7 @@
       "name": "Script name",
       "runsOn": "Runs on",
       "noQueue": "No queue yet",
+      "anyQueue": "Any queue",
       "direction": "Calls",
       "dir": {
         "INBOUND": "Inbound",
