@@ -72,7 +72,8 @@
       "sheetHint": "Les tickets qui remplissent toutes les conditions vont dans la file choisie.",
       "when": "Quand un ticket correspond à",
       "sendTo": "L’envoyer à",
-      "sendToHint": "Les agents de cette file sont affectés selon le mode propre à la file."
+      "sendToHint": "Les agents de cette file sont affectés selon le mode propre à la file.",
+      "noQueues": "Il n’y a pas encore de file de tickets. Ajoutez-en une dans les réglages du service client."
     },
     "escalation": {
       "new": "Nouvelle règle d’escalade",

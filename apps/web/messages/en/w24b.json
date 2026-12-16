@@ -72,7 +72,8 @@
       "sheetHint": "Tickets that match every condition go to the queue you pick.",
       "when": "When a ticket matches",
       "sendTo": "Send it to",
-      "sendToHint": "Agents in this queue are assigned by the queue’s own mode."
+      "sendToHint": "Agents in this queue are assigned by the queue’s own mode.",
+      "noQueues": "There are no ticket queues yet. Add one in Service desk settings first."
     },
     "escalation": {
       "new": "New escalation rule",
