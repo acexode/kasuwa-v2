@@ -55,3 +55,21 @@ test('8.4 the solved ticket shows under "Solved today" in the list', async () =>
   await page.getByRole('tab', { name: /^Solved today/ }).click();
   await expect(page.getByText(SUBJECT).first()).toBeVisible();
 });
+
+test('8.5 creates an invoice; VAT at 7.5% is computed correctly', async () => {
+  await page.goto(`/${slug}/invoices`);
+  await page.waitForLoadState('networkidle').catch(() => {});
+  await page.getByRole('button', { name: /^New invoice/ }).first().click();
+  const dlg = page.getByRole('dialog');
+  await dlg.getByRole('combobox', { name: 'Customer' }).click();
+  await page.getByRole('option').first().click();
+  await dlg.getByRole('textbox', { name: 'Description' }).fill('Managed contact-centre seats, December');
+  await dlg.getByRole('textbox', { name: 'Quantity' }).fill('2');
+  await dlg.getByRole('textbox', { name: /Unit price/ }).fill('50000');
+  const text = await dlg.innerText();
+  console.log('DIALOG TOTALS:', text.split('\n').filter((l) => /VAT|Total|Subtotal|₦/.test(l)).join(' | '));
+  await dlg.getByRole('button', { name: 'Create draft' }).click();
+  await page.waitForTimeout(2500);
+  await expect(page.getByText(/107,500/).first(), '100,000 + 7.5% VAT = 107,500').toBeVisible({ timeout: 10_000 });
+  expectClean(problems, 'create invoice');
+});
