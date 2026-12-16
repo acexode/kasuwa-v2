@@ -12,6 +12,7 @@
   "sent": "We don send am make dem sign",
   "signerName": "Name of person wey go sign",
   "signerEmail": "Email of person wey go sign",
+  "signerEmailInvalid": "Put correct email address.",
   "close": "Close",
   "empty": "No document dey yet",
   "signatures": "Signatures",

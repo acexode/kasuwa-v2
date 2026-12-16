@@ -10,7 +10,6 @@ import { useEnvelopeAction, useEnvelopeAudit, useEnvelopeDetail, useEnvelopeDown
 
 const COLOR: Record<EnvelopeStatus, 'gray' | 'blue' | 'orange' | 'green' | 'red'> = { DRAFT: 'gray', SENT: 'blue', IN_PROGRESS: 'orange', COMPLETED: 'green', DECLINED: 'red', VOIDED: 'gray', EXPIRED: 'gray' };
 const eyebrow = 'text-[12px] font-medium tracking-[0.06em] text-slate uppercase';
-const mins = (s: number) => (s >= 60 ? `${Math.round(s / 60)} min` : `${s} s`);
 
 function EnvelopeSheet({ envelope, object, recordId, canSend, onClose }: { envelope: EnvelopeRow; object: string; recordId: string; canSend: boolean; onClose: () => void }) {
   const t = useTranslations('w24d.esign');
@@ -42,7 +41,7 @@ function EnvelopeSheet({ envelope, object, recordId, canSend, onClose }: { envel
           {!signers.length ? <p className="m-0 text-[13px] text-slate">{t('noSigners')}</p> : null}
           {signers.map((s) => (
             <div key={s.id} className="flex items-center justify-between gap-3 border-b border-divider pb-2 last:border-b-0">
-              <span className="min-w-0"><span className="block truncate text-[14px] font-semibold">{s.name}</span><span className="block truncate text-[12px] text-slate">{s.email} · {t.has('role.' + s.role) ? t('role.' + s.role) : s.role}</span></span>
+              <span className="min-w-0"><span className="block truncate text-[14px] font-semibold">{s.name}</span><span className="block truncate text-[12px] text-slate">{s.email} · {t.has('role.' + s.role) ? t('role.' + s.role) : s.role}</span>{s.declineReason ? <span className="mt-0.5 block text-[12.5px] text-slate-strong">{t('declineReasonLine', { reason: s.declineReason })}</span> : null}</span>
               <span className="flex flex-none flex-col items-end gap-0.5"><Pill tone={s.status === 'SIGNED' ? 'jade' : s.status === 'DECLINED' ? 'critical' : 'neutral'}>{t(`signer.${s.status}`)}</Pill>
                 <span className="text-[12px] text-slate">{s.viewCount ? t('viewedTimes', { n: s.viewCount, when: shortDay(s.lastViewedAt!, locale) }) : t('notOpened')}</span></span>
             </div>
@@ -50,7 +49,7 @@ function EnvelopeSheet({ envelope, object, recordId, canSend, onClose }: { envel
         </section>
         <section className="flex flex-col gap-1" aria-label={t('tracking')}>
           <span className={eyebrow}>{t('tracking')}</span>
-          <p className="m-0 text-[14px]">{views ? t('trackingLine', { views, time: mins(seconds) }) : t('noViews')}</p>
+          <p className="m-0 text-[14px]">{views ? t('trackingLine', { views, time: seconds >= 60 ? t('durMin', { n: Math.round(seconds / 60) }) : t('durSec', { n: seconds }) }) : t('noViews')}</p>
         </section>
         <section className="flex flex-col gap-2" aria-label={t('downloads')}>
           <span className={eyebrow}>{t('downloads')}</span>

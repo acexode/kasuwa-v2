@@ -173,6 +173,8 @@ describe('e-signature', () => {
     expect(early.canSign).toBe(false);
     expect(early.blockedReason).toBe('waiting_for_others');
     expect((await sign(ct, {})).status).toBe(409);
+    // a reminder is part of the audit trail
+    expect((await A.post(`/esign/envelopes/${env.id}/remind`)).status).toBe(200);
 
     const view = (await get(pub(rt))).body.data;
     expect(view.canSign).toBe(true);
@@ -239,7 +241,7 @@ describe('e-signature', () => {
 
     // audit trail is a valid hash chain and records IPs
     const audit = (await A.get(`/esign/envelopes/${env.id}/audit`)).body.data as { type: string; prevHash: string | null; hash: string; signerId: string | null; ip: string | null; detail: unknown; at: string }[];
-    expect(audit.map((e) => e.type)).toEqual(expect.arrayContaining(['created', 'sent', 'viewed', 'otp_sent', 'otp_verified', 'signed', 'completed']));
+    expect(audit.map((e) => e.type)).toEqual(expect.arrayContaining(['created', 'sent', 'reminded', 'viewed', 'otp_sent', 'otp_verified', 'signed', 'completed']));
     expect(verifyChain(audit.map((e) => ({ prevHash: e.prevHash, type: e.type, signerId: e.signerId, ip: e.ip, at: e.at, detail: e.detail, hash: e.hash })))).toEqual({ ok: true });
     expect(audit.filter((e) => e.type === 'signed').every((e) => !!e.ip)).toBe(true);
 

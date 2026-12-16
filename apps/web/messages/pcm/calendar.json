@@ -3,6 +3,13 @@
   "title": "My calendar",
   "widget": "Meetings",
   "empty": "No event dey for this period.",
+  "range": {
+    "label": "Period",
+    "next14": "Next 2 weeks",
+    "next30": "Next 30 days",
+    "next90": "Next 3 months",
+    "past30": "Last 30 days"
+  },
   "allDay": "All day",
   "untitled": "(no title)",
   "join": "Join",

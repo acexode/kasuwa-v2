@@ -12,6 +12,7 @@
   "sent": "Sent for signature",
   "signerName": "Signer name",
   "signerEmail": "Signer email",
+  "signerEmailInvalid": "Enter a valid email address.",
   "close": "Close",
   "empty": "No documents yet",
   "signatures": "Signatures",

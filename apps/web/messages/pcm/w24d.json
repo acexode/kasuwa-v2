@@ -184,7 +184,10 @@
     "viewedTimes": "{n, plural, one {Dem open am one time} other {Dem open am # times}}, last time {when}",
     "notOpened": "Nobody don open am",
     "tracking": "Tracking",
-    "trackingLine": "Dem open am {views} times, {time} altogether.",
+    "trackingLine": "{views, plural, one {Dem open am one time} other {Dem open am # times}}, {time} altogether.",
+    "durMin": "{n} min",
+    "durSec": "{n} s",
+    "declineReasonLine": "Wetin dem talk: {reason}",
     "noViews": "Nobody don open am yet.",
     "downloads": "Files",
     "file": {
