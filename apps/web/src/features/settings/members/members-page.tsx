@@ -46,7 +46,10 @@ export function MembersPage() {
   const [link, setLink] = useState<string | null>(null);
   const roleOptions = (roles.data ?? []).map((r) => ({ value: r.id, label: r.label }));
   const roleName = (id: string) => roles.data?.find((r) => r.id === id)?.label ?? '';
-  const chosenRole = roleId || roleOptions[0]?.value || '';
+  // Invite as the workspace default role, else the least-privileged one, never "whichever is first" (that was Admin).
+  const power = (r: Role) => [r.canUpdateSettings, r.canDestroyAll, r.canSoftDeleteAll, r.canUpdateAll, r.canCreateAll, r.canReadAll, r.accessAllProgrammes].filter(Boolean).length;
+  const safestRole = [...(roles.data ?? [])].sort((x, y) => Number(y.isDefault) - Number(x.isDefault) || power(x) - power(y))[0]?.id ?? '';
+  const chosenRole = roleId || safestRole || roleOptions[0]?.value || '';
   const [search, setSearch] = useState('');
   const pending = (invites.data ?? []).filter((i) => i.status === 'pending' || i.status === 'expired');
 

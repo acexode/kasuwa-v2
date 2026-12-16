@@ -20,6 +20,8 @@ export function useCreateRecord(object: string, opts: { open?: boolean } = {}) {
     mutationFn: async (values: Record<string, unknown>) => (await api.post<ItemResponse<RecordRow>>(`/records/${object}`, values)).data,
     onSuccess: (rec) => {
       void qc.invalidateQueries({ queryKey: qk(getTenant(), 'records', object) });
+      // The pipeline board and forecasts read their own 'sales' cache, not the generic record lists.
+      if (object === 'opportunity') void qc.invalidateQueries({ queryKey: qk(getTenant(), 'sales') });
       if (opts.open !== false) openRecord(object, rec.id);
     },
   });

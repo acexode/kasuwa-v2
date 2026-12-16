@@ -11,6 +11,7 @@ export type TransactionalProps = {
   passwordReset: { email: string; url: string; minutes: number; workspace?: string };
   twoFactor: { code: string; minutes: number };
   digest: { workspace: string; url: string; items: { title: string; body?: string; url?: string }[] };
+  workspaceDeletion: { stage: 'deleted' | 'reminder' | 'purged'; workspace: string; date: string; url: string };
   reportDelivery: { report: string; workspace: string; url: string; date: Date; attachments?: MailAttachment[] };
 };
 export type TransactionalKind = keyof TransactionalProps;
@@ -60,6 +61,15 @@ export async function renderTransactional<K extends TransactionalKind>(kind: K, 
       const body = t(locale, 'invite.body', v);
       tree = layout(subject, t(locale, 'invite.heading', v), [para(body), cta(t(locale, 'invite.cta'), v.url)], t(locale, 'footer', v));
       lines = [body, `${t(locale, 'invite.cta')}: ${v.url}`];
+      break;
+    }
+    case 'workspaceDeletion': {
+      const v = props as TransactionalProps['workspaceDeletion'];
+      const k = `wsdel.${v.stage}`;
+      subject = t(locale, `${k}.subject`, v);
+      const body = t(locale, `${k}.body`, v);
+      tree = layout(subject, t(locale, `${k}.heading`), [para(body), cta(t(locale, `${k}.cta`), v.url)], t(locale, 'footer', v));
+      lines = [body, `${t(locale, `${k}.cta`)}: ${v.url}`];
       break;
     }
     case 'passwordReset': {

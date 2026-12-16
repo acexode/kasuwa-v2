@@ -1,0 +1,290 @@
+[
+ {
+  "route": "ai",
+  "viewport": "desktop",
+  "kind": "raw browser form control",
+  "detail": "textarea[textarea]"
+ },
+ {
+  "route": "ai",
+  "viewport": "desktop",
+  "kind": "page has no heading",
+  "detail": ""
+ },
+ {
+  "route": "ai",
+  "viewport": "phone",
+  "kind": "raw browser form control",
+  "detail": "textarea[textarea]"
+ },
+ {
+  "route": "campaigns",
+  "viewport": "desktop",
+  "kind": "raw browser form control",
+  "detail": "textarea[textarea]"
+ },
+ {
+  "route": "campaigns",
+  "viewport": "phone",
+  "kind": "raw browser form control",
+  "detail": "textarea[textarea]"
+ },
+ {
+  "route": "dashboards",
+  "viewport": "desktop",
+  "kind": "page has no heading",
+  "detail": ""
+ },
+ {
+  "route": "inbox",
+  "viewport": "desktop",
+  "kind": "page has no heading",
+  "detail": ""
+ },
+ {
+  "route": "marketing/broadcasts/new",
+  "viewport": "desktop",
+  "kind": "page has no heading",
+  "detail": ""
+ },
+ {
+  "route": "marketing/forms/new",
+  "viewport": "desktop",
+  "kind": "page has no heading",
+  "detail": ""
+ },
+ {
+  "route": "marketing/journeys/new",
+  "viewport": "desktop",
+  "kind": "page has no heading",
+  "detail": ""
+ },
+ {
+  "route": "marketing/segments/new",
+  "viewport": "desktop",
+  "kind": "page has no heading",
+  "detail": ""
+ },
+ {
+  "route": "pipelines",
+  "viewport": "desktop",
+  "kind": "page has no heading",
+  "detail": ""
+ },
+ {
+  "route": "qa/evaluations",
+  "viewport": "desktop",
+  "kind": "control without accessible name",
+  "detail": "1: button.flex size-[18px] shrink-0 items-center justify-cen"
+ },
+ {
+  "route": "qa/evaluations",
+  "viewport": "phone",
+  "kind": "control without accessible name",
+  "detail": "1: button.flex size-[18px] shrink-0 items-center justify-cen"
+ },
+ {
+  "route": "qa/scorecards",
+  "viewport": "desktop",
+  "kind": "control without accessible name",
+  "detail": "1: button.flex size-[18px] shrink-0 items-center justify-cen"
+ },
+ {
+  "route": "qa/scorecards",
+  "viewport": "phone",
+  "kind": "control without accessible name",
+  "detail": "1: button.flex size-[18px] shrink-0 items-center justify-cen"
+ },
+ {
+  "route": "reports",
+  "viewport": "desktop",
+  "kind": "page has no heading",
+  "detail": ""
+ },
+ {
+  "route": "reports/joined",
+  "viewport": "desktop",
+  "kind": "page has no heading",
+  "detail": ""
+ },
+ {
+  "route": "revenue/forecast",
+  "viewport": "desktop",
+  "kind": "page has no heading",
+  "detail": ""
+ },
+ {
+  "route": "revenue/gamification/sales",
+  "viewport": "desktop",
+  "kind": "page has no heading",
+  "detail": ""
+ },
+ {
+  "route": "revenue/gamification/tv",
+  "viewport": "desktop",
+  "kind": "page has no heading",
+  "detail": ""
+ },
+ {
+  "route": "revenue/gamification/tv",
+  "viewport": "desktop",
+  "kind": "console",
+  "detail": "warning: Skipping auto-scroll behavior due to `position: sticky` or `position: fixed` on element: JSHandle@node"
+ },
+ {
+  "route": "revenue/gamification/tv",
+  "viewport": "desktop",
+  "kind": "console",
+  "detail": "warning: Skipping auto-scroll behavior due to `position: sticky` or `position: fixed` on element: JSHandle@node"
+ },
+ {
+  "route": "revenue/gamification/tv",
+  "viewport": "phone",
+  "kind": "console",
+  "detail": "warning: Skipping auto-scroll behavior due to `position: sticky` or `position: fixed` on element: JSHandle@node"
+ },
+ {
+  "route": "revenue/gamification/tv",
+  "viewport": "phone",
+  "kind": "console",
+  "detail": "warning: Skipping auto-scroll behavior due to `position: sticky` or `position: fixed` on element: JSHandle@node"
+ },
+ {
+  "route": "revenue/insights",
+  "viewport": "desktop",
+  "kind": "page has no heading",
+  "detail": ""
+ },
+ {
+  "route": "revenue/territories",
+  "viewport": "desktop",
+  "kind": "page has no heading",
+  "detail": ""
+ },
+ {
+  "route": "settings",
+  "viewport": "desktop",
+  "kind": "untranslated text",
+  "detail": "test.kasuwa.dev"
+ },
+ {
+  "route": "settings",
+  "viewport": "phone",
+  "kind": "untranslated text",
+  "detail": "test.kasuwa.dev"
+ },
+ {
+  "route": "settings/ai",
+  "viewport": "desktop",
+  "kind": "control without accessible name",
+  "detail": "1: button.min-w-0 rounded-[var(--k-ctl-r)] border border-rin"
+ },
+ {
+  "route": "settings/ai",
+  "viewport": "phone",
+  "kind": "control without accessible name",
+  "detail": "1: button.min-w-0 rounded-[var(--k-ctl-r)] border border-rin"
+ },
+ {
+  "route": "settings/ai/prompts",
+  "viewport": "desktop",
+  "kind": "raw browser form control",
+  "detail": "textarea[textarea]"
+ },
+ {
+  "route": "settings/ai/prompts",
+  "viewport": "phone",
+  "kind": "raw browser form control",
+  "detail": "textarea[textarea]"
+ },
+ {
+  "route": "settings/ai/skills",
+  "viewport": "desktop",
+  "kind": "raw browser form control",
+  "detail": "textarea[textarea]"
+ },
+ {
+  "route": "settings/ai/skills",
+  "viewport": "phone",
+  "kind": "raw browser form control",
+  "detail": "textarea[textarea]"
+ },
+ {
+  "route": "settings/apps/developer",
+  "viewport": "desktop",
+  "kind": "untranslated text",
+  "detail": "kasuwa.manifest.json"
+ },
+ {
+  "route": "settings/apps/developer",
+  "viewport": "phone",
+  "kind": "untranslated text",
+  "detail": "kasuwa.manifest.json"
+ },
+ {
+  "route": "settings/compliance/encryption",
+  "viewport": "desktop",
+  "kind": "page has no heading",
+  "detail": ""
+ },
+ {
+  "route": "settings/lab",
+  "viewport": "desktop",
+  "kind": "control without accessible name",
+  "detail": "5: button.relative h-5 w-9 shrink-0 rounded-full bg-seg-trac"
+ },
+ {
+  "route": "settings/lab",
+  "viewport": "phone",
+  "kind": "control without accessible name",
+  "detail": "5: button.relative h-5 w-9 shrink-0 rounded-full bg-seg-trac"
+ },
+ {
+  "route": "settings/lead-assignment",
+  "viewport": "desktop",
+  "kind": "control without accessible name",
+  "detail": "1: button.min-w-0 rounded-[var(--k-ctl-r)] border border-rin"
+ },
+ {
+  "route": "settings/lead-assignment",
+  "viewport": "phone",
+  "kind": "control without accessible name",
+  "detail": "1: button.min-w-0 rounded-[var(--k-ctl-r)] border border-rin"
+ },
+ {
+  "route": "settings/legal",
+  "viewport": "desktop",
+  "kind": "control without accessible name",
+  "detail": "1: button.min-w-0 rounded-[var(--k-ctl-r)] border border-rin"
+ },
+ {
+  "route": "settings/legal",
+  "viewport": "phone",
+  "kind": "control without accessible name",
+  "detail": "1: button.min-w-0 rounded-[var(--k-ctl-r)] border border-rin"
+ },
+ {
+  "route": "settings/marketing",
+  "viewport": "desktop",
+  "kind": "raw browser form control",
+  "detail": "input[date]"
+ },
+ {
+  "route": "settings/marketing",
+  "viewport": "phone",
+  "kind": "raw browser form control",
+  "detail": "input[date]"
+ },
+ {
+  "route": "settings/members",
+  "viewport": "desktop",
+  "kind": "untranslated text",
+  "detail": "test.kasuwa.dev"
+ },
+ {
+  "route": "settings/members",
+  "viewport": "phone",
+  "kind": "untranslated text",
+  "detail": "test.kasuwa.dev"
+ }
+]

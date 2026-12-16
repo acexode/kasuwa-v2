@@ -3,7 +3,7 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
-import { Button, CheckIcon, CloseIcon, Dialog, DropdownMenu, LineItemsIcon, MoreIcon, PlusIcon, Skeleton, cn } from '@kasuwa/ui';
+import { Button, CheckIcon, CloseIcon, Dialog, DropdownMenu, LineItemsIcon, MoreIcon, PlusIcon, Skeleton, cn, Textarea } from '@kasuwa/ui';
 import { getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
@@ -11,7 +11,7 @@ import { useConfirm } from '@/shell/confirm';
 import { useObjectMeta } from '@/features/objects/use-object';
 import { Pill, relBtn } from '@/features/relay/relay-ui';
 import { SaveBar, SettingsCard, SettingsPage } from '@/features/settings/chrome';
-import { Labelled, LabelledSelect, YouInput, fieldCls } from '@/features/settings/you-ui';
+import { Labelled, LabelledSelect, YouInput } from '@/features/settings/you-ui';
 import { sales, type Board, type Pipeline } from './api';
 import { keyFromName, moveItem, requirableFields, toDraft, toPayload, validateDraft, type StageDraft } from './stage-draft';
 import { compactTotals, sumTotals } from './totals';
@@ -177,7 +177,7 @@ function StageEditor({ pipeline, board }: { pipeline: Pipeline; board?: Board })
               <h2 className="m-0 text-[14px] font-semibold">{t('tips')}</h2>
               <p className="m-0 text-[13px] leading-normal text-slate">{t('tipsHint')}</p>
             </div>
-            <textarea aria-label={t('tips')} rows={3} value={cur.tips} onChange={(e) => set(idx, { tips: e.target.value })} className={cn(fieldCls, '!h-auto min-h-24 py-2.5 leading-normal')} />
+            <Textarea aria-label={t('tips')} rows={3} value={cur.tips} onChange={(e) => set(idx, { tips: e.target.value })} className="min-h-24 leading-normal" />
           </div>
 
           <div className="flex items-center gap-2 border-t border-divider px-6 py-3">

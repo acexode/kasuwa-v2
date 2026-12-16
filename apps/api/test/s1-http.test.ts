@@ -160,3 +160,14 @@ describe('row-level rules end to end', () => {
     expect((await asM.get(`/records/company/${theirs.body.data.id}`)).status).toBe(200);
   });
 });
+
+describe('role names are unique per workspace', () => {
+  it('rejects a second role with the same name, ignoring case and spacing', async () => {
+    const name = `Supervisor ${rand(3)}`;
+    expect((await admin.post('/roles', { label: name })).status).toBe(201);
+    expect((await admin.post('/roles', { label: `  ${name.toUpperCase()} ` })).status).toBe(409);
+    const other = await admin.post('/roles', { label: `Other ${rand(3)}` });
+    expect(other.status).toBe(201);
+    expect((await admin.raw('patch', `/roles/${other.body.data.id}`).send({ label: name })).status).toBe(409);
+  });
+});

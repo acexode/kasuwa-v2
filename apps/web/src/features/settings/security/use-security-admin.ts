@@ -72,5 +72,11 @@ export function useProgrammeActions() {
     onSuccess: refresh,
     onError: (e) => notify.error(e),
   });
-  return { setMember, removeMember };
+  /** WORKSPACE flag. A client programme: its own people, queues and data boundary. Resolves with the new programme. */
+  const createProgramme = useMutation({
+    mutationFn: async (name: string) => (await api.post<{ data: { id: string; name: string; slug: string } }>('/programmes', { name })).data,
+    onSuccess: () => { void refresh(); void qc.invalidateQueries({ queryKey: qk(getTenant(), 'programmes') }); void qc.invalidateQueries({ queryKey: qk(getTenant(), 'setup-progress') }); },
+    onError: (e) => notify.error(e),
+  });
+  return { setMember, removeMember, createProgramme };
 }

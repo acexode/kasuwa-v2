@@ -30,6 +30,10 @@ const GAPS = [0, 5, 10, 15, 30];
 const NOTICE = [0, 60, 120, 240, 720, 1440, 2880];
 const AHEAD = [14, 30, 60, 90, 180];
 const newQuestionId = () => `q-${Math.random().toString(36).slice(2, 10)}`;
+// Mirrors the server: lower-case letters, digits and dashes, starting with a letter or digit.
+const SLUG_OK = /^[a-z0-9][a-z0-9-]{1,60}$/;
+const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const cleanSlug = (v: string) => v.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').slice(0, 61);
 const bookingUrl = (slug: string) => (typeof window === 'undefined' ? '' : `${window.location.origin}/book/${getTenant()}/${slug}`);
 
 /** Next 14 days from this week's Monday, with the page's slots for the chosen day: what the public page offers. */
@@ -280,13 +284,13 @@ export function BookingAdminPage() {
         footer={
           <>
             <Button variant="secondary" onClick={() => setOpen(false)}>{t('cancel')}</Button>
-            <Button variant="primary" loading={create.isPending} disabled={!f.title || !f.slug || !f.hostEmail} onClick={() => create.mutate(undefined)}>{t('create')}</Button>
+            <Button variant="primary" loading={create.isPending} disabled={!f.title.trim() || !SLUG_OK.test(f.slug) || !EMAIL_OK.test(f.hostEmail.trim())} onClick={() => create.mutate(undefined)}>{t('create')}</Button>
           </>
         }
       >
         <div className="flex flex-col gap-3">
           <Labelled label={t('titleField')}>{(id) => <YouInput id={id} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />}</Labelled>
-          <Labelled label={t('slug')}>{(id) => <YouInput id={id} value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value.toLowerCase() })} />}</Labelled>
+          <Labelled label={t('slug')}>{(id) => <YouInput id={id} value={f.slug} onChange={(e) => setF({ ...f, slug: cleanSlug(e.target.value) })} />}</Labelled>
           <Labelled label={t('host')}>{(id) => <YouInput id={id} type="email" value={f.hostEmail} onChange={(e) => setF({ ...f, hostEmail: e.target.value })} />}</Labelled>
           <LabelledSelect label={t('length')} value={f.duration} options={LENGTHS.map((n) => ({ value: String(n), label: t('minutes', { n }) }))} onValueChange={(v) => setF({ ...f, duration: v })} />
           <p className="m-0 text-[12px] text-slate">{t('defaultHours')}</p>

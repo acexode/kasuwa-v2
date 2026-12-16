@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { ClockIcon, Dialog, DropdownMenu, EmptyState, FileTextIcon, LinkIcon, NoteIcon, Sheet, Skeleton, Switch, TrashIcon, ViewedIcon, Tooltip } from '@kasuwa/ui';
+import { ClockIcon, Dialog, DropdownMenu, EmptyState, FileTextIcon, LinkIcon, NoteIcon, Sheet, Skeleton, Switch, TrashIcon, ViewedIcon, Tooltip, Textarea } from '@kasuwa/ui';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
 import { useConfirm } from '@/shell/confirm';
@@ -57,7 +57,7 @@ export function SnippetPicker({ onPick }: { onPick: (text: string) => void }) {
       >
         <div className="flex flex-col gap-4">
           <Labelled label={t('shortcut')} hint={t('shortcutHint')}>{(id) => <YouInput id={id} value={shortcut} onChange={(e) => setShortcut(e.target.value)} placeholder="thanks" className="font-mono" />}</Labelled>
-          <Labelled label={t('snippetBody')}>{(id) => <textarea id={id} rows={4} value={body} onChange={(e) => setBody(e.target.value)} className="w-full resize-y rounded-nav bg-surface px-3 py-2.5 text-[14px] leading-[1.55] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:ring-2 focus-visible:ring-focus" />}</Labelled>
+          <Labelled label={t('snippetBody')}>{(id) => <Textarea id={id} rows={4} value={body} onChange={(e) => setBody(e.target.value)} className="w-full resize-y px-3 py-2.5 text-[14px] leading-[1.55]" />}</Labelled>
           <div className="flex items-center gap-3"><Switch checked={shared} onCheckedChange={setShared} aria-label={t('shareSnippet')} /><span className="text-[14px]">{t('shareSnippet')}</span></div>
         </div>
       </Dialog>

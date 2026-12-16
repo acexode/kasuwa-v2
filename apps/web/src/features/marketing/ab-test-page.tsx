@@ -13,6 +13,7 @@ import { Crumbs, Pill, RelayPage, Surface, relBtn, relPrimary, type PillTone } f
 import { useMk, useMkAction } from './hooks';
 import { MarketingNav } from './marketing-nav';
 import { moneyText, pctText } from './mkt-c-ui';
+import { useConfirm } from '@/shell/confirm';
 
 type Variant = { id: string; label: string; name: string; body: string; sent: number; read: number | null; replied: number; bought: number; revenueMinor: string; x: number; rate: number; low: number; high: number };
 export type AbDetail = {
@@ -72,6 +73,7 @@ function RateChart({ series, leaderLabel, locale, tz, nowLabel, empty }: { serie
 export function AbTestPage({ id }: { id: string }) {
   const t = useTranslations('mktC');
   const d = useTranslations('mktC.test');
+  const confirm = useConfirm();
   const f = useFormat();
   const tenant = getTenant();
   const qc = useQueryClient();
@@ -101,7 +103,7 @@ export function AbTestPage({ id }: { id: string }) {
       : d('subtitle', { channel: channelName, segment: r.segmentName ?? '—', tested: f.number(r.counts.tested), percent: r.testPercent, waiting: f.number(r.counts.waiting) });
   const canSend = r.status === 'testing' && r.counts.waiting > 0;
   const sendBest = () => leader && send.mutate({ variantId: leader.id });
-  const anyway = (x: Variant) => { if (window.confirm(d('confirmAnyway', { bar: r.confidenceThreshold, label: x.label }))) send.mutate({ variantId: x.id, force: true }); };
+  const anyway = async (x: Variant) => { if (await confirm({ title: d('confirmAnyway', { bar: r.confidenceThreshold, label: x.label }) })) send.mutate({ variantId: x.id, force: true }); };
   const money = (minor: string | number) => moneyText(minor, r.cost.currencyCode || 'NGN', f.locale);
   const second = (x: Variant) => (r.metric === 'reply' ? [d('read'), x.read == null || !x.sent ? '—' : `${Math.round((x.read / x.sent) * 100)}%`] : [d('replied'), x.sent ? `${Math.round((x.replied / x.sent) * 100)}%` : '—']);
   const overlap = leader && runner ? leader.low <= runner.high && runner.low <= leader.high : false;

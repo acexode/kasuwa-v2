@@ -10,6 +10,7 @@
   "titleField": "Title",
   "starts": "Starts",
   "ends": "Ends",
+  "endBeforeStart": "The end must be after the start.",
   "attendees": "Attendees (emails)",
   "recurrence": "Repeats",
   "rec": {

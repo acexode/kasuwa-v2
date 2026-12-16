@@ -253,6 +253,7 @@
     "sendHint": "Enregistrez un brouillon pour continuer à le modifier, ou créez-le et envoyez-le au client. Un devis qui demande une approbation de remise reste un brouillon.",
     "saveDraft": "Enregistrer en brouillon",
     "createSend": "Créer et envoyer",
+    "sendNeedsProducts": "Ajoutez au moins un produit avant l’envoi.",
     "sent": "Devis envoyé"
   }
 }

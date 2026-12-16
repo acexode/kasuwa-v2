@@ -15,7 +15,9 @@ import { useFormat } from '@/lib/preferences';
 import { setAgentState, useAgentState, type AgentState } from '@/navigation/shell-prefs';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { useMinWidth } from '@/shell/use-min-width';
+import { BpoSetup } from './bpo-setup';
 import { FirstRun, useSetupLocal } from './first-run';
+import { useSetupProgress } from './setup-progress';
 import { HomeHeader } from './home-header';
 import { useHomePrefs } from './home-prefs';
 import { useHomeFigures } from './today-extra';
@@ -229,7 +231,19 @@ function ShopAside({ data, tenant }: { data: TodayData; tenant: string }) {
 }
 
 /** Today: a ranked list of what needs you, a headline that leads with the most important fact, and the numbers for your kind of work. */
+/** Home. A contact-centre workspace gets its setup checklist above whichever layout applies. */
 export function TodayPage() {
+  const { tenant: routeTenant } = useParams<{ tenant: string }>();
+  const tenant = routeTenant ?? getTenant() ?? '';
+  return (
+    <>
+      <BpoSetup tenant={tenant} />
+      <TodayBody />
+    </>
+  );
+}
+
+function TodayBody() {
   const t = useTranslations('home');
   const locale = useLocale();
   const f = useFormat();
@@ -262,7 +276,9 @@ export function TodayPage() {
     tasks: data.tasks.length, conversations: data.conversations.length, deals: data.deals.length, pendingPayments: pendingPayments(data.payments).length, records: data.peopleCount,
   });
   // "Skip setup for now" returns the everyday layout even while the workspace is still empty.
-  const layout: TodayLayout = resolved === 'firstRun' && setup.all ? 'sales' : resolved;
+  // A contact-centre workspace has its own checklist, so the sales-flavoured first-run page never replaces Home there.
+  const bpo = useSetupProgress(tenant).data?.kind === 'bpo';
+  const layout: TodayLayout = resolved === 'firstRun' && (setup.all || bpo) ? 'sales' : resolved;
 
   // On the dashboards, money in the headline follows the currency switch (rates come with the same read the widgets use).
   const dash = desktop && (layout === 'sales' || layout === 'manager');

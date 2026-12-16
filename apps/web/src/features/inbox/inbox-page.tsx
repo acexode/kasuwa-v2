@@ -8,7 +8,7 @@ import { useAuth } from '@/lib/auth';
 import { useFormat, usePreferences } from '@/lib/preferences';
 import { inboxTabFor } from '@/lib/personal-behaviour';
 import { useOnline } from '@/features/offline/offline-api';
-import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { BreadcrumbSlot, PageTitle } from '@/shell/page-chrome';
 import { openProgrammeSwitcher, useCurrentProgramme } from '@/shell/programme-switcher';
 import { useShortcut } from '@/shell/shortcuts';
 import {
@@ -37,7 +37,8 @@ const riskOf = (c: Conversation): Risk => {
 function Row({ c, selected, checked, now, onSelect, onCheck }: { c: Conversation; selected: boolean; checked: boolean; now: number; onSelect: () => void; onCheck: (v: boolean) => void }) {
   const t = useTranslations('inbox');
   const Chan = CHANNEL_ICON[c.channel] ?? CHANNEL_ICON.WEBCHAT!;
-  const name = c.personName ?? c.contactAddress ?? c.subject;
+  // A web chat's subject is the visitor's own name, so it reads better than their address; other channels' subjects are message titles.
+  const name = c.personName ?? (c.channel === 'WEBCHAT' ? c.subject : null) ?? c.contactAddress ?? c.subject;
   const waiting = c.lastMessageAt ? clock(now - new Date(c.lastMessageAt).getTime()) : '';
   const risk = riskOf(c);
   const unread = c.unreadCount > 0;
@@ -215,6 +216,7 @@ export function InboxPage() {
   return (
     <div className="flex h-[calc(100vh-3rem)] min-h-0 flex-col bg-surface">
       <BreadcrumbSlot><Breadcrumb navLabel={t('title')} items={[...(workspaceName ? [{ label: workspaceName }] : []), { label: t('title') }, { label: wrap || pop ? ((wrap?.pop ?? pop)?.contact?.name ?? '') : (tabs.find((x) => x.id === tab)?.label ?? '') }]} /></BreadcrumbSlot>
+      <PageTitle>{t('title')}</PageTitle>
       <div className="grid min-h-0 flex-1 grid-cols-[340px_minmax(0,1fr)] lg:grid-cols-[340px_minmax(0,1fr)_320px]">
         <section aria-label={t('list')} className="flex min-h-0 flex-col overflow-hidden border-r border-ring">
           <div className="flex h-9 items-center gap-2 border-b border-divider pl-4 pr-3.5 text-[12.5px] text-slate-strong">

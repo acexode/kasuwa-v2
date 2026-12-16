@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Banner, Button, CheckIcon, DropdownMenu, MoreIcon, PlusIcon, Sheet, WarningIcon, cn } from '@kasuwa/ui';
+import { Banner, Button, CheckIcon, DatePicker, DropdownMenu, MoreIcon, PlusIcon, Sheet, WarningIcon, cn } from '@kasuwa/ui';
 import { BodyRow, HeadRow, monoCls, relPrimary, relRowBtn, Seg, Surface } from '@/features/relay/relay-ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -87,7 +87,7 @@ function NewKeySheet({ open, onOpenChange, roles, onCreated }: { open: boolean; 
         <div className="flex flex-col gap-2">
           <span className="text-[13px] font-medium">{ty('expires')}</span>
           <Seg label={ty('expires')} value={span} onChange={setSpan} size={32} className="!flex w-full [&>button]:flex-1 [&>button]:justify-center" options={[{ value: '30', label: ty('d30') }, { value: '90', label: ty('d90') }, { value: '365', label: ty('y1') }, { value: 'custom', label: ty('custom') }]} />
-          {span === 'custom' && <YouInput type="date" aria-label={ty('custom')} value={custom} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setCustom(e.target.value)} />}
+          {span === 'custom' && <label><span className="sr-only">{ty('custom')}</span><DatePicker value={custom || null} onValueChange={(d) => { if (!d || d >= new Date().toISOString().slice(0, 10)) setCustom(d ?? ''); }} locale={f.locale} weekStartsOn={f.weekStartsOn} placeholder={ty('custom')} /></label>}
           {expiry && <span className="text-[12px] text-slate">{ty('expiresOn', { date: f.date(expiry, 'medium') })}</span>}
         </div>
       </div>

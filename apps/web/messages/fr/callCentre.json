@@ -164,6 +164,7 @@
       "name": "Nom du script",
       "runsOn": "Utilisé sur",
       "noQueue": "Pas encore de file",
+      "anyQueue": "Toutes les files",
       "direction": "Appels",
       "dir": {
         "INBOUND": "Entrants",

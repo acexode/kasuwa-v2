@@ -87,7 +87,9 @@ export class RlsSyncService {
         objectColumnId: ctx.obj.storage === 'generic' ? objectId : undefined,
         isPrivate: ctx.obj.is_private,
         ownerExpr: hasOwner ? 'r.owner_id' : null,
-        creatorExpr: `nullif(r.created_by->>'memberId', '')::uuid`,
+        // Records written through the API store the creator as { id, name, source }; older rows and direct inserts use memberId.
+        // `id` is a member id only for user actors, so it is cast only when it looks like a uuid.
+        creatorExpr: `coalesce(nullif(r.created_by->>'memberId', '')::uuid, case when r.created_by->>'id' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then (r.created_by->>'id')::uuid end)`,
         rules,
         paths,
         resolver: ctx.resolver,

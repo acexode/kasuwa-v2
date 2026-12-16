@@ -5,13 +5,25 @@ import { DbService, row, rows, toIso, type Tx } from '../../core/db/db.service';
 import { OnKasuwaEvent } from '../../core/events/on-event.decorator';
 import type { KasuwaEvent } from '../../core/events/events.types';
 import { OutboxService } from '../../core/events/outbox.service';
-import { conflict, forbidden, notFound, parse, unprocessable } from '../../core/http/problem';
+import { conflict, forbidden, notFound, parse, ProblemException, unprocessable } from '../../core/http/problem';
 import { NIL_UUID, systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { FilesService } from '../files/files.service';
+import { MAX_PORTAL_UPLOAD_BYTES } from '../portal/portal-customer.service';
 import { pgArray } from '../portal/pg';
 import { portalSystemContext, type PortalPrincipal } from '../portal/portal-auth';
 import { DealRegistrationService, moneySchema, type Money } from './deal-registrations.service';
 import { PartnerNotifier } from './partner-notifier';
+
+/** Proof of execution is a photo, a scan or an office document: nothing that plays, runs or unpacks. */
+export const MDF_PROOF_TYPES = new Set([
+  'image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'text/csv',
+  'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.ms-powerpoint', 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+]);
+const MDF_PROOF_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp', 'pdf', 'csv', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx']);
+/** Uploads one partner user may make per hour; a claim rarely needs more than a handful of files. */
+export const MDF_UPLOADS_PER_HOUR = 30;
 
 const requestInput = z.object({
   title: z.string().trim().min(2).max(200),
@@ -49,7 +61,14 @@ export class MdfService {
   async uploadEvidence(p: PortalPrincipal, input: { name: string; mimeType: string; data: Buffer }) {
     this.partnerOf(p);
     if (!input.data.length) throw unprocessable('Empty file');
+    if (input.data.length > MAX_PORTAL_UPLOAD_BYTES) throw new ProblemException(413, 'Payload Too Large', 'Files can be up to 10 MB', undefined, 'too-large');
+    const ext = input.name.split('.').pop()?.toLowerCase() ?? '';
+    if (!MDF_PROOF_TYPES.has(input.mimeType.toLowerCase()) || !MDF_PROOF_EXTENSIONS.has(ext)) {
+      throw unprocessable('Attach a photo, PDF, spreadsheet, document or presentation as proof');
+    }
     const ctx = portalSystemContext(p.tenantId, p.portalUserId);
+    const recent = await this.dbs.withTenantTx(ctx, (tx) => row<{ n: string }>(tx, sql`select count(*)::text as n from portal_file where portal_user_id = ${p.portalUserId} and created_at > now() - interval '1 hour'`));
+    if (Number(recent?.n ?? 0) >= MDF_UPLOADS_PER_HOUR) throw new ProblemException(429, 'Too Many Requests', 'Too many uploads this hour. Try again later.', undefined, 'rate-limited');
     const f = await this.files.upload(ctx, { name: input.name, mimeType: input.mimeType, data: input.data });
     await this.dbs.withTenantTx(ctx, async (tx) => {
       await tx.execute(sql`insert into portal_file (tenant_id, portal_user_id, file_id, name) values (${p.tenantId}, ${p.portalUserId}, ${f.id}, ${f.name})`);

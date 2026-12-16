@@ -29,6 +29,8 @@
   "addRelated": "Add {object}",
   "detach": "Detach {object}",
   "noRelated": "Nothing linked yet",
+  "draftInvoice": "Draft invoice",
+  "untitledRecord": "Untitled {object}",
   "more": "+{count} more",
   "error": {
     "number": "Enter a valid number",

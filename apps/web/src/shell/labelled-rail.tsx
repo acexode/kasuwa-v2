@@ -5,19 +5,22 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import {
-  cn, Popover, Tooltip, type IconComponent,
+  cn, getIcon, Popover, Tooltip, type IconComponent,
   AccountsIcon, CallIcon, ContactsIcon, ConversationsIcon, GridIcon, HomeIcon, InsightsBarsIcon, KasuwaIcon, OpportunitiesIcon,
   PaymentsIcon, QaInspectIcon, QueuesIcon, SettingsIcon, SmsIcon, WallboardIcon, WorkflowsIcon, ScriptsIcon, AuditLogIcon, DatabaseIcon, UserIcon,
 } from '@kasuwa/ui';
+import { RAIL_DESTINATIONS as DEFAULT_RAIL, RAIL_LIMIT, type RailKey } from '@kasuwa/shared';
 import { useAuth } from '@/lib/auth';
+import { hrefFor, type ApiNavNode } from '@/features/navigation/nav-model';
+import { useNavigationTree } from '@/features/navigation/use-navigation';
 import type { NavItem } from './registry/nav';
 import { isActive, RailNav, useRailModel } from './sidebar';
 import { useMinWidth } from './use-min-width';
 
 /** One rail destination. `navId` borrows the registered nav item's count, so badges stay in one place. */
-export type RailDestination = { id: string; labelKey: string; icon: IconComponent; href: (t: string) => string; match?: NavItem['match']; navId?: string; /** Other places that keep this destination lit (the call centre tabs keep Calls lit). */ also?: (t: string) => string[] };
+export type RailDestination = { id: string; labelKey: string; /** A literal label (an item the admin renamed or added); wins over `labelKey`. */ label?: string; icon: IconComponent; href: (t: string) => string; match?: NavItem['match']; navId?: string; /** Other places that keep this destination lit (the call centre tabs keep Calls lit). */ also?: (t: string) => string[] };
 
-const D = {
+export const D = {
   home: { id: 'home', labelKey: 'shell.rail.home', icon: HomeIcon, href: (t) => `/${t}`, match: 'exact', navId: 'home' },
   inbox: { id: 'inbox', labelKey: 'shell.rail.inbox', icon: ConversationsIcon, href: (t) => `/${t}/inbox`, navId: 'inbox' },
   contacts: { id: 'contacts', labelKey: 'shell.rail.contacts', icon: ContactsIcon, href: (t) => `/${t}/objects/person`, navId: 'object.person' },
@@ -49,6 +52,28 @@ export const RAIL_BY_ROLE: Record<'sales' | 'agent' | 'supervisor' | 'owner' | '
   owner: [D.home, D.inbox, D.customers, D.sales, D.payments, D.reports],
   admin: [D.home, D.users, D.data, D.automation, D.billing, D.audit],
 };
+
+/**
+ * The rail the Navigation editor describes: the first RAIL_LIMIT visible top-level items of the workspace menu, in its order.
+ * Items seeded from a sidebar destination keep that destination's drawn icon, badge and translated label (until an admin renames
+ * them); anything else an admin added uses its own label and icon. Returns null for a workspace with no menu yet.
+ */
+export function railFromTree(tenantTree: ApiNavNode[] | undefined, tenant: string): RailDestination[] | null {
+  if (!tenantTree?.length) return null;
+  const out: RailDestination[] = [];
+  for (const n of tenantTree) {
+    if (out.length >= RAIL_LIMIT) break;
+    if (n.type === 'FOLDER' || n.type === 'SECTION' || !hrefFor(n, tenant)) continue;
+    const key = typeof n.target.rail === 'string' ? (n.target.rail as RailKey) : undefined;
+    const known = key ? (D as Record<string, RailDestination>)[key] : undefined;
+    if (known) {
+      out.push(n.label === DEFAULT_RAIL[key as RailKey]?.label ? known : { ...known, label: n.label });
+    } else {
+      out.push({ id: `nav.${n.id}`, labelKey: '', label: n.label, icon: getIcon(n.icon), href: (t) => hrefFor(n, t) ?? `/${t}`, match: n.type === 'OBJECT' ? undefined : 'exact' });
+    }
+  }
+  return out;
+}
 
 /** Picks the rail from the member's role name. Unknown roles (and workspace admins, who still sell) get the sales rail. */
 export function railRole(role: string | null | undefined): keyof typeof RAIL_BY_ROLE {
@@ -94,7 +119,9 @@ export function LabelledRail({ tenant }: { tenant: string }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const wide = useMinWidth(1024);
   const role = state.status === 'authenticated' ? state.me.memberships.find((m) => m.slug === tenant)?.role : undefined;
-  const items = RAIL_BY_ROLE[railRole(role)];
+  const tree = useNavigationTree(state.status === 'authenticated');
+  // A workspace with a menu follows it; one without keeps the role-based default rail.
+  const items = railFromTree(tree.data?.tenant, tenant) ?? RAIL_BY_ROLE[railRole(role)];
   const nav = new Map([...model.pinned, ...model.favourites, ...model.hubs.flatMap((h) => h.items), ...model.bottom].map((i) => [i.id, i]));
   // Deepest match wins, so Deals stays lit on a deal's page and Home only on the home page.
   const settingsHref = `/${tenant}/settings`;
@@ -114,7 +141,7 @@ export function LabelledRail({ tenant }: { tenant: string }) {
           const current = d === best;
           const ni = d.navId ? nav.get(d.navId) : undefined;
           return (
-            <RailEntry key={d.id} label={t(d.labelKey)} icon={d.icon} current={current} badge={ni?.badge} wide={wide}>
+            <RailEntry key={d.id} label={d.label ?? t(d.labelKey)} icon={d.icon} current={current} badge={ni?.badge} wide={wide}>
               {(inner, className) => <Link href={d.href(tenant)} aria-current={current ? 'page' : undefined} className={className}>{inner}</Link>}
             </RailEntry>
           );

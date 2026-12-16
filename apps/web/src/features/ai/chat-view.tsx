@@ -19,6 +19,7 @@ import { addUser, applyEvent, fromStored, type ChatItem, type PendingApproval, t
 import { streamSse } from './sse';
 import { taskRows, TaskProposal } from './task-proposal';
 import { contextPercent, groupItems, stepsSummary, type RenderBlock as RenderBlockT } from './chat-blocks';
+import { usePrompt } from '@/shell/confirm';
 
 type Mention = { object: string; id: string; label: string };
 
@@ -81,6 +82,7 @@ const SUGGESTION_ICON: Record<SuggestionKey, typeof SparklesIcon> = {
 
 export function ChatView({ threadId: initialThread = null, record, showThreads = false, initialPrompt, view: viewProp, selection: selectionProp }: ChatViewProps) {
   const t = useTranslations('ai');
+  const prompt = usePrompt();
   const locale = useLocale();
   const status = useAiStatus();
   const live = useLiveAiContext();
@@ -208,7 +210,7 @@ export function ChatView({ threadId: initialThread = null, record, showThreads =
   };
 
   const share = async (id: string) => {
-    const raw = window.prompt(t('shareLabel'));
+    const raw = await prompt({ title: t('share'), label: t('shareLabel'), confirmLabel: t('share') });
     if (!raw) return;
     try {
       await api.post(`/ai/threads/${id}/share`, { memberIds: raw.split(',').map((s) => s.trim()).filter(Boolean) });

@@ -52,6 +52,8 @@ export function projectNav(
 
   const toItem = (n: ApiNavNode, section: string, order: number): NavItem | null => {
     if (!hrefFor(n, '_')) return null;
+    // Sidebar destinations are already in the built-in menu; listing them again would double them under "More".
+    if (typeof n.target.rail === 'string') return null;
     return {
       id: `nav.${n.id}`,
       label: n.label,

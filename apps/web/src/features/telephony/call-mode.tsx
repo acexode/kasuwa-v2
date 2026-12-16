@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { EndCallIcon, HoldIcon, MuteIcon, RecordingIcon, TransferIcon, cn } from '@kasuwa/ui';
+import { EndCallIcon, HoldIcon, MuteIcon, RecordingIcon, TransferIcon, cn, Textarea } from '@kasuwa/ui';
 import { useSaveNote, type RichDoc } from '@/features/activities/api';
 import { ScriptRunner } from '@/features/scripting/script-runner';
 import { useFormat } from '@/lib/preferences';
@@ -38,12 +38,12 @@ function LiveNotes({ pop }: { pop: ScreenPop }) {
         <span className={eyebrow}>{t('liveNotes')}</span>
         {saved && <span className="text-[12px] text-slate">{t('autosaved', { time: saved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) })}</span>}
       </div>
-      <textarea
+      <Textarea
         aria-label={t('liveNotes')}
         value={text}
         disabled={!pop.contact}
         onChange={(e) => setText(e.target.value)}
-        className="min-h-40 flex-1 resize-none rounded-[8px] bg-transparent p-3 text-[14px] leading-[1.55] shadow-[inset_0_0_0_1.5px_var(--k-jade)] outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:shadow-[inset_0_0_0_1px_var(--k-ring-control)]"
+        className="min-h-40 flex-1 resize-none p-3 text-[14px] leading-[1.55]"
       />
     </section>
   );

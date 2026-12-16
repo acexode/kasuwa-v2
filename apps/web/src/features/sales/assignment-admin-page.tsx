@@ -4,7 +4,7 @@ import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
-import { Banner, Button, ChevronRightIcon, CloseIcon, Dialog, DropdownMenu, LineItemsIcon, MoreIcon, MultiSelect, PlusIcon, Skeleton, Switch, WarningIcon, cn } from '@kasuwa/ui';
+import { Banner, Button, ChevronRightIcon, CloseIcon, Dialog, DropdownMenu, LineItemsIcon, MoreIcon, MultiSelect, PlusIcon, Select, Skeleton, Switch, WarningIcon, cn, Textarea } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import type { FieldMetadata, ListResponse } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
@@ -113,20 +113,15 @@ function RuleDialog({ rule, fields, onClose, onSaved }: { rule: AssignmentRule |
           <span className="text-[13px] font-medium">{t('when')}</span>
           {advanced ? (
             <Labelled label={t('criteria')} hint={t('criteriaHint')} error={parsed.ok ? undefined : t('criteriaInvalid')}>
-              {(id) => <textarea id={id} rows={3} value={json} placeholder='{"source":{"eq":"WEB"}}' onChange={(e) => setJson(e.target.value)} className={cn(fieldCls, '!h-auto py-2 font-mono')} />}
+              {(id) => <Textarea id={id} rows={3} value={json} placeholder='{"source":{"eq":"WEB"}}' onChange={(e) => setJson(e.target.value)} className="font-mono" />}
             </Labelled>
           ) : (
             <>
               {conds.length === 0 ? <p className="m-0 text-[13px] text-slate">{t('everyLead')}</p> : null}
               {conds.map((c, i) => (
                 <div key={i} className="grid grid-cols-[minmax(0,1fr)_130px_minmax(0,1fr)_32px] items-center gap-2 max-sm:grid-cols-1">
-                  <select aria-label={t('field')} value={c.field} onChange={(e) => setCond(i, { field: e.target.value })} className={fieldCls}>
-                    <option value="">{t('pickField')}</option>
-                    {usable.map((f) => <option key={f.apiName} value={f.apiName}>{f.label}</option>)}
-                  </select>
-                  <select aria-label={t('operator')} value={c.op} onChange={(e) => setCond(i, { op: e.target.value as Condition['op'] })} className={fieldCls}>
-                    {OPS.map((o) => <option key={o} value={o}>{t(`opNames.${o}`)}</option>)}
-                  </select>
+                  <Select aria-label={t('field')} value={c.field || undefined} placeholder={t('pickField')} onValueChange={(v) => setCond(i, { field: v })} options={usable.map((f) => ({ value: f.apiName, label: f.label }))} className="w-full" />
+                  <Select aria-label={t('operator')} value={c.op} searchable={false} onValueChange={(v) => setCond(i, { op: v as Condition['op'] })} options={OPS.map((o) => ({ value: o, label: t(`opNames.${o}`) }))} className="w-full" />
                   <input aria-label={t('value')} value={c.value} placeholder={c.op === 'in' ? t('listHint') : ''} onChange={(e) => setCond(i, { value: e.target.value })} className={fieldCls} />
                   <button type="button" aria-label={t('removeCondition')} onClick={() => setConds(conds.filter((_, j) => j !== i))} className="flex size-8 items-center justify-center rounded-[8px] text-slate hover:bg-seg-track"><CloseIcon size={12} /></button>
                 </div>

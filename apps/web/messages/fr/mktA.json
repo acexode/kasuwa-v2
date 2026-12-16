@@ -890,7 +890,13 @@
       "suppressed": "Adresse supprimée",
       "channel_not_configured": "Canal non connecté",
       "frequency_cap": "Retenus par le plafond de fréquence",
-      "no_email": "Aucune adresse e-mail"
+      "no_email": "Aucune adresse e-mail",
+      "blocked_no_consent": "Aucun consentement marketing",
+      "blocked_no_recipient": "Aucun numéro ni adresse",
+      "blocked_outside_window": "Hors de la fenêtre de messagerie",
+      "blocked_template_not_approved": "Modèle non approuvé",
+      "blocked_no_channel": "Canal non connecté",
+      "blocked_invalid": "Message invalide"
     },
     "optOuts": "Désabonnements · {n}",
     "optOutBody": "Pris en compte immédiatement. Ils ont été retirés des parcours et ne recevront plus de marketing sur aucun canal tant qu’ils ne se réabonnent pas.",

@@ -11,7 +11,7 @@ import type { ItemResponse, ListResponse } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
 import { useConfirm } from '@/shell/confirm';
-import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
+import { BreadcrumbSlot, PageActions, PageTitle } from '@/shell/page-chrome';
 import { ReportSchedulesSheet } from './report-schedules-sheet';
 
 type Row = { id: string; title: string };
@@ -38,6 +38,7 @@ export function DashboardsListPage() {
   return (
     <div className="p-4">
       <BreadcrumbSlot><Breadcrumb navLabel={t('breadcrumb')} items={[{ label: t('title') }]} /></BreadcrumbSlot>
+      <PageTitle>{t('title')}</PageTitle>
       <PageActions><Button size="sm" variant="primary" leftIcon={<PlusIcon size={14} />} onClick={() => setCreating(true)}>{t('newDashboard')}</Button></PageActions>
       {list.isPending ? <Skeleton className="h-24 w-full" /> : !list.data?.length ? (
         <EmptyState title={t('emptyList')} description={t('emptyListHint')} action={<Button variant="primary" onClick={() => setCreating(true)}>{t('newDashboard')}</Button>} />

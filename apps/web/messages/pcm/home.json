@@ -113,6 +113,63 @@
     "linkAction": "Send payment link",
     "customerAction": "Add customer"
   },
+  "bpoSetup": {
+    "title": "Set up your contact centre",
+    "intro": "Go from top to bottom: each step dey build on di one before.",
+    "progress": "{done} for {total} don finish",
+    "hide": "Hide am for now",
+    "review": "Check am",
+    "steps": {
+      "workspace": {
+        "title": "Create your workspace"
+      },
+      "clients": {
+        "title": "Add your clients",
+        "body": "Each client wey you dey serve na programme. Agents and data dey inside dia programme.",
+        "action": "Add client"
+      },
+      "people": {
+        "title": "Invite your people",
+        "body": "Add team leads, supervisors and agents, and choose which clients each one dey work for.",
+        "action": "Invite people"
+      },
+      "channels": {
+        "title": "Connect your channels",
+        "body": "Voice, WhatsApp, email and chat. Queues dey pick work from here.",
+        "action": "Connect channel"
+      },
+      "queues": {
+        "title": "Build your queues",
+        "body": "One queue for each client and channel mix. One agent fit dey many queues.",
+        "action": "Create queue"
+      },
+      "skills": {
+        "title": "Give agents skills",
+        "body": "Languages, products and clients. Queues dey use skills pick who go get each contact.",
+        "action": "Set skills"
+      },
+      "teams": {
+        "title": "Organise teams",
+        "body": "Put agents under one team lead for each client.",
+        "action": "Create team"
+      },
+      "wrapUp": {
+        "title": "Set wrap-up codes",
+        "body": "Di outcomes wey agents dey choose when call end. Reports dey use dem.",
+        "action": "Add wrap-up codes"
+      },
+      "scripts": {
+        "title": "Write call scripts",
+        "body": "Guide agents for each call for one client.",
+        "action": "Write script"
+      },
+      "leads": {
+        "title": "Bring in leads",
+        "body": "Import di contacts wey your agents go work, then start campaign.",
+        "action": "Import leads"
+      }
+    }
+  },
   "firstRun": {
     "headline": "Make we ready {workspace}",
     "intro": "Four steps, about 25 minutes. Do dem any order, skip any, and come back from Today anytime.",

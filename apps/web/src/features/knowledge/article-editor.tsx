@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CheckIcon, ChevronRightIcon, ClockIcon, Dialog, DropdownMenu, MoreIcon, SmsIcon, SparklesIcon, ViewedIcon } from '@kasuwa/ui';
+import { CheckIcon, ChevronRightIcon, ClockIcon, Dialog, DropdownMenu, MoreIcon, SmsIcon, SparklesIcon, ViewedIcon, Textarea } from '@kasuwa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
@@ -18,6 +18,7 @@ import { ghostIconBtn, FeedItem } from '@/features/relay/detail-ui';
 import { BodyEditor, type AssistMode } from './body-editor';
 import { MarkdownView } from './markdown';
 import { PublishingPanel, type Check, type Language, type Member } from './publishing-panel';
+import { useConfirm } from '@/shell/confirm';
 
 export type Article = {
   id: string; title: string; summary: string | null; body: string; status: string; visibility: string; locale: string; version: number; reviewNote: string | null; viewCount: number; helpfulYes: number; helpfulNo: number;
@@ -64,6 +65,7 @@ type SaveState = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved'; at: Da
 export function ArticleEditor({ article, initialTitle, onClose, onOpenArticle }: { article: Article | null; initialTitle?: string; onClose: () => void; onOpenArticle?: (id: string) => void }) {
   const t = useTranslations('knowledge');
   const te = useTranslations('knowledge.editor');
+  const confirm = useConfirm();
   const f = useFormat();
   const { tenant } = useParams<{ tenant: string }>();
   const { state: auth } = useAuth();
@@ -259,7 +261,7 @@ export function ArticleEditor({ article, initialTitle, onClose, onOpenArticle }:
   const menu = [
     ...(actions.includes('archive') && article ? [{ label: te('menu.archive'), onSelect: () => act.mutate('archive') }] : []),
     { label: te('menu.history'), disabled: !versions.data?.length, children: (versions.data ?? []).map((v, i) => ({ label: `v${v.version}${v.note ? ` · ${v.note}` : ''}`, disabled: i === 0 || locked, onSelect: () => restoreVersion.mutate(v.version) })) },
-    ...(status === 'draft' && id ? [{ label: te('menu.deleteDraft'), danger: true, onSelect: () => { if (window.confirm(te('menu.discard'))) remove.mutate(undefined); } }] : []),
+    ...(status === 'draft' && id ? [{ label: te('menu.deleteDraft'), danger: true, onSelect: async () => { if (await confirm({ title: te('menu.discard'), danger: true, confirmLabel: te('menu.deleteDraft') })) remove.mutate(undefined); } }] : []),
   ];
 
   const count = title.length;
@@ -317,10 +319,10 @@ export function ArticleEditor({ article, initialTitle, onClose, onOpenArticle }:
               </div>
             )}
             <div className="flex flex-col gap-2">
-              <textarea rows={1} aria-label={te('titleLabel')} placeholder={te('titlePlaceholder')} value={title} disabled={locked} onChange={(e) => { setTitle(oneLine(e.target.value)); touch(); }} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
-                className="m-0 box-border w-full border-0 bg-transparent p-0 text-[32px] leading-[1.15] font-semibold tracking-[-0.025em] text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-text-disabled field-sizing-content resize-none" />
-              <textarea rows={1} aria-label={t('summary')} placeholder={te('summaryPlaceholder')} value={summary} disabled={locked} onChange={(e) => { setSummary(oneLine(e.target.value)); touch(); }} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
-                className="m-0 box-border w-full border-0 bg-transparent p-0 text-[16px] leading-normal text-slate-strong outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-text-disabled field-sizing-content resize-none" />
+              <Textarea rows={1} aria-label={te('titleLabel')} placeholder={te('titlePlaceholder')} value={title} disabled={locked} onChange={(e) => { setTitle(oneLine(e.target.value)); touch(); }} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
+                className="m-0 box-border w-full p-0 text-[32px] leading-[1.15] font-semibold tracking-[-0.025em] field-sizing-content resize-none" />
+              <Textarea rows={1} aria-label={t('summary')} placeholder={te('summaryPlaceholder')} value={summary} disabled={locked} onChange={(e) => { setSummary(oneLine(e.target.value)); touch(); }} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
+                className="m-0 box-border w-full p-0 text-[16px] leading-normal text-slate-strong field-sizing-content resize-none" />
               <span className={`text-[12px] tabular-nums ${count > TITLE_MAX ? 'text-status-critical-text' : 'text-slate'}`}>{te('titleHint', { count })}</span>
             </div>
             <div className="h-px bg-divider" />

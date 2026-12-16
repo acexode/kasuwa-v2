@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, refreshAccessToken, setAccessToken, setOnAuthFailure, setTenant } from './api';
-import { flattenMe, type ApiMeResponse, type ItemResponse, type LoginChallenge, type MeResponse, type TenantMembership, type TokenResponse } from './contracts';
+import { flattenMe, isLiveMembership, type ApiMeResponse, type ItemResponse, type LoginChallenge, type MeResponse, type TenantMembership, type TokenResponse } from './contracts';
 
 type AuthState =
   | { status: 'loading'; me: null }
@@ -12,7 +12,7 @@ type AuthState =
 
 export type SignInResult = { status: 'ok'; me: MeResponse } | { status: 'challenge'; token: string; methods?: { code: boolean; sms: boolean } };
 
-export type SignUpInput = { name: string; email: string; password: string; workspaceName?: string };
+export type SignUpInput = { name: string; email: string; password: string; phone: string; acceptTerms: true };
 
 type AuthContextValue = {
   state: AuthState;
@@ -23,7 +23,7 @@ type AuthContextValue = {
   signUp: (input: SignUpInput) => Promise<MeResponse>;
   signOut: () => Promise<void>;
   /** Create an additional workspace for the signed-in user (assumed `POST /tenants`). */
-  createWorkspace: (input: { name: string; slug: string }) => Promise<TenantMembership>;
+  createWorkspace: (input: { name: string; slug: string; businessKind?: string }) => Promise<TenantMembership>;
   refreshMe: () => Promise<MeResponse | null>;
 };
 
@@ -97,8 +97,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setState({ status: 'authenticated', me });
         return me;
       },
-      signUp: async ({ name, email, password, workspaceName }) =>
-        afterToken(await api.post<TokenResponse>('/auth/signup', { name, email, password, tenant: { name: workspaceName?.trim() || name } })),
+      signUp: async ({ name, email, password, phone, acceptTerms }) =>
+        afterToken(await api.post<TokenResponse>('/auth/signup', { name, email, password, phone, acceptTerms })),
       signOut: async () => {
         try { await api.post('/auth/logout'); } catch { /* cookie may already be gone */ }
         setAccessToken(null);
@@ -125,5 +125,9 @@ export function useAuth(): AuthContextValue {
 }
 
 /** Where to send a user after sign-in. */
-export const homeFor = (me: MeResponse, next?: string | null) =>
-  next && next.startsWith('/') && !next.startsWith('//') ? next : me.memberships[0] ? `/${me.memberships[0].slug}` : '/create-workspace';
+export const homeFor = (me: MeResponse, next?: string | null) => {
+  if (next && next.startsWith('/') && !next.startsWith('//')) return next;
+  // A deleted or suspended workspace cannot be opened, so it is never the landing place.
+  const first = me.memberships.find(isLiveMembership);
+  return first ? `/${first.slug}` : '/create-workspace';
+};

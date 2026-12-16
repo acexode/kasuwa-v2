@@ -8,6 +8,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, typ
 import {
   AccountsIcon, Banner, BundleIcon, CatalogueIcon, ChevronDownIcon, ConversationsIcon, DropdownMenu, EditIcon, ESignatureIcon, initials, Input, LineItemsIcon, LockIcon,
   MoreIcon, OpportunitiesIcon, PlusIcon, PreviewIcon, Skeleton, WarningIcon,
+  Textarea
 } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -538,7 +539,7 @@ export function QuoteBuilder({ quoteId }: { quoteId: string }) {
           <div className="grid grid-cols-[minmax(0,1fr)_380px] items-start gap-8 max-md:grid-cols-1">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="quote-note" className="text-[12px] font-medium text-slate">{t('ui.note')}</label>
-              <textarea id="quote-note" disabled={!editable} value={terms ?? ''} onChange={(e) => setTerms(e.target.value)} className={`min-h-[88px] resize-y rounded-[8px] bg-transparent px-3 py-2.5 text-[14px] leading-[1.55] outline-none focus:shadow-[inset_0_0_0_1.5px_var(--k-jade)] ${RING}`} />
+              <Textarea id="quote-note" disabled={!editable} value={terms ?? ''} onChange={(e) => setTerms(e.target.value)} className={`min-h-[88px] resize-y rounded-[8px] bg-transparent px-3 py-2.5 text-[14px] leading-[1.55] outline-none focus:shadow-[inset_0_0_0_1.5px_var(--k-jade)] ${RING}`} />
               <span className="text-[12px] text-slate">{t('ui.noteHint')}</span>
             </div>
             {totalsBlock('w-[380px] max-md:w-full')}

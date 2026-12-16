@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Inject, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Ctx, TenantRoute } from '../../core/auth/guards';
-import { badRequest, parse } from '../../core/http/problem';
+import { parse } from '../../core/http/problem';
 import type { RequestContext } from '../../core/request-context/request-context';
 import { RECORDS_GATEWAY, type RecordsGateway } from '../common/records-gateway';
 import { CreateViewSchema, FavouriteSchema, ReorderSchema, UpdateViewSchema } from './view.schemas';
@@ -20,7 +20,7 @@ export class ViewsController {
   @Get('views')
   async list(@Ctx() ctx: RequestContext, @Query('objectId') objectId?: string, @Query('object') object?: string) {
     const key = objectId ?? object;
-    if (!key) throw badRequest('objectId or object is required');
+    if (!key) return { data: await this.views.listAll(ctx) };
     const obj = await this.gateway.getObject(ctx, key);
     return { data: await this.views.list(ctx, obj.id) };
   }

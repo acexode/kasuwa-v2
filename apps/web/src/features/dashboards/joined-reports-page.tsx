@@ -8,7 +8,7 @@ import { api, getTenant } from '@/lib/api';
 import type { ItemResponse, ListResponse } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
-import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { BreadcrumbSlot, PageTitle } from '@/shell/page-chrome';
 
 type Join = { alias: string; object: string; left: string; right: string; kind: 'INNER' | 'LEFT' };
 type Def = { primary: { object: string }; joins: Join[]; type: 'TABULAR' | 'SUMMARY'; columns: string[]; groupings: { rows: { field: string }[]; columns: [] }; aggregates: { op: string; field?: string }[] };
@@ -52,6 +52,7 @@ export function JoinedReportsPage() {
   return (
     <div className="p-4">
       <BreadcrumbSlot><Breadcrumb navLabel={t('breadcrumb')} items={[{ label: t('title') }]} /></BreadcrumbSlot>
+      <PageTitle>{t('title')}</PageTitle>
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="flex flex-col gap-3 p-3 lg:col-span-2">
           <Field label={t('primary')} hint={t('objectHint')}>{(id) => <Input id={id} value={primary} onChange={(e) => setPrimary(e.target.value)} />}</Field>

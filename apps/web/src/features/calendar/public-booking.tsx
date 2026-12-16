@@ -149,7 +149,7 @@ export function PublicBooking({ tenant, slug }: { tenant: string; slug: string }
       {(page?.questions ?? []).map((q) => (
         <label key={q.id} className="flex flex-col gap-1.5 text-[13px] font-semibold">{q.label}{q.required ? ' *' : ''}<input className={field} value={answers[q.id] ?? ''} onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })} /></label>
       ))}
-      <button type="button" disabled={busy || !form.name || !form.email || (page?.questions ?? []).some((q) => q.required && !(answers[q.id] ?? '').trim())} onClick={() => void book()} className={primaryBtn}>{t('book')}</button>
+      <button type="button" disabled={busy || !form.name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) || (page?.questions ?? []).some((q) => q.required && !(answers[q.id] ?? '').trim())} onClick={() => void book()} className={primaryBtn}>{t('book')}</button>
     </section>
   );
   const done = (

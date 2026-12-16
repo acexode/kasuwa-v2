@@ -96,14 +96,15 @@ export class ImportService {
     const sheet = q.sheet ?? job.sheet ?? undefined;
     const headerRow = q.headerRow ?? job.headerRow;
     const sample: SourceRow[] = [];
+    let totalRows = 0; // data rows after the header, so the wizard can show the real size of the file
     for await (const r of readRows(job.sourcePath, fileKind(job.fileName), { sheet })) {
-      sample.push(r);
-      if (sample.length >= headerRow + 20) break;
+      if (sample.length < headerRow + 20) sample.push(r);
+      if (r.rowNumber > headerRow) totalRows++;
     }
     const header = sample.find((r) => r.rowNumber === headerRow)?.cells.map((c) => String(c ?? '').trim()) ?? [];
     const sheets = await listSheets(job.sourcePath, fileKind(job.fileName));
     return {
-      sheets, sheet: sheet ?? sheets[0] ?? null, headerRow, header,
+      sheets, sheet: sheet ?? sheets[0] ?? null, headerRow, header, totalRows,
       rows: sample.filter((r) => r.rowNumber > headerRow).map((r) => ({ rowNumber: r.rowNumber, cells: r.cells.map((c) => (c instanceof Date ? c.toISOString() : (c ?? ''))) })),
       suggestedMapping: autoMap(header, obj),
       fields: obj.fields.filter(isImportable).map((f) => ({ apiName: f.apiName, label: f.label, type: f.type, isNullable: f.isNullable !== false })),

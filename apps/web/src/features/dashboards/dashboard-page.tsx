@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Breadcrumb, Button, DragHandleIcon, Field, IconButton, Input, MoreIcon, Select, Sheet, Skeleton, Spinner, PlusIcon, TrashIcon } from '@kasuwa/ui';
+import { Breadcrumb, Button, DragHandleIcon, Field, IconButton, Input, MoreIcon, Select, Sheet, Skeleton, Spinner, PlusIcon, TrashIcon, Textarea } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import type { Filter, ItemResponse } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
@@ -73,7 +73,7 @@ function ConfigPanel({ widget, onSave, onClose }: { widget: Widget; onSave: (pat
       <div className="flex flex-col gap-3 overflow-auto p-1">
         <Field label={t('title')}>{(id) => <Input id={id} value={draft.title ?? ''} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />}</Field>
         <Field label={t('type')}>{(id) => <Select id={id} value={draft.type} onValueChange={(v) => setDraft({ ...draft, type: v })} options={WIDGET_TYPES.map((x) => ({ value: x, label: t(`widget.${x}`) }))} />}</Field>
-        {draft.type === 'RICH_TEXT' && <Field label={t('text')}>{(id) => <textarea id={id} className="min-h-24 rounded-md border border-border p-2" value={String(cfg.text ?? '')} onChange={(e) => set({ text: e.target.value })} />}</Field>}
+        {draft.type === 'RICH_TEXT' && <Field label={t('text')}>{(id) => <Textarea id={id} className="min-h-24 p-2" value={String(cfg.text ?? '')} onChange={(e) => set({ text: e.target.value })} />}</Field>}
         {draft.type === 'IFRAME' && <Field label={t('url')}>{(id) => <Input id={id} type="url" value={String(cfg.url ?? '')} onChange={(e) => set({ url: e.target.value })} />}</Field>}
         {!['RICH_TEXT', 'IFRAME'].includes(draft.type) && (
           <>

@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { CopyIcon, DropdownMenu, PlusIcon, cn } from '@kasuwa/ui';
+import { CopyIcon, DropdownMenu, PlusIcon, cn, Textarea } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
@@ -13,7 +13,7 @@ import { relPrimary, relRowBtn } from '@/features/relay/relay-ui';
 import { SaveBar, SettingsBlock, SettingsCard, SettingsPage } from '../chrome';
 import { Labelled, ToggleRow, YouInput } from '../you-ui';
 import { moreBtnCls, MoreGlyph } from '../ws-ui';
-import { areaCls, ChipEditor, Tag } from './ai-ui';
+import { ChipEditor, Tag } from './ai-ui';
 
 export type SkillDraft = Pick<Skill, 'name' | 'label' | 'description' | 'body' | 'isActive'> & Partial<Pick<Skill, 'allowedRoleIds' | 'allowedTeamIds'>>;
 const BLANK: SkillDraft = { name: '', label: '', description: '', body: '', isActive: true, allowedRoleIds: [], allowedTeamIds: [] };
@@ -123,7 +123,7 @@ export function SkillsPage() {
               </SettingsBlock>
               <SettingsBlock title={t('playbook.title')} description={t('playbook.description')}>
                 <div className="grid grid-cols-2 gap-4 max-xl:grid-cols-1">
-                  <textarea aria-label={t('playbook.title')} rows={14} value={d.body} onChange={(e) => set({ body: e.target.value })} className={cn(areaCls, 'min-h-[300px] font-mono text-[12px] leading-[1.7]')} />
+                  <Textarea aria-label={t('playbook.title')} rows={14} value={d.body} onChange={(e) => set({ body: e.target.value })} className="min-h-[300px] font-mono text-[12px] leading-[1.7]" />
                   <div aria-label={t('playbook.preview')} className="min-h-[300px] min-w-0 rounded-nav bg-surface p-4 text-[14px] shadow-[inset_0_0_0_1px_var(--k-ring)]">
                     {d.body.trim() ? <MarkdownView source={d.body} className="[&>*]:text-[14px] [&_[role=heading]]:text-[14px] [&_[role=heading]]:tracking-normal" /> : <span className="text-slate">{t('playbook.empty')}</span>}
                   </div>

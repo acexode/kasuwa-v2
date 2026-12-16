@@ -175,6 +175,13 @@ export type ImportRun = {
   shouldStop?: () => boolean;
 };
 
+/** The reason a record was refused, in words for the rejected-rows file (service errors carry it in `errors`/`detail`, not `message`). */
+export function failureText(e: unknown): string {
+  const x = e as { errors?: { field?: string; message: string }[]; detail?: string; message?: string };
+  if (x?.errors?.length) return x.errors.map((f) => (f.field ? `${f.field}: ${f.message}` : f.message)).join('; ');
+  return x?.detail ?? (e instanceof Error ? e.message : String(e));
+}
+
 export async function runImport(run: ImportRun): Promise<ImportCounters> {
   const { object, gateway, ctx, options, mapping } = run;
   const counters = run.counters ?? { processed: 0, created: 0, updated: 0, skipped: 0, errors: 0 };
@@ -195,6 +202,8 @@ export async function runImport(run: ImportRun): Promise<ImportCounters> {
     const parsed: Parsed[] = [];
     await relations.prefetch(batch.map((r) => r.cells), mapping, object);
     for (const row of batch) {
+      // A line of nothing but empty cells is a spacer, not a record.
+      if (row.cells.every((c) => c === null || c === undefined || String(c).trim() === '')) { counters.skipped++; continue; }
       const { data, errors } = buildRecord(row.cells, mapping, object, coerceOpts);
       if (errors.length) rejects.push({ rowNumber: row.rowNumber, cells: row.cells, message: errors.join('; ') });
       else if (Object.keys(data).length === 0) counters.skipped++; // blank line
@@ -219,7 +228,7 @@ export async function runImport(run: ImportRun): Promise<ImportCounters> {
     const toCreate: Parsed[] = [];
     const pendingKeys = new Set<string>();
     const lateUpdates: Parsed[] = [];
-    const reject = (p: Parsed, e: unknown) => rejects.push({ rowNumber: p.row.rowNumber, cells: p.row.cells, message: e instanceof Error ? e.message : String(e) });
+    const reject = (p: Parsed, e: unknown) => rejects.push({ rowNumber: p.row.rowNumber, cells: p.row.cells, message: failureText(e) });
     for (const p of parsed) {
       try {
         if (p.key && pendingKeys.has(p.key)) {
