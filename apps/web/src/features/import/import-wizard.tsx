@@ -93,15 +93,21 @@ export function ImportWizard({ object }: { object: string }) {
     await configure();
     await api.post(`/imports/${job!.id}/start`);
     setStep('run');
+    // A failed status check (API restarting, flaky network) must not end the progress view: the import keeps running server-side.
+    let failures = 0;
     const poll = () => {
       timer.current = setTimeout(async () => {
         try {
           const j = (await api.get<ItemResponse<ImportJob>>(`/imports/${job!.id}`)).data;
+          failures = 0;
           setJob((o) => ({ ...o, ...j }));
           if (j.status === 'DONE' || j.status === 'FAILED') setStep('results');
           else poll();
-        } catch (e) { notify.error(e); }
-      }, 800);
+        } catch (e) {
+          if (++failures === 3) notify.error(e);
+          poll();
+        }
+      }, failures ? Math.min(800 * 2 ** failures, 10_000) : 800);
     };
     poll();
   });
