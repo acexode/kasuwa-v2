@@ -2,8 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Button, Field, Input, Select, Switch, Textarea } from '@kasuwa/ui';
+import { Button, DateTimePicker, Field, Input, Select, Switch, Textarea } from '@kasuwa/ui';
 import { api } from '@/lib/api';
+import { useFormat } from '@/lib/preferences';
 import { useAction, useList } from './hooks';
 
 type Account = { id: string; handle: string; aliases: string[]; provider: string };
@@ -18,6 +19,7 @@ const toHtml = (text: string) => text.split('\n').map((l) => `<p>${l.replace(/[<
 /** Composer side panel: account/alias, recipients, template + merge-field picker, tracking, schedule send. */
 export default function ComposerPanel(props: Props) {
   const t = useTranslations('email');
+  const fmt = useFormat();
   const accounts = useList<Account>('/connected-accounts');
   const templates = useList<Template>('/email-templates');
   const [accountId, setAccountId] = useState('');
@@ -44,7 +46,7 @@ export default function ComposerPanel(props: Props) {
         trackOpens,
         trackClicks,
         mergeContext: props.mergeContext,
-        scheduleAt: scheduleAt ? new Date(scheduleAt).toISOString() : undefined,
+        scheduleAt: scheduleAt || undefined,
       }),
     { success: scheduleAt ? t('composer.scheduled') : t('composer.sent') },
   );
@@ -86,7 +88,7 @@ export default function ComposerPanel(props: Props) {
       </div>
       <Switch checked={trackOpens} onCheckedChange={setTrackOpens} label={t('composer.trackOpens')} />
       <Switch checked={trackClicks} onCheckedChange={setTrackClicks} label={t('composer.trackClicks')} />
-      <Field label={t('composer.schedule')}>{(id) => <Input id={id} type="datetime-local" value={scheduleAt} onChange={(e) => setScheduleAt(e.target.value)} />}</Field>
+      <Field label={t('composer.schedule')}>{(id) => <DateTimePicker id={id} value={scheduleAt || null} onValueChange={(v) => setScheduleAt(v ?? '')} locale={fmt.locale} weekStartsOn={fmt.weekStartsOn} />}</Field>
       <div className="flex justify-end">
         <Button type="submit" variant="primary" loading={send.isPending} disabled={!account}>{scheduleAt ? t('composer.scheduleSend') : t('composer.send')}</Button>
       </div>

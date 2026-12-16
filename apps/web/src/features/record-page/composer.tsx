@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { AddTaskIcon, AttachIcon, CallIcon, CardIcon, ClockIcon, ConversationsIcon, DropdownMenu, EmailIcon, KbdChip, LockIcon, MoreIcon, NoteIcon, PaperPlaneIcon, SmsIcon, SparklesIcon, TemplatesIcon, cn, Textarea, Tooltip } from '@kasuwa/ui';
+import { AddTaskIcon, AttachIcon, CallIcon, CardIcon, ClockIcon, ConversationsIcon, DateTimePicker, DropdownMenu, EmailIcon, KbdChip, LockIcon, MoreIcon, NoteIcon, PaperPlaneIcon, SmsIcon, SparklesIcon, TemplatesIcon, cn, Textarea, Tooltip } from '@kasuwa/ui';
 import { useCreateTask, useSaveNote, type RichDoc, type Target } from '@/features/activities/api';
 import { uploadFile } from '@/features/activities/upload';
 import { useAiStatus } from '@/features/ai/api';
@@ -16,6 +16,7 @@ import { htmlToText } from '@/features/email/html-text';
 import type { FieldMetadata, ItemResponse, RecordRow } from '@/lib/contracts';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
+import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
 import { useMinWidth } from '@/shell/use-min-width';
 import { rpBtn, rpIconBtn } from './rp-ui';
@@ -98,6 +99,7 @@ function useChannels(object: string, recordId: string, fields: FieldMetadata[], 
 
 export function Composer({ object, recordId, record, fields, recordLabel, flat }: ComposerProps) {
   const t = useTranslations('recordPage.ws');
+  const fmt = useFormat();
   const qc = useQueryClient();
   const here: Target = { object, id: recordId };
   const ch = useChannels(object, recordId, fields, record);
@@ -179,7 +181,7 @@ ${bodyText}` : bodyText)); box.current?.focus(); };
   const submit = () => {
     if (!canSubmit) return;
     if (mode === 'note') note.mutate({ title: '', body: toDoc(text), targets: links }, { onSuccess: () => { notify.success(t('noteSaved')); reset(); }, onError: (e) => notify.error(e) });
-    else if (mode === 'task') task.mutate({ title: body, dueAt: due ? new Date(due).toISOString() : null, targets: links }, { onSuccess: () => { notify.success(t('taskAdded')); reset(); }, onError: (e) => notify.error(e) });
+    else if (mode === 'task') task.mutate({ title: body, dueAt: due || null, targets: links }, { onSuccess: () => { notify.success(t('taskAdded')); reset(); }, onError: (e) => notify.error(e) });
     else send.mutate();
   };
 
@@ -258,7 +260,7 @@ ${bodyText}` : bodyText)); box.current?.focus(); };
           {mode === 'task' && (
             <label className="flex items-center gap-2 text-xs text-slate">
               {t('due')}
-              <input type="datetime-local" aria-label={t('due')} value={due} onChange={(e) => setDue(e.target.value)} className="rounded-md bg-transparent px-1 text-[13px] text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)]" />
+              <span className="w-48"><DateTimePicker value={due || null} onValueChange={(v) => setDue(v ?? '')} locale={fmt.locale} weekStartsOn={fmt.weekStartsOn} /></span>
             </label>
           )}
         </div>
