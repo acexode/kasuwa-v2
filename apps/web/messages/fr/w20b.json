@@ -331,6 +331,8 @@
     "liveCalls": "Les agents en appel ne sont jamais déconnectés pendant l’appel.",
     "networks": "Réseaux du bureau",
     "networksHelp": "Adresses IP ou plages, une par entrée.",
+    "removeConfirm": "Retirer « {name} » ?",
+    "addressInvalid": "Saisissez une adresse valide comme 102.89.34.0/24, chaque partie entre 0 et 255.",
     "addAddress": "Ajouter une adresse",
     "removeAddress": "Retirer {address}",
     "networksHint": "Quand la liste contient des entrées, la connexion n’est permise que depuis ces adresses.",

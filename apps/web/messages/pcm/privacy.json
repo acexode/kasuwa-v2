@@ -5,6 +5,7 @@
   "empty": "No request dey",
   "type": "Type of request", "types": { "ACCESS": "Access", "ERASURE": "Erasure" },
   "personId": "Contact id", "personIdHint": "The contact wey dem dey ask for im data. You need am before you fit finish the request.",
+  "requesterEmailInvalid": "Put correct email address.",
   "requesterName": "Name of who ask", "requesterEmail": "Email of who ask", "regime": "Law", "regimeDefault": "Workspace default",
   "status": { "RECEIVED": "We receive am", "VERIFYING": "We dey check identity", "IN_PROGRESS": "E dey go on", "COMPLETED": "E don finish", "REJECTED": "We reject am" },
   "identity": { "PENDING": "We never check identity", "VERIFIED": "Identity don confirm", "FAILED": "Identity check fail" },

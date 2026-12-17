@@ -258,9 +258,9 @@ describe('Retention and legal holds', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Place a hold' }));
     await userEvent.type(await screen.findByLabelText('Name'), 'Dispute');
-    await userEvent.type(screen.getByLabelText('Record id'), 'p-9');
+    await userEvent.type(screen.getByLabelText('Record id'), '0190aaaa-bbbb-7ccc-8ddd-eeeeffff0001');
     await userEvent.click(screen.getByRole('button', { name: 'Place hold' }));
-    await waitFor(() => expect(placed).toMatchObject({ name: 'Dispute', scopeType: 'PERSON', targetId: 'p-9' }));
+    await waitFor(() => expect(placed).toMatchObject({ name: 'Dispute', scopeType: 'PERSON', targetId: '0190aaaa-bbbb-7ccc-8ddd-eeeeffff0001' }));
 
     await userEvent.click(screen.getByRole('button', { name: 'Release' }));
     await userEvent.type(await screen.findByLabelText('Why is it being released?'), 'Settled');

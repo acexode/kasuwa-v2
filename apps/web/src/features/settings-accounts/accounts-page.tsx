@@ -8,10 +8,15 @@ import { Pill, relPrimary, relRowBtn } from '@/features/relay/relay-ui';
 import { api } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
+import { useConfirm } from '@/shell/confirm';
 import { useCalendarSync } from '@/features/calendar/use-calendar-tools';
 import { SettingsBlock, SettingsCard, SettingsPage } from '../settings/chrome';
 import { AsideCard, Labelled, LabelledSelect, ToggleRow, YouInput } from '../settings/you-ui';
 
+const HOST = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/i;
+const portOk = (v: string) => /^\d{1,5}$/.test(v) && Number(v) >= 1 && Number(v) <= 65535;
+/** An email address or a bare domain, the two things the "never log" list accepts. */
+export const isBlockEntry = (v: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(v.trim());
 const relFieldBtn = relRowBtn.replace('h-8', 'h-10');
 
 type Account = { id: string; provider: string; handle: string; scope: 'user' | 'tenant'; auth_failed_at: string | null };
@@ -87,6 +92,7 @@ function AccountCard({ a, channels, cal }: { a: Account; channels: Channel[]; ca
   const t = useTranslations('accounts');
   const ty = useTranslations('you.accounts');
   const f = useFormat();
+  const confirm = useConfirm();
   const remove = useAction((id: string) => api.delete(`/connected-accounts/${id}`), { success: t('removed') });
   const calPatch = useAction((v: { id: string; on: boolean }) => api.patch(`/calendar/channels/${v.id}`, { isSyncEnabled: v.on }));
   const patch = useAction((v: { id: string; p: Record<string, unknown> }) => api.patch(`/message-channels/${v.id}`, v.p));
@@ -126,7 +132,7 @@ function AccountCard({ a, channels, cal }: { a: Account; channels: Channel[]; ca
         <DropdownMenu
           align="end"
           trigger={<button type="button" aria-label={ty('more')} className="flex size-8 items-center justify-center rounded-nav text-slate outline-none hover:bg-seg-track focus-visible:ring-2 focus-visible:ring-focus"><MoreIcon size={18} /></button>}
-          items={[{ label: t('disconnect'), danger: true, onSelect: () => remove.mutate(a.id) }]}
+          items={[{ label: t('disconnect'), danger: true, onSelect: async () => { if (await confirm({ title: t('disconnectConfirm', { handle: a.handle }), confirmLabel: t('disconnect'), danger: true })) remove.mutate(a.id); } }]}
         />
       </div>
       {ch && (
@@ -164,16 +170,19 @@ function ConnectImap({ onClose }: { onClose: () => void }) {
     imap: { host: f.imapHost, port: Number(f.imapPort), secure: Number(f.imapPort) === 993, user: f.user, pass: f.pass },
     smtp: { host: f.smtpHost, port: Number(f.smtpPort), secure: Number(f.smtpPort) === 465, user: f.user, pass: f.pass },
   });
+  const hostBad = (v: string) => v !== '' && !HOST.test(v.trim());
+  const portBad = (v: string) => v !== '' && !portOk(v);
+  const ready = HOST.test(f.imapHost.trim()) && HOST.test(f.smtpHost.trim()) && portOk(f.imapPort) && portOk(f.smtpPort) && !!f.user.trim() && !!f.pass;
   const test = useAction(() => api.post<{ data: { ok: boolean; error?: string; folders?: number } }>('/connected-accounts/imap/test', { params: params() }), { onDone: () => undefined });
   const connect = useAction(() => api.post('/connected-accounts/imap', { params: params() }), { success: t('connected'), onDone: onClose });
   return (
     <div className="flex flex-col gap-3 border-t border-divider pt-4">
       <h3 className="m-0 text-[14px] font-semibold">{t('imapTitle')}</h3>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Labelled label={t('imapHost')}>{(id) => <YouInput id={id} value={f.imapHost} onChange={set('imapHost')} />}</Labelled>
-        <Labelled label={t('imapPort')}>{(id) => <YouInput id={id} value={f.imapPort} onChange={set('imapPort')} inputMode="numeric" />}</Labelled>
-        <Labelled label={t('smtpHost')}>{(id) => <YouInput id={id} value={f.smtpHost} onChange={set('smtpHost')} />}</Labelled>
-        <Labelled label={t('smtpPort')}>{(id) => <YouInput id={id} value={f.smtpPort} onChange={set('smtpPort')} inputMode="numeric" />}</Labelled>
+        <Labelled label={t('imapHost')} error={hostBad(f.imapHost) ? t('hostInvalid') : undefined}>{(id) => <YouInput id={id} value={f.imapHost} onChange={set('imapHost')} />}</Labelled>
+        <Labelled label={t('imapPort')} error={portBad(f.imapPort) ? t('portInvalid') : undefined}>{(id) => <YouInput id={id} value={f.imapPort} onChange={set('imapPort')} inputMode="numeric" />}</Labelled>
+        <Labelled label={t('smtpHost')} error={hostBad(f.smtpHost) ? t('hostInvalid') : undefined}>{(id) => <YouInput id={id} value={f.smtpHost} onChange={set('smtpHost')} />}</Labelled>
+        <Labelled label={t('smtpPort')} error={portBad(f.smtpPort) ? t('portInvalid') : undefined}>{(id) => <YouInput id={id} value={f.smtpPort} onChange={set('smtpPort')} inputMode="numeric" />}</Labelled>
         <Labelled label={t('username')}>{(id) => <YouInput id={id} value={f.user} onChange={set('user')} autoComplete="off" />}</Labelled>
         <Labelled label={t('password')}>{(id) => <YouInput id={id} type="password" value={f.pass} onChange={set('pass')} autoComplete="new-password" />}</Labelled>
       </div>
@@ -183,8 +192,8 @@ function ConnectImap({ onClose }: { onClose: () => void }) {
         </p>
       )}
       <div className="flex gap-2">
-        <button type="button" className={relRowBtn} disabled={test.isPending} onClick={() => test.mutate(undefined)}>{t('testConnection')}</button>
-        <Button variant="primary" loading={connect.isPending} onClick={() => connect.mutate(undefined)}>{t('connect')}</Button>
+        <button type="button" className={relRowBtn} disabled={!ready || test.isPending} onClick={() => test.mutate(undefined)}>{t('testConnection')}</button>
+        <Button variant="primary" disabled={!ready} loading={connect.isPending} onClick={() => connect.mutate(undefined)}>{t('connect')}</Button>
         <Button variant="ghost" onClick={onClose}>{t('imapCancel')}</Button>
       </div>
     </div>
@@ -283,9 +292,9 @@ export function AccountsPage() {
               </li>
             ))}
           </ul>
-          <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (blockValue) addBlock.mutate(undefined); }}>
-            <Labelled label={ty('addAddress')} className="flex-1">{(id) => <YouInput id={id} placeholder={t('blockPlaceholder')} value={blockValue} onChange={(e) => setBlockValue(e.target.value)} />}</Labelled>
-            <button type="submit" className={relFieldBtn} disabled={addBlock.isPending}>{ty('add')}</button>
+          <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (isBlockEntry(blockValue)) addBlock.mutate(undefined); }}>
+            <Labelled label={ty('addAddress')} className="flex-1" error={blockValue.trim() !== '' && !isBlockEntry(blockValue) ? t('blockInvalid') : undefined}>{(id) => <YouInput id={id} placeholder={t('blockPlaceholder')} value={blockValue} onChange={(e) => setBlockValue(e.target.value)} />}</Labelled>
+            <button type="submit" className={relFieldBtn} disabled={!isBlockEntry(blockValue) || addBlock.isPending}>{ty('add')}</button>
           </form>
         </SettingsBlock>
       </SettingsCard>

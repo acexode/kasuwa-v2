@@ -64,6 +64,7 @@
       "cache": "Use the same answer again for 24 hours",
       "retention": "Keep record of each AI call for (days)",
       "retentionHint": "Between 1 and 1,095 days.",
+      "retentionInvalid": "Put whole number of days from 1 to 1,095.",
       "limitLabel": "Monthly AI limit",
       "limitNone": "No limit",
       "limitOption": "{n} credits · then stop and tell admins"
@@ -94,6 +95,8 @@
     "deleted": "Agent don delete",
     "saved": "{name} don save",
     "nameRequired": "Give the agent name",
+    "confirmDeleteTitle": "Delete {name}?",
+    "confirmDeleteBody": "Im schedule go stop and dem go remove im run history.",
     "empty": "No agent yet. Make one with New agent.",
     "job": {
       "title": "Job",
@@ -136,6 +139,7 @@
       "custom": "Custom (cron)",
       "cron": "Cron expression",
       "cronHint": "Five fields: minute, hour, day of month, month, day of week.",
+      "cronInvalid": "Use five fields wey correct: minute 0-59, hour 0-23, day 1-31, month 1-12, weekday 0-6.",
       "time": "Time",
       "utc": "Time dey for UTC.",
       "whichEvent": "Wetin go happen",
@@ -264,6 +268,8 @@
     "saved": "{name} don save",
     "required": "Skill need label and playbook",
     "badName": "Short name fit only get small letters, numbers and dash",
+    "confirmDeleteTitle": "Delete {name}?",
+    "confirmDeleteBody": "Assistant no go see dis skill again.",
     "about": {
       "title": "About",
       "description": "How people and the AI go find am.",
@@ -300,6 +306,8 @@
       "sameAsMe": "Same as me",
       "keyActions": "Key actions",
       "revoke": "Revoke key",
+      "revokeTitle": "Revoke {name}?",
+      "revokeBody": "Anything wey dey use dis key go stop work sharp sharp.",
       "noKeys": "You no get key yet."
     },
     "newKey": {
@@ -322,6 +330,8 @@
       "sync": "Sync tools",
       "synced": "{name} don sync",
       "remove": "Remove server",
+      "removeTitle": "Comot {name}?",
+      "removeBody": "Agents no go fit use im tools again.",
       "none": "No server don connect yet.",
       "add": "Add server",
       "off": "Turn this on to connect MCP servers."
@@ -331,6 +341,7 @@
       "description": "Im tools go dey for chat once e don sync.",
       "name": "Name",
       "url": "Server address",
+      "badUrl": "Put web address wey start with https://",
       "token": "Bearer token (if you want)",
       "tokenHint": "Dem store am encrypted.",
       "cancel": "Cancel",

@@ -136,6 +136,7 @@ export function PromptsPage() {
       </div>
       <SaveBar
         dirty={dirty}
+        canSave={!!text.trim()}
         saving={save.isPending}
         summary={`${label(name)} · ${t(`locales.${locale}`)}`}
         onDiscard={() => setEdit(null)}

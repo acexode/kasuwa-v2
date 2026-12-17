@@ -175,7 +175,7 @@ export function SettingsMarketingPage() {
               <OptOutWords />
             </SettingsBlock>
           </SettingsCard>
-          <SaveBar dirty={dirty} saving={save.isPending} summary={ti('summary')} onSave={() => { if (valid) save.mutate(undefined); }} onDiscard={() => setDraft(JSON.parse(base) as Draft)} />
+          <SaveBar dirty={dirty} canSave={valid} saving={save.isPending} summary={ti('summary')} onSave={() => { if (valid) save.mutate(undefined); }} onDiscard={() => setDraft(JSON.parse(base) as Draft)} />
         </>
       ) : null}
     </SettingsPage>

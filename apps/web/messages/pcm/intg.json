@@ -49,6 +49,11 @@
     "teamsTitle": "Connect Microsoft Teams",
     "teamsHint": "Post alerts go Teams channel and use /kasuwa commands.",
     "teamsPitch": "Post alerts go Teams channel and use /kasuwa commands",
+    "removeTitle": "Comot {name}?",
+    "removeBody": "Alerts no go post for this workspace again. Dem go delete im routing rules.",
+    "unlinkTitle": "Unlink your chat account?",
+    "unlinkBody": "Slash commands no go sabi you again until you link am again.",
+    "badUrl": "Put web address wey start with https://",
     "connectTeams": "Connect Teams",
     "close": "Close",
     "cancel": "Cancel",
@@ -106,6 +111,7 @@
   "partners": {
     "description": "Deals wey partners bring, the marketing money wey dem ask for, and the leads wey you share with dem.",
     "openPortal": "Partner portals",
+    "hoursRange": "Put whole number of hours from 1 to 720",
     "close": "Close",
     "cancel": "Cancel",
     "review": "Review",
@@ -135,7 +141,9 @@
       "active": "Rule {name} dey on",
       "actions": "Rule actions",
       "recent": "Recent offers",
-      "noPartner": "go back to your team"
+      "noPartner": "go back to your team",
+      "deleteTitle": "Delete rule {name}?",
+      "deleteBody": "Dis rule no go offer leads again."
     }
   },
   "payments": {

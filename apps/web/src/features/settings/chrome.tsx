@@ -105,7 +105,7 @@ export function SettingsBlock({ title, description, children, last, danger }: { 
 export const SettingsSection = SettingsBlock;
 
 /** Floating "Unsaved changes" pill that appears while a form is dirty. Save also answers to Cmd/Ctrl+S. */
-export function SaveBar({ dirty, saving, onSave, onDiscard, summary }: { dirty: boolean; saving?: boolean; onSave: () => void; onDiscard: () => void; summary?: string }) {
+export function SaveBar({ dirty, saving, onSave, onDiscard, summary, canSave = true }: { dirty: boolean; saving?: boolean; onSave: () => void; onDiscard: () => void; summary?: string; canSave?: boolean }) {
   const t = useTranslations('wsettings');
   const saveRef = useRef(onSave);
   saveRef.current = onSave;
@@ -125,7 +125,7 @@ export function SaveBar({ dirty, saving, onSave, onDiscard, summary }: { dirty: 
       <span className="font-semibold text-fg-on-primary">{t('unsaved')}</span>
       {summary ? <span className="max-sm:hidden">{summary}</span> : null}
       <button type="button" onClick={onDiscard} className="rounded-menu px-2.5 py-1.5 font-semibold text-rail-text-strong hover:bg-rail-active-bg">{t('discard')}</button>
-      <Button variant="primary" loading={saving} onClick={onSave} className="!h-8 !rounded-menu">
+      <Button variant="primary" loading={saving} disabled={!canSave} onClick={onSave} className="!h-8 !rounded-menu">
         {t('save')}
         <span aria-hidden className="font-mono text-[11px] font-medium text-fg-on-primary/70">⌘S</span>
       </Button>

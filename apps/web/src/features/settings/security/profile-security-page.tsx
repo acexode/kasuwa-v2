@@ -5,11 +5,12 @@ import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import QRCode from 'qrcode';
 import { startRegistration } from '@simplewebauthn/browser';
-import { ApiIcon, Banner, Button, CallIcon, CheckIcon, Dialog, ExitIcon, GlobeTimezoneIcon, LockIcon, PasskeyIcon, PlusIcon, ShieldCheckIcon, WarningIcon, cn } from '@kasuwa/ui';
+import { ApiIcon, Banner, Button, CallIcon, CheckIcon, Checkbox, Dialog, ExitIcon, GlobeTimezoneIcon, LockIcon, PasskeyIcon, PlusIcon, ShieldCheckIcon, WarningIcon, cn } from '@kasuwa/ui';
 import { Pill, relPrimary, relRowBtn } from '@/features/relay/relay-ui';
 import { api } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
+import { useConfirm } from '@/shell/confirm';
 import { SettingsBlock, SettingsCard, SettingsPage } from '../chrome';
 import { useMyProfile } from '../profile/use-profile';
 import { AsideCard, Labelled, YouInput } from '../you-ui';
@@ -74,6 +75,7 @@ function ChangePassword({ open, onOpenChange }: { open: boolean; onOpenChange: (
   const [others, setOthers] = useState(true);
   const [busy, setBusy] = useState(false);
   const mismatch = again.length > 0 && again !== next;
+  const short = next.length > 0 && next.length < 8;
   const submit = async () => {
     setBusy(true);
     try {
@@ -93,18 +95,15 @@ function ChangePassword({ open, onOpenChange }: { open: boolean; onOpenChange: (
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>{t('email.cancel')}</Button>
-          <Button variant="primary" loading={busy} disabled={!current || !next || next !== again} onClick={() => void submit()}>{t('password.submit')}</Button>
+          <Button variant="primary" loading={busy} disabled={!current || next.length < 8 || next !== again} onClick={() => void submit()}>{t('password.submit')}</Button>
         </>
       }
     >
       <div className="flex flex-col gap-3">
         <Labelled label={t('password.current')}>{(id) => <YouInput id={id} type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />}</Labelled>
-        <Labelled label={t('password.new')}>{(id) => <YouInput id={id} type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />}</Labelled>
+        <Labelled label={t('password.new')} error={short ? t('password.tooShort') : undefined}>{(id) => <YouInput id={id} type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />}</Labelled>
         <Labelled label={t('password.confirm')} error={mismatch ? t('password.mismatch') : undefined}>{(id) => <YouInput id={id} type="password" autoComplete="new-password" aria-invalid={mismatch} value={again} onChange={(e) => setAgain(e.target.value)} />}</Labelled>
-        <label className="flex items-center gap-2 text-[14px]">
-          <input type="checkbox" checked={others} onChange={(e) => setOthers(e.target.checked)} />
-          {t('password.signOutOthers')}
-        </label>
+        <Checkbox label={t('password.signOutOthers')} checked={others} onCheckedChange={(v) => setOthers(v === true)} />
       </div>
     </Dialog>
   );
@@ -146,6 +145,7 @@ export function ProfileSecurityPage() {
     const response = await startRegistration({ optionsJSON: opts });
     await api.post('/me/security/passkeys', { response, name: navigator.platform || 'Passkey' });
   }, () => notify.success(t('profile.passkeyAdded')));
+  const ask = useConfirm();
   const removePasskey = useAction((id: string) => api.delete(`/me/security/passkeys/${id}`));
   const revoke = useAction((id: string) => api.delete(`/me/security/sessions/${id}`));
   const revokeOthers = useAction(() => api.post('/me/security/sessions/revoke-others'));
@@ -235,8 +235,8 @@ export function ProfileSecurityPage() {
                 <p className="m-0 text-[13px] text-slate">{t('profile.scan')}</p>
                 <Qr uri={setup.otpauthUri} />
                 <code className="text-sm">{setup.secret}</code>
-                <Labelled label={t('profile.code')}>{(id) => <YouInput id={id} inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} />}</Labelled>
-                <Button variant="primary" disabled={code.length !== 6} onClick={() => confirm.mutate()}>{t('profile.confirm')}</Button>
+                <Labelled label={t('profile.code')}>{(id) => <YouInput id={id} inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />}</Labelled>
+                <Button variant="primary" disabled={!/^\d{6}$/.test(code)} onClick={() => confirm.mutate()}>{t('profile.confirm')}</Button>
               </div>
             )}
             {on && (
@@ -260,7 +260,7 @@ export function ProfileSecurityPage() {
             <div key={p.id} className="flex items-center gap-3 text-[14px]">
               <PasskeyIcon size={16} className="flex-none text-slate-strong" />
               <span className="flex-1">{p.name}</span>
-              <button type="button" className="rounded-nav px-3 py-1 text-[14px] font-medium text-slate-strong hover:bg-seg-track" onClick={() => removePasskey.mutate(p.id)}>{t('sso.remove')}</button>
+              <button type="button" className="rounded-nav px-3 py-1 text-[14px] font-medium text-slate-strong hover:bg-seg-track" onClick={async () => { if (await ask({ title: tr('w20b.security.removeConfirm', { name: p.name }), confirmLabel: t('sso.remove'), danger: true })) removePasskey.mutate(p.id); }}>{t('sso.remove')}</button>
             </div>
           ))}
         </SettingsBlock>

@@ -73,6 +73,7 @@
     "pick": "Choisissez un ensemble de permissions."
   },
   "access": {
+    "fieldInvalid": "Utilisez uniquement des lettres et des chiffres, en commençant par une lettre, comme companyId.",
     "title": "Accès aux enregistrements",
     "subtitle": "Rendez des objets privés et faites suivre les enregistrements d'un objet à ceux d'un autre.",
     "readOnly": "Vous pouvez consulter l'accès aux enregistrements, mais il faut la permission Rôles pour le modifier.",

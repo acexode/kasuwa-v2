@@ -34,10 +34,15 @@ export function DeveloperPage() {
   const [manifest, setManifest] = useState('');
   const [npm, setNpm] = useState('');
   const [drag, setDrag] = useState(false);
+  const npmOk = npm.trim().length > 0 && npm.trim().length <= 214 && /^(@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/.test(npm.trim());
   const refresh = () => void qc.invalidateQueries({ queryKey: qk(getTenant(), 'apps', 'registrations') });
 
   const publish = useMutation({
-    mutationFn: (text: string) => api.post('/apps/registrations', { manifest: JSON.parse(text) as unknown }),
+    mutationFn: (text: string) => {
+      let manifest: unknown;
+      try { manifest = JSON.parse(text); } catch { return Promise.reject(new Error(t('manifestInvalid'))); }
+      return api.post('/apps/registrations', { manifest });
+    },
     onSuccess: () => { notify.success(t('published')); setManifest(''); refresh(); },
     onError: (e) => notify.error(e),
   });
@@ -106,11 +111,11 @@ export function DeveloperPage() {
         ) : null}
         {manifest ? <div><button type="button" className={relRowBtn} disabled={publish.isPending} onClick={() => publish.mutate(manifest)}>{t('publish')}</button></div> : null}
         <div className="flex flex-col gap-1.5">
-          <Labelled label={ti('npmLabel')} hint={t('npmHint')}>
+          <Labelled label={ti('npmLabel')} hint={t('npmHint')} error={!npm.trim() || npmOk ? undefined : t('npmInvalid')}>
             {(id) => (
               <div className="flex gap-2">
                 <YouInput id={id} value={npm} onChange={(e) => setNpm(e.target.value)} placeholder="@acme/kasuwa-widgets" className="font-mono" />
-                <button type="button" className="inline-flex h-10 shrink-0 items-center rounded-[10px] border border-ring-control bg-surface px-4 text-md font-medium text-ink hover:bg-surface-sunken disabled:opacity-50" disabled={!npm.trim() || importNpm.isPending} onClick={() => importNpm.mutate()}>{t('import')}</button>
+                <button type="button" className="inline-flex h-10 shrink-0 items-center rounded-[10px] border border-ring-control bg-surface px-4 text-md font-medium text-ink hover:bg-surface-sunken disabled:opacity-50" disabled={!npmOk || importNpm.isPending} onClick={() => importNpm.mutate()}>{t('import')}</button>
               </div>
             )}
           </Labelled>

@@ -7,6 +7,7 @@ import { Button, CheckIcon, DropdownMenu, Field, Input, Select, Sheet, Textarea,
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
+import { useConfirm } from '@/shell/confirm';
 import { Meter, Pill, Seg, relBtn, relPrimary } from '@/features/relay/relay-ui';
 import { SaveBar, SettingsBlock, SettingsCard, SettingsPage } from '../chrome';
 import { auditPhrase } from '../home/settings-home';
@@ -28,7 +29,21 @@ type AuditEvent = { id: string; type: string; createdAt?: string; actor: { name?
 const MIN_LENGTHS = [8, 10, 12, 16];
 const IDLE = [30, 60, 120, 480]; // minutes
 const LIFETIME = [24, 168, 720]; // hours
-const IP = /^(\d{1,3}\.){3}\d{1,3}(\/\d{1,2})?$|^[0-9a-f:]+(\/\d{1,3})?$/i;
+const DOMAIN = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
+export const isDomain = (v: string): boolean => DOMAIN.test(v.trim());
+export const isHttpsUrl = (v: string): boolean => { try { const u = new URL(v.trim()); return u.protocol === 'https:' && !!u.hostname.includes('.'); } catch { return false; } };
+
+/** Real addresses only: IPv4 octets 0-255 with a /0-32 prefix, IPv6 needs a colon and a /0-128 prefix. */
+export function isValidIpEntry(v: string): boolean {
+  const [addr, prefix, ...rest] = v.split('/');
+  if (rest.length || !addr) return false;
+  if (prefix !== undefined && !/^\d{1,3}$/.test(prefix)) return false;
+  if (/^[\d.]+$/.test(addr)) {
+    const o = addr.split('.');
+    return o.length === 4 && o.every((x) => /^\d{1,3}$/.test(x) && Number(x) <= 255) && (prefix === undefined || Number(prefix) <= 32);
+  }
+  return /^[0-9a-f:]+$/i.test(addr) && addr.includes(':') && !/:::/.test(addr) && (addr.match(/::/g) ?? []).length <= 1 && addr.split(':').length <= 8 && addr.split(':').every((g) => g.length <= 4) && (prefix === undefined || Number(prefix) <= 128);
+}
 
 /** Settings the page writes. Anything the backend stores that the page has no control for is left alone by the PATCH. */
 const body = (s: Settings) => {
@@ -47,6 +62,11 @@ function ProviderSheet({ open, onClose }: { open: boolean; onClose: () => void }
   const roles = useData<Role[]>('/roles');
   const [f, setF] = useState({ kind: 'oidc', name: '', domains: '', issuerUrl: '', clientId: '', clientSecret: '', entryPoint: '', issuer: '', idpCert: '', metadataXml: '', roleId: '' });
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
+  const domainList = f.domains.split(/[\s,]+/).filter(Boolean);
+  const domainsBad = domainList.some((d) => !isDomain(d));
+  const issuerBad = f.kind === 'oidc' && f.issuerUrl !== '' && !isHttpsUrl(f.issuerUrl);
+  const entryBad = f.kind === 'saml' && f.entryPoint !== '' && !isHttpsUrl(f.entryPoint);
+  const ssoReady = !!f.name.trim() && !domainsBad && (f.kind === 'oidc' ? isHttpsUrl(f.issuerUrl) && !!f.clientId.trim() && !!f.clientSecret : isHttpsUrl(f.entryPoint) && !!f.issuer.trim() && !!f.idpCert.trim());
   const importMeta = useAction(async () => {
     const r = await api.post<{ data: { entryPoint: string; issuer: string; idpCert: string } }>('/sso/providers/import-saml-metadata', { metadataXml: f.metadataXml });
     setF((x) => ({ ...x, ...r.data }));
@@ -57,15 +77,15 @@ function ProviderSheet({ open, onClose }: { open: boolean; onClose: () => void }
   }), () => { setF((x) => ({ ...x, name: '', domains: '', clientSecret: '' })); onClose(); });
   return (
     <Sheet open={open} onOpenChange={(o) => { if (!o) onClose(); }} title={t('sso.title')}
-      footer={<Button variant="primary" disabled={!f.name} loading={create.isPending} onClick={() => create.mutate()}>{t('sso.add')}</Button>}>
+      footer={<Button variant="primary" disabled={!ssoReady} loading={create.isPending} onClick={() => create.mutate()}>{t('sso.add')}</Button>}>
       <div className="flex flex-col gap-3">
         <Field label={t('sso.kind')}>{(id) => <Select id={id} value={f.kind} options={[{ value: 'oidc', label: 'OpenID Connect' }, { value: 'saml', label: 'SAML 2.0' }]} onValueChange={(v) => setF({ ...f, kind: v })} />}</Field>
         <Field label={t('sso.name')}>{(id) => <Input id={id} value={f.name} onChange={set('name')} />}</Field>
-        <Field label={t('sso.domains')} hint={t('sso.domainsHint')}>{(id) => <Input id={id} value={f.domains} onChange={set('domains')} />}</Field>
+        <Field label={t('sso.domains')} hint={t('sso.domainsHint')} error={domainsBad ? t('sso.domainsInvalid') : undefined}>{(id) => <Input id={id} value={f.domains} onChange={set('domains')} />}</Field>
         <Field label={t('sso.defaultRole')}>{(id) => <Select id={id} value={f.roleId} placeholder={t('roles.none')} options={(roles.data ?? []).map((r) => ({ value: r.id, label: r.label }))} onValueChange={(v) => setF({ ...f, roleId: v })} />}</Field>
         {f.kind === 'oidc' ? (
           <>
-            <Field label={t('sso.issuerUrl')}>{(id) => <Input id={id} value={f.issuerUrl} onChange={set('issuerUrl')} />}</Field>
+            <Field label={t('sso.issuerUrl')} error={issuerBad ? t('sso.urlInvalid') : undefined}>{(id) => <Input id={id} value={f.issuerUrl} onChange={set('issuerUrl')} />}</Field>
             <Field label={t('sso.clientId')}>{(id) => <Input id={id} value={f.clientId} onChange={set('clientId')} />}</Field>
             <Field label={t('sso.clientSecret')}>{(id) => <Input id={id} type="password" value={f.clientSecret} onChange={set('clientSecret')} />}</Field>
           </>
@@ -73,7 +93,7 @@ function ProviderSheet({ open, onClose }: { open: boolean; onClose: () => void }
           <>
             <Field label={t('sso.metadata')}>{(id) => <Textarea id={id} rows={4} value={f.metadataXml} onChange={set('metadataXml')} />}</Field>
             <div><Button variant="secondary" disabled={!f.metadataXml} onClick={() => importMeta.mutate()}>{t('sso.import')}</Button></div>
-            <Field label={t('sso.entryPoint')}>{(id) => <Input id={id} value={f.entryPoint} onChange={set('entryPoint')} />}</Field>
+            <Field label={t('sso.entryPoint')} error={entryBad ? t('sso.urlInvalid') : undefined}>{(id) => <Input id={id} value={f.entryPoint} onChange={set('entryPoint')} />}</Field>
             <Field label={t('sso.entityId')}>{(id) => <Input id={id} value={f.issuer} onChange={set('issuer')} />}</Field>
             <Field label={t('sso.cert')}>{(id) => <Textarea id={id} rows={3} value={f.idpCert} onChange={set('idpCert')} />}</Field>
           </>
@@ -90,6 +110,7 @@ function SsoBlock() {
   const [open, setOpen] = useState(false);
   const toggle = useAction((a: { id: string; enabled: boolean }) => api.patch(`/sso/providers/${a.id}`, { enabled: a.enabled }));
   const remove = useAction((id: string) => api.delete(`/sso/providers/${id}`));
+  const confirm = useConfirm();
   const list = providers.data ?? [];
   return (
     <SettingsBlock title={t('security.sso')} description={t('security.ssoHelp')}>
@@ -103,7 +124,7 @@ function SsoBlock() {
             </span>
             <Pill tone={p.enabled ? 'jade' : 'neutral'}>{p.enabled ? t('security.connected') : t('security.off')}</Pill>
             <DropdownMenu align="end" trigger={<button type="button" aria-label={t('security.providerActions', { name: p.name })} className={moreBtnCls}><MoreGlyph /></button>}
-              items={[{ label: p.enabled ? t('security.turnOff') : t('security.turnOn'), onSelect: () => toggle.mutate({ id: p.id, enabled: !p.enabled }) }, { label: ta('sso.remove'), danger: true, onSelect: () => remove.mutate(p.id) }]} />
+              items={[{ label: p.enabled ? t('security.turnOff') : t('security.turnOn'), onSelect: () => toggle.mutate({ id: p.id, enabled: !p.enabled }) }, { label: ta('sso.remove'), danger: true, onSelect: async () => { if (await confirm({ title: t('security.removeConfirm', { name: p.name }), confirmLabel: ta('sso.remove'), danger: true })) remove.mutate(p.id); } }]} />
           </RowBox>
         ))}
         {list.length === 0 && <p className="m-0 text-[13px] text-slate">{t('security.noProviders')}</p>}
@@ -126,10 +147,12 @@ function DomainsBlock() {
   const [domain, setDomain] = useState('');
   const [roleId, setRoleId] = useState('');
   const [codes, setCodes] = useState<Record<string, string>>({});
-  const role = roleId || roles.data?.[0]?.id || '';
-  const add = useAction(() => api.post('/approved-domains', { domain, defaultRoleId: role }), () => { setDomain(''); setAdding(false); notify.info(ta('domains.sent')); });
+  const role = roleId || roles.data?.find((r) => r.isDefault)?.id || roles.data?.[0]?.id || '';
+  const domainBad = domain.trim() !== '' && !isDomain(domain);
+  const add = useAction(() => api.post('/approved-domains', { domain: domain.trim().toLowerCase(), defaultRoleId: role }), () => { setDomain(''); setAdding(false); notify.info(ta('domains.sent')); });
   const verify = useAction((a: { id: string; token: string }) => api.post(`/approved-domains/${a.id}/verify`, { token: a.token }));
   const remove = useAction((id: string) => api.delete(`/approved-domains/${id}`));
+  const confirm = useConfirm();
   return (
     <SettingsBlock title={t('security.domains')} description={t('security.domainsHelp')}>
       <div className="flex flex-col gap-2">
@@ -146,15 +169,15 @@ function DomainsBlock() {
               </>
             )}
             <DropdownMenu align="end" trigger={<button type="button" aria-label={t('security.providerActions', { name: d.domain })} className={moreBtnCls}><MoreGlyph /></button>}
-              items={[{ label: ta('sso.remove'), danger: true, onSelect: () => remove.mutate(d.id) }]} />
+              items={[{ label: ta('sso.remove'), danger: true, onSelect: async () => { if (await confirm({ title: t('security.removeConfirm', { name: d.domain }), confirmLabel: ta('sso.remove'), danger: true })) remove.mutate(d.id); } }]} />
           </RowBox>
         ))}
       </div>
       {adding ? (
         <div className="flex flex-wrap items-end gap-2">
-          <Labelled label={ta('domains.domain')} className="min-w-44 flex-1">{(id) => <YouInput id={id} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="example.com" />}</Labelled>
+          <Labelled label={ta('domains.domain')} className="min-w-44 flex-1" hint={ta('domains.hint')} error={domainBad ? ta('domains.invalid') : undefined}>{(id) => <YouInput id={id} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="example.com" />}</Labelled>
           <Labelled label={t('security.joinAs')} className="w-44">{(id) => <Select id={id} className={selectCls} value={role} options={(roles.data ?? []).map((r) => ({ value: r.id, label: r.label }))} onValueChange={setRoleId} />}</Labelled>
-          <button type="button" className={relPrimary} disabled={!domain} onClick={() => add.mutate()}>{ta('domains.add')}</button>
+          <button type="button" className={relPrimary} disabled={!isDomain(domain) || !role} onClick={() => add.mutate()}>{ta('domains.add')}</button>
         </div>
       ) : (
         <div className="flex justify-center"><AddChip onClick={() => setAdding(true)}>{t('security.addDomain')}</AddChip></div>
@@ -209,7 +232,7 @@ export function SecurityPage() {
   const lengths = MIN_LENGTHS.includes(p.minLength) ? MIN_LENGTHS : [...MIN_LENGTHS, p.minLength].sort((a, b) => a - b);
   const addIp = () => {
     const v = ip.trim();
-    if (!IP.test(v) || s.ipAllowlist.includes(v)) return;
+    if (!isValidIpEntry(v) || s.ipAllowlist.includes(v)) return;
     setS({ ...s, ipAllowlist: [...s.ipAllowlist, v] }); setIp(''); setAddingIp(false);
   };
 
@@ -297,9 +320,10 @@ export function SecurityPage() {
           {addingIp && (
             <div className="flex items-center gap-2">
               <input autoFocus aria-label={t('security.addAddress')} value={ip} placeholder="102.89.34.0/24" onChange={(e) => setIp(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addIp(); }} className="h-10 w-full min-w-0 rounded-nav bg-surface px-3 font-mono text-[13px] text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:shadow-[inset_0_0_0_2px_var(--k-focus)]" />
-              <button type="button" className={relPrimary} onClick={addIp}>{t('general.add')}</button>
+              <button type="button" className={relPrimary} disabled={!isValidIpEntry(ip.trim()) || s.ipAllowlist.includes(ip.trim())} onClick={addIp}>{t('general.add')}</button>
             </div>
           )}
+          {addingIp && ip.trim() !== '' && !isValidIpEntry(ip.trim()) && <p role="alert" className="m-0 text-[12px] text-danger">{t('security.addressInvalid')}</p>}
           <p className="m-0 text-[12px] text-slate">{t('security.networksHint')}</p>
         </SettingsBlock>
 

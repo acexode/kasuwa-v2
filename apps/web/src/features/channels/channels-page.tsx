@@ -102,20 +102,21 @@ export function AccountSheet({ account, onOpenChange }: { account: Account | nul
   const [draft, setDraft] = useState<{ id: string; name: string; identifier: string; quickReplies: string } | null>(null);
   const d = account ? (draft?.id === account.id ? draft : { id: account.id, name: account.name, identifier: account.identifier ?? '', quickReplies: quickRepliesText(account.config) }) : null;
   const save = useChannelAction((v: Record<string, unknown>) => api.patch(`/channels/accounts/${account!.id}`, v), { success: tc('saved') });
+  const tooManyReplies = !!d && d.quickReplies.split('\n').filter((x) => x.trim()).length > MAX_QUICK_REPLIES;
   return (
     <Sheet open={!!account} onOpenChange={(o) => { if (!o) setDraft(null); onOpenChange(o); }} title={account?.name ?? ''} subtitle={account ? `${t(`kinds.${account.kind}`)} · ${t.has(`providers.${account.provider}`) ? t(`providers.${account.provider}`) : account.provider}` : ''} closeLabel={tc('close')} className="!max-w-[480px]"
       footer={account && d ? (
         <>
           <button type="button" className={btnSecondary32} onClick={() => { setDraft(null); onOpenChange(false); }}>{tc('cancel')}</button>
-          <button type="button" className={relPrimary} disabled={!d.name.trim() || save.isPending} onClick={() => save.mutate({ name: d.name.trim(), identifier: d.identifier.trim() || null, ...(account.kind === 'WEBCHAT' ? { config: { ...account.config, quickReplies: parseQuickReplies(d.quickReplies) } } : {}) })}>{tc('save')}</button>
+          <button type="button" className={relPrimary} disabled={!d.name.trim() || tooManyReplies || save.isPending} onClick={() => save.mutate({ name: d.name.trim(), identifier: d.identifier.trim() || null, ...(account.kind === 'WEBCHAT' ? { config: { ...account.config, quickReplies: parseQuickReplies(d.quickReplies) } } : {}) })}>{tc('save')}</button>
         </>
       ) : undefined}>
       {account && d && (
         <div className="flex flex-col gap-5 p-6">
-          <Labelled label={t('name')}>{(id) => <YouInput id={id} value={d.name} onChange={(e) => setDraft({ ...d, name: e.target.value })} />}</Labelled>
-          <Labelled label={t('identifier')} hint={t('identifierHint')}>{(id) => <YouInput id={id} value={d.identifier} onChange={(e) => setDraft({ ...d, identifier: e.target.value })} />}</Labelled>
+          <Labelled label={t('name')}>{(id) => <YouInput id={id} maxLength={120} value={d.name} onChange={(e) => setDraft({ ...d, name: e.target.value })} />}</Labelled>
+          <Labelled label={t('identifier')} hint={t('identifierHint')}>{(id) => <YouInput id={id} maxLength={120} value={d.identifier} onChange={(e) => setDraft({ ...d, identifier: e.target.value })} />}</Labelled>
           {account.kind === 'WEBCHAT' && (
-            <Labelled label={tc('quickReplies')} hint={tc('quickRepliesHint', { max: MAX_QUICK_REPLIES })}>{(id) => <Textarea id={id} rows={4} value={d.quickReplies} onChange={(e) => setDraft({ ...d, quickReplies: e.target.value })} />}</Labelled>
+            <Labelled label={tc('quickReplies')} hint={tc('quickRepliesHint', { max: MAX_QUICK_REPLIES })} error={tooManyReplies ? tc('quickRepliesTooMany', { max: MAX_QUICK_REPLIES }) : undefined}>{(id) => <Textarea id={id} rows={4} value={d.quickReplies} onChange={(e) => setDraft({ ...d, quickReplies: e.target.value })} />}</Labelled>
           )}
           <div className="flex items-start gap-4">
             <span className="flex min-w-0 flex-1 flex-col gap-px">

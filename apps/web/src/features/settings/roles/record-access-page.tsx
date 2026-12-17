@@ -43,7 +43,7 @@ function NewPathSheet({ open, onOpenChange, objects }: { open: boolean; onOpenCh
           {chain.map((h, i) => (
             <div key={i} className="flex flex-col gap-2 rounded-card bg-surface-sunken p-3 shadow-[inset_0_0_0_1px_var(--k-divider)]">
               <span className="text-[12px] font-medium tracking-[0.06em] text-slate uppercase">{t('hop', { n: i + 1 })}</span>
-              <Labelled label={t('viaField')}>{(id) => <YouInput id={id} className={monoCls} placeholder="companyId" value={h.fromField} aria-invalid={h.fromField.length > 0 && !FIELD.test(h.fromField)} onChange={(e) => setHop(i, { fromField: e.target.value })} />}</Labelled>
+              <Labelled label={t('viaField')} error={h.fromField.length > 0 && !FIELD.test(h.fromField) ? t('fieldInvalid') : undefined}>{(id) => <YouInput id={id} className={monoCls} placeholder="companyId" value={h.fromField} aria-invalid={h.fromField.length > 0 && !FIELD.test(h.fromField)} onChange={(e) => setHop(i, { fromField: e.target.value })} />}</Labelled>
               <Labelled label={t('toObject')}>{(id) => <Select id={id} className={selectCls} value={h.toObject} placeholder={t('pickObject')} options={options} onValueChange={(v) => setHop(i, { toObject: v })} />}</Labelled>
               {chain.length > 1 ? <button type="button" className="self-start text-[13px] font-medium text-slate-strong hover:text-ink" onClick={() => setChain(chain.filter((_, j) => j !== i))}>{t('removeHop')}</button> : null}
             </div>

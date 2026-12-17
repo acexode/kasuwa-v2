@@ -8,6 +8,8 @@ import { api } from '@/lib/api';
 import type { ItemResponse } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
+import { useConfirm } from '@/shell/confirm';
+import { isHttpUrl } from '@/lib/validate';
 import { aiKeys, useAddMcpServer, useAiSettings, useDeleteMcpServer, useMcpKeys, useMcpServers, useSaveSettings, useSyncMcpServer, type McpServer } from '@/features/ai/api';
 import { relRowBtn } from '@/features/relay/relay-ui';
 import { SettingsPage } from '../chrome';
@@ -60,7 +62,7 @@ function NewKeyDialog({ open, onClose, address }: { open: boolean; onClose: () =
           <pre className="m-0 overflow-x-auto rounded-nav bg-rail p-3.5 font-mono text-[12px] leading-[1.7] text-rail-text-strong">{clientConfig(address, made)}</pre>
         </div>
       ) : (
-        <Labelled label={t('label')}>{(id) => <YouInput id={id} autoFocus value={label} placeholder={t('placeholder')} onChange={(e) => setLabel(e.target.value)} />}</Labelled>
+        <Labelled label={t('label')}>{(id) => <YouInput id={id} autoFocus maxLength={80} value={label} placeholder={t('placeholder')} onChange={(e) => setLabel(e.target.value)} />}</Labelled>
       )}
     </Dialog>
   );
@@ -82,13 +84,13 @@ function AddServerDialog({ open, onClose }: { open: boolean; onClose: () => void
       footer={
         <>
           <Button variant="secondary" onClick={close}>{t('cancel')}</Button>
-          <Button variant="primary" disabled={!name.trim() || !url.trim()} loading={add.isPending} onClick={() => add.mutate({ name: name.trim(), url: url.trim(), auth: token ? { type: 'bearer', token } : { type: 'none' } }, { onSuccess: () => { notify.success(t('added', { name })); close(); }, onError: (e) => notify.error(e) })}>{t('add')}</Button>
+          <Button variant="primary" disabled={!name.trim() || !url.trim() || !/^https:\/\//i.test(url.trim()) || !isHttpUrl(url)} loading={add.isPending} onClick={() => add.mutate({ name: name.trim(), url: url.trim(), auth: token ? { type: 'bearer', token } : { type: 'none' } }, { onSuccess: () => { notify.success(t('added', { name })); close(); }, onError: (e) => notify.error(e) })}>{t('add')}</Button>
         </>
       }
     >
       <div className="flex flex-col gap-3">
-        <Labelled label={t('name')}>{(id) => <YouInput id={id} value={name} onChange={(e) => setName(e.target.value)} />}</Labelled>
-        <Labelled label={t('url')}>{(id) => <YouInput id={id} value={url} placeholder="https://" onChange={(e) => setUrl(e.target.value)} />}</Labelled>
+        <Labelled label={t('name')}>{(id) => <YouInput id={id} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />}</Labelled>
+        <Labelled label={t('url')} error={!url.trim() || (/^https:\/\//i.test(url.trim()) && isHttpUrl(url)) ? undefined : t('badUrl')}>{(id) => <YouInput id={id} value={url} placeholder="https://" onChange={(e) => setUrl(e.target.value)} />}</Labelled>
         <Labelled label={t('token')} hint={t('tokenHint')}>{(id) => <YouInput id={id} type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} />}</Labelled>
       </div>
     </Dialog>
@@ -106,6 +108,7 @@ export function McpPage() {
   const sync = useSyncMcpServer();
   const del = useDeleteMcpServer();
   const revoke = useMutation({ mutationFn: (id: string) => api.delete(`/mcp/api-keys/${id}`), onSuccess: () => qc.invalidateQueries({ queryKey: aiKeys.mcpKeys }), onError: (e) => notify.error(e) });
+  const askConfirm = useConfirm();
   const [newKey, setNewKey] = useState(false);
   const [adding, setAdding] = useState(false);
   const enabled = settings.data?.mcpClientEnabled ?? false;
@@ -137,7 +140,7 @@ export function McpPage() {
               <span className="min-w-0 truncate font-medium">{k.label}</span>
               <span className="text-[13px] text-slate max-md:hidden">{k.createdAt ? f.relative(k.createdAt) : ''}</span>
               <Tag>{t('use.sameAsMe')}</Tag>
-              <DropdownMenu align="end" trigger={<button type="button" aria-label={t('use.keyActions')} title={t('use.keyActions')} className={moreBtnCls}><MoreGlyph /></button>} items={[{ label: t('use.revoke'), danger: true, onSelect: () => revoke.mutate(k.id) }]} />
+              <DropdownMenu align="end" trigger={<button type="button" aria-label={t('use.keyActions')} title={t('use.keyActions')} className={moreBtnCls}><MoreGlyph /></button>} items={[{ label: t('use.revoke'), danger: true, onSelect: async () => { if (await askConfirm({ title: t('use.revokeTitle', { name: k.label }), description: t('use.revokeBody'), danger: true })) revoke.mutate(k.id); } }]} />
             </div>
           ))}
           {keys.isSuccess && live.length === 0 ? <p className="m-0 border-t border-divider py-3 text-[13px] text-slate">{t('use.noKeys')}</p> : null}
@@ -174,7 +177,7 @@ export function McpPage() {
                       trigger={<button type="button" aria-label={t('bring.serverActions')} title={t('bring.serverActions')} className={moreBtnCls}><MoreGlyph /></button>}
                       items={[
                         { label: t('bring.sync'), onSelect: () => sync.mutate(s.id, { onSuccess: () => notify.success(t('bring.synced', { name: s.name })), onError: (e) => notify.error(e) }) },
-                        { label: t('bring.remove'), danger: true, onSelect: () => del.mutate(s.id, { onError: (e) => notify.error(e) }) },
+                        { label: t('bring.remove'), danger: true, onSelect: async () => { if (await askConfirm({ title: t('bring.removeTitle', { name: s.name }), description: t('bring.removeBody'), danger: true })) del.mutate(s.id, { onError: (e) => notify.error(e) }); } },
                       ]}
                     />
                   </div>

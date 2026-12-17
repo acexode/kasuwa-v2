@@ -38,3 +38,19 @@ export function describeTrigger(tr: AgentTrigger, w: TriggerWords): string {
   }
   return w.event(w.events[tr.event] ?? tr.event, tr.object ?? null);
 }
+
+const CRON_RANGES: Array<[number, number]> = [[0, 59], [0, 23], [1, 31], [1, 12], [0, 6]];
+
+/** Same rule as the server: five fields, each item inside its range. */
+export function isValidCronExpr(expr: string): boolean {
+  const f = expr.trim().split(/\s+/);
+  return f.length === 5 && f.every((spec, i) => spec.split(',').every((part) => {
+    const m = /^(\*|\d+(?:-\d+)?)(?:\/(\d+))?$/.exec(part);
+    if (!m) return false;
+    if (m[2] !== undefined && Number(m[2]) < 1) return false;
+    if (m[1] === '*') return true;
+    const [a, b] = m[1]!.split('-').map(Number) as [number, number | undefined];
+    const hi = b ?? a;
+    return a >= CRON_RANGES[i]![0] && hi <= CRON_RANGES[i]![1] && a <= hi;
+  }));
+}

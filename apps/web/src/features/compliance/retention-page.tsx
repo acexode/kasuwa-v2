@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Banner, Button, Dialog, Field, Input, LockIcon, PlayIcon, PlusIcon, PreviewIcon, Select, Switch, Textarea } from '@kasuwa/ui';
+import { Banner, Button, Dialog, Field, Input, LockIcon, PlayIcon, PlusIcon, PreviewIcon, Select, Switch, Textarea, TrashIcon } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { SettingsPage } from '@/features/settings/chrome';
 import { outlineBtn } from '@/features/settings/layouts-portals/lp-ui';
@@ -49,6 +49,7 @@ function RetentionRules() {
   const [form, setForm] = useState({ name: '', objectApiName: 'note', ageDays: '365', action: 'DELETE', criteria: '' });
   const [report, setReport] = useState<RetentionReport | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const ageOk = /^\d{1,5}$/.test(form.ageDays.trim()) && Number(form.ageDays) >= 1;
 
   const create = useDo(
     () => {
@@ -61,6 +62,7 @@ function RetentionRules() {
     { success: t('saved'), onDone: () => { setForm({ ...form, name: '', criteria: '' }); setError(null); setOpen(false); } },
   );
   const run = useDo((v: { id: string; dryRun: boolean }) => api.post<{ data: RetentionReport }>(`/compliance/retention/policies/${v.id}/run`, { dryRun: v.dryRun }), { onDone: (r) => setReport(r.data) });
+  const del = useDo((id: string) => api.delete(`/records/retentionPolicy/${id}`));
   const toggle = useDo((p: Policy) => api.patch(`/records/retentionPolicy/${p.id}`, { isActive: !p.isActive }));
 
   return (
@@ -94,6 +96,7 @@ function RetentionRules() {
               items={[
                 { label: t('retention.preview'), icon: <PreviewIcon size={16} />, onSelect: () => run.mutate({ id: p.id, dryRun: true }) },
                 { label: t('retention.runNow'), icon: <PlayIcon size={16} />, danger: true, onSelect: async () => { if (await confirm({ title: tc('retentionRunTitle', { name: p.name }), description: tc('retentionRunBody'), confirmLabel: tc('retentionRun'), danger: true })) run.mutate({ id: p.id, dryRun: false }); } },
+                { label: t('retention.delete'), icon: <TrashIcon size={16} />, danger: true, onSelect: async () => { if (await confirm({ title: t('retention.deleteTitle', { name: p.name }), confirmLabel: t('retention.delete'), danger: true })) del.mutate(p.id); } },
               ]}
             />
           </div>
@@ -101,13 +104,13 @@ function RetentionRules() {
       </div>
       <Dialog
         open={open} onOpenChange={setOpen} title={t('retention.newRule')} closeLabel={t('close')}
-        footer={<><Button variant="ghost" onClick={() => setOpen(false)}>{t('cancel')}</Button><Button variant="primary" disabled={!form.name.trim()} loading={create.isPending} onClick={() => create.mutate(undefined, { onError: (e) => setError((e as Error).message) })}>{tc('create')}</Button></>}
+        footer={<><Button variant="ghost" onClick={() => setOpen(false)}>{t('cancel')}</Button><Button variant="primary" disabled={!form.name.trim() || !ageOk} loading={create.isPending} onClick={() => create.mutate(undefined, { onError: (e) => setError((e as Error).message) })}>{tc('create')}</Button></>}
       >
         <div className="flex flex-col gap-3">
           <Field label={tc('name')}>{(id) => <Input id={id} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}</Field>
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label={tc('object')}>{(id) => <Select id={id} value={form.objectApiName} onValueChange={(v) => setForm({ ...form, objectApiName: v })} options={OBJECTS.map((o) => ({ value: o, label: o }))} />}</Field>
-            <Field label={tc('retentionAge')}>{(id) => <Input id={id} inputMode="numeric" value={form.ageDays} onChange={(e) => setForm({ ...form, ageDays: e.target.value })} />}</Field>
+            <Field label={tc('retentionAge')} error={form.ageDays !== '' && !ageOk ? tc('retentionAgeInvalid') : undefined}>{(id) => <Input id={id} inputMode="numeric" value={form.ageDays} onChange={(e) => setForm({ ...form, ageDays: e.target.value })} />}</Field>
             <Field label={tc('retentionAction')}>{(id) => <Select id={id} value={form.action} onValueChange={(v) => setForm({ ...form, action: v })} options={['DELETE', 'ANONYMISE'].map((a) => ({ value: a, label: tc(`retentionActions.${a}`) }))} />}</Field>
           </div>
           <Field label={tc('retentionCriteria')} hint={tc('retentionCriteriaHint')}>{(id) => <Textarea id={id} rows={2} value={form.criteria} onChange={(e) => setForm({ ...form, criteria: e.target.value })} />}</Field>
@@ -147,7 +150,10 @@ function LegalHolds() {
     { success: tc('holdPlaced'), onDone: () => { setForm({ ...form, name: '', targetId: '', reason: '' }); setOpen(false); } },
   );
   const release = useDo((h: Hold) => api.post(`/compliance/legal-holds/${h.id}/release`, { reason: why }), { success: tc('holdReleased'), onDone: () => { setReleasing(null); setWhy(''); } });
-  const ready = form.name.trim() && (form.scopeType === 'PROGRAMME' ? form.programmeId : form.targetId && (form.scopeType !== 'RECORD' || form.targetObject));
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const idValue = form.scopeType === 'PROGRAMME' ? form.programmeId : form.targetId;
+  const idBad = idValue.trim() !== '' && !UUID.test(idValue.trim());
+  const ready = form.name.trim() && !idBad && (form.scopeType === 'PROGRAMME' ? form.programmeId : form.targetId && (form.scopeType !== 'RECORD' || form.targetObject));
   const active = holds?.filter((h) => h.status === 'ACTIVE').length ?? 0;
 
   return (
@@ -185,9 +191,9 @@ function LegalHolds() {
           <Field label={tc('holdScope')}>{(id) => <Select id={id} value={form.scopeType} onValueChange={(v) => setForm({ ...form, scopeType: v })} options={['PERSON', 'RECORD', 'PROGRAMME'].map((s) => ({ value: s, label: tc(`holdScopes.${s}`) }))} />}</Field>
           {form.scopeType === 'RECORD' ? <Field label={tc('object')}>{(id) => <Input id={id} value={form.targetObject} onChange={(e) => setForm({ ...form, targetObject: e.target.value })} />}</Field> : null}
           {form.scopeType === 'PROGRAMME' ? (
-            <Field label={tc('holdProgrammeId')}>{(id) => <Input id={id} value={form.programmeId} onChange={(e) => setForm({ ...form, programmeId: e.target.value })} />}</Field>
+            <Field label={tc('holdProgrammeId')} error={idBad ? tc('holdIdInvalid') : undefined}>{(id) => <Input id={id} value={form.programmeId} onChange={(e) => setForm({ ...form, programmeId: e.target.value })} />}</Field>
           ) : (
-            <Field label={tc('holdTargetId')}>{(id) => <Input id={id} value={form.targetId} onChange={(e) => setForm({ ...form, targetId: e.target.value })} />}</Field>
+            <Field label={tc('holdTargetId')} error={idBad ? tc('holdIdInvalid') : undefined}>{(id) => <Input id={id} value={form.targetId} onChange={(e) => setForm({ ...form, targetId: e.target.value })} />}</Field>
           )}
           <Field label={tc('reason')}>{(id) => <Textarea id={id} rows={2} value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} />}</Field>
         </div>

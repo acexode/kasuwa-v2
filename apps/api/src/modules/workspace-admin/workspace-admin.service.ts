@@ -10,10 +10,13 @@ import { badRequest, forbidden, notFound } from '../security/errors';
 import { emitEvent } from '../security/settings.service';
 import { LAB_KEYS, LAB_UNAVAILABLE, presentLab, redactConfig, SECRET_NAME } from './lab';
 
+/** Published policy links are shown to customers, so only web addresses (not javascript: or data:) are accepted. */
+const webUrl = z.string().url().max(2048).refine((u) => /^https?:\/\//i.test(u), 'Must start with http:// or https://');
+
 export const LegalPatch = z
   .object({
-    privacyPolicyUrl: z.string().url().nullable(),
-    termsUrl: z.string().url().nullable(),
+    privacyPolicyUrl: webUrl.nullable(),
+    termsUrl: webUrl.nullable(),
     dpaContactEmail: z.string().email().nullable(),
     dataProcessingRegion: z.string().min(2).max(60).nullable(),
     dpoName: z.string().min(1).max(120).nullable(),

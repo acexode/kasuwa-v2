@@ -117,7 +117,8 @@
     "retentionDays": "Keep for (days)",
     "default": "Default",
     "noToken": "No API token",
-    "delete": "Delete"
+    "delete": "Delete",
+    "badUrl": "Put web address wey start with http:// or https://"
   },
   "dispositionsAdmin": {
     "title": "Call outcomes",

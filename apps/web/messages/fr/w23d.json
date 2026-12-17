@@ -15,7 +15,10 @@
       "save": "Enregistrer la clé",
       "remove": "Supprimer la clé",
       "saved": "Clé {name} enregistrée",
-      "removed": "Clé {name} supprimée"
+      "removed": "Clé {name} supprimée",
+      "removeTitle": "Retirer la clé {name} ?",
+      "removeBody": "Les appels IA vers ce fournisseur s'arrêtent jusqu'à l'ajout d'une nouvelle clé.",
+      "badUrl": "Saisissez une adresse web commençant par http:// ou https://"
     },
     "skills": {
       "everyone": "Tout l’espace peut utiliser cette compétence.",
