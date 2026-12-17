@@ -32,5 +32,7 @@
     "DRAFT": "Brouillon",
     "DEPLOYED": "Déployé"
   },
+  "discard": "Supprimer le bac à sable",
+  "discardTitle": "Supprimer le bac à sable « {name} » ? Rien n’est modifié dans cet espace.",
   "refreshPreview": "Actualiser l'aperçu"
 }

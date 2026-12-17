@@ -32,6 +32,8 @@ const embeddableHeaders = [{ key: 'Content-Security-Policy', value: cspFor(true)
 
 const config: NextConfig = {
   transpilePackages: ['@kasuwa/ui', '@kasuwa/shared'],
+  // Lets a verification build run beside a live dev server without overwriting its .next folder.
+  distDir: process.env.NEXT_DIST_DIR ?? '.next',
   reactStrictMode: true,
   poweredByHeader: false,
   // The dev badge sits over bottom-right buttons and blocks automated clicks; E2E runs turn it off.

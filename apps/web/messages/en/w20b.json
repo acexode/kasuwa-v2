@@ -331,6 +331,8 @@
     "liveCalls": "Agents on a live call are never signed out mid-call.",
     "networks": "Office networks",
     "networksHelp": "IP addresses or ranges, one per entry.",
+    "removeConfirm": "Remove \"{name}\"?",
+    "addressInvalid": "Enter a valid address like 102.89.34.0/24, with each part 0 to 255.",
     "addAddress": "Add address",
     "removeAddress": "Remove {address}",
     "networksHint": "When the list has entries, sign-in is only allowed from these addresses.",

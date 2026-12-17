@@ -64,6 +64,7 @@
       "cache": "Réutiliser les réponses identiques pendant 24 heures",
       "retention": "Conserver la trace de chaque appel IA pendant (jours)",
       "retentionHint": "Entre 1 et 1 095 jours.",
+      "retentionInvalid": "Saisissez un nombre entier de jours entre 1 et 1 095.",
       "limitLabel": "Limite mensuelle d’IA",
       "limitNone": "Aucune limite",
       "limitOption": "{n} crédits · puis arrêt et alerte aux admins"
@@ -94,6 +95,8 @@
     "deleted": "Agent supprimé",
     "saved": "{name} enregistré",
     "nameRequired": "Donnez un nom à l’agent",
+    "confirmDeleteTitle": "Supprimer {name} ?",
+    "confirmDeleteBody": "Son planning s'arrête et son historique d'exécutions est supprimé.",
     "empty": "Pas encore d’agent. Créez-en un avec Nouvel agent.",
     "job": {
       "title": "Mission",
@@ -136,6 +139,7 @@
       "custom": "Personnalisé (cron)",
       "cron": "Expression cron",
       "cronHint": "Cinq champs : minute, heure, jour du mois, mois, jour de la semaine.",
+      "cronInvalid": "Utilisez cinq champs valides : minute 0-59, heure 0-23, jour 1-31, mois 1-12, jour de semaine 0-6.",
       "time": "Heure",
       "utc": "Les heures sont en UTC.",
       "whichEvent": "Ce qui arrive",
@@ -264,6 +268,8 @@
     "saved": "{name} enregistrée",
     "required": "Une compétence a besoin d’un libellé et d’une marche à suivre",
     "badName": "Le nom court ne peut contenir que des minuscules, des chiffres et des tirets",
+    "confirmDeleteTitle": "Supprimer {name} ?",
+    "confirmDeleteBody": "La compétence n'est plus proposée à l'assistant.",
     "about": {
       "title": "À propos",
       "description": "Comment les personnes et l’IA la trouvent.",
@@ -300,6 +306,8 @@
       "sameAsMe": "Comme moi",
       "keyActions": "Actions sur la clé",
       "revoke": "Révoquer la clé",
+      "revokeTitle": "Révoquer {name} ?",
+      "revokeBody": "Tout ce qui utilise cette clé cesse de fonctionner immédiatement.",
       "noKeys": "Vous n’avez pas encore de clé."
     },
     "newKey": {
@@ -322,6 +330,8 @@
       "sync": "Synchroniser les outils",
       "synced": "{name} synchronisé",
       "remove": "Retirer le serveur",
+      "removeTitle": "Retirer {name} ?",
+      "removeBody": "Ses outils ne sont plus disponibles pour les agents.",
       "none": "Aucun serveur connecté pour l’instant.",
       "add": "Ajouter un serveur",
       "off": "Activez ceci pour connecter des serveurs MCP."
@@ -331,6 +341,7 @@
       "description": "Ses outils deviennent disponibles dans le chat une fois synchronisé.",
       "name": "Nom",
       "url": "Adresse du serveur",
+      "badUrl": "Saisissez une adresse web commençant par https://",
       "token": "Jeton porteur (facultatif)",
       "tokenHint": "Stocké chiffré.",
       "cancel": "Annuler",

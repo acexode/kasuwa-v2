@@ -15,7 +15,10 @@
       "save": "Save key",
       "remove": "Remove key",
       "saved": "{name} key saved",
-      "removed": "{name} key removed"
+      "removed": "{name} key removed",
+      "removeTitle": "Remove the {name} key?",
+      "removeBody": "AI calls to this provider stop until a new key is added.",
+      "badUrl": "Enter a web address starting with http:// or https://"
     },
     "skills": {
       "everyone": "Everyone in the workspace can use this skill.",

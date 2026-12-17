@@ -7,6 +7,7 @@ import { CopyIcon, DropdownMenu, PlusIcon, cn, Textarea } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
+import { useConfirm } from '@/shell/confirm';
 import { useDeleteSkill, useSaveSkill, useSkills, type Skill } from '@/features/ai/api';
 import { MarkdownView } from '@/features/knowledge/markdown';
 import { relPrimary, relRowBtn } from '@/features/relay/relay-ui';
@@ -40,6 +41,7 @@ export function SkillsPage() {
   const skills = useSkills();
   const save = useSaveSkill();
   const del = useDeleteSkill();
+  const askConfirm = useConfirm();
   const roles = useQuery({ queryKey: qk(getTenant(), 'ai', 'skill-roles'), staleTime: 60_000, queryFn: async () => (await api.get<{ data: { id: string; label: string }[] }>('/roles')).data });
   const teams = useQuery({ queryKey: qk(getTenant(), 'ai', 'skill-teams'), staleTime: 60_000, queryFn: async () => (await api.get<{ data: { id: string; name: string }[] }>('/teams')).data });
   const roleName = (id: string) => roles.data?.find((r) => r.id === id)?.label ?? id.slice(0, 8);
@@ -106,7 +108,7 @@ export function SkillsPage() {
                     <DropdownMenu
                       align="end"
                       trigger={<button type="button" aria-label={t('more')} className={moreBtnCls}><MoreGlyph /></button>}
-                      items={[{ label: t('delete'), danger: true, onSelect: () => del.mutate(current.name, { onSuccess: () => { setSel(null); setEdit(null); notify.success(t('deleted')); }, onError: (e) => notify.error(e) }) }]}
+                      items={[{ label: t('delete'), danger: true, onSelect: async () => { if (await askConfirm({ title: t('confirmDeleteTitle', { name: current.label }), description: t('confirmDeleteBody'), danger: true })) del.mutate(current.name, { onSuccess: () => { setSel(null); setEdit(null); notify.success(t('deleted')); }, onError: (e) => notify.error(e) }); } }]}
                     />
                   ) : null}
                 </>
@@ -115,8 +117,8 @@ export function SkillsPage() {
             <SettingsCard>
               <SettingsBlock title={t('about.title')} description={t('about.description')}>
                 <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
-                  <Labelled label={t('about.label')}>{(id) => <YouInput id={id} value={d.label} onChange={(e) => setLabel(e.target.value)} />}</Labelled>
-                  <Labelled label={t('about.name')} hint={t('about.nameHint')}>{(id) => <YouInput id={id} value={d.name} disabled={!isNew} onChange={(e) => set({ name: e.target.value })} />}</Labelled>
+                  <Labelled label={t('about.label')}>{(id) => <YouInput id={id} maxLength={80} value={d.label} onChange={(e) => setLabel(e.target.value)} />}</Labelled>
+                  <Labelled label={t('about.name')} hint={t('about.nameHint')} error={isNew && d.name && !SLUG.test(d.name) ? t('badName') : undefined}>{(id) => <YouInput id={id} maxLength={60} value={d.name} disabled={!isNew} onChange={(e) => set({ name: e.target.value })} />}</Labelled>
                 </div>
                 <Labelled label={t('about.when')}>{(id) => <YouInput id={id} value={d.description} onChange={(e) => set({ description: e.target.value })} />}</Labelled>
                 <ToggleRow title={t('about.active')} hint={t('about.activeHint')} checked={d.isActive} onChange={(isActive) => set({ isActive })} />
@@ -146,6 +148,7 @@ export function SkillsPage() {
       </div>
       <SaveBar
         dirty={dirty || (isNew && !!edit)}
+        canSave={!!d && !!d.label.trim() && !!d.body.trim() && SLUG.test(d.name)}
         saving={save.isPending}
         summary={d && base ? changedSkillParts(base, d).map((p) => (p === 'access' ? tw('summaryAccess') : t(`summary.${p}`))).join(' · ') : ''}
         onDiscard={() => { setEdit(null); if (isNew) setSel(list[0]?.name ?? null); }}

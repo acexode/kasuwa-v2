@@ -99,6 +99,8 @@
     "npmTitle": "Bring am from npm",
     "npmPackage": "Package name",
     "npmHint": "Di package must get kasuwa.manifest.json and di kasuwa-app keyword.",
+    "npmInvalid": "Dat no be correct npm package name, like @acme/kasuwa-widgets.",
+    "manifestInvalid": "Di manifest no be correct JSON. Check am and try again.",
     "import": "Bring am",
     "imported": "Package don come"
   }

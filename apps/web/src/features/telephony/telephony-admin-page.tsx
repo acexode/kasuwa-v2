@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { EmptyState, LinkIcon, PlusIcon, Select, SettingsIcon, Sheet, Skeleton } from '@kasuwa/ui';
 import { api } from '@/lib/api';
+import { isHttpUrl } from '@/lib/validate';
 import { useConfirm } from '@/shell/confirm';
 import { SettingsBlock, SettingsCard, SettingsPage, SaveBar } from '@/features/settings/chrome';
 import { Labelled, LabelledSelect, ToggleRow, YouInput } from '@/features/settings/you-ui';
@@ -41,7 +42,7 @@ function ConnectionSheet({ conn, open, onOpenChange }: { conn: Connection | null
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={conn ? conn.name : t('newConnection')} subtitle={ts('sheetHint')} closeLabel={ts('close')} className="!max-w-[480px]"
       footer={secret ? <button type="button" className={relPrimary} onClick={() => onOpenChange(false)}>{ts('done')}</button> : (
-        <><button type="button" className={btnSecondary32} onClick={() => onOpenChange(false)}>{ts('cancel')}</button><button type="button" className={relPrimary} disabled={!f.name.trim() || save.isPending} onClick={() => save.mutate(undefined)}>{conn ? ts('save') : t('create')}</button></>
+        <><button type="button" className={btnSecondary32} onClick={() => onOpenChange(false)}>{ts('cancel')}</button><button type="button" className={relPrimary} disabled={!f.name.trim() || f.name.length > 120 || !isHttpUrl(f.baseUrl) || !isHttpUrl(f.consoleUrl) || save.isPending} onClick={() => save.mutate(undefined)}>{conn ? ts('save') : t('create')}</button></>
       )}>
       <div className="flex flex-col gap-5 p-6">
         {secret ? (
@@ -54,10 +55,10 @@ function ConnectionSheet({ conn, open, onOpenChange }: { conn: Connection | null
         ) : (
           <>
             {!conn && <LabelledSelect label={t('provider')} value={f.provider} onValueChange={(v) => setF({ ...f, provider: v })} options={[{ value: 'dialler', label: t('providerDialler') }, { value: 'fake', label: t('providerFake') }]} />}
-            <Labelled label={t('name')}>{(id) => <YouInput id={id} value={f.name} onChange={set('name')} />}</Labelled>
-            <Labelled label={t('baseUrl')}>{(id) => <YouInput id={id} value={f.baseUrl} onChange={set('baseUrl')} placeholder="https://dialler.example.com" />}</Labelled>
+            <Labelled label={t('name')}>{(id) => <YouInput id={id} value={f.name} maxLength={120} onChange={set('name')} />}</Labelled>
+            <Labelled label={t('baseUrl')} error={isHttpUrl(f.baseUrl) ? undefined : t('badUrl')}>{(id) => <YouInput id={id} value={f.baseUrl} onChange={set('baseUrl')} placeholder="https://dialler.example.com" />}</Labelled>
             <Labelled label={t('externalTenantId')}>{(id) => <YouInput id={id} value={f.externalTenantId} onChange={set('externalTenantId')} />}</Labelled>
-            <Labelled label={t('consoleUrl')}>{(id) => <YouInput id={id} value={f.consoleUrl} onChange={set('consoleUrl')} />}</Labelled>
+            <Labelled label={t('consoleUrl')} error={isHttpUrl(f.consoleUrl) ? undefined : t('badUrl')}>{(id) => <YouInput id={id} value={f.consoleUrl} onChange={set('consoleUrl')} />}</Labelled>
             <Labelled label={t('apiToken')} hint={conn?.hasApiToken ? ts('tokenKept') : undefined}>{(id) => <YouInput id={id} type="password" autoComplete="off" value={f.apiToken} onChange={set('apiToken')} />}</Labelled>
             <ToggleRow title={ts('isDefault')} hint={ts('isDefaultHint')} checked={f.isDefault} onChange={(v) => setF({ ...f, isDefault: v })} />
             {conn && <ToggleRow title={ts('active')} hint={ts('activeHint')} checked={f.active} onChange={(v) => setF({ ...f, active: v })} />}

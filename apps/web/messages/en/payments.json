@@ -159,6 +159,7 @@
     "feePercent": "Percent (%)",
     "feeFlat": "Flat fee",
     "feeCap": "Cap (optional)",
+    "feeCapBelowFlat": "The cap cannot be lower than the flat fee.",
     "saveFees": "Save fee terms",
     "feesSaved": "Fee terms saved",
     "settlementTitle": "Settlement account",

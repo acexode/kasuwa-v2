@@ -64,6 +64,7 @@
       "cache": "Reuse identical answers for 24 hours",
       "retention": "Keep the record of each AI call for (days)",
       "retentionHint": "Between 1 and 1,095 days.",
+      "retentionInvalid": "Enter a whole number of days from 1 to 1,095.",
       "limitLabel": "Monthly AI limit",
       "limitNone": "No limit",
       "limitOption": "{n} credits · then stop and notify admins"
@@ -94,6 +95,8 @@
     "deleted": "Agent deleted",
     "saved": "{name} saved",
     "nameRequired": "Give the agent a name",
+    "confirmDeleteTitle": "Delete {name}?",
+    "confirmDeleteBody": "Its schedule stops and its run history is removed.",
     "empty": "No agents yet. Create one with New agent.",
     "job": {
       "title": "Job",
@@ -136,6 +139,7 @@
       "custom": "Custom (cron)",
       "cron": "Cron expression",
       "cronHint": "Five fields: minute, hour, day of month, month, day of week.",
+      "cronInvalid": "Use five fields in range: minute 0-59, hour 0-23, day 1-31, month 1-12, weekday 0-6.",
       "time": "Time",
       "utc": "Times are in UTC.",
       "whichEvent": "What happens",
@@ -264,6 +268,8 @@
     "saved": "{name} saved",
     "required": "A skill needs a label and a playbook",
     "badName": "The short name can only use lowercase letters, numbers and dashes",
+    "confirmDeleteTitle": "Delete {name}?",
+    "confirmDeleteBody": "The skill stops being offered to the assistant.",
     "about": {
       "title": "About",
       "description": "How people and the AI find it.",
@@ -300,6 +306,8 @@
       "sameAsMe": "Same as me",
       "keyActions": "Key actions",
       "revoke": "Revoke key",
+      "revokeTitle": "Revoke {name}?",
+      "revokeBody": "Anything using this key stops working straight away.",
       "noKeys": "You have no keys yet."
     },
     "newKey": {
@@ -322,6 +330,8 @@
       "sync": "Sync tools",
       "synced": "{name} synced",
       "remove": "Remove server",
+      "removeTitle": "Remove {name}?",
+      "removeBody": "Its tools are no longer available to agents.",
       "none": "No servers connected yet.",
       "add": "Add server",
       "off": "Turn this on to connect MCP servers."
@@ -331,6 +341,7 @@
       "description": "Its tools become available in chat once it is synced.",
       "name": "Name",
       "url": "Server address",
+      "badUrl": "Enter a web address starting with https://",
       "token": "Bearer token (optional)",
       "tokenHint": "Stored encrypted.",
       "cancel": "Cancel",

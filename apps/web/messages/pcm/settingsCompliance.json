@@ -3,6 +3,7 @@
   "close": "Close",
   "cancel": "Cancel",
   "consent": {
+    "hoursInvalid": "Closing time must dey after opening time.",
     "title": "Consent and quiet hours",
     "description": "Who fit receive message, for which legal reason, and when.",
     "contacts": "Contacts",
@@ -84,6 +85,8 @@
     "numbersHint": "Any format, separate dem with comma or new line."
   },
   "retention": {
+    "delete": "Delete rule",
+    "deleteTitle": "Delete the rule \"{name}\"? Wetin don comot no go return.",
     "title": "How long we keep data and legal holds",
     "description": "How long we dey keep data, wetin dem freeze for dispute, and proof of wetin dem remove.",
     "rules": "Retention rules",
@@ -235,6 +238,8 @@
     "ip": "Address"
   },
   "legal": {
+    "urlInvalid": "Put full address wey start with https:// or http://.",
+    "emailInvalid": "Put correct email address.",
     "title": "Legal and DPA",
     "description": "Your published policies, your data protection officer and your agreement with Kasuwa.",
     "checklist": "Compliance checklist",

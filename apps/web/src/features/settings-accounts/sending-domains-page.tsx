@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { CheckIcon, CopyIcon, EmailIcon, RetryIcon, Skeleton, WarningIcon } from '@kasuwa/ui';
 import { api } from '@/lib/api';
+import { isDomainName } from '@/lib/validate';
 import { useConfirm } from '@/shell/confirm';
 import { notify } from '@/shell/notify';
 import { useAction, useList } from '@/features/email/hooks';
@@ -135,6 +136,8 @@ export function SendingDomainsPage() {
   const [domain, setDomain] = useState('');
   const create = useAction(() => api.post('/sending-domains', { domain }), { success: t('added'), onDone: () => setDomain('') });
   const list = domains.data ?? [];
+  const domainOk = isDomainName(domain);
+  const domainDup = list.some((d) => d.domain.toLowerCase() === domain.trim().toLowerCase());
   const pending = list.find((d) => d.status !== 'verified');
   return (
     <SettingsPage wide title={t('title')} description={t('description')} tabs={<EmailPageTabs active="domains" />}>
@@ -145,10 +148,11 @@ export function SendingDomainsPage() {
       <div className="grid grid-cols-[minmax(0,1fr)_360px] items-start gap-5 max-lg:grid-cols-1">
         <Surface className="flex flex-col gap-3 p-5">
           <CardHead title={t('addAnother')} hint={t('addHint')} />
-          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (domain.trim()) create.mutate(undefined); }}>
-            <input aria-label={t('domainLabel')} className={fieldCls} placeholder="mail.example.com" value={domain} onChange={(e) => setDomain(e.target.value)} />
-            <button type="submit" className={`${btnSecondary32} !h-10`} disabled={!domain.trim() || create.isPending}>{t('addDomain')}</button>
+          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (domainOk) create.mutate(undefined); }}>
+            <input aria-label={t('domainLabel')} aria-invalid={!!domain.trim() && !domainOk} className={fieldCls} placeholder="mail.example.com" maxLength={253} value={domain} onChange={(e) => setDomain(e.target.value)} />
+            <button type="submit" className={`${btnSecondary32} !h-10`} disabled={!domainOk || domainDup || create.isPending}>{t('addDomain')}</button>
           </form>
+          {domain.trim() && !domainOk ? <span role="alert" className="text-[12px] text-status-critical-text">{t('badDomain')}</span> : domainDup ? <span role="alert" className="text-[12px] text-status-critical-text">{t('dupDomain')}</span> : null}
         </Surface>
         <SendingHealthCard />
       </div>

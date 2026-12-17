@@ -15,7 +15,10 @@
       "save": "Save key",
       "remove": "Remove key",
       "saved": "{name} key don save",
-      "removed": "{name} key don comot"
+      "removed": "{name} key don comot",
+      "removeTitle": "Comot di {name} key?",
+      "removeBody": "AI calls to dis provider go stop until you add new key.",
+      "badUrl": "Put web address wey start with http:// or https://"
     },
     "skills": {
       "everyone": "Everybody for workspace fit use this skill.",

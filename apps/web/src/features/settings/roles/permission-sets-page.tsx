@@ -14,7 +14,7 @@ import { usePermissionSetActions, usePermissionSets } from './use-permission-set
 
 const ABILITIES = ['EXPORT_CSV', 'IMPORT_CSV', 'UPLOAD_FILE', 'DOWNLOAD_FILE', 'RECORDING_PLAYBACK', 'RECORDING_DOWNLOAD', 'FORECAST_ADJUST', 'PAYMENT_LINK_CREATE'] as const;
 
-function SetEditor({ set, objects, flagNames, editable, onDeleted, saver }: { set: PermissionSet; objects: RuleObject[]; flagNames: string[]; editable: boolean; onDeleted: () => void; saver: (s: { dirty: boolean; pending: boolean; run: () => void; discard: () => void; summary: string } | null) => void }) {
+function SetEditor({ set, objects, flagNames, editable, onDeleted, saver }: { set: PermissionSet; objects: RuleObject[]; flagNames: string[]; editable: boolean; onDeleted: () => void; saver: (s: { dirty: boolean; pending: boolean; valid: boolean; run: () => void; discard: () => void; summary: string } | null) => void }) {
   const t = useTranslations('w24a.ps');
   const tn = useTranslations('w20b');
   const tw = useTranslations('wsettings.roles');
@@ -29,7 +29,7 @@ function SetEditor({ set, objects, flagNames, editable, onDeleted, saver }: { se
   saveRef.current = save;
   const pending = save.isPending;
   useEffect(() => {
-    saver(editable ? { dirty, pending, summary: draft.label, run: () => saveRef.current.mutate(draft), discard: () => setDraft(set) } : null);
+    saver(editable ? { dirty, pending, valid: draft.label.trim().length > 0 && draft.label.length <= 120, summary: draft.label, run: () => saveRef.current.mutate(draft), discard: () => setDraft(set) } : null);
     return () => saver(null);
   }, [editable, dirty, pending, draft, set, saver]);
 
@@ -105,7 +105,7 @@ function SetEditor({ set, objects, flagNames, editable, onDeleted, saver }: { se
       {tab === 'settings' && (
         <Surface className="p-6">
           <div className="flex max-w-[640px] flex-col gap-5">
-            <Field label={t('name')}>{(i) => <Input id={i} disabled={!editable} value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} />}</Field>
+            <Field label={t('name')}>{(i) => <Input id={i} disabled={!editable} maxLength={120} value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} />}</Field>
             <Field label={t('description')}>{(i) => <Textarea id={i} rows={3} disabled={!editable} value={draft.description ?? ''} onChange={(e) => setDraft({ ...draft, description: e.target.value || null })} />}</Field>
             <section className="flex flex-col gap-2 border-t border-divider pt-4">
               <p className="m-0 text-sm text-slate">{t('deleteHelp')}</p>
@@ -128,7 +128,7 @@ export function PermissionSetsPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
-  const [saver, setSaver] = useState<{ dirty: boolean; pending: boolean; run: () => void; discard: () => void; summary: string } | null>(null);
+  const [saver, setSaver] = useState<{ dirty: boolean; pending: boolean; valid: boolean; run: () => void; discard: () => void; summary: string } | null>(null);
   const sets = q.data?.sets ?? [];
   useEffect(() => { if (!selected && sets[0]) setSelected(sets[0].id); }, [selected, sets]);
   const current = sets.find((s) => s.id === selected);
@@ -164,7 +164,7 @@ export function PermissionSetsPage() {
             })}
             {adding ? (
               <div className="flex gap-1 pt-2">
-                <Input autoFocus aria-label={t('newName')} placeholder={t('newName')} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && name.trim()) submit(); if (e.key === 'Escape') setAdding(false); }} />
+                <Input autoFocus maxLength={120} aria-label={t('newName')} placeholder={t('newName')} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && name.trim()) submit(); if (e.key === 'Escape') setAdding(false); }} />
                 <Button disabled={!name.trim()} loading={create.isPending} onClick={submit}>{t('add')}</Button>
               </div>
             ) : editable ? (
@@ -176,7 +176,7 @@ export function PermissionSetsPage() {
             : <p className="text-slate">{t('pick')}</p>}
         </div>
       )}
-      <SaveBar dirty={!!saver?.dirty} saving={saver?.pending} onSave={() => saver?.run()} onDiscard={() => saver?.discard()} summary={saver?.summary} />
+      <SaveBar dirty={!!saver?.dirty} canSave={saver?.valid ?? true} saving={saver?.pending} onSave={() => saver?.run()} onDiscard={() => saver?.discard()} summary={saver?.summary} />
     </SettingsPage>
   );
 }

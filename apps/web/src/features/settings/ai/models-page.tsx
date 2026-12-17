@@ -161,6 +161,7 @@ export function ModelsPage() {
     ...all.filter((m) => m.tier === tier && m.available && isOn(m.id)).map((m) => ({ value: m.id, label: m.label })),
   ];
   const parts = changedParts(base, d);
+  const retentionOk = Number(d.retention) >= 1 && Number(d.retention) <= 1095;
   const u = usage.data;
   const month = u ? new Date(u.month).toLocaleDateString(f.locale, { month: 'long', timeZone: 'UTC' }) : '';
   const left = u?.credits.balance ?? null;
@@ -238,11 +239,12 @@ export function ModelsPage() {
             <span className="text-[13px] font-medium">{t('cost.retention')}</span>
             <input
               inputMode="numeric"
+              aria-invalid={!retentionOk}
               value={d.retention}
               onChange={(e) => set({ retention: e.target.value.replace(/\D/g, '') })}
               className="h-10 w-full min-w-0 rounded-nav bg-surface px-3 text-[14px] tabular-nums text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:shadow-[inset_0_0_0_2px_var(--k-focus)]"
             />
-            <span className="text-[12px] text-slate">{t('cost.retentionHint')}</span>
+            {retentionOk ? <span className="text-[12px] text-slate">{t('cost.retentionHint')}</span> : <span role="alert" className="text-[12px] text-status-critical-text">{t('cost.retentionInvalid')}</span>}
           </label>
           <div className="w-[420px] max-w-full">
             <LabelledSelect label={t('cost.limitLabel')} value={d.limit} options={limitOptions} onValueChange={(limit) => set({ limit })} />
@@ -252,6 +254,7 @@ export function ModelsPage() {
 
       <SaveBar
         dirty={dirty}
+        canSave={retentionOk}
         saving={save.isPending}
         summary={parts.map((p) => t(`summary.${p}`)).join(' · ')}
         onDiscard={() => setEdit(null)}

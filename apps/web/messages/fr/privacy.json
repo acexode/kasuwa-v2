@@ -5,6 +5,7 @@
   "empty": "Aucune demande",
   "type": "Type de demande", "types": { "ACCESS": "Accès", "ERASURE": "Effacement" },
   "personId": "Identifiant du contact", "personIdHint": "Le contact dont les données sont demandées. Nécessaire pour traiter la demande.",
+  "requesterEmailInvalid": "Saisissez une adresse e-mail valide.",
   "requesterName": "Nom du demandeur", "requesterEmail": "Email du demandeur", "regime": "Régime", "regimeDefault": "Valeur par défaut de l'espace",
   "status": { "RECEIVED": "Reçue", "VERIFYING": "Vérification d'identité", "IN_PROGRESS": "En cours", "COMPLETED": "Terminée", "REJECTED": "Rejetée" },
   "identity": { "PENDING": "Identité non vérifiée", "VERIFIED": "Identité vérifiée", "FAILED": "Échec de la vérification d'identité" },

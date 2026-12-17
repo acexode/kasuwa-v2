@@ -79,6 +79,15 @@ export function SandboxesPage() {
     onSuccess: () => { refresh(); notify.success(t('imported')); },
     onError: (e) => notify.error(e instanceof SyntaxError ? t('notJson') : e, t('failed')),
   });
+  const discard = useMutation({
+    mutationFn: async (s: Sandbox) => {
+      if (!(await confirm({ title: t('discardTitle', { name: s.name }), confirmLabel: t('discard'), danger: true }))) return;
+      await api.delete(`/sandboxes/${s.id}`);
+      setPicked(null);
+    },
+    onSuccess: refresh,
+    onError: (e) => notify.error(e, t('failed')),
+  });
   const preview = useMutation({ mutationFn: (id: string) => api.post(`/sandboxes/${id}/preview`), onSuccess: refresh, onError: (e) => notify.error(e, t('failed')) });
   const deploy = useMutation({
     mutationFn: async (s: Sandbox) => {
@@ -149,6 +158,7 @@ export function SandboxesPage() {
               <span className="text-[13px] text-slate">{tn('sandboxes.deployHelp')}</span>
             </div>
             <button type="button" className={`${relBtn} !border-0 !bg-transparent`} disabled={preview.isPending} onClick={() => preview.mutate(current.id)}><RetryIcon size={14} aria-hidden />{t('refreshPreview')}</button>
+            <button type="button" className={`${relBtn} !border-0 !bg-transparent`} disabled={discard.isPending} onClick={() => discard.mutate(current)}>{t('discard')}</button>
           </div>
           {current.diff ? <DiffList diff={current.diff} /> : <p className="m-0 text-[14px] text-slate">{tn('sandboxes.noPreview')}</p>}
           <div className="flex flex-wrap items-center gap-3 border-t border-divider pt-4">

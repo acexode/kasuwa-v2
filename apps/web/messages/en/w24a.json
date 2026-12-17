@@ -73,6 +73,7 @@
     "pick": "Pick a permission set."
   },
   "access": {
+    "fieldInvalid": "Use letters and numbers only, starting with a letter, like companyId.",
     "title": "Record access",
     "subtitle": "Make objects private and let one object's records follow another's.",
     "readOnly": "You can look at record access, but you need the Roles permission to change it.",

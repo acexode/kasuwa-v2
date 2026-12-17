@@ -86,6 +86,8 @@ export function ConsentPage() {
   const win = (c: string) => ({ start: draft.quietHours[c]?.start ?? DEFAULT_START, end: draft.quietHours[c]?.end ?? DEFAULT_END });
   const setWin = (c: string, patch: { start?: string; end?: string }) => set({ quietHours: { ...draft.quietHours, [c]: { ...draft.quietHours[c], ...win(c), ...patch } } });
   const remove = (c: string) => { set({ quietHours: Object.fromEntries(Object.entries(draft.quietHours).filter(([k]) => k !== c)) }); setEditing(null); };
+  const badWindow = (c: string) => minutesOf(win(c).end, 1200) <= minutesOf(win(c).start, 480);
+  const windowInvalid = zones.some(badWindow);
   const free = COUNTRIES.filter((c) => !zones.includes(c));
   const regimeOpts = REGIMES.map((r) => ({ value: r, label: t(`consent.regimes.${r}`) }));
   const countryOpts = COUNTRIES.map((c) => ({ value: c, label: countryParts(c, locale).name }));
@@ -154,7 +156,7 @@ export function ConsentPage() {
                 {open ? (
                   <div className="flex items-end gap-3 pb-2 pl-1">
                     <Labelled label={t('consent.opens')}>{(id) => <YouInput id={id} type="time" value={w.start} onChange={(e) => setWin(c, { start: e.target.value })} className="!w-32" />}</Labelled>
-                    <Labelled label={t('consent.closes')}>{(id) => <YouInput id={id} type="time" value={w.end} onChange={(e) => setWin(c, { end: e.target.value })} className="!w-32" />}</Labelled>
+                    <Labelled label={t('consent.closes')} error={badWindow(c) ? t('consent.hoursInvalid') : undefined}>{(id) => <YouInput id={id} type="time" value={w.end} onChange={(e) => setWin(c, { end: e.target.value })} className="!w-32" />}</Labelled>
                     {c !== draft.defaultCountry ? <button type="button" onClick={() => remove(c)} className={relChip}>{t('consent.removeCountry')}</button> : null}
                   </div>
                 ) : null}
@@ -164,7 +166,7 @@ export function ConsentPage() {
         </div>
       </CpCard>
       <ContactPointCard />
-      <SaveBar dirty={dirty} saving={save.isPending} summary={summary} onSave={() => save.mutate(draft)} onDiscard={() => { setDraft(saved); setEditing(null); }} />
+      <SaveBar dirty={dirty} canSave={!windowInvalid} saving={save.isPending} summary={summary} onSave={() => save.mutate(draft)} onDiscard={() => { setDraft(saved); setEditing(null); }} />
     </SettingsPage>
   );
 }

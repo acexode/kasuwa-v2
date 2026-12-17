@@ -91,7 +91,8 @@ export function ScriptsPage() {
   };
   const importFile = async (file: File) => {
     try {
-      const j = JSON.parse(await file.text()) as { name?: string; queue?: string | null; direction?: 'INBOUND' | 'OUTBOUND' | 'BOTH' | null; graph?: unknown };
+      let j: { name?: string; queue?: string | null; direction?: 'INBOUND' | 'OUTBOUND' | 'BOTH' | null; graph?: unknown };
+      try { j = JSON.parse(await file.text()) as typeof j; } catch { throw new Error(t('importBad')); }
       if (!j.name || !j.graph) throw new Error(t('importBad'));
       const made = (await api.post<{ data: { id: string } }>('/scripts', { name: j.name, queue: j.queue ?? null, direction: j.direction ?? null })).data;
       await api.post(`/scripts/${made.id}/versions`, { graph: j.graph });
@@ -213,7 +214,7 @@ function NewScriptDialog({ open, onClose, onCreated }: { open: boolean; onClose:
       footer={<><button type="button" className={relBtn} onClick={onClose}>{t('cancel')}</button><button type="button" className={relPrimary} disabled={!name.trim() || create.isPending} onClick={() => create.mutate()}>{t('submit')}</button></>}
     >
       <div className="flex flex-col gap-3">
-        <Field label={t('name')}>{(id) => <Input id={id} value={name} onChange={(e) => setName(e.target.value)} autoFocus />}</Field>
+        <Field label={t('name')}>{(id) => <Input id={id} value={name} maxLength={120} onChange={(e) => setName(e.target.value)} autoFocus />}</Field>
         <Field label={t('runsOn')}>{(id) => <Select id={id} value={queue || '__none'} onValueChange={(v) => setQueue(v === '__none' ? '' : v)} options={[{ value: '__none', label: (queues.data ?? []).length ? t('anyQueue') : t('noQueue') }, ...(queues.data ?? []).map((x) => ({ value: x.name, label: x.name }))]} />}</Field>
         <Field label={t('direction')}>{(id) => <Select id={id} value={direction} onValueChange={setDirection} options={(['INBOUND', 'OUTBOUND', 'BOTH'] as const).map((v) => ({ value: v, label: t(`dir.${v}`) }))} />}</Field>
       </div>

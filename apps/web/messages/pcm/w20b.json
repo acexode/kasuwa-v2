@@ -331,6 +331,8 @@
     "liveCalls": "Agents wey dey live call no go ever sign out for the middle of call.",
     "networks": "Office networks",
     "networksHelp": "IP addresses or ranges, one for each entry.",
+    "removeConfirm": "Comot \"{name}\"?",
+    "addressInvalid": "Put correct address like 102.89.34.0/24, each part na 0 to 255.",
     "addAddress": "Add address",
     "removeAddress": "Remove {address}",
     "networksHint": "When the list get entries, sign-in dey allowed from these addresses only.",

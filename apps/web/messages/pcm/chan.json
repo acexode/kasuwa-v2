@@ -79,6 +79,7 @@
     "approved": "Approved templates",
     "provider": "Provider",
     "quickReplies": "Quick replies",
+    "quickRepliesTooMany": "Na only first {max} lines fit work. Remove di extra ones.",
     "quickRepliesHint": "Buttons wey dey show for chat window before visitor type. One for each line, up to {max}."
   },
   "overview": {
@@ -233,6 +234,8 @@
     "addAnother": "Add another domain",
     "addHint": "Each domain get im own DNS records.",
     "domainLabel": "Domain",
+    "badDomain": "Put domain like mail.example.com, no put http:// or path.",
+    "dupDomain": "You don already add this domain.",
     "addDomain": "Add domain",
     "topics": {
       "title": "Topics",

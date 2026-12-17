@@ -3,6 +3,7 @@
   "close": "Fermer",
   "cancel": "Annuler",
   "consent": {
+    "hoursInvalid": "L’heure de fermeture doit être après l’heure d’ouverture.",
     "title": "Consentement et heures calmes",
     "description": "Qui peut être contacté, sur quelle base légale et à quel moment.",
     "contacts": "Contacts",
@@ -84,6 +85,8 @@
     "numbersHint": "Tout format, séparés par des virgules ou des retours à la ligne."
   },
   "retention": {
+    "delete": "Supprimer la règle",
+    "deleteTitle": "Supprimer la règle « {name} » ? Ce qui a déjà été supprimé ne revient pas.",
     "title": "Conservation et blocages juridiques",
     "description": "Combien de temps les données sont conservées, ce qui est gelé pour les litiges, et la preuve de ce qui a été supprimé.",
     "rules": "Règles de conservation",
@@ -235,6 +238,8 @@
     "ip": "Adresse"
   },
   "legal": {
+    "urlInvalid": "Saisissez une adresse complète commençant par https:// ou http://.",
+    "emailInvalid": "Saisissez une adresse e-mail valide.",
     "title": "Juridique et DPA",
     "description": "Vos politiques publiées, votre délégué à la protection des données et votre accord avec Kasuwa.",
     "checklist": "Liste de conformité",

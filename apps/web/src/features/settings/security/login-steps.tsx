@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { startAuthentication } from '@simplewebauthn/browser';
-import { Button, PasskeyIcon, ShieldIcon } from '@kasuwa/ui';
+import { Button, Checkbox, PasskeyIcon, ShieldIcon } from '@kasuwa/ui';
 import { api, ApiError, setAccessToken } from '@/lib/api';
 import { AuthHeading, AuthInput, authLink, authPrimary, authSecondary } from '@/shell/auth/auth-split';
 
@@ -129,10 +129,7 @@ export function SecondFactorStep({ token, methods, email, onDone, passkey }: { t
         </div>
       )}
       {error && <p role="alert" className="m-0 text-[13px] text-status-critical-text">{error}</p>}
-      <label className={`flex items-center gap-2.5 text-sm ${locked ? 'text-text-disabled' : ''}`}>
-        <input type="checkbox" checked={trust} onChange={(e) => setTrust(e.target.checked)} disabled={locked} className="size-4 accent-jade" />
-        {t('login.trust')}
-      </label>
+      <Checkbox label={t('login.trust')} checked={trust} onCheckedChange={(v) => setTrust(v === true)} disabled={locked} />
       {mode !== 'code' && (
         <Button type="submit" variant="primary" loading={busy} disabled={!code || locked} className={authPrimary}>{t('login.verify')}</Button>
       )}
