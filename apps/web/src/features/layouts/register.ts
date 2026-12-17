@@ -1,18 +1,26 @@
-import { CommentsWidget } from '@/features/activities/comments-widget';
+import dynamic from 'next/dynamic';
+import { createElement, type ComponentType } from 'react';
+import { Skeleton } from '@kasuwa/ui';
+import type { WidgetProps } from './types';
 import { FilesWidget } from '@/features/activities/files-widget';
 import { NotesWidget } from '@/features/activities/notes-widget';
 import { TasksWidget } from '@/features/activities/tasks-widget';
 import { TimelineWidget } from '@/features/activities/timeline-widget';
-import { CalendarWidget } from '@/features/calendar/calendar-page';
-import { ChartWidget } from '@/features/dashboards/record-chart-widget';
-import { EmailWidget } from '@/features/email/email-widget';
-import { FrontComponentWidget } from '@/features/front-components/custom-widget';
 import { FieldsWidget, FieldWidget } from '@/features/record-page/field-widgets';
-import { RelatedTableWidget } from '@/features/record-page/related-table-widget';
-import { WorkflowRunsWidget } from '@/features/workflows/record-runs-widget';
 import { registerSidePanelPage } from '@/shell/registry/side-panels';
 import { IframeWidget, RichTextWidget } from './simple-widgets';
 import { FRONT_COMPONENT_WIDGET, registerCustomWidget, registerWidget } from './widget-registry';
+
+// Widgets other than the always-visible ones load when their tab first renders, keeping them out of the record page's first load.
+const lazyWidget = (load: () => Promise<ComponentType<WidgetProps>>): ComponentType<WidgetProps> =>
+  dynamic(load, { ssr: false, loading: () => createElement(Skeleton, { className: 'h-24 w-full' }) });
+const CommentsWidget = lazyWidget(() => import('@/features/activities/comments-widget').then((m) => m.CommentsWidget));
+const CalendarWidget = lazyWidget(() => import('@/features/calendar/calendar-page').then((m) => m.CalendarWidget));
+const ChartWidget = lazyWidget(() => import('@/features/dashboards/record-chart-widget').then((m) => m.ChartWidget));
+const EmailWidget = lazyWidget(() => import('@/features/email/email-widget').then((m) => m.EmailWidget));
+const FrontComponentWidget = lazyWidget(() => import('@/features/front-components/custom-widget').then((m) => m.FrontComponentWidget));
+const RelatedTableWidget = lazyWidget(() => import('@/features/record-page/related-table-widget').then((m) => m.RelatedTableWidget));
+const WorkflowRunsWidget = lazyWidget(() => import('@/features/workflows/record-runs-widget').then((m) => m.WorkflowRunsWidget));
 
 // Built-in widget types. Other streams register theirs with registerWidget() (see widget-registry.ts).
 registerWidget('FIELDS', FieldsWidget, { label: 'Fields', icon: 'list', configKeys: [] });
