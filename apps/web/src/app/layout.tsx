@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { dirFor } from '@/i18n/config';
 import { MessagesProvider } from '@/i18n/messages-provider';
 import { messagesForPath } from '@/i18n/route-messages';
+import { earlyRefreshScript } from '@/lib/early-refresh';
 import { themeInitScript } from '@/lib/theme';
 import { Providers } from './providers';
 import './globals.css';
@@ -26,6 +27,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={locale} dir={dirFor(locale)} className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: earlyRefreshScript }} />
       </head>
       <body>
         <MessagesProvider locale={locale} messages={messages} initialPath={path}>

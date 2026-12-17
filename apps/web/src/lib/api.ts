@@ -1,3 +1,4 @@
+import { takeEarlyRefresh } from './early-refresh';
 import type { ProblemDetails } from './contracts';
 
 /**
@@ -86,6 +87,14 @@ async function parseProblem(res: Response): Promise<ApiError> {
 export function refreshAccessToken(): Promise<string | null> {
   refreshing ??= (async () => {
     try {
+      // The first call after a page load reuses the refresh the <head> script already started.
+      const early = takeEarlyRefresh();
+      if (early) {
+        const j = await early;
+        if (!j?.accessToken) return null;
+        accessToken = j.accessToken;
+        return j.accessToken;
+      }
       const res = await fetch(`${API_BASE}/auth/refresh`, { method: 'POST', credentials: 'same-origin' });
       if (!res.ok) return null;
       const { accessToken: t } = (await res.json()) as { accessToken: string };
