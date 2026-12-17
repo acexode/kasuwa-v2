@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Noto_Sans_Mono } from 'next/font/google';
-import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
+import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 import { dirFor } from '@/i18n/config';
+import { MessagesProvider } from '@/i18n/messages-provider';
+import { messagesForPath } from '@/i18n/route-messages';
 import { themeInitScript } from '@/lib/theme';
 import { Providers } from './providers';
 import './globals.css';
@@ -17,16 +19,18 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
-  const messages = await getMessages();
+  // First page only: later routes are fetched by MessagesProvider on navigation.
+  const path = (await headers()).get('x-kasuwa-path');
+  const messages = messagesForPath((await getMessages()) as Record<string, unknown>, path);
   return (
     <html lang={locale} dir={dirFor(locale)} className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <MessagesProvider locale={locale} messages={messages} initialPath={path}>
           <Providers>{children}</Providers>
-        </NextIntlClientProvider>
+        </MessagesProvider>
       </body>
     </html>
   );
