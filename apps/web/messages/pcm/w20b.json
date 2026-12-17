@@ -64,7 +64,10 @@
     "moderators": "Moderators",
     "moderatorsHelp": "Dem go get notice for new items.",
     "noModerators": "Nobody get moderator role yet.",
-    "moderatorsHint": "Anybody wey him role get community moderation permission. Change am for Roles and permissions."
+    "moderatorsHint": "Anybody wey him role get community moderation permission. Change am for Roles and permissions.",
+    "categoryAdded": "Category don add.",
+    "categoryName": "Category name",
+    "addCategory": "Add category"
   },
   "general": {
     "title": "General",

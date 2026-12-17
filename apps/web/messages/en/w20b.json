@@ -64,7 +64,10 @@
     "moderators": "Moderators",
     "moderatorsHelp": "Get notified about new items.",
     "noModerators": "Nobody holds a moderator role yet.",
-    "moderatorsHint": "Anyone whose role has the community moderation permission. Change it under Roles and permissions."
+    "moderatorsHint": "Anyone whose role has the community moderation permission. Change it under Roles and permissions.",
+    "categoryAdded": "Category added.",
+    "categoryName": "Category name",
+    "addCategory": "Add category"
   },
   "general": {
     "title": "General",

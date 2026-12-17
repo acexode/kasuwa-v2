@@ -24,7 +24,8 @@
     "markBest": "Mark as best answer",
     "yourReply": "Your reply",
     "reply": "Post reply",
-    "closed": "Dem don close dis topic."
+    "closed": "Dem don close dis topic.",
+    "notOpen": "The community never open yet. Come back soon."
   },
   "admin": {
     "nav": "Community moderation",

@@ -24,7 +24,8 @@
     "markBest": "Mark as best answer",
     "yourReply": "Your reply",
     "reply": "Post reply",
-    "closed": "This topic is closed."
+    "closed": "This topic is closed.",
+    "notOpen": "The community is not open yet. Check back soon."
   },
   "admin": {
     "nav": "Community moderation",

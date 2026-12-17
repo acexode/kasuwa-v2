@@ -165,12 +165,14 @@ function TicketThread({ id }: { id: string }) {
   if (!q.data) return <div className="p-4"><EmptyState title={t('notFound')} /></div>;
   const tk = q.data;
   const solved = isClosed(tk.status);
+  // Creating a ticket also stores the description as its first message; show it once.
+  const descriptionInThread = tk.messages.some((m) => m.fromCustomer && m.body.trim() === (tk.description ?? '').trim());
   const who = (m: Message) => `${m.fromCustomer ? t('you') : m.author} · ${clock(m.createdAt)}`;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <ThreadHeader title={tk.subject} number={tk.number} status={<Pill tone={tone(tk.status)}>{t(`status.${tk.status}`)}</Pill>} backLabel={t('back')} backHref={p.href('/tickets')} />
       <ul aria-label={t('conversation')} className="flex min-h-[320px] flex-1 flex-col justify-end gap-3.5 overflow-auto px-4 py-5">
-        {tk.description && <li className="flex flex-col"><Bubble mine who={`${t('you')} · ${clock(tk.messages[0]?.createdAt ?? tk.updatedAt)}`}>{tk.description}</Bubble></li>}
+        {tk.description && !descriptionInThread && <li className="flex flex-col"><Bubble mine who={`${t('you')} · ${clock(tk.messages[0]?.createdAt ?? tk.updatedAt)}`}>{tk.description}</Bubble></li>}
         {tk.messages.map((m) => <li key={m.id} className="flex flex-col"><Bubble mine={m.fromCustomer} who={who(m)}>{m.body}</Bubble></li>)}
       </ul>
       {error && <div className="px-4 pb-2"><Banner tone="danger">{error}</Banner></div>}

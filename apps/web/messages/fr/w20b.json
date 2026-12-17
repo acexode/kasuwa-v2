@@ -64,7 +64,10 @@
     "moderators": "Modérateurs",
     "moderatorsHelp": "Reçoivent une notification pour les nouveaux éléments.",
     "noModerators": "Personne n’a encore de rôle de modérateur.",
-    "moderatorsHint": "Toute personne dont le rôle a l’autorisation de modération. Modifiez-la dans Rôles et autorisations."
+    "moderatorsHint": "Toute personne dont le rôle a l’autorisation de modération. Modifiez-la dans Rôles et autorisations.",
+    "categoryAdded": "Catégorie ajoutée.",
+    "categoryName": "Nom de la catégorie",
+    "addCategory": "Ajouter une catégorie"
   },
   "general": {
     "title": "Général",

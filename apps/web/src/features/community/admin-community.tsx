@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { CheckIcon, Skeleton, WarningIcon } from '@kasuwa/ui';
+import { Button, CheckIcon, Input, Skeleton, WarningIcon } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { RelayTabs, relBtn } from '@/features/relay/relay-ui';
 import { SettingsBlock, SettingsCard, SettingsPage } from '@/features/settings/chrome';
@@ -30,6 +30,8 @@ export function CommunityAdminPage() {
   const [tab, setTab] = useState<'waiting' | 'reported'>('waiting');
   const act = useAdminAction('community', (v: { kind: 'topics' | 'replies'; id: string; action: string }) => api.post(`/community/${v.kind}/${v.id}/${v.action}`));
   const escalate = useAdminAction('community', (id: string) => api.post(`/community/topics/${id}/escalate`), { success: t('escalated') });
+  const [newCat, setNewCat] = useState('');
+  const addCat = useAdminAction('community', (name: string) => api.post('/records/communityCategory', { name }), { success: tn('community.categoryAdded'), onDone: () => setNewCat('') });
   const moderate = useAdminAction('community', (v: { id: string; on: boolean }) => api.patch(`/records/communityCategory/${v.id}`, { requiresModeration: v.on }));
 
   const all: Entry[] = [...(q.data?.topics ?? []).map((item) => ({ kind: 'topics' as const, item })), ...(q.data?.replies ?? []).map((item) => ({ kind: 'replies' as const, item }))];
@@ -92,6 +94,10 @@ export function CommunityAdminPage() {
         <SettingsBlock title={tn('community.before')} description={tn('community.beforeHelp')}>
           {(cats.data ?? []).map((c) => <ToggleRow key={c.id} title={tn('community.reviewIn', { name: c.name })} checked={c.requiresModeration} onChange={(on) => moderate.mutate({ id: c.id, on })} />)}
           {cats.data?.length === 0 ? <p className="m-0 text-[13px] text-slate">{tn('community.noCategories')}</p> : null}
+          <div className="flex items-center gap-2">
+            <Input aria-label={tn('community.categoryName')} placeholder={tn('community.categoryName')} maxLength={80} value={newCat} onChange={(e) => setNewCat(e.target.value)} />
+            <Button variant="secondary" loading={addCat.isPending} disabled={!newCat.trim()} onClick={() => addCat.mutate(newCat.trim())}>{tn('community.addCategory')}</Button>
+          </div>
         </SettingsBlock>
         <SettingsBlock title={tn('community.moderators')} description={tn('community.moderatorsHelp')}>
           <div className="flex flex-wrap items-center gap-2">
