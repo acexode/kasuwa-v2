@@ -13,6 +13,3 @@ storage/
 
 # Claude Design exports (large, fonts inlined); the extracted spec lives in docs/design/*.json
 docs/design/*.html
-
-# Generated at prebuild by apps/web/scripts/route-namespaces.mjs
-apps/web/src/i18n/route-namespaces.generated.json

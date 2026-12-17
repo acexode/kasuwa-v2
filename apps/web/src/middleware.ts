@@ -24,12 +24,9 @@ async function originsFor(kind: string, key: string): Promise<string[]> {
 /** Booking, survey and portal pages may only be framed by this app and the origins in Settings > Workspace > Embed allowlist. */
 export async function middleware(req: NextRequest) {
   const k = frameKeyFor(req.nextUrl.pathname);
-  // The root layout reads this to trim the message catalog sent to the browser.
-  const forward = new Headers(req.headers);
-  forward.set('x-kasuwa-path', req.nextUrl.pathname);
-  const res = NextResponse.next({ request: { headers: forward } });
+  const res = NextResponse.next();
   if (k) res.headers.set('content-security-policy', `frame-ancestors ${frameAncestorsValue(await originsFor(k.kind, k.key))}`);
   return res;
 }
 
-export const config = { matcher: ['/((?!api/|_next/|.*\\..*).*)'] };
+export const config = { matcher: ['/book/:path*', '/portal/:path*', '/survey/:path*'] };

@@ -2,10 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Noto_Sans_Mono } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
-import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 import { dirFor } from '@/i18n/config';
-import { messagesForPath } from '@/i18n/route-messages';
 import { themeInitScript } from '@/lib/theme';
 import { Providers } from './providers';
 import './globals.css';
@@ -19,8 +17,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
-  // Only the message paths this route can reach go to the browser (the server still has the full catalog).
-  const messages = messagesForPath((await getMessages()) as Record<string, unknown>, (await headers()).get('x-kasuwa-path'));
+  const messages = await getMessages();
   return (
     <html lang={locale} dir={dirFor(locale)} className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
