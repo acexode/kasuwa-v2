@@ -7,6 +7,7 @@ import { DbService, row, rows, type Tx } from '../../core/db/db.service';
 import { OutboxService } from '../../core/events/outbox.service';
 import { RecordsService } from '../../core/records/records.service';
 import { RedisService } from '../../core/redis/redis.module';
+import { safeFetch } from '../../core/http/ssrf';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { ApprovalsService } from '../approvals/approvals.service';
 import { LogicFunctionsService } from '../logic-functions/logic-functions.service';
@@ -91,7 +92,7 @@ export class RunEngineService {
       notifications: this.notifications ? { notify: (n) => this.notifications!.notify(n, scope) } : { notify: async (n) => { this.log.log(`[notify:log] member=${n.memberId} ${n.title}`); } },
       http: {
         request: async (i) => {
-          const res = await fetch(i.url, { method: i.method, headers: { 'content-type': 'application/json', ...i.headers }, body: i.body === undefined || i.method === 'GET' ? undefined : JSON.stringify(i.body), signal: AbortSignal.timeout(i.timeoutMs), redirect: 'manual' });
+          const res = await safeFetch(i.url, { method: i.method, headers: { 'content-type': 'application/json', ...i.headers }, body: i.body === undefined || i.method === 'GET' ? undefined : JSON.stringify(i.body), timeoutMs: i.timeoutMs });
           const text = await res.text();
           let body: unknown = text;
           try { body = JSON.parse(text); } catch { /* keep text */ }

@@ -1,3 +1,4 @@
+import { isPrivateAddress } from '../../core/http/ssrf';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import { ForbiddenException, Injectable, NotFoundException, OnApplicationBootstrap } from '@nestjs/common';
@@ -18,8 +19,6 @@ export type ExternalServer = { id: string; name: string; url: string; isActive: 
 
 type ServerRow = { id: string; name: string; url: string; auth: { enc?: string }; is_active: boolean; tools: ExternalTool[]; last_synced_at: Date | null };
 
-const PRIVATE_V4 = [/^10\./, /^127\./, /^169\.254\./, /^172\.(1[6-9]|2\d|3[01])\./, /^192\.168\./, /^0\./];
-
 /** Blocks loopback and private addresses so a tenant admin cannot point the server at internal services. */
 export async function assertPublicUrl(raw: string, allowPrivate = process.env.MCP_CLIENT_ALLOW_PRIVATE === 'true'): Promise<URL> {
   const u = new URL(raw);
@@ -28,9 +27,7 @@ export async function assertPublicUrl(raw: string, allowPrivate = process.env.MC
   if (u.protocol !== 'https:') throw new Error('MCP server URL must use https');
   const host = u.hostname.replace(/^\[|\]$/g, '');
   const addrs = isIP(host) ? [host] : (await lookup(host, { all: true })).map((a) => a.address);
-  for (const a of addrs) {
-    if (PRIVATE_V4.some((r) => r.test(a)) || a === '::1' || a.toLowerCase().startsWith('fc') || a.toLowerCase().startsWith('fd') || a.toLowerCase().startsWith('fe80')) throw new Error('MCP server URL resolves to a private address');
-  }
+  if (addrs.some(isPrivateAddress)) throw new Error('MCP server URL resolves to a private address');
   return u;
 }
 

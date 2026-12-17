@@ -1,3 +1,4 @@
+import { parsePublicUrl } from '../../../core/http/ssrf';
 import { evaluateFilter, type Filter } from '../shared';
 import type { ActionHandler, ActionRegistry } from '../engine/registry';
 
@@ -109,7 +110,6 @@ export const messagingActions: ActionHandler[] = [
   },
 ];
 
-const BLOCKED_HOST = /^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.0\.0\.0|\[?::1\]?$|172\.(1[6-9]|2\d|3[01])\.)/;
 
 export const integrationActions: ActionHandler[] = [
   {
@@ -117,7 +117,7 @@ export const integrationActions: ActionHandler[] = [
     async run(s, { ports }) {
       const url = new URL(str(s.url, 'url'));
       if (!/^https?:$/.test(url.protocol)) throw new Error('only http(s) urls are allowed');
-      if (BLOCKED_HOST.test(url.hostname)) throw new Error('requests to private addresses are blocked');
+      try { parsePublicUrl(url.toString()); } catch { throw new Error('requests to private addresses are blocked'); }
       const res = await ports.http.request({
         method: String(s.method ?? 'GET').toUpperCase(),
         url: url.toString(),

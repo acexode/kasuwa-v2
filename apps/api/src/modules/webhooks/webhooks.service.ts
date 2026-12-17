@@ -7,17 +7,16 @@ import { EncryptionService } from '../../core/crypto/encryption.service';
 import { OnKasuwaEvent } from '../../core/events/on-event.decorator';
 import type { KasuwaEvent } from '../../core/events/events.types';
 import { badRequest, notFound } from '../../core/http/problem';
+import { parsePublicUrl, safeFetch } from '../../core/http/ssrf';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { WorkflowQueues } from '../workflows/queues';
 import { textArray } from '../workflows/sql';
 import { attemptDelivery, buildTestPayload, matchesPattern, newDelivery, TEST_EVENT_TYPE, TEST_TIMEOUT_MS, type Delivery, type Sender } from './delivery';
 
-const PRIVATE_HOST = /^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.0\.0\.0|\[?::1\]?$|172\.(1[6-9]|2\d|3[01])\.)/;
-
 export function assertPublicUrl(raw: string): URL {
   let u: URL;
   try { u = new URL(raw); } catch { throw badRequest('Invalid URL', [{ field: 'url', message: 'Must be a valid URL' }]); }
-  if (!/^https?:$/.test(u.protocol) || PRIVATE_HOST.test(u.hostname)) throw badRequest('URL not allowed', [{ field: 'url', message: 'Must be a public http(s) address' }]);
+  try { parsePublicUrl(raw); } catch { throw badRequest('URL not allowed', [{ field: 'url', message: 'Must be a public http(s) address' }]); }
   return u;
 }
 
@@ -38,8 +37,11 @@ export class WebhooksService {
 
   /** Every outbound request goes through the URL safety check first, then a plain fetch without redirects. */
   sender: Sender = async (url, headers, body, timeoutMs) => {
-    try { assertPublicUrl(url); } catch { throw new Error('URL not allowed: must be a public http(s) address'); }
-    const res = await fetch(url, { method: 'POST', headers, body, signal: AbortSignal.timeout(timeoutMs), redirect: 'manual' });
+    // DNS is resolved and vetted at send time, so a hostname that later points inward is refused too.
+    const res = await safeFetch(url, { method: 'POST', headers, body, timeoutMs }).catch((e: unknown) => {
+      if (e instanceof Error && /private|must be http|Invalid URL|credentials/.test(e.message)) throw new Error('URL not allowed: must be a public http(s) address');
+      throw e;
+    });
     return { status: res.status };
   };
 
