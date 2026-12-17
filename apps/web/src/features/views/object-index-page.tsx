@@ -21,7 +21,6 @@ import { InlineNewRow, useCreateRecord } from '@/features/actions/create-record'
 import { SPLIT_OPEN_EVENT, type SplitOpenDetail } from '@/features/actions/open-created';
 import { ObjectOptionsMenu } from '@/features/actions/options-menu';
 import { RowContextMenu } from '@/features/actions/row-context-menu';
-import { SelectionBar } from '@/features/actions/selection-bar';
 import { useActionCommands } from '@/features/actions/use-action-commands';
 import { useRecordActions } from '@/features/actions/use-record-actions';
 import { recordLabel } from '@/features/record-page/record-label';
@@ -58,6 +57,7 @@ const KanbanView = dynamic(() => import('./kanban-view').then((m) => m.KanbanVie
 const CalendarView = dynamic(() => import('./calendar-view').then((m) => m.CalendarView), { ssr: false, loading: () => <Skeleton className="m-4 h-64" /> });
 const ExportDialog = dynamic(() => import('./export-dialog').then((m) => m.ExportDialog), { ssr: false });
 const BulkTagsDialog = dynamic(() => import('./bulk-tags-dialog').then((m) => m.BulkTagsDialog), { ssr: false });
+const SelectionBar = dynamic(() => import('@/features/actions/selection-bar').then((m) => m.SelectionBar), { ssr: false });
 const StageGatePanel = dynamic(() => import('./stage-gate-panel').then((m) => m.StageGatePanel), { ssr: false });
 
 /** True once `open` has been true, so a lazy dialog mounts on first use and keeps its close animation after. */
@@ -489,10 +489,10 @@ export function ObjectIndexPage({ object }: { object: string }) {
             />
           </div>
 
-          <SelectionBar
+          {selectedCount > 0 && <SelectionBar
             count={selectedCount} actions={tagAction ? [...recordActions.actions, tagAction] : recordActions.actions} onClear={clearSelection}
             selectAllCount={!trash && !allMatching && total > selection.size && records.data ? total : undefined} onSelectAll={() => setAllMatching(true)}
-          />
+          />}
           {creating && view.type !== 'KANBAN' && (
             <InlineNewRow
               object={object} singular={singular} titleField={titleField} onClose={() => setCreating(false)} onNeedsForm={openForm}
