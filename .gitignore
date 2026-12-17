@@ -13,3 +13,4 @@ storage/
 
 # Claude Design exports (large, fonts inlined); the extracted spec lives in docs/design/*.json
 docs/design/*.html
+load/results/
