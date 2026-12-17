@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-const dist = join(process.cwd(), '.next');
+const dist = join(process.cwd(), process.env.NEXT_DIST_DIR ?? '.next');
 const app = JSON.parse(readFileSync(join(dist, 'app-build-manifest.json'), 'utf8')).pages;
 const root = JSON.parse(readFileSync(join(dist, 'build-manifest.json'), 'utf8'));
 const base = [...(root.rootMainFiles ?? [])];
