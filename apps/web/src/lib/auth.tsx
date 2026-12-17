@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { takeEarlyMe } from './early-refresh';
 import { api, refreshAccessToken, setAccessToken, setOnAuthFailure, setTenant } from './api';
 import { flattenMe, isLiveMembership, type ApiMeResponse, type ItemResponse, type LoginChallenge, type MeResponse, type TenantMembership, type TokenResponse } from './contracts';
 
@@ -36,6 +37,12 @@ const normaliseMe = (m: MeBody): MeResponse =>
   m.memberships.some((x) => 'tenant' in x) ? flattenMe(m as ApiMeResponse) : (m as MeResponse);
 
 async function loadMe(): Promise<MeResponse> {
+  // First load: the <head> script already asked for /me right after the refresh. Fall back to a normal request if it failed.
+  const early = takeEarlyMe();
+  if (early) {
+    const e = (await early) as ItemResponse<MeBody> | MeBody | null;
+    if (e) return normaliseMe('data' in e ? e.data : e);
+  }
   const r = await api.get<ItemResponse<MeBody> | MeBody>('/auth/me');
   return normaliseMe('data' in r ? r.data : r);
 }
