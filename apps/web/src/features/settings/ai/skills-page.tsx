@@ -3,17 +3,18 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { CopyIcon, DropdownMenu, PlusIcon, cn } from '@kasuwa/ui';
+import { CopyIcon, DropdownMenu, PlusIcon, cn, Textarea } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
+import { useConfirm } from '@/shell/confirm';
 import { useDeleteSkill, useSaveSkill, useSkills, type Skill } from '@/features/ai/api';
 import { MarkdownView } from '@/features/knowledge/markdown';
 import { relPrimary, relRowBtn } from '@/features/relay/relay-ui';
 import { SaveBar, SettingsBlock, SettingsCard, SettingsPage } from '../chrome';
 import { Labelled, ToggleRow, YouInput } from '../you-ui';
 import { moreBtnCls, MoreGlyph } from '../ws-ui';
-import { areaCls, ChipEditor, Tag } from './ai-ui';
+import { ChipEditor, Tag } from './ai-ui';
 
 export type SkillDraft = Pick<Skill, 'name' | 'label' | 'description' | 'body' | 'isActive'> & Partial<Pick<Skill, 'allowedRoleIds' | 'allowedTeamIds'>>;
 const BLANK: SkillDraft = { name: '', label: '', description: '', body: '', isActive: true, allowedRoleIds: [], allowedTeamIds: [] };
@@ -40,6 +41,7 @@ export function SkillsPage() {
   const skills = useSkills();
   const save = useSaveSkill();
   const del = useDeleteSkill();
+  const askConfirm = useConfirm();
   const roles = useQuery({ queryKey: qk(getTenant(), 'ai', 'skill-roles'), staleTime: 60_000, queryFn: async () => (await api.get<{ data: { id: string; label: string }[] }>('/roles')).data });
   const teams = useQuery({ queryKey: qk(getTenant(), 'ai', 'skill-teams'), staleTime: 60_000, queryFn: async () => (await api.get<{ data: { id: string; name: string }[] }>('/teams')).data });
   const roleName = (id: string) => roles.data?.find((r) => r.id === id)?.label ?? id.slice(0, 8);
@@ -106,7 +108,7 @@ export function SkillsPage() {
                     <DropdownMenu
                       align="end"
                       trigger={<button type="button" aria-label={t('more')} className={moreBtnCls}><MoreGlyph /></button>}
-                      items={[{ label: t('delete'), danger: true, onSelect: () => del.mutate(current.name, { onSuccess: () => { setSel(null); setEdit(null); notify.success(t('deleted')); }, onError: (e) => notify.error(e) }) }]}
+                      items={[{ label: t('delete'), danger: true, onSelect: async () => { if (await askConfirm({ title: t('confirmDeleteTitle', { name: current.label }), description: t('confirmDeleteBody'), danger: true })) del.mutate(current.name, { onSuccess: () => { setSel(null); setEdit(null); notify.success(t('deleted')); }, onError: (e) => notify.error(e) }); } }]}
                     />
                   ) : null}
                 </>
@@ -115,15 +117,15 @@ export function SkillsPage() {
             <SettingsCard>
               <SettingsBlock title={t('about.title')} description={t('about.description')}>
                 <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
-                  <Labelled label={t('about.label')}>{(id) => <YouInput id={id} value={d.label} onChange={(e) => setLabel(e.target.value)} />}</Labelled>
-                  <Labelled label={t('about.name')} hint={t('about.nameHint')}>{(id) => <YouInput id={id} value={d.name} disabled={!isNew} onChange={(e) => set({ name: e.target.value })} />}</Labelled>
+                  <Labelled label={t('about.label')}>{(id) => <YouInput id={id} maxLength={80} value={d.label} onChange={(e) => setLabel(e.target.value)} />}</Labelled>
+                  <Labelled label={t('about.name')} hint={t('about.nameHint')} error={isNew && d.name && !SLUG.test(d.name) ? t('badName') : undefined}>{(id) => <YouInput id={id} maxLength={60} value={d.name} disabled={!isNew} onChange={(e) => set({ name: e.target.value })} />}</Labelled>
                 </div>
                 <Labelled label={t('about.when')}>{(id) => <YouInput id={id} value={d.description} onChange={(e) => set({ description: e.target.value })} />}</Labelled>
                 <ToggleRow title={t('about.active')} hint={t('about.activeHint')} checked={d.isActive} onChange={(isActive) => set({ isActive })} />
               </SettingsBlock>
               <SettingsBlock title={t('playbook.title')} description={t('playbook.description')}>
                 <div className="grid grid-cols-2 gap-4 max-xl:grid-cols-1">
-                  <textarea aria-label={t('playbook.title')} rows={14} value={d.body} onChange={(e) => set({ body: e.target.value })} className={cn(areaCls, 'min-h-[300px] font-mono text-[12px] leading-[1.7]')} />
+                  <Textarea aria-label={t('playbook.title')} rows={14} value={d.body} onChange={(e) => set({ body: e.target.value })} className="min-h-[300px] font-mono text-[12px] leading-[1.7]" />
                   <div aria-label={t('playbook.preview')} className="min-h-[300px] min-w-0 rounded-nav bg-surface p-4 text-[14px] shadow-[inset_0_0_0_1px_var(--k-ring)]">
                     {d.body.trim() ? <MarkdownView source={d.body} className="[&>*]:text-[14px] [&_[role=heading]]:text-[14px] [&_[role=heading]]:tracking-normal" /> : <span className="text-slate">{t('playbook.empty')}</span>}
                   </div>
@@ -146,6 +148,7 @@ export function SkillsPage() {
       </div>
       <SaveBar
         dirty={dirty || (isNew && !!edit)}
+        canSave={!!d && !!d.label.trim() && !!d.body.trim() && SLUG.test(d.name)}
         saving={save.isPending}
         summary={d && base ? changedSkillParts(base, d).map((p) => (p === 'access' ? tw('summaryAccess') : t(`summary.${p}`))).join(' · ') : ''}
         onDiscard={() => { setEdit(null); if (isNew) setSel(list[0]?.name ?? null); }}

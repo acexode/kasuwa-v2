@@ -87,6 +87,6 @@ export class S4Workers implements OnModuleInit, OnApplicationShutdown {
     },
     { provide: REMINDER_SCHEDULER, inject: [APP_CONFIG], useFactory: (c: AppConfig) => new BullReminderScheduler(c.REDIS_URL) },
   ],
-  exports: [...ActivitiesProviders, S4Workers, PUSH_SENDER, PRESENCE_STORE, REMINDER_SCHEDULER],
+  exports: [...ActivitiesProviders, STORAGE_DRIVER, S4Workers, PUSH_SENDER, PRESENCE_STORE, REMINDER_SCHEDULER],
 })
 export class S4Module {}

@@ -63,7 +63,7 @@ describe('DataGrid', () => {
   it('column resize via keyboard reports new width', async () => {
     const fn = vi.fn();
     render(<DataGrid aria-label="t" columns={columns} rows={rows.slice(0, 2)} getRowId={(r) => r.id} onColumnResize={fn} />);
-    const handle = screen.getByLabelText('Resize name');
+    const handle = screen.getByLabelText('Resize Name');
     handle.focus();
     await userEvent.keyboard('{ArrowRight}');
     expect(fn).toHaveBeenCalledWith('name', 160);

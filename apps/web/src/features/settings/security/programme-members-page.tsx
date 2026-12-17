@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Banner, Button, DropdownMenu, EmptyState, PlusIcon, Select, Sheet, SkeletonRows } from '@kasuwa/ui';
-import { useConfirm } from '@/shell/confirm';
+import { useConfirm, usePrompt } from '@/shell/confirm';
 import { BodyRow, HeadRow, Initials, Surface, relPrimary } from '@/features/relay/relay-ui';
 import { SettingsPage } from '../chrome';
 import { useSettingsFlags } from '../nav/use-flags';
@@ -60,10 +60,16 @@ function MemberSheet({ programmeId, programmeName, people, editing, open, onOpen
 export function ProgrammeMembersPage() {
   const t = useTranslations('w24a.prog');
   const confirm = useConfirm();
+  const prompt = usePrompt();
   const q = useProgrammes();
-  const { removeMember } = useProgrammeActions();
+  const { removeMember, createProgramme } = useProgrammeActions();
   const flags = useSettingsFlags();
   const editable = flags === null || flags.has('WORKSPACE_MEMBERS');
+  const canAddClient = flags === null || flags.has('WORKSPACE');
+  const addClient = async () => {
+    const name = await prompt({ title: t('addClientTitle'), description: t('addClientHint'), label: t('clientName'), placeholder: t('clientPlaceholder'), confirmLabel: t('addClient') });
+    if (name) createProgramme.mutate(name, { onSuccess: (p) => setProgrammeId(p.id) });
+  };
   const [programmeId, setProgrammeId] = useState('');
   const [sheet, setSheet] = useState<{ editing: ProgrammeMember | null } | null>(null);
   useEffect(() => { if (!programmeId && q.data?.programmes[0]) setProgrammeId(q.data.programmes[0].id); }, [programmeId, q.data]);
@@ -75,7 +81,12 @@ export function ProgrammeMembersPage() {
 
   return (
     <SettingsPage wide title={t('title')} description={t('subtitle')}
-      actions={editable && programme ? <button type="button" className={`${relPrimary} !h-10 !rounded-control !px-4`} onClick={() => setSheet({ editing: null })}><PlusIcon size={16} aria-hidden />{t('add')}</button> : null}>
+      actions={(
+        <div className="flex items-center gap-2">
+          {canAddClient ? <Button variant="secondary" loading={createProgramme.isPending} onClick={() => void addClient()}><PlusIcon size={16} aria-hidden />{t('addClient')}</Button> : null}
+          {editable && programme ? <button type="button" className={`${relPrimary} !h-10 !rounded-control !px-4`} onClick={() => setSheet({ editing: null })}><PlusIcon size={16} aria-hidden />{t('add')}</button> : null}
+        </div>
+      )}>
       {!editable ? <Banner tone="info">{t('readOnly')}</Banner> : null}
       <div className="flex flex-wrap items-end gap-4">
         <Labelled label={t('programme')} className="w-72 max-sm:w-full">

@@ -181,6 +181,10 @@ describe('calendar sync and CRM events', () => {
     expect(String(mailer.sent[0]!.attachments![0]!.content)).toContain('METHOD:REQUEST');
     await cal.cancelEvent(t.ctx, b.id);
     expect(String(mailer.sent[1]!.attachments![0]!.content)).toContain('METHOD:CANCEL');
+    // Without an explicit organiser the creator is the organiser (not the first attendee).
+    const mine2 = await cal.createEvent(t.ctx, { title: 'Own', startsAt: new Date('2026-12-17T10:00:00Z'), endsAt: new Date('2026-12-17T11:00:00Z'), attendees: [{ email: 'someone@else.com' }] });
+    const own = (await cal.mine(t.ctx, new Date('2026-12-17T00:00:00Z'), new Date('2026-12-18T00:00:00Z'))).find((e) => e.id === mine2.id)!;
+    expect(own.participants.find((p) => p.isOrganizer)?.email).not.toBe('someone@else.com');
     await expect(cal.createEvent(t.ctx, { title: 'Bad', startsAt: new Date('2026-12-16T11:00:00Z'), endsAt: new Date('2026-12-16T10:00:00Z'), attendees: [] })).rejects.toThrow(/end after/);
   });
 });
@@ -232,6 +236,10 @@ describe('booking pages', () => {
     expect((await cal.forRecord(t.ctx, 'person', person!.id)).map((e) => e.source)).toEqual(['booking']);
     const pageId = (await booking.listPages(t.ctx)).find((p) => p.slug === slug)!.id;
     expect(await booking.listBookings(t.ctx, pageId)).toHaveLength(1);
+    // The host cancelling the calendar event cancels the booking and offers the slot again.
+    await cal.cancelEvent(t.ctx, res.eventId);
+    expect((await booking.listBookings(t.ctx, pageId))[0]).toMatchObject({ status: 'cancelled' });
+    expect((await booking.slots(tenantSlug, slug, monday, to))!.some((s) => s.start === slots[0]!.start)).toBe(true);
   });
 
   it('never double-books: concurrent requests for one slot yield exactly one booking', async () => {

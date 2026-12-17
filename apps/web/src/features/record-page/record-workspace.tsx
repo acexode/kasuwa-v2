@@ -1,17 +1,20 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { cn } from '@kasuwa/ui';
 import type { WidgetContext } from '@/features/layouts/widget-grid';
-import { EntitlementsCard } from '@/features/service/entitlements-card';
 import { ActivityPane } from './activity-pane';
-import { ContactAside } from './contact-aside';
-import { ContactDetails } from './contact-details';
 import { Facts } from './facts';
 import { RelationSections } from './record-fields';
 import { RecordSideTools } from './record-side-tools';
 import { rpCard } from './rp-ui';
 import { RecordApprovalCard } from '@/features/w24d/records/record-approval-card';
+
+// Contact and company extras only render for those objects, so they load on demand.
+const ContactAside = dynamic(() => import('./contact-aside').then((m) => m.ContactAside), { ssr: false });
+const ContactDetails = dynamic(() => import('./contact-details').then((m) => m.ContactDetails), { ssr: false });
+const EntitlementsCard = dynamic(() => import('@/features/service/entitlements-card').then((m) => m.EntitlementsCard), { ssr: false });
 
 /** Default record layout: facts (300px) | activity | context (290px). Below `lg` the columns stack, activity first. `stacked` is the side-panel form. */
 export function RecordWorkspace({ ctx, recordLabel, stacked, layoutName }: { ctx: WidgetContext; recordLabel: string; stacked?: boolean; layoutName?: string | null }) {

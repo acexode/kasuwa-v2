@@ -165,12 +165,14 @@ function TicketThread({ id }: { id: string }) {
   if (!q.data) return <div className="p-4"><EmptyState title={t('notFound')} /></div>;
   const tk = q.data;
   const solved = isClosed(tk.status);
+  // Creating a ticket also stores the description as its first message; show it once.
+  const descriptionInThread = tk.messages.some((m) => m.fromCustomer && m.body.trim() === (tk.description ?? '').trim());
   const who = (m: Message) => `${m.fromCustomer ? t('you') : m.author} · ${clock(m.createdAt)}`;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <ThreadHeader title={tk.subject} number={tk.number} status={<Pill tone={tone(tk.status)}>{t(`status.${tk.status}`)}</Pill>} backLabel={t('back')} backHref={p.href('/tickets')} />
       <ul aria-label={t('conversation')} className="flex min-h-[320px] flex-1 flex-col justify-end gap-3.5 overflow-auto px-4 py-5">
-        {tk.description && <li className="flex flex-col"><Bubble mine who={`${t('you')} · ${clock(tk.messages[0]?.createdAt ?? tk.updatedAt)}`}>{tk.description}</Bubble></li>}
+        {tk.description && !descriptionInThread && <li className="flex flex-col"><Bubble mine who={`${t('you')} · ${clock(tk.messages[0]?.createdAt ?? tk.updatedAt)}`}>{tk.description}</Bubble></li>}
         {tk.messages.map((m) => <li key={m.id} className="flex flex-col"><Bubble mine={m.fromCustomer} who={who(m)}>{m.body}</Bubble></li>)}
       </ul>
       {error && <div className="px-4 pb-2"><Banner tone="danger">{error}</Banner></div>}
@@ -199,7 +201,7 @@ function TicketThread({ id }: { id: string }) {
           <div className="flex items-end gap-2">
             <input ref={pick} type="file" multiple accept="image/*,application/pdf" className="hidden" onChange={(e) => setFiles([...files, ...(e.target.files ?? [])].slice(0, 10))} />
             <button type="button" aria-label={t('addPhotos')} onClick={() => pick.current?.click()} className="flex size-11 flex-none items-center justify-center rounded-[10px] border border-ring-control bg-surface text-slate-strong"><ImageIcon size={18} aria-hidden /></button>
-            <textarea aria-label={t('yourReply')} rows={1} value={body} onChange={(e) => setBody(e.target.value)} placeholder={t('writeReply')} className="min-h-11 flex-1 resize-none rounded-[10px] border border-ring-control bg-surface px-3 py-[11px] text-[15px] text-ink outline-none placeholder:text-slate focus-visible:border-[var(--t-brand)] focus-visible:ring-2 focus-visible:ring-[var(--t-brand-edge)]" />
+            <Textarea aria-label={t('yourReply')} rows={1} value={body} onChange={(e) => setBody(e.target.value)} placeholder={t('writeReply')} className="min-h-11 flex-1 resize-none px-3 py-[11px] text-[15px]" />
             <button type="button" aria-label={t('send')} disabled={!body.trim() || reply.isPending} onClick={() => reply.mutate()} className="flex size-11 flex-none items-center justify-center rounded-[10px] bg-[var(--t-brand)] text-[var(--t-brand-ink)] disabled:opacity-50"><ArrowUpIcon size={18} aria-hidden /></button>
           </div>
         </div>

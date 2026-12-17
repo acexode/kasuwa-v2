@@ -17,9 +17,24 @@ function fieldMatches(spec: string, value: number, min: number, max: number): bo
   return false;
 }
 
+const RANGES: Array<[number, number]> = [[0, 59], [0, 23], [1, 31], [1, 12], [0, 6]];
+
+/** Every list item must parse and stay inside its field's range, so "99 99 * * *" is rejected instead of silently never firing. */
+function fieldValid(spec: string, min: number, max: number): boolean {
+  return spec.split(',').every((part) => {
+    const m = /^(\*|\d+(?:-\d+)?)(?:\/(\d+))?$/.exec(part);
+    if (!m) return false;
+    if (m[2] !== undefined && Number(m[2]) < 1) return false;
+    if (m[1] === '*') return true;
+    const [a, b] = m[1]!.split('-').map(Number) as [number, number | undefined];
+    const hi = b ?? a;
+    return a >= min && hi <= max && a <= hi;
+  });
+}
+
 export function isValidCron(expr: string): boolean {
   const f = expr.trim().split(/\s+/);
-  return f.length === 5 && f.every((x) => /^[\d*,/-]+$/.test(x));
+  return f.length === 5 && f.every((x, i) => fieldValid(x, RANGES[i]![0], RANGES[i]![1]));
 }
 
 export function matchesCron(expr: string, d: Date): boolean {

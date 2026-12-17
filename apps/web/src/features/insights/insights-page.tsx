@@ -8,7 +8,7 @@ import { api, getTenant } from '@/lib/api';
 import type { ItemResponse } from '@/lib/contracts';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
-import { BreadcrumbSlot } from '@/shell/page-chrome';
+import { BreadcrumbSlot, PageTitle } from '@/shell/page-chrome';
 import { LoadError } from '@/shell/load-error';
 
 type Reason = { feature: string; label: string; points: number; direction: 'positive' | 'negative' | 'neutral' };
@@ -127,6 +127,7 @@ export function InsightsPage() {
   return (
     <div className="p-4">
       <BreadcrumbSlot><Breadcrumb navLabel={t('breadcrumb')} items={[{ label: t('title') }]} /></BreadcrumbSlot>
+      <PageTitle>{t('title')}</PageTitle>
       <Tabs items={[
         { value: 'scores', label: t('tabs.scores'), content: <ScoresTab /> },
         { value: 'ask', label: t('tabs.ask'), content: <AskTab /> },

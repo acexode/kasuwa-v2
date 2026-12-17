@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Fragment, useState } from 'react';
-import { Button, CalendarIcon, ChevronRightIcon, Field, Input, Sheet, Skeleton, WarningIcon, cn } from '@kasuwa/ui';
+import { Button, CalendarIcon, ChevronRightIcon, DatePicker, Field, Input, Sheet, Skeleton, WarningIcon, cn } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { BodyRow, FilterChip, HeadRow, RelayHeader, RelayPage, Seg, StatCards, Surface, relBtn } from '@/features/relay/relay-ui';
@@ -37,6 +37,7 @@ export const returnText = (credit: number, cost: number): string => {
 
 function AddCost({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const n = useTranslations('mktC.attr.costs');
+  const f = useFormat();
   const [v, setV] = useState({ label: '', amount: '', date: new Date().toISOString().slice(0, 10) });
   const save = useMkAction(() => api.post('/marketing/attribution/costs', { refType: 'other', label: v.label.trim(), amountMinor: String(Math.round(Number(v.amount) * 100)), incurredOn: v.date }), { success: n('saved'), onDone: () => { onOpenChange(false); setV({ ...v, label: '', amount: '' }); } });
   return (
@@ -45,7 +46,7 @@ function AddCost({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bool
       <div className="flex flex-col gap-4 p-6">
         <Field label={n('label')}>{(id) => <Input id={id} autoFocus value={v.label} onChange={(e) => setV({ ...v, label: e.target.value })} />}</Field>
         <Field label={n('amount')}>{(id) => <Input id={id} type="number" min={0} step="0.01" value={v.amount} onChange={(e) => setV({ ...v, amount: e.target.value })} />}</Field>
-        <Field label={n('date')}>{(id) => <Input id={id} type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} />}</Field>
+        <Field label={n('date')}>{(id) => <DatePicker id={id} value={v.date || null} onValueChange={(d) => setV({ ...v, date: d ?? '' })} locale={f.locale} weekStartsOn={f.weekStartsOn} placeholder={n('date')} />}</Field>
       </div>
     </Sheet>
   );

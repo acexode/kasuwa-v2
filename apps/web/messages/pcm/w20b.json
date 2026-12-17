@@ -64,7 +64,10 @@
     "moderators": "Moderators",
     "moderatorsHelp": "Dem go get notice for new items.",
     "noModerators": "Nobody get moderator role yet.",
-    "moderatorsHint": "Anybody wey him role get community moderation permission. Change am for Roles and permissions."
+    "moderatorsHint": "Anybody wey him role get community moderation permission. Change am for Roles and permissions.",
+    "categoryAdded": "Category don add.",
+    "categoryName": "Category name",
+    "addCategory": "Add category"
   },
   "general": {
     "title": "General",
@@ -118,7 +121,7 @@
     "removeSite": "Remove {site}",
     "danger": "Delete workspace",
     "dangerHelp": "You no fit undo this one.",
-    "deleteBody": "E go remove access for all {count} members and delete every record. Export first. Only the owner fit do am.",
+    "deleteBody": "E go switch off the workspace for all {count} members sharp-sharp. The owner fit restore am for 30 days, then dem go remove everything for good. Export first.",
     "ownerOnly": "Only the workspace owner fit delete am.",
     "delete": "Delete workspace",
     "preview": "Sign-in page preview",
@@ -331,6 +334,8 @@
     "liveCalls": "Agents wey dey live call no go ever sign out for the middle of call.",
     "networks": "Office networks",
     "networksHelp": "IP addresses or ranges, one for each entry.",
+    "removeConfirm": "Comot \"{name}\"?",
+    "addressInvalid": "Put correct address like 102.89.34.0/24, each part na 0 to 255.",
     "addAddress": "Add address",
     "removeAddress": "Remove {address}",
     "networksHint": "When the list get entries, sign-in dey allowed from these addresses only.",

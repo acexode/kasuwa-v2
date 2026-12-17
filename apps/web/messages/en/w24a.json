@@ -73,6 +73,7 @@
     "pick": "Pick a permission set."
   },
   "access": {
+    "fieldInvalid": "Use letters and numbers only, starting with a letter, like companyId.",
     "title": "Record access",
     "subtitle": "Make objects private and let one object's records follow another's.",
     "readOnly": "You can look at record access, but you need the Roles permission to change it.",
@@ -210,6 +211,11 @@
   },
   "prog": {
     "title": "Programme members",
+    "addClient": "Add a client",
+    "addClientTitle": "Add a client",
+    "addClientHint": "Each client is a programme with its own people, queues and data.",
+    "clientName": "Client name",
+    "clientPlaceholder": "e.g. Acme Telecom",
     "subtitle": "Who works on each client programme, and the skills that route their calls and tickets.",
     "readOnly": "You can see programme members, but you need the Members permission to change them.",
     "programme": "Programme",

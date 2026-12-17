@@ -3,6 +3,13 @@
   "title": "My calendar",
   "widget": "Meetings",
   "empty": "No events in this period.",
+  "range": {
+    "label": "Period",
+    "next14": "Next 2 weeks",
+    "next30": "Next 30 days",
+    "next90": "Next 3 months",
+    "past30": "Past 30 days"
+  },
   "allDay": "All day",
   "untitled": "(no title)",
   "join": "Join",
@@ -10,6 +17,7 @@
   "titleField": "Title",
   "starts": "Starts",
   "ends": "Ends",
+  "endBeforeStart": "The end must be after the start.",
   "attendees": "Attendees (emails)",
   "recurrence": "Repeats",
   "rec": {

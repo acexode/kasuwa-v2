@@ -208,7 +208,7 @@ export function EmailSettingsPage() {
               <ToggleRow title={s('tracking.clicks')} hint={s('tracking.clicksHint')} checked={draft.clicks} onChange={(v) => patch({ clicks: v })} />
             </SettingsBlock>
           </SettingsCard>
-          <SaveBar dirty={dirty} saving={save.isPending} summary={s('summary')} onSave={() => { if (valid) save.mutate(undefined); }} onDiscard={() => setDraft(JSON.parse(base) as typeof draft)} />
+          <SaveBar dirty={dirty} canSave={valid} saving={save.isPending} summary={s('summary')} onSave={() => { if (valid) save.mutate(undefined); }} onDiscard={() => setDraft(JSON.parse(base) as typeof draft)} />
         </>
       ) : null}
     </SettingsPage>

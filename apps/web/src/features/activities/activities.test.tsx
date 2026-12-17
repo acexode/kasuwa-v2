@@ -225,13 +225,16 @@ describe('TasksWidget', () => {
     renderS4(<TasksWidget {...wprops} />);
     expect(await screen.findByText('Call back')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Task'), 'Send quote');
-    await userEvent.type(screen.getByLabelText('Due'), '2030-01-01T10:00');
+    await userEvent.click(screen.getByLabelText('Due'));
+    await userEvent.click(await screen.findByRole('gridcell', { current: 'date' }));
     await userEvent.click(screen.getByRole('button', { name: 'Add task' }));
     await waitFor(() => expect(created).toHaveLength(1));
     const body = created[0] as { title: string; targets: unknown[]; dueAt: string };
     expect(body.title).toBe('Send quote');
     expect(body.targets).toEqual([{ object: 'company', id: 'rec-1' }]);
-    expect(body.dueAt).toMatch(/^2030-01-01T/);
+    const d = new Date(body.dueAt);
+    const now = new Date();
+    expect([d.getFullYear(), d.getMonth(), d.getDate(), d.getHours()]).toEqual([now.getFullYear(), now.getMonth(), now.getDate(), 9]);
 
     await userEvent.click(screen.getByRole('checkbox', { name: 'Mark Call back as done' }));
     await waitFor(() => expect(patched).toEqual([{ status: 'DONE' }]));

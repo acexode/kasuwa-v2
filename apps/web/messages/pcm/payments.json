@@ -159,6 +159,7 @@
     "feePercent": "Percent (%)",
     "feeFlat": "Flat fee",
     "feeCap": "Cap (if you want)",
+    "feeCapBelowFlat": "Di cap no fit small pass di flat fee.",
     "saveFees": "Save fee terms",
     "feesSaved": "Fee terms don save",
     "settlementTitle": "Settlement account",

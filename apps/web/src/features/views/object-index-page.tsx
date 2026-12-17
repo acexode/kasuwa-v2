@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import dynamic from 'next/dynamic';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
@@ -11,7 +12,6 @@ import { useFormat, usePreferences } from '@/lib/preferences';
 import { useLeaveGuard } from '@/lib/use-leave-guard';
 import { useConfirm } from '@/shell/confirm';
 import { pickDefaultView } from '@/lib/personal-behaviour';
-import { RecordPage } from '@/features/record-page/record-page';
 import { useObjectMeta } from '@/features/objects/use-object';
 import { notify } from '@/shell/notify';
 import { useAccess } from '@/features/actions/access';
@@ -21,7 +21,6 @@ import { InlineNewRow, useCreateRecord } from '@/features/actions/create-record'
 import { SPLIT_OPEN_EVENT, type SplitOpenDetail } from '@/features/actions/open-created';
 import { ObjectOptionsMenu } from '@/features/actions/options-menu';
 import { RowContextMenu } from '@/features/actions/row-context-menu';
-import { SelectionBar } from '@/features/actions/selection-bar';
 import { useActionCommands } from '@/features/actions/use-action-commands';
 import { useRecordActions } from '@/features/actions/use-record-actions';
 import { recordLabel } from '@/features/record-page/record-label';
@@ -31,14 +30,10 @@ import { BreadcrumbSlot } from '@/shell/page-chrome';
 import { openSidePanel } from '@/shell/registry/side-panels';
 import { publishAiContext, registerFilterApplier } from '@/features/ai/context';
 import { AGGREGATE_LABELS, formatAggregate } from './aggregates';
-import { CalendarView } from './calendar-view';
 import { flattenPages, useAggregate, useColumnAggregates, useBulk, usePatchRecord, useRealtimeRecords, useRecordList, useViewMutations, useViews } from './data';
-import { BulkTagsDialog } from './bulk-tags-dialog';
 import { TAGGABLE } from './use-bulk-tags';
-import { ExportDialog } from './export-dialog';
 import { FilterBar } from './filter-builder';
 import { rangeFilter, visibleRange, type CalendarLayout } from './grouping';
-import { KanbanView } from './kanban-view';
 import { ListView } from './list-view';
 import { MapView } from '@/features/map/map-view';
 import { combineFilters, decodeFilter, encodeFilter, isEmptyFilter, searchFilter } from './model';
@@ -47,14 +42,35 @@ import { FieldsMenu, SearchBox, SortMenu, ViewSettingsMenu } from './toolbar';
 import { initialState, isDirty, visibleFields, type ViewState } from './view-state';
 import { ViewSwitcher, ViewTypeSwitch } from './view-switcher';
 import { idxBtn, idxPrimary } from './index-ui';
-import { DealSummary, OwnerRow, PipelineChip, UsdSwitch, pinnedPipeline, useUsdRate, usePipelines, type StageInfo } from './deals-header';
-import { StageGatePanel, type GateItem } from './stage-gate-panel';
+import { pinnedPipeline, useUsdRate, usePipelines, type StageInfo } from './deals-header';
+import type { GateItem } from './stage-gate-panel';
 import { gateItemsFor, gateSize } from './stage-requirements';
 import { PaginationFooter, PAGE_SIZES, type PageSize } from './pagination';
 import { PERSON_LIKE } from './title-cell';
 
 
 /** The ledger drawn in the record-index empty design (monochrome stroke, one jade tick). */
+
+// Views, dialogs and the split-pane record load when first shown: most visits use only the default table view.
+const RecordPage = dynamic(() => import('@/features/record-page/record-page').then((m) => m.RecordPage), { ssr: false });
+const KanbanView = dynamic(() => import('./kanban-view').then((m) => m.KanbanView), { ssr: false, loading: () => <Skeleton className="m-4 h-64" /> });
+const CalendarView = dynamic(() => import('./calendar-view').then((m) => m.CalendarView), { ssr: false, loading: () => <Skeleton className="m-4 h-64" /> });
+const ExportDialog = dynamic(() => import('./export-dialog').then((m) => m.ExportDialog), { ssr: false });
+const BulkTagsDialog = dynamic(() => import('./bulk-tags-dialog').then((m) => m.BulkTagsDialog), { ssr: false });
+const DealSummary = dynamic(() => import('./deals-header-ui').then((m) => m.DealSummary), { ssr: false });
+const OwnerRow = dynamic(() => import('./deals-header-ui').then((m) => m.OwnerRow), { ssr: false });
+const PipelineChip = dynamic(() => import('./deals-header-ui').then((m) => m.PipelineChip), { ssr: false });
+const UsdSwitch = dynamic(() => import('./deals-header-ui').then((m) => m.UsdSwitch), { ssr: false });
+const SelectionBar = dynamic(() => import('@/features/actions/selection-bar').then((m) => m.SelectionBar), { ssr: false });
+const StageGatePanel = dynamic(() => import('./stage-gate-panel').then((m) => m.StageGatePanel), { ssr: false });
+
+/** True once `open` has been true, so a lazy dialog mounts on first use and keeps its close animation after. */
+function useEverOpen(open: boolean): boolean {
+  const seen = useRef(false);
+  if (open) seen.current = true;
+  return seen.current;
+}
+
 const EmptyLedger = () => (
   <svg width="120" height="88" viewBox="0 0 120 88" role="img" aria-label="" aria-hidden>
     <g fill="none" stroke="var(--k-slate)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="18" y="10" width="84" height="68" rx="4" /><path d="M18 26h84M30 40h44M30 52h36M30 64h28" /></g>
@@ -122,6 +138,8 @@ export function ObjectIndexPage({ object }: { object: string }) {
   const [allMatching, setAllMatching] = useState(false);
   const [anchor, setAnchor] = useState(() => new Date());
   const [exporting, setExporting] = useState(search.get('export') === '1');
+  const everExported = useEverOpen(exporting);
+  const everTagged = useEverOpen(tagging);
   const [setting, setSetting] = useState(false);
   const [setField, setSetField] = useState<string | null>(null);
   const [setValue, setSetValue] = useState<string | null>(null);
@@ -475,10 +493,10 @@ export function ObjectIndexPage({ object }: { object: string }) {
             />
           </div>
 
-          <SelectionBar
+          {selectedCount > 0 && <SelectionBar
             count={selectedCount} actions={tagAction ? [...recordActions.actions, tagAction] : recordActions.actions} onClear={clearSelection}
             selectAllCount={!trash && !allMatching && total > selection.size && records.data ? total : undefined} onSelectAll={() => setAllMatching(true)}
-          />
+          />}
           {creating && view.type !== 'KANBAN' && (
             <InlineNewRow
               object={object} singular={singular} titleField={titleField} onClose={() => setCreating(false)} onNeedsForm={openForm}
@@ -541,8 +559,8 @@ export function ObjectIndexPage({ object }: { object: string }) {
 
       {gate && !(view?.type === 'KANBAN' && !trash && gate.value) && gatePanel(false)}
       {recordActions.dialogs}
-      {taggable && <BulkTagsDialog open={tagging} onOpenChange={setTagging} object={object as (typeof TAGGABLE)[number]} ids={[...selection]} onDone={clearSelection} />}
-      <ExportDialog open={exporting} onOpenChange={setExporting} object={object} viewId={view?.id} filter={selection.size ? undefined : queryFilter} sort={state?.sorts} columns={state ? cols.map((c) => c.field.apiName) : undefined} ids={selection.size && !allMatching ? [...selection] : undefined} />
+      {taggable && everTagged && <BulkTagsDialog open={tagging} onOpenChange={setTagging} object={object as (typeof TAGGABLE)[number]} ids={[...selection]} onDone={clearSelection} />}
+      {everExported && <ExportDialog open={exporting} onOpenChange={setExporting} object={object} viewId={view?.id} filter={selection.size ? undefined : queryFilter} sort={state?.sorts} columns={state ? cols.map((c) => c.field.apiName) : undefined} ids={selection.size && !allMatching ? [...selection] : undefined} />}
       <Dialog
         open={setting}
         onOpenChange={setSetting}

@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { uuidv7 } from '@kasuwa/shared';
+import { BUSINESS_KINDS, uuidv7 } from '@kasuwa/shared';
 import { APP_CONFIG, AppConfig } from '../config/config';
 import { row, Tx } from '../db/db.service';
 import { conflict, badRequest } from '../http/problem';
@@ -11,6 +11,7 @@ import { MetadataService } from '../metadata/metadata.service';
 import { PermissionService } from '../permissions/permission.service';
 import { RecordsService } from '../records/records.service';
 import { RequestContext, systemContext } from '../request-context/request-context';
+import { seedMenuForKind } from './nav-seed';
 
 export const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 
@@ -21,6 +22,8 @@ export const CreateTenantSchema = z.object({
   defaultLocale: z.string().min(2).max(10).default('en'),
   defaultCurrency: z.string().regex(/^[A-Z]{3}$/).default('NGN'),
   defaultTimeZone: z.string().min(1).max(64).default('Africa/Lagos'),
+  /** Shapes the starting sidebar order. Optional so API callers that do not care keep an empty menu. */
+  businessKind: z.enum(BUSINESS_KINDS).optional(),
 });
 export type CreateTenantInput = z.input<typeof CreateTenantSchema>;
 
@@ -60,7 +63,7 @@ export class ProvisioningService {
 
     await tx.execute(sql`insert into tenant (id, slug, name, region, default_locale, default_currency, default_time_zone, settings)
       values (${tenantId}, ${slug}, ${input.name}, ${input.region}, ${input.defaultLocale}, ${input.defaultCurrency}, ${input.defaultTimeZone},
-        ${JSON.stringify({ trashRetentionDays: 14 })}::jsonb)`);
+        ${JSON.stringify({ trashRetentionDays: 14, ...(input.businessKind ? { businessKind: input.businessKind } : {}) })}::jsonb)`);
 
     const buId = uuidv7();
     const programmeId = uuidv7();
@@ -75,6 +78,7 @@ export class ProvisioningService {
     const { adminRoleId, memberRoleId } = await this.permissions.seedDefaultRoles(tx, tenantId);
     await this.permissions.assignRole(tx, tenantId, adminRoleId, 'member', memberId);
     await this.metadata.syncStandardObjects(tx, tenantId);
+    if (input.businessKind) await seedMenuForKind(tx, tenantId, input.businessKind);
 
     if (this.config.SEED_DEMO) await this.seedDemo(tx, tenantId, userId, memberId, programmeId);
     return { tenantId, slug, memberId, programmeId, adminRoleId, memberRoleId };

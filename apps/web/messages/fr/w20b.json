@@ -64,7 +64,10 @@
     "moderators": "Modérateurs",
     "moderatorsHelp": "Reçoivent une notification pour les nouveaux éléments.",
     "noModerators": "Personne n’a encore de rôle de modérateur.",
-    "moderatorsHint": "Toute personne dont le rôle a l’autorisation de modération. Modifiez-la dans Rôles et autorisations."
+    "moderatorsHint": "Toute personne dont le rôle a l’autorisation de modération. Modifiez-la dans Rôles et autorisations.",
+    "categoryAdded": "Catégorie ajoutée.",
+    "categoryName": "Nom de la catégorie",
+    "addCategory": "Ajouter une catégorie"
   },
   "general": {
     "title": "Général",
@@ -118,7 +121,7 @@
     "removeSite": "Retirer {site}",
     "danger": "Supprimer l’espace",
     "dangerHelp": "Cette action est irréversible.",
-    "deleteBody": "Retire l’accès des {count} membres et supprime tous les enregistrements. Exportez d’abord. Seul le propriétaire peut le faire.",
+    "deleteBody": "Désactive l’espace pour les {count} membres immédiatement. Le propriétaire peut le restaurer pendant 30 jours, puis tout est supprimé définitivement. Exportez d’abord.",
     "ownerOnly": "Seul le propriétaire de l’espace peut le supprimer.",
     "delete": "Supprimer l’espace",
     "preview": "Aperçu de la page de connexion",
@@ -331,6 +334,8 @@
     "liveCalls": "Les agents en appel ne sont jamais déconnectés pendant l’appel.",
     "networks": "Réseaux du bureau",
     "networksHelp": "Adresses IP ou plages, une par entrée.",
+    "removeConfirm": "Retirer « {name} » ?",
+    "addressInvalid": "Saisissez une adresse valide comme 102.89.34.0/24, chaque partie entre 0 et 255.",
     "addAddress": "Ajouter une adresse",
     "removeAddress": "Retirer {address}",
     "networksHint": "Quand la liste contient des entrées, la connexion n’est permise que depuis ces adresses.",

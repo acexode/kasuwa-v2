@@ -3,7 +3,7 @@
 import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { EmptyState, Skeleton } from '@kasuwa/ui';
+import { DatePicker, EmptyState, Skeleton } from '@kasuwa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
@@ -170,12 +170,12 @@ export function SettingsMarketingPage() {
                     </span>
                   ))}
                 </div>
-                <div className="w-48"><Labelled label={ti('when.addDate')}>{(id) => <YouInput id={id} type="date" value="" onChange={(e) => { const v = e.target.value; if (DATE_RE.test(v) && !draft.blockedDates.includes(v)) patch({ blockedDates: [...draft.blockedDates, v].sort() }); }} />}</Labelled></div>
+                <div className="w-48"><Labelled label={ti('when.addDate')}>{(id) => <DatePicker id={id} value={null} locale={f.locale} weekStartsOn={f.weekStartsOn} placeholder={ti('when.addDate')} onValueChange={(v) => { if (v && DATE_RE.test(v) && !draft.blockedDates.includes(v)) patch({ blockedDates: [...draft.blockedDates, v].sort() }); }} />}</Labelled></div>
               </div>
               <OptOutWords />
             </SettingsBlock>
           </SettingsCard>
-          <SaveBar dirty={dirty} saving={save.isPending} summary={ti('summary')} onSave={() => { if (valid) save.mutate(undefined); }} onDiscard={() => setDraft(JSON.parse(base) as Draft)} />
+          <SaveBar dirty={dirty} canSave={valid} saving={save.isPending} summary={ti('summary')} onSave={() => { if (valid) save.mutate(undefined); }} onDiscard={() => setDraft(JSON.parse(base) as Draft)} />
         </>
       ) : null}
     </SettingsPage>

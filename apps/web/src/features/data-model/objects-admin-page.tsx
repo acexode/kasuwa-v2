@@ -27,6 +27,9 @@ export const useAdminObjects = () =>
 const COLS = 'minmax(0,1.4fr) 112px 96px 96px 128px 40px';
 
 /** The numbers in the cards above the list. Pure, so the arithmetic is tested. */
+// lower camel case, letters and digits only
+const API_NAME_OK = /^[a-z][A-Za-z0-9]{1,39}$/;
+
 export function modelFigures(objects: AdminObject[], stats: Record<string, number | null> | undefined) {
   const active = objects.filter((o) => o.isActive);
   const customFields = active.flatMap((o) => o.fields.filter((f) => f.isActive && f.isCustom).map(() => o.id));
@@ -79,7 +82,7 @@ function NewObjectDialog({ open, onClose }: { open: boolean; onClose: () => void
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>{dm('cancel')}</Button>
-          <Button variant="primary" loading={create.isPending} disabled={!form.apiName || !form.labelSingular || !form.labelPlural} onClick={() => create.mutate()}>{dm('create')}</Button>
+          <Button variant="primary" loading={create.isPending} disabled={!API_NAME_OK.test(form.apiName) || !form.labelSingular || !form.labelPlural} onClick={() => create.mutate()}>{dm('create')}</Button>
         </>
       }
     >
@@ -87,7 +90,7 @@ function NewObjectDialog({ open, onClose }: { open: boolean; onClose: () => void
         {err && !err.fieldErrors ? <Banner tone="danger">{err.detail ?? err.title}</Banner> : null}
         <Labelled label={dm('labelSingular')}>{(id) => <YouInput id={id} value={form.labelSingular} onChange={(e) => setForm({ ...form, labelSingular: e.target.value })} />}</Labelled>
         <Labelled label={dm('labelPlural')}>{(id) => <YouInput id={id} value={form.labelPlural} onChange={(e) => setForm({ ...form, labelPlural: e.target.value })} />}</Labelled>
-        <Labelled label={dm('apiName')} hint={t('apiNameHint')} error={err?.fieldErrors?.apiName}>{(id) => <YouInput id={id} className="font-mono" value={form.apiName} onChange={(e) => setForm({ ...form, apiName: e.target.value })} />}</Labelled>
+        <Labelled label={dm('apiName')} hint={t('apiNameHint')} error={err?.fieldErrors?.apiName ?? (form.apiName && !API_NAME_OK.test(form.apiName) ? t('apiNameInvalid') : undefined)}>{(id) => <YouInput id={id} className="font-mono" value={form.apiName} onChange={(e) => setForm({ ...form, apiName: e.target.value })} />}</Labelled>
       </div>
     </Dialog>
   );

@@ -117,7 +117,8 @@
     "retentionDays": "Conserver (jours)",
     "default": "Par défaut",
     "noToken": "Pas de jeton d'API",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "badUrl": "Saisissez une adresse web commençant par http:// ou https://"
   },
   "dispositionsAdmin": {
     "title": "Résultats d'appel",

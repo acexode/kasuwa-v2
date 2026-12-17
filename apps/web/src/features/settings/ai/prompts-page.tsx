@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
-import { PlusIcon, cn } from '@kasuwa/ui';
+import { PlusIcon, cn, Textarea } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { useFormat } from '@/lib/preferences';
 import { qk } from '@/lib/query-client';
@@ -11,7 +11,7 @@ import { notify } from '@/shell/notify';
 import { Pill, Seg } from '@/features/relay/relay-ui';
 import { SaveBar, SettingsPage } from '../chrome';
 import { AsideCard } from '../you-ui';
-import { areaCls, capsLabel } from './ai-ui';
+import { capsLabel } from './ai-ui';
 
 export type PromptRow = { name: string; locale: string; resolvedLocale: string; version: number; body: string; isDefault: boolean; variables: string[] };
 export type PromptVersion = { version: number; locale: string; body: string; builtin: boolean; createdAt: string | null };
@@ -119,7 +119,7 @@ export function PromptsPage() {
             <Seg label={t('locale')} value={locale} onChange={setLocale} options={LOCALES.map((l) => ({ value: l, label: t(`locales.${l}`) }))} />
           </div>
           {current && current.resolvedLocale !== locale ? <p className="m-0 text-[13px] text-champagne-text">{t('fallback', { locale: t(`locales.${current.resolvedLocale as Locale}`) })}</p> : null}
-          <textarea ref={area} aria-label={t('text')} rows={9} value={text} onChange={(e) => setEdit({ key, text: e.target.value })} className={cn(areaCls, 'min-h-[200px] p-4 leading-[1.7]')} />
+          <Textarea ref={area} aria-label={t('text')} rows={9} value={text} onChange={(e) => setEdit({ key, text: e.target.value })} className="min-h-[200px] p-4 leading-[1.7]" />
           {current && current.variables.length ? (
             <>
               <span className={capsLabel}>{t('insert')}</span>
@@ -136,6 +136,7 @@ export function PromptsPage() {
       </div>
       <SaveBar
         dirty={dirty}
+        canSave={!!text.trim()}
         saving={save.isPending}
         summary={`${label(name)} · ${t(`locales.${locale}`)}`}
         onDiscard={() => setEdit(null)}

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Banner, Checkbox, Skeleton } from '@kasuwa/ui';
 import { api, API_BASE, ApiError } from '@/lib/api';
 import { BrandTile, legalOf, PublicFrame } from '@/features/public/public-frame';
+import { usePrompt } from '@/shell/confirm';
 
 type SigningField = { id: string; type: 'SIGNATURE' | 'INITIALS' | 'DATE' | 'TEXT'; label: string | null; required: boolean };
 type View = {
@@ -73,6 +74,7 @@ export function SignaturePad({ onChange, label, clearLabel }: { onChange: (png: 
 export function SigningPage({ token }: { token: string }) {
   const t = useTranslations('esign.sign');
   const tl = useTranslations('common.publicLegal');
+  const prompt = usePrompt();
   const base = `/public/sign/${encodeURIComponent(token)}`;
   const [view, setView] = useState<View | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -137,8 +139,9 @@ export function SigningPage({ token }: { token: string }) {
   const sendCode = () => run(async () => { await api.post(`${base}/otp`); setCodeSent(true); });
   const verify = () => run(async () => { await api.post(`${base}/otp/verify`, { code }); await load(); });
   const decline = () => run(async () => {
-    const reason = window.prompt(t('declineReason')) ?? undefined;
-    await api.post(`${base}/decline`, { reason });
+    const reason = await prompt({ title: t('decline'), label: t('declineReason'), confirmLabel: t('decline'), optional: true });
+    if (reason === null) return; // dialog dismissed: stay on the page
+    await api.post(`${base}/decline`, { reason: reason || undefined });
     setDone('declined');
   });
 

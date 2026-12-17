@@ -37,7 +37,7 @@ function List() {
         <div className="ml-auto flex gap-2">
           <Input aria-label={t('search')} placeholder={t('search')} value={q} onChange={(e) => setQ(e.target.value)} />
           <Select value={cat} onValueChange={setCat} placeholder={t('allCategories')} options={[{ value: '', label: t('allCategories') }, ...options]} />
-          {p.can('community.post') && <Button variant="primary" onClick={() => setOpen(!open)}>{t('newTopic')}</Button>}
+          {p.can('community.post') && options.length > 0 && <Button variant="primary" onClick={() => setOpen(!open)}>{t('newTopic')}</Button>}
         </div>
       </div>
       {open && (
@@ -49,7 +49,7 @@ function List() {
           <Button variant="primary" loading={create.isPending} disabled={!form.categoryId || form.title.length < 5 || form.body.length < 5} onClick={() => create.mutate()}>{t('post')}</Button>
         </Card>
       )}
-      {topics.isLoading ? <Skeleton className="h-40" /> : !topics.data?.length ? <EmptyState title={t('empty')} /> : (
+      {topics.isLoading ? <Skeleton className="h-40" /> : !topics.data?.length ? <EmptyState title={cats.isSuccess && options.length === 0 ? t('notOpen') : t('empty')} /> : (
         <ul className="flex flex-col gap-2">
           {topics.data.map((x) => (
             <li key={x.id}>

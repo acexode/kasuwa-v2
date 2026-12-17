@@ -25,7 +25,7 @@ function Headline({ label, value, note, tone, testId, ring, big }: { label: stri
     <div className={`relative flex flex-col gap-1.5 border-t-4 pt-5 ${tone ? TONE[tone].rule : 'border-chart-grid'}`} data-testid={testId}>
       {ring && <span aria-hidden className="pointer-events-none absolute -inset-x-[18px] -top-2.5 -bottom-2.5 rounded-[18px] shadow-[0_0_0_3px_var(--k-chart-crit)]" />}
       <span className="text-[28px] font-medium text-slate">{label}</span>
-      <span className={`leading-[0.95] font-semibold tracking-[-0.04em] tabular-nums ${big ? 'text-[140px]' : 'text-[84px]'} ${tone ? TONE[tone].text : 'text-ink'}`}>{value}</span>
+      <span className={`leading-[0.95] font-semibold tracking-[-0.04em] tabular-nums ${big ? 'text-[140px]' : value.length > 6 ? 'text-[48px]' : value.length > 4 ? 'text-[60px]' : 'text-[84px]'} ${tone ? TONE[tone].text : 'text-ink'}`}>{value}</span>
       {note && <span className="text-[26px] text-slate">{note}</span>}
     </div>
   );

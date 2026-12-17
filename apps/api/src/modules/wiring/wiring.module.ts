@@ -21,6 +21,7 @@ import { AgentViewsPort, AgentWorkflowPort, FilesResolver, NotificationEmailChan
 import { WORKSPACE_SMS } from '../security/ports';
 import { WorkspaceSmsCodeSender } from '../channels/otp-sms.service';
 import { DailySummaryService } from './daily-summary.service';
+import { WorkspaceLifecycleService } from './workspace-lifecycle.service';
 import { CrossModuleRegistrations } from './registrations';
 import { ModuleSchedules } from './schedules';
 
@@ -47,7 +48,7 @@ import { ModuleSchedules } from './schedules';
     { provide: FILE_RESOLVER, useExisting: FilesResolver },
     { provide: WORKFLOW_PORT, useExisting: AgentWorkflowPort },
     { provide: VIEWS_PORT, useExisting: AgentViewsPort },
-    CrossModuleRegistrations, ModuleSchedules, DailySummaryService,
+    CrossModuleRegistrations, ModuleSchedules, DailySummaryService, WorkspaceLifecycleService,
     ...PORT_BINDINGS,
   ],
   exports: [WORKSPACE_SMS, MAILER_PORT, NOTIFICATION_PORT, AI_PORT, EMAIL_CHANNEL, WHATSAPP_CHANNEL, FILE_RESOLVER, WORKFLOW_PORT, VIEWS_PORT, INVOICE_MESSENGER, BOOKING_MESSENGER, OPTIN_MESSENGER, ...PORT_TOKENS],

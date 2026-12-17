@@ -14,6 +14,15 @@ export const API_PREFIX = 'api/v1';
 export async function createApp(opts: { logger?: LogLevel[] | false } = {}): Promise<NestExpressApplication> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger: opts.logger ?? ['log', 'warn', 'error'], rawBody: true });
   app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+  // No frame/CSP headers here: public forms and booking pages are meant to be embedded on customer sites.
+  app.use((_req: unknown, res: { setHeader(k: string, v: string): void }, next: () => void) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    if (process.env.NODE_ENV === 'production') res.setHeader('Strict-Transport-Security', 'max-age=15552000; includeSubDomains');
+    next();
+  });
   app.setGlobalPrefix(API_PREFIX);
   app.use(cookieParser());
   // AsyncLocalStorage holder so getRequestContext() works anywhere below a guarded route.
@@ -21,6 +30,8 @@ export async function createApp(opts: { logger?: LogLevel[] | false } = {}): Pro
   app.useGlobalFilters(new ProblemFilter());
   app.enableShutdownHooks();
 
+  // The API reference is a map of every route: keep it off in production unless asked for.
+  if (process.env.NODE_ENV === 'production' && process.env.ENABLE_API_DOCS !== 'true') return app;
   const doc = SwaggerModule.createDocument(
     app,
     new DocumentBuilder()

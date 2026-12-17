@@ -88,8 +88,12 @@ const avatarSize = { xs: 'size-5 text-xs', sm: 'size-6 text-xs', md: 'size-8 tex
 export type AvatarProps = { name: string; src?: string | null; size?: keyof typeof avatarSize; className?: string };
 
 export function initials(name: string) {
-  const p = name.trim().split(/\s+/).filter(Boolean);
-  return ((p[0]?.[0] ?? '') + (p.length > 1 ? (p[p.length - 1]?.[0] ?? '') : '')).toUpperCase() || '?';
+  // Ignore "(…)" asides and leading punctuation so "Ngozi Eze (Lagos)" reads "NE", not "NL" or "N(".
+  const stripped = name.replace(/\([^)]*\)?/g, ' ');
+  const words = (stripped.trim() ? stripped : name).trim().split(/\s+/).filter(Boolean);
+  const first = (w: string | undefined) => w?.match(/[\p{L}\p{N}]/u)?.[0] ?? '';
+  const letters = words.map(first).filter(Boolean);
+  return ((letters[0] ?? '') + (letters.length > 1 ? letters[letters.length - 1]! : '')).toUpperCase() || '?';
 }
 
 export function Avatar({ name, src, size = 'md', className }: AvatarProps) {

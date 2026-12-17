@@ -6,11 +6,12 @@ import { useState, type ReactNode } from 'react';
 import {
   AbTestsIcon, Button, CallIcon, CalendarIcon, CheckIcon, CloseIcon, EditIcon, EmailIcon, FileIcon, LineItemsIcon, LinkIcon,
   OpportunitiesIcon, PlusIcon, QueuesIcon, RecordPaymentIcon, Sheet, SparklesIcon, SummariseIcon, Switch, TAG_COLORS, cn, tagClass, type IconComponent,
+  Textarea
 } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { notify } from '@/shell/notify';
 import { eyebrow } from '@/features/relay/detail-ui';
-import { Labelled, LabelledSelect, YouInput, fieldCls } from '@/features/settings/you-ui';
+import { Labelled, LabelledSelect, YouInput } from '@/features/settings/you-ui';
 import type { Layout } from '@/features/layouts/types';
 import { toInput } from '@/features/layouts/types';
 import { addFieldToLayouts } from './layout-usage';
@@ -161,7 +162,7 @@ export function NewFieldSheet({ object, allObjects, open, onClose, onRollup }: {
             {chosen === 'FORMULA' ? (
               <>
                 <Labelled label={dm('formula')} hint={check ?? t('formulaHint')}>
-                  {(id) => <textarea id={id} rows={3} value={d.expression} onChange={(e) => set({ expression: e.target.value })} onBlur={() => d.expression && validate.mutate()} className={cn(fieldCls, '!h-auto py-2 font-mono')} />}
+                  {(id) => <Textarea id={id} rows={3} value={d.expression} onChange={(e) => set({ expression: e.target.value })} onBlur={() => d.expression && validate.mutate()} className="font-mono" />}
                 </Labelled>
                 <LabelledSelect label={t('resultType')} value={d.resultType} onValueChange={(v) => set({ resultType: v })} options={['number', 'text', 'boolean', 'date', 'datetime'].map((x) => ({ value: x, label: x }))} />
                 <div><Button variant="secondary" size="sm" leftIcon={<AbTestsIcon size={14} />} onClick={() => validate.mutate()}>{dm('formulaCheck')}</Button></div>

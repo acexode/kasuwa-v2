@@ -3,7 +3,7 @@
 import { CircleCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Avatar, Button, Checkbox, Field, IconButton, Input, Select, Skeleton, Tag, ChevronDownIcon, ChevronRightIcon, PlusIcon, TrashIcon } from '@kasuwa/ui';
+import { Avatar, Button, Checkbox, DateTimePicker, Field, IconButton, Input, Select, Skeleton, Tag, ChevronDownIcon, ChevronRightIcon, PlusIcon, TrashIcon } from '@kasuwa/ui';
 import type { WidgetProps } from '@/features/layouts/types';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
@@ -47,6 +47,7 @@ export function TaskRow({ task, members, here }: { task: Task; members: Map<stri
 
 export function NewTaskForm({ target, onDone }: { target?: Target; onDone?: () => void }) {
   const t = useTranslations('recordPage.tasks');
+  const fmt = useFormat();
   const create = useCreateTask(target);
   const members = useMembers();
   const [title, setTitle] = useState('');
@@ -62,13 +63,13 @@ export function NewTaskForm({ target, onDone }: { target?: Target; onDone?: () =
         if (!title.trim()) return;
         const minutes = REMINDERS.find((r) => r.v === reminder)?.minutes ?? [];
         create.mutate(
-          { title: title.trim(), dueAt: due ? new Date(due).toISOString() : null, assigneeId: assignee === '_me' ? undefined : assignee, reminderOffsetsMinutes: due ? [...minutes] : [] },
+          { title: title.trim(), dueAt: due || null, assigneeId: assignee === '_me' ? undefined : assignee, reminderOffsetsMinutes: due ? [...minutes] : [] },
           { onSuccess: () => { setTitle(''); setDue(''); setReminder('none'); onDone?.(); }, onError: (err) => notify.error(err) },
         );
       }}
     >
       <Field label={t('titleLabel')}>{(id) => <Input id={id} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('titlePlaceholder')} />}</Field>
-      <Field label={t('due')}>{(id) => <Input id={id} type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} />}</Field>
+      <Field label={t('due')}>{(id) => <DateTimePicker id={id} value={due || null} onValueChange={(v) => setDue(v ?? '')} locale={fmt.locale} weekStartsOn={fmt.weekStartsOn} />}</Field>
       <Field label={t('assignee')}>
         {(id) => <Select id={id} value={assignee} onValueChange={setAssignee} options={[{ value: '_me', label: t('me') }, ...(members.data ?? []).map((m) => ({ value: m.id, label: m.name }))]} />}
       </Field>

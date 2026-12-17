@@ -277,6 +277,7 @@
     "diagram": "Diagram",
     "newObjectHint": "A custom object gets the standard fields, plus a name. Add the rest from its page.",
     "apiNameHint": "Camel case, for example fleetVehicle. It cannot be changed later.",
+    "apiNameInvalid": "Start with a lowercase letter, then letters and digits only, for example fleetVehicle.",
     "search": "Find an object or field",
     "view": "Grouping",
     "byArea": "By area",

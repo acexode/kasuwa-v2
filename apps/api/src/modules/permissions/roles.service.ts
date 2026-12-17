@@ -76,10 +76,18 @@ export class RolesService {
     });
   }
 
+  /** Role names are what people pick from, so two roles may not share one (ignoring case and spacing). */
+  private async assertLabelFree(tx: Tx, label: string, exceptId: string | null): Promise<void> {
+    const dup = await row<{ id: string }>(tx, sql`select id from role where lower(btrim(label)) = lower(btrim(${label})) and (${exceptId}::uuid is null or id <> ${exceptId}::uuid) limit 1`);
+    if (dup) throw conflict('A role with this name already exists');
+  }
+
   async create(ctx: RequestContext, input: unknown) {
     const p = this.parse(input);
     if (!p.label) throw badRequest('Label is required', [{ field: 'label', message: 'Required' }]);
+    const label = p.label;
     return this.db.withTenantTx(ctx, async (tx) => {
+      await this.assertLabelFree(tx, label, null);
       if (p.parentRoleId) await this.assertParent(tx, null, p.parentRoleId);
       const r = await row<RoleRow>(
         tx,
@@ -96,6 +104,7 @@ export class RolesService {
     const p = this.parse(input);
     return this.db.withTenantTx(ctx, async (tx) => {
       const cur = await this.requireEditable(tx, id);
+      if (p.label) await this.assertLabelFree(tx, p.label, id);
       if (p.parentRoleId !== undefined && p.parentRoleId !== null) await this.assertParent(tx, id, p.parentRoleId);
       void cur;
       const sets = Object.entries(p).map(([k, v]) => sql`${sql.raw(COLS[k]!)} = ${v}`);

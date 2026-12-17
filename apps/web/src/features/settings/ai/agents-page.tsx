@@ -3,11 +3,12 @@
 import { useQueries } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
-import { AiHistoryIcon, CalendarIcon, ChatbotsIcon, ConversationsIcon, Dialog, DropdownMenu, PlayIcon, PlusIcon, Button, cn } from '@kasuwa/ui';
+import { AiHistoryIcon, CalendarIcon, ChatbotsIcon, ConversationsIcon, Dialog, DropdownMenu, PlayIcon, PlusIcon, Button, cn, Textarea } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import type { ItemResponse } from '@/lib/contracts';
 import { useFormat } from '@/lib/preferences';
 import { notify } from '@/shell/notify';
+import { useConfirm } from '@/shell/confirm';
 import {
   aiKeys, useAgentRuns, useAgents, useAiTools, useDeleteAgent, useRunAgent, useSaveAgent, type Agent, type AgentRun, type AgentTrigger, type ToolRow,
 } from '@/features/ai/api';
@@ -16,8 +17,8 @@ import { SaveBar, SettingsBlock, SettingsCard, SettingsPage } from '../chrome';
 import { useData, type Role } from '../security/use-s1';
 import { AsideCard, Labelled, LabelledSelect, YouInput } from '../you-ui';
 import { moreBtnCls, MoreGlyph } from '../ws-ui';
-import { areaCls, monoText, quietBtn, RowRemove, StatLine, Tag } from './ai-ui';
-import { buildCron, describeTrigger, type Days } from './agent-schedule';
+import { monoText, quietBtn, RowRemove, StatLine, Tag } from './ai-ui';
+import { buildCron, describeTrigger, isValidCronExpr, type Days } from './agent-schedule';
 
 export type AgentDraft = Pick<Agent, 'name' | 'prompt' | 'modelTier' | 'tools' | 'roleId' | 'triggers' | 'isActive'> & { id?: string };
 
@@ -67,7 +68,7 @@ function TriggerDialog({ open, onClose, onAdd }: { open: boolean; onClose: () =>
   const [event, setEvent] = useState<string>('record.created');
   const [object, setObject] = useState('');
   const expr = days === 'custom' ? cron.trim() : buildCron(time, days);
-  const valid = kind === 'record_event' || (!!expr && (days !== 'custom' || /^[\d*,/-]+( [\d*,/-]+){4}$/.test(expr)));
+  const valid = kind === 'record_event' || (!!expr && (days !== 'custom' || isValidCronExpr(expr)));
   const add = () => {
     onAdd(kind === 'cron' ? { type: 'cron', cron: expr! } : { type: 'record_event', event, ...(object.trim() ? { object: object.trim() } : {}) });
     onClose();
@@ -85,7 +86,7 @@ function TriggerDialog({ open, onClose, onAdd }: { open: boolean; onClose: () =>
           <>
             <LabelledSelect label={t('days')} value={days} onValueChange={(v) => setDays(v as Days)} options={[{ value: 'weekdays', label: t('weekdays') }, { value: 'daily', label: t('daily') }, { value: 'custom', label: t('custom') }]} />
             {days === 'custom' ? (
-              <Labelled label={t('cron')} hint={t('cronHint')}>{(id) => <YouInput id={id} value={cron} placeholder="0 9 * * 1-5" onChange={(e) => setCron(e.target.value)} className="font-mono" />}</Labelled>
+              <Labelled label={t('cron')} hint={t('cronHint')} error={!cron.trim() || isValidCronExpr(cron) ? undefined : t('cronInvalid')}>{(id) => <YouInput id={id} value={cron} placeholder="0 9 * * 1-5" onChange={(e) => setCron(e.target.value)} className="font-mono" />}</Labelled>
             ) : (
               <Labelled label={t('time')} hint={t('utc')}>{(id) => <YouInput id={id} type="time" value={time} onChange={(e) => setTime(e.target.value)} />}</Labelled>
             )}
@@ -128,6 +129,7 @@ export function AgentsPage() {
   const roles = useData<Role[]>('/roles');
   const save = useSaveAgent();
   const del = useDeleteAgent();
+  const askConfirm = useConfirm();
   const run = useRunAgent();
   const [sel, setSel] = useState<string | null>(null);
   const [edit, setEdit] = useState<AgentDraft | null>(null);
@@ -252,7 +254,7 @@ export function AgentsPage() {
                   trigger={<button type="button" aria-label={t('more')} className={moreBtnCls}><MoreGlyph /></button>}
                   items={[
                     { label: d.isActive ? t('pause') : t('resume'), onSelect: () => set({ isActive: !d.isActive }) },
-                    { label: t('delete'), danger: true, onSelect: () => current && del.mutate(current.id, { onSuccess: () => { setSel(null); setEdit(null); notify.success(t('deleted')); }, onError: (e) => notify.error(e) }) },
+                    { label: t('delete'), danger: true, onSelect: async () => { if (current && await askConfirm({ title: t('confirmDeleteTitle', { name: current.name }), description: t('confirmDeleteBody'), danger: true })) del.mutate(current.id, { onSuccess: () => { setSel(null); setEdit(null); notify.success(t('deleted')); }, onError: (e) => notify.error(e) }); } },
                   ]}
                 />
               </>
@@ -261,8 +263,8 @@ export function AgentsPage() {
 
           <SettingsCard>
             <SettingsBlock title={t('job.title')} description={t('job.description')}>
-              <Labelled label={t('job.name')}>{(id) => <YouInput id={id} value={d.name} onChange={(e) => set({ name: e.target.value })} />}</Labelled>
-              <Labelled label={t('job.instructions')}>{(id) => <textarea id={id} rows={6} value={d.prompt} onChange={(e) => set({ prompt: e.target.value })} className={cn(areaCls, 'min-h-[120px]')} />}</Labelled>
+              <Labelled label={t('job.name')}>{(id) => <YouInput id={id} maxLength={80} value={d.name} onChange={(e) => set({ name: e.target.value })} />}</Labelled>
+              <Labelled label={t('job.instructions')}>{(id) => <Textarea id={id} rows={6} value={d.prompt} onChange={(e) => set({ prompt: e.target.value })} className="min-h-[120px]" />}</Labelled>
               <div className="flex flex-col gap-1.5">
                 <span className="text-[13px] font-medium">{t('job.model')}</span>
                 <Seg label={t('job.model')} size={32} value={d.modelTier} onChange={(v) => set({ modelTier: v })} options={[{ value: 'smart', label: t('job.smart') }, { value: 'fast', label: t('job.fast') }]} />
@@ -312,6 +314,7 @@ export function AgentsPage() {
       <RunHistory open={history} onClose={() => setHistory(false)} runs={runs.data ?? []} />
       <SaveBar
         dirty={dirty || (isNew && !!edit)}
+        canSave={!!d && !!d.name.trim()}
         saving={save.isPending}
         summary={d && base ? changedAgentParts(base, d).map((p) => t(`summary.${p}`)).join(' · ') : ''}
         onDiscard={() => { setEdit(null); if (isNew) setSel(list[0]?.id ?? null); }}

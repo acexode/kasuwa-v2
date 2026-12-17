@@ -2,6 +2,7 @@
 
 import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useTranslations } from 'next-intl';
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { cn } from '@kasuwa/ui';
 import { rpCard } from './rp-ui';
@@ -11,11 +12,14 @@ import type { EventView } from '@/features/calendar/calendar-page';
 import type { MessageView } from '@/features/email/email-widget';
 import type { LayoutWidget, WidgetType } from '@/features/layouts/types';
 import { WidgetBody, type WidgetContext } from '@/features/layouts/widget-grid';
-import { CalendarView } from './calendar-view';
 import { Composer } from './composer';
-import { EmailView } from './email-view';
-import { CommentsThread } from '@/features/activities/comments-widget';
-import { ContactTimelineCard, type ExtraView } from './contact-timeline';
+import type { ExtraView } from './contact-timeline';
+
+// Views behind a switcher tab (and the contact-only timeline) load when first shown.
+const CalendarView = dynamic(() => import('./calendar-view').then((m) => m.CalendarView), { ssr: false });
+const EmailView = dynamic(() => import('./email-view').then((m) => m.EmailView), { ssr: false });
+const CommentsThread = dynamic(() => import('@/features/activities/comments-widget').then((m) => m.CommentsThread), { ssr: false });
+const ContactTimelineCard = dynamic(() => import('./contact-timeline').then((m) => m.ContactTimelineCard), { ssr: false });
 
 export type ActivityView = 'timeline' | 'tasks' | 'notes' | 'files' | 'emails' | 'calendar';
 export const ACTIVITY_VIEWS: ActivityView[] = ['timeline', 'tasks', 'notes', 'files', 'emails', 'calendar'];

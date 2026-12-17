@@ -184,7 +184,10 @@
     "viewedTimes": "{n, plural, one {Opened once} other {Opened # times}}, last {when}",
     "notOpened": "Not opened yet",
     "tracking": "Tracking",
-    "trackingLine": "Opened {views} times, {time} in total.",
+    "trackingLine": "{views, plural, one {Opened once} other {Opened # times}}, {time} in total.",
+    "durMin": "{n} min",
+    "durSec": "{n} s",
+    "declineReasonLine": "Reason given: {reason}",
     "noViews": "Nobody has opened it yet.",
     "downloads": "Files",
     "file": {

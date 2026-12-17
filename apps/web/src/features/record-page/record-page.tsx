@@ -2,12 +2,12 @@
 
 import { usePlaceCall } from '@/lib/use-place-call';
 import { useTranslations } from 'next-intl';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { api, ApiError } from '@/lib/api';
-import { Banner, Breadcrumb, ChevronRightIcon } from '@kasuwa/ui';
-import { LayoutEditor } from '@/features/layouts/layout-editor';
+import { Banner, Breadcrumb, ChevronRightIcon, Skeleton } from '@kasuwa/ui';
 import { startEditing, stopEditing } from '@/features/layouts/editor-state';
 import { useSaveLayout } from '@/features/layouts/use-layouts';
 import { editorStore } from '@/features/layouts/editor-state';
@@ -28,6 +28,9 @@ import { post } from '@/features/telephony/hooks';
 import { RecordTabs, useRecordLayout } from './record-tabs';
 import { RecordBlueprintBars } from './record-header-actions';
 import type { FieldMetadata } from '@/lib/contracts';
+
+// Only needed while editing the page layout.
+const LayoutEditor = dynamic(() => import('@/features/layouts/layout-editor').then((m) => m.LayoutEditor), { ssr: false, loading: () => <Skeleton className="h-64 w-full" /> });
 
 export { recordLabel };
 

@@ -159,6 +159,7 @@
     "feePercent": "Pourcentage (%)",
     "feeFlat": "Frais fixes",
     "feeCap": "Plafond (facultatif)",
+    "feeCapBelowFlat": "Le plafond ne peut pas être inférieur aux frais fixes.",
     "saveFees": "Enregistrer les frais",
     "feesSaved": "Frais enregistrés",
     "settlementTitle": "Compte de règlement",

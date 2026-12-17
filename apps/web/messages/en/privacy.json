@@ -5,6 +5,7 @@
   "empty": "No requests",
   "type": "Request type", "types": { "ACCESS": "Access", "ERASURE": "Erasure" },
   "personId": "Contact id", "personIdHint": "The contact whose data is requested. Needed before the request can be fulfilled.",
+  "requesterEmailInvalid": "Enter a valid email address.",
   "requesterName": "Requester name", "requesterEmail": "Requester email", "regime": "Regime", "regimeDefault": "Workspace default",
   "status": { "RECEIVED": "Received", "VERIFYING": "Verifying identity", "IN_PROGRESS": "In progress", "COMPLETED": "Completed", "REJECTED": "Rejected" },
   "identity": { "PENDING": "Identity not checked", "VERIFIED": "Identity verified", "FAILED": "Identity check failed" },

@@ -89,6 +89,8 @@ export function DsarPage() {
   const [reject, setReject] = useState<Dsar | null>(null);
   const [reason, setReason] = useState('');
 
+  const emailBad = form.requesterEmail.trim() !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.requesterEmail.trim());
+  const canCreate = !emailBad && !!(form.personId.trim() || form.requesterName.trim() || form.requesterEmail.trim());
   const create = useDo(
     () => api.post('/privacy/dsar', { type: form.type, personId: form.personId || undefined, requesterName: form.requesterName || undefined, requesterEmail: form.requesterEmail || undefined, regime: form.regime || undefined }),
     { success: tp('created'), onDone: () => { setOpen(false); setForm({ ...form, personId: '', requesterName: '', requesterEmail: '' }); } },
@@ -180,13 +182,13 @@ export function DsarPage() {
 
       <Dialog
         open={open} onOpenChange={setOpen} title={tp('new')} closeLabel={tp('close')}
-        footer={<><Button variant="ghost" onClick={() => setOpen(false)}>{tp('cancel')}</Button><Button variant="primary" loading={create.isPending} onClick={() => create.mutate(undefined)}>{tp('create')}</Button></>}
+        footer={<><Button variant="ghost" onClick={() => setOpen(false)}>{tp('cancel')}</Button><Button variant="primary" disabled={!canCreate} loading={create.isPending} onClick={() => create.mutate(undefined)}>{tp('create')}</Button></>}
       >
         <div className="flex flex-col gap-3">
           <Field label={tp('type')}>{(id) => <Select id={id} value={form.type} onValueChange={(v) => setForm({ ...form, type: v })} options={['ACCESS', 'ERASURE'].map((x) => ({ value: x, label: tp(`types.${x}`) }))} />}</Field>
           <Field label={tp('personId')} hint={tp('personIdHint')}>{(id) => <Input id={id} value={form.personId} onChange={(e) => setForm({ ...form, personId: e.target.value })} />}</Field>
           <Field label={tp('requesterName')}>{(id) => <Input id={id} value={form.requesterName} onChange={(e) => setForm({ ...form, requesterName: e.target.value })} />}</Field>
-          <Field label={tp('requesterEmail')}>{(id) => <Input id={id} type="email" value={form.requesterEmail} onChange={(e) => setForm({ ...form, requesterEmail: e.target.value })} />}</Field>
+          <Field label={tp('requesterEmail')} error={emailBad ? tp('requesterEmailInvalid') : undefined}>{(id) => <Input id={id} type="email" value={form.requesterEmail} onChange={(e) => setForm({ ...form, requesterEmail: e.target.value })} />}</Field>
           <Field label={tp('regime')}>{(id) => <Select id={id} value={form.regime || 'default'} onValueChange={(v) => setForm({ ...form, regime: v === 'default' ? '' : v })} options={['default', 'NDPA', 'POPIA', 'KENYA_DPA'].map((x) => ({ value: x, label: x === 'default' ? tp('regimeDefault') : x }))} />}</Field>
         </div>
       </Dialog>

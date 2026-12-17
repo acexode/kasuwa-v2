@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { Banner, Button, Card, EmptyState, Input, Skeleton, Textarea } from '@kasuwa/ui';
+import { Banner, Button, Card, DateTimePicker, EmptyState, Input, Skeleton, Textarea } from '@kasuwa/ui';
 import { useFormat } from '@/lib/preferences';
 import { errMessage, usePortal } from './portal-context';
 import { PortalApiError } from './portal-client';
@@ -92,7 +92,7 @@ export function CallbackPage() {
   const [when, setWhen] = useState('');
   const [topic, setTopic] = useState('');
   const send = useMutation({
-    mutationFn: () => p.send('POST', '/portal/callbacks', { phone: phone.trim(), ...(topic.trim() ? { topic: topic.trim() } : {}), ...(when ? { preferredAt: new Date(when).toISOString() } : {}) }),
+    mutationFn: () => p.send('POST', '/portal/callbacks', { phone: phone.trim(), ...(topic.trim() ? { topic: topic.trim() } : {}), ...(when ? { preferredAt: when } : {}) }),
     onSuccess: () => { setTopic(''); setWhen(''); void qc.invalidateQueries({ queryKey: ['portal', p.tenant, p.portal, 'callbacks'] }); },
   });
   return (
@@ -102,7 +102,7 @@ export function CallbackPage() {
       {send.isSuccess && <Banner tone="success">{t('requested')}</Banner>}
       {send.error && <Banner tone="danger">{errMessage(send.error, t('failed'))}</Banner>}
       <label className={label}>{t('phone')}<Input type="tel" value={phone} placeholder="+234 801 234 5678" onChange={(e) => setPhone(e.target.value)} /></label>
-      <label className={label}>{t('when')}<Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} /><span className="text-xs font-normal text-slate">{t('whenHint')}</span></label>
+      <label className={label}>{t('when')}<DateTimePicker value={when || null} onValueChange={(v) => setWhen(v ?? '')} locale={f.locale} weekStartsOn={f.weekStartsOn} /><span className="text-xs font-normal text-slate">{t('whenHint')}</span></label>
       <label className={label}>{t('topic')}<Textarea rows={3} value={topic} onChange={(e) => setTopic(e.target.value)} /></label>
       <Button variant="primary" loading={send.isPending} disabled={phone.trim().length < 7} onClick={() => send.mutate()}>{t('send')}</Button>
       {mine.data?.length ? (

@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   CallIcon, CalendarIcon, ChevronDownIcon, ChevronRightIcon, ClockIcon, CloseIcon, ConversationsIcon, DropdownMenu, EmptyState, Field, HeadsetIcon, HourglassIcon, Input, KeypadIcon, MoreIcon,
   PlayIcon, PlusIcon, Select, Sheet, Skeleton, Switch, VoicemailIcon, cn,
+  Textarea
 } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
@@ -16,6 +17,7 @@ import { ghostIconBtn } from '@/features/relay/detail-ui';
 import { BodyRow, HeadRow, Pill, RelayHeader, RelayPage, RelayTabs, Seg, Surface, relBtn, relChip, relPrimary } from '@/features/relay/relay-ui';
 import { uploadFile } from '@/features/activities/upload';
 import { mss, prettyNumber } from './calls-page';
+import { useConfirm } from '@/shell/confirm';
 
 /** Length in whole seconds of an audio file, read in the browser; null when the browser cannot decode it. */
 function audioSeconds(file: Blob): Promise<number | null> {
@@ -147,6 +149,7 @@ function Stepper({ value, unit, onChange, min = 0, max = 99, step = 1, label }: 
 /** Call centre · Queues: the caller journey on the left, the selected step on the right; the queue list and hours behind tabs. */
 export function QueuesPage() {
   const t = useTranslations('callCentre.queues');
+  const confirm = useConfirm();
   const tenant = getTenant();
   const qc = useQueryClient();
   const initial = useSearchParams().get('tab');
@@ -209,7 +212,7 @@ export function QueuesPage() {
         tabs={[{ key: 'journey', label: t('tabs.journey') }, { key: 'queues', label: t('tabs.queues'), count: counts.queues }, { key: 'hours', label: t('tabs.hours') }, { key: 'hold', label: t('tabs.hold') }]}
       />
       {tab === 'journey' && (ready ? <Journey cfg={cfg} queues={queues} edits={edits} sel={sel} setSel={setSel} change={change} setEdits={setEdits} t={t} /> : <Skeleton className="h-96" />)}
-      {tab === 'queues' && <QueueList queues={queues} loading={overview.isLoading} onEdit={setSheet} onDelete={(q) => { if (window.confirm(t('confirmDelete', { name: q.name }))) removeQueue.mutate(q.id); }} t={t} />}
+      {tab === 'queues' && <QueueList queues={queues} loading={overview.isLoading} onEdit={setSheet} onDelete={async (q) => { if (await confirm({ title: t('confirmDelete', { name: q.name }), danger: true, confirmLabel: t('delete') })) removeQueue.mutate(q.id); }} t={t} />}
       {tab === 'hours' && cfg && <HoursCard cfg={cfg} change={change} t={t} />}
       {tab === 'hold' && cfg && <HoldCard cfg={cfg} change={change} t={t} />}
       <QueueSheet target={sheet} onClose={() => setSheet(null)} onSaved={refresh} t={t} />
@@ -322,7 +325,7 @@ function Inspector({ cfg, queues, edits, sel, setSel, change, setEdits, t }: { c
     return shell(<>
       <PanelHead eyebrowText={t('journey.step2')} title={t('journey.menuTitle')} sub={t('inspect.menuSub')} />
       <label className="flex flex-col gap-1"><span className={lbl}>{t('inspect.languages')}</span><input className={inputCls} value={cfg.greeting.languages.join(', ')} onChange={(e) => change({ ...cfg, greeting: { ...cfg.greeting, languages: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) } })} /></label>
-      <label className="flex flex-col gap-1"><span className={lbl}>{t('inspect.greeting')}</span><textarea className="min-h-[96px] resize-none rounded-[10px] bg-surface p-3 text-[14px] leading-normal shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus:shadow-[inset_0_0_0_2px_var(--k-jade)]" value={cfg.greeting.text} onChange={(e) => change({ ...cfg, greeting: { ...cfg.greeting, text: e.target.value } })} /></label>
+      <label className="flex flex-col gap-1"><span className={lbl}>{t('inspect.greeting')}</span><Textarea className="min-h-[96px] resize-none p-3 text-[14px] leading-normal" value={cfg.greeting.text} onChange={(e) => change({ ...cfg, greeting: { ...cfg.greeting, text: e.target.value } })} /></label>
     </>);
   }
   if (sel.kind === 'nokey') {
@@ -339,7 +342,7 @@ function Inspector({ cfg, queues, edits, sel, setSel, change, setEdits, t }: { c
     return shell(<>
       <PanelHead eyebrowText={t('journey.step3')} title={t('journey.holdTitle')} sub={t('inspect.holdSub')} />
       <div className="flex flex-col gap-1"><span className={lbl}>{t('inspect.announceEvery')}</span><Stepper label={t('inspect.announceEvery')} value={cfg.hold.announceEverySeconds} unit="s" min={10} max={600} step={10} onChange={(v) => change({ ...cfg, hold: { ...cfg.hold, announceEverySeconds: v } })} /></div>
-      <label className="flex flex-col gap-1"><span className={lbl}>{t('inspect.holdMessage')}</span><textarea className="min-h-[72px] resize-none rounded-[10px] bg-surface p-3 text-[14px] leading-normal shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus:shadow-[inset_0_0_0_2px_var(--k-jade)]" value={cfg.hold.message} onChange={(e) => change({ ...cfg, hold: { ...cfg.hold, message: e.target.value } })} /></label>
+      <label className="flex flex-col gap-1"><span className={lbl}>{t('inspect.holdMessage')}</span><Textarea className="min-h-[72px] resize-none p-3 text-[14px] leading-normal" value={cfg.hold.message} onChange={(e) => change({ ...cfg, hold: { ...cfg.hold, message: e.target.value } })} /></label>
     </>);
   }
   if (sel.kind === 'voicemail') {
@@ -417,7 +420,7 @@ function Inspector({ cfg, queues, edits, sel, setSel, change, setEdits, t }: { c
         {msg.mode === 'RECORDING' ? (
           <RecordingField recording={msg.recording} onChange={(recording) => setMsg({ recording })} />
         ) : (
-          <textarea aria-label={t('inspect.readOut')} className="min-h-[72px] resize-none rounded-[10px] bg-surface p-3 text-[14px] leading-normal shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus:shadow-[inset_0_0_0_2px_var(--k-jade)]" value={msg.text} onChange={(e) => setMsg({ text: e.target.value })} />
+          <Textarea aria-label={t('inspect.readOut')} className="min-h-[72px] resize-none p-3 text-[14px] leading-normal" value={msg.text} onChange={(e) => setMsg({ text: e.target.value })} />
         )}
         {k.action === 'MESSAGE' && <div className="flex items-center justify-between text-[14px]">{t('inspect.thenQueue')}<Switch checked={k.thenQueue} onCheckedChange={(v) => setK({ thenQueue: v })} aria-label={t('inspect.thenQueue')} /></div>}
       </div>
@@ -557,7 +560,7 @@ function HoldCard({ cfg, change, t }: { cfg: Ivr; change: (c: Ivr) => void; t: T
     <section className="flex max-w-xl flex-col gap-4 rounded-card bg-surface p-5 shadow-[0_0_0_1px_var(--k-ring)]">
       <div className="flex flex-col gap-1"><span className="text-lg font-semibold">{t('holdCard.title')}</span><span className="text-[13px] text-slate">{t('holdCard.sub')}</span></div>
       <div className="flex flex-col gap-1"><span className={lbl}>{t('inspect.announceEvery')}</span><Stepper label={t('inspect.announceEvery')} value={cfg.hold.announceEverySeconds} unit="s" min={10} max={600} step={10} onChange={(v) => change({ ...cfg, hold: { ...cfg.hold, announceEverySeconds: v } })} /></div>
-      <label className="flex flex-col gap-1"><span className={lbl}>{t('inspect.holdMessage')}</span><textarea className="min-h-[96px] resize-none rounded-[10px] bg-surface p-3 text-[14px] leading-normal shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus:shadow-[inset_0_0_0_2px_var(--k-jade)]" value={cfg.hold.message} onChange={(e) => change({ ...cfg, hold: { ...cfg.hold, message: e.target.value } })} /></label>
+      <label className="flex flex-col gap-1"><span className={lbl}>{t('inspect.holdMessage')}</span><Textarea className="min-h-[96px] resize-none p-3 text-[14px] leading-normal" value={cfg.hold.message} onChange={(e) => change({ ...cfg, hold: { ...cfg.hold, message: e.target.value } })} /></label>
       <p className="m-0 flex gap-2 rounded-[10px] bg-surface-sunken px-3 py-2 text-[13px] text-slate-strong"><ClockIcon size={14} className="mt-0.5 flex-none text-slate" aria-hidden />{t('holdCard.music')}</p>
     </section>
   );

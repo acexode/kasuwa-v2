@@ -24,7 +24,8 @@
     "markBest": "Marquer comme meilleure réponse",
     "yourReply": "Votre réponse",
     "reply": "Publier la réponse",
-    "closed": "Ce sujet est fermé."
+    "closed": "Ce sujet est fermé.",
+    "notOpen": "La communauté n'est pas encore ouverte. Revenez bientôt."
   },
   "admin": {
     "nav": "Modération de la communauté",

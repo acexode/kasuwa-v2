@@ -225,9 +225,13 @@ describe('MDF', () => {
     const ok = await A.post(`/partners/mdf/${id}/decision`, { decision: 'approve', approvedAmount: { amountMinor: '80000000', currencyCode: 'NGN' } });
     expect(ok.body.data.status).toBe('APPROVED');
 
-    const upload = (tok: string, body: Buffer) => request(app.getHttpServer()).post('/api/v1/portal/partner/mdf-files').set('Authorization', `Bearer ${tok}`).set('Content-Type', 'application/octet-stream').set('X-File-Name', 'proof.txt').set('X-File-Type', 'text/plain').send(body);
+    const upload = (tok: string, body: Buffer, name = 'proof.pdf', type = 'application/pdf') => request(app.getHttpServer()).post('/api/v1/portal/partner/mdf-files').set('Authorization', `Bearer ${tok}`).set('Content-Type', 'application/octet-stream').set('X-File-Name', name).set('X-File-Type', type).send(body);
     expect((await upload(ua, Buffer.alloc(0))).status).toBe(422);
     expect((await request(app.getHttpServer()).post('/api/v1/portal/partner/mdf-files').set('Content-Type', 'application/octet-stream').send(Buffer.from('x'))).status).toBe(401);
+    // Proof is a photo, scan or office document: no scripts, archives or media, and the type must match the extension.
+    expect((await upload(ua, Buffer.from('x'), 'proof.html', 'text/html')).status).toBe(422);
+    expect((await upload(ua, Buffer.from('x'), 'proof.zip', 'application/zip')).status).toBe(422);
+    expect((await upload(ua, Buffer.from('x'), 'proof.exe', 'application/pdf')).status).toBe(422);
     const up = await upload(ua, Buffer.from('proof'));
     expect(up.status).toBe(201);
     const fileId = up.body.data.fileId as string;

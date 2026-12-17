@@ -33,12 +33,12 @@ export class AuthController {
 
   @Post('signup')
   @Throttle({ name: 'signup', capacity: 5, perMinute: 5 })
-  @ApiOperation({ summary: 'Create a user and their first tenant; returns an access token and sets the refresh cookie' })
-  @ApiBody({ schema: { type: 'object', required: ['email', 'password', 'name', 'tenant'], properties: { email: { type: 'string' }, password: { type: 'string' }, name: { type: 'string' }, tenant: { type: 'object', required: ['name'], properties: { name: { type: 'string' }, slug: { type: 'string' } } } } } })
+  @ApiOperation({ summary: 'Create a user (and their first tenant when one is given); returns an access token and sets the refresh cookie' })
+  @ApiBody({ schema: { type: 'object', required: ['email', 'password', 'name', 'acceptTerms'], properties: { email: { type: 'string' }, password: { type: 'string' }, name: { type: 'string' }, tenant: { type: 'object', required: ['name'], properties: { name: { type: 'string' }, slug: { type: 'string' } } } } } })
   async signup(@Body() body: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const r = await this.auth.signup(body, this.meta(req));
     this.setCookie(res, r.tokens.refreshToken);
-    return { accessToken: r.tokens.accessToken, expiresIn: r.tokens.expiresIn, tenant: { id: r.tenant.tenantId, slug: r.tenant.slug } };
+    return { accessToken: r.tokens.accessToken, expiresIn: r.tokens.expiresIn, tenant: r.tenant ? { id: r.tenant.tenantId, slug: r.tenant.slug } : null };
   }
 
   @Post('login')

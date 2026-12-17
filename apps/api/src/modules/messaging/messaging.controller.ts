@@ -113,7 +113,10 @@ export class MessagingController {
   @Post('email-templates')
   @TenantRoute()
   async createTpl(@Ctx() ctx: RequestContext, @Body() body: unknown) {
-    return { data: await this.templates.createTemplate(ctx, parse(z.object({ name: z.string().min(1), subject: z.string().default(''), bodyHtml: z.string().default(''), shared: z.boolean().optional() }), body)) };
+    const input = parse(z.object({ name: z.string().min(1), subject: z.string().default(''), bodyHtml: z.string().default(''), shared: z.boolean().optional() }), body);
+    // A workspace-wide template reaches every member, so it takes the workspace-admin flag.
+    if (input.shared) this.permissions.assertFlag(ctx, PermissionFlag.WORKSPACE);
+    return { data: await this.templates.createTemplate(ctx, input) };
   }
 
   @Patch('email-templates/:id')
@@ -145,7 +148,9 @@ export class MessagingController {
   @Post('email-snippets')
   @TenantRoute()
   async createSnippet(@Ctx() ctx: RequestContext, @Body() body: unknown) {
-    return { data: await this.templates.createSnippet(ctx, parse(z.object({ shortcut: z.string().min(1), bodyHtml: z.string().min(1), shared: z.boolean().optional() }), body)) };
+    const input = parse(z.object({ shortcut: z.string().min(1), bodyHtml: z.string().min(1), shared: z.boolean().optional() }), body);
+    if (input.shared) this.permissions.assertFlag(ctx, PermissionFlag.WORKSPACE);
+    return { data: await this.templates.createSnippet(ctx, input) };
   }
 
   // Blocklist -------------------------------------------------------------------

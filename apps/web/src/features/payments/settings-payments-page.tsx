@@ -72,7 +72,8 @@ export function SettingsPaymentsPage() {
   const pctBps = pct.trim() === '' ? 0 : /^\d+(\.\d{1,2})?$/.test(pct.trim()) && Number(pct) <= 100 ? Math.round(Number(pct) * 100) : null;
   const flatMinor = flat.trim() === '' ? 0 : toMinor(flat);
   const capMinor = cap.trim() === '' ? null : toMinor(cap);
-  const feesValid = pctBps !== null && flatMinor !== null && (cap.trim() === '' || capMinor !== null);
+  const capBelowFlat = capMinor !== null && flatMinor !== null && capMinor < flatMinor;
+  const feesValid = pctBps !== null && flatMinor !== null && (cap.trim() === '' || capMinor !== null) && !capBelowFlat;
   const saveFees = useCommerceAction(() => api.put(`/payments/providers/${feeProvider}/fees`, { percentBps: pctBps, flatMinor: String(flatMinor), capMinor: capMinor === null ? null : String(capMinor) }), { success: t('settings.feesSaved') });
 
   // Settlement account.
@@ -170,7 +171,7 @@ export function SettingsPaymentsPage() {
                 <LabelledSelect label={t('settings.provider')} value={feeProvider} onValueChange={setFeeProvider} options={PROVIDERS.map((p) => ({ value: p, label: providerLabel(p) }))} />
                 <Labelled label={t('settings.feePercent')}>{(id) => <YouInput id={id} inputMode="decimal" value={pct} onChange={(e) => setPct(e.target.value)} />}</Labelled>
                 <Labelled label={t('settings.feeFlat')}>{(id) => <YouInput id={id} inputMode="decimal" value={flat} onChange={(e) => setFlat(e.target.value)} />}</Labelled>
-                <Labelled label={t('settings.feeCap')}>{(id) => <YouInput id={id} inputMode="decimal" value={cap} onChange={(e) => setCap(e.target.value)} />}</Labelled>
+                <Labelled label={t('settings.feeCap')} error={capBelowFlat ? t('settings.feeCapBelowFlat') : undefined}>{(id) => <YouInput id={id} inputMode="decimal" value={cap} onChange={(e) => setCap(e.target.value)} />}</Labelled>
               </div>
               <div><button type="button" className={relPrimary} disabled={!feesValid || saveFees.isPending} onClick={() => saveFees.mutate(undefined)}>{t('settings.saveFees')}</button></div>
             </SettingsBlock>

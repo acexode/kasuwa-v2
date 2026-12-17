@@ -99,6 +99,8 @@
     "npmTitle": "Importer depuis npm",
     "npmPackage": "Nom du paquet",
     "npmHint": "Le paquet doit contenir kasuwa.manifest.json et le mot-clé kasuwa-app.",
+    "npmInvalid": "Ce n'est pas un nom de paquet npm valide, par exemple @acme/kasuwa-widgets.",
+    "manifestInvalid": "Le manifeste n'est pas un JSON valide. Vérifiez-le et réessayez.",
     "import": "Importer",
     "imported": "Paquet importé"
   }

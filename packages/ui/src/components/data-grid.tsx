@@ -21,6 +21,8 @@ export type GridCellContext<T> = { row: T; rowIndex: number; column: GridColumn<
 export type GridColumn<T> = {
   id: string;
   header: ReactNode;
+  /** Plain-text name used for the resize handle's accessible label; falls back to the header text, then the id. */
+  label?: string;
   cell: (ctx: GridCellContext<T>) => ReactNode;
   width?: number;
   minWidth?: number;
@@ -292,7 +294,7 @@ export function DataGrid<T>({
                   <div
                     role="separator"
                     aria-orientation="vertical"
-                    aria-label={`Resize ${c.id}`}
+                    aria-label={`Resize ${c.label ?? (typeof c.header === 'string' ? c.header : c.id)}`}
                     tabIndex={-1}
                     onPointerDown={startResize(c, i)}
                     onKeyDown={resizeByKey(c, i)}

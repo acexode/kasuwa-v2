@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import {
   AiHistoryIcon, CalendarIcon, CheckIcon, ChevronDownIcon, ConditionIcon, ConversationsIcon, Dialog, DragHandleIcon, DropdownMenu, ExitIcon, FormsIcon, HelpIcon, PlayIcon, PlusIcon, Select,
   ShieldIcon, Skeleton, Switch, TransferIcon, WarningIcon, cn,
+  Textarea
 } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
@@ -363,13 +364,13 @@ function Inspector({ node, graph, index, total, lang, langName, t, onPatch, onTr
       {hasText && node.type !== 'transfer' && (
         <div className="flex flex-col gap-1">
           <label htmlFor="step-text" className="text-[13px] font-medium">{t(node.type === 'end' || node.type === 'callback' ? 'inspector.note' : 'inspector.says', { language: langName })}</label>
-          <textarea
+          <Textarea
             id="step-text"
             ref={textRef}
             value={value}
             onChange={(e) => setText(e.target.value)}
             placeholder={translated ? node.text : undefined}
-            className="min-h-[72px] resize-none [field-sizing:content] rounded-[10px] bg-surface p-3 text-[14px] leading-normal text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus:shadow-[inset_0_0_0_2px_var(--k-jade)]"
+            className="min-h-[72px] resize-none [field-sizing:content] p-3 text-[14px] leading-normal"
           />
         </div>
       )}

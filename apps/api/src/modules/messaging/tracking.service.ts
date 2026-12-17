@@ -4,6 +4,7 @@ import { PUBLIC_BASE_URL } from '../mail-common/tokens';
 import { sql } from 'drizzle-orm';
 import { DbService, row, type Tx } from '../../core/db/db.service';
 import { withTenantOwnerTx } from '../mail-common/owner-tx';
+import type { EventEnrichment } from '../campaigns/event-enrichment';
 import { instrumentHtml, isBotUserAgent } from './tracking-html';
 
 export type TrackedRef = { tenantId: string; messageId?: string | null; deliveryId?: string | null };
@@ -55,7 +56,7 @@ export class TrackingService {
   }
 
   /** Records an open or click. Returns the redirect target for clicks. Bot hits are stored but flagged and never counted. */
-  async record(kind: 'open' | 'click', code: string, userAgent: string | null): Promise<{ target: string | null }> {
+  async record(kind: 'open' | 'click', code: string, userAgent: string | null, enrich?: EventEnrichment): Promise<{ target: string | null }> {
     const link = await row<{ tenant_id: string; target_url: string; message_id: string | null; delivery_id: string | null }>(
       this.db.ownerDb,
       sql`select tenant_id, target_url, message_id, delivery_id from short_link where code = ${code}`,
@@ -64,8 +65,9 @@ export class TrackingService {
     const bot = isBotUserAgent(userAgent) && kind === 'open' ? true : /bot|scanner|safelinks|proofpoint|mimecast|barracuda/i.test(userAgent ?? '');
     await withTenantOwnerTx(this.db, link.tenant_id, async (tx) => {
       await tx.execute(
-        sql`insert into email_event (tenant_id, kind, message_id, delivery_id, link_code, is_bot, user_agent, detail)
-            values (${link.tenant_id}, ${kind}, ${link.message_id}, ${link.delivery_id}, ${code}, ${bot}, ${userAgent}, ${JSON.stringify({ target: link.target_url })}::jsonb)`,
+        sql`insert into email_event (tenant_id, kind, message_id, delivery_id, link_code, is_bot, user_agent, detail, country, region, city, is_apple_mpp)
+            values (${link.tenant_id}, ${kind}, ${link.message_id}, ${link.delivery_id}, ${code}, ${bot}, ${userAgent}, ${JSON.stringify({ target: link.target_url })}::jsonb,
+              ${enrich?.country ?? null}, ${enrich?.region ?? null}, ${enrich?.city ?? null}, ${enrich?.isAppleMpp ?? false})`,
       );
       if (!bot && link.delivery_id) {
         const col = kind === 'open' ? sql`opened_at` : sql`clicked_at`;

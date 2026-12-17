@@ -81,11 +81,13 @@ export class TasksService {
     const input = TaskInputSchema.parse(raw);
     await this.guard(ctx, 'create');
     const times = computeReminderTimes(input);
+    // Left blank means "mine" (what the form's Me option sends); only an explicit null leaves it unassigned.
+    const assigneeId = input.assigneeId === undefined ? ctx.memberId ?? null : input.assigneeId;
     const out = await this.dbs.withTenantTx(ctx, async (tx) => {
       const t = await row<{ id: string }>(tx, sql`
         insert into task (tenant_id, title, body, due_at, status, assignee_id, created_by, updated_by)
         values (${ctx.tenantId}, ${input.title}, ${input.body ? JSON.stringify(input.body) : null}::jsonb, ${input.dueAt ?? null}, ${input.status},
-                ${input.assigneeId ?? null}, ${actorJson(ctx)}::jsonb, ${actorJson(ctx)}::jsonb) returning id`);
+                ${assigneeId}, ${actorJson(ctx)}::jsonb, ${actorJson(ctx)}::jsonb) returning id`);
       await this.outbox.emit(tx, ctx, { type: 'record.created', object: 'task', recordId: t!.id, payload: { record: { id: t!.id, title: input.title, status: input.status }, programmeId: null } });
       for (const tg of input.targets) {
         const link = await row<{ id: string }>(tx, sql`insert into task_target (tenant_id, task_id, target_object, target_id) values (${ctx.tenantId}, ${t!.id}, ${tg.object}, ${tg.id}) returning id`);
@@ -93,7 +95,7 @@ export class TasksService {
           payload: { record: { id: link!.id, taskId: t!.id, targetObject: tg.object, targetId: tg.id }, programmeId: null } });
       }
       const reminderIds: { id: string; at: Date }[] = [];
-      const remindMember = input.assigneeId ?? ctx.memberId;
+      const remindMember = assigneeId;
       if (remindMember) {
         for (const at of times) {
           const r = await row<{ id: string }>(tx, sql`insert into task_reminder (tenant_id, task_id, member_id, remind_at) values (${ctx.tenantId}, ${t!.id}, ${remindMember}, ${at.toISOString()}) returning id`);
@@ -104,7 +106,7 @@ export class TasksService {
       const mentioned = input.body ? await this.mentions.sync(tx, ctx, { type: 'task', id: t!.id, title: input.title, link }, input.body) : [];
       return { id: t!.id, reminderIds, mentioned, link };
     });
-    await this.afterWrite(ctx, out.id, input.title, out.link, out.reminderIds, out.mentioned, input.assigneeId ?? null);
+    await this.afterWrite(ctx, out.id, input.title, out.link, out.reminderIds, out.mentioned, assigneeId);
     return this.get(ctx, out.id);
   }
 

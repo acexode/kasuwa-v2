@@ -13,6 +13,9 @@ import { SaveBar, SettingsBlock, SettingsCard, SettingsPage } from '../chrome';
 import { useAction, useData } from '../security/use-s1';
 import { AsideCard, Labelled, LabelledSelect, YouInput } from '../you-ui';
 
+const isWebUrl = (v: string): boolean => { try { const u = new URL(v.trim()); return (u.protocol === 'https:' || u.protocol === 'http:') && u.hostname.includes('.'); } catch { return false; } };
+const isEmail = (v: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+
 export type Legal = {
   privacyPolicyUrl: string | null; termsUrl: string | null; dpaContactEmail: string | null; dataProcessingRegion: string | null; dpaAcceptedAt: string | null; dpaAcceptedBy: string | null;
   dpoName: string | null; ndpcCategory: 'MAJOR' | 'ORDINARY' | null; ndpcRegistrationNumber: string | null;
@@ -49,6 +52,9 @@ export function LegalPage() {
   const accept = useAction(() => api.post('/workspace/legal/accept-dpa'));
 
   const dirtyKeys: Key[] = d && saved ? EDITABLE.filter((k) => (d[k] ?? '') !== (saved[k] ?? '')) : [];
+  const urlBad = (v: string | null | undefined) => !!v && v.trim() !== '' && !isWebUrl(v);
+  const emailBad = !!d?.dpaContactEmail && d.dpaContactEmail.trim() !== '' && !isEmail(d.dpaContactEmail);
+  const invalid = !!d && (urlBad(d.privacyPolicyUrl) || urlBad(d.termsUrl) || emailBad);
   const items = d ? checklist(d, subs, sum, t as unknown as Tr) : [];
   const aside = (
     <AsideCard title={t('legal.checklist')}>
@@ -72,15 +78,15 @@ export function LegalPage() {
       <SettingsCard>
         <SettingsBlock title={t('legal.policies')} description={t('legal.policiesHelp')}>
           <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
-            <Labelled label={t('legal.privacyUrl')}>{(id) => <YouInput id={id} type="url" value={d.privacyPolicyUrl ?? ''} onChange={set('privacyPolicyUrl')} placeholder="https://" />}</Labelled>
-            <Labelled label={t('legal.termsUrl')}>{(id) => <YouInput id={id} type="url" value={d.termsUrl ?? ''} onChange={set('termsUrl')} placeholder="https://" />}</Labelled>
+            <Labelled label={t('legal.privacyUrl')} error={urlBad(d.privacyPolicyUrl) ? t('legal.urlInvalid') : undefined}>{(id) => <YouInput id={id} type="url" value={d.privacyPolicyUrl ?? ''} onChange={set('privacyPolicyUrl')} placeholder="https://" />}</Labelled>
+            <Labelled label={t('legal.termsUrl')} error={urlBad(d.termsUrl) ? t('legal.urlInvalid') : undefined}>{(id) => <YouInput id={id} type="url" value={d.termsUrl ?? ''} onChange={set('termsUrl')} placeholder="https://" />}</Labelled>
           </div>
           <span className="text-[12px] text-slate">{t('legal.policiesNote')}</span>
         </SettingsBlock>
         <SettingsBlock title={t('legal.dpo')} description={t('legal.dpoHelp')}>
           <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
             <Labelled label={t('legal.dpoName')}>{(id) => <YouInput id={id} value={d.dpoName ?? ''} onChange={set('dpoName')} />}</Labelled>
-            <Labelled label={t('legal.dpoEmail')}>{(id) => <YouInput id={id} type="email" value={d.dpaContactEmail ?? ''} onChange={set('dpaContactEmail')} />}</Labelled>
+            <Labelled label={t('legal.dpoEmail')} error={emailBad ? t('legal.emailInvalid') : undefined}>{(id) => <YouInput id={id} type="email" value={d.dpaContactEmail ?? ''} onChange={set('dpaContactEmail')} />}</Labelled>
             <LabelledSelect label={t('legal.category')} value={d.ndpcCategory ?? ''} options={[{ value: '', label: t('legal.categoryNone') }, ...categories]} onValueChange={(v) => setD({ ...d, ndpcCategory: (v || null) as Legal['ndpcCategory'] })} />
             <Labelled label={t('legal.regNumber')}>{(id) => <YouInput id={id} value={d.ndpcRegistrationNumber ?? ''} onChange={set('ndpcRegistrationNumber')} />}</Labelled>
           </div>
@@ -105,7 +111,7 @@ export function LegalPage() {
           </div>
         </SettingsBlock>
       </SettingsCard>
-      <SaveBar dirty={dirtyKeys.length > 0} saving={save.isPending} summary={dirtyKeys.map((k) => t(`legal.fields.${k}`)).slice(0, 2).join(', ')} onSave={() => save.mutate()} onDiscard={() => setD(saved)} />
+      <SaveBar dirty={dirtyKeys.length > 0} canSave={!invalid} saving={save.isPending} summary={dirtyKeys.map((k) => t(`legal.fields.${k}`)).slice(0, 2).join(', ')} onSave={() => save.mutate()} onDiscard={() => setD(saved)} />
     </SettingsPage>
   );
 }

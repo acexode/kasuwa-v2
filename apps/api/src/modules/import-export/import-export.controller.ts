@@ -20,10 +20,10 @@ import { BulkService, BulkTargetSchema, BulkUpdateSchema } from './bulk.service'
 import { ExportRequestSchema, ExportService } from './export.service';
 import { ConfigureSchema, ImportService, MappingSchema } from './import.service';
 
-const MAX_UPLOAD = 200 * 1024 * 1024;
+export const MAX_UPLOAD = 200 * 1024 * 1024;
 type Upload = { path: string; originalname: string };
 
-const storage = diskStorage({
+export const uploadStorage = diskStorage({
   destination: (req, _file, cb) => {
     // The tenant is only known after TenantGuard ran; it stores the context on the request.
     const tenantId = (req as Request & { kasuwaCtx?: RequestContext }).kasuwaCtx?.tenantId ?? 'unknown';
@@ -104,7 +104,7 @@ export class ImportExportController {
   // ---- import ----
   @Post('imports')
   @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FileInterceptor('file', { storage, limits: { fileSize: MAX_UPLOAD, files: 1 } }))
+  @UseInterceptors(FileInterceptor('file', { storage: uploadStorage, limits: { fileSize: MAX_UPLOAD, files: 1 } }))
   async upload(@Ctx() ctx: RequestContext, @UploadedFile() file: Upload | undefined, @Body() body: { object?: string }) {
     if (!file) throw badRequest('Attach a file in the "file" field');
     if (!body.object) throw badRequest('object is required');

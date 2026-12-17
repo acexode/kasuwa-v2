@@ -121,8 +121,8 @@ export function ConnectChannelSheet({ open, onOpenChange, initialKind, onCreated
 
         {step === 3 && !ussd && (
           <>
-            <Labelled label={t('name')}>{(id) => <YouInput id={id} value={name} onChange={(e) => setName(e.target.value)} />}</Labelled>
-            <Labelled label={t('identifier')} hint={t('identifierHint')}>{(id) => <YouInput id={id} value={identifier} onChange={(e) => setIdentifier(e.target.value)} />}</Labelled>
+            <Labelled label={t('name')}>{(id) => <YouInput id={id} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />}</Labelled>
+            <Labelled label={t('identifier')} hint={t('identifierHint')}>{(id) => <YouInput id={id} maxLength={120} value={identifier} onChange={(e) => setIdentifier(e.target.value)} />}</Labelled>
             {(CREDENTIAL_FIELDS[chosen] ?? []).map((f) => (
               <Labelled key={f} label={t(`credential.${f}`)}>{(id) => <YouInput id={id} type="password" autoComplete="off" value={creds[f] ?? ''} onChange={(e) => setCreds({ ...creds, [f]: e.target.value })} />}</Labelled>
             ))}

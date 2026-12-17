@@ -5,6 +5,7 @@
     "diagram": "Diagram",
     "newObjectHint": "Custom object go get the standard fields, plus name. Add the rest from im page.",
     "apiNameHint": "Camel case, for example fleetVehicle. You no fit change am later.",
+    "apiNameInvalid": "Start with small letter, then letters and numbers only, for example fleetVehicle.",
     "search": "Find object or field",
     "view": "How to group",
     "byArea": "By area",

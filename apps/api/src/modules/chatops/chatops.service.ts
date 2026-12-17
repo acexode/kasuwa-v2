@@ -7,6 +7,7 @@ import { APP_CONFIG, type AppConfig } from '../../core/config/config';
 import { pgArray } from '../portal/pg';
 import { EncryptionService } from '../../core/crypto/encryption.service';
 import { conflict, forbidden, notFound, parse, unauthorized, unprocessable } from '../../core/http/problem';
+import { safeFetch } from '../../core/http/ssrf';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { LogProvider, SlackProvider, TeamsProvider } from './providers';
 import type { ChatHttp, ChatMessage, ChatOpsProvider, ChatTarget, InstallSecrets, ProviderId, ResolvedInstall } from './types';
@@ -17,7 +18,7 @@ export const LINK_CODE_TTL_MINUTES = 15;
 const STATE_TTL_SECONDS = 600;
 
 const defaultHttp: ChatHttp = async (url, init) => {
-  const res = await fetch(url, { method: init.method, headers: init.headers, body: init.body, signal: AbortSignal.timeout(10_000) });
+  const res = await safeFetch(url, { method: init.method, headers: init.headers as Record<string, string> | undefined, body: init.body as string | undefined, timeoutMs: 10_000, httpsOnly: true });
   return { status: res.status, json: () => res.json() as Promise<unknown> };
 };
 

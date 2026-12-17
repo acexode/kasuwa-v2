@@ -9,16 +9,27 @@ import { OPEN_TICKETS_PORT, type OpenTicketsPort, type TicketBrief } from './por
 export type PersonMatch = { id: string; name: string; companyId: string | null; companyName: string | null; programmeId: string | null; jobTitle: string | null; namePronunciation: string | null };
 
 /** Matches by the last nine digits so `0803…`, `+234803…` and `234803…` all find the same person. */
+type PersonRow = { id: string; name: { firstName?: string; lastName?: string } | null; company_id: string | null; company_name: string | null; programme_id: string | null; job_title: string | null; name_pronunciation: string | null };
+
+/**
+ * Matches by the last nine digits so `0803…`, `+234803…` and `234803…` all find the same person.
+ * The primary number is looked up on its own so the phone-tail index serves it (about 5 ms);
+ * a single query with an OR over the extra numbers scanned the whole table (1-2 s at 100k contacts).
+ * Extra numbers are only searched when the primary lookup finds nobody.
+ */
 export async function findPersonByNumber(tx: Tx, tenantId: string, number: string): Promise<PersonMatch | null> {
   const tail = numberTail(number);
   if (tail.length < 7) return null;
-  const r = await row<{ id: string; name: { firstName?: string; lastName?: string } | null; company_id: string | null; company_name: string | null; programme_id: string | null; job_title: string | null; name_pronunciation: string | null }>(tx, sql`
-    select p.id, p.name, p.company_id, c.name as company_name, p.programme_id, p.job_title, p.name_pronunciation
-    from person p left join company c on c.id = p.company_id
-    where p.tenant_id = ${tenantId} and p.deleted_at is null and (
-      right(regexp_replace(coalesce(p.phones->>'primaryPhoneNumber', ''), '\D', '', 'g'), 9) = ${tail}
-      or exists (select 1 from jsonb_array_elements(case when jsonb_typeof(p.phones->'additionalPhones') = 'array' then p.phones->'additionalPhones' else '[]'::jsonb end) a
-                 where right(regexp_replace(coalesce(a->>'number', a #>> '{}', ''), '\D', '', 'g'), 9) = ${tail}))
+  const cols = sql`select p.id, p.name, p.company_id, c.name as company_name, p.programme_id, p.job_title, p.name_pronunciation
+    from person p left join company c on c.id = p.company_id`;
+  let r = await row<PersonRow>(tx, sql`${cols}
+    where p.tenant_id = ${tenantId} and p.deleted_at is null
+      and right(regexp_replace(coalesce(p.phones->>'primaryPhoneNumber', ''), '\D', '', 'g'), 9) = ${tail}
+    order by p.updated_at desc limit 1`);
+  r ??= await row<PersonRow>(tx, sql`${cols}
+    where p.tenant_id = ${tenantId} and p.deleted_at is null and jsonb_typeof(p.phones->'additionalPhones') = 'array'
+      and exists (select 1 from jsonb_array_elements(p.phones->'additionalPhones') a
+                  where right(regexp_replace(coalesce(a->>'number', a #>> '{}', ''), '\D', '', 'g'), 9) = ${tail})
     order by p.updated_at desc limit 1`);
   if (!r) return null;
   const name = [r.name?.firstName, r.name?.lastName].filter(Boolean).join(' ');

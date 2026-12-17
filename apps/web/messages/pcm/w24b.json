@@ -72,7 +72,8 @@
       "sheetHint": "Tickets wey match all the conditions go enter the queue wey you pick.",
       "when": "When ticket match",
       "sendTo": "Send am go",
-      "sendToHint": "The queue’s own mode go decide which agent go get am."
+      "sendToHint": "The queue’s own mode go decide which agent go get am.",
+      "noQueues": "No ticket queue dey yet. Add one for Service desk settings first."
     },
     "escalation": {
       "new": "New escalation rule",

@@ -36,6 +36,9 @@ describe('display', () => {
     expect(initials('Ada Lovelace')).toBe('AL');
     expect(initials('Ada B Lovelace')).toBe('AL');
     expect(initials('')).toBe('?');
+    expect(initials('Ngozi Eze (Lagos office)')).toBe('NE');
+    expect(initials('(e2e)')).toBe('E');
+    expect(initials('- Ada')).toBe('A');
   });
 
   it('Avatar falls back to initials; AvatarGroup collapses overflow', () => {

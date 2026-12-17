@@ -1,6 +1,6 @@
 'use client';
 
-import { PermissionFlag } from '@kasuwa/shared';
+import { PermissionFlag } from '@kasuwa/shared/permission-flags';
 import { api } from '@/lib/api';
 import { useCan, type QueryShape } from '@/lib/use-can';
 import { useQuietAction } from '@/lib/use-quiet-action';

@@ -40,6 +40,7 @@
     "current": "Current password",
     "new": "New password",
     "confirm": "Confirm new password",
+    "tooShort": "Use at least 8 characters.",
     "mismatch": "The passwords do not match.",
     "signOutOthers": "Sign out of my other devices",
     "submit": "Change password",

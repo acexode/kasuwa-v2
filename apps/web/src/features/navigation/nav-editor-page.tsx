@@ -1,9 +1,10 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { BUSINESS_KINDS, isBusinessKind, RAIL_LIMIT, type BusinessKind } from '@kasuwa/shared/navigation-presets';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
-import { Button, cn, Dialog, DragHandleIcon, DropdownMenu, getIcon, HomeIcon, LockIcon, GridIcon, MoreIcon, PlusIcon, Skeleton, Switch } from '@kasuwa/ui';
+import { Button, cn, Dialog, DragHandleIcon, DropdownMenu, getIcon, HomeIcon, LockIcon, GridIcon, MoreIcon, PlusIcon, Select, Skeleton, Switch } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { LoadError } from '@/shell/load-error';
@@ -29,6 +30,8 @@ const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((
 export function NavEditorPage() {
   const t = useTranslations('settingsLayouts.nav');
   const confirm = useConfirm();
+  // The layout picker is an action, not a stored value: remount it after each pick so it shows its placeholder again.
+  const [layoutKey, setLayoutKey] = useState(0);
   const qc = useQueryClient();
   const admin = useQuery({
     queryKey: qk(getTenant(), 'navigation', 'admin'),
@@ -125,10 +128,11 @@ export function NavEditorPage() {
   };
 
   /** Creates one menu entry per object so there is something to show, hide and reorder. */
-  const seed = async () => {
+  const seed = async (kind?: BusinessKind) => {
+    if (kind && !(await confirm({ title: t('applyTitle'), description: t('applyConfirm'), confirmLabel: t('applyLabel'), danger: true }))) return;
     setSaving(true);
     try {
-      await api.post('/navigation/seed');
+      await api.post('/navigation/seed', kind ? { kind, replace: true } : undefined);
       await Promise.all([qc.invalidateQueries({ queryKey: navKey() }), qc.invalidateQueries({ queryKey: qk(getTenant(), 'navigation', 'admin') })]);
     } catch (e) {
       notify.error(e);
@@ -224,7 +228,7 @@ export function NavEditorPage() {
     });
 
   const visibleTop = ordered(tree, ROOT).filter((n) => !hiddenEveryone.includes(n.id) && !hiddenNow.includes(n.id));
-  const railItems = visibleTop.filter((n) => n.type !== 'FOLDER' && n.type !== 'SECTION').slice(0, 9);
+  const railItems = visibleTop.filter((n) => n.type !== 'FOLDER' && n.type !== 'SECTION' && n.target.rail !== 'home').slice(0, RAIL_LIMIT);
 
   return (
     <SettingsPage
@@ -262,11 +266,24 @@ export function NavEditorPage() {
       }
     >
       <SettingsCard className="px-6 pb-2 pt-5">
-        <div className="flex items-center gap-3 pb-3">
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div className="flex flex-wrap items-center gap-3 pb-3">
+          <span className="flex min-w-[14rem] flex-1 flex-col gap-0.5">
             <span className="text-[16px] font-semibold">{t('sidebarFor', { name: audienceName })}</span>
             <span className="text-[13px] text-slate">{t('people', { n: people })} · {t('hint')}</span>
           </span>
+          <label className="flex items-center gap-2 text-[13px] text-slate">
+            <span>{t('layoutFor')}</span>
+            <Select
+              key={layoutKey}
+              aria-label={t('layoutFor')}
+              value={undefined}
+              placeholder={t('layoutPick')}
+              disabled={saving}
+              onValueChange={(v) => { if (isBusinessKind(v)) void seed(v).finally(() => setLayoutKey((k) => k + 1)); }}
+              options={BUSINESS_KINDS.map((k) => ({ value: k, label: t(`kinds.${k}`) }))}
+              className="w-48"
+            />
+          </label>
           <button type="button" className={ghostBtn} onClick={() => openDialog('link')}><PlusIcon size={16} aria-hidden />{t('addLink')}</button>
           <button type="button" className={ghostBtn} onClick={() => openDialog('folder')}><PlusIcon size={16} aria-hidden />{t('addFolder')}</button>
         </div>
@@ -277,7 +294,7 @@ export function NavEditorPage() {
           <span className="text-[12px] text-slate">{t('fixed')}</span>
           <LockIcon size={14} className="text-slate" aria-hidden />
         </div>
-        {tree.length ? renderRows(tree, ROOT, 0) : (
+        {tree.length ? renderRows(tree.filter((n) => n.target.rail !== 'home'), ROOT, 0) : ( // the seeded Home is the fixed Home row above
           <div className="flex flex-col items-start gap-3 border-t border-divider px-3 py-4">
             <p className="m-0 text-[13px] text-slate">{t('empty')}</p>
             <button type="button" className={ghostBtn} disabled={saving} onClick={() => void seed()}>{t('seed')}</button>

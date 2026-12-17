@@ -79,6 +79,7 @@
     "approved": "Modèles approuvés",
     "provider": "Fournisseur",
     "quickReplies": "Réponses rapides",
+    "quickRepliesTooMany": "Seules les {max} premières lignes peuvent être utilisées. Supprimez les autres.",
     "quickRepliesHint": "Boutons affichés dans la fenêtre de chat avant que le visiteur écrive. Un par ligne, jusqu'à {max}."
   },
   "overview": {
@@ -233,6 +234,8 @@
     "addAnother": "Ajouter un autre domaine",
     "addHint": "Chaque domaine a ses propres enregistrements DNS.",
     "domainLabel": "Domaine",
+    "badDomain": "Saisissez un domaine comme mail.example.com, sans http:// ni chemin.",
+    "dupDomain": "Ce domaine est déjà ajouté.",
     "addDomain": "Ajouter le domaine",
     "topics": {
       "title": "Sujets",

@@ -14,7 +14,7 @@
     "new": "New webhook",
     "edit": "Change webhook",
     "empty": "No webhook dey yet",
-    "url": "Endpoint link",
+    "url": "Endpoint link", "urlInvalid": "Use full web address wey start with https:// (or http://).",
     "patterns": "Events",
     "patternsHint": "Put comma between dem, you fit use wildcard: record.*",
     "active": "E dey work",

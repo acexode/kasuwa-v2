@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { EmptyState, OpenIcon, PlusIcon, Sheet, Skeleton, Switch } from '@kasuwa/ui';
 import { api } from '@/lib/api';
+import { useConfirm } from '@/shell/confirm';
 import { BodyRow, HeadRow, Initials, Pill, StatCards, Surface, relPrimary, relRowBtn, type PillTone } from '@/features/relay/relay-ui';
 import { btnPrimary32, CardHead, MoreMenu } from '@/features/channels/ch-ui';
 import { SettingsPage } from '@/features/settings/chrome';
@@ -136,15 +137,16 @@ function RuleSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
   const t = useTranslations('partners.admin.leads');
   const ti = useTranslations('intg.partners');
   const [form, setForm] = useState({ name: '', method: 'round_robin', acceptHours: '24', minTier: '' });
-  const create = useAdminAction('partners', () => api.post('/partners/lead-rules', { name: form.name, method: form.method, acceptHours: Number(form.acceptHours), minTier: form.minTier || null, partnerIds: [] }), { success: t('ruleSaved'), onDone: () => { setForm({ ...form, name: '' }); onOpenChange(false); } });
+  const hoursOk = Number(form.acceptHours) >= 1 && Number(form.acceptHours) <= 720;
+  const create = useAdminAction('partners', () => api.post('/partners/lead-rules', { name: form.name.trim(), method: form.method, acceptHours: Number(form.acceptHours), minTier: form.minTier || null, partnerIds: [] }), { success: t('ruleSaved'), onDone: () => { setForm({ ...form, name: '' }); onOpenChange(false); } });
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={ti('leads.newRule')} subtitle={ti('leads.hint')} closeLabel={ti('close')} className="!max-w-[480px]"
-      footer={<><button type="button" className={relRowBtn} onClick={() => onOpenChange(false)}>{ti('cancel')}</button><button type="button" className={relPrimary} disabled={!form.name || create.isPending} onClick={() => create.mutate(undefined)}>{t('addRule')}</button></>}>
+      footer={<><button type="button" className={relRowBtn} onClick={() => onOpenChange(false)}>{ti('cancel')}</button><button type="button" className={relPrimary} disabled={!form.name.trim() || !hoursOk || create.isPending} onClick={() => create.mutate(undefined)}>{t('addRule')}</button></>}>
       <div className="flex flex-col gap-5 p-6">
-        <Labelled label={t('ruleName')}>{(id) => <YouInput id={id} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}</Labelled>
+        <Labelled label={t('ruleName')}>{(id) => <YouInput id={id} maxLength={120} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}</Labelled>
         <LabelledSelect label={t('method')} value={form.method} onValueChange={(v) => setForm({ ...form, method: v })} options={['round_robin', 'tier_weighted', 'first_available'].map((m) => ({ value: m, label: t(`methods.${m}` as 'methods.round_robin') }))} />
         <LabelledSelect label={t('minTier')} value={form.minTier} onValueChange={(v) => setForm({ ...form, minTier: v })} options={[{ value: '', label: t('anyTier') }, ...['SILVER', 'GOLD', 'PLATINUM'].map((x) => ({ value: x, label: x.charAt(0) + x.slice(1).toLowerCase() }))]} />
-        <Labelled label={t('acceptHours')}>{(id) => <YouInput id={id} inputMode="numeric" value={form.acceptHours} onChange={(e) => setForm({ ...form, acceptHours: e.target.value.replace(/\D/g, '') })} />}</Labelled>
+        <Labelled label={t('acceptHours')} error={hoursOk ? undefined : ti('hoursRange')}>{(id) => <YouInput id={id} inputMode="numeric" value={form.acceptHours} onChange={(e) => setForm({ ...form, acceptHours: e.target.value.replace(/\D/g, '') })} />}</Labelled>
       </div>
     </Sheet>
   );
@@ -157,6 +159,7 @@ function Distribution({ partners }: { partners: Map<string, Partner> }) {
   const offers = useAdminList<Offer[]>('partners', '/partners/leads');
   const [sheet, setSheet] = useState(false);
   const [distributing, setDistributing] = useState(false);
+  const askConfirm = useConfirm();
   const td = useTranslations('w24cSales.distribute');
   const remove = useAdminAction('partners', (id: string) => api.delete(`/partners/lead-rules/${id}`));
   const toggle = useAdminAction('partners', (r: Rule) => api.put(`/partners/lead-rules/${r.id}`, { name: r.name, position: r.position, isActive: !r.isActive, criteria: r.criteria ?? null, method: r.method, partnerIds: r.partnerIds, minTier: r.minTier, acceptHours: r.acceptHours, maxAttempts: r.maxAttempts }));
@@ -176,7 +179,7 @@ function Distribution({ partners }: { partners: Map<string, Partner> }) {
                     <span className="text-[13px] leading-normal text-slate">{ti('leads.summary', { method: t(`methods.${r.method}` as 'methods.round_robin'), tier: r.minTier ? r.minTier.charAt(0) + r.minTier.slice(1).toLowerCase() : t('anyTier'), hours: r.acceptHours })}{r.criteria ? ` · ${ti('leads.hasCriteria')}` : ''}</span>
                   </span>
                   <Switch aria-label={ti('leads.active', { name: r.name })} checked={r.isActive} onCheckedChange={() => toggle.mutate(r)} />
-                  <MoreMenu label={ti('leads.actions')} items={[{ label: t('delete'), danger: true, onSelect: () => remove.mutate(r.id) }]} />
+                  <MoreMenu label={ti('leads.actions')} items={[{ label: t('delete'), danger: true, onSelect: async () => { if (await askConfirm({ title: ti('leads.deleteTitle', { name: r.name }), description: ti('leads.deleteBody'), danger: true })) remove.mutate(r.id); } }]} />
                 </li>
               );
             })}

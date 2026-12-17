@@ -206,7 +206,9 @@ export class CalendarService {
       account = l.a;
       driver = this.factory.calendar(ctx, account);
     }
-    const organizer = normalizeEmail(input.organizerEmail ?? ch?.handle ?? input.attendees[0]?.email ?? 'noreply@kasuwa.local');
+    // The organiser is the person creating the event; only without a login email fall back to the first attendee.
+    const own = input.organizerEmail || ch?.handle ? undefined : await this.db.withTenantTx(ctx, (tx) => row<{ email: string }>(tx, sql`select u.email from tenant_member tm join "user" u on u.id = tm.user_id where tm.id = ${ctx.memberId}`));
+    const organizer = normalizeEmail(input.organizerEmail ?? ch?.handle ?? own?.email ?? input.attendees[0]?.email ?? 'noreply@kasuwa.local');
     const evt: NewEvent = { ...input, organizerEmail: organizer };
     const created = driver ? await driver.create(evt) : { externalId: null as string | null, icalUid: null as string | null, conferenceUrl: null as string | null };
     const uid = created.icalUid ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}@kasuwa`;
@@ -257,6 +259,8 @@ export class CalendarService {
     }
     const attendees = await this.db.withTenantTx(ctx, async (tx) => {
       await tx.execute(sql`update calendar_event set is_canceled = true, updated_at = now() where id = ${id}`);
+      // A booking made on a public page lives on as a row of its own; cancelling its event must free the slot again.
+      await tx.execute(sql`update booking set status = 'cancelled' where event_id = ${id} and status = 'confirmed'`);
       return rows<{ email: string; display_name: string | null }>(tx, sql`select email, display_name from calendar_event_participant where event_id = ${id} and not is_organizer`);
     });
     if (!providerSends && attendees.length) {

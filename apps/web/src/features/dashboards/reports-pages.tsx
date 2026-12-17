@@ -16,7 +16,7 @@ import { PageHead } from '@/features/sales/page-head';
 import type { ChartResult } from '@/features/views/data';
 import { notify } from '@/shell/notify';
 import { Chart } from './charts-lazy';
-import { BreadcrumbSlot, PageActions } from '@/shell/page-chrome';
+import { BreadcrumbSlot, PageActions, PageTitle } from '@/shell/page-chrome';
 import { LoadError } from '@/shell/load-error';
 
 type Group = { field: string; granularity?: string };
@@ -75,6 +75,7 @@ export function ReportsListPage() {
   return (
     <div className="p-4">
       <BreadcrumbSlot><Breadcrumb navLabel={t('breadcrumb')} items={[{ label: t('title') }]} /></BreadcrumbSlot>
+      <PageTitle>{t('title')}</PageTitle>
       <PageActions><Link href={`/${tenant}/reports/new`}><Button size="sm" variant="primary" leftIcon={<PlusIcon size={14} />}>{t('newReport')}</Button></Link></PageActions>
       {list.isPending ? <Skeleton className="h-24 w-full" /> : !list.data?.length ? <EmptyState title={t('emptyList')} description={t('emptyListHint')} /> : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{list.data.map((r) => <li key={r.id}><Card className="p-3"><Link href={`/${tenant}/reports/${r.id}`} className="font-medium hover:underline">{r.name}</Link><div className="text-sm text-fg-muted">{t(`type.${r.type}`)}</div></Card></li>)}</ul>

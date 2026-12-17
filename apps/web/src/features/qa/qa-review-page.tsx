@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DownloadIcon, EmptyState, FilterIcon, PlayIcon, PauseIcon, QaIcon, Skeleton, WarningIcon, CheckIcon, cn } from '@kasuwa/ui';
+import { DownloadIcon, EmptyState, FilterIcon, PlayIcon, PauseIcon, QaIcon, Skeleton, WarningIcon, CheckIcon, cn, Textarea } from '@kasuwa/ui';
 import { getTenant } from '@/lib/api';
 import { notify } from '@/shell/notify';
 import { Disc, clock, firstName } from '@/features/callcentre/cc-ui';
@@ -400,13 +400,13 @@ function ReviewBody({ r, audio, fmt, onSaved }: { r: Review; audio: ReturnType<t
               <span>{n.body}</span>
             </div>
           ))}
-          <textarea
+          <Textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
             disabled={!editable}
             placeholder={t('coaching.placeholder', { time: mmss(audio.ms) })}
             aria-label={t('coaching.title')}
-            className="min-h-[72px] resize-none rounded-[10px] bg-surface px-3 py-2 text-[14px] text-ink shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none placeholder:text-slate focus:shadow-[inset_0_0_0_2px_var(--k-focus)]"
+            className="min-h-[72px] resize-none px-3 py-2 text-[14px]"
           />
           <label className="flex cursor-pointer items-center gap-2 text-[13px]">
             <button

@@ -92,7 +92,7 @@ export function RoutingRuleSheet({ rule, open, onOpenChange, queues, onSave, dis
           <span className="text-[13px] font-medium">{t('routing.when')}</span>
           {advanced ? <p className="m-0 rounded-[10px] bg-surface-sunken px-3 py-2.5 text-[13px] text-slate">{t('sheet.advancedKept')}</p> : <ConditionsEditor value={conds} onChange={setConds} disabled={disabled} />}
         </div>
-        <Labelled label={t('routing.sendTo')} hint={t('routing.sendToHint')}>
+        <Labelled label={t('routing.sendTo')} hint={queues.length ? t('routing.sendToHint') : t('routing.noQueues')}>
           {(id) => <Select id={id} className={selectCls} value={queueId} disabled={disabled} options={queues.map((q) => ({ value: q.id, label: q.name }))} onValueChange={setQueueId} />}
         </Labelled>
       </div>

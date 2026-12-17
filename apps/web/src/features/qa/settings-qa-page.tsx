@@ -32,6 +32,7 @@ export function SettingsQaPage() {
 
   const seconds = Number(silence);
   const valid = Number.isInteger(seconds) && seconds >= 5 && seconds <= 600;
+  const dirty = !!settings.data && (seconds !== settings.data.longSilenceSeconds || (settings.data.aiAvailable && ai !== settings.data.aiSecondOpinion));
   const save = useMutation({
     mutationFn: () => api.put('/qa/settings', { longSilenceSeconds: seconds, aiSecondOpinion: settings.data?.aiAvailable ? ai : (settings.data?.aiSecondOpinion ?? false) }),
     onSuccess: () => { void qc.invalidateQueries({ queryKey: qk(getTenant(), 'qa') }); notify.success(t('saved')); },
@@ -61,8 +62,8 @@ export function SettingsQaPage() {
             </SideCard>
           )}
           <div className="flex gap-2">
-            <button type="button" className={relPrimary} disabled={!valid || save.isPending} onClick={() => save.mutate()}>{t('save')}</button>
-            <button type="button" className={relBtn} disabled={!settings.data} onClick={() => void settings.refetch()}>{t('reset')}</button>
+            <button type="button" className={relPrimary} disabled={!valid || !dirty || save.isPending} onClick={() => save.mutate()}>{t('save')}</button>
+            <button type="button" className={relBtn} disabled={!dirty} onClick={() => { setSilence(String(settings.data?.longSilenceSeconds ?? 30)); setAi(settings.data?.aiSecondOpinion ?? false); }}>{t('reset')}</button>
           </div>
         </div>
       )}

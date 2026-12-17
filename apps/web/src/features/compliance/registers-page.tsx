@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Banner, Button, Dialog, EmptyState, Field, Input, PlusIcon, Select, Switch, Textarea, TrashIcon, AbTestsIcon } from '@kasuwa/ui';
 import { api } from '@/lib/api';
+import { useConfirm } from '@/shell/confirm';
 import { BodyRow, HeadRow, Pill, type PillTone } from '@/features/relay/relay-ui';
 import { SettingsPage } from '@/features/settings/chrome';
 import { outlineBtn } from '@/features/settings/layouts-portals/lp-ui';
@@ -33,6 +34,7 @@ function Transfers({ list }: { list: Transfer[] | undefined }) {
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ destinationCountry: '', recipient: '', dataCategories: '', purpose: '', mechanism: 'CONTRACT_CLAUSES' });
   const save = useDo(() => api.put('/compliance/registers/transfers', { ...f, dataCategories: csv(f.dataCategories) }), { success: t('saved'), onDone: () => { setOpen(false); setF({ ...f, destinationCountry: '', recipient: '', dataCategories: '', purpose: '' }); } });
+  const confirm = useConfirm();
   const del = useDo((id: string) => api.delete(`/compliance/registers/transfers/${id}`));
   const settings = useData<{ defaultCountry: string }>('/consent/settings').data;
   const home = settings ? countryParts(settings.defaultCountry, locale).name : t('registers.home');
@@ -52,7 +54,7 @@ function Transfers({ list }: { list: Transfer[] | undefined }) {
               <span className="text-slate-strong">{x.purpose}</span>
               <span className="flex flex-wrap gap-1.5">{x.dataCategories.map((d) => <Pill key={d} tone="neutral" className="!h-6 !rounded-tag !font-medium">{d}</Pill>)}</span>
               <span className="text-slate-strong">{tc(`mechanisms.${x.mechanism}`)}</span>
-              <RowMenu label={t('registers.rowActions')} items={[{ label: tc('remove'), icon: <TrashIcon size={16} />, danger: true, onSelect: () => del.mutate(x.id) }]} />
+              <RowMenu label={t('registers.rowActions')} items={[{ label: tc('remove'), icon: <TrashIcon size={16} />, danger: true, onSelect: async () => { if (await confirm({ title: tc('registerRemoveTitle', { name: x.recipient }), confirmLabel: tc('remove'), danger: true })) del.mutate(x.id); } }]} />
             </BodyRow>
           );
         })}
@@ -81,8 +83,9 @@ function SubProcessors({ list }: { list: Sub[] | undefined }) {
   const [f, setF] = useState({ name: '', country: '', purpose: '', dataCategories: '', dpaSigned: false });
   const reset = { name: '', country: '', purpose: '', dataCategories: '', dpaSigned: false };
   const save = useDo(() => api.put('/compliance/registers/sub-processors', { ...f, dataCategories: csv(f.dataCategories) }), { success: t('saved'), onDone: () => { setOpen(false); setF(reset); } });
+  const confirm = useConfirm();
   const del = useDo((id: string) => api.delete(`/compliance/registers/sub-processors/${id}`));
-  const sign = useDo((x: Sub) => api.put('/compliance/registers/sub-processors', { name: x.name, country: x.country, purpose: x.purpose, dataCategories: x.dataCategories, dpaSigned: !x.dpaSigned }));
+  const sign = useDo((x: Sub) => api.put('/compliance/registers/sub-processors', { id: x.id, name: x.name, country: x.country, purpose: x.purpose, dataCategories: x.dataCategories, dpaSigned: !x.dpaSigned }));
   return (
     <CpCard title={t('registers.subs')} sub={t('registers.subsSub')} action={addBtn(t('registers.addSub'), () => setOpen(true))}>
       <TableFrame className="mt-3">
@@ -100,7 +103,7 @@ function SubProcessors({ list }: { list: Sub[] | undefined }) {
               label={t('registers.rowActions')}
               items={[
                 { label: x.dpaSigned ? t('registers.markUnsigned') : t('registers.markSigned'), onSelect: () => sign.mutate(x) },
-                { label: tc('remove'), icon: <TrashIcon size={16} />, danger: true, onSelect: () => del.mutate(x.id) },
+                { label: tc('remove'), icon: <TrashIcon size={16} />, danger: true, onSelect: async () => { if (await confirm({ title: tc('registerRemoveTitle', { name: x.name }), confirmLabel: tc('remove'), danger: true })) del.mutate(x.id); } },
               ]}
             />
           </BodyRow>
@@ -150,7 +153,7 @@ function Dpias() {
         footer={<><Button variant="ghost" onClick={() => setOpen(false)}>{t('cancel')}</Button><Button variant="primary" disabled={!title.trim()} loading={save.isPending} onClick={() => save.mutate(undefined)}>{tc('save')}</Button></>}
       >
         <div className="flex flex-col gap-3">
-          <Field label={tc('title')}>{(id) => <Input id={id} value={title} onChange={(e) => setTitle(e.target.value)} />}</Field>
+          <Field label={tc('dpiaTitle')}>{(id) => <Input id={id} value={title} onChange={(e) => setTitle(e.target.value)} />}</Field>
           <Field label={tc('template')}>{(id) => <Select id={id} value={template} onValueChange={setTemplate} options={(tpls ?? []).map((x) => ({ value: x.id, label: x.title }))} />}</Field>
           {tpl?.questions.map((q) => <Field key={q.id} label={q.text}>{(id) => <Textarea id={id} rows={1} value={answers[q.id] ?? ''} onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })} />}</Field>)}
         </div>

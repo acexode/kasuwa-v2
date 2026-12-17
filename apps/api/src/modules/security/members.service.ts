@@ -30,7 +30,7 @@ const presentMember = (m: MemberRow) => ({
   joinedAt: m.joined_at,
   attributes: m.attributes,
   roleIds: m.role_ids ?? [],
-  /** Latest activity on any live or past session scoped to this workspace. */
+  /** Latest activity on any session scoped to this workspace, or unscoped (password sign-ins carry no workspace). */
   lastActiveAt: m.last_active_at ? new Date(m.last_active_at).toISOString() : null,
   twoFactor: !!m.two_factor,
   teamNames: m.team_names ?? [],
@@ -49,7 +49,7 @@ export class MembersService {
         sql`select m.id, m.user_id, u.email, u.name, m.status, m.joined_at, m.attributes,
               u.preferences #>> '{profile,jobTitle}' as job_title, u.preferences #>> '{profile,pronunciation}' as pronunciation,
               (select array_agg(ra.role_id) from role_assignment ra where ra.target_type = 'member' and ra.target_id = m.id) as role_ids,
-              (select max(s.last_active_at) from session s where s.user_id = m.user_id and s.scope_tenant_id = m.tenant_id) as last_active_at,
+              (select max(s.last_active_at) from session s where s.user_id = m.user_id and (s.scope_tenant_id = m.tenant_id or s.scope_tenant_id is null)) as last_active_at,
               (exists (select 1 from user_totp tt where tt.user_id = m.user_id and tt.confirmed_at is not null)
                 or exists (select 1 from user_passkey pk where pk.user_id = m.user_id)) as two_factor,
               (select array_agg(t.name order by t.name) from team_member tm join team t on t.id = tm.team_id where tm.user_id = m.user_id) as team_names
@@ -149,10 +149,16 @@ export class MembersService {
     );
   }
 
+  private async assertTeamNameFree(tx: Tx, name: string, exceptId: string | null): Promise<void> {
+    const dup = await row<{ id: string }>(tx, sql`select id from team where lower(btrim(name)) = lower(btrim(${name})) and (${exceptId}::uuid is null or id <> ${exceptId}::uuid) limit 1`);
+    if (dup) throw conflict('A team with this name already exists');
+  }
+
   async createTeam(ctx: RequestContext, input: { name: string; programmeId?: string | null }) {
     const name = input.name.trim();
     if (!name) throw badRequest('Name is required', [{ field: 'name', message: 'Required' }]);
     return this.db.withTenantTx(ctx, async (tx) => {
+      await this.assertTeamNameFree(tx, name, null);
       const r = await row<{ id: string }>(tx, sql`insert into team (tenant_id, name, programme_id) values (${ctx.tenantId}, ${name}, ${input.programmeId ?? null}) returning id`);
       return { id: r!.id, name, programmeId: input.programmeId ?? null };
     });
@@ -160,6 +166,7 @@ export class MembersService {
 
   async updateTeam(ctx: RequestContext, id: string, input: { name?: string; programmeId?: string | null }): Promise<void> {
     await this.db.withTenantTx(ctx, async (tx) => {
+      if (input.name?.trim()) await this.assertTeamNameFree(tx, input.name.trim(), id);
       const r = await row(tx, sql`update team set name = coalesce(${input.name?.trim() ?? null}, name), programme_id = case when ${input.programmeId !== undefined} then ${input.programmeId ?? null}::uuid else programme_id end, updated_at = now() where id = ${id} returning id`);
       if (!r) throw notFound('Team');
     });

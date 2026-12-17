@@ -1,5 +1,6 @@
 'use client';
 
+import { PageTitle } from '@/shell/page-chrome';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -222,6 +223,7 @@ export function JourneyBuilderPage({ id }: { id?: string }) {
   return (
     <RelayPage>
       <MarketingNav current="journeys" />
+      <PageTitle>{title}</PageTitle>
       <div className="flex flex-wrap items-start gap-4">
         <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-1.5">
           <Crumbs items={[{ label: t('crumb.marketing'), href: `/${tenant}/marketing/journeys` }, { label: t('crumb.journeys'), href: `/${tenant}/marketing/journeys` }, title]} />

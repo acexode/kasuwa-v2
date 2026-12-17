@@ -8,7 +8,11 @@ import { qk } from '@/lib/query-client';
 import { targetKey, type RefTarget } from './targets';
 
 /** A reference resolved to something a human can read. */
-export type Title = { id: string; label: string; icon?: string | null; missing?: boolean };
+export type Title = {
+  id: string; label: string; icon?: string | null; missing?: boolean;
+  /** The record has no label of its own yet (a draft invoice has no number); chips show a localised stand-in. */
+  untitled?: { kind: 'draftInvoice' | 'untitled'; object: string };
+};
 
 type Waiter = { resolve: (t: Title) => void; reject: (e: unknown) => void };
 type Batch = { waiters: Map<string, Waiter[]> };
@@ -43,18 +47,34 @@ function load(key: string, id: string, run: (ids: string[]) => Promise<Map<strin
   });
 }
 
-type LabelMeta = { labelIdentifierField?: string | null } | null | undefined;
+type LabelMeta = { apiName?: string; labelSingular?: string; labelIdentifierField?: string | null } | null | undefined;
 
-/** Label of a record from its object's label-identifier field. */
-export function labelOf(meta: LabelMeta, rec: RecordRow | undefined, fallback: string): string {
+const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+
+/** A call is labelled by the party on the other end: who it was dialled to, or who it came from. */
+function callLabel(rec: RecordRow | undefined): string {
+  return rec?.direction === 'INBOUND' ? str(rec.fromNumber) || str(rec.toNumber) : str(rec?.toNumber) || str(rec?.fromNumber);
+}
+
+/** Label of a record from its object's label-identifier field, or null when it has none. */
+export function labelOrNull(meta: LabelMeta, rec: RecordRow | undefined): string | null {
+  if (meta?.apiName === 'call') {
+    const c = callLabel(rec);
+    if (c) return c;
+  }
   const key = meta?.labelIdentifierField;
   const v = key ? rec?.[key] : undefined;
   if (v && typeof v === 'object') {
     const n = v as { firstName?: string; lastName?: string; name?: string };
-    return [n.firstName, n.lastName].filter(Boolean).join(' ') || n.name || fallback;
+    return [n.firstName, n.lastName].filter(Boolean).join(' ') || n.name || null;
   }
   if (typeof v === 'number') return String(v);
-  return typeof v === 'string' && v ? v : fallback;
+  return typeof v === 'string' && v ? v : null;
+}
+
+/** Label of a record from its object's label-identifier field. */
+export function labelOf(meta: LabelMeta, rec: RecordRow | undefined, fallback: string): string {
+  return labelOrNull(meta, rec) ?? fallback;
 }
 
 async function fetchRecords(qc: QueryClient, object: string, ids: string[]): Promise<Map<string, Title>> {
@@ -63,7 +83,11 @@ async function fetchRecords(qc: QueryClient, object: string, ids: string[]): Pro
   for (let i = 0; i < ids.length; i += CHUNK) {
     const chunk = ids.slice(i, i + CHUNK);
     const res = await api.post<ListResponse<RecordRow>>(`/records/${object}/query`, { filter: { id: { in: chunk } }, limit: CHUNK, withDeleted: true });
-    for (const r of res.data) out.set(r.id, { id: r.id, label: labelOf(meta, r, r.id.slice(0, 8)), icon: meta?.icon ?? null });
+    for (const r of res.data) {
+      const label = labelOrNull(meta, r);
+      const untitled: Title['untitled'] = label ? undefined : { kind: object === 'invoice' && r.status === 'DRAFT' ? 'draftInvoice' : 'untitled', object: meta?.labelSingular ?? object };
+      out.set(r.id, { id: r.id, label: label ?? r.id.slice(0, 8), icon: meta?.icon ?? null, ...(untitled ? { untitled } : {}) });
+    }
   }
   return out;
 }

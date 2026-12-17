@@ -2,7 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Banner, Field, Input, cn, SkeletonRows } from '@kasuwa/ui';
+import { Banner, DateTimePicker, Field, Input, cn, SkeletonRows, Textarea } from '@kasuwa/ui';
+import { useFormat } from '@/lib/preferences';
 import { fieldErrors, post, useAct, useGet } from './hooks';
 import type { DispositionNode } from './types';
 
@@ -39,6 +40,7 @@ function WrapClock({ target }: { target: number }) {
 
 export function DispositionForm({ callId, onSaved }: { callId: string; onSaved?: () => void }) {
   const t = useTranslations('telephony.disposition');
+  const fmt = useFormat();
   const tree = useGet<{ tree: { nodes: DispositionNode[] } | null }>(`/dispositions/calls/${callId}`);
   const [code, setCode] = useState('');
   const [notes, setNotes] = useState('');
@@ -48,7 +50,7 @@ export function DispositionForm({ callId, onSaved }: { callId: string; onSaved?:
   const nodes = flatten(tree.data?.tree?.nodes ?? []);
   const node = nodes.find((n) => n.code === code);
   const save = useAct(
-    () => post(`/dispositions/calls/${callId}/record`, { code, notes: notes || undefined, fields, callbackAt: node?.callback && callbackAt ? new Date(callbackAt).toISOString() : undefined }),
+    () => post(`/dispositions/calls/${callId}/record`, { code, notes: notes || undefined, fields, callbackAt: node?.callback && callbackAt ? callbackAt : undefined }),
     { success: t('saved'), onDone: () => { setErrors({}); onSaved?.(); } },
   );
   const submit = () => save.mutate(undefined, { onError: (e) => setErrors(fieldErrors(e)) });
@@ -85,13 +87,13 @@ export function DispositionForm({ callId, onSaved }: { callId: string; onSaved?:
       ))}
       <section className="flex flex-col gap-1.5">
         <span className={eyebrow}>{t('summary')}</span>
-        <textarea aria-label={t('notes')} rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} className="rounded-[8px] bg-transparent px-2.5 py-2 text-[13.5px] leading-[1.5] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus:shadow-[inset_0_0_0_1.5px_var(--k-jade)]" />
+        <Textarea aria-label={t('notes')} rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} className="px-2.5 py-2 text-[13.5px] leading-[1.5]" />
         {errors.notes && <p role="alert" className="m-0 text-[12px] text-status-critical-text">{errors.notes}</p>}
       </section>
       {node?.callback && (
         <section className="flex flex-col gap-1.5">
           <span className={eyebrow}>{t('followUp')}</span>
-          <Field label={t('callbackAt')} error={errors.callbackAt}>{(id) => <Input id={id} type="datetime-local" value={callbackAt} onChange={(e) => setCallbackAt(e.target.value)} />}</Field>
+          <Field label={t('callbackAt')} error={errors.callbackAt}>{(id) => <DateTimePicker id={id} value={callbackAt || null} onValueChange={(v) => setCallbackAt(v ?? '')} locale={fmt.locale} weekStartsOn={fmt.weekStartsOn} />}</Field>
         </section>
       )}
       <div className="flex items-center gap-3">

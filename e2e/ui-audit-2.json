@@ -1,0 +1,26 @@
+[
+ {
+  "route": "settings/pipelines",
+  "viewport": "desktop",
+  "kind": "raw browser form control",
+  "detail": "textarea[textarea]"
+ },
+ {
+  "route": "settings/pipelines",
+  "viewport": "phone",
+  "kind": "raw browser form control",
+  "detail": "textarea[textarea]"
+ },
+ {
+  "route": "tasks",
+  "viewport": "desktop",
+  "kind": "raw browser form control",
+  "detail": "select[select-one]"
+ },
+ {
+  "route": "tasks",
+  "viewport": "phone",
+  "kind": "raw browser form control",
+  "detail": "select[select-one]"
+ }
+]

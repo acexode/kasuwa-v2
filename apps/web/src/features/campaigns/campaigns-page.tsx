@@ -6,7 +6,9 @@ import { Button, Card, Field, Input, Select, Skeleton, Tag, Textarea } from '@ka
 import { api } from '@/lib/api';
 import { useAction, useList } from '@/features/email/hooks';
 import { BreadcrumbSlot } from '@/shell/page-chrome';
-import { CampaignEditor } from './campaign-editor';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { getTenant } from '@/lib/api';
 
 type Campaign = { id: string; name: string; subject: string; status: string };
 type Stats = { recipients: number; sent: number; delivered: number; opened: number; clicked: number; bounced: number; complained: number; unsubscribed: number; suppressed: number };
@@ -40,12 +42,14 @@ export function CampaignsPage() {
   const campaigns = useList<Campaign>('/campaigns');
   const lists = useList<CList>('/campaigns/lists');
   const topics = useList<Topic>('/campaigns/topics');
+  const router = useRouter();
   const [listName, setListName] = useState('');
   const [members, setMembers] = useState('');
   const [listId, setListId] = useState('');
   const [topicName, setTopicName] = useState('');
   const schedule = useAction((id: string) => api.post(`/campaigns/${id}/schedule`, {}), { success: t('scheduled') });
   const cancel = useAction((id: string) => api.post(`/campaigns/${id}/cancel`));
+  const resend = useAction((id: string) => api.post<{ data: { id: string } }>(`/campaigns/${id}/resend-non-openers`, {}), { success: t('resendCreated'), onDone: (r) => router.push(`/${getTenant()}/campaigns/${r.data.id}?step=setup`) });
   const createList = useAction(() => api.post('/campaigns/lists', { name: listName }), { onDone: () => setListName('') });
   const addMembers = useAction(() => api.post(`/campaigns/lists/${listId}/members`, { members: members.split(/[\n,;]+/).map((e) => e.trim()).filter(Boolean).map((email) => ({ email })) }), { success: t('membersAdded'), onDone: () => setMembers('') });
   const createTopic = useAction(() => api.post('/campaigns/topics', { name: topicName }), { onDone: () => setTopicName('') });
@@ -53,7 +57,7 @@ export function CampaignsPage() {
     <div className="mx-auto flex max-w-4xl flex-col gap-4 p-6">
       <BreadcrumbSlot><span className="font-medium">{t('title')}</span></BreadcrumbSlot>
       <h1 className="text-xl font-semibold">{t('title')}</h1>
-      <CampaignEditor />
+      <div><Button variant="primary" onClick={() => router.push(`/${getTenant()}/campaigns/new`)}>{t('new')}</Button></div>
 
       {campaigns.isLoading ? <Skeleton className="h-24" /> : campaigns.data?.map((c) => (
         <Card key={c.id} className="flex flex-col gap-2">
@@ -62,7 +66,9 @@ export function CampaignsPage() {
             <Tag color={c.status === 'sent' ? 'green' : c.status === 'sending' ? 'blue' : c.status === 'cancelled' ? 'red' : 'gray'}>{t(`status.${c.status}`)}</Tag>
             <span className="text-sm text-fg-muted">{c.subject}</span>
             <span className="ml-auto flex gap-2">
+              {c.status === 'draft' && <Link href={`/${getTenant()}/campaigns/${c.id}`} className="inline-flex items-center text-sm font-medium">{t('edit')}</Link>}
               {c.status === 'draft' && <Button size="sm" variant="primary" onClick={() => schedule.mutate(c.id)}>{t('sendNow')}</Button>}
+              {c.status === 'sent' && <Button size="sm" onClick={() => resend.mutate(c.id)}>{t('resend')}</Button>}
               {(c.status === 'scheduled' || c.status === 'sending') && <Button size="sm" variant="danger" onClick={() => cancel.mutate(c.id)}>{t('cancel')}</Button>}
             </span>
           </div>

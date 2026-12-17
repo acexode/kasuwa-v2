@@ -34,10 +34,19 @@ export function targetOptions(fields: ImportPreview['fields']): { value: string;
   return out;
 }
 
+type Preflight = { ok: boolean; warnings: { code: string; severity: 'high' | 'medium' | 'info'; message: string }[] };
+
+/** Picks the field to recognise an existing record by when none is chosen yet: email, then phone, then the first mapped column. */
+export function defaultMatchTarget(mapping: ColumnMapping[]): string {
+  const mapped = mapping.map((m) => m.target).filter((x): x is string => !!x);
+  return mapped.find((x) => x.startsWith('emails.')) ?? mapped.find((x) => x.startsWith('phones.')) ?? mapped[0] ?? '';
+}
+
 type Template = { id: string; name: string; mapping: { header: string; target: string | null }[]; options: Record<string, unknown> };
 
 export function ImportWizard({ object }: { object: string }) {
   const t = useTranslations('import');
+  const tm = useTranslations('migration');
   const router = useRouter();
   const { tenant } = useParams<{ tenant: string }>();
   const meta = useObjectMeta(object);
@@ -52,6 +61,11 @@ export function ImportWizard({ object }: { object: string }) {
   const [validation, setValidation] = useState<Validation | null>(null);
   const [busy, setBusy] = useState(false);
   const [tplName, setTplName] = useState('');
+  const [presetNote, setPresetNote] = useState<{ matched: number; unmatched: number } | null>(null);
+  const [preflight, setPreflight] = useState<Preflight | null>(null);
+  const [queuedPolls, setQueuedPolls] = useState(0);
+  const [riskOk, setRiskOk] = useState(false);
+  const [presetId, setPresetId] = useState<string | undefined>();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -59,6 +73,12 @@ export function ImportWizard({ object }: { object: string }) {
     queryKey: ['import-templates', meta.data?.id],
     enabled: !!meta.data?.id && step === 'map',
     queryFn: async () => (await api.get<ListResponse<Template>>('/import-templates', { query: { objectId: meta.data!.id } })).data,
+  });
+
+  const presets = useQuery({
+    queryKey: ['import-presets', object],
+    enabled: step === 'map',
+    queryFn: async () => (await api.get<ListResponse<{ id: string; label: string }>>('/import-presets', { query: { object } })).data,
   });
 
   const guard = async (fn: () => Promise<void>) => {
@@ -89,19 +109,36 @@ export function ImportWizard({ object }: { object: string }) {
     return (await api.put<ItemResponse<ImportJob>>(`/imports/${job!.id}/config`, { sheet, headerRow, mapping, options })).data;
   };
 
+  const applyPreset = (id: string) => guard(async () => {
+    setPresetId(id);
+    const r = (await api.post<ItemResponse<{ mapping: ColumnMapping[]; matched: unknown[]; unmatchedHeaders: string[] }>>(`/imports/${job!.id}/apply-preset`, { presetId: id })).data;
+    setMapping(r.mapping);
+    setPresetNote({ matched: r.matched.length, unmatched: r.unmatchedHeaders.length });
+  });
+
   const startRun = () => guard(async () => {
     await configure();
+    const pf = (await api.get<ItemResponse<Preflight>>(`/imports/${job!.id}/preflight`, { query: { presetId } })).data;
+    setPreflight(pf);
+    if (!pf.ok && !riskOk) return; // high-severity warning: the person must tick the box and press Import again
     await api.post(`/imports/${job!.id}/start`);
     setStep('run');
+    // A failed status check (API restarting, flaky network) must not end the progress view: the import keeps running server-side.
+    let failures = 0;
     const poll = () => {
       timer.current = setTimeout(async () => {
         try {
           const j = (await api.get<ItemResponse<ImportJob>>(`/imports/${job!.id}`)).data;
+          failures = 0;
           setJob((o) => ({ ...o, ...j }));
+          setQueuedPolls((n) => (j.status === 'QUEUED' ? n + 1 : 0));
           if (j.status === 'DONE' || j.status === 'FAILED') setStep('results');
           else poll();
-        } catch (e) { notify.error(e); }
-      }, 800);
+        } catch (e) {
+          if (++failures === 3) notify.error(e);
+          poll();
+        }
+      }, failures ? Math.min(800 * 2 ** failures, 10_000) : 800);
     };
     poll();
   });
@@ -110,7 +147,8 @@ export function ImportWizard({ object }: { object: string }) {
   const mappedCount = mapping.filter((m) => m.target).length;
   const NONE = '__none__';
   const stepIdx = STEPS.indexOf(step);
-  const pct = job?.totalRows ? Math.round((job.processedRows / job.totalRows) * 100) : 0;
+  const total = job?.totalRows ?? preview?.totalRows ?? null;
+  const pct = total ? Math.min(100, Math.round(((job?.processedRows ?? 0) / total) * 100)) : 0;
   const unmatched = preview ? preview.header.length - mappedCount : 0;
   const sample = (i: number) => (preview?.rows.slice(0, 2) ?? []).map((r) => String(r.cells[i] ?? '')).filter(Boolean).join(' · ');
   const labelOf = (target: string | null) => targets.find((x) => x.value === target)?.label ?? target ?? '';
@@ -146,7 +184,7 @@ export function ImportWizard({ object }: { object: string }) {
           <h1 className="mb-1.5 mt-2 text-[length:var(--k-type-display,32px)] font-semibold leading-[1.15] tracking-[-0.025em] max-sm:text-2xl">{t(`title.${step}`)}</h1>
           {step === 'map' && job && preview ? (
             <p className="m-0 text-[15px] text-slate-strong">
-              <span className="font-mono text-sm">{job.fileName}</span> · {t('rowsAndColumns', { rows: job.totalRows ?? preview.rows.length, columns: preview.header.length })} {t('matchedSummary', { matched: mappedCount, need: unmatched })}
+              <span className="font-mono text-sm">{job.fileName}</span> · {t('rowsAndColumns', { rows: preview.totalRows ?? job.totalRows ?? preview.rows.length, columns: preview.header.length })} {t('matchedSummary', { matched: mappedCount, need: unmatched })}
             </p>
           ) : (
             <p className="m-0 text-[15px] text-slate-strong">{t(`lead.${step}`)}</p>
@@ -214,6 +252,12 @@ export function ImportWizard({ object }: { object: string }) {
                     );
                   })}
                 </div>
+                {(presets.data?.length ?? 0) > 0 && (
+                  <div className="flex flex-col gap-2">
+                    <Select aria-label={tm('preset')} placeholder={tm('presetPlaceholder')} className="!w-72" onValueChange={(id) => void applyPreset(id)} options={presets.data!.map((x) => ({ value: x.id, label: x.label }))} />
+                    {presetNote && <Banner tone="warning" title={tm('presetApplied', { matched: presetNote.matched, unmatched: presetNote.unmatched })}>{tm('presetUnverified')}</Banner>}
+                  </div>
+                )}
                 <div className="flex flex-wrap items-center gap-2">
                   {(templates.data?.length ?? 0) > 0 && (
                     <Select aria-label={t('applyTemplate')} placeholder={t('applyTemplate')} className="!w-56" onValueChange={(id) => { const tp = templates.data!.find((x) => x.id === id); if (tp) setMapping(applyTemplate(preview.header, tp.mapping)); }} options={templates.data!.map((x) => ({ value: x.id, label: x.name }))} />
@@ -228,7 +272,7 @@ export function ImportWizard({ object }: { object: string }) {
                   <span className="text-[11px] font-semibold tracking-[0.08em] text-slate">{t('duplicatesHeading')}</span>
                   {(['update', 'skip', 'create'] as const).map((d) => (
                     <label key={d} className="flex cursor-pointer gap-2.5 border-b border-divider py-3">
-                      <input type="radio" name="dedup" className="sr-only" checked={dedup === d} onChange={() => setDedup(d)} />
+                      <input type="radio" name="dedup" className="sr-only" checked={dedup === d} onChange={() => { setDedup(d); if (d !== 'create' && !matchOn) setMatchOn(defaultMatchTarget(mapping)); }} />
                       <span aria-hidden className={cn('mt-0.5 size-4 flex-none rounded-full bg-surface', dedup === d ? 'shadow-[inset_0_0_0_5px_var(--k-jade)]' : 'shadow-[inset_0_0_0_1.5px_var(--k-text-disabled)]')} />
                       <span className="flex flex-col gap-0.5">
                         <span className="text-sm font-semibold">{t(`dedup.${d}`)}{d === 'update' && <span className="ml-2 text-xs font-medium text-slate">{t('recommended')}</span>}</span>
@@ -246,7 +290,7 @@ export function ImportWizard({ object }: { object: string }) {
                 </section>
                 <section className="flex flex-col gap-1.5 rounded-control bg-field px-4 py-3.5">
                   <span className="text-[11px] font-semibold tracking-[0.08em] text-slate">{t('willHappen')}</span>
-                  <div className="flex justify-between py-1 text-sm"><span className="text-slate-strong">{t('rowsInFile')}</span><span className="font-semibold tabular-nums">{job?.totalRows ?? preview.rows.length}</span></div>
+                  <div className="flex justify-between py-1 text-sm"><span className="text-slate-strong">{t('rowsInFile')}</span><span className="font-semibold tabular-nums">{preview.totalRows ?? job?.totalRows ?? preview.rows.length}</span></div>
                   <div className="flex justify-between py-1 text-sm"><span className="text-slate-strong">{t('columnsMapped')}</span><span className="font-semibold tabular-nums">{mappedCount}</span></div>
                   {validation && (
                     <div role="status" className="flex flex-col gap-1">
@@ -259,15 +303,23 @@ export function ImportWizard({ object }: { object: string }) {
                       )}
                     </div>
                   )}
-                  <Button variant="secondary" size="sm" disabled={busy || !mappedCount} className="mt-1 self-start" onClick={() => void guard(async () => { await configure(); setValidation((await api.post<ItemResponse<Validation>>(`/imports/${job!.id}/validate`)).data); })}>{t('validate')}</Button>
+                  <Button variant="secondary" size="sm" disabled={busy || !mappedCount} className="mt-1 self-start" onClick={() => void guard(async () => { await configure(); setValidation((await api.post<ItemResponse<Validation>>(`/imports/${job!.id}/validate-all`)).data); })}>{t('validate')}</Button>
                 </section>
               </aside>
             </div>
+            {preflight && preflight.warnings.filter((w) => w.severity !== 'info').length > 0 && (
+              <Banner tone={preflight.ok ? 'warning' : 'danger'} title={tm('preflightTitle')} action={<a className="underline" href={`/${tenant}/migration`}>{tm('preflightLink')}</a>}>
+                <ul className="m-0 list-disc pl-5">{preflight.warnings.filter((w) => w.severity !== 'info').map((w) => <li key={w.code}>{w.message}</li>)}</ul>
+                {!preflight.ok && (
+                  <label className="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={riskOk} onChange={(e) => setRiskOk(e.target.checked)} />{tm('preflightConfirm')}</label>
+                )}
+              </Banner>
+            )}
             <div className="flex items-center gap-3">
               <button type="button" onClick={() => setStep('sheet')} className="text-sm text-slate-strong hover:underline">← {t('chooseDifferent')}</button>
               <span className="flex-1" />
               {unmatched > 0 && <span className="text-[13px] text-champagne-text">{t('needDecision', { count: unmatched })}</span>}
-              <Button variant="primary" disabled={busy || !mappedCount || (dedup !== 'create' && !matchOn)} onClick={startRun} className="!h-[42px] !rounded-control !px-[18px] !text-[14.5px]">{t('importRows', { count: job?.totalRows ?? preview.rows.length })}</Button>
+              <Button variant="primary" disabled={busy || !mappedCount || (dedup !== 'create' && !matchOn)} onClick={startRun} className="!h-[42px] !rounded-control !px-[18px] !text-[14.5px]">{t('importRows', { count: preview.totalRows ?? job?.totalRows ?? preview.rows.length })}</Button>
             </div>
           </>
         )}
@@ -275,7 +327,8 @@ export function ImportWizard({ object }: { object: string }) {
         {step === 'run' && job && (
           <section className="flex max-w-[720px] flex-col gap-3" aria-live="polite">
             <ProgressBar label={t('importing')} value={job.status === 'DONE' ? 100 : pct} />
-            <p className="m-0">{t('progress', { done: job.processedRows, total: job.totalRows ?? '…' })}</p>
+            <p className="m-0">{t('progress', { done: job.processedRows, total: total ?? '…' })}</p>
+            {job.status === 'QUEUED' && queuedPolls >= 10 && <Banner tone="warning" title={tm('waitingForWorker')}>{tm('waitingForWorkerHint')}</Banner>}
           </section>
         )}
 

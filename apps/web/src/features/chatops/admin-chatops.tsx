@@ -4,6 +4,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { PlusIcon, Sheet, Skeleton, Switch } from '@kasuwa/ui';
 import { api } from '@/lib/api';
+import { isHttpUrl } from '@/lib/validate';
+import { useConfirm } from '@/shell/confirm';
 import { relRowBtn, Surface } from '@/features/relay/relay-ui';
 import { btnPrimary32, CardHead, MoreMenu, shortDate, StatusDot } from '@/features/channels/ch-ui';
 import { SettingsPage } from '@/features/settings/chrome';
@@ -15,6 +17,7 @@ type Install = { id: string; provider: 'slack' | 'teams' | 'log'; teamName: stri
 type Route = { eventType: string; channel: string };
 type Msg = { id: string; eventType: string; channel: string | null; status: string; error: string | null; createdAt: string };
 type Link = { id: string; provider: string; teamName: string | null; createdAt?: string };
+const httpsOk = (v: string): boolean => !v.trim() || (/^https:\/\//i.test(v.trim()) && isHttpUrl(v));
 const EVENTS = ['assignment', 'mention', 'approval', 'sla.warning', 'sla.breached'] as const;
 const COMMANDS = ['search', 'task', 'approve', 'link'] as const;
 const COMMAND_TEXT: Record<(typeof COMMANDS)[number], string> = { search: '/kasuwa search acme', task: '/kasuwa task Call Ada', approve: '/kasuwa approve <id>', link: '/kasuwa link' };
@@ -55,11 +58,11 @@ function TeamsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: b
   const add = useAdminAction('chatops', () => api.post('/chatops/installs', { provider: 'teams', externalTeamId: f.externalTeamId, teamName: f.teamName || undefined, secrets: { webhookUrl: f.webhookUrl, securityToken: f.securityToken || undefined } }), { success: t('teamsAdded'), onDone: () => { setF({ externalTeamId: '', teamName: '', webhookUrl: '', securityToken: '' }); onOpenChange(false); } });
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={ti('teamsTitle')} subtitle={ti('teamsHint')} closeLabel={ti('close')} className="!max-w-[480px]"
-      footer={<><button type="button" className={relRowBtn} onClick={() => onOpenChange(false)}>{ti('cancel')}</button><button type="button" className={`${btnPrimary32} !h-9`} disabled={!f.externalTeamId || !f.webhookUrl || add.isPending} onClick={() => add.mutate(undefined)}>{t('addTeams')}</button></>}>
+      footer={<><button type="button" className={relRowBtn} onClick={() => onOpenChange(false)}>{ti('cancel')}</button><button type="button" className={`${btnPrimary32} !h-9`} disabled={!f.externalTeamId.trim() || !f.webhookUrl || !httpsOk(f.webhookUrl) || add.isPending} onClick={() => add.mutate(undefined)}>{t('addTeams')}</button></>}>
       <div className="flex flex-col gap-5 p-6">
         <Labelled label={t('teamsId')}>{(id) => <YouInput id={id} value={f.externalTeamId} onChange={(e) => setF({ ...f, externalTeamId: e.target.value })} />}</Labelled>
         <Labelled label={t('teamsName')}>{(id) => <YouInput id={id} value={f.teamName} onChange={(e) => setF({ ...f, teamName: e.target.value })} />}</Labelled>
-        <Labelled label={t('webhook')} hint={t('webhookHint')}>{(id) => <YouInput id={id} type="url" value={f.webhookUrl} onChange={(e) => setF({ ...f, webhookUrl: e.target.value })} />}</Labelled>
+        <Labelled label={t('webhook')} hint={t('webhookHint')} error={httpsOk(f.webhookUrl) ? undefined : ti('badUrl')}>{(id) => <YouInput id={id} type="url" value={f.webhookUrl} onChange={(e) => setF({ ...f, webhookUrl: e.target.value })} />}</Labelled>
         <Labelled label={t('securityToken')} hint={t('securityHint')}>{(id) => <YouInput id={id} type="password" autoComplete="off" value={f.securityToken} onChange={(e) => setF({ ...f, securityToken: e.target.value })} />}</Labelled>
       </div>
     </Sheet>
@@ -81,6 +84,7 @@ export function ChatOpsAdminPage() {
   const test = useAdminAction('chatops', (id: string) => api.post(`/chatops/installs/${id}/test`), { success: t('testSent') });
   const confirm = useAdminAction('chatops', () => api.post('/chatops/links/confirm', { code }), { success: t('linked'), onDone: () => setCode('') });
   const unlink = useAdminAction('chatops', (id: string) => api.delete(`/chatops/links/${id}`));
+  const confirmAsk = useConfirm();
   const list = installs.data ?? [];
   const hasTeams = list.some((i) => i.provider === 'teams');
   const failed = (log.data ?? []).filter((m) => m.status === 'failed').length;
@@ -95,7 +99,7 @@ export function ChatOpsAdminPage() {
               <div key={l.id} className="flex items-center gap-3">
                 <LetterMark name={l.provider} size={32} />
                 <span className="flex min-w-0 flex-1 flex-col"><span className="truncate text-[14px] font-semibold">{l.teamName ?? l.provider}</span><span className="truncate text-[12px] text-slate">{ti('linkedVia', { provider: l.provider === 'teams' ? 'Teams' : 'Slack', date: shortDate(l.createdAt, locale) })}</span></span>
-                <button type="button" className="border-0 bg-transparent px-2 text-md font-medium text-slate-strong hover:underline" onClick={() => unlink.mutate(l.id)}>{t('unlink')}</button>
+                <button type="button" className="border-0 bg-transparent px-2 text-md font-medium text-slate-strong hover:underline" onClick={async () => { if (await confirmAsk({ title: ti('unlinkTitle'), description: ti('unlinkBody'), danger: true })) unlink.mutate(l.id); }}>{t('unlink')}</button>
               </div>
             )) : <span className="text-[13px] leading-normal text-slate">{t('linkHint')}</span>}
             <div className="flex items-end gap-2">
@@ -126,7 +130,7 @@ export function ChatOpsAdminPage() {
                   <span className="truncate text-[13px] text-slate">{ti('added', { date: shortDate(i.createdAt, locale) })}</span>
                 </div>
                 <button type="button" className={relRowBtn} onClick={() => test.mutate(i.id)}>{t('test')}</button>
-                <MoreMenu label={ti('actions')} items={[{ label: t('remove'), danger: true, onSelect: () => revoke.mutate(i.id) }]} />
+                <MoreMenu label={ti('actions')} items={[{ label: t('remove'), danger: true, onSelect: async () => { if (await confirmAsk({ title: ti('removeTitle', { name }), description: ti('removeBody'), danger: true })) revoke.mutate(i.id); } }]} />
               </div>
             </div>
             <Routes install={i} />

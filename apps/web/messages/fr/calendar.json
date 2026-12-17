@@ -3,6 +3,13 @@
   "title": "Mon calendrier",
   "widget": "Réunions",
   "empty": "Aucun événement sur cette période.",
+  "range": {
+    "label": "Période",
+    "next14": "2 prochaines semaines",
+    "next30": "30 prochains jours",
+    "next90": "3 prochains mois",
+    "past30": "30 derniers jours"
+  },
   "allDay": "Toute la journée",
   "untitled": "(sans titre)",
   "join": "Rejoindre",
@@ -10,6 +17,7 @@
   "titleField": "Titre",
   "starts": "Début",
   "ends": "Fin",
+  "endBeforeStart": "La fin doit être après le début.",
   "attendees": "Participants (adresses e-mail)",
   "recurrence": "Répétition",
   "rec": {

@@ -13,15 +13,17 @@ import { CommandsService } from '../navigation/commands.service';
 import { NavigationService } from '../navigation/navigation.service';
 import { NotificationsController } from '../notifications/notifications.controller';
 import { NotificationService } from '../notifications/notifications.service';
+import { SetupController } from '../setup/setup.controller';
+import { SetupService } from '../setup/setup.service';
 import { TimelineController } from '../timeline/timeline.controller';
 import { TimelineActivityService } from '../timeline/timeline.service';
 
 export const ActivitiesModuleControllers = [
   LayoutsController, NavigationController, CommandsController, NotesController, TasksController, CommentsController,
-  FilesController, FileDownloadController, ArticleImageController, MembersController, NotificationsController, TimelineController,
+  FilesController, FileDownloadController, ArticleImageController, MembersController, NotificationsController, TimelineController, SetupController,
 ];
 
 export const ActivitiesProviders = [
   LayoutsService, NavigationService, CommandsService, NotesService, TasksService, CommentsService, MentionsService,
-  FilesService, StorageSweepService, NotificationService, TimelineActivityService,
+  FilesService, StorageSweepService, NotificationService, TimelineActivityService, SetupService,
 ];

@@ -1,12 +1,13 @@
 'use client';
 
+import { PageTitle } from '@/shell/page-chrome';
 import { userDateTimeFormat } from '@/lib/locale-defaults';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Banner, CheckIcon, ChevronDownIcon, DatePicker, Select, Skeleton, Switch, WarningIcon, cn, initials } from '@kasuwa/ui';
+import { Banner, CheckIcon, ChevronDownIcon, DatePicker, Select, Skeleton, Switch, WarningIcon, cn, initials, Textarea } from '@kasuwa/ui';
 import { useConfirm } from '@/shell/confirm';
 import { ApiError, api, getTenant } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -17,6 +18,7 @@ import { useMk, useMkAction, useRecords, type IntegrationStatus } from './hooks'
 import { Crumbs, Pill, RelayPage, Seg, relBtn, relPrimary } from '@/features/relay/relay-ui';
 import { eyebrow } from '@/features/relay/detail-ui';
 import { TestSendButton } from './test-send-button';
+import { emailCampaignUrl } from '@/features/campaigns/urls';
 
 type Channel = 'whatsapp' | 'sms' | 'email';
 type EventAud = { eventId: string; status: 'registered' | 'confirmed' | 'checked_in' | 'no_show' };
@@ -243,6 +245,7 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
   return (
     <RelayPage>
       <MarketingNav current="broadcasts" />
+      <PageTitle>{title}</PageTitle>
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-1.5">
           <Crumbs items={[{ label: t('crumb.marketing'), href: `/${tenant}/marketing/broadcasts` }, { label: t('crumb.broadcasts'), href: `/${tenant}/marketing/broadcasts` }, title]} />
@@ -275,7 +278,7 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
           {step === 'channel' && (
             <section className={card}>
               {cardHead('channel')}
-              <Seg size={32} className="w-full [&>button]:flex-1 [&>button]:justify-center" label={t('step.channelTitle')} value={channel} onChange={(c) => { setChannel(c); setTpl({ params: [] }); }} options={[{ value: 'whatsapp', label: 'WhatsApp' }, { value: 'sms', label: 'SMS' }, { value: 'email', label: 'Email' }]} />
+              <Seg size={32} className="w-full [&>button]:flex-1 [&>button]:justify-center" label={t('step.channelTitle')} value={channel} onChange={(c) => { if (c === 'email' && !id) { router.push(emailCampaignUrl(tenant ?? '', { segment: segmentId, event: eventAud?.eventId, status: eventAud?.status })); return; } setChannel(c); setTpl({ params: [] }); }} options={[{ value: 'whatsapp', label: 'WhatsApp' }, { value: 'sms', label: 'SMS' }, { value: 'email', label: 'Email' }]} />
               <p className="m-0 text-[13px] text-slate">{t(channel === 'whatsapp' ? 'channelNoteWa' : channel === 'email' ? 'channelNoteEmail' : 'channelNoteSms')}</p>
               {channel !== 'email' && status.data && !status.data.channelsConfigured && <p className="m-0 flex items-center gap-2 text-[13px] text-champagne-text"><WarningIcon size={14} aria-hidden />{t('channelsOff')}</p>}
               {next()}
@@ -306,7 +309,7 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
                 <>
                   <label className="flex flex-col gap-1"><span className="text-[13px] font-medium">{t('emailSubject')}</span><input value={emailSubject} onChange={(e) => setEmailSubject(e.target.value)} className={box} /></label>
                   <label className="flex flex-col gap-1"><span className="text-[13px] font-medium">{t('emailBody')}</span>
-                    <textarea rows={8} value={body} onChange={(e) => setBody(e.target.value)} className="min-h-[160px] rounded-[10px] bg-surface px-3 py-2.5 text-[14px] leading-[1.55] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus:shadow-[inset_0_0_0_2px_var(--k-jade)]" />
+                    <Textarea rows={8} value={body} onChange={(e) => setBody(e.target.value)} className="min-h-[160px] px-3 py-2.5 text-[14px] leading-[1.55]" />
                     <span className="text-[12px] text-slate">{t('emailHint', { merge: MERGE[0].value })}</span>
                   </label>
                   <label className="flex flex-col gap-1"><span className="text-[13px] font-medium">{t('emailFrom')}</span><input type="email" value={fromEmail} onChange={(e) => { setFromEmail(e.target.value); setSenderMissing(false); }} placeholder="news@yourcompany.com" className={box} /><span className="text-[12px] text-slate">{t('emailFromHint')}</span></label>
@@ -314,7 +317,7 @@ export function BroadcastComposerPage({ id }: { id?: string }) {
                 </>
               ) : (
                 <label className="flex flex-col gap-1"><span className="text-[13px] font-medium">{t('smsBody')}</span>
-                  <textarea rows={5} value={body} onChange={(e) => setBody(e.target.value)} className="min-h-[110px] rounded-[10px] bg-surface px-3 py-2.5 text-[14px] leading-[1.55] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus:shadow-[inset_0_0_0_2px_var(--k-jade)]" />
+                  <Textarea rows={5} value={body} onChange={(e) => setBody(e.target.value)} className="min-h-[110px] px-3 py-2.5 text-[14px] leading-[1.55]" />
                   <span className="text-[12px] text-slate">{t('smsHint', { count: body.length })}</span>
                 </label>
               )}

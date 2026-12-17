@@ -6,7 +6,7 @@ import { badRequest, conflict, notFound, parse } from '../../core/http/problem';
 import { systemContext, type RequestContext } from '../../core/request-context/request-context';
 import { renderMergeFields } from '../messaging/merge-fields';
 import { verdict, wilson, type Verdict } from './ab-stats';
-import { AbTestService } from './ab-tests.service';
+import { AbTestService, EMAIL_AB_VARIABLES } from './ab-tests.service';
 import { BroadcastsService } from './broadcasts.service';
 import { STAGE_TYPE } from './opportunity-stage';
 import { CHANNEL_SEND_PORT, CONSENT_PORT, denyConsentFallback, unavailableChannelFallback, type ChannelSendPort, type ConsentPort } from './ports';
@@ -16,10 +16,15 @@ const BATCH = 200;
 const BOUGHT_WINDOW_MS = 14 * 86_400_000;
 const HOUR = 3_600_000;
 
+/** Every thing a test can vary. The first group is for WhatsApp and SMS tests (this engine), the second for email tests (set up on a campaign, shown here in the same shape). */
+export const CHAT_AB_VARIABLES = ['body', 'language', 'send_time', 'offer', 'other'] as const;
+export const AB_VARIABLES = [...CHAT_AB_VARIABLES, ...EMAIL_AB_VARIABLES] as const;
+export type AbVariable = (typeof AB_VARIABLES)[number];
+
 export const AbExperimentInput = z.object({
   name: z.string().trim().min(1).max(120),
   channel: z.enum(['whatsapp', 'sms']),
-  variable: z.enum(['body', 'language', 'send_time', 'offer', 'other']).default('body'),
+  variable: z.enum(CHAT_AB_VARIABLES).default('body'),
   segmentId: z.string().uuid(),
   testPercent: z.number().int().min(1).max(100).default(20),
   metric: z.enum(['reply', 'read', 'bought']).default('reply'),
@@ -318,7 +323,9 @@ export class AbExperimentsService {
     const results: VariantResult[] = t.variants.map((v) => {
       const x = metric === 'click' ? v.clicked : v.opened;
       const [rate, low, high] = wilson(x, v.sent);
-      return { id: v.id, label: v.label, name: v.subject, body: '', sent: v.sent, read: v.opened, replied: 0, bought: 0, revenueMinor: '0', x, rate, low, high };
+      // The version's name is the thing that differs: its subject, preheader, sender name, or just its label for a whole-body test.
+      const name = t.variable === 'preheader' ? (v.preheader ?? '') : t.variable === 'from_name' ? (v.fromName ?? '') : t.variable === 'content' ? v.label : v.subject;
+      return { id: v.id, label: v.label, name, body: '', sent: v.sent, read: v.opened, replied: 0, bought: 0, revenueMinor: '0', x, rate, low, high };
     });
     const threshold = 95;
     const v = verdict(results.map((r) => ({ id: r.id, label: r.label, n: r.sent, x: r.x })), threshold);
@@ -326,7 +333,7 @@ export class AbExperimentsService {
     const runner = results.find((r) => r.id === v.runnerUpId);
     const waiting = (await this.db.withTenantTx(ctx, (tx) => row<{ n: number }>(tx, sql`select count(*)::int n from campaign_delivery where campaign_id = ${id} and held`)))?.n ?? 0;
     return {
-      id, name: c.name, channel: 'email', legacy: true, variable: 'subject', status: t.status === 'decided' ? 'done' : (t.status as 'draft' | 'testing'), segmentId: null, segmentName: null,
+      id, name: c.name, channel: 'email', legacy: true, variable: t.variable, status: t.status === 'decided' ? 'done' : (t.status as 'draft' | 'testing'), segmentId: null, segmentName: null,
       testPercent: t.testPercent, metric, measureHours: t.winnerAfterHours, confidenceThreshold: threshold, autoSendAt: measureEndsAt,
       startedAt: t.startedAt, endedAt: null, winnerSentAt: null, measureEndsAt, measureElapsed: elapsed, createdAt: c.created_at, winnerVariantId: t.winnerVariantId,
       phase: t.status === 'draft' ? 'draft' : t.status === 'decided' ? 'done' : elapsed ? 'pick' : 'running',

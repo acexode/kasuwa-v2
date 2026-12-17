@@ -64,7 +64,10 @@
     "moderators": "Moderators",
     "moderatorsHelp": "Get notified about new items.",
     "noModerators": "Nobody holds a moderator role yet.",
-    "moderatorsHint": "Anyone whose role has the community moderation permission. Change it under Roles and permissions."
+    "moderatorsHint": "Anyone whose role has the community moderation permission. Change it under Roles and permissions.",
+    "categoryAdded": "Category added.",
+    "categoryName": "Category name",
+    "addCategory": "Add category"
   },
   "general": {
     "title": "General",
@@ -118,7 +121,7 @@
     "removeSite": "Remove {site}",
     "danger": "Delete workspace",
     "dangerHelp": "This can’t be undone.",
-    "deleteBody": "Removes access for all {count} members and deletes every record. Export first. Only the owner can do this.",
+    "deleteBody": "Switches the workspace off for all {count} members straight away. The owner can restore it for 30 days, then everything is permanently removed. Export first.",
     "ownerOnly": "Only the workspace owner can delete it.",
     "delete": "Delete workspace",
     "preview": "Sign-in page preview",
@@ -331,6 +334,8 @@
     "liveCalls": "Agents on a live call are never signed out mid-call.",
     "networks": "Office networks",
     "networksHelp": "IP addresses or ranges, one per entry.",
+    "removeConfirm": "Remove \"{name}\"?",
+    "addressInvalid": "Enter a valid address like 102.89.34.0/24, with each part 0 to 255.",
     "addAddress": "Add address",
     "removeAddress": "Remove {address}",
     "networksHint": "When the list has entries, sign-in is only allowed from these addresses.",

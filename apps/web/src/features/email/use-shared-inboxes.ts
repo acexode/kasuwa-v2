@@ -1,6 +1,6 @@
 'use client';
 
-import { PermissionFlag } from '@kasuwa/shared';
+import { PermissionFlag } from '@kasuwa/shared/permission-flags';
 import { useQuery } from '@tanstack/react-query';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';

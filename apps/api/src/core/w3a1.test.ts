@@ -107,7 +107,7 @@ describe('auth: post-auth hooks, tenant-scoped sessions, activity tracking', () 
     auth.registerPostAuthHook({ name: 'w3a1-throws', run: () => { throw new Error('ignored'); } });
 
     const email = `hook-${rand()}@test.kasuwa.dev`;
-    const res = await request(app.getHttpServer()).post('/api/v1/auth/signup').send({ email, password: PASSWORD, name: 'Hook', tenant: { name: `Hook ${rand(2)}` } });
+    const res = await request(app.getHttpServer()).post('/api/v1/auth/signup').send({ email, password: PASSWORD, name: 'Hook', acceptTerms: true, tenant: { name: `Hook ${rand(2)}` } });
     expect(res.status).toBe(201);
     expect(seen).toEqual([{ type: 'signup', email, tenantId: res.body.tenant.id }]);
     const dbs = app.get(DbService);

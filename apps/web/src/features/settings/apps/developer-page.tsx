@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
-import { DownloadIcon, EmptyState, Skeleton } from '@kasuwa/ui';
+import { DownloadIcon, EmptyState, Skeleton, Textarea } from '@kasuwa/ui';
 import { api, getTenant } from '@/lib/api';
 import { qk } from '@/lib/query-client';
 import { notify } from '@/shell/notify';
@@ -34,10 +34,15 @@ export function DeveloperPage() {
   const [manifest, setManifest] = useState('');
   const [npm, setNpm] = useState('');
   const [drag, setDrag] = useState(false);
+  const npmOk = npm.trim().length > 0 && npm.trim().length <= 214 && /^(@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/.test(npm.trim());
   const refresh = () => void qc.invalidateQueries({ queryKey: qk(getTenant(), 'apps', 'registrations') });
 
   const publish = useMutation({
-    mutationFn: (text: string) => api.post('/apps/registrations', { manifest: JSON.parse(text) as unknown }),
+    mutationFn: (text: string) => {
+      let manifest: unknown;
+      try { manifest = JSON.parse(text); } catch { return Promise.reject(new Error(t('manifestInvalid'))); }
+      return api.post('/apps/registrations', { manifest });
+    },
     onSuccess: () => { notify.success(t('published')); setManifest(''); refresh(); },
     onError: (e) => notify.error(e),
   });
@@ -102,15 +107,15 @@ export function DeveloperPage() {
           <input ref={file} type="file" accept="application/json,.json" aria-label={ti('choose')} className="hidden" onChange={(e) => void read(e.target.files?.[0])} />
         </div>
         {manifest ? (
-          <Labelled label={t('manifest')}>{(id) => <textarea id={id} rows={8} value={manifest} onChange={(e) => setManifest(e.target.value)} className="w-full rounded-nav bg-surface p-3 font-mono text-[13px] shadow-[inset_0_0_0_1px_var(--k-ring-control)] outline-none focus-visible:ring-2 focus-visible:ring-focus" />}</Labelled>
+          <Labelled label={t('manifest')}>{(id) => <Textarea id={id} rows={8} value={manifest} onChange={(e) => setManifest(e.target.value)} className="w-full p-3 font-mono text-[13px]" />}</Labelled>
         ) : null}
         {manifest ? <div><button type="button" className={relRowBtn} disabled={publish.isPending} onClick={() => publish.mutate(manifest)}>{t('publish')}</button></div> : null}
         <div className="flex flex-col gap-1.5">
-          <Labelled label={ti('npmLabel')} hint={t('npmHint')}>
+          <Labelled label={ti('npmLabel')} hint={t('npmHint')} error={!npm.trim() || npmOk ? undefined : t('npmInvalid')}>
             {(id) => (
               <div className="flex gap-2">
                 <YouInput id={id} value={npm} onChange={(e) => setNpm(e.target.value)} placeholder="@acme/kasuwa-widgets" className="font-mono" />
-                <button type="button" className="inline-flex h-10 shrink-0 items-center rounded-[10px] border border-ring-control bg-surface px-4 text-md font-medium text-ink hover:bg-surface-sunken disabled:opacity-50" disabled={!npm.trim() || importNpm.isPending} onClick={() => importNpm.mutate()}>{t('import')}</button>
+                <button type="button" className="inline-flex h-10 shrink-0 items-center rounded-[10px] border border-ring-control bg-surface px-4 text-md font-medium text-ink hover:bg-surface-sunken disabled:opacity-50" disabled={!npmOk || importNpm.isPending} onClick={() => importNpm.mutate()}>{t('import')}</button>
               </div>
             )}
           </Labelled>

@@ -10,10 +10,13 @@ import { badRequest, forbidden, notFound } from '../security/errors';
 import { emitEvent } from '../security/settings.service';
 import { LAB_KEYS, LAB_UNAVAILABLE, presentLab, redactConfig, SECRET_NAME } from './lab';
 
+/** Published policy links are shown to customers, so only web addresses (not javascript: or data:) are accepted. */
+const webUrl = z.string().url().max(2048).refine((u) => /^https?:\/\//i.test(u), 'Must start with http:// or https://');
+
 export const LegalPatch = z
   .object({
-    privacyPolicyUrl: z.string().url().nullable(),
-    termsUrl: z.string().url().nullable(),
+    privacyPolicyUrl: webUrl.nullable(),
+    termsUrl: webUrl.nullable(),
     dpaContactEmail: z.string().email().nullable(),
     dataProcessingRegion: z.string().min(2).max(60).nullable(),
     dpoName: z.string().min(1).max(120).nullable(),
@@ -24,6 +27,12 @@ export const LegalPatch = z
   .strict();
 
 const startedAt = Date.now();
+
+/** Days a deleted workspace can still be restored (env WORKSPACE_PURGE_GRACE_DAYS, default 30). */
+export const purgeGraceDays = (): number => {
+  const v = Number(process.env.WORKSPACE_PURGE_GRACE_DAYS);
+  return Number.isInteger(v) && v >= 0 && process.env.WORKSPACE_PURGE_GRACE_DAYS !== '' ? v : 30;
+};
 
 @Injectable()
 export class WorkspaceAdminService {
@@ -95,7 +104,26 @@ export class WorkspaceAdminService {
     if (!t) throw notFound('Workspace');
     if (confirmSlug !== t.slug) throw badRequest('Type the workspace address to confirm', [{ field: 'confirm', message: 'Does not match' }]);
     await this.db.withTenantTx(ctx, (tx) => emitEvent(tx, ctx, 'workspace.deleted', {}));
-    await this.db.withGlobalTx((tx) => tx.execute(sql`update tenant set status = 'deleted', updated_at = now() where id = ${ctx.tenantId}`));
+    const days = purgeGraceDays();
+    await this.db.withGlobalTx((tx) => tx.execute(sql`
+      update tenant set status = 'deleted', updated_at = now(), deleted_at = now(), purge_after = now() + make_interval(days => ${days}),
+        deleted_by_user_id = ${ctx.userId}, deletion_notice_sent_at = null, deletion_reminder_sent_at = null
+      where id = ${ctx.tenantId}`));
+    return { purgeAfterDays: days };
+  }
+
+  /** Brings a deleted workspace back while its grace period is still running. Only the owner (first member) may. */
+  async restoreWorkspace(userId: string, slug: string) {
+    const t = await this.db.withGlobalTx((tx) => row<{ id: string; status: string; purge_after: Date | string | null }>(tx, sql`select id, status, purge_after from tenant where slug = ${slug}`));
+    const own = t ? await this.db.withTenantTx(systemContext(t.id), (tx) => row<{ user_id: string }>(tx, sql`select user_id from tenant_member where tenant_id = ${t.id} order by created_at asc, id asc limit 1`)) : undefined;
+    // Same answer for "no such workspace" and "not yours": do not reveal which addresses exist.
+    if (!t || own?.user_id !== userId) throw notFound('Workspace');
+    if (t.status !== 'deleted') throw badRequest('This workspace is not deleted');
+    if (!t.purge_after || new Date(t.purge_after).getTime() <= Date.now()) throw badRequest('The restore period for this workspace has ended');
+    await this.db.withGlobalTx((tx) => tx.execute(sql`
+      update tenant set status = 'active', updated_at = now(), deleted_at = null, purge_after = null, deleted_by_user_id = null,
+        deletion_notice_sent_at = null, deletion_reminder_sent_at = null where id = ${t.id}`));
+    await this.db.withTenantTx(systemContext(t.id), (tx) => emitEvent(tx, systemContext(t.id), 'workspace.restored', {}));
   }
 
   // --- instance admin -------------------------------------------------------------------

@@ -46,7 +46,8 @@ const ctx = (widget: LayoutWidget, over: Partial<WidgetProps> = {}): WidgetProps
 describe('widget registry', () => {
   it('registers every integration widget type and resolves app front components for CUSTOM', () => {
     for (const t of ['EMAILS', 'CALENDAR', 'WORKFLOW_RUNS', 'RELATED_TABLE', 'CHART']) expect(registeredWidgetTypes()).toContain(t);
-    expect(getWidget('CUSTOM', { installationId: 'i1', componentId: 'c1' })).toBe(FrontComponentWidget);
+    // Front components load lazily, so the registered component is a wrapper rather than FrontComponentWidget itself.
+    expect(getWidget('CUSTOM', { installationId: 'i1', componentId: 'c1' })).toBeDefined();
     expect(getWidget('CUSTOM', { component: 'nope' })).toBeUndefined();
   });
 });

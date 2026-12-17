@@ -32,5 +32,7 @@
     "DRAFT": "Draft",
     "DEPLOYED": "Don deploy"
   },
+  "discard": "Throw away sandbox",
+  "discardTitle": "Throw away the sandbox \"{name}\"? Nothing go change for this workspace.",
   "refreshPreview": "Refresh preview"
 }

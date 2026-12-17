@@ -30,6 +30,7 @@ export function DocumentsWidget({ object, recordId, editing }: WidgetProps) {
   const [library, setLibrary] = useState(false);
   const [signFor, setSignFor] = useState<Item | null>(null);
   const [signer, setSigner] = useState({ name: '', email: '' });
+  const emailBad = signer.email.trim() !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(signer.email.trim());
 
   const templates = useQuery({
     queryKey: qk(tenant, 'doc-templates', object),
@@ -48,8 +49,14 @@ export function DocumentsWidget({ object, recordId, editing }: WidgetProps) {
     onError: fail,
   });
   const sendForSignature = useMutation({
-    mutationFn: () => api.post('/esign/envelopes', { name: signFor!.name.replace(/\.pdf$/i, ''), source: { fileId: signFor!.fileId }, target: { object, id: recordId }, signers: [signer], send: true }),
-    onSuccess: () => { notify.success(t('sent')); setSignFor(null); void qc.invalidateQueries({ queryKey: qk(tenant, 'doc-items', object, recordId) }); },
+    mutationFn: () => api.post('/esign/envelopes', { name: signFor!.name.replace(/\.pdf$/i, ''), source: { fileId: signFor!.fileId }, target: { object, id: recordId }, signers: [{ name: signer.name.trim(), email: signer.email.trim() }], send: true }),
+    onSuccess: () => {
+      notify.success(t('sent'));
+      setSignFor(null);
+      setSigner({ name: '', email: '' });
+      void qc.invalidateQueries({ queryKey: qk(tenant, 'doc-items', object, recordId) });
+      void qc.invalidateQueries({ queryKey: qk(tenant, 'envelopes', object, recordId) }); // the new request must show in the list below
+    },
     onError: fail,
   });
   const download = async (id: string) => window.open((await api.get<{ data: { url: string } }>(`/documents/library/items/${id}/download`)).data.url, '_blank', 'noopener');
@@ -91,11 +98,11 @@ export function DocumentsWidget({ object, recordId, editing }: WidgetProps) {
         onOpenChange={(o) => !o && setSignFor(null)}
         title={t('sendTitle')}
         closeLabel={t('close')}
-        footer={<Button variant="primary" loading={sendForSignature.isPending} disabled={!signer.name || !signer.email} onClick={() => sendForSignature.mutate()}>{t('send')}</Button>}
+        footer={<Button variant="primary" loading={sendForSignature.isPending} disabled={!signer.name.trim() || !signer.email.trim() || emailBad} onClick={() => sendForSignature.mutate()}>{t('send')}</Button>}
       >
         <div className="flex flex-col gap-3">
           <Field label={t('signerName')}>{(id) => <Input id={id} value={signer.name} onChange={(e) => setSigner((s) => ({ ...s, name: e.target.value }))} />}</Field>
-          <Field label={t('signerEmail')}>{(id) => <Input id={id} type="email" value={signer.email} onChange={(e) => setSigner((s) => ({ ...s, email: e.target.value }))} />}</Field>
+          <Field label={t('signerEmail')} error={emailBad ? t('signerEmailInvalid') : undefined}>{(id) => <Input id={id} type="email" value={signer.email} onChange={(e) => setSigner((s) => ({ ...s, email: e.target.value }))} />}</Field>
         </div>
       </Dialog>
     </section>

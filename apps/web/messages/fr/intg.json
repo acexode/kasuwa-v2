@@ -49,6 +49,11 @@
     "teamsTitle": "Connecter Microsoft Teams",
     "teamsHint": "Publiez des alertes dans un canal Teams et utilisez les commandes /kasuwa.",
     "teamsPitch": "Publiez des alertes dans un canal Teams et utilisez les commandes /kasuwa",
+    "removeTitle": "Retirer {name} ?",
+    "removeBody": "Les alertes ne seront plus publiées dans cet espace. Ses règles d'acheminement sont supprimées.",
+    "unlinkTitle": "Dissocier votre compte de messagerie ?",
+    "unlinkBody": "Les commandes ne vous reconnaîtront plus tant que vous ne l'aurez pas relié à nouveau.",
+    "badUrl": "Saisissez une adresse web commençant par https://",
     "connectTeams": "Connecter Teams",
     "close": "Fermer",
     "cancel": "Annuler",
@@ -106,6 +111,7 @@
   "partners": {
     "description": "Les affaires que vous apportent les partenaires, l'argent marketing qu'ils demandent et les leads que vous partagez avec eux.",
     "openPortal": "Portails partenaires",
+    "hoursRange": "Saisissez un nombre entier d'heures entre 1 et 720",
     "close": "Fermer",
     "cancel": "Annuler",
     "review": "Examiner",
@@ -135,7 +141,9 @@
       "active": "La règle {name} est active",
       "actions": "Actions de la règle",
       "recent": "Offres récentes",
-      "noPartner": "retour à votre équipe"
+      "noPartner": "retour à votre équipe",
+      "deleteTitle": "Supprimer la règle {name} ?",
+      "deleteBody": "Les leads ne seront plus proposés par cette règle."
     }
   },
   "payments": {

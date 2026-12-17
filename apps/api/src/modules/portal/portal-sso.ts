@@ -1,3 +1,4 @@
+import { safeFetch } from '../../core/http/ssrf';
 import { createHash, randomBytes } from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
@@ -26,6 +27,15 @@ const metaCache = new Map<string, { at: number; meta: OidcMetadata }>();
 const jwksCache = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
 const META_TTL_MS = 10 * 60_000;
 
+/** Identity-provider calls are SSRF-guarded; plain localhost is allowed outside production for local IdP testing. */
+const ssoFetch = (url: string, init: Parameters<typeof safeFetch>[1]): Promise<Response> => {
+  const host = new URL(url).hostname;
+  if (process.env.NODE_ENV !== 'production' && (host === 'localhost' || host === '127.0.0.1')) {
+    return fetch(url, { method: init?.method, headers: init?.headers, body: init?.body as string | undefined, signal: AbortSignal.timeout(init?.timeoutMs ?? 8000) });
+  }
+  return safeFetch(url, { ...init, httpsOnly: true });
+};
+
 const asHttps = (u: unknown, what: string): string => {
   if (typeof u !== 'string') throw new Error(`The provider did not publish ${what}`);
   const url = new URL(u);
@@ -37,7 +47,7 @@ export const defaultOidcClient: OidcClient = {
   async discover(issuer) {
     const hit = metaCache.get(issuer);
     if (hit && Date.now() - hit.at < META_TTL_MS) return hit.meta;
-    const res = await fetch(`${issuer.replace(/\/$/, '')}/.well-known/openid-configuration`, { signal: AbortSignal.timeout(8000) });
+    const res = await ssoFetch(`${issuer.replace(/\/$/, '')}/.well-known/openid-configuration`, { timeoutMs: 8000 });
     if (!res.ok) throw new Error(`The provider's discovery document answered ${res.status}`);
     const j = (await res.json()) as Record<string, unknown>;
     if (typeof j.issuer !== 'string' || j.issuer.replace(/\/$/, '') !== issuer.replace(/\/$/, '')) throw new Error('The provider reports a different issuer');
@@ -52,7 +62,7 @@ export const defaultOidcClient: OidcClient = {
   },
   async exchange({ meta, clientId, clientSecret, code, redirectUri, verifier, nonce }) {
     const body = new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: redirectUri, client_id: clientId, client_secret: clientSecret, code_verifier: verifier });
-    const res = await fetch(meta.token_endpoint, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' }, body, signal: AbortSignal.timeout(8000) });
+    const res = await ssoFetch(meta.token_endpoint, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' }, body: body.toString(), timeoutMs: 8000 });
     if (!res.ok) throw new Error(`The provider refused the code (${res.status})`);
     const tok = (await res.json()) as { id_token?: string };
     if (!tok.id_token) throw new Error('The provider returned no id_token');

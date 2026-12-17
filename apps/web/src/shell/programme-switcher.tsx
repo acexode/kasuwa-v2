@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { cn, Popover, Sheet, toast, CheckIcon, ChevronsUpDownIcon, SearchIcon } from '@kasuwa/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -17,6 +17,15 @@ export type Programme = { id: string; name: string; slug: string; isDefault: boo
 const open = createStore(false);
 export const openProgrammeSwitcher = () => open.set(true);
 export const useProgrammeSwitcherOpen = () => open.use();
+
+/** Phone-width layout (below md). The sheet serves it; the popover serves everything wider, so only one of them opens. */
+const NARROW = '(max-width: 767px)';
+const subscribeNarrow = (cb: () => void) => {
+  const mq = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(NARROW) : null;
+  mq?.addEventListener('change', cb);
+  return () => mq?.removeEventListener('change', cb);
+};
+const useNarrow = () => useSyncExternalStore(subscribeNarrow, () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(NARROW).matches : false), () => false);
 
 export function useProgrammes(tenant: string, enabled = true) {
   return useQuery({
@@ -102,9 +111,12 @@ export function ProgrammeList({ tenant, onDone }: { tenant: string; onDone: () =
           </button>
         ))}
       </div>
-      <div className="flex items-center justify-between border-t border-rail-border px-2 pt-1.5 text-xs text-rail-label">
-        <span>{t('hint')}</span>
-        <button type="button" onClick={() => { onDone(); router.push('/create-workspace'); }} className="text-rail-text hover:text-fg">{t('createWorkspace')}</button>
+      <div className="flex flex-col gap-1 border-t border-rail-border pt-1.5">
+        <button type="button" onClick={() => { onDone(); router.push('/create-workspace'); }} className={cn(row, 'text-base font-medium text-fg')}>
+          <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-menu text-lg text-jade-glow shadow-[inset_0_0_0_1px_var(--k-rail-active-ring)]">+</span>
+          {t('createWorkspace')}
+        </button>
+        <span className="px-2 pb-0.5 text-xs text-rail-label">{t('hint')}</span>
       </div>
     </div>
   );
@@ -114,7 +126,9 @@ export function ProgrammeList({ tenant, onDone }: { tenant: string; onDone: () =
 export function ProgrammeBlock({ tenant, collapsed = false }: { tenant: string; collapsed?: boolean }) {
   const t = useTranslations('shell.programme');
   const { state } = useAuth();
-  const isOpen = useProgrammeSwitcherOpen();
+  const wanted = useProgrammeSwitcherOpen();
+  const narrow = useNarrow();
+  const isOpen = wanted && !narrow;
   const { list, current } = useCurrentProgramme(tenant);
   const ws = state.me?.memberships.find((m) => m.slug === tenant)?.name ?? tenant;
   // One programme: it is the workspace's subtitle. Several: the scope block names the room you are in.
@@ -156,7 +170,9 @@ export function ProgrammeBlock({ tenant, collapsed = false }: { tenant: string; 
 /** Mobile: the switcher as a sheet, opened from the top bar chip. */
 export function ProgrammeSheet({ tenant }: { tenant: string }) {
   const t = useTranslations('shell.programme');
-  const isOpen = useProgrammeSwitcherOpen();
+  const wanted = useProgrammeSwitcherOpen();
+  const narrow = useNarrow();
+  const isOpen = wanted && narrow;
   return (
     <Sheet open={isOpen} onOpenChange={open.set} side="left" title={t('title')} className="max-w-xs">
       <div className="flex flex-col gap-2 p-3">
@@ -188,7 +204,9 @@ export function ProgrammeChip({ tenant }: { tenant: string }) {
 export function WorkspaceSwitcher({ tenant }: { tenant: string }) {
   const t = useTranslations('shell.programme');
   const { state } = useAuth();
-  const isOpen = useProgrammeSwitcherOpen();
+  const wanted = useProgrammeSwitcherOpen();
+  const narrow = useNarrow();
+  const isOpen = wanted && !narrow;
   const ws = state.me?.memberships.find((m) => m.slug === tenant)?.name ?? tenant;
   const initials = ws.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   return (

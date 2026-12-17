@@ -19,8 +19,10 @@ const initials = (s: string) => s.split(/\s+/).filter(Boolean).slice(0, 2).map((
 /** Record chip as the record-page designs draw it: 20px tile or initials, 12.5px/500 label, 6px radius, no fill. */
 export function RelChip({ object, id, size = 'sm', className, plain }: { object: string; id: string; size?: 'sm' | 'md'; className?: string; /** Text link only, as the record header draws company and owner: jade link, or ink for `ink`. */ plain?: 'link' | 'ink' }) {
   const params = useParams<{ tenant?: string }>();
+  const t = useTranslations('fields');
   const title = useTitle({ kind: 'record', object }, id);
-  const label = title.data?.label;
+  const u = title.data?.untitled;
+  const label = u ? (u.kind === 'draftInvoice' ? t('draftInvoice') : t('untitledRecord', { object: u.object })) : title.data?.label;
   const Icon = getIcon(title.data?.icon ?? undefined);
   if (plain) {
     const plainCls = cn('inline-flex max-w-full min-w-0 items-center truncate no-underline hover:underline', plain === 'link' ? 'text-jade-link' : 'font-medium text-ink', className);

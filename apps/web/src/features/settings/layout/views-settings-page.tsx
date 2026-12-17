@@ -165,7 +165,7 @@ export function ViewsSettingsPage() {
         }
       >
         {dialog?.kind === 'rename' ? (
-          <Labelled label={t('name')}>{(id) => <YouInput id={id} value={name} onChange={(e) => setName(e.target.value)} autoFocus />}</Labelled>
+          <Labelled label={t('name')}>{(id) => <YouInput id={id} value={name} maxLength={120} onChange={(e) => setName(e.target.value)} autoFocus />}</Labelled>
         ) : (
           <Labelled label={t('sharedWith')} hint={roleIds.length ? undefined : t('everyoneHint')}>
             {(id) => <MultiSelect id={id} value={roleIds} onValueChange={setRoleIds} options={(roles.data ?? []).map((r) => ({ value: r.id, label: r.label }))} placeholder={t('rolesPlaceholder')} />}

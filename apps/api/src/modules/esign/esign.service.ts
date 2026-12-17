@@ -274,10 +274,11 @@ export class EsignService {
   async remind(ctx: RequestContext, id: string) {
     this.assertSend(ctx);
     const out = await this.dbs.withTenantTx(ctx, async (tx) => {
-      const e = await row<EnvRow>(tx, sql`select * from esign_envelope where id = ${id} and deleted_at is null`);
-      if (!e) throw notFound('Envelope not found');
+      const e = await this.lock(tx, id); // locked: the audit chain below must not interleave with a signer's events
       if (e.status !== 'SENT' && e.status !== 'IN_PROGRESS') throw conflict(`Envelope is ${e.status}`);
-      return { e, due: await rows<SignerRow>(tx, sql`select * from esign_signer where envelope_id = ${id} and status in ('SENT','VIEWED')`) };
+      const due = await rows<SignerRow>(tx, sql`select * from esign_signer where envelope_id = ${id} and status in ('SENT','VIEWED')`);
+      await this.event(tx, ctx.tenantId, e, 'reminded', { detail: { by: ctx.userName ?? ctx.actor.id, signers: due.map((s) => s.email) } });
+      return { e, due };
     });
     await Promise.all(out.due.map((s) => this.mailInvite(ctx.tenantId, out.e, s, ctx.userName, true)));
     return { reminded: out.due.map((s) => s.email) };
