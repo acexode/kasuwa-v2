@@ -1,4 +1,5 @@
 import { Client, Stats, login, runVus, sleep, pick, cfg } from './lib.mjs';
+import { moreScenarios } from './scenarios-more.mjs';
 
 const TERMS = ['ade', 'chi', 'ola', 'ibr', 'mus', 'ngo', 'tun', 'bay', 'emm', 'fat'];
 
@@ -106,3 +107,5 @@ export const scenarios = {
     },
   },
 };
+
+Object.assign(scenarios, moreScenarios);

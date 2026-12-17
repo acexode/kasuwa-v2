@@ -29,12 +29,12 @@ From this worktree, upper-case `C:\` path, one run at a time, nothing else heavy
 | 1 | Sign-in | `auth` (needs AUTH_THROTTLE_DISABLED; a separate check should measure the throttle itself) |
 | 2 | Contact list/search/filter | `contacts` |
 | 3 | Create/edit | `writes` |
-| 4 | Inbox polling + SSE | **not written** |
-| 5 | Wallboard/report reads | **not written** |
-| 6 | Telephony webhook burst | **not written** |
+| 4 | Inbox polling + SSE | `inbox` (written, never run) |
+| 5 | Wallboard/report reads | `wallboard` (written, never run) |
+| 6 | Telephony webhook burst | `telephony` (written, never run; creates a `fake` provider connection) |
 | 7 | Campaign send | `campaign` (list members via API; sends through the real worker) |
-| 8 | 100k import | **not written**: reuse the E2E generator `e2e/tools/gen-import-data.mjs` and the import API |
-| 9 | Public endpoints | **not written** |
+| 8 | 100k import | `import` (written, never run; generates its own CSV, uses the upload API) |
+| 9 | Public endpoints | `public` (written, never run; set LOAD_FORM_SLUG / LOAD_PAGE_SLUG, otherwise only the web home page and an anonymous API call are hit) |
 | 10 | Mixed | `mixed` (contacts 60 %, writes 25 %, auth 15 %; inbox and wallboard join once written) |
 
 Known limits: virtual users share the admin account (no multi-user seed yet), so per-user caches and permission paths are not exercised. Browser time-to-interactive on the 100k contact list is not measured.
