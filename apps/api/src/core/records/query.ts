@@ -230,8 +230,11 @@ export function buildSort(obj: ObjectMeta, input: SortInput[], formulas?: Formul
 
 export const sortSignature = (specs: SortSpec[]): string => specs.map((s) => `${s.rf.path}:${s.dir}`).join(',');
 
+/** Columns that are NOT NULL in every table. An explicit `nulls last` on them is a no-op, but it stops Postgres using the (tenant, created_at desc, id desc) list index and forces a sort of the whole table. */
+const NEVER_NULL = new Set(['id', 'createdAt']);
+
 export function orderBy(specs: SortSpec[]): SQL {
-  return sql.join(specs.map((s) => sql`${s.rf.expr} ${sql.raw(s.dir)} nulls last`), sql`, `);
+  return sql.join(specs.map((s) => (NEVER_NULL.has(s.rf.path) ? sql`${s.rf.expr} ${sql.raw(s.dir)}` : sql`${s.rf.expr} ${sql.raw(s.dir)} nulls last`)), sql`, `);
 }
 
 /** Selects each sort key as text so the cursor can carry it. */

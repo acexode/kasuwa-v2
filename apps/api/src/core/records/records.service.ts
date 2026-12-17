@@ -67,6 +67,12 @@ type Prepared = {
   encrypted?: Map<string, unknown>;
 };
 
+/** Counts of at least this many rows are reused for a few seconds (see `totalCount`). */
+const LARGE_COUNT_MIN = 5000;
+const LARGE_COUNT_TTL_MS = 15_000;
+const LARGE_COUNT_MAX = 500;
+const LARGE_COUNTS = new Map<string, { value: number; until: number; pending?: Promise<number> }>();
+
 @Injectable()
 export class RecordsService {
   constructor(
@@ -413,6 +419,31 @@ export class RecordsService {
 
   // ---- reads --------------------------------------------------------------------
 
+  /**
+   * Exact count for small result sets; for large ones a short-lived shared value, because a
+   * sequential count over 100k+ rows (with row-level security evaluated per row) held a pool
+   * connection for ~80 ms per list call and starved everything else under load.
+   */
+  private async totalCount(tx: Tx, ctx: RequestContext, obj: ObjectMeta, q: ListQuery, base: (SQL | null)[]): Promise<number> {
+    const key = `${ctx.tenantId}|${obj.id}|${q.withDeleted === true}|${JSON.stringify(q.filter ?? null)}|${JSON.stringify(ctx.programmeIds)}`;
+    const hit = LARGE_COUNTS.get(key);
+    if (hit && hit.until > Date.now()) return hit.value;
+    if (hit?.pending) return hit.pending; // one caller recounts; the rest share its answer
+    const recount = async (): Promise<number> => {
+      const n = (await row<{ n: number }>(tx, sql`select count(*)::int as n from ${this.from(obj)} ${this.where(base)}`))?.n ?? 0;
+      if (n < LARGE_COUNT_MIN) LARGE_COUNTS.delete(key);
+      else {
+        if (!LARGE_COUNTS.has(key) && LARGE_COUNTS.size >= LARGE_COUNT_MAX) LARGE_COUNTS.delete(LARGE_COUNTS.keys().next().value as string);
+        LARGE_COUNTS.set(key, { value: n, until: Date.now() + LARGE_COUNT_TTL_MS });
+      }
+      return n;
+    };
+    if (!hit) return recount();
+    const pending = recount().finally(() => { const cur = LARGE_COUNTS.get(key); if (cur) cur.pending = undefined; });
+    hit.pending = pending;
+    return pending;
+  }
+
   async list(tx: Tx, ctx: RequestContext, object: string, q: ListQuery = {}): Promise<ListEnvelope<RecordData>> {
     const obj = await this.object(ctx, tx, object);
     await this.permissions.assertObject(ctx, object, 'read', tx);
@@ -432,7 +463,7 @@ export class RecordsService {
       tx,
       sql`select r.*${this.formulaSelects(fx)}, ${sortKeySelects(specs)} from ${this.from(obj)} ${this.where([...base, after])} order by ${orderBy(specs)} limit ${limit + 1}`,
     );
-    const total = q.skipCount ? { n: -1 } : await row<{ n: number }>(tx, sql`select count(*)::int as n from ${this.from(obj)} ${this.where(base)}`);
+    const total = q.skipCount ? { n: -1 } : { n: await this.totalCount(tx, ctx, obj, q, base) };
 
     const hasNextPage = data.length > limit;
     const page = hasNextPage ? data.slice(0, limit) : data;
