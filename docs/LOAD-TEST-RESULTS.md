@@ -44,3 +44,22 @@ Campaign send (needs a list and sending-domain setup and a worker), public endpo
 ## Suggested pass criteria check (from the plan)
 
 Reads p95 under 500 ms: fails for the 100k contact list at 50 users (2.9 s) even after the fixes; passes for inbox, wallboard and single-record reads. Writes p95 under 1 s: passes alone (194 ms), fails in the mixed run (3.9 s). Error rate under 0.5%: passes everywhere except telephony. 100k import under 15 minutes: not met (about 21 minutes at 77 rows/s, and it did not finish).
+
+## Update: event backlog (17 Dec, afternoon)
+
+**Change.** Object and field definitions were re-read from the database (about 1,300 fields, 250 kB) for every handler of every event. They are now cached per tenant and re-read only after a metadata edit. A new `metadata_epoch` table (one row per tenant) is bumped by row triggers on `object_metadata` and `field_metadata`, so every writer is covered, including raw SQL and other processes. The cache key is the epoch plus the row's `xmin`, so a rolled-back edit is never mistaken for a committed one. Migration `20270121010000_load_metadata_epoch.sql`; code in `modules/metadata-advanced/object-def.ts`; tests in `test/object-defs-cache.test.ts`.
+
+**Result** (same 21k-job backlog, import finished, one worker, concurrency 5):
+
+| | Events per second |
+|---|---|
+| Before | about 47 |
+| After | 82 to 100 |
+
+A 100k import now leaves automations about 17-20 minutes behind instead of 35.
+
+**Next ceiling.** The per-tenant audit hash chain. In samples, 35 of the active waits were on its advisory lock, and the other handlers now mostly wait behind it. It has to be written in order, so more worker concurrency will not help; batching several events into one chain write is the next step, and it changes the audit design.
+
+**Redis memory.** The shared Redis container has a 256 MB limit. About 112k queued event jobs (about 1.5 kB each) filled it and it was killed twice (exit 137, OOM), once during the import and once while draining. A 100k import can exhaust a 256 MB Redis before the workers catch up, so size Redis for the largest import or cap the import's event rate.
+
+**Import.** The import resumed after Redis returned and finished all 100,000 rows (about 209k contacts in `kasuwa_load`). The end-to-end time for the last 12,600 rows was not captured.
