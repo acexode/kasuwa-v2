@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { BUSINESS_KINDS, isBusinessKind, RAIL_LIMIT, type BusinessKind } from '@kasuwa/shared';
+import { BUSINESS_KINDS, isBusinessKind, RAIL_LIMIT, type BusinessKind } from '@kasuwa/shared/navigation-presets';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Button, cn, Dialog, DragHandleIcon, DropdownMenu, getIcon, HomeIcon, LockIcon, GridIcon, MoreIcon, PlusIcon, Select, Skeleton, Switch } from '@kasuwa/ui';

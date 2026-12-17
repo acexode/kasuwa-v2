@@ -9,7 +9,7 @@ import {
   AccountsIcon, CallIcon, ContactsIcon, ConversationsIcon, GridIcon, HomeIcon, InsightsBarsIcon, KasuwaIcon, OpportunitiesIcon,
   PaymentsIcon, QaInspectIcon, QueuesIcon, SettingsIcon, SmsIcon, WallboardIcon, WorkflowsIcon, ScriptsIcon, AuditLogIcon, DatabaseIcon, UserIcon,
 } from '@kasuwa/ui';
-import { RAIL_DESTINATIONS as DEFAULT_RAIL, RAIL_LIMIT, type RailKey } from '@kasuwa/shared';
+import { RAIL_DESTINATIONS as DEFAULT_RAIL, RAIL_LIMIT, type RailKey } from '@kasuwa/shared/navigation-presets';
 import { useAuth } from '@/lib/auth';
 import { hrefFor, type ApiNavNode } from '@/features/navigation/nav-model';
 import { useNavigationTree } from '@/features/navigation/use-navigation';

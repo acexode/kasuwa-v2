@@ -25,6 +25,14 @@
       "types": "./dist/marketing/light.d.ts",
       "default": "./dist/marketing/light.js"
     },
+    "./permission-flags": {
+      "types": "./dist/permissions/flags.d.ts",
+      "default": "./dist/permissions/flags.js"
+    },
+    "./navigation-presets": {
+      "types": "./dist/navigation-presets.d.ts",
+      "default": "./dist/navigation-presets.js"
+    },
     "./filter-evaluate": {
       "types": "./dist/filter/evaluate.d.ts",
       "default": "./dist/filter/evaluate.js"
