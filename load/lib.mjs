@@ -4,8 +4,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const cfg = {
-  api: process.env.LOAD_API_URL ?? 'http://127.0.0.1:4190',
-  web: process.env.LOAD_WEB_URL ?? 'http://127.0.0.1:3190',
+  api: process.env.LOAD_API_URL ?? 'http://127.0.0.1:4191',
+  web: process.env.LOAD_WEB_URL ?? 'http://127.0.0.1:3191',
   tenant: process.env.LOAD_TENANT ?? 'load',
   email: process.env.LOAD_EMAIL ?? 'load-admin@example.test',
   password: process.env.LOAD_PASSWORD ?? 'LoadTest-Passw0rd!',
@@ -58,7 +58,7 @@ export class Stats {
 }
 
 export class Client {
-  constructor(stats, token) { this.stats = stats; this.token = token; }
+  constructor(stats, token, creds) { this.stats = stats; this.token = token; this.creds = creds; }
   async call(method, path, { body, label, base = cfg.api, headers = {}, timeout = 30000 } = {}) {
     const t0 = performance.now();
     let status = 0, bytes = 0, json;
@@ -78,6 +78,10 @@ export class Client {
       try { json = JSON.parse(text); } catch { /* html or empty */ }
     } catch { status = 0; }
     this.stats.rec(label ?? `${method} ${path.split('?')[0]}`, performance.now() - t0, status, bytes);
+    if (status === 401 && this.creds && !this._retry) {
+      this._retry = true; // access tokens expire mid-run; sign in again once
+      try { const r = await new Client(this.stats).call('POST', '/api/v1/auth/login', { body: this.creds, label: 'POST /auth/login' }); if (r.json?.accessToken) this.token = r.json.accessToken; return await this.call(method, path, { body, label, base, headers, timeout }); } finally { this._retry = false; }
+    }
     return { status, json };
   }
 }
@@ -86,7 +90,7 @@ export async function login(stats, email = cfg.email, password = cfg.password) {
   const c = new Client(stats);
   const r = await c.call('POST', '/api/v1/auth/login', { body: { email, password }, label: 'POST /auth/login' });
   if (r.status !== 200 || !r.json?.accessToken) throw new Error(`login failed (${r.status}) for ${email}`);
-  return new Client(stats, r.json.accessToken);
+  return new Client(stats, r.json.accessToken, { email, password });
 }
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

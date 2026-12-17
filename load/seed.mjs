@@ -26,12 +26,12 @@ const make = {
     emails: { primaryEmail: `seed-${i}@example.test` }, phones: { primaryPhoneNumber: `0803${String(1000000 + (i % 9000000))}`, primaryPhoneCountryCode: '+234' },
     city: ['Lagos', 'Abuja', 'Kano', 'Ibadan'][i % 4], jobTitle: i % 5 === 0 ? 'Manager' : 'Officer',
   }),
-  opportunity: (i) => ({ name: `Load Deal ${i}`, amount: { amountMicros: (1000 + (i % 500)) * 1_000_000, currencyCode: 'NGN' } }),
+  opportunity: (i) => ({ name: `Load Deal ${i}`, amount: { amountMinor: (1000 + (i % 500)) * 100, currencyCode: 'NGN' } }),
   task: (i) => ({ title: `Load task ${i}` }),
 };
 
 async function seed(c, object, total) {
-  let next = 0, done = 0, failed = 0;
+  let next = Number(process.env[`SEED_FROM_${object}`] ?? 0), done = 0, failed = 0;
   const t0 = Date.now();
   await Promise.all(Array.from({ length: conc }, async () => {
     while (next < total) {

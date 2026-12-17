@@ -36,7 +36,7 @@ export const scenarios = {
       if (r < 0.35) await c.call('GET', '/api/v1/records/person?limit=50&sort=createdAt:desc', { label: 'list person (default sort)' });
       else if (r < 0.6) await c.call('GET', `/api/v1/records/person?limit=50&skipCount=true&sort=createdAt:desc`, { label: 'list person (skipCount)' });
       else if (r < 0.8) {
-        const f = encodeURIComponent(JSON.stringify({ field: 'name.firstName', op: 'like', value: `%${pick(TERMS)}%` }));
+        const f = encodeURIComponent(JSON.stringify({ 'name.firstName': Math.random() < 0.5 ? { startsWith: pick(TERMS) } : { contains: pick(TERMS) } }));
         await c.call('GET', `/api/v1/records/person?limit=50&filter=${f}`, { label: 'list person (name filter)' });
       } else if (r < 0.9) await c.call('GET', '/api/v1/records/person?limit=50&sort=name.firstName:asc', { label: 'list person (sort by name)' });
       else await c.call('GET', '/api/v1/records/company?limit=50', { label: 'list company' });

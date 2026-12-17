@@ -6,12 +6,12 @@ Plan: `docs/LOAD-TESTING-PLAN.md`. Dependency-free Node 20+ (no k6 download); re
 From this worktree, upper-case `C:\` path, one run at a time, nothing else heavy running:
 
     $env:DATABASE_OWNER_URL = '<owner url with /kasuwa_load>'; $env:DATABASE_APP_URL = '<app url with /kasuwa_load>'
-    $env:REDIS_URL = 'redis://127.0.0.1:6390/9'; $env:PORT = '4190'; $env:AUTH_THROTTLE_DISABLED = 'true'; $env:SEED_DEMO = 'false'; $env:WORKER_INLINE = 'false'
+    $env:REDIS_URL = 'redis://127.0.0.1:6390/9'; $env:PORT = '4191'; $env:AUTH_THROTTLE_DISABLED = 'true'; $env:SEED_DEMO = 'false'; $env:WORKER_INLINE = 'false'
     npm run build -w @kasuwa/shared; npm run build -w @kasuwa/api
     npm run db:migrate -w @kasuwa/api
     node --max-old-space-size=2048 apps/api/dist/main.js          # API
     node --max-old-space-size=2048 apps/api/dist/worker.js        # separate worker process
-    (web) API_URL=http://localhost:4190 next build, then next start -p 3190
+    (web) API_URL=http://localhost:4191 next build, then next start -p 3191
 
 ## Run
 
