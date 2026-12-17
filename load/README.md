@@ -10,7 +10,7 @@ From this worktree, upper-case `C:\` path, one run at a time, nothing else heavy
     npm run build -w @kasuwa/shared; npm run build -w @kasuwa/api
     npm run db:migrate -w @kasuwa/api
     node --max-old-space-size=2048 apps/api/dist/main.js          # API
-    node --max-old-space-size=2048 apps/api/dist/worker.js        # worker, if the repo has a separate entry; otherwise WORKER_INLINE=true and say so in the report
+    node --max-old-space-size=2048 apps/api/dist/worker.js        # separate worker process
     (web) API_URL=http://localhost:4190 next build, then next start -p 3190
 
 ## Run
