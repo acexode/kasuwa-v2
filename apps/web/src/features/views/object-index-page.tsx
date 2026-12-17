@@ -42,7 +42,7 @@ import { FieldsMenu, SearchBox, SortMenu, ViewSettingsMenu } from './toolbar';
 import { initialState, isDirty, visibleFields, type ViewState } from './view-state';
 import { ViewSwitcher, ViewTypeSwitch } from './view-switcher';
 import { idxBtn, idxPrimary } from './index-ui';
-import { DealSummary, OwnerRow, PipelineChip, UsdSwitch, pinnedPipeline, useUsdRate, usePipelines, type StageInfo } from './deals-header';
+import { pinnedPipeline, useUsdRate, usePipelines, type StageInfo } from './deals-header';
 import type { GateItem } from './stage-gate-panel';
 import { gateItemsFor, gateSize } from './stage-requirements';
 import { PaginationFooter, PAGE_SIZES, type PageSize } from './pagination';
@@ -57,6 +57,10 @@ const KanbanView = dynamic(() => import('./kanban-view').then((m) => m.KanbanVie
 const CalendarView = dynamic(() => import('./calendar-view').then((m) => m.CalendarView), { ssr: false, loading: () => <Skeleton className="m-4 h-64" /> });
 const ExportDialog = dynamic(() => import('./export-dialog').then((m) => m.ExportDialog), { ssr: false });
 const BulkTagsDialog = dynamic(() => import('./bulk-tags-dialog').then((m) => m.BulkTagsDialog), { ssr: false });
+const DealSummary = dynamic(() => import('./deals-header-ui').then((m) => m.DealSummary), { ssr: false });
+const OwnerRow = dynamic(() => import('./deals-header-ui').then((m) => m.OwnerRow), { ssr: false });
+const PipelineChip = dynamic(() => import('./deals-header-ui').then((m) => m.PipelineChip), { ssr: false });
+const UsdSwitch = dynamic(() => import('./deals-header-ui').then((m) => m.UsdSwitch), { ssr: false });
 const SelectionBar = dynamic(() => import('@/features/actions/selection-bar').then((m) => m.SelectionBar), { ssr: false });
 const StageGatePanel = dynamic(() => import('./stage-gate-panel').then((m) => m.StageGatePanel), { ssr: false });
 
