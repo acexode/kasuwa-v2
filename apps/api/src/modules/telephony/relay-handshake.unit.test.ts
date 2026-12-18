@@ -42,10 +42,10 @@ describe('signature vectors', () => {
 });
 
 describe('dial request', () => {
-  it('sends agent, trunk, person and ref', async () => {
+  it('sends agent, caller id, person and ref', async () => {
     let body: Record<string, unknown> = {};
     const d = new DiallerDriver((async (_u: string, init?: { body?: string }) => { body = JSON.parse(init?.body ?? '{}'); return { ok: true, status: 200, headers: { get: () => null, forEach: () => {} }, json: async () => ({ call_id: 'c1' }), text: async () => '{"call_id":"c1"}', body: null }; }) as never);
     await d.clickToCall({ tenantId: 't', connectionId: 'c', provider: 'dialler', config: { baseUrl: 'http://x', externalTenantId: 'zuma' }, secrets: { apiToken: 'k' } }, { to: '+2348031112233', campaign: 'cmp', externalAgentId: 'agt_17', callerId: '+2348001230000', personId: PERSON, externalRef: { type: 'ticket', id: TICKET } });
-    expect(body).toEqual({ number: '+2348031112233', campaign_id: 'cmp', agent_id: 'agt_17', trunk: '+2348001230000', external_person_id: PERSON, external_ref: { type: 'ticket', id: TICKET } });
+    expect(body).toEqual({ number: '+2348031112233', campaign_id: 'cmp', agent_id: 'agt_17', caller_id_number: '+2348001230000', external_person_id: PERSON, external_ref: { type: 'ticket', id: TICKET } });
   });
 });

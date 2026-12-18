@@ -100,7 +100,7 @@ export class DiallerDriver implements TelephonyProvider {
       number: req.to,
       ...(req.campaign ? { campaign_id: req.campaign } : {}),
       ...(req.externalAgentId ? { agent_id: req.externalAgentId } : {}),
-      ...(req.callerId ? { trunk: req.callerId } : {}),
+      ...(req.callerId ? { caller_id_number: req.callerId } : {}),
       ...(req.personId ? { external_person_id: req.personId } : {}),
       ...(req.externalRef ? { external_ref: req.externalRef } : {}),
     });

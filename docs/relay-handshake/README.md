@@ -24,7 +24,7 @@ Behaviour: `external_person_id` wins over number matching when it names a live p
 
 ## 3. Dial (Kasuwa → Relay), `POST <baseUrl>/v1/calls/dial`
 
-Headers `Authorization: Bearer <service credential>`, `X-Tenant-ID: <Relay tenant slug>`. Body: `number` (E.164), plus when known `campaign_id`, `agent_id` (the member's mapped Relay agent), `trunk` (connection `config.callerId`), `external_person_id`, `external_ref`. New fields are only sent when set, so an older Relay still places the call.
+Headers `Authorization: Bearer <service credential>`, `X-Tenant-ID: <Relay tenant slug>`. Body: `number` (E.164), plus when known `campaign_id`, `agent_id` (the Relay agent id from `telephony_agent`, never the Kasuwa member id), `caller_id_number` (connection `config.callerId`, a number; Relay resolves it to the campaign trunk. `trunk` is a gateway name and is not sent), `external_person_id`, `external_ref`. New fields are only sent when set, so an older Relay still places the call.
 
 ## 4. Secrets: nobody but the owner sees them
 
