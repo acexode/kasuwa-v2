@@ -1,0 +1,12 @@
+{
+  "type": "event",
+  "event_id": "evt-0006",
+  "occurred_at": "2026-12-18T09:03:11.000Z",
+  "name": "agent.state_changed",
+  "payload": {
+    "agent_id": "agt_17",
+    "new_status": "wrap_up",
+    "campaign_id": "cmp_decem",
+    "current_call_id": "call_01HZX"
+  }
+}

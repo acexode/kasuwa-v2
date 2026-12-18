@@ -29,6 +29,10 @@ export type CallProviderEvent = EventBase & {
   /** After-call work in seconds, when the platform reports it. */
   wrapSeconds?: number;
   externalAgentId?: string;
+  /** Kasuwa person id the platform echoed from the dial request, when the call was placed from a record. */
+  personId?: string;
+  /** Record the call was placed from (`ticket`, `lead` or `opportunity`), echoed from the dial request. */
+  externalRef?: { type: string; id: string };
   recordingRef?: string;
   dispositionCode?: string;
   notes?: string;
@@ -54,8 +58,11 @@ export type RecordingStream = { status: number; headers: Record<string, string>;
 
 export type TelephonyProvider = {
   id: string;
-  /** Places a call. `externalAgentId` names the agent whose phone rings first, when the platform supports it. */
-  clickToCall(c: ProviderConnection, req: { to: string; from?: string; campaign?: string; externalAgentId?: string }): Promise<{ externalCallId: string; status: string }>;
+  /**
+   * Places a call. `externalAgentId` names the agent whose phone rings first, `callerId` the outbound number shown to the
+   * customer, and `personId` / `externalRef` are opaque ids the platform must echo on every event for the call.
+   */
+  clickToCall(c: ProviderConnection, req: { to: string; from?: string; campaign?: string; externalAgentId?: string; callerId?: string; personId?: string; externalRef?: { type: string; id: string } }): Promise<{ externalCallId: string; status: string }>;
   hangup(c: ProviderConnection, externalCallId: string): Promise<void>;
   submitDisposition?(c: ProviderConnection, externalCallId: string, code: string, notes?: string): Promise<void>;
   campaignControl?(c: ProviderConnection, campaign: string, action: CampaignAction): Promise<void>;

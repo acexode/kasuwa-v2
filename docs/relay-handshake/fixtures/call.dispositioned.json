@@ -1,0 +1,18 @@
+{
+  "type": "event",
+  "event_id": "evt-0005",
+  "occurred_at": "2026-12-18T09:04:00.000Z",
+  "name": "call.dispositioned",
+  "payload": {
+    "call_id": "call_01HZX",
+    "agent_id": "agt_17",
+    "campaign_id": "cmp_decem",
+    "disposition_code": "RESOLVED",
+    "notes": "Roaming enabled",
+    "external_person_id": "3f1c2a9e-5b7d-4e21-9a6c-0d8e4b7a1c11",
+    "external_ref": {
+      "type": "ticket",
+      "id": "5d2b9c64-8a1e-4f30-b7c2-6e9a0d3f2b22"
+    }
+  }
+}

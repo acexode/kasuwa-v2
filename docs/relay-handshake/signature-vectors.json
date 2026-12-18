@@ -1,0 +1,49 @@
+{
+  "note": "Secret is a published test value. canonical = recursively key-sorted JSON, no whitespace, undefined-valued keys dropped (JSON cannot carry them, so the vector input lists them only for the TypeScript test). header = value of x-kasuwa-signature.",
+  "secret": "test-secret-not-real",
+  "t": 1766048400,
+  "toleranceSeconds": 300,
+  "vectors": [
+    {
+      "input": {
+        "b": 1,
+        "a": {
+          "d": [
+            3,
+            {
+              "z": 1,
+              "y": null
+            }
+          ],
+          "c": "x"
+        }
+      },
+      "canonical": "{\"a\":{\"c\":\"x\",\"d\":[3,{\"y\":null,\"z\":1}]},\"b\":1}",
+      "header": "t=1766048400,v1=aa68c2ee01defa75986e6d17045fae1058b87281d8ec0940648d1ae79833dbbd"
+    },
+    {
+      "input": {
+        "name": "Chidera É",
+        "n": 1.5,
+        "ok": true
+      },
+      "canonical": "{\"n\":1.5,\"name\":\"Chidera É\",\"ok\":true}",
+      "header": "t=1766048400,v1=37ab5e4c74bd470a9d97b7f99e517cc2461845f96f0f226e7cd22956eac34750"
+    },
+    {
+      "input": [
+        {
+          "b": 2,
+          "a": 1
+        }
+      ],
+      "canonical": "[{\"a\":1,\"b\":2}]",
+      "header": "t=1766048400,v1=2e7f772a96fb8625fbd0b9c72cb1ffd3cc6165efd2eb3a793d397de638e801fa"
+    },
+    {
+      "input": {},
+      "canonical": "{}",
+      "header": "t=1766048400,v1=9b909dd22a0259fe5566cab4f14085fd85f8dd08667e930c45940310c8c5d9cb"
+    }
+  ]
+}

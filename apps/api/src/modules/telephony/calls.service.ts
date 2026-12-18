@@ -86,6 +86,20 @@ export class CallsService {
     return out;
   }
 
+  /** The person id Kasuwa sent on dial and the platform echoed back; ignored unless it names a live person of this tenant. */
+  private async echoedPerson(tx: Tx, ev: CallProviderEvent): Promise<{ id: string; companyId: string | null } | null> {
+    if (!ev.personId || !/^[0-9a-f-]{36}$/i.test(ev.personId)) return null;
+    const p = await row<{ id: string; company_id: string | null }>(tx, sql`select id, company_id from person where id = ${ev.personId} and deleted_at is null`);
+    return p ? { id: p.id, companyId: p.company_id } : null;
+  }
+
+  private refColumn(ev: CallProviderEvent): Record<string, string> | null {
+    const r = ev.externalRef;
+    if (!r || !/^[0-9a-f-]{36}$/i.test(r.id)) return null;
+    const key = ({ ticket: 'ticketId', lead: 'leadId', opportunity: 'opportunityId' } as Record<string, string>)[r.type];
+    return key ? { [key]: r.id } : null;
+  }
+
   /** The platform may announce a call without its numbers; ask for them (bounded, best effort). */
   private async enrich(conn: ProviderConnection, provider: TelephonyProvider, ev: ProviderEvent): Promise<ProviderEvent> {
     if (ev.kind === 'agent.state' || ev.kind === 'call.ended' || ev.kind === 'call.dispositioned') return ev;
@@ -119,10 +133,13 @@ export class CallsService {
     if (!call) {
       const direction = ev.direction ?? 'INBOUND';
       const contactNumber = direction === 'INBOUND' ? from : to;
-      const person = contactNumber ? await findPersonByNumber(tx, tenantId, contactNumber) : null;
+      const echoed = await this.echoedPerson(tx, ev);
+      const person = echoed ?? (contactNumber ? await findPersonByNumber(tx, tenantId, contactNumber) : null);
+      const refCol = this.refColumn(ev);
       const created = await this.records.create(tx, ctx, 'call', {
         direction, status: 'RINGING', fromNumber: from, toNumber: to, startedAt: ev.at, campaign: ev.campaign ?? null, agentId: agent?.member_id ?? null,
         externalCallId: ev.externalCallId, provider: conn.provider, personId: person?.id ?? null, companyId: person?.companyId ?? null, programmeId,
+        ...(refCol ?? {}),
       });
       call = (await row<CallRow>(tx, sql`select * from call_record where id = ${created.id}`))!;
       await this.outbox.emit(tx, ctx, { type: 'call.ringing', object: 'call', recordId: call.id, payload: this.callPayload(call) });
@@ -134,7 +151,11 @@ export class CallsService {
     if (!call.to_number && to) patch.toNumber = to;
     if (!call.campaign && ev.campaign) patch.campaign = ev.campaign;
     if (agent?.member_id && call.agent_id !== agent.member_id) patch.agentId = agent.member_id;
-    if (!call.person_id && (patch.fromNumber || patch.toNumber)) {
+    if (!call.person_id && ev.personId) {
+      const echoed = await this.echoedPerson(tx, ev);
+      if (echoed) Object.assign(patch, { personId: echoed.id, companyId: call.company_id ?? echoed.companyId });
+    }
+    if (!call.person_id && !patch.personId && (patch.fromNumber || patch.toNumber)) {
       const n = call.direction === 'INBOUND' ? (patch.fromNumber ?? call.from_number) : (patch.toNumber ?? call.to_number);
       const person = n ? await findPersonByNumber(tx, tenantId, n as string) : null;
       if (person) Object.assign(patch, { personId: person.id, companyId: call.company_id ?? person.companyId });
@@ -238,7 +259,11 @@ export class CallsService {
       if (!verdict.allowed) throw unprocessable(`This number cannot be called: ${verdict.reason ?? 'consent'}`);
     }
     const agent = ctx.memberId ? await this.db.withTenantTx(ctx, (tx) => row<{ external_agent_id: string }>(tx, sql`select external_agent_id from telephony_agent where provider = ${c.conn.provider} and member_id = ${ctx.memberId}`)) : undefined;
-    const placed = await c.provider.clickToCall(c.conn, { to, campaign: input.campaign, externalAgentId: agent?.external_agent_id });
+    // Known before dialling, so the platform can echo it on every event for this call.
+    const knownPersonId = input.personId ?? (await this.db.withTenantTx(ctx, (tx) => findPersonByNumber(tx, ctx.tenantId, to)))?.id;
+    const ref = input.ticketId ? { type: 'ticket', id: input.ticketId } : input.opportunityId ? { type: 'opportunity', id: input.opportunityId } : input.leadId ? { type: 'lead', id: input.leadId } : undefined;
+    const callerId = typeof c.conn.config.callerId === 'string' && c.conn.config.callerId ? c.conn.config.callerId : undefined;
+    const placed = await c.provider.clickToCall(c.conn, { to, campaign: input.campaign, externalAgentId: agent?.external_agent_id, callerId, personId: knownPersonId, externalRef: ref });
     const call = await this.db.withTenantTx(ctx, async (tx) => {
       const person = !input.personId ? await findPersonByNumber(tx, ctx.tenantId, to) : null;
       const personId = input.personId ?? person?.id ?? null;

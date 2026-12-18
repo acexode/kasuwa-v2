@@ -42,7 +42,13 @@ export function mapDiallerFrame(frame: unknown): ProviderEvent[] {
   }
   const callId = str(p.call_id);
   if (!callId) return [];
-  const base = { eventId, at, externalCallId: callId, campaign: str(p.campaign_id), externalAgentId: str(p.agent_id) };
+  const ref = p.external_ref as { type?: unknown; id?: unknown } | null | undefined;
+  const base = {
+    eventId, at, externalCallId: callId, campaign: str(p.campaign_id), externalAgentId: str(p.agent_id),
+    // Echoed from the dial request: lets Kasuwa link the call to the right person without a number match.
+    personId: str(p.external_person_id),
+    ...(ref && str(ref.type) && str(ref.id) ? { externalRef: { type: str(ref.type)!, id: str(ref.id)! } } : {}),
+  };
   const wrap = Number(p.wrap_seconds ?? p.wrap_up_seconds);
   const enrich = {
     direction: p.direction === 'inbound' ? ('INBOUND' as const) : p.direction === 'outbound' ? ('OUTBOUND' as const) : undefined,
@@ -88,8 +94,16 @@ export class DiallerDriver implements TelephonyProvider {
     return (await res.json().catch(() => ({}))) as T;
   }
 
-  async clickToCall(c: ProviderConnection, req: { to: string; campaign?: string }) {
-    const r = await this.call<{ call_id: string; status?: string }>(c, 'POST', '/calls/dial', { number: req.to, ...(req.campaign ? { campaign_id: req.campaign } : {}) });
+  async clickToCall(c: ProviderConnection, req: { to: string; campaign?: string; externalAgentId?: string; callerId?: string; personId?: string; externalRef?: { type: string; id: string } }) {
+    // Extra fields are opt-in on the platform side; a platform that ignores them still places the call.
+    const r = await this.call<{ call_id: string; status?: string }>(c, 'POST', '/calls/dial', {
+      number: req.to,
+      ...(req.campaign ? { campaign_id: req.campaign } : {}),
+      ...(req.externalAgentId ? { agent_id: req.externalAgentId } : {}),
+      ...(req.callerId ? { trunk: req.callerId } : {}),
+      ...(req.personId ? { external_person_id: req.personId } : {}),
+      ...(req.externalRef ? { external_ref: req.externalRef } : {}),
+    });
     return { externalCallId: r.call_id, status: r.status ?? 'dialing' };
   }
   async hangup(c: ProviderConnection, id: string): Promise<void> {
